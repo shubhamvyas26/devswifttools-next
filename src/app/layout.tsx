@@ -133,7 +133,7 @@ export const metadata: Metadata = {
     },
   },
   verification: {
-    google: 'your-google-verification-code',
+    google: 'rWKR1fNXGIpBZPHzOMdAdCMWIXBk9gCL5WW_IX2J19c',
     // yandex: 'your-yandex-verification-code',
     // bing: 'your-bing-verification-code',
   },
