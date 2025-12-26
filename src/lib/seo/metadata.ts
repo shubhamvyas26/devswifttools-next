@@ -181,7 +181,7 @@ export function generateToolMetadata(params: ToolMetadataParams): Metadata {
 
 export const TOOL_METADATA = {
   jsonFormatter: {
-    title: 'JSON Formatter & Validator - Free Online JSON Beautifier',
+    title: 'JSON Formatter & Validator',
     description:
       'Free online JSON formatter, beautifier, and validator. Format, prettify, minify, and validate JSON instantly with syntax highlighting. 100% client-side, privacy-first. No data leaves your browser.',
     keywords: [
@@ -203,7 +203,7 @@ export const TOOL_METADATA = {
   },
 
   xmlFormatter: {
-    title: 'XML Formatter & Validator - Free Online XML Beautifier',
+    title: 'XML Formatter & Validator',
     description:
       'Free online XML formatter and validator. Beautify, format, and validate XML documents instantly with syntax highlighting. Privacy-first, client-side processing. No server uploads.',
     keywords: [
@@ -222,7 +222,7 @@ export const TOOL_METADATA = {
   },
 
   yamlFormatter: {
-    title: 'YAML Formatter & Validator - Free Online YAML Beautifier',
+    title: 'YAML Formatter & Validator',
     description:
       'Free online YAML formatter and validator. Format, beautify, and validate YAML files instantly with syntax highlighting. Privacy-focused, all processing in your browser.',
     keywords: [
@@ -241,7 +241,7 @@ export const TOOL_METADATA = {
   },
 
   sqlFormatter: {
-    title: 'SQL Formatter & Beautifier - Free Online SQL Prettifier',
+    title: 'SQL Formatter & Beautifier',
     description:
       'Free online SQL formatter and beautifier. Format, prettify, and beautify SQL queries instantly with syntax highlighting. Supports MySQL, PostgreSQL, SQLite, and more. Privacy-first, client-side processing.',
     keywords: [
@@ -260,7 +260,7 @@ export const TOOL_METADATA = {
   },
 
   htmlFormatter: {
-    title: 'HTML Formatter & Beautifier - Free Online HTML Prettifier',
+    title: 'HTML Formatter & Beautifier',
     description:
       'Free online HTML formatter and beautifier. Format, prettify, minify, and validate HTML code instantly with syntax highlighting. Privacy-first, all processing in your browser.',
     keywords: [
@@ -279,7 +279,7 @@ export const TOOL_METADATA = {
   },
 
   json5Formatter: {
-    title: 'JSON5 Formatter & Validator - Free Online JSON5 Beautifier',
+    title: 'JSON5 Formatter & Validator',
     description:
       'Free online JSON5 formatter and validator. Format, beautify, and convert JSON5 to JSON instantly with syntax highlighting. Privacy-first, client-side processing. No server uploads.',
     keywords: [
@@ -320,7 +320,7 @@ export const TOOL_METADATA = {
   },
 
   encoder: {
-    title: 'Base64 & URL Encoder/Decoder - Free Online Tool',
+    title: 'Base64 & URL Encoder/Decoder',
     description:
       'Free online Base64 encoder/decoder and URL encoder/decoder. Encode and decode text, files, and data instantly. Secure, privacy-first, all processing in your browser. No server uploads.',
     keywords: [
@@ -379,7 +379,7 @@ export const TOOL_METADATA = {
   },
 
   resumeBuilder: {
-    title: 'ATS Resume Builder - Free Online Resume Maker with AI',
+    title: 'ATS Resume Builder',
     description:
       'Build ATS-optimized resumes and CVs with AI-powered suggestions. Professional templates, real-time ATS analysis, keyword optimization. Free, privacy-first resume maker that helps you get hired.',
     keywords: [
@@ -478,7 +478,7 @@ export const SEO_LANDING_PAGES = {
   },
 
   base64EncodeDecode: {
-    title: 'Base64 Encode Decode - Free Online Base64 Tool',
+    title: 'Base64 Encode Decode',
     description:
       'Free online Base64 encoder and decoder. Encode and decode Base64 data instantly. Supports text, files, and images. Privacy-first, client-side processing.',
     keywords: [
