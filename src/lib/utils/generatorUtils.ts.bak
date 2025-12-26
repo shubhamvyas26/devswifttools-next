@@ -1,0 +1,292 @@
+import { FIELD_MAP, FieldDefinition } from '@data/generatorFields'
+
+// Helper to generate random values for each field type
+function generateFieldValue(fieldName: string): string {
+  const field = FIELD_MAP[fieldName]
+  if (!field) return `{{${fieldName}}}`
+
+  // Use the examples to generate random values
+  if (field.examples.length > 0) {
+    return field.examples[Math.floor(Math.random() * field.examples.length)]
+  }
+
+  // Fallback based on category
+  switch (field.category) {
+    case 'Personal':
+      return generatePersonal(fieldName)
+    case 'Contact':
+      return generateContact(fieldName)
+    case 'Internet':
+      return generateInternet(fieldName)
+    case 'Location':
+      return generateLocation(fieldName)
+    case 'Company':
+      return generateCompany(fieldName)
+    case 'Date/Time':
+      return generateDateTime(fieldName)
+    case 'Numeric':
+      return generateNumeric(fieldName)
+    case 'Text':
+      return generateText(fieldName)
+    case 'ID':
+      return generateID(fieldName)
+    default:
+      return ''
+  }
+}
+
+function generatePersonal(field: string): string {
+  const firstNames = ['John', 'Sarah', 'Michael', 'Emma', 'David', 'Sophie', 'James', 'Lisa']
+  const lastNames = ['Smith', 'Johnson', 'Williams', 'Brown', 'Jones', 'Garcia', 'Miller', 'Davis']
+  const genders = ['Male', 'Female', 'Other']
+
+  switch (field) {
+    case 'firstName':
+      return firstNames[Math.floor(Math.random() * firstNames.length)]
+    case 'lastName':
+      return lastNames[Math.floor(Math.random() * lastNames.length)]
+    case 'fullName':
+      return `${firstNames[Math.floor(Math.random() * firstNames.length)]} ${lastNames[Math.floor(Math.random() * lastNames.length)]}`
+    case 'gender':
+      return genders[Math.floor(Math.random() * genders.length)]
+    case 'age':
+      return String(Math.floor(Math.random() * (80 - 18 + 1)) + 18)
+    default:
+      return ''
+  }
+}
+
+function generateContact(field: string): string {
+  const firstNames = ['john', 'sarah', 'michael', 'emma']
+  const domains = ['example.com', 'mail.com', 'test.com', 'demo.com']
+
+  switch (field) {
+    case 'email':
+      return `${firstNames[Math.floor(Math.random() * firstNames.length)]}${Math.floor(Math.random() * 10000)}@${domains[Math.floor(Math.random() * domains.length)]}`
+    case 'phone':
+      return `+1 (${Math.floor(Math.random() * 900) + 100}) ${Math.floor(Math.random() * 900) + 100}-${String(Math.floor(Math.random() * 10000)).padStart(4, '0')}`
+    case 'phoneSimple':
+      return String(Math.floor(Math.random() * 9000000000) + 1000000000)
+    default:
+      return ''
+  }
+}
+
+function generateInternet(field: string): string {
+  const adjectives = ['quick', 'lazy', 'smart', 'happy', 'bright']
+  const nouns = ['fox', 'dog', 'cat', 'bird', 'fish']
+  const tlds = ['com', 'io', 'org', 'net']
+
+  switch (field) {
+    case 'username':
+      return `${adjectives[Math.floor(Math.random() * adjectives.length)]}_${Math.floor(Math.random() * 10000)}`
+    case 'domain':
+      return `${nouns[Math.floor(Math.random() * nouns.length)]}.${tlds[Math.floor(Math.random() * tlds.length)]}`
+    case 'url':
+      return `https://${nouns[Math.floor(Math.random() * nouns.length)]}.${tlds[Math.floor(Math.random() * tlds.length)]}/page`
+    case 'ipv4':
+      return `${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}.${Math.floor(Math.random() * 256)}`
+    case 'macAddress':
+      return Array.from({ length: 6 }, () => String(Math.floor(Math.random() * 256)).padStart(2, '0').toUpperCase()).join(':')
+    case 'uuid':
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+        const r = Math.random() * 16 | 0
+        const v = c === 'x' ? r : (r & 0x3 | 0x8)
+        return v.toString(16)
+      })
+    default:
+      return ''
+  }
+}
+
+function generateLocation(field: string): string {
+  const countries = ['United States', 'United Kingdom', 'Canada', 'Germany', 'France']
+  const countryCodes = ['US', 'GB', 'CA', 'DE', 'FR']
+  const states = ['California', 'Texas', 'New York', 'Florida', 'Illinois']
+  const stateCodes = ['CA', 'TX', 'NY', 'FL', 'IL']
+  const cities = ['New York', 'Los Angeles', 'Chicago', 'Houston', 'Phoenix']
+  const streets = ['Main St', 'Oak Ave', 'Elm Rd', 'Pine Dr', 'Maple Ln']
+
+  switch (field) {
+    case 'country':
+      return countries[Math.floor(Math.random() * countries.length)]
+    case 'countryCode':
+      return countryCodes[Math.floor(Math.random() * countryCodes.length)]
+    case 'state':
+      return states[Math.floor(Math.random() * states.length)]
+    case 'stateCode':
+      return stateCodes[Math.floor(Math.random() * stateCodes.length)]
+    case 'city':
+      return cities[Math.floor(Math.random() * cities.length)]
+    case 'street':
+      return `${Math.floor(Math.random() * 999) + 1} ${streets[Math.floor(Math.random() * streets.length)]}`
+    case 'zipcode':
+      return String(Math.floor(Math.random() * 90000) + 10000)
+    case 'latitude':
+      return (Math.random() * 180 - 90).toFixed(4)
+    case 'longitude':
+      return (Math.random() * 360 - 180).toFixed(4)
+    default:
+      return ''
+  }
+}
+
+function generateCompany(field: string): string {
+  const companies = ['Acme Corp', 'TechStart Inc', 'Global Solutions LLC', 'Innovation Labs', 'Digital First']
+  const jobTitles = ['Software Engineer', 'Product Manager', 'Data Analyst', 'Designer', 'DevOps Engineer']
+  const industries = ['Technology', 'Finance', 'Healthcare', 'Retail', 'Education']
+  const departments = ['Engineering', 'Sales', 'HR', 'Marketing', 'Operations']
+
+  switch (field) {
+    case 'company':
+      return companies[Math.floor(Math.random() * companies.length)]
+    case 'jobTitle':
+      return jobTitles[Math.floor(Math.random() * jobTitles.length)]
+    case 'industry':
+      return industries[Math.floor(Math.random() * industries.length)]
+    case 'department':
+      return departments[Math.floor(Math.random() * departments.length)]
+    default:
+      return ''
+  }
+}
+
+function generateDateTime(field: string): string {
+  switch (field) {
+    case 'timestamp':
+      return new Date().toISOString()
+    case 'date':
+      return new Date(Date.now() - Math.random() * 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
+    case 'time':
+      return `${String(Math.floor(Math.random() * 24)).padStart(2, '0')}:${String(Math.floor(Math.random() * 60)).padStart(2, '0')}:${String(Math.floor(Math.random() * 60)).padStart(2, '0')}`
+    case 'year':
+      return String(Math.floor(Math.random() * 125) + 1900)
+    case 'month':
+      return String(Math.floor(Math.random() * 12) + 1).padStart(2, '0')
+    case 'dayOfWeek':
+      return ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][Math.floor(Math.random() * 7)]
+    default:
+      return ''
+  }
+}
+
+function generateNumeric(field: string): string {
+  switch (field) {
+    case 'random':
+    case 'randomInt':
+      return String(Math.floor(Math.random() * 1000000))
+    case 'randomFloat':
+      return (Math.random() * 1000).toFixed(2)
+    case 'randomBool':
+      return Math.random() > 0.5 ? 'true' : 'false'
+    default:
+      return ''
+  }
+}
+
+function generateText(field: string): string {
+  const words = ['remarkable', 'beautiful', 'excellent', 'wonderful', 'amazing', 'quick', 'lazy', 'happy']
+
+  switch (field) {
+    case 'word':
+      return words[Math.floor(Math.random() * words.length)]
+    case 'words':
+      return Array.from({ length: 3 }, () => words[Math.floor(Math.random() * words.length)]).join(' ')
+    case 'sentence':
+      return `The ${words[Math.floor(Math.random() * words.length)]} sentence with ${Math.floor(Math.random() * 100)} words.`
+    case 'paragraph':
+      return `Lorem ipsum dolor sit amet. ${words[Math.floor(Math.random() * words.length)]} consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.`
+    default:
+      return ''
+  }
+}
+
+function generateID(field: string): string {
+  switch (field) {
+    case 'id':
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+        const r = Math.random() * 16 | 0
+        const v = c === 'x' ? r : (r & 0x3 | 0x8)
+        return v.toString(16)
+      })
+    case 'sku':
+      return `SKU-${String(Math.floor(Math.random() * 100000)).padStart(5, '0')}`
+    case 'creditCard':
+      return String(Math.floor(Math.random() * 9000000000000000) + 1000000000000000)
+    case 'ssn':
+      return `${String(Math.floor(Math.random() * 900) + 100)}-${String(Math.floor(Math.random() * 90) + 10)}-${String(Math.floor(Math.random() * 9000) + 1000)}`
+    default:
+      return ''
+  }
+}
+
+// Main generation function
+export function generateJSON(schema: string, count: number = 1): { success: boolean; data: string; error?: string } {
+  try {
+    // Parse the schema as JSON to validate it
+    const schemaObj = JSON.parse(schema)
+
+    // Generate data
+    const results = []
+
+    for (let i = 0; i < count; i++) {
+      results.push(replaceTemplates(schemaObj))
+    }
+
+    // Return as array if count > 1, otherwise return single object
+    const output = count === 1 ? results[0] : results
+
+    return {
+      success: true,
+      data: JSON.stringify(output, null, 2),
+    }
+  } catch (error) {
+    return {
+      success: false,
+      data: '',
+      error: error instanceof Error ? error.message : 'Failed to generate JSON',
+    }
+  }
+}
+
+// Recursively replace all {{}} templates in an object
+function replaceTemplates(obj: any): any {
+  if (typeof obj === 'string') {
+    // Find all {{fieldName}} patterns and replace them
+    return obj.replace(/\{\{(\w+)\}\}/g, (_match, fieldName) => {
+      return generateFieldValue(fieldName)
+    })
+  }
+
+  if (Array.isArray(obj)) {
+    return obj.map(item => replaceTemplates(item))
+  }
+
+  if (obj !== null && typeof obj === 'object') {
+    const result: any = {}
+    for (const key in obj) {
+      result[key] = replaceTemplates(obj[key])
+    }
+    return result
+  }
+
+  return obj
+}
+
+// Export list of available fields for UI display
+export function getAvailableFields(): FieldDefinition[] {
+  return Object.values(FIELD_MAP) as FieldDefinition[]
+}
+
+// Get fields grouped by category
+export function getFieldsByCategory(): Record<string, FieldDefinition[]> {
+  const grouped: Record<string, FieldDefinition[]> = {}
+  Object.values(FIELD_MAP).forEach((field) => {
+    const typedField = field as FieldDefinition
+    if (!grouped[typedField.category]) {
+      grouped[typedField.category] = []
+    }
+    grouped[typedField.category].push(typedField)
+  })
+  return grouped
+}

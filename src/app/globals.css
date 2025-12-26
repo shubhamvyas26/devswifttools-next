@@ -1,0 +1,392 @@
+@import "tailwindcss";
+
+/* Tailwind v4 Dark Mode Variant - Class-based */
+@variant dark (&:is(.dark *));
+
+/* Tailwind v4 Custom Colors */
+@theme {
+  --color-primary: #3b82f6;
+  --color-primary-light: #60a5fa;
+  --color-primary-dark: #2563eb;
+
+  --color-success: #10b981;
+  --color-success-light: #34d399;
+
+  --color-danger: #ef4444;
+  --color-danger-light: #f87171;
+
+  --color-warning: #f59e0b;
+  --color-info: #3b82f6;
+
+  --color-light-primary: #ffffff;
+  --color-light-secondary: #f9fafb;
+  --color-light-tertiary: #f3f4f6;
+  --color-light-border: #e5e7eb;
+  --color-light-button: #f3f4f6;
+  --color-light-input: #ffffff;
+  --color-light-hover: #f9fafb;
+
+  --color-dark-primary: #0f172a;
+  --color-dark-secondary: #1e293b;
+  --color-dark-tertiary: #334155;
+  --color-dark-border: #374151;
+  --color-dark-button: #334155;
+  --color-dark-input: #1e293b;
+  --color-dark-hover: #1e293b;
+
+  --shadow-light-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-dark-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
+}
+
+/* Base dark mode styles */
+@layer base {
+  html {
+    @apply scroll-smooth;
+  }
+
+  body {
+    @apply bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors;
+    font-family: var(--font-inter), sans-serif;
+  }
+
+  /* Font family utilities */
+  .font-inter {
+    font-family: var(--font-inter), sans-serif;
+  }
+
+  .font-montserrat {
+    font-family: var(--font-montserrat), sans-serif;
+  }
+
+  .font-open-sans {
+    font-family: var(--font-open-sans), sans-serif;
+  }
+}
+
+/* ============================================
+   CUSTOM SCROLLBARS - Global Theme-Aware
+   ============================================ */
+
+/* Firefox scrollbar styling */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(203 213 225) rgb(248 250 252); /* slate-300 on slate-50 */
+}
+
+.dark * {
+  scrollbar-color: rgb(51 65 85) rgb(3 7 18); /* slate-700 on dark-bg */
+}
+
+/* WebKit browsers (Chrome, Safari, Edge) */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+/* Scrollbar track (background) */
+::-webkit-scrollbar-track {
+  background-color: rgb(248 250 252); /* slate-50 - matches light bg */
+  border-radius: 8px;
+}
+
+::-webkit-scrollbar-track:is(.dark *) {
+  background-color: rgb(3 7 18); /* matches dark bg #030712 */
+}
+
+/* Scrollbar thumb (draggable part) */
+::-webkit-scrollbar-thumb {
+  background-color: rgb(203 213 225); /* slate-300 */
+  border-radius: 8px;
+  border: 2px solid rgb(248 250 252); /* Creates padding effect */
+  transition: background-color 0.2s ease;
+}
+
+::-webkit-scrollbar-thumb:is(.dark *) {
+  background-color: rgb(51 65 85); /* slate-700 */
+  border-color: rgb(3 7 18); /* dark bg */
+}
+
+/* Hover states */
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgb(148 163 184); /* slate-400 */
+}
+
+::-webkit-scrollbar-thumb:hover:is(.dark *) {
+  background-color: rgb(71 85 105); /* slate-600 */
+}
+
+/* Active (being dragged) states */
+::-webkit-scrollbar-thumb:active {
+  background-color: rgb(100 116 139); /* slate-500 */
+}
+
+::-webkit-scrollbar-thumb:active:is(.dark *) {
+  background-color: rgb(100 116 139); /* slate-500 */
+}
+
+/* Selection */
+::selection {
+  background-color: rgb(2 132 199); /* brand-600 */
+  color: white;
+}
+
+/* Focus visible */
+*:focus-visible {
+  outline-width: 2px;
+  outline-offset: 2px;
+  outline-color: rgb(2 132 199); /* brand-600 */
+}
+
+/* Prevent layout shift */
+.prevent-layout-shift {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 500px;
+}
+
+/* CodeMirror Styles */
+.cm-editor {
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', 'source-code-pro', monospace;
+  font-size: 14px;
+  line-height: 1.6;
+  height: 100%;
+}
+
+.cm-editor:focus-within {
+  outline: none;
+}
+
+.cm-content {
+  padding: 12px 0;
+  caret-color: #4f46e5; /* indigo-600 */
+}
+
+.cm-line {
+  padding: 0 12px;
+}
+
+.cm-scroller {
+  overflow: auto;
+  font-family: inherit;
+}
+
+.cm-cursor {
+  border-left-color: #4f46e5; /* indigo-600 */
+}
+
+.cm-selectionBackground {
+  background-color: #c7d2fe !important; /* indigo-200 */
+}
+
+
+/* CodeMirror Scrollbar - Matches Global Theme */
+.cm-scroller {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(203 213 225) rgb(248 250 252); /* slate-300 on slate-50 */
+}
+
+.dark .cm-scroller {
+  scrollbar-color: rgb(51 65 85) rgb(15 23 42); /* slate-700 on slate-900 */
+}
+
+.cm-scroller::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.cm-scroller::-webkit-scrollbar-track {
+  background-color: rgb(248 250 252); /* slate-50 */
+  border-radius: 8px;
+}
+
+.cm-scroller::-webkit-scrollbar-thumb {
+  background-color: rgb(203 213 225); /* slate-300 */
+  border-radius: 8px;
+  border: 2px solid rgb(248 250 252);
+  transition: background-color 0.2s ease;
+}
+
+.cm-scroller::-webkit-scrollbar-thumb:hover {
+  background-color: rgb(148 163 184); /* slate-400 */
+}
+
+.cm-scroller::-webkit-scrollbar-thumb:active {
+  background-color: rgb(100 116 139); /* slate-500 */
+}
+
+.dark .cm-scroller::-webkit-scrollbar-track {
+  background-color: rgb(15 23 42); /* slate-900 */
+}
+
+.dark .cm-scroller::-webkit-scrollbar-thumb {
+  background-color: rgb(51 65 85); /* slate-700 */
+  border-color: rgb(15 23 42);
+}
+
+.dark .cm-scroller::-webkit-scrollbar-thumb:hover {
+  background-color: rgb(71 85 105); /* slate-600 */
+}
+
+.dark .cm-scroller::-webkit-scrollbar-thumb:active {
+  background-color: rgb(100 116 139); /* slate-500 */
+}
+
+/* Lint markers */
+.cm-lint-marker.cm-lint-marker-error {
+  content: "●";
+  color: #ef4444; /* red-500 */
+}
+
+.cm-lint-marker.cm-lint-marker-warning {
+  content: "▲";
+  color: #f59e0b; /* amber-500 */
+}
+
+/* Global Font Size Settings - Use CSS variables to avoid layout shifts */
+:root.font-size-small {
+  --base-font-size: 13px;
+}
+
+:root.font-size-medium {
+  --base-font-size: 16px;
+}
+
+:root.font-size-large {
+  --base-font-size: 18px;
+}
+
+/* Apply font size to text elements only, not layout containers */
+.font-size-small button,
+.font-size-small a,
+.font-size-small input,
+.font-size-small select,
+.font-size-small textarea,
+.font-size-small label,
+.font-size-small p,
+.font-size-small li,
+.font-size-small td,
+.font-size-small th {
+  font-size: 12px !important;
+}
+
+.font-size-medium button,
+.font-size-medium a,
+.font-size-medium input,
+.font-size-medium select,
+.font-size-medium textarea,
+.font-size-medium label,
+.font-size-medium p,
+.font-size-medium li,
+.font-size-medium td,
+.font-size-medium th {
+  font-size: 16px !important;
+}
+
+.font-size-large button,
+.font-size-large a,
+.font-size-large input,
+.font-size-large select,
+.font-size-large textarea,
+.font-size-large label,
+.font-size-large p,
+.font-size-large li,
+.font-size-large td,
+.font-size-large th {
+  font-size: 18px !important;
+}
+
+/* Adjust CodeMirror font size based on global setting */
+.font-size-small .cm-editor {
+  font-size: 12px;
+}
+
+.font-size-medium .cm-editor {
+  font-size: 14px;
+}
+
+.font-size-large .cm-editor {
+  font-size: 16px;
+}
+
+/* Small Font Size - Use absolute px values to prevent layout shifts */
+.font-size-small .text-xs { font-size: 10px !important; }
+.font-size-small .text-sm { font-size: 11px !important; }
+.font-size-small .text-base { font-size: 12px !important; }
+.font-size-small .text-lg { font-size: 14px !important; }
+.font-size-small .text-xl { font-size: 16px !important; }
+.font-size-small .text-2xl { font-size: 18px !important; }
+.font-size-small .text-3xl { font-size: 26px !important; }
+.font-size-small .text-4xl { font-size: 34px !important; }
+.font-size-small .text-5xl { font-size: 48px !important; }
+.font-size-small .text-6xl { font-size: 56px !important; }
+
+/* Medium Font Size - Default Tailwind sizes in px */
+.font-size-medium .text-xs { font-size: 12px !important; }
+.font-size-medium .text-sm { font-size: 14px !important; }
+.font-size-medium .text-base { font-size: 16px !important; }
+.font-size-medium .text-lg { font-size: 18px !important; }
+.font-size-medium .text-xl { font-size: 20px !important; }
+.font-size-medium .text-2xl { font-size: 24px !important; }
+.font-size-medium .text-3xl { font-size: 30px !important; }
+.font-size-medium .text-4xl { font-size: 36px !important; }
+.font-size-medium .text-5xl { font-size: 48px !important; }
+.font-size-medium .text-6xl { font-size: 60px !important; }
+
+/* Large Font Size - Scale up in px */
+.font-size-large .text-xs { font-size: 14px !important; }
+.font-size-large .text-sm { font-size: 16px !important; }
+.font-size-large .text-base { font-size: 18px !important; }
+.font-size-large .text-lg { font-size: 20px !important; }
+.font-size-large .text-xl { font-size: 24px !important; }
+.font-size-large .text-2xl { font-size: 30px !important; }
+.font-size-large .text-3xl { font-size: 36px !important; }
+.font-size-large .text-4xl { font-size: 48px !important; }
+.font-size-large .text-5xl { font-size: 60px !important; }
+.font-size-large .text-6xl { font-size: 72px !important; }
+
+/* Adjust raw heading tags - use px to prevent layout shifts */
+/* .font-size-small h1 { font-size: 24px !important; }
+.font-size-small h1 .text-6xl { font-size: 60px !important; }
+.font-size-small h2 { font-size: 20px !important; }
+.font-size-small h3 { font-size: 16px !important; }
+.font-size-small h4 { font-size: 14px !important; }
+.font-size-small h5 { font-size: 12px !important; }
+.font-size-small h6 { font-size: 10px !important; } */
+/* 
+.font-size-medium h1 { font-size: 30px !important; }
+.font-size-medium h2 { font-size: 24px !important; }
+.font-size-medium h3 { font-size: 20px !important; }
+.font-size-medium h4 { font-size: 16px !important; }
+.font-size-medium h5 { font-size: 14px !important; }
+.font-size-medium h6 { font-size: 12px !important; }
+
+.font-size-large h1 { font-size: 36px !important; }
+.font-size-large h2 { font-size: 30px !important; }
+.font-size-large h3 { font-size: 24px !important; }
+.font-size-large h4 { font-size: 20px !important; }
+.font-size-large h5 { font-size: 16px !important; }
+.font-size-large h6 { font-size: 14px !important; } */
+
+
+/* CodeMirror Gutters */
+.cm-gutters {
+  border-right: 1px solid #ffffff / 70%; /* gray-200 */
+  min-width: 40px;
+  padding-right: 5px;
+}
+
+.cm-activeLineGutter {
+  background-color: #eef2ff; /* indigo-50 */
+}
+
+/* Dark mode gutter styles */
+.dark .cm-gutters {
+  border-right: 1px solid #292d31; /* gray-600 - more visible */
+}
+
+.dark .cm-activeLineGutter {
+  background-color: #312e81; /* indigo-950 */
+}
+
+.dark .cm-editor.cm-focused .cm-selectionBackground {
+  background-color: #4f46e5 !important; /* indigo-600 */
+}

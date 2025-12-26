@@ -1,0 +1,282 @@
+/**
+ * JSON to SQL Query Generator
+ * Converts JSON objects into SQL INSERT, UPDATE, DELETE, SELECT queries
+ */
+
+export type QueryType = 'insert' | 'update' | 'delete' | 'select';
+export type QueryMode = 'full' | 'per-record';
+
+export interface ColumnMapping {
+  [jsonKey: string]: string; // Maps JSON key to column name
+}
+
+export interface SQLGenerationOptions {
+  tableName: string;
+  columnMapping: ColumnMapping;
+  selectedColumns: string[]; // JSON keys to include in query
+  queryType: QueryType;
+  queryMode: QueryMode;
+  whereClause?: string; // For SELECT, UPDATE, DELETE
+}
+
+export interface SQLResult {
+  success: boolean;
+  queries: string[];
+  error?: string;
+}
+
+/**
+ * Escape single quotes in string values for SQL
+ */
+function escapeSQL(value: string): string {
+  return value.replace(/'/g, "''");
+}
+
+/**
+ * Format a value for SQL based on its type
+ */
+function formatSQLValue(value: any): string {
+  if (value === null || value === undefined) {
+    return 'NULL';
+  }
+  if (typeof value === 'boolean') {
+    return value ? '1' : '0';
+  }
+  if (typeof value === 'number') {
+    return value.toString();
+  }
+  if (typeof value === 'string') {
+    return `'${escapeSQL(value)}'`;
+  }
+  // For objects/arrays, convert to JSON string
+  return `'${escapeSQL(JSON.stringify(value))}'`;
+}
+
+/**
+ * Generate INSERT queries
+ */
+function generateInsertQueries(
+  data: any[],
+  options: SQLGenerationOptions
+): string[] {
+  const { tableName, columnMapping, selectedColumns, queryMode } = options;
+
+  if (queryMode === 'full') {
+    // Single query with all records
+    const allColumns = selectedColumns.map((key) => columnMapping[key]);
+    const columnList = allColumns.join(', ');
+    const valuesList = data
+      .map((record) => {
+        const values = selectedColumns.map((key) =>
+          formatSQLValue(record[key])
+        );
+        return `(${values.join(', ')})`;
+      })
+      .join(',\n  ');
+
+    return [
+      `INSERT INTO ${tableName} (${columnList})\nVALUES\n  ${valuesList};`,
+    ];
+  } else {
+    // One query per record
+    const allColumns = selectedColumns.map((key) => columnMapping[key]);
+    const columnList = allColumns.join(', ');
+
+    return data.map((record) => {
+      const values = selectedColumns.map((key) => formatSQLValue(record[key]));
+      return `INSERT INTO ${tableName} (${columnList})\nVALUES (${values.join(', ')});`;
+    });
+  }
+}
+
+/**
+ * Generate SELECT queries
+ */
+function generateSelectQueries(
+  _data: any[],
+  options: SQLGenerationOptions
+): string[] {
+  const { tableName, columnMapping, selectedColumns, whereClause } = options;
+
+  const allColumns = selectedColumns
+    .map((key) => columnMapping[key])
+    .join(', ');
+
+  if (!whereClause || whereClause.trim() === '') {
+    return [
+      `SELECT ${allColumns}\nFROM ${tableName};`,
+    ];
+  }
+
+  return [
+    `SELECT ${allColumns}\nFROM ${tableName}\nWHERE ${whereClause};`,
+  ];
+}
+
+/**
+ * Generate UPDATE queries
+ */
+function generateUpdateQueries(
+  data: any[],
+  options: SQLGenerationOptions
+): string[] {
+  const { tableName, columnMapping, selectedColumns, queryMode, whereClause } =
+    options;
+
+  if (!whereClause || whereClause.trim() === '') {
+    throw new Error('WHERE clause is required for UPDATE queries');
+  }
+
+  if (queryMode === 'full') {
+    // Single UPDATE for all records (typically used with WHERE that matches multiple)
+    if (data.length === 0) {
+      return [];
+    }
+
+    // Use the first record's values
+    const record = data[0];
+    const setClauses = selectedColumns
+      .map((key) => {
+        const column = columnMapping[key];
+        const value = formatSQLValue(record[key]);
+        return `${column} = ${value}`;
+      })
+      .join(',\n  ');
+
+    return [
+      `UPDATE ${tableName}\nSET\n  ${setClauses}\nWHERE ${whereClause};`,
+    ];
+  } else {
+    // One query per record
+    return data.map((record) => {
+      const setClauses = selectedColumns
+        .map((key) => {
+          const column = columnMapping[key];
+          const value = formatSQLValue(record[key]);
+          return `${column} = ${value}`;
+        })
+        .join(',\n  ');
+
+      return `UPDATE ${tableName}\nSET\n  ${setClauses}\nWHERE ${whereClause};`;
+    });
+  }
+}
+
+/**
+ * Generate DELETE queries
+ */
+function generateDeleteQueries(
+  _data: any[],
+  options: SQLGenerationOptions
+): string[] {
+  const { tableName, whereClause } = options;
+
+  if (!whereClause || whereClause.trim() === '') {
+    throw new Error('WHERE clause is required for DELETE queries');
+  }
+
+  return [`DELETE FROM ${tableName}\nWHERE ${whereClause};`];
+}
+
+/**
+ * Main function to generate SQL queries from JSON
+ */
+export function generateSQLQueries(
+  jsonData: any,
+  options: SQLGenerationOptions
+): SQLResult {
+  try {
+    // Validate inputs
+    if (!options.tableName || options.tableName.trim() === '') {
+      return {
+        success: false,
+        queries: [],
+        error: 'Table name is required',
+      };
+    }
+
+    if (options.selectedColumns.length === 0) {
+      return {
+        success: false,
+        queries: [],
+        error: 'At least one column must be selected',
+      };
+    }
+
+    // Convert single object to array for processing
+    const dataArray = Array.isArray(jsonData) ? jsonData : [jsonData];
+
+    if (dataArray.length === 0) {
+      return {
+        success: false,
+        queries: [],
+        error: 'JSON data is empty',
+      };
+    }
+
+    let queries: string[] = [];
+
+    switch (options.queryType) {
+      case 'insert':
+        queries = generateInsertQueries(dataArray, options);
+        break;
+      case 'select':
+        queries = generateSelectQueries(dataArray, options);
+        break;
+      case 'update':
+        queries = generateUpdateQueries(dataArray, options);
+        break;
+      case 'delete':
+        queries = generateDeleteQueries(dataArray, options);
+        break;
+      default:
+        return {
+          success: false,
+          queries: [],
+          error: `Unknown query type: ${options.queryType}`,
+        };
+    }
+
+    return {
+      success: true,
+      queries,
+    };
+  } catch (error) {
+    return {
+      success: false,
+      queries: [],
+      error: error instanceof Error ? error.message : 'Unknown error',
+    };
+  }
+}
+
+/**
+ * Extract all keys from JSON object(s)
+ */
+export function extractJSONKeys(jsonData: any): string[] {
+  const keys = new Set<string>();
+
+  function collectKeys(obj: any) {
+    if (typeof obj === 'object' && obj !== null) {
+      if (Array.isArray(obj)) {
+        obj.forEach((item) => collectKeys(item));
+      } else {
+        Object.keys(obj).forEach((key) => keys.add(key));
+      }
+    }
+  }
+
+  collectKeys(jsonData);
+  return Array.from(keys).sort();
+}
+
+/**
+ * Create default column mapping (keys map to themselves)
+ */
+export function createDefaultColumnMapping(keys: string[]): ColumnMapping {
+  const mapping: ColumnMapping = {};
+  keys.forEach((key) => {
+    mapping[key] = key;
+  });
+  return mapping;
+}

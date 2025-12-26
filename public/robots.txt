@@ -1,0 +1,20 @@
+# DevSwiftTools robots.txt
+# This file is auto-generated but can be customized
+
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /settings
+Disallow: /_next/
+
+# Special directives for Googlebot
+User-agent: Googlebot
+Allow: /
+Disallow: /api/
+Disallow: /settings
+
+# Sitemap location
+Sitemap: https://devswifttools.com/sitemap.xml
+
+# Crawl delay (optional, uncomment if needed)
+# Crawl-delay: 1
