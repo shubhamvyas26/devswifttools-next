@@ -26,23 +26,56 @@ import { Footer } from "@/components/common/Footer";
 export const metadata: Metadata = {
   title: "About Us - DevSwiftTools | Privacy-First Developer Utilities",
   description:
-    "Learn about DevSwiftTools mission to provide free, privacy-first developer utilities. Discover our commitment to security, performance, and developer experience.",
+    "Learn about DevSwiftTools mission to provide free, privacy-first developer utilities. Discover our commitment to security, performance, and developer experience. Built for developers, by developers.",
   keywords: [
     "about devswifttools",
     "developer tools",
     "privacy-first tools",
     "free developer utilities",
     "open source tools",
+    "devswifttools team",
+    "privacy-first development",
   ],
+  authors: [{ name: 'DevSwiftTools' }],
+  creator: 'DevSwiftTools',
+  alternates: {
+    canonical: `${SITE_CONFIG.url}/about`,
+  },
   openGraph: {
+    type: "website",
+    locale: "en_US",
+    url: `${SITE_CONFIG.url}/about`,
+    siteName: "DevSwiftTools",
+    title: "About DevSwiftTools - Privacy-First Developer Utilities",
+    description:
+      "Free, privacy-first developer tools built for developers, by developers. Learn about our mission, values, and commitment to your privacy.",
+    images: [
+      {
+        url: `${SITE_CONFIG.url}/og-image.png`,
+        width: 1200,
+        height: 630,
+        alt: "About DevSwiftTools",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
     title: "About DevSwiftTools - Privacy-First Developer Utilities",
     description:
       "Free, privacy-first developer tools built for developers, by developers.",
-    url: `${SITE_CONFIG.url}/about`,
-    type: "website",
+    images: [`${SITE_CONFIG.url}/twitter-image.png`],
+    creator: "@devswifttools",
   },
-  alternates: {
-    canonical: `${SITE_CONFIG.url}/about`,
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
   },
 };
 /* ---------------- DATA ---------------- */

@@ -6,17 +6,60 @@ import { DocsSidebar } from '@/components/docs/DocsSidebar';
 import { Footer } from '@/components/common/Footer';
 
 export const metadata: Metadata = {
-  title: 'Documentation - DevSwiftTools',
+  title: 'Documentation - DevSwiftTools | Complete Developer Tools Guide',
   description:
-    'Complete documentation for all DevSwiftTools. Learn how to use JSON formatters, converters, generators, and security tools. Comprehensive guides with examples.',
+    'Complete documentation for all DevSwiftTools. Learn how to use JSON formatters, XML formatters, converters, generators, and security tools. Comprehensive guides with examples and best practices.',
   keywords: [
     'devswifttools documentation',
     'developer tools guide',
     'json formatter guide',
+    'xml formatter tutorial',
     'tool documentation',
     'how to use json formatter',
     'api tools tutorial',
+    'developer tools help',
   ],
+  authors: [{ name: 'DevSwiftTools' }],
+  creator: 'DevSwiftTools',
+  alternates: {
+    canonical: 'https://devswifttools.com/docs',
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'en_US',
+    url: 'https://devswifttools.com/docs',
+    siteName: 'DevSwiftTools',
+    title: 'Documentation - DevSwiftTools',
+    description:
+      'Complete documentation for all DevSwiftTools. Learn how to use formatters, converters, generators, and security tools with comprehensive guides.',
+    images: [
+      {
+        url: 'https://devswifttools.com/og-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'DevSwiftTools Documentation',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Documentation - DevSwiftTools',
+    description:
+      'Complete documentation for all DevSwiftTools. Learn how to use formatters, converters, and generators with comprehensive guides.',
+    images: ['https://devswifttools.com/twitter-image.png'],
+    creator: '@devswifttools',
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
 };
 
 export default function DocsPage() {

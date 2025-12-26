@@ -55,12 +55,32 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'monthly',
       priority: 0.4,
     },
+    // SEO landing pages for better keyword targeting
     {
-      url: `${baseUrl}/settings`,
+      url: `${baseUrl}/json-formatter-online`,
       lastModified: currentDate,
-      changeFrequency: 'monthly',
-      priority: 0.3,
+      changeFrequency: 'weekly',
+      priority: 0.85,
     },
+    {
+      url: `${baseUrl}/xml-formatter-online`,
+      lastModified: currentDate,
+      changeFrequency: 'weekly',
+      priority: 0.85,
+    },
+    {
+      url: `${baseUrl}/yaml-formatter-online`,
+      lastModified: currentDate,
+      changeFrequency: 'weekly',
+      priority: 0.85,
+    },
+    {
+      url: `${baseUrl}/free-json-beautifier`,
+      lastModified: currentDate,
+      changeFrequency: 'weekly',
+      priority: 0.80,
+    },
+    // NOTE: /settings is excluded from sitemap as it's blocked in robots.txt
   ];
 
   // All tool pages from registry

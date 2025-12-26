@@ -30,13 +30,17 @@ import {
 import { Footer } from '@/components/common/Footer';
 
 /* ---------------- SEO (STATIC) ---------------- */
-/* ---------------- SEO (STATIC) ---------------- */
-export const metadata = {
-  title: 'DevSwiftTools – Privacy-First Developer Utilities',
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = {
+  title: 'DevSwiftTools – Free Online Developer Tools | JSON Formatter, Converters & Generators',
   description:
-    'Free tools for developers: Formatters, Converters, Data Generation, Diff Checker, and more. 100% client-side, privacy-first.',
+    'Free privacy-first developer tools: JSON/XML/YAML formatters, Base64 encoder, diff checker, UUID generator, password generator, and more. 100% client-side processing, no data collection.',
   keywords: [
+    'devswifttools',
+    'developer tools',
     'json formatter',
+    'json formatter online',
     'xml formatter',
     'yaml formatter',
     'diff checker',
@@ -44,9 +48,54 @@ export const metadata = {
     'uuid generator',
     'password generator',
     'base64 encoder',
-    'developer tools',
-    'privacy-first',
+    'privacy-first tools',
+    'free developer tools',
+    'online developer tools',
   ],
+  authors: [{ name: 'DevSwiftTools' }],
+  creator: 'DevSwiftTools',
+  publisher: 'DevSwiftTools',
+  alternates: {
+    canonical: 'https://devswifttools.com',
+  },
+  openGraph: {
+    type: 'website',
+    locale: 'en_US',
+    url: 'https://devswifttools.com',
+    siteName: 'DevSwiftTools',
+    title: 'DevSwiftTools – Free Online Developer Tools',
+    description:
+      'Free privacy-first developer tools: JSON/XML/YAML formatters, Base64 encoder, diff checker, UUID generator, and more. 100% client-side processing.',
+    images: [
+      {
+        url: 'https://devswifttools.com/og-image.png',
+        width: 1200,
+        height: 630,
+        alt: 'DevSwiftTools - Free Developer Tools',
+        type: 'image/png',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'DevSwiftTools – Free Online Developer Tools',
+    description:
+      'Free privacy-first developer tools: JSON/XML/YAML formatters, Base64 encoder, diff checker, UUID generator, and more.',
+    images: ['https://devswifttools.com/twitter-image.png'],
+    creator: '@devswifttools',
+    site: '@devswifttools',
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-video-preview': -1,
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+    },
+  },
 };
 
 /* ---------------- TYPES ---------------- */
