@@ -25,7 +25,7 @@ export default function JSON5FormatterPage() {
       {/* SEO Content (visible to search engines, visually hidden) */}
       <article className="sr-only">
         <header>
-          <h1>JSON5 Formatter & Validator - Free Online JSON5 Beautifier</h1>
+          <h1>JSON5 Formatter & Validator</h1>
           <p>
             Free online JSON5 formatter and validator. Format, beautify, and convert JSON5 to JSON
             instantly with syntax highlighting. Privacy-first, client-side processing. No server uploads.

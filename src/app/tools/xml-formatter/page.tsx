@@ -31,7 +31,7 @@ export default function XMLFormatterPage() {
         {/* SEO Content (visible to search engines, visually hidden) */}
         <article className="sr-only">
           <header>
-            <h1>XML Formatter & Validator - Free Online XML Beautifier</h1>
+            <h1>XML Formatter & Validator</h1>
             <p>
               Free online XML formatter and validator. Beautify, format, and validate XML
               documents instantly with syntax highlighting. Privacy-first, client-side

@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 /**
  * XML Formatter Component
@@ -11,19 +11,31 @@
  * - Copy to clipboard
  */
 
-import { useEffect, useState } from 'react';
-import CodeEditor from '@/components/common/CodeEditor';
-import { Copy, Check, AlertCircle, Download, Minimize2, SortAsc, SortDesc, Trash2, Wand2 } from 'lucide-react';
-import { sqlAdditionalInfo } from './additionalInfoData';
+import { useEffect, useState } from "react";
+import CodeEditor from "@/components/common/CodeEditor";
+import {
+  Copy,
+  Check,
+  AlertCircle,
+  Download,
+  Minimize2,
+  SortAsc,
+  SortDesc,
+  Trash2,
+  Wand2,
+} from "lucide-react";
+import { sqlAdditionalInfo } from "./additionalInfoData";
 import {
   beautifySQL,
   minifySQL,
   validateSQL,
 } from "@/lib/formatters/sqlFormatter";
-import Checkbox from '../common/Checkbox';
-import AdditionalInfo from './AdditionalInfo';
-import { EditorPanel } from './EditorLayout';
-import { useAppStore } from '@/lib/store/appStore';
+import Checkbox from "../common/Checkbox";
+import AdditionalInfo from "./AdditionalInfo";
+import { EditorPanel } from "./EditorLayout";
+import { useAppStore } from "@/lib/store/appStore";
+import { ToolHeader } from "../tools/ToolHeader";
+import { TOOL_METADATA } from "@/lib/seo/metadata";
 
 export function SQLFormatter() {
   const { settings, sqlFormatterState, setSqlFormatterState } = useAppStore();
@@ -35,58 +47,62 @@ export function SQLFormatter() {
   const [autoFormat, setAutoFormat] = useState(sqlFormatterState.autoFormat);
 
   useEffect(() => {
-      if (settings.useLocalStorage) {
-        setSqlFormatterState({
-          input,
-          output,
-          indent,
-          autoFormat,
-        });
-      }
-    }, [
-      input,
-      output,
-      indent,
-      autoFormat,
-      settings.useLocalStorage,
-      setSqlFormatterState,
-    ]);
-  
-    // Auto-format effect
-      useEffect(() => {
-        if (input === "") {
-          setError("");
-          setOutput("");
-          return;
-        }
-    
-        if (!autoFormat) return;
-    
-        const result = validateSQL(input);
-        if (!result.success) {
-          setError(result.error || "Invalid SQL");
-          return;
-        }
-    
-        setError("");
-    
-        const resp = beautifySQL(input, indent);
-    
-        if (resp.success) {
-          setOutput(resp.output);
-        } else {
-          setError(resp.error || "Error formatting SQL");
-        }
-      }, [input, indent, autoFormat]);
+    console.log("Change in error state", error, error.length);
+  }, [error]);
+
+  useEffect(() => {
+    if (settings.useLocalStorage) {
+      setSqlFormatterState({
+        input,
+        output,
+        indent,
+        autoFormat,
+      });
+    }
+  }, [
+    input,
+    output,
+    indent,
+    autoFormat,
+    settings.useLocalStorage,
+    setSqlFormatterState,
+  ]);
+
+  // Auto-format effect
+  useEffect(() => {
+    if (input === "") {
+      setError("");
+      setOutput("");
+      return;
+    }
+
+    if (!autoFormat) return;
+
+    const result = validateSQL(input);
+    if (!result.success) {
+      setError(result.error || "Invalid SQL");
+      return;
+    }
+
+    setError("");
+
+    const resp = beautifySQL(input, indent);
+
+    if (resp.success) {
+      setOutput(resp.output);
+    } else {
+      setError(resp.error || "Error formatting SQL");
+    }
+  }, [input, indent, autoFormat]);
 
   const handleFormat = () => {
-    const result = beautifySQL(input, indent);  
+    const result = beautifySQL(input, indent);
 
     if (result.success) {
       setOutput(result.output);
-      setError('');
+      setError("");
     } else {
-      setError(result.error || 'Error formatting SQL');
+      setError(result.error || "Error formatting SQL");
     }
   };
 
@@ -94,16 +110,16 @@ export function SQLFormatter() {
     const result = minifySQL(input);
     if (result.success) {
       setOutput(result.output);
-      setError('');
+      setError("");
     } else {
-      setError(result.error || 'Error minifying SQL');
+      setError(result.error || "Error minifying SQL");
     }
   };
 
   const handleClear = () => {
-    setInput('');
-    setOutput('');
-    setError('');
+    setInput("");
+    setOutput("");
+    setError("");
   };
 
   const handleDownload = () => {
@@ -149,20 +165,24 @@ export function SQLFormatter() {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch (err) {
-      console.error('Failed to copy:', err);
+      console.error("Failed to copy:", err);
     }
   };
 
   const handleSample = () => {
     const sample = `SELECT O.OrderID,O.OrderDate,C.CustomerName,C.ContactName,C.Country,OD.ProductID,OD.Quantity,OD.UnitPrice,P.ProductName,(OD.Quantity * OD.UnitPrice)AS TotalLineItem FROM Orders O JOIN Customers C ON O.CustomerID = C.CustomerID JOIN OrderDetails OD ON O.OrderID = OD.OrderID JOIN Products P ON OD.ProductID = P.ProductID WHERE C.Country IN('USA','Canada','Mexico')AND O.OrderDate >= '2024-01-01' AND(P.CategoryID = 1 OR P.CategoryID = 2)ORDER BY C.Country,O.OrderDate DESC;`;
     setInput(sample);
-    setError('');
+    setError("");
   };
 
   return (
     <div className="w-full h-full flex flex-col">
+      <ToolHeader
+        title={TOOL_METADATA.sqlFormatter.title}
+        description={TOOL_METADATA.sqlFormatter.description}
+      />
+
       <div className="flex flex-wrap items-center justify-between gap-2 pb-4">
-        
         {/* LEFT GROUP: Action Buttons */}
         <div className="flex flex-wrap items-center gap-2 grow sm:grow-0">
           <button
@@ -170,14 +190,18 @@ export function SQLFormatter() {
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition-all shadow-sm"
           >
             <Wand2 className="h-3.5 w-3.5" />
-            <span className="text-sm font-medium whitespace-nowrap">Format</span>
+            <span className="text-sm font-medium whitespace-nowrap">
+              Format
+            </span>
           </button>
           <button
             onClick={handleMinify}
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white dark:bg-white/5 border border-slate-200 dark:border-white/15 hover:bg-slate-50 dark:hover:bg-white/10 transition-all"
           >
             <Minimize2 className="h-3.5 w-3.5" />
-            <span className="text-sm font-medium whitespace-nowrap">Minify</span>
+            <span className="text-sm font-medium whitespace-nowrap">
+              Minify
+            </span>
           </button>
           <button
             onClick={handleClear}
@@ -186,12 +210,14 @@ export function SQLFormatter() {
             <Trash2 className="h-3.5 w-3.5" />
             <span className="text-sm font-medium whitespace-nowrap">Clear</span>
           </button>
-          
+
           <button
             onClick={handleSample}
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white dark:bg-white/5 border border-slate-200 dark:border-white/15 hover:bg-slate-50 dark:hover:bg-white/10 transition-all"
           >
-            <span className="text-sm font-medium whitespace-nowrap text-slate-600 dark:text-zinc-400">Load Sample</span>
+            <span className="text-sm font-medium whitespace-nowrap text-slate-600 dark:text-zinc-400">
+              Load Sample
+            </span>
           </button>
         </div>
 
@@ -207,7 +233,7 @@ export function SQLFormatter() {
 
           <div className="h-4 w-px bg-slate-300 dark:bg-zinc-700 hidden sm:block" />
           <div className="flex items-center gap-3">
-             <label
+            <label
               htmlFor="indent"
               className="text-sm font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500"
             >
@@ -255,7 +281,7 @@ export function SQLFormatter() {
               value={input}
               onChange={setInput}
               readOnly={false}
-              language="xml"
+              language="sql"
             />
           }
         ></EditorPanel>

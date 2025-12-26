@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { Inter, Audiowide } from 'next/font/google';
 import './globals.css';
 import { Providers } from './providers';
 import { Navbar } from '@/components/common/Navbar';
@@ -10,6 +10,13 @@ const inter = Inter({
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-inter',
+});
+
+const audiowide = Audiowide({
+  weight: '400',
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-audiowide',
 });
 
 export const metadata: Metadata = {
@@ -25,10 +32,11 @@ export const metadata: Metadata = {
   category: 'Developer Tools',
   icons: {
     icon: [
-      { url: '/favicon.svg', type: 'image/svg+xml' },
-      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/images/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/images/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
+      { url: '/images/favicon.ico', sizes: 'any' },
     ],
-    apple: '/apple-touch-icon.png',
+    apple: '/images/apple-touch-icon.png',
   },
   keywords: [
     // Primary keywords
@@ -188,7 +196,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${inter.variable} antialiased selection:bg-indigo-500/40 bg-[#F8FAFC] dark:bg-[#030712] text-slate-900 dark:text-slate-100 transition-all duration-500`}>
+      <body className={`${inter.variable} ${audiowide.variable} antialiased selection:bg-indigo-500/40 bg-[#F8FAFC] dark:bg-[#030712] text-slate-900 dark:text-slate-100 transition-all duration-500`}>
         <Providers>
           <Navbar />
           <main className='mt-14'>{children}</main>

@@ -25,7 +25,7 @@ export default function SQLFormatterPage() {
         {/* SEO Content (visible to search engines, visually hidden) */}
         <article className="sr-only">
           <header>
-            <h1>SQL Formatter & Beautifier - Free Online SQL Prettifier</h1>
+            <h1>SQL Formatter & Beautifier</h1>
             <p>
               Free online SQL formatter and beautifier. Format, prettify, and beautify SQL queries
               instantly with syntax highlighting. Supports MySQL, PostgreSQL, SQLite, and more.

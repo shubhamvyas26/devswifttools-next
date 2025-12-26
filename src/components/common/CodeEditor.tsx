@@ -10,8 +10,11 @@ import { linter, lintGutter } from "@codemirror/lint";
 import { advancedSetup } from '@/lib/utils/editorSetup';
 import { lightTheme, darkTheme } from "@/styles/codemirror-theme";
 import { useTheme } from 'next-themes';
+import { sql } from "@codemirror/lang-sql"
+import { markdown } from "@codemirror/lang-markdown"
+import { html } from "@codemirror/lang-html"
 
-type Language = "json" | "xml" | "yaml" | "sql" | "json5";
+type Language = "json" | "xml" | "yaml" | "sql" | "json5" | "markdown" | "html";
 
 interface CodeEditorProps {
   value: string;
@@ -20,12 +23,17 @@ interface CodeEditorProps {
   readOnly?: boolean;
   userLinter?: boolean;
   hide?: boolean;
+  placeholder?: string;
 }
 
 const languageMap = {
   json: json(),
   xml: xml(),
   yaml: yaml(),
+  sql: sql(),
+  json5: json(),
+  markdown: markdown(),
+  html: html()
 };
 
 const jsonLinter = linter(jsonParseLinter());
@@ -36,7 +44,8 @@ export default function CodeEditor({
   language,
   readOnly = false,
   userLinter = false,
-  hide
+  hide,
+  placeholder = "",
 }: CodeEditorProps) {
   const editorRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
@@ -143,9 +152,9 @@ export default function CodeEditor({
   }, [readOnly]);
 
   return (
-    <div className="w-full h-full max-h-[calc(100vh-240px)]" style={{ display: hide ? 'none' : 'block' }}>
+    <div className="w-full h-full" style={{ display: hide ? 'none' : 'block' }}>
       <div
-        className="w-full text-sm h-screen font-mono px-2"
+        className="w-full text-sm h-full min-h-100 font-mono px-2"
         onClick={putEditorOnFocus}
         ref={editorRef}
       />

@@ -60,7 +60,7 @@ export default function Base64GeneratorPage() {
   ];
 
   return (
-    <div className="flex flex-col h-full p-6 space-y-6">
+    <div className="flex flex-col h-full space-y-6">
       <ToolHeader
         title="Base64 Encoder/Decoder"
         description="Encode text to Base64 or decode Base64 strings"
@@ -91,7 +91,7 @@ export default function Base64GeneratorPage() {
 
       <ToolActions actions={actions} />
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <ToolInput
           value={input}
           onChange={setInput}

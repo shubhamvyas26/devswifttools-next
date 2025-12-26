@@ -37,6 +37,8 @@ import { EditorPanel } from "./EditorLayout";
 import Checkbox from "../common/Checkbox";
 import AdditionalInfo from "@/components/formatters/AdditionalInfo";
 import { jsonAdditionalInfo } from "@/components/formatters/additionalInfoData";
+import { ToolHeader } from "../tools/ToolHeader";
+import { TOOL_METADATA } from "@/lib/seo/metadata";
 
 export function JSONFormatter() {
   const { settings, jsonFormatterState, setJsonFormatterState } = useAppStore();
@@ -215,8 +217,12 @@ export function JSONFormatter() {
 
   return (
     <div className="w-full h-full flex flex-col">
+      <ToolHeader
+        title={TOOL_METADATA.jsonFormatter.title}
+        description={TOOL_METADATA.jsonFormatter.description}
+      />
+
       <div className="flex flex-wrap items-center justify-between gap-2 pb-4">
-        
         {/* LEFT GROUP: Action Buttons */}
         <div className="flex flex-wrap items-center gap-2 grow sm:grow-0">
           <button
@@ -224,15 +230,19 @@ export function JSONFormatter() {
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition-all shadow-sm"
           >
             <Wand2 className="h-3.5 w-3.5" />
-            <span className="text-sm font-medium whitespace-nowrap">Format</span>
+            <span className="text-sm font-medium whitespace-nowrap">
+              Format
+            </span>
           </button>
-          
+
           {!autoFormat && (
             <button
               onClick={handleValidate}
               className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition-all shadow-sm"
             >
-              <span className="text-sm font-medium whitespace-nowrap">Validate</span>
+              <span className="text-sm font-medium whitespace-nowrap">
+                Validate
+              </span>
             </button>
           )}
 
@@ -241,7 +251,9 @@ export function JSONFormatter() {
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white dark:bg-white/5 border border-slate-200 dark:border-white/15 hover:bg-slate-50 dark:hover:bg-white/10 transition-all"
           >
             <Minimize2 className="h-3.5 w-3.5" />
-            <span className="text-sm font-medium whitespace-nowrap">Minify</span>
+            <span className="text-sm font-medium whitespace-nowrap">
+              Minify
+            </span>
           </button>
 
           <button
@@ -249,7 +261,9 @@ export function JSONFormatter() {
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white dark:bg-white/5 border border-slate-200 dark:border-white/15 hover:bg-slate-50 dark:hover:bg-white/10 transition-all"
           >
             <SortAsc className="h-3.5 w-3.5" />
-            <span className="text-sm font-medium whitespace-nowrap">Sort Keys</span>
+            <span className="text-sm font-medium whitespace-nowrap">
+              Sort Keys
+            </span>
           </button>
           <button
             onClick={() => handleSort(true)}
@@ -265,12 +279,14 @@ export function JSONFormatter() {
             <Trash2 className="h-3.5 w-3.5" />
             <span className="text-sm font-medium whitespace-nowrap">Clear</span>
           </button>
-          
+
           <button
             onClick={handleSample}
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white dark:bg-white/5 border border-slate-200 dark:border-white/15 hover:bg-slate-50 dark:hover:bg-white/10 transition-all"
           >
-            <span className="text-sm font-medium whitespace-nowrap text-slate-600 dark:text-zinc-400">Load Sample</span>
+            <span className="text-sm font-medium whitespace-nowrap text-slate-600 dark:text-zinc-400">
+              Load Sample
+            </span>
           </button>
         </div>
 
@@ -292,7 +308,7 @@ export function JSONFormatter() {
           <div className="h-4 w-[1px] bg-slate-300 dark:bg-zinc-700 hidden sm:block" />
 
           <div className="flex items-center gap-3">
-             <label
+            <label
               htmlFor="indent"
               className="text-sm font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500"
             >

@@ -57,7 +57,7 @@ export default function UuidGeneratorPage() {
   ];
 
   return (
-    <div className="flex flex-col h-full p-6 space-y-6">
+    <div className="flex flex-col h-full space-y-6">
       <ToolHeader
         title="UUID Generator"
         description="Generate universally unique identifiers (UUID v4)"

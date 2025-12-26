@@ -10,18 +10,17 @@ import {
   ChevronRight,
   CloudOff,
   Dumbbell,
-  MapPin,
   ShieldCheck,
   Sparkles,
   TrendingUp,
   UserCheck,
   Compass,
-  Heart,
   MessageSquare,
   Music,
   Terminal,
 } from "lucide-react";
 import { Footer } from "@/components/common/Footer";
+import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "About Us - DevSwiftTools | Privacy-First Developer Utilities",
@@ -137,8 +136,9 @@ export default function AboutPage() {
       <div className="min-h-screen bg-slate-50 dark:bg-[#0B1120] text-slate-900 dark:text-slate-200 transition-colors duration-300 relative overflow-hidden ">
         
         {/* Grid Background Decor */}
-        <div className="absolute inset-0 z-0 h-full w-full bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] pointer-events-none"></div>
-        <div className="relative z-10 max-w-360 mx-auto px-6 py-24 space-y-32">
+                <div className="absolute inset-0 z-0 h-full w-full bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-size-[24px_24px] mask-[radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] pointer-events-none"></div>
+
+        <div className="relative z-10 max-w-300 mx-auto px-6 py-24 space-y-32">
           
           {/* 1. HERO SECTION - Updated gradient styling */}
           <header className="text-center space-y-6 max-w-4xl mx-auto pt-10">
@@ -187,7 +187,7 @@ export default function AboutPage() {
               </div>
 
               {/* Card 3: Zero-Data Guarantee (The Solution) - Highlighted */}
-              <div className="flex flex-col p-8 rounded-3xl bg-white dark:bg-slate-900/40 border border-slate-100 dark:border-slate-800 shadow-xl border-indigo-500/50">
+              <div className="flex flex-col p-8 rounded-3xl bg-white dark:bg-slate-900/40 border border-slate-100 dark:border-slate-800 shadow-xl ">
                 <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 flex items-center justify-center text-indigo-600 mb-6">
                   <ShieldCheck size={22} />
                 </div>
@@ -247,7 +247,7 @@ export default function AboutPage() {
               </div>
 
               <h2 className="text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-6">
-                Built for the <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-500">Security-Conscious</span> Developer.
+                Built for the <span className="text-transparent bg-clip-text bg-linear-to-r from-indigo-600 to-purple-500">Security-Conscious</span> Developer.
               </h2>
 
               <div className="space-y-4 text-slate-600 dark:text-slate-400 leading-relaxed">
@@ -270,7 +270,7 @@ export default function AboutPage() {
                 {/* Profile Card */}
                 <div className="p-6 rounded-3xl bg-white dark:bg-slate-800 shadow-sm border border-slate-200 dark:border-slate-700">
                   <div className="flex items-center gap-4 mb-4">
-                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold text-xl">
+                    <div className="w-12 h-12 rounded-2xl bg-linear-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold text-xl">
                       FS
                     </div>
                     <div>
@@ -301,13 +301,13 @@ export default function AboutPage() {
 
               {/* Contact / CTA */}
               <div className="mt-12 space-y-4">
-                <button className="w-full group flex items-center justify-between p-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white transition-all hover:ring-4 hover:ring-indigo-500/20">
+                <Link href="mailto:devswifttools@gmail.com" className="w-full group flex items-center justify-between p-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white transition-all hover:ring-4 hover:ring-indigo-500/20">
                   <div className="flex items-center gap-3">
                     <MessageSquare size={18} />
                     <span className="font-bold">Share Feedback</span>
                   </div>
                   <TrendingUp size={18} className="opacity-50 group-hover:translate-x-1 transition-transform" />
-                </button>
+                </Link>
               </div>
 
             </div>
@@ -322,14 +322,14 @@ export default function AboutPage() {
             <p className="text-lg text-slate-500 dark:text-slate-400 mb-8 max-w-xl mx-auto">
               Found a bug, have a feature idea, or just want to collaborate? Your feedback drives our development.
             </p>
-            <a
-              href="mailto:support@devswifttools.com"
+            <Link
+              href="mailto:devswifttools@gmail.com"
               className="inline-flex items-center px-8 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full font-bold text-sm shadow-xl shadow-indigo-600/20 transition-all group"
             >
               <Mail className="size-5 mr-3" />
               Get in Touch
               <ChevronRight size={16} className="ml-2 group-hover:translate-x-1 transition-transform" />
-            </a>
+            </Link>
           </section>
         </div>
 

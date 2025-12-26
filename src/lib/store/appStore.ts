@@ -53,6 +53,8 @@ export interface SqlFormatterState extends FormatterState {
   dialect: 'mysql' | 'postgresql' | 'sqlite' | 'mssql';
 }
 
+export interface HtmlFormatterState extends FormatterState {}
+
 export interface ConverterState {
   input: string;
   output: string;
@@ -93,6 +95,9 @@ export interface AppState {
 
   sqlFormatterState: SqlFormatterState;
   setSqlFormatterState: (state: Partial<SqlFormatterState>) => void;
+
+  htmlFormatterState: HtmlFormatterState;
+  setHtmlFormatterState: (state: Partial<HtmlFormatterState>) => void;
 
   // Converter states
   jsonToXmlState: ConverterState;
@@ -159,6 +164,10 @@ const DEFAULT_SQL_FORMATTER_STATE: SqlFormatterState = {
   dialect: 'mysql',
 };
 
+const DEFAULT_HTML_FORMATTER_STATE: HtmlFormatterState = {
+  ...DEFAULT_FORMATTER_STATE,
+};
+
 const DEFAULT_CONVERTER_STATE: ConverterState = {
   input: '',
   output: '',
@@ -175,6 +184,7 @@ const INITIAL_STATE = {
   yamlFormatterState: DEFAULT_YAML_FORMATTER_STATE,
   json5FormatterState: DEFAULT_JSON5_FORMATTER_STATE,
   sqlFormatterState: DEFAULT_SQL_FORMATTER_STATE,
+  htmlFormatterState: DEFAULT_HTML_FORMATTER_STATE,
   jsonToXmlState: DEFAULT_CONVERTER_STATE,
   xmlToJsonState: DEFAULT_CONVERTER_STATE,
   jsonToYamlState: DEFAULT_CONVERTER_STATE,
@@ -377,6 +387,18 @@ export const useAppStore = create<AppState>()(
         }
         set((state) => ({
           sqlFormatterState: { ...state.sqlFormatterState, ...newState },
+        }));
+      },
+
+      // HTML Formatter State
+      setHtmlFormatterState: (newState) => {
+        const state = get();
+        if (!state.settings.useLocalStorage) {
+          set({ htmlFormatterState: DEFAULT_HTML_FORMATTER_STATE });
+          return;
+        }
+        set((state) => ({
+          htmlFormatterState: { ...state.htmlFormatterState, ...newState },
         }));
       },
 

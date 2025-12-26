@@ -155,7 +155,7 @@ const darkThemeSettings = {
   gutterForeground: '#64748b',
   gutterBorder: '#EDF1F6',
   gutterActiveForeground: '#ffffff',
-  lineHighlight: '#171717',
+  lineHighlight: '#050c1f',
   activeLineGutterBg: 'transparent',
 }
 

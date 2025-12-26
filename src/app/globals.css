@@ -54,8 +54,8 @@
     font-family: var(--font-inter), sans-serif;
   }
 
-  .font-montserrat {
-    font-family: var(--font-montserrat), sans-serif;
+  .font-audiowide {
+    font-family: var(--font-audiowide), sans-serif !important;
   }
 
   .font-open-sans {

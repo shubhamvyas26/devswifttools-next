@@ -7,6 +7,7 @@
 
 import { Copy, Check } from 'lucide-react';
 import { useState } from 'react';
+import { EditorPanel } from '../formatters/EditorLayout';
 
 interface ToolOutputProps {
   value: string;
@@ -38,22 +39,17 @@ export function ToolOutput({
   };
 
   return (
-    <div className={`flex flex-col ${className}`}>
-      <div className="flex items-center justify-between mb-2">
-        {label && (
-          <label className="block text-sm font-medium text-gray-900 dark:text-gray-100">
-            {label}
-          </label>
-        )}
-        {value && (
-          <button
+    <EditorPanel 
+      title={label || ""}
+      showButtons={!!value}
+      buttonsDiv={<button
             onClick={handleCopy}
             className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium
               bg-white/70 dark:bg-[#030712]/70 
               backdrop-blur-xl 
-              border border-slate-200/60 dark:border-white/15 
               rounded-lg
               text-gray-700 dark:text-gray-300
+              focus:outline-none
               hover:bg-gray-50 dark:hover:bg-gray-800
               transition-all duration-200"
           >
@@ -68,10 +64,8 @@ export function ToolOutput({
                 Copy
               </>
             )}
-          </button>
-        )}
-      </div>
-      <textarea
+          </button>}
+          codeSnippet={<textarea
         value={value}
         placeholder={placeholder}
         readOnly
@@ -79,14 +73,13 @@ export function ToolOutput({
         className="w-full px-4 py-3 font-mono text-sm 
           bg-white/70 dark:bg-[#030712]/70 
           backdrop-blur-xl 
-          border border-slate-200/60 dark:border-white/15 
-          rounded-xl 
           text-gray-900 dark:text-gray-100 
           placeholder-gray-400 dark:placeholder-gray-500
           resize-none
           cursor-default
+          outline-none
           transition-all duration-200"
-      />
-    </div>
+      />}
+    ></EditorPanel>
   );
 }

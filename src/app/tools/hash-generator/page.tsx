@@ -46,7 +46,7 @@ export default function HashGeneratorPage() {
   ];
 
   return (
-    <div className="flex flex-col h-full p-6 space-y-6">
+    <div className="flex flex-col h-full space-y-6">
       <ToolHeader
         title="SHA-256 Hash Generator"
         description="Generate SHA-256 cryptographic hashes from text"

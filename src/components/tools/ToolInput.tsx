@@ -6,6 +6,7 @@
  */
 
 import { useEffect, useRef } from 'react';
+import { EditorPanel } from '../formatters/EditorLayout';
 
 interface ToolInputProps {
   value: string;
@@ -37,13 +38,10 @@ export function ToolInput({
   }, [value, autoResize]);
 
   return (
-    <div className={`flex flex-col ${className}`}>
-      {label && (
-        <label className="block text-sm font-medium text-gray-900 dark:text-gray-100 mb-2">
-          {label}
-        </label>
-      )}
-      <textarea
+    <EditorPanel
+      title={label || ""}
+      codeSnippet={
+        <textarea
         ref={textareaRef}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -52,15 +50,14 @@ export function ToolInput({
         className="w-full px-4 py-3 font-mono text-sm 
           bg-white/70 dark:bg-[#030712]/70 
           backdrop-blur-xl 
-          border border-slate-200/60 dark:border-white/15 
-          rounded-xl 
           text-gray-900 dark:text-gray-100 
           placeholder-gray-400 dark:placeholder-gray-500
-          focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400
+          focus:outline-none
           resize-none
           transition-all duration-200"
         style={autoResize ? { overflow: 'hidden' } : undefined}
       />
-    </div>
+      }
+    />
   );
 }

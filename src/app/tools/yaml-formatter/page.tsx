@@ -32,7 +32,7 @@ export default function YAMLFormatterPage() {
         {/* SEO Content (visible to search engines, visually hidden) */}
         <article className="sr-only">
           <header>
-            <h1>YAML Formatter & Validator - Free Online YAML Beautifier</h1>
+            <h1>YAML Formatter & Validator</h1>
             <p>
               Free online YAML formatter and validator. Format, beautify, and validate
               YAML files instantly with syntax highlighting. Convert between YAML and JSON.

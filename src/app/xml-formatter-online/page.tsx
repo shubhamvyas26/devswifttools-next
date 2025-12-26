@@ -20,7 +20,6 @@ import { FooterSection } from "@/components/formatters/FooterSection";
  * Focuses on professional aesthetics, readability, and conversion.
  */
 
-
 const FeatureCardItems: FeatureItem[] = [
   {
     icon: ShieldCheck,

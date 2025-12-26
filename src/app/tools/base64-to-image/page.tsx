@@ -10,6 +10,7 @@ import { ToolHeader } from '@/components/tools/ToolHeader';
 import { ToolInput } from '@/components/tools/ToolInput';
 import { ToolActions, ToolAction } from '@/components/tools/ToolActions';
 import { Image as ImageIcon, RotateCcw, Download } from 'lucide-react';
+import { EditorPanel } from '@/components/formatters/EditorLayout';
 
 export default function Base64ToImagePage() {
   const [input, setInput] = useState('');
@@ -75,7 +76,7 @@ export default function Base64ToImagePage() {
   ];
 
   return (
-    <div className="flex flex-col h-full p-6 space-y-6">
+    <div className="flex flex-col h-full space-y-6">
       <ToolHeader
         title="Base64 to Image Converter"
         description="Decode Base64 encoded strings to display and download images"
@@ -83,26 +84,22 @@ export default function Base64ToImagePage() {
 
       <ToolActions actions={actions} />
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <ToolInput
           value={input}
           onChange={setInput}
           label="Base64 Input"
           placeholder="data:image/png;base64,iVBORw0KGgoAAAANS..."
-          rows={15}
+          rows={20}
         />
-
-        <div className="flex flex-col">
-          <label className="block text-sm font-medium text-gray-900 dark:text-gray-100 mb-2">
-            Image Preview
-          </label>
-          <div className="flex-1 p-4
+        <EditorPanel 
+          title='Image Preview'
+          codeSnippet={<div className="flex-1 p-4
             bg-white/70 dark:bg-[#030712]/70
             backdrop-blur-xl
-            border border-slate-200/60 dark:border-white/15
-            rounded-xl
             flex items-center justify-center
-            min-h-[300px]">
+            h-full
+            min-h-75">
             {error && (
               <p className="text-red-600 dark:text-red-400">{error}</p>
             )}
@@ -110,7 +107,7 @@ export default function Base64ToImagePage() {
               <img
                 src={imageUrl}
                 alt="Decoded"
-                className="max-w-full max-h-[500px] object-contain rounded-lg"
+                className="max-w-full max-h-125 object-contain rounded-lg"
               />
             )}
             {!imageUrl && !error && (
@@ -118,8 +115,8 @@ export default function Base64ToImagePage() {
                 Image preview will appear here...
               </p>
             )}
-          </div>
-        </div>
+          </div>}
+        />
       </div>
     </div>
   );

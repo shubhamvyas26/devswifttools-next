@@ -170,3 +170,36 @@ export const sqlAdditionalInfo: AdditionalInfoItem[] = [
     iconColor: "text-emerald-600 dark:text-emerald-400",
   },
 ]
+
+export const htmlAdditionalInfo: AdditionalInfoItem[] = [
+  {
+    title: "Code Formatting",
+    description: "Beautify HTML with proper indentation, tag alignment, and consistent structure.",
+    icon: RefreshCcw,
+    iconColor: "text-blue-600 dark:text-blue-400",
+  },
+  {
+    title: "Smart Cleanup",
+    description: "Automatically fixes common HTML issues and normalizes tag casing and attributes.",
+    icon: Wand2,
+    iconColor: "text-purple-600 dark:text-purple-400",
+  },
+  {
+    title: "Syntax Validation",
+    description: "Detects unclosed tags, invalid nesting, and malformed HTML for quick fixes.",
+    icon: ShieldCheck,
+    iconColor: "text-cyan-600 dark:text-cyan-400",
+  },
+  {
+    title: "Fast Processing",
+    description: "Formats large HTML documents instantly using browser-native parsing.",
+    icon: Zap,
+    iconColor: "text-amber-600 dark:text-amber-400",
+  },
+  {
+    title: "Quick Export",
+    description: "Copy formatted or minified HTML output instantly for web development.",
+    icon: Copy,
+    iconColor: "text-emerald-600 dark:text-emerald-400",
+  },
+]

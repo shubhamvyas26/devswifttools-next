@@ -1,11 +1,16 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { ToolHeader } from '@/components/tools/ToolHeader';
-import { ToolActions, ToolAction } from '@/components/tools/ToolActions';
-import { PlaceholderSidebar } from '@/components/tools/PlaceholderSidebar';
-import { Wand2, RotateCcw, Copy, Check, Download } from 'lucide-react';
-import { generateFromSchema, isValidJSON } from '@/lib/generators/schemaGenerator';
+import { useState } from "react";
+import { ToolHeader } from "@/components/tools/ToolHeader";
+import { ToolActions, ToolAction } from "@/components/tools/ToolActions";
+import { PlaceholderSidebar } from "@/components/tools/PlaceholderSidebar";
+import { Wand2, RotateCcw, Copy, Check, Download } from "lucide-react";
+import {
+  generateFromSchema,
+  isValidJSON,
+} from "@/lib/generators/schemaGenerator";
+import CodeEditor from "@/components/common/CodeEditor";
+import { EditorPanel } from "@/components/formatters/EditorLayout";
 
 const defaultSchema = `{
   "users": [
@@ -40,33 +45,48 @@ const defaultSchema = `{
 
 export default function SchemaGeneratorPage() {
   const [schemaInput, setSchemaInput] = useState(defaultSchema);
-  const [generatedOutput, setGeneratedOutput] = useState('');
-  const [error, setError] = useState('');
+  const [generatedOutput, setGeneratedOutput] = useState("");
+  const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
+  const [count, setCount] = useState(1);
+
+  const handleCount = (value) => {
+    if (value > 50) {
+      setCount(50);
+      return;
+    }
+
+    setCount(value);
+  };
 
   const handleGenerate = () => {
-    setError('');
-    setGeneratedOutput('');
+    setError("");
+    setGeneratedOutput("");
 
     // Validate JSON
     if (!isValidJSON(schemaInput)) {
-      setError('Invalid JSON schema. Please check your syntax.');
+      setError("Invalid JSON schema. Please check your syntax.");
       return;
     }
 
     try {
       const schema = JSON.parse(schemaInput);
-      const generated = generateFromSchema(schema);
-      setGeneratedOutput(JSON.stringify(generated, null, 2));
+      const output: any[] = [];
+      for (let i = 1; i <= count; i++) {
+        const generated = generateFromSchema(schema);
+        output.push(generated);
+      }
+
+      setGeneratedOutput(JSON.stringify(output, null, 2));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to generate data');
+      setError(err instanceof Error ? err.message : "Failed to generate data");
     }
   };
 
   const handleReset = () => {
     setSchemaInput(defaultSchema);
-    setGeneratedOutput('');
-    setError('');
+    setGeneratedOutput("");
+    setError("");
     setCopied(false);
   };
 
@@ -78,18 +98,18 @@ export default function SchemaGeneratorPage() {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch (err) {
-      console.error('Failed to copy:', err);
+      console.error("Failed to copy:", err);
     }
   };
 
   const handleDownload = () => {
     if (!generatedOutput) return;
 
-    const blob = new Blob([generatedOutput], { type: 'application/json' });
+    const blob = new Blob([generatedOutput], { type: "application/json" });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
+    const a = document.createElement("a");
     a.href = url;
-    a.download = 'generated-mock-data.json';
+    a.download = "generated-mock-data.json";
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -98,65 +118,88 @@ export default function SchemaGeneratorPage() {
 
   const actions: ToolAction[] = [
     {
-      label: 'Generate',
+      label: "Generate",
       onClick: handleGenerate,
       icon: Wand2,
-      variant: 'primary',
+      variant: "primary",
       disabled: !schemaInput.trim(),
     },
     {
-      label: copied ? 'Copied!' : 'Copy',
+      label: copied ? "Copied!" : "Copy",
       onClick: handleCopy,
       icon: copied ? Check : Copy,
-      variant: 'secondary',
+      variant: "secondary",
       disabled: !generatedOutput,
     },
     {
-      label: 'Download',
+      label: "Download",
       onClick: handleDownload,
       icon: Download,
-      variant: 'secondary',
+      variant: "secondary",
       disabled: !generatedOutput,
     },
     {
-      label: 'Reset',
+      label: "Reset",
       onClick: handleReset,
       icon: RotateCcw,
-      variant: 'secondary',
+      variant: "secondary",
     },
   ];
 
   return (
-    <div className="flex h-full">
+    <div className="flex h-full min-h-screen max-sm:flex-col">
       {/* Main Content */}
-      <div className="flex-1 flex flex-col p-6 space-y-6 overflow-auto">
+      <div className="flex-1 flex flex-col pr-4 space-y-6 overflow-auto">
         <ToolHeader
           title="Schema-Based Mock Data Generator"
           description="Create realistic mock data by defining a JSON schema with placeholders. Click on placeholders in the sidebar to copy them."
         />
 
         <ToolActions actions={actions} />
-
         {/* Schema Input */}
-        <div className="flex-1 flex flex-col min-h-0">
-          <label className="block text-sm font-medium text-gray-900 dark:text-gray-100 mb-2">
-            JSON Schema (with {'{{placeholders}}'})
-          </label>
-          <textarea
-            value={schemaInput}
-            onChange={(e) => setSchemaInput(e.target.value)}
-            placeholder="Enter your JSON schema with {{placeholder}} tokens..."
-            className="flex-1 min-h-[300px] px-4 py-3 font-mono text-sm
-              bg-white/70 dark:bg-[#030712]/70
-              backdrop-blur-xl
-              border border-slate-200/60 dark:border-white/15
-              rounded-xl
-              text-gray-900 dark:text-gray-100
-              placeholder-gray-400 dark:placeholder-gray-500
-              focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400
-              resize-none
-              transition-all duration-200"
-          />
+        <div className="flex-1 flex flex-col min-h-0 text-sm">
+          <EditorPanel
+            codeSnippet={
+              <CodeEditor
+                value={schemaInput}
+                onChange={setSchemaInput}
+                language="json"
+              />
+            }
+            title="JSON Schema (with {'{{placeholders}}'})"
+            showButtons={true}
+            buttonsDiv={
+              <div className="flex items-center gap-3">
+                <label
+                  htmlFor="indent"
+                  className="text-sm font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500"
+                >
+                  Count
+                </label>
+                <div className="relative group">
+                  <input
+                    id="indent"
+                    type="number"
+                    min={0}
+                    max={50}
+                    value={count}
+                    onChange={(e) => handleCount(Number(e.target.value) || 1)}
+                    className="
+                  w-16 rounded-md
+                  bg-white dark:bg-zinc-900
+                  border border-zinc-200 dark:border-zinc-800
+                  py-1 pl-2
+                  text-sm font-mono text-zinc-900 dark:text-zinc-100
+                  outline-none
+                  focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10
+                  transition-all
+                  appearance-none
+                "
+                  />
+                </div>
+              </div>
+            }
+          ></EditorPanel>
         </div>
 
         {/* Error Display */}
@@ -168,20 +211,20 @@ export default function SchemaGeneratorPage() {
 
         {/* Generated Output */}
         {generatedOutput && (
-          <div className="flex-1 flex flex-col min-h-0">
-            <label className="block text-sm font-medium text-gray-900 dark:text-gray-100 mb-2">
-              Generated Mock Data
-            </label>
-            <pre className="flex-1 min-h-[300px] px-4 py-3 font-mono text-sm
-              bg-white/70 dark:bg-[#030712]/70
-              backdrop-blur-xl
-              border border-slate-200/60 dark:border-white/15
-              rounded-xl
-              text-gray-900 dark:text-gray-100
-              overflow-auto
-              transition-all duration-200">
-              {generatedOutput}
-            </pre>
+          <div className="flex-1 flex flex-col min-h-0 text-sm">
+            <EditorPanel
+              codeSnippet={
+                <CodeEditor
+                  value={generatedOutput}
+                  onChange={() => {}}
+                  language="json"
+                  readOnly={true}
+                />
+              }
+              title="Generated Mock Data"
+              showCopy={!!generatedOutput}
+              output={generatedOutput}
+            ></EditorPanel>
           </div>
         )}
 
@@ -192,7 +235,13 @@ export default function SchemaGeneratorPage() {
           </h4>
           <ul className="text-sm text-blue-800 dark:text-blue-200 space-y-1 list-disc list-inside">
             <li>Define your JSON schema structure</li>
-            <li>Use <code className="px-1 py-0.5 bg-blue-100 dark:bg-blue-900/50 rounded">{'{{placeholder}}'}</code> tokens for data fields</li>
+            <li>
+              Use{" "}
+              <code className="px-1 py-0.5 bg-blue-100 dark:bg-blue-900/50 rounded">
+                {"{{placeholder}}"}
+              </code>{" "}
+              tokens for data fields
+            </li>
             <li>Browse 200+ placeholders in the sidebar</li>
             <li>Click the copy icon to copy any placeholder token</li>
             <li>Click Generate to create realistic mock data</li>
@@ -202,7 +251,7 @@ export default function SchemaGeneratorPage() {
       </div>
 
       {/* Right Sidebar */}
-      <div className="w-80 shrink-0">
+      <div className="max-w-80 max-sm:max-w-full max-sm:max-h-100 max-sm:overflow-auto md:sticky max-h-screen right-0 top-14 shrink-0">
         <PlaceholderSidebar />
       </div>
     </div>

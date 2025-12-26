@@ -1,25 +1,15 @@
 import Link from 'next/link';
 import {
-  CheckSquare,
-  GitCompare,
-  Rocket,
   FlaskConical,
-  Cpu,
   Terminal,
   ChevronRight,
-  Clock,
-  LucideIcon,
-  Sun,
-  Moon,
   ShieldCheck,
   Lock,
   CloudOff,
-  UserCheck,
   Key,
   Database,
   Code2,
   FileText,
-  Binary,
   Braces,
   Hash,
   Type,
@@ -98,45 +88,6 @@ export const metadata: Metadata = {
   },
 };
 
-/* ---------------- TYPES ---------------- */
-
-interface FeatureItem {
-  icon: LucideIcon;
-  title: string;
-  description: string;
-  linkText: string;
-  route: string;
-  gradient: string;
-}
-
-interface RoadmapItem {
-  icon: LucideIcon;
-  title: string;
-  description: string;
-  color: string;
-  status: string;
-  progress: number;
-}
-
-/* ---------------- TYPES ---------------- */
-
-interface ToolItem {
-  icon: LucideIcon;
-  title: string;
-  description: string;
-  route: string;
-  gradient: string;
-}
-
-interface RoadmapItem {
-  icon: LucideIcon;
-  title: string;
-  description: string;
-  color: string;
-  status: string;
-  progress: number;
-}
-
 /* ---------------- DATA ---------------- */
 
 const TOOL_CATEGORIES = {
@@ -194,9 +145,9 @@ export default function App() {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-[#0B1120] text-slate-900 dark:text-slate-200 transition-colors duration-300 relative overflow-hidden ">
       {/* Background Decor */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:32px_32px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] pointer-events-none" />
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-size-[32px_32px] mask-[radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] pointer-events-none" />
 
-      <main className="relative z-10 max-w-360 mx-auto px-6 pt-24 pb-32">
+      <main className="relative z-10 max-w-300 mx-auto px-6 pt-24 pb-32">
         
         {/* HERO SECTION */}
         <section className="text-center mb-32">
@@ -212,7 +163,7 @@ export default function App() {
             A privacy-first suite of tools for data manipulation. No server logs, no tracking—just pure browser-based efficiency.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
-            <Link href="#tools" className="px-8 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full font-bold text-sm shadow-xl shadow-indigo-600/20 transition-all flex items-center gap-2 group">
+            <Link href="/tools/json-formatter" className="px-8 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-full font-bold text-sm shadow-xl shadow-indigo-600/20 transition-all flex items-center gap-2 group">
               Get Started <ChevronRight size={16} className="group-hover:translate-x-1 transition-transform" />
             </Link>
             <Link href="/docs" className="px-8 py-3.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-400 rounded-full font-bold text-sm transition-all">

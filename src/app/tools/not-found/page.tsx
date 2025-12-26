@@ -61,7 +61,7 @@ export default function NotFound() {
             </h2>
             <h1 className="text-4xl md:text-6xl font-extrabold text-slate-900 dark:text-white leading-tight">
               Page Not <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-purple-500">
+              <span className="text-transparent bg-clip-text bg-linear-to-r from-indigo-600 to-purple-500">
                 Found.
               </span>
             </h1>

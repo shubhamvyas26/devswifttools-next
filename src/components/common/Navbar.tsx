@@ -37,14 +37,14 @@ export function Navbar() {
 
   return (
     <nav className="h-14 fixed top-0 w-full bg-white/70 dark:bg-[#030712]/70 backdrop-blur-xl border-b border-slate-200/60 dark:border-white/15 z-50">
-      <div className="h-full max-w-360 mx-auto px-4 sm:px-6 flex items-center justify-between">
+      <div className="h-full max-w-300 mx-auto px-4 sm:px-6 flex items-center justify-between">
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2.5 group">
-          <div className="relative flex items-center justify-center w-7 h-7 bg-indigo-600 dark:bg-indigo-500 rounded-lg group-hover:scale-105 transition-transform">
-            <span className="text-white font-bold text-sm">&lt;/&gt;</span>
+          <div className="relative flex items-center justify-center w-7 h-7 group-hover:scale-105 transition-transform">
+            <img src="/images/android-chrome-512x512.png" alt="DevSwiftTools" className="w-6 h-6 rounded" />
           </div>
-          <span className="font-bold text-base tracking-tight text-slate-900 dark:text-gray-100">
-            DevSwiftTools
+          <span className="text-[16px] font-black font-audiowide tracking-tight text-slate-700 dark:text-gray-100">
+            DevSwift<span className="text-indigo-600">Tools</span>
           </span>
         </Link>
 

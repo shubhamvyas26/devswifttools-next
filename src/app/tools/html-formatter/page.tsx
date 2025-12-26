@@ -5,6 +5,7 @@ import {
   TOOL_METADATA,
   generateToolSchema,
 } from '@/lib/seo/metadata';
+import { HTMLFormatter } from '@/components/formatters/HTMLFormatter';
 
 export const metadata: Metadata = generateToolMetadata(TOOL_METADATA.htmlFormatter);
 
@@ -24,7 +25,7 @@ export default function HTMLFormatterPage() {
       {/* SEO Content (visible to search engines, visually hidden) */}
       <article className="sr-only">
         <header>
-          <h1>HTML Formatter & Beautifier - Free Online HTML Prettifier</h1>
+          <h1>HTML Formatter & Beautifier</h1>
           <p>
             Free online HTML formatter and beautifier. Format, prettify, minify, and validate HTML code
             instantly with syntax highlighting. Privacy-first, all processing in your browser.
@@ -76,12 +77,7 @@ export default function HTMLFormatterPage() {
 
       {/* Actual Tool Interface */}
       <div className="flex flex-col">
-        <div className="p-8">
-          <h1 className="text-2xl font-bold">HTML Formatter</h1>
-          <p className="text-gray-600 dark:text-gray-400 mt-2">
-            HTML Formatter component coming soon...
-          </p>
-        </div>
+        <HTMLFormatter />
       </div>
     </>
   );

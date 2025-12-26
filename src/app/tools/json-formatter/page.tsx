@@ -31,7 +31,7 @@ export default function JSONFormatterPage() {
       {/* SEO Content (visible to search engines, visually hidden) */}
         <article className="sr-only">
           <header>
-            <h1>JSON Formatter & Validator - Free Online JSON Beautifier</h1>
+            <h1>JSON Formatter & Validator</h1>
             <p>
               Free online JSON formatter, beautifier, and validator. Format, prettify,
               minify, and validate JSON instantly with syntax highlighting. 100%

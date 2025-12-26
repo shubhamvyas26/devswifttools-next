@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import { Terminal, Shield, Zap, Lock, BookOpen } from 'lucide-react';
-import { TOOLS_REGISTRY, TOOL_CATEGORIES, getToolsByCategory } from '@/data/tools.registry';
+import { Terminal, Shield, Zap, Lock } from 'lucide-react';
+import {  TOOL_CATEGORIES, getToolsByCategory } from '@/data/tools.registry';
 import { ToolDocSection } from '@/components/docs/ToolDocSection';
 import { DocsSidebar } from '@/components/docs/DocsSidebar';
 import { Footer } from '@/components/common/Footer';
@@ -68,7 +68,7 @@ export default function DocsPage() {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-[#0B1120] text-slate-900 dark:text-slate-200 transition-colors duration-300">
       {/* Hero Section */}
-      {/* <section className="border-b border-slate-200/60 dark:border-white/15 bg-gradient-to-br from-indigo-50 via-white to-purple-50 dark:from-gray-900 dark:via-[#030712] dark:to-indigo-950/20">
+      {/* <section className="border-b border-slate-200/60 dark:border-white/15 bg-linear-to-br from-indigo-50 via-white to-purple-50 dark:from-gray-900 dark:via-[#030712] dark:to-indigo-950/20">
         <div className="max-w-360 mx-auto px-6 py-16">
           <div className="max-w-3xl">
             <div className="flex items-center gap-3 mb-4">
@@ -86,7 +86,8 @@ export default function DocsPage() {
           </div>
         </div>
       </section> */}
-      {/* <div className="absolute inset-0 z-0 h-full w-full bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] pointer-events-none"></div> */}
+      {/*         <div className="absolute inset-0 z-0 h-full w-full bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-size-[24px_24px] mask-[radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] pointer-events-none"></div>
+ */}
 
       {/* Main Content */}
       <div className=" mx-auto px-6">
@@ -252,13 +253,13 @@ export default function DocsPage() {
               </p>
               <div className="flex flex-wrap gap-4">
                 <a
-                  href="/contact"
+                  href="mailto:devswifttools@gmail.com"
                   className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg transition-colors"
                 >
                   Contact Support
                 </a>
                 <a
-                  href="https://github.com/devswifttools"
+                  href="https://github.com/shubhamvyas26/devswifttools/issues"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="px-6 py-3 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-900 dark:text-gray-100 font-semibold rounded-lg border border-gray-300 dark:border-gray-600 transition-colors"

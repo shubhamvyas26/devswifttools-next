@@ -25,6 +25,8 @@ import Checkbox from '../common/Checkbox';
 import AdditionalInfo from './AdditionalInfo';
 import { EditorPanel } from './EditorLayout';
 import { useAppStore } from '@/lib/store/appStore';
+import { ToolHeader } from '../tools/ToolHeader';
+import { TOOL_METADATA } from '@/lib/seo/metadata';
 
 export function XMLFormatter() {
   const { settings, xmlFormatterState, setXmlFormatterState } = useAppStore();
@@ -206,6 +208,11 @@ export function XMLFormatter() {
 
   return (
     <div className="w-full h-full flex flex-col">
+      <ToolHeader
+        title={TOOL_METADATA.xmlFormatter.title}
+        description={TOOL_METADATA.xmlFormatter.description}
+      />
+
       <div className="flex flex-wrap items-center justify-between gap-2 pb-4">
         
         {/* LEFT GROUP: Action Buttons */}

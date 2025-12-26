@@ -22,14 +22,13 @@ export function StructuredData({ type, data }: StructuredDataProps) {
         description:
           'Free online developer tools for formatting, converting, and generating data. Privacy-first, client-side processing.',
         sameAs: [
-          'https://github.com/devswifttools',
-          'https://twitter.com/devswifttools',
-          'https://linkedin.com/company/devswifttools',
+          'https://github.com/shubhamvyas26/devswifttools',
+          'https://www.linkedin.com/in/shubham-vyas-0659651a3/',
         ],
         contactPoint: {
           '@type': 'ContactPoint',
           contactType: 'Customer Support',
-          email: 'support@devswifttools.com',
+          email: 'devswifttools@gmail.com',
           availableLanguage: 'English',
         },
       };

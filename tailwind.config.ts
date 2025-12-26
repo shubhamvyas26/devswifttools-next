@@ -64,6 +64,7 @@ const config: Config = {
       fontFamily: {
         sans: ['var(--font-inter)', 'system-ui', 'sans-serif'],
         mono: ['Menlo', 'Monaco', 'Courier New', 'monospace'],
+        audiowide: ['var(--font-audiowide)', 'sans-serif'],
       },
       boxShadow: {
         'light-sm': '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
