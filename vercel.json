@@ -65,7 +65,7 @@
       ]
     },
     {
-      "source": "/(.*\\.(svg|jpg|jpeg|png|gif|ico|webp|woff|woff2|ttf|eot))",
+      "source": "/:path*\\.(svg|jpg|jpeg|png|gif|ico|webp|woff|woff2|ttf|eot)",
       "headers": [
         {
           "key": "Cache-Control",
