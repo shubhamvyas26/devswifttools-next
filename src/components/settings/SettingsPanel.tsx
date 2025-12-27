@@ -12,11 +12,13 @@
 import { useAppStore } from '@/lib/store/appStore';
 import { useTheme } from 'next-themes';
 import { useEffect, useState } from 'react';
+import { useToastStore } from '@/lib/store/toastStore';
 
 export function SettingsPanel() {
   const { settings, updateSettings, clearAllData } = useAppStore();
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
+  const { addToast } = useToastStore();
 
   // Prevent hydration mismatch
   useEffect(() => {
@@ -61,9 +63,13 @@ export function SettingsPanel() {
               id="localStorage"
               type="checkbox"
               checked={settings.useLocalStorage}
-              onChange={(e) =>
-                updateSettings({ useLocalStorage: e.target.checked })
-              }
+              onChange={(e) => {
+                updateSettings({ useLocalStorage: e.target.checked });
+                addToast(
+                  `localStorage ${e.target.checked ? 'enabled' : 'disabled'}`,
+                  'info'
+                );
+              }}
               className="ml-4 mt-1 h-5 w-5 rounded border-gray-300 text-brand-600 focus:ring-brand-500"
             />
           </div>
@@ -79,6 +85,7 @@ export function SettingsPanel() {
                     )
                   ) {
                     clearAllData();
+                    addToast('All data cleared successfully', 'success');
                   }
                 }}
                 className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors text-sm font-medium"
@@ -106,7 +113,10 @@ export function SettingsPanel() {
               {(['light', 'dark', 'system'] as const).map((themeOption) => (
                 <button
                   key={themeOption}
-                  onClick={() => setTheme(themeOption)}
+                  onClick={() => {
+                    setTheme(themeOption);
+                    addToast(`Theme changed to ${themeOption}`, 'success');
+                  }}
                   className={`px-4 py-2 rounded-lg border-2 transition-all ${
                     theme === themeOption
                       ? 'border-brand-600 bg-brand-50 dark:bg-brand-950 text-brand-700 dark:text-brand-300'
@@ -131,7 +141,10 @@ export function SettingsPanel() {
               {(['small', 'medium', 'large'] as const).map((size) => (
                 <button
                   key={size}
-                  onClick={() => updateSettings({ fontSize: size })}
+                  onClick={() => {
+                    updateSettings({ fontSize: size });
+                    addToast(`Font size changed to ${size}`, 'success');
+                  }}
                   className={`px-4 py-2 rounded-lg border-2 transition-all ${
                     settings.fontSize === size
                       ? 'border-brand-600 bg-brand-50 dark:bg-brand-950 text-brand-700 dark:text-brand-300'
@@ -170,7 +183,13 @@ export function SettingsPanel() {
               id="autoFormat"
               type="checkbox"
               checked={settings.autoFormat}
-              onChange={(e) => updateSettings({ autoFormat: e.target.checked })}
+              onChange={(e) => {
+                updateSettings({ autoFormat: e.target.checked });
+                addToast(
+                  `Auto format ${e.target.checked ? 'enabled' : 'disabled'}`,
+                  'success'
+                );
+              }}
               className="ml-4 mt-1 h-5 w-5 rounded border-gray-300 text-brand-600 focus:ring-brand-500"
             />
           </div>
@@ -192,9 +211,13 @@ export function SettingsPanel() {
               id="lineNumbers"
               type="checkbox"
               checked={settings.showLineNumbers}
-              onChange={(e) =>
-                updateSettings({ showLineNumbers: e.target.checked })
-              }
+              onChange={(e) => {
+                updateSettings({ showLineNumbers: e.target.checked });
+                addToast(
+                  `Line numbers ${e.target.checked ? 'shown' : 'hidden'}`,
+                  'success'
+                );
+              }}
               className="ml-4 mt-1 h-5 w-5 rounded border-gray-300 text-brand-600 focus:ring-brand-500"
             />
           </div>
@@ -211,7 +234,13 @@ export function SettingsPanel() {
               {(['txt', 'inherit'] as const).map((type) => (
                 <button
                   key={type}
-                  onClick={() => updateSettings({ downloadFileType: type })}
+                  onClick={() => {
+                    updateSettings({ downloadFileType: type });
+                    addToast(
+                      `Download file type set to ${type === 'txt' ? 'always .txt' : 'match type'}`,
+                      'success'
+                    );
+                  }}
                   className={`px-4 py-2 rounded-lg border-2 transition-all ${
                     settings.downloadFileType === type
                       ? 'border-brand-600 bg-brand-50 dark:bg-brand-950 text-brand-700 dark:text-brand-300'

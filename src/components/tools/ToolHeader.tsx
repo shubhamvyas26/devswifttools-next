@@ -10,13 +10,13 @@ interface ToolHeaderProps {
 
 export function ToolHeader({ title, description }: ToolHeaderProps) {
   return (
-    <div className="mb-6">
-      <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-2">
+    <div className="mb-4">
+      <h1 className="text-2xl font-extrabold text-gray-900 dark:text-gray-100">
         {title}
       </h1>
-      <p className="text-gray-600 dark:text-gray-400">
+      {/* <p className="text-gray-600 dark:text-gray-400">
         {description}
-      </p>
+      </p> */}
     </div>
   );
 }

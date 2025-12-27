@@ -4,6 +4,7 @@ import './globals.css';
 import { Providers } from './providers';
 import { Navbar } from '@/components/common/Navbar';
 import { StructuredData } from '@/components/seo/StructuredData';
+import { ToastContainer } from '@/components/common/ToastContainer';
 
 // Load fonts with Next.js optimization (better performance than link tags)
 const inter = Inter({
@@ -200,6 +201,7 @@ export default function RootLayout({
         <Providers>
           <Navbar />
           <main className='mt-14'>{children}</main>
+          <ToastContainer />
         </Providers>
       </body>
     </html>

@@ -19,7 +19,9 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 export interface AppSettings {
   useLocalStorage: boolean; // Toggle localStorage ON/OFF
   theme: 'light' | 'dark' | 'system';
-  autoFormat: boolean;
+  autoFormat: boolean; // Auto-format in formatter tools
+  autoConvert: boolean; // Auto-convert in encoder/decoder tools
+  autoGenerate: boolean; // Auto-generate in generator tools
   showLineNumbers: boolean;
   fontSize: 'small' | 'medium' | 'large';
   downloadFileType: 'txt' | 'inherit'; // Download as .txt or inherit file type (json->json, xml->xml)
@@ -129,7 +131,9 @@ export interface AppState {
 const DEFAULT_SETTINGS: AppSettings = {
   useLocalStorage: false, // Privacy-first: OFF by default
   theme: 'system',
-  autoFormat: true,
+  autoFormat: true, // Auto-format enabled by default for formatters
+  autoConvert: false, // Auto-convert disabled by default for converters
+  autoGenerate: false, // Auto-generate disabled by default for generators
   showLineNumbers: true,
   fontSize: 'small',
   downloadFileType: 'txt', // Default to .txt for compatibility

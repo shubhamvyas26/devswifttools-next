@@ -8,6 +8,7 @@
 import { Copy, Check } from 'lucide-react';
 import { useState } from 'react';
 import { EditorPanel } from '../formatters/EditorLayout';
+import { useToastStore } from '@/lib/store/toastStore';
 
 interface ToolOutputProps {
   value: string;
@@ -25,16 +26,19 @@ export function ToolOutput({
   rows = 10,
 }: ToolOutputProps) {
   const [copied, setCopied] = useState(false);
+  const { addToast } = useToastStore();
 
   const handleCopy = async () => {
     if (!value) return;
-    
+
     try {
       await navigator.clipboard.writeText(value);
       setCopied(true);
+      addToast('Copied to clipboard!', 'success');
       setTimeout(() => setCopied(false), 2000);
     } catch (error) {
       console.error('Failed to copy:', error);
+      addToast('Failed to copy to clipboard', 'error');
     }
   };
 

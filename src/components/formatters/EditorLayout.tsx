@@ -7,6 +7,7 @@
 
 import { Copy, Check } from "lucide-react";
 import { useState } from "react";
+import { useToastStore } from "@/lib/store/toastStore";
 export interface EditorPanelProps {
   title: string;
   codeSnippet: JSX.Element;
@@ -25,6 +26,7 @@ export function EditorPanel({
   output,
 }: EditorPanelProps) {
   const [copied, setCopied] = useState(false);
+  const { addToast } = useToastStore();
 
   const handleCopy = async () => {
     if (!output) return;
@@ -32,9 +34,11 @@ export function EditorPanel({
     try {
       await navigator.clipboard.writeText(output);
       setCopied(true);
+      addToast("Copied to clipboard!", "success");
       setTimeout(() => setCopied(false), 2000);
     } catch (error) {
       console.error("Failed to copy:", error);
+      addToast("Failed to copy to clipboard", "error");
     }
   };
   return (

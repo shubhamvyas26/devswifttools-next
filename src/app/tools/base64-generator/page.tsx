@@ -1,13 +1,16 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { ToolHeader } from '@/components/tools/ToolHeader';
 import { ToolInput } from '@/components/tools/ToolInput';
 import { ToolOutput } from '@/components/tools/ToolOutput';
 import { ToolActions, ToolAction } from '@/components/tools/ToolActions';
+import { Tabs, TabPanel } from '@/components/tools/Tabs';
 import { Lock, Unlock, RotateCcw } from 'lucide-react';
+import { useAppStore } from '@/lib/store/appStore';
 
 export default function Base64GeneratorPage() {
+  const { settings } = useAppStore();
   const [input, setInput] = useState('');
   const [output, setOutput] = useState('');
   const [mode, setMode] = useState<'encode' | 'decode'>('encode');
@@ -43,6 +46,30 @@ export default function Base64GeneratorPage() {
     setOutput('');
   };
 
+  // Auto-convert when autoConvert is enabled
+  useEffect(() => {
+    if (!settings.autoConvert || !input.trim()) {
+      if (!input.trim()) setOutput('');
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      handleProcess();
+    }, 300); // Debounce for 300ms
+
+    return () => clearTimeout(timer);
+  }, [input, mode, settings.autoConvert]);
+
+  const handleTabChange = (tabId: string) => {
+    setMode(tabId as 'encode' | 'decode');
+    setOutput(''); // Clear output when switching tabs
+  };
+
+  const tabs = [
+    { id: 'encode', label: 'Encode', icon: Lock },
+    { id: 'decode', label: 'Decode', icon: Unlock },
+  ];
+
   const actions: ToolAction[] = [
     {
       label: mode === 'encode' ? 'Encode' : 'Decode',
@@ -66,45 +93,52 @@ export default function Base64GeneratorPage() {
         description="Encode text to Base64 or decode Base64 strings"
       />
 
-      <div className="flex gap-4">
-        <button
-          onClick={() => { setMode('encode'); setOutput(''); }}
-          className={
-            mode === 'encode'
-              ? 'px-4 py-2 rounded-xl font-medium transition-all bg-indigo-600 text-white'
-              : 'px-4 py-2 rounded-xl font-medium transition-all bg-white/70 dark:bg-[#030712]/70 backdrop-blur-xl border border-slate-200/60 dark:border-white/15 text-gray-700 dark:text-gray-300'
-          }
-        >
-          Encode
-        </button>
-        <button
-          onClick={() => { setMode('decode'); setOutput(''); }}
-          className={
-            mode === 'decode'
-              ? 'px-4 py-2 rounded-xl font-medium transition-all bg-indigo-600 text-white'
-              : 'px-4 py-2 rounded-xl font-medium transition-all bg-white/70 dark:bg-[#030712]/70 backdrop-blur-xl border border-slate-200/60 dark:border-white/15 text-gray-700 dark:text-gray-300'
-          }
-        >
-          Decode
-        </button>
-      </div>
+      {/* Tabs for Encode/Decode */}
+      <Tabs tabs={tabs} activeTab={mode} onTabChange={handleTabChange} />
+
+      {/* Auto-convert indicator */}
+      {settings.autoConvert && (
+        <div className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2">
+          <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+          Auto-convert enabled
+        </div>
+      )}
 
       <ToolActions actions={actions} />
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <ToolInput
-          value={input}
-          onChange={setInput}
-          label={mode === 'encode' ? 'Text to Encode' : 'Base64 to Decode'}
-          placeholder={mode === 'encode' ? 'Enter text to encode...' : 'Enter Base64 string to decode...'}
-        />
+      <TabPanel tabId="encode" activeTab={mode}>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <ToolInput
+            value={input}
+            onChange={setInput}
+            label="Text to Encode"
+            placeholder="Enter text to encode to Base64..."
+          />
 
-        <ToolOutput
-          value={output}
-          label={mode === 'encode' ? 'Base64 Output' : 'Decoded Text'}
-          placeholder={mode === 'encode' ? 'Base64 encoded text will appear here...' : 'Decoded text will appear here...'}
-        />
-      </div>
+          <ToolOutput
+            value={output}
+            label="Base64 Output"
+            placeholder="Base64 encoded text will appear here..."
+          />
+        </div>
+      </TabPanel>
+
+      <TabPanel tabId="decode" activeTab={mode}>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <ToolInput
+            value={input}
+            onChange={setInput}
+            label="Base64 to Decode"
+            placeholder="Enter Base64 string to decode..."
+          />
+
+          <ToolOutput
+            value={output}
+            label="Decoded Text"
+            placeholder="Decoded text will appear here..."
+          />
+        </div>
+      </TabPanel>
     </div>
   );
 }
