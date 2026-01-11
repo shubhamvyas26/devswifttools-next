@@ -132,12 +132,12 @@ export default function HashGeneratorPage() {
           />
           <Tabs tabs={tabs} activeTab={mode} onTabChange={handleTabChange} />
         </div>
-        <div className="p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl">
+        {/* <div className="p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl">
           <p className="text-sm text-blue-800 dark:text-blue-200">
             <strong>Note:</strong> SHA-256 is a one-way cryptographic hash function.
             Hashes cannot be reversed (decrypted). Adding a salt increases security for password hashing.
           </p>
-        </div>
+        </div> */}
       </div>
 
       {/* Auto-convert indicator */}

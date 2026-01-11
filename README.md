@@ -1,47 +1,44 @@
 # DevSwiftTools
 
-**Enterprise-grade, SEO-optimized developer productivity tools built with Next.js 15 and TypeScript.**
+**Enterprise-grade developer productivity platform with interview prep features built with Next.js 15 and TypeScript.**
 
-🎯 **Goal:** Rank #1 on Google for developer productivity tools.
+[![Next.js](https://img.shields.io/badge/Next.js-15-black)](https://nextjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.7-blue)](https://www.typescriptlang.org/)
+[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
----
-
-## ✨ Features
-
-- 🔧 **8 Developer Tools** - JSON/XML/YAML formatters, Base64 encoder, Diff checker, Data generator, JSON to SQL, Resume builder
-- 🚀 **Blazing Fast** - LCP < 1.5s, FID < 50ms, CLS = 0
-- 🔒 **Privacy-First** - 100% client-side processing, no data sent to servers
-- 📱 **Mobile-Optimized** - Perfect experience on all devices
-- 🎨 **Dark Mode** - Beautiful light and dark themes
-- 🔍 **SEO Mastery** - Comprehensive structured data, rich snippets, 200+ keywords targeted
-- ⚡ **State Management** - Toggleable Zustand/localStorage with privacy controls
-- ♿ **Accessible** - WCAG 2.1 AA compliant
+🎯 **Mission:** Build the ultimate developer productivity platform with powerful developer tools and community-driven interview preparation.
 
 ---
 
-## 🚀 Quick Start
+## 🚀 Features
 
-```bash
-# Install dependencies
-npm install
+### Developer Tools
+- 🔧 **JSON Formatter** - Format, validate, and beautify JSON
+- 📄 **XML Formatter** - Parse and format XML documents
+- 📝 **YAML Formatter** - Format and validate YAML
+- 🔄 **Diff Checker** - Side-by-side file comparison
+- 🔐 **Base64 Encoder/Decoder** - Encode/decode Base64
+- 🗄️ **JSON to SQL** - Convert JSON to SQL INSERT statements
+- #️⃣ **Hash Generator** - MD5, SHA-1, SHA-256, SHA-512
+- 🎲 **Mock Data Generator** - Generate test data
 
-# Run development server
-npm run dev
+### Interview Prep Platform
+- 💬 **Community Questions** - Browse real interview questions
+- ✍️ **Submit Questions** - Share your interview experiences
+- 🔗 **Shared Answers** - Link multiple questions to same answer
+- 🏷️ **Topic Organization** - Organized by programming languages and concepts
+- 🏢 **Company Tags** - Filter by company (Google, Meta, Amazon, etc.)
+- ⭐ **Voting System** - Upvote helpful questions
+- 💡 **Answer System** - Community-driven answers
+- 🔍 **Search & Filter** - Find questions by topic, difficulty, company
 
-# Build for production
-npm run build
-
-# Start production server
-npm start
-
-# Run linter
-npm run lint
-
-# Type check
-npm run type-check
-```
-
-Open [http://localhost:3000](http://localhost:3000) to view the app.
+### Core Features
+- 🌓 **Dark Mode** - Beautiful light and dark themes
+- 📱 **Mobile Responsive** - Perfect on all devices
+- 🔒 **Privacy First** - Client-side processing for tools
+- ⚡ **Blazing Fast** - Next.js 15 with Turbopack
+- 🔐 **Authentication** - Google & GitHub OAuth
+- 💾 **Database** - Turso (LibSQL) for edge performance
 
 ---
 
@@ -50,164 +47,182 @@ Open [http://localhost:3000](http://localhost:3000) to view the app.
 ```
 devswifttools/
 ├── src/
-│   ├── app/                    # Next.js App Router pages
-│   │   ├── layout.tsx          # Root layout
-│   │   ├── page.tsx            # Homepage
-│   │   ├── provider.tsx        # App providers
-│   │   ├── robots.ts           # Robots.txt
-│   │   ├── sitemap.ts          # Sitemap.xml
-│   │   ├── tools/              # Tool pages
-│   │   │   ├── json-formatter/
-│   │   │   ├── xml-formatter/
-│   │   │   ├── yaml-formatter/
-│   │   │   └── resume/
-│   │   ├── diffchecker/
-│   │   ├── encoder/
-│   │   ├── generation/
-│   │   ├── json-to-sql/
-│   │   ├── about/
-│   │   ├── privacy/
-│   │   └── terms/
-│   ├── components/             # React components
-│   │   ├── seo/                # SEO components
-│   │   ├── formatters/         # Formatter components
-│   │   ├── settings/           # Settings components
-│   │   └── ui/                 # UI components
-│   └── lib/                    # Utilities and helpers
-│       ├── seo/                # SEO utilities
-│       ├── store/              # Zustand store
-│       └── utils/              # General utilities
-├── public/                     # Static assets
-├── docs/                       # Documentation
-│   ├── ARCHITECTURE.md
-│   ├── SEO_STRATEGY.md
-│   └── ROUTING_STRUCTURE.md
-└── ...config files
+│   ├── app/                    # Next.js 15 app router
+│   │   ├── api/               # API routes
+│   │   │   └── interview/     # Interview prep APIs
+│   │   ├── interview/         # Interview prep pages
+│   │   ├── tools/             # Developer tools pages
+│   │   └── home/              # Home page
+│   ├── components/            # React components
+│   │   ├── interview/         # Interview prep components
+│   │   ├── common/            # Shared components
+│   │   └── tools/             # Tool components
+│   └── lib/                   # Utilities and configs
+│       ├── db/                # Database client
+│       ├── auth.ts            # NextAuth config
+│       └── api-security.ts    # API security middleware
+├── scripts/                   # Database migration scripts
+├── DEPLOYMENT_GUIDE.md        # Deployment & security checklist
+└── README.md                  # This file
 ```
 
 ---
 
 ## 🛠️ Tech Stack
 
-### Core
-- **Framework:** Next.js 15
+- **Framework:** Next.js 15 (App Router)
 - **Language:** TypeScript 5.7
-- **Styling:** Tailwind CSS v4
-- **State Management:** Zustand 4.4
-
-### SEO & Performance
-- **Metadata:** Next.js App Router Metadata API
-- **Structured Data:** JSON-LD schemas
-- **Theme:** next-themes (zero hydration issues)
-- **Analytics:** web-vitals monitoring
-
-### Developer Tools
-- **Code Editor:** CodeMirror 6
-- **Diff:** diff.js
-- **XML/YAML:** xml-formatter, yaml
-- **Forms:** react-hook-form
-- **Icons:** lucide-react
+- **Styling:** Tailwind CSS
+- **Database:** Turso (LibSQL)
+- **Auth:** NextAuth.js (Google, GitHub)
+- **Deployment:** Vercel
+- **State:** React Hooks
+- **Forms:** Native React
+- **Icons:** Lucide React
 
 ---
 
-## 📊 Performance Targets
+## 🚀 Quick Start
 
-- ✅ **LCP:** < 1.5s
-- ✅ **FID:** < 50ms
-- ✅ **CLS:** < 0.05
-- ✅ **TTFB:** < 600ms
-- ✅ **Lighthouse Score:** 95+
+### Prerequisites
+- Node.js 18+ and npm
+- Turso account (for database)
+- Google OAuth credentials (for auth)
+- GitHub OAuth credentials (for auth)
+
+### 1. Clone & Install
+
+```bash
+git clone <your-repo-url>
+cd devswifttools
+npm install
+```
+
+### 2. Environment Setup
+
+Create `.env.local`:
+
+```env
+# Database
+TURSO_DATABASE_URL=libsql://your-database.turso.io
+TURSO_AUTH_TOKEN=your-auth-token
+
+# NextAuth
+NEXTAUTH_SECRET=your-nextauth-secret
+NEXTAUTH_URL=http://localhost:3000
+
+# Google OAuth
+GOOGLE_CLIENT_ID=your-google-client-id
+GOOGLE_CLIENT_SECRET=your-google-client-secret
+
+# GitHub OAuth
+GITHUB_CLIENT_ID=your-github-client-id
+GITHUB_CLIENT_SECRET=your-github-client-secret
+```
+
+### 3. Database Setup
+
+```bash
+# Run migrations
+turso db shell your-database-name < scripts/migrate-to-shared-answers.sql
+
+# (Optional) Seed sample data
+turso db shell your-database-name < scripts/seed-interview-questions.sql
+```
+
+### 4. Run Development Server
+
+```bash
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000)
 
 ---
 
-## 🔍 SEO Strategy
+## 📦 Deployment
 
-### Keyword Coverage (200+ keywords)
-- Primary: `json formatter`, `xml formatter`, `diff checker`, `base64 encode`, `resume builder`
-- Long-tail: `json formatter online`, `free json beautifier`, `best json formatter`
-
-### Structured Data
-- Organization Schema
-- WebApplication Schema (per tool)
-- FAQ Schema (6-10 FAQs per tool)
-- BreadcrumbList Schema
-
-### Technical SEO
-- Dynamic metadata generation
-- Canonical URLs
-- OpenGraph & Twitter Cards
-- Sitemap.xml (auto-generated)
-- Robots.txt
-- Mobile-first indexing
-- Semantic HTML
+See **[DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md)** for:
+- Pre-deployment checklist
+- Security configurations
+- Database protection
+- Environment variables
+- Post-deployment steps
 
 ---
 
-## 🎨 Design System
+## 🔒 Security
 
-### Colors
-- Brand: Sky blue (#0284c7)
-- Success: Green (#10b981)
-- Error: Red (#ef4444)
-- Warning: Yellow (#f59e0b)
+- **API Security:** Rate limiting, origin validation, CSRF protection
+- **Database:** Row-level security, parameterized queries
+- **Authentication:** OAuth 2.0, secure session handling
+- **Client-Side:** Input validation, XSS prevention
+- **Environment:** All secrets in environment variables
 
-### Typography
-- Sans: Inter (variable font)
-- Mono: Menlo, Monaco, Courier New
+See [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md) for detailed security checklist.
 
 ---
 
-## 🔒 Privacy & Security
+## 📝 Available Scripts
 
-- ✅ **100% Client-Side Processing** - No data sent to servers
-- ✅ **No Tracking** - Privacy-first approach
-- ✅ **HTTPS** - Secure connection
-- ✅ **Security Headers** - HSTS, CSP, X-Frame-Options
-- ✅ **Toggleable localStorage** - User controls data persistence
+```bash
+npm run dev          # Start development server
+npm run build        # Build for production
+npm run start        # Start production server
+npm run lint         # Run ESLint
+npm run type-check   # Run TypeScript compiler check
+```
 
 ---
 
-## 📈 Roadmap
+## 🗄️ Database Schema
 
-### Phase 1 (Current)
-- [x] Project setup
-- [ ] 8 main tool pages
-- [ ] 6 SEO landing pages
-- [ ] Trust pages (About, Privacy, Terms)
-- [ ] Core components
-
-### Phase 2
-- [ ] Additional tools (SQL formatter, JWT decoder, etc.)
-- [ ] User accounts (optional)
-- [ ] Tool history and favorites
-- [ ] Export/import settings
-
-### Phase 3
-- [ ] Blog for content marketing
-- [ ] API documentation
-- [ ] Chrome extension
-- [ ] VSCode extension
+### Core Tables
+- `users` - User accounts (OAuth)
+- `topics` - Interview topics (Go, JavaScript, etc.)
+- `subtopics` - Topic subtopics (Concurrency, Async, etc.)
+- `questions` - Interview questions
+- `answers` - Shared answer pool
+- `question_answers` - Question-to-answer links (many-to-many)
+- `comments` - Comments on questions/answers
+- `votes` - Upvotes/downvotes
 
 ---
 
 ## 🤝 Contributing
 
-Contributions are welcome! Please read our contributing guidelines first.
+This is a personal project but suggestions are welcome! Feel free to open issues for bugs or feature requests.
 
 ---
 
 ## 📄 License
 
-MIT License - see LICENSE file for details.
+MIT License - see LICENSE file for details
 
 ---
 
-## 🙏 Acknowledgments
+## 🔗 Links
 
-Built with love for developers, by developers.
+- **Live Site:** [Your deployment URL]
+- **Documentation:** See `DEPLOYMENT_GUIDE.md`
+- **Issues:** [GitHub Issues]
 
 ---
 
-**Built to rank. Built to dominate. Built to last.**
+## 💡 Key Features Explained
 
-🚀 Target: #1 on Google within 12 months.
+### Shared Answers System
+Multiple questions can share the same answer, reducing duplication and making updates easier.
+
+### Auto-Subtopic Creation
+When submitting questions, subtopics are created automatically if they don't exist.
+
+### Community Driven
+Anyone can submit questions, upvote helpful content, and contribute answers.
+
+### Privacy First
+Developer tools process data client-side. No data sent to servers for formatting, conversion, etc.
+
+---
+
+Built with ❤️ using Next.js 15

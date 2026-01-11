@@ -138,13 +138,13 @@ export default function FormattersPage() {
           {formatters.map((formatter) => {
             const Icon = formatter.icon;
             return (
-              <a
+              <Link
                 key={formatter.href}
                 href={formatter.href}
-                className="group relative flex flex-col p-6 
-                  bg-white dark:bg-slate-900 
-                  rounded-2xl 
-                  border border-slate-200 dark:border-slate-800 
+                className="group relative flex flex-col p-6
+                  bg-white dark:bg-slate-900
+                  rounded-2xl
+                  border border-slate-200 dark:border-slate-800
                   shadow-sm hover:shadow-xl hover:shadow-indigo-500/10 dark:hover:shadow-indigo-900/10
                   hover:border-indigo-500/50 dark:hover:border-indigo-500/50
                   transition-all duration-300 ease-out
@@ -174,7 +174,7 @@ export default function FormattersPage() {
                     Format Now
                   </span>
                 </div>
-              </a>
+              </Link>
             );
           })}
         </div>

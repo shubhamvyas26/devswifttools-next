@@ -4,9 +4,15 @@
   "buildCommand": "npm run build",
   "framework": "nextjs",
   "functions": {
-    "app/**/*.{js,ts,tsx}": {
+    "app/api/**/*.{js,ts,tsx}": {
       "maxDuration": 10
+    },
+    "app/**/page.{js,ts,tsx}": {
+      "maxDuration": 30
     }
+  },
+  "env": {
+    "NODE_ENV": "production"
   },
   "rewrites": [
     {

@@ -145,7 +145,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-[#0B1120] text-slate-900 dark:text-slate-200 transition-colors duration-300 relative overflow-hidden ">
       {/* Background Decor */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-size-[32px_32px] mask-[radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] pointer-events-none" />
+     <div className="absolute inset-0 z-0 h-full w-full bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-size-[24px_24px] mask-[radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] pointer-events-none"></div>
 
       <main className="relative z-10 max-w-300 mx-auto px-6 pt-24 pb-32">
         
@@ -154,7 +154,7 @@ export default function App() {
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-400 text-xs font-bold uppercase tracking-widest mb-8">
             <Sparkles size={12} className="animate-pulse" /> 100% Client-Side Processing
           </div>
-          <h1 className="text-5xl lg:text-6xl font-black tracking-tighter mb-6 leading-[1.1] text-slate-900 dark:text-gray-100">
+          <h1 className="text-6xl max-md:text-5xl font-black mb-6 leading-[1.1] text-slate-900 dark:text-gray-100">
               Engineering Utilities <br /> 
               {/* Custom indigo-cyan gradient applied here */}
               <span className="text-transparent bg-clip-text bg-linear-to-r from-indigo-500 to-cyan-500">Simplified.</span>

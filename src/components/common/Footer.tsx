@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { getToolsByCategory, TOOL_CATEGORIES } from "@/data/tools.registry";
 import Link from "next/link";
+import Image from "next/image";
 
 /**
  * Generate footer tool groups from registry
@@ -106,14 +107,16 @@ export const Footer = () => {
             <div className="max-w-md space-y-4">
               <div className="flex items-center gap-2">
                 <div className="p-1.5 rounded-lg">
-                  <img
+                  <Image
                     src="/images/android-chrome-512x512.png"
                     alt="DevSwiftTools"
                     className="w-8 h-8 rounded"
+                    width={32}
+                    height={32}
                   />
                 </div>
                  <span className="text-[16px] font-black font-audiowide tracking-tight text-slate-700 dark:text-gray-100">
-                  DevSwift<span className="text-indigo-600">Tools</span>
+                  devswift<span className="text-indigo-600">tools</span>
                 </span>
               </div>
               <p className="leading-relaxed text-gray-700 dark:text-gray-400">
@@ -185,7 +188,7 @@ export const Footer = () => {
         <div className="max-w-300 mx-auto p-4">
           <div className="flex flex-col md:flex-row justify-between items-center gap-6">
             <div className="flex items-center gap-2 text-gray-700 dark:text-gray-400">
-              <span className="font-audiowide">© {currentYear} DevSwiftTools</span>
+              <span className="font-audiowide">© {currentYear} devswifttools</span>
               <span className="text-slate-300 dark:text-slate-800">•</span>
               {/* <span className="flex items-center gap-1.5">
                 Made with <Heart size={14} className="text-red-500 fill-red-500" /> for developers

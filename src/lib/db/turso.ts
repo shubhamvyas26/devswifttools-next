@@ -1,0 +1,53 @@
+import { createClient, type Client, type ResultSet } from '@libsql/client'
+
+// Initialize Turso client
+export const db: Client = createClient({
+  url: process.env.TURSO_DATABASE_URL!,
+  authToken: process.env.TURSO_AUTH_TOKEN!,
+})
+
+// Type-safe query helpers
+export async function query<T = any>(sql: string, args: any[] = []): Promise<T[]> {
+  const result: ResultSet = await db.execute({ sql, args })
+  return result.rows as T[]
+}
+
+export async function queryOne<T = any>(sql: string, args: any[] = []): Promise<T | null> {
+  const result: ResultSet = await db.execute({ sql, args })
+  return (result.rows[0] as T) || null
+}
+
+export async function execute(sql: string, args: any[] = []): Promise<ResultSet> {
+  return await db.execute({ sql, args })
+}
+
+// Transaction helper
+export async function transaction<T>(
+  callback: (tx: Client) => Promise<T>
+): Promise<T> {
+  // Note: Turso/libSQL doesn't support transactions in the same way as Postgres
+  // For now, we'll execute operations sequentially
+  // TODO: Implement proper transaction support when available
+  return await callback(db)
+}
+
+// Batch operations
+export async function batch(statements: { sql: string; args?: any[] }[]): Promise<ResultSet[]> {
+  const results: ResultSet[] = []
+  for (const stmt of statements) {
+    const result = await db.execute({ sql: stmt.sql, args: stmt.args || [] })
+    results.push(result)
+  }
+  return results
+}
+
+// Health check
+export async function healthCheck(): Promise<boolean> {
+  try {
+    await db.execute('SELECT 1')
+    return true
+  } catch (error) {
+    console.error('Database health check failed:', error)
+    return false
+  }
+}

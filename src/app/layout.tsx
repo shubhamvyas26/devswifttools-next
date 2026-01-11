@@ -154,7 +154,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className="scroll-smooth font-size-medium">
+    <html lang="en" suppressHydrationWarning className="scroll-smooth">
       <head>
         {/* Structured Data for SEO - Organization */}
         <StructuredData type="organization" />
