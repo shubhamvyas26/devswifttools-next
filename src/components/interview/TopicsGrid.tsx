@@ -26,7 +26,7 @@ export default function TopicsGrid({ topics }: TopicsGridProps) {
     const matchesCategory = selectedCategory === 'all' || topic.category === selectedCategory
     const matchesSearch = topic.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
                          topic.slug.toLowerCase().includes(searchQuery.toLowerCase())
-    return matchesCategory && matchesSearch
+    return topic.question_count > 0 && matchesCategory && matchesSearch
   })
 
   return (

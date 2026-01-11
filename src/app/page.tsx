@@ -16,6 +16,9 @@ import {
   ArrowUpRight,
   Sparkles,
   Zap,
+  MessageSquare,
+  Users,
+  TrendingUp,
 } from 'lucide-react';
 import { Footer } from '@/components/common/Footer';
 
@@ -215,6 +218,71 @@ export default function App() {
               </div>
             </div>
           ))}
+        </section>
+
+        {/* INTERVIEW PREP SECTION */}
+        <section className="mt-40 mb-32">
+          <div className="p-12 rounded-[2.5rem] bg-gradient-to-br from-indigo-600 to-purple-600 text-white relative overflow-hidden shadow-2xl">
+            <div className="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2" />
+            <div className="relative z-10">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 border border-white/30 text-white text-xs font-bold uppercase tracking-widest mb-6">
+                <MessageSquare size={12} />
+                <span>New Feature</span>
+              </div>
+              <h2 className="text-4xl font-bold tracking-tight mb-4 leading-tight">Interview Prep Platform</h2>
+              <p className="text-white/90 text-lg mb-8 max-w-2xl">
+                Practice real interview questions from top tech companies. Share your experiences, get answers from the community, and ace your next interview with confidence.
+              </p>
+
+              {/* Stats Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+                <div className="p-6 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20">
+                  <div className="flex items-center gap-4 mb-3">
+                    <div className="p-2 rounded-lg bg-white/20">
+                      <MessageSquare className="w-5 h-5 text-white" />
+                    </div>
+                    <div className="text-3xl font-bold">500+</div>
+                  </div>
+                  <div className="text-sm text-white/80">Interview Questions</div>
+                </div>
+                <div className="p-6 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20">
+                  <div className="flex items-center gap-4 mb-3">
+                    <div className="p-2 rounded-lg bg-white/20">
+                      <Users className="w-5 h-5 text-white" />
+                    </div>
+                    <div className="text-3xl font-bold">20+</div>
+                  </div>
+                  <div className="text-sm text-white/80">Topics Covered</div>
+                </div>
+                <div className="p-6 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20">
+                  <div className="flex items-center gap-4 mb-3">
+                    <div className="p-2 rounded-lg bg-white/20">
+                      <TrendingUp className="w-5 h-5 text-white" />
+                    </div>
+                    <div className="text-3xl font-bold">Free</div>
+                  </div>
+                  <div className="text-sm text-white/80">Always Free to Use</div>
+                </div>
+              </div>
+
+              {/* CTA Buttons */}
+              <div className="flex flex-wrap gap-4">
+                <Link
+                  href="/interview"
+                  className="px-8 py-3.5 bg-white text-indigo-600 rounded-full font-bold text-sm shadow-xl hover:scale-105 transition-transform flex items-center gap-2"
+                >
+                  Explore Interview Prep
+                  <ChevronRight size={16} />
+                </Link>
+                <Link
+                  href="/interview/community/question/new"
+                  className="px-8 py-3.5 bg-transparent border-2 border-white text-white rounded-full font-bold text-sm hover:bg-white/10 transition-all"
+                >
+                  Share a Question
+                </Link>
+              </div>
+            </div>
+          </div>
         </section>
 
         {/* FEATURED: ROADMAP */}

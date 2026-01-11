@@ -4,6 +4,7 @@ import { signIn } from 'next-auth/react'
 import { useSearchParams } from 'next/navigation'
 import { Github } from 'lucide-react'
 import { Suspense } from 'react'
+import Link from 'next/link'
 
 function LoginContent() {
   const searchParams = useSearchParams()
@@ -135,7 +136,6 @@ function LoginContent() {
           {/* Benefits */}
           <div className="space-y-3 mb-6">
             {[
-              'Track your interview prep progress',
               'Contribute questions and answers',
               'Upvote helpful content',
               'Comment and discuss solutions',
@@ -173,12 +173,12 @@ function LoginContent() {
             <p className="text-center text-sm text-slate-600 dark:text-slate-400 mb-3">
               Just browsing?
             </p>
-            <a
+            <Link
               href="/"
               className="block text-center text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 font-medium transition-colors"
             >
               Continue as Guest →
-            </a>
+            </Link>
           </div>
         </div>
 

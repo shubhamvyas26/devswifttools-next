@@ -94,9 +94,9 @@ export default function QuestionDetailClient({
             <button className="p-2 text-slate-400 hover:text-indigo-600 transition-colors">
               <Share2 className="w-4 h-4" />
             </button>
-            <button className="ml-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-md shadow-indigo-500/20 transition-all active:scale-95">
+            {/* <button className="ml-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-md shadow-indigo-500/20 transition-all active:scale-95">
               Mark Complete
-            </button>
+            </button> */}
           </div>
         </div>
       </nav>
