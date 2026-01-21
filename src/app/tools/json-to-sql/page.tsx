@@ -26,6 +26,7 @@ export default function JsonToSqlPage() {
         const statements = data.map((obj) =>
           generateInsertStatement(obj, tableName)
         );
+        // Add newline between queries (not within queries)
         setOutput(statements.join("\n\n"));
       } else if (typeof data === "object") {
         // Handle single object
@@ -55,7 +56,8 @@ export default function JsonToSqlPage() {
       return value;
     });
 
-    return `INSERT INTO ${table} (${columns.join(", ")})\nVALUES (${values.join(", ")});`;
+    // No newline before VALUES - keep it on same line for SQL compatibility
+    return `INSERT INTO ${table} (${columns.join(", ")}) VALUES (${values.join(", ")});`;
   };
 
   const reset = () => {

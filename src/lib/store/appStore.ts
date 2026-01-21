@@ -148,7 +148,7 @@ const DEFAULT_FORMATTER_STATE: FormatterState = {
 
 const DEFAULT_JSON_FORMATTER_STATE: JsonFormatterState = {
   ...DEFAULT_FORMATTER_STATE,
-  smartFormat: false,
+  smartFormat: true,
 };
 
 const DEFAULT_XML_FORMATTER_STATE: XmlFormatterState = {
