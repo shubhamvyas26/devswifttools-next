@@ -74,7 +74,7 @@ export default function UuidGeneratorPage() {
           value={count}
           onChange={(e) => setCount(Math.max(1, Math.min(100, parseInt(e.target.value) || 1)))}
           className="w-32 px-4 py-2 font-mono text-sm
-            bg-white/70 dark:bg-[#030712]/70
+            bg-white/70 dark:bg-[#0B1120]
             backdrop-blur-xl
             border border-slate-200/60 dark:border-white/15
             rounded-xl

@@ -28,7 +28,7 @@ export default function YAMLFormatterPage() {
         data={generateFAQSchema(YAML_FORMATTER_FAQS)}
       />
 
-      <main className="min-h-screen bg-white dark:bg-gray-950">
+      <main className="min-h-screen ">
         {/* SEO Content (visible to search engines, visually hidden) */}
         <article className="sr-only">
           <header>

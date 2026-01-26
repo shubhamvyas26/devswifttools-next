@@ -15,7 +15,7 @@ export default function ToolsLayout({ children }: ToolsLayoutProps) {
   return (
     <div className="selection:bg-indigo-500/40">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:block mt-14 fixed inset-y-0 z-50">
+      <aside className="hidden lg:block mt-14 fixed inset-y-0 z-50 dark:bg-[#0B1120]">
         <Sidebar />
       </aside>
 
@@ -37,7 +37,7 @@ export default function ToolsLayout({ children }: ToolsLayoutProps) {
       </button>
 
       {/* Main Content */}
-      <main className="lg:ml-56 flex flex-col bg-white dark:bg-[#030712]  antialiased relative">
+      <main className="lg:ml-56 flex flex-col bg-white dark:bg-[#0B1120] antialiased relative">
         <div className="flex flex-col p-4 w-full">{children}</div>
         <Footer />
       </main>

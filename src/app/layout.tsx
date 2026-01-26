@@ -197,7 +197,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${inter.variable} ${audiowide.variable} antialiased selection:bg-indigo-500/40 bg-[#F8FAFC] dark:bg-[#030712] text-slate-900 dark:text-slate-100 transition-all duration-500`}>
+      <body className={`${inter.variable} ${audiowide.variable} antialiased selection:bg-indigo-500/40 bg-slate-50 dark:bg-[#0B1120] text-slate-900 dark:text-slate-100 transition-all duration-500`}>
         <Providers>
           <Navbar />
           <main className='mt-14'>{children}</main>

@@ -22,7 +22,7 @@ export default function Base64ToImagePage() {
       setError('');
 
       // Remove data URL prefix if present
-      let base64String = input.trim();
+      const base64String = input.trim();
       if (base64String.startsWith('data:image')) {
         setImageUrl(base64String);
       } else {
@@ -95,7 +95,7 @@ export default function Base64ToImagePage() {
         <EditorPanel 
           title='Image Preview'
           codeSnippet={<div className="flex-1 p-4
-            bg-white/70 dark:bg-[#030712]/70
+            bg-white/70 dark:bg-[#0B1120]
             backdrop-blur-xl
             flex items-center justify-center
             h-full

@@ -41,7 +41,7 @@ export function PlaceholderSidebar({ onInsert }: PlaceholderSidebarProps) {
   };
 
   return (
-    <div className="h-full flex flex-col bg-white/70 dark:bg-[#030712]/70 backdrop-blur-xl border-l border-slate-200/60 dark:border-white/15">
+    <div className="h-full flex flex-col bg-white/70 dark:bg-[#0B1120] backdrop-blur-xl border-l border-slate-200/60 dark:border-white/15">
       {/* Header */}
       <div className="p-4 border-b border-slate-200/60 dark:border-white/15">
         <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-3">

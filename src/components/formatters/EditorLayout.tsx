@@ -55,7 +55,7 @@ export function EditorPanel({
           <button
             onClick={handleCopy}
             className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium
-              bg-white/70 dark:bg-[#030712]/70 
+              bg-white/70 dark:bg-[#0B1120] 
               backdrop-blur-xl 
               rounded-lg
               text-gray-700 dark:text-gray-300
@@ -79,7 +79,7 @@ export function EditorPanel({
       </div>
 
       {/* Editor Area */}
-      <div className="flex-1 relative max-h-[calc(100vh-260px)] overflow-y-auto">
+      <div className="flex-1 relative max-h-[calc(100vh-160px)] overflow-y-auto">
         {codeSnippet}
       </div>
     </div>

@@ -48,7 +48,7 @@ export function ToolInput({
         placeholder={placeholder}
         rows={rows}
         className="w-full px-4 py-3 font-mono text-sm 
-          bg-white/70 dark:bg-[#030712]/70 
+          bg-white/70 dark:bg-[#0B1120]
           backdrop-blur-xl 
           text-gray-900 dark:text-gray-100 
           placeholder-gray-400 dark:placeholder-gray-500

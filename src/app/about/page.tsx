@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { Footer } from "@/components/common/Footer";
 import Link from "next/link";
+import { InterviewPrepSection } from "@/components/common/InterviewPrepSection";
 
 export const metadata: Metadata = {
   title: "About Us - DevSwiftTools | Privacy-First Developer Utilities",
@@ -369,68 +370,7 @@ export default function AboutPage() {
 
           {/* INTERVIEW PREP SECTION */}
           <section className="mt-32">
-            <div className="relative overflow-hidden p-12 rounded-[2.5rem] bg-gradient-to-br from-indigo-600 to-purple-600 text-white shadow-xl">
-              {/* Badge */}
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 backdrop-blur-sm text-white text-xs font-bold uppercase tracking-widest mb-6">
-                <MessageSquare size={12} />
-                <span>New Feature</span>
-              </div>
-
-              {/* Title & Description */}
-              <h2 className="text-4xl md:text-5xl font-extrabold tracking-tight mb-6">
-                Interview Prep Platform
-              </h2>
-              <p className="text-white/90 text-lg md:text-xl leading-relaxed max-w-3xl mb-12">
-                Practice real interview questions from top tech companies.
-                Share your experiences, get answers from the community,
-                and ace your next interview with confidence.
-              </p>
-
-              {/* Stats Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-                <div className="p-6 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20">
-                  <MessageSquare className="w-5 h-5 mb-3 text-white/90" />
-                  <div className="text-3xl font-bold mb-1">500+</div>
-                  <div className="text-white/80 text-sm">Interview Questions</div>
-                </div>
-                <div className="p-6 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20">
-                  <Users className="w-5 h-5 mb-3 text-white/90" />
-                  <div className="text-3xl font-bold mb-1">20+</div>
-                  <div className="text-white/80 text-sm">Topics Covered</div>
-                </div>
-                <div className="p-6 rounded-2xl bg-white/10 backdrop-blur-sm border border-white/20">
-                  <TrendingUp className="w-5 h-5 mb-3 text-white/90" />
-                  <div className="text-3xl font-bold mb-1">Free</div>
-                  <div className="text-white/80 text-sm">Always Free to Use</div>
-                </div>
-              </div>
-
-              {/* CTA Buttons */}
-              <div className="flex flex-col sm:flex-row gap-4 items-center">
-                <Link
-                  href="/interview"
-                  className="inline-flex items-center px-8 py-3.5 bg-white text-indigo-600 rounded-full font-bold text-sm shadow-lg hover:shadow-xl hover:bg-slate-50 transition-all group"
-                >
-                  <Compass className="size-5 mr-3" />
-                  Explore Interview Prep
-                  <ChevronRight
-                    size={16}
-                    className="ml-2 group-hover:translate-x-1 transition-transform"
-                  />
-                </Link>
-                <Link
-                  href="/interview/community/question/new"
-                  className="inline-flex items-center px-8 py-3.5 border-2 border-white text-white rounded-full font-bold text-sm hover:bg-white/10 transition-all group"
-                >
-                  <MessageSquare className="size-5 mr-3" />
-                  Share a Question
-                  <ChevronRight
-                    size={16}
-                    className="ml-2 group-hover:translate-x-1 transition-transform"
-                  />
-                </Link>
-              </div>
-            </div>
+            <InterviewPrepSection />
           </section>
 
           {/* 5. CALL TO ACTION / CONTACT - Matching Primary CTA style */}

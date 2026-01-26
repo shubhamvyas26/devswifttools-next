@@ -321,7 +321,7 @@ export default function ConvertersPage() {
           </section>
 
           {/* Bottom CTA - Now using <a> tag instead of <button> */}
-          <section className="text-center py-16 border-t border-slate-200 dark:border-slate-800">
+          <section className="text-center py-6">
             <h2 className="text-3xl font-bold text-slate-900 dark:text-gray-100 mb-4">
               Start Converting Now
             </h2>

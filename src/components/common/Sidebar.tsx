@@ -268,7 +268,7 @@ export default function Sidebar({ isMobileOpen = false, onMobileClose }: Sidebar
         />
 
         {/* Drawer */}
-        <div className="fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-[#030712] border-r border-slate-200/60 dark:border-white/15 lg:hidden transform transition-transform duration-300 ease-out">
+        <div className="fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-[#0B1120] border-r border-slate-200/60 dark:border-white/15 lg:hidden transform transition-transform duration-300 ease-out">
           {/* Header */}
           <div className="flex items-center justify-between h-14 px-4 border-b border-slate-200/60 dark:border-white/15">
             <span className="text-sm font-semibold text-slate-900 dark:text-gray-100">

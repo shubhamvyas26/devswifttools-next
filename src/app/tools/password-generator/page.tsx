@@ -87,7 +87,7 @@ export default function PasswordGeneratorPage() {
       {/* Options */}
       <div
         className="p-6
-        bg-white/70 dark:bg-[#030712]/70
+        bg-white/70 dark:bg-[#0B1120]
         backdrop-blur-xl
         border border-slate-200/60 dark:border-white/15
         rounded-xl space-y-4"

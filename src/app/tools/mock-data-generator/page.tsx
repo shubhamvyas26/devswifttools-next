@@ -140,7 +140,7 @@ export default function MockDataGeneratorPage() {
               setSearchQuery(""); // Clear search when changing category
             }}
             className="px-4 py-2 font-mono text-sm
-              bg-white/70 dark:bg-[#030712]/70
+              bg-white/70 dark:bg-[#0B1120]
               backdrop-blur-xl
               border border-slate-200/60 dark:border-white/15
               rounded-xl
@@ -175,7 +175,7 @@ export default function MockDataGeneratorPage() {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by name, description, or category..."
               className="w-full pl-10 pr-4 py-2 font-mono text-sm
-                bg-white/70 dark:bg-[#030712]/70
+                bg-white/70 dark:bg-[#0B1120]
                 backdrop-blur-xl
                 border border-slate-200/60 dark:border-white/15
                 rounded-xl
@@ -204,7 +204,7 @@ export default function MockDataGeneratorPage() {
               setSearchQuery(""); // Clear search when changing category
             }}
             className="px-4 py-2 font-mono text-sm
-              bg-white/70 dark:bg-[#030712]/70
+              bg-white/70 dark:bg-[#0B1120]
               backdrop-blur-xl
               border border-slate-200/60 dark:border-white/15
               rounded-xl
@@ -222,7 +222,7 @@ export default function MockDataGeneratorPage() {
             value={selectedTemplate}
             onChange={(e) => setSelectedTemplate(e.target.value)}
             className="px-4 py-2 font-mono text-sm
-              bg-white/70 dark:bg-[#030712]/70
+              bg-white/70 dark:bg-[#0B1120]
               backdrop-blur-xl
               border border-slate-200/60 dark:border-white/15
               rounded-xl
@@ -259,7 +259,7 @@ export default function MockDataGeneratorPage() {
               setCount(Math.max(1, Math.min(150, parseInt(e.target.value) || 1)))
             }
             className="px-4 py-2 font-mono text-sm
-              bg-white/70 dark:bg-[#030712]/70
+              bg-white/70 dark:bg-[#0B1120]
               backdrop-blur-xl
               border border-slate-200/60 dark:border-white/15
               rounded-xl

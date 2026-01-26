@@ -1,11 +1,12 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import { Home, ArrowLeft, LifeBuoy } from 'lucide-react';
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#030712] flex items-center justify-center p-6  overflow-hidden">
+    <div className="min-h-screen bg-slate-50 dark:bg-[#0B1120] flex items-center justify-center p-6  overflow-hidden">
       {/* Background Decorative Glows */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-0 left-1/4 w-96 h-96 bg-indigo-500/10 rounded-full blur-[100px]" />
@@ -71,13 +72,13 @@ export default function NotFound() {
           </div>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-            <a
-              href="/"
+            <Link
+                href="/"
               className="px-8 py-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold flex items-center justify-center gap-2 transition-all shadow-lg shadow-indigo-600/20 hover:shadow-indigo-600/40 active:scale-95"
             >
               <Home size={20} />
               Return Home
-            </a>
+            </Link>
             
             <button
               onClick={() => window.history.back()}
