@@ -154,7 +154,7 @@ export default function CodeEditor({
   return (
     <div className="w-full h-full" style={{ display: hide ? 'none' : 'block' }}>
       <div
-        className="w-full text-sm h-full min-h-165 font-mono px-2 cursor-text"
+        className="w-full text-sm h-full min-h-[505px] font-mono px-2 cursor-text"
         onClick={putEditorOnFocus}
         ref={editorRef}
       />
