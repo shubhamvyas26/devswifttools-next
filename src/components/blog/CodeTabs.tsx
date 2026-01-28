@@ -79,16 +79,16 @@ export default function CodeTabs({ blocks }: CodeTabsProps) {
   }
 
   return (
-    <div className="my-8 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800/50 bg-white dark:bg-[#030712]/70 shadow-lg">
+    <div className="my-6 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800/50 bg-white dark:bg-[#030712]/70 shadow-lg">
       {/* Tabs Header */}
-      <div className=" border-b border-slate-200 dark:border-slate-800/50 flex items-center justify-between px-4">
+      <div className="border-b border-slate-200 dark:border-slate-800/50 flex items-center justify-between px-4">
         {/* Language Tabs */}
         <div className="flex items-center gap-2 overflow-x-auto">
           {blocks.map((block, index) => (
             <button
               key={index}
               onClick={() => handleTabChange(index)}
-              className={`px-4 py-3 text-sm font-semibold transition-all border-b-2 -mb-px whitespace-nowrap ${
+              className={`px-3 py-2 text-sm font-semibold transition-all border-b-2 -mb-px whitespace-nowrap ${
                 activeTab === index
                   ? 'text-indigo-600 dark:text-indigo-400 border-indigo-600 dark:border-indigo-400'
                   : 'text-slate-600 dark:text-slate-400 border-transparent hover:text-slate-900 dark:hover:text-slate-200'

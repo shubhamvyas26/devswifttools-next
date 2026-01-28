@@ -99,6 +99,16 @@ const nextConfig: NextConfig = {
     },
   },
 
+  // Rewrite rules for diagram images
+  async rewrites() {
+    return [
+      {
+        source: '/diagrams/:path*',
+        destination: '/api/diagrams/:path*',
+      },
+    ];
+  },
+
   // Security headers
   async headers() {
     return [

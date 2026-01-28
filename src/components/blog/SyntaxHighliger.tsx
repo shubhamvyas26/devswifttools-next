@@ -50,6 +50,10 @@ export const CustomSyntaxHighlighter: React.FC<CustomSyntaxHighlighterProps> = (
           style={style}
           customStyle={{
             background: 'transparent',
+            fontSize: '0.75rem', // 15px - more compact than text-lg
+            lineHeight: '1.5', // More compact line height
+            margin: 0,
+            padding: '1.5rem', // Reduced padding
           }}
           PreTag="div"
         >

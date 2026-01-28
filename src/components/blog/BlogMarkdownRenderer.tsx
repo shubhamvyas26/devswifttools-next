@@ -64,7 +64,7 @@ export default function BlogMarkdownRenderer({
             return (
               <h2
                 id={id}
-                className="group flex items-center gap-3 text-4xl font-semibold text-slate-900 dark:text-slate-100 mt-16 mb-6 tracking-tight scroll-mt-24"
+                className="group flex items-center gap-3 text-3xl font-semibold text-slate-900 dark:text-slate-100 mt-10 mb-6 tracking-tight scroll-mt-24"
                 {...props}
               >
                 {children}
@@ -85,7 +85,7 @@ export default function BlogMarkdownRenderer({
             return (
               <h3
                 id={id}
-                className="group flex items-center gap-2 text-3xl font-semibold text-slate-900 dark:text-slate-100 mt-12 mb-5 scroll-mt-24"
+                className="group flex items-center gap-2 text-2xl font-semibold text-slate-900 dark:text-slate-100 my-4 scroll-mt-24"
                 {...props}
               >
                 {children}
@@ -103,7 +103,7 @@ export default function BlogMarkdownRenderer({
 
           h4: ({ node, children, ...props }) => (
             <h4
-              className="text-2xl font-semibold text-slate-900 dark:text-slate-100 mt-8 mb-4 scroll-mt-24"
+              className="text-xl font-semibold text-slate-900 dark:text-slate-100 my-4 scroll-mt-24"
               {...props}
             >
               {children}
@@ -136,7 +136,7 @@ export default function BlogMarkdownRenderer({
 
             return (
               <div
-                className="text-lg text-slate-700 dark:text-slate-300 leading-relaxed mb-6"
+                className="text-lg text-slate-700 dark:text-slate-300 leading-relaxed mb-2"
                 {...props}
               >
                 {children}
@@ -186,7 +186,7 @@ export default function BlogMarkdownRenderer({
             if (inline) {
               return (
                 <code
-                  className="px-2 py-0.5 bg-slate-100 dark:bg-slate-800/60 text-indigo-600 dark:text-indigo-400 font-mono text-base rounded-md border border-slate-200/50 dark:border-slate-700/50"
+                  className="px-2 py-0.5 bg-slate-100 dark:bg-slate-800/60 text-indigo-600 dark:text-indigo-400 font-mono text-lg rounded-md border border-slate-200/50 dark:border-slate-700/50 max-w-[75%] md:w-auto"
                   {...props}
                 >
                   {children}
@@ -197,8 +197,8 @@ export default function BlogMarkdownRenderer({
             // Regular code block (not in tabs)
             const language = className?.replace('language-', '') || 'text'
             return (
-              <div className="my-8 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800/50 bg-white dark:bg-[#030712]/70  shadow-md">
-                <div className=" px-5 py-3 border-b border-slate-200 dark:border-slate-800/50">
+              <div className="my-6 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800/50 bg-white dark:bg-[#030712]/70">
+                <div className="px-4 py-1 border-b border-slate-200 dark:border-slate-800/50">
                   <span className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide">
                     {language}
                   </span>
@@ -224,14 +224,31 @@ export default function BlogMarkdownRenderer({
 
             return (
               <div className="my-8">
-                <div className="relative rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900">
+                <div className="relative rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900" style={{ maxWidth: '100%' }}>
                   {isExternal || isApiRoute ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={resolvedSrc}
                       alt={alt || 'Blog image'}
-                      className="w-full h-auto h-max-100 object-contain"
+                      className="w-full h-auto object-contain"
+                      style={{ maxHeight: '70vh' }}
                       loading="lazy"
+                      onLoad={(e) => {
+                        const img = e.target as HTMLImageElement
+                        const aspectRatio = img.naturalWidth / img.naturalHeight
+
+                        // Apply different max heights based on orientation
+                        if (aspectRatio > 1.3) {
+                          // Landscape - wider than tall (e.g., 16:9, 4:3)
+                          img.style.maxHeight = '55vh'
+                        } else if (aspectRatio < 0.75) {
+                          // Portrait - taller than wide (e.g., 9:16)
+                          img.style.maxHeight = '75vh'
+                        } else {
+                          // Square-ish (e.g., 1:1, 4:5)
+                          img.style.maxHeight = '65vh'
+                        }
+                      }}
                       {...props}
                     />
                   ) : (
@@ -240,13 +257,14 @@ export default function BlogMarkdownRenderer({
                       alt={alt || 'Blog image'}
                       width={1200}
                       height={675}
-                      className="w-full h-auto h-max-100"
+                      className="w-full h-auto object-contain"
+                      style={{ maxHeight: '55vh' }}
                       {...props}
                     />
                   )}
                 </div>
                 {alt && (
-                  <p className="text-center text-sm text-slate-500 dark:text-slate-500 mt-3 italic">
+                  <p className="text-left text-sm text-slate-500 dark:text-slate-500 mt-3 italic">
                     {alt}
                   </p>
                 )}

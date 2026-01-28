@@ -6,11 +6,11 @@ import BlogMarkdownRenderer from '@/components/blog/BlogMarkdownRenderer'
 import TableOfContents from '@/components/blog/TableOfContents'
 
 interface BlogPageProps {
-  params: {
+  params: Promise<{
     topic: string
     category: string
     slug: string
-  }
+  }>
 }
 
 // Generate static paths at build time
@@ -71,7 +71,7 @@ export default async function BlogPage({ params }: BlogPageProps) {
       </header> */}
 
       {/* Main Content */}
-      <div className="max-w-8xl mx-auto px-12 py-12">
+      <div className="max-w-7xl mx-auto px-12 py-12">
         <div className="flex gap-12">
           {/* Article */}
           <article className="flex-1 min-w-0 max-w-6xl mx-auto">
@@ -131,11 +131,11 @@ export default async function BlogPage({ params }: BlogPageProps) {
             </div> */}
 
             {/* Description */}
-            {post.metadata.description && (
+            {/* {post.metadata.description && (
               <p className="text-xl text-slate-600 dark:text-slate-400 mb-12 leading-relaxed">
                 {post.metadata.description}
               </p>
-            )}
+            )} */}
 
             {/* Content */}
             <div className="prose prose-slate dark:prose-invert max-w-none">

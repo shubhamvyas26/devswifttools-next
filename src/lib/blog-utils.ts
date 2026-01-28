@@ -29,6 +29,7 @@ export interface BlogStructure {
       title: string
       description?: string
       date?: string
+      readtime?: string
     }[]
   }
 }
@@ -75,12 +76,12 @@ export function getAllBlogs(): BlogStructure {
         const filePath = path.join(categoryPath, file)
         const fileContents = fs.readFileSync(filePath, 'utf8')
         const { data } = matter(fileContents)
-
         structure[topic][category].push({
           slug,
           title: data.title || slug,
           description: data.description,
           date: data.date,
+          readtime: data.readtime,
         })
       })
 
@@ -90,6 +91,7 @@ export function getAllBlogs(): BlogStructure {
         return new Date(b.date).getTime() - new Date(a.date).getTime()
       })
     })
+    console.log('Structure after topic', topic, ':', structure)
   })
 
   return structure
@@ -104,7 +106,12 @@ export function getBlogPost(
   slug: string
 ): BlogPost | null {
   try {
-    const filePath = path.join(blogsDirectory, topic, category, `${slug}.md`)
+    // Decode URL-encoded parameters
+    const decodedTopic = decodeURIComponent(topic)
+    const decodedCategory = decodeURIComponent(category)
+    const decodedSlug = decodeURIComponent(slug)
+
+    const filePath = path.join(blogsDirectory, decodedTopic, decodedCategory, `${decodedSlug}.md`)
 
     if (!fs.existsSync(filePath)) {
       return null
@@ -114,12 +121,12 @@ export function getBlogPost(
     const { data, content } = matter(fileContents)
 
     return {
-      slug,
-      topic,
-      category,
+      slug: decodedSlug,
+      topic: decodedTopic,
+      category: decodedCategory,
       content,
       metadata: {
-        title: data.title || slug,
+        title: data.title || decodedSlug,
         description: data.description,
         date: data.date,
         author: data.author,
@@ -214,7 +221,7 @@ export function diagramExists(diagramPath: string): boolean {
  */
 export function formatName(name: string): string {
   return name
-    .split('-')
+    .split('_')
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(' ')
 }
