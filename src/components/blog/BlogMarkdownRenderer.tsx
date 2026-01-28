@@ -190,11 +190,9 @@ export default function BlogMarkdownRenderer({
 
             if (isSingleLine) {
               return (
-                <div className="my-4 ">
-                  <code className="inline-block px-3 py-2 bg-slate-100 dark:bg-slate-800/60 text-indigo-600 dark:text-indigo-400 font-mono text-base rounded-md border border-slate-200/50 dark:border-slate-700/50">
+                <code className="text-indigo-600 dark:text-indigo-400 font-mono text-base">
                     {codeContent}
                   </code>
-                </div>
               )
             }
 
