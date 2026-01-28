@@ -79,7 +79,7 @@ export function EditorPanel({
       </div>
 
       {/* Editor Area */}
-      <div className="flex-1 relative max-h-[calc(100vh-160px)] overflow-y-auto">
+      <div className="flex-1 relative max-h-[calc(100vh-210px)] overflow-y-auto">
         {codeSnippet}
       </div>
     </div>

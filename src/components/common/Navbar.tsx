@@ -55,7 +55,7 @@ export function Navbar() {
   const isLoggedIn = !!session?.user;
 
   return (
-    <nav className="h-14 fixed top-0 w-full bg-slate-50 dark:bg-[#0B1120] backdrop-blur-xl border-b border-slate-200/60 dark:border-white/15 z-50">
+    <nav className="h-12 fixed top-0 w-full bg-slate-50 dark:bg-[#0B1120] backdrop-blur-xl border-b border-slate-200/60 dark:border-white/15 z-50">
         <div className="h-full max-w-360 mx-auto px-4 sm:px-6 flex items-center justify-between">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2.5 group">

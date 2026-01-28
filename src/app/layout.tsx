@@ -200,7 +200,7 @@ export default function RootLayout({
       <body className={`${inter.variable} ${audiowide.variable} antialiased selection:bg-indigo-500/40 bg-slate-50 dark:bg-[#0B1120] text-slate-900 dark:text-slate-100 transition-all duration-500`}>
         <Providers>
           <Navbar />
-          <main className='mt-14'>{children}</main>
+          <main className='mt-12'>{children}</main>
           <ToastContainer />
         </Providers>
       </body>
