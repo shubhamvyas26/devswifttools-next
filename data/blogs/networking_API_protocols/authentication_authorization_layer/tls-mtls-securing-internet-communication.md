@@ -11,7 +11,7 @@ readtime: "18"
 
 # TLS/mTLS: Securing Internet Communication
 
-## The Hook: Why This Matters
+##  Why This Matters
 
 Every time you see that little padlock icon in your browser's address bar, you're witnessing TLS (Transport Layer Security) in action. This single protocol protects your credit card numbers, passwords, medical records, and private messages from being intercepted by attackers lurking on the network.
 
@@ -27,7 +27,7 @@ By the end of this deep-dive, you'll understand:
 
 **Real-world impact:** A single TLS misconfiguration caused Equifax to expose 147 million records in 2017. Understanding TLS isn't optional—it's critical.
 
-## The Problem Space: What TLS Solves
+##  What TLS Solves
 
 ### The Fundamental Security Problems
 
@@ -74,7 +74,7 @@ You might think: "Just encrypt everything with a password!" But this creates mor
 5. **APIs:** Securing API endpoints and preventing token theft
 6. **IoT:** Device authentication and firmware updates
 
-## The Solution: How TLS Works
+##  How TLS Works
 
 TLS solves all these problems with a brilliant combination of:
 - **Asymmetric encryption** for secure key exchange
@@ -131,7 +131,7 @@ This is essential for:
 - IoT device authentication
 - Service meshes (Istio, Linkerd, Consul)
 
-## Mental Model: The Secure Envelope Analogy
+##  The Secure Envelope Analogy
 
 Think of TLS like sending a letter in a secure envelope system:
 

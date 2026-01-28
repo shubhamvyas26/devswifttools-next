@@ -357,7 +357,7 @@ export default function MarkdownRenderer({ content, className = '' }: MarkdownRe
                 ),
                 blockquote: ({ node, children, ...props }) => (
                   <blockquote
-                    className="my-8 pl-6 pr-5 py-5 bg-gradient-to-r from-indigo-50/50 to-transparent dark:from-indigo-950/20 dark:to-transparent rounded-r-xl border-l-[3px] border-indigo-500 dark:border-indigo-400 italic text-slate-700 dark:text-slate-300 text-base"
+                    className="my-8 pl-6 pr-5 py-5 bg-linear-to-r from-indigo-50/50 to-transparent dark:from-indigo-950/20 dark:to-transparent rounded-r-xl border-l-[3px] border-indigo-500 dark:border-indigo-400 italic text-slate-700 dark:text-slate-300 text-base"
                     {...props}
                   >
                     {children}

@@ -238,7 +238,7 @@ export default function App() {
             <Sparkles size={12} className="animate-pulse" /> 100% Client-Side
             Processing
           </div>
-          <h1 className="text-6xl max-md:text-5xl font-black tracking-tighter mb-6 leading-[1.1] text-slate-900 dark:text-gray-100">
+          <h1 className="text-6xl sm:text-4xl font-black mb-6 leading-[1.1] text-slate-900 dark:text-gray-100">
             Engineering Utilities <br />
             {/* Custom indigo-cyan gradient applied here */}
             <span className="text-transparent bg-clip-text bg-linear-to-r from-indigo-500 to-cyan-500">

@@ -316,8 +316,8 @@
 .font-size-small .text-2xl { font-size: 18px !important; }
 .font-size-small .text-3xl { font-size: 26px !important; }
 .font-size-small .text-4xl { font-size: 34px !important; }
-.font-size-small .text-5xl { font-size: 48px !important; }
-.font-size-small .text-6xl { font-size: 56px !important; }
+.font-size-small .text-5xl { font-size: 46px !important; }
+.font-size-small .text-6xl { font-size: 72px !important; }
 
 /* Medium Font Size - Default Tailwind sizes in px */
 .font-size-medium .text-xs { font-size: 12px !important; }
@@ -328,8 +328,8 @@
 .font-size-medium .text-2xl { font-size: 24px !important; }
 .font-size-medium .text-3xl { font-size: 30px !important; }
 .font-size-medium .text-4xl { font-size: 36px !important; }
-.font-size-medium .text-5xl { font-size: 48px !important; }
-.font-size-medium .text-6xl { font-size: 60px !important; }
+.font-size-medium .text-5xl { font-size: 52px !important; }
+.font-size-medium .text-6xl { font-size: 72px !important; }
 
 /* Large Font Size - Scale up in px */
 .font-size-large .text-xs { font-size: 14px !important; }
@@ -341,7 +341,7 @@
 .font-size-large .text-3xl { font-size: 36px !important; }
 .font-size-large .text-4xl { font-size: 48px !important; }
 .font-size-large .text-5xl { font-size: 60px !important; }
-.font-size-large .text-6xl { font-size: 72px !important; }
+.font-size-large .text-6xl { font-size: 88px !important; }
 
 /* Adjust raw heading tags - use px to prevent layout shifts */
 /* .font-size-small h1 { font-size: 24px !important; }

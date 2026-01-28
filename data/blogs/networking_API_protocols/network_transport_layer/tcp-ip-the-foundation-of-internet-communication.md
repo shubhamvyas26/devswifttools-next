@@ -11,17 +11,13 @@ readtime: "16"
 
 # TCP/IP: The Foundation of Internet Communication
 
-## The Hook
-
 You've just deployed your new microservice to production. Users are reporting intermittent connection failures, and you're staring at logs filled with "Connection reset by peer" and "Connection timeout" errors. Your monitoring dashboard shows spikes in latency, and some requests are mysteriously disappearing into the void. Sound familiar?
 
 Here's the thing: most developers write networked applications daily without understanding what happens when they call `http.Get()` or `socket.send()`. They treat the network as a black box—magical infrastructure that "just works." Until it doesn't.
 
 Understanding TCP/IP isn't just about fixing bugs. It's about building a mental model that lets you design better systems, debug production issues in minutes instead of hours, and make informed decisions about when to use TCP, when to reach for UDP, and why WebSocket implementations behave the way they do. Every single thing you do on the internet—from streaming videos to reading this article—relies on TCP/IP working correctly. Let's pull back the curtain.
 
-## The Problem Space
-
-### What Problem Does TCP/IP Solve?
+## What Problem Does TCP/IP Solve?
 
 Before TCP/IP, computer networks were fragmented islands. In the 1960s and 70s, different manufacturers built proprietary networking systems that couldn't talk to each other. IBM machines spoke SNA, DEC machines used DECnet, and Unix systems had their own protocols. It was like having a phone that could only call other phones from the same manufacturer.
 
@@ -89,9 +85,7 @@ TCP/IP uses a layered approach, separating concerns into two distinct protocols:
 4. **Adaptive retransmission**: Dynamically adjusts timeouts based on network conditions
 5. **Congestion signals**: Uses packet loss as feedback to slow down
 
-## Mental Model
-
-### Building the Mental Model
+## Building the Mental Model
 
 To truly understand TCP/IP, you need to visualize it operating at multiple levels simultaneously. Let's build this model piece by piece.
 
@@ -1047,7 +1041,7 @@ When you call `socket.connect()`, here's the journey through the software stack:
 
 ### When to Use TCP
 
-✅ **Use TCP for:**
+**Use TCP for:**
 
 1. **Reliability is critical**: Financial transactions, file transfers, database queries
 2. **Ordered delivery required**: Protocol state machines (HTTP, SSH, FTP)
@@ -1065,7 +1059,7 @@ When you call `socket.connect()`, here's the journey through the software stack:
 
 ### When NOT to Use TCP
 
-❌ **Avoid TCP for:**
+**Avoid TCP for:**
 
 1. **Latency-sensitive real-time apps**: Gaming, VoIP, video conferencing
    - **Why**: Head-of-line blocking—if one packet is lost, all subsequent packets wait for retransmission, causing latency spikes

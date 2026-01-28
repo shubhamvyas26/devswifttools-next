@@ -57,7 +57,7 @@ export const InterviewPrepSection = () => {
             </div>
             <h2 className="text-5xl md:text-6xl font-black text-slate-900 dark:text-white leading-[1.1] tracking-tighter mb-8">
               Don't just practice.<br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-500 to-indigo-500">Master the System.</span>
+              <span className="text-transparent bg-clip-text bg-linear-to-r from-sky-500 to-indigo-500">Master the System.</span>
             </h2>
             <p className="text-lg text-slate-600 dark:text-slate-400 leading-relaxed mb-10 max-w-xl">
               A sequencing-first learning platform. Follow curated topic paths, explore real-world questions asked at top-tier companies, and read verified anonymous interview experiences.

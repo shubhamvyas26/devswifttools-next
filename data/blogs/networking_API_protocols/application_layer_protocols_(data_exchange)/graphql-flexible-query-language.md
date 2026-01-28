@@ -11,7 +11,7 @@ readtime: "15"
 
 # GraphQL: A Query Language for APIs
 
-## The Hook: Why This Matters
+##  Why This Matters
 
 Imagine you're building a mobile app that needs user data. With REST, you face two problems:
 
@@ -62,7 +62,7 @@ By the end of this deep-dive, you'll understand:
 
 **Real-world impact:** Airbnb reduced mobile data usage by 30% and API requests by 50% after migrating to GraphQL.
 
-## The Problem Space: What GraphQL Solves
+##  What GraphQL Solves
 
 ### REST API Limitations
 
@@ -144,7 +144,7 @@ GraphQL empowers frontend to query what it needs.
 4. **Complex Data Graphs:** Social networks, e-commerce with related data
 5. **Microservices Aggregation:** Single GraphQL gateway to multiple services
 
-## The Solution: How GraphQL Works
+##  How GraphQL Works
 
 GraphQL is a **query language** for APIs and a **runtime** for executing those queries.
 
@@ -287,7 +287,7 @@ subscription {
 
 
 
-## Mental Model: Database Query Language for APIs
+##  Database Query Language for APIs
 
 Think of GraphQL like SQL for your API:
 

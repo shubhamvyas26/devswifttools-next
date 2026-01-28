@@ -109,7 +109,7 @@ export default function FormattersPage() {
             <span>Developer Tools</span>
           </div>
 
-          <h1 className="text-5xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-gray-100 mb-6">
+          <h1 className="text-6xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-gray-100 mb-6">
             Make Your Code{" "}
             <span className="text-transparent bg-clip-text bg-linear-to-r from-indigo-500 to-cyan-500">
               Beautiful

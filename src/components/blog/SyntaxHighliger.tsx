@@ -43,7 +43,15 @@ export const CustomSyntaxHighlighter: React.FC<CustomSyntaxHighlighterProps> = (
 }) => {
 
     const { resolvedTheme } = useTheme();
-    const style = resolvedTheme === 'dark' ? transparentOneDark : transparentOneLight;
+    const [mounted, setMounted] = React.useState(false);
+
+    React.useEffect(() => {
+        setMounted(true);
+    }, []);
+
+    // Use light theme as default for SSR to match initial render
+    const style = mounted && resolvedTheme === 'dark' ? transparentOneDark : transparentOneLight;
+
     return (
         <SyntaxHighlighter
           language={language}

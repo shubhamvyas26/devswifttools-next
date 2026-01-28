@@ -11,8 +11,6 @@ readtime: "20"
 
 # HTTP/1.1: The Web's Workhorse
 
-## The Hook
-
 You click a link. In 200 milliseconds, a full webpage with images, stylesheets, and data appears on your screen. Behind this everyday miracle lies HTTP/1.1 - a protocol so ubiquitous that it handles trillions of requests every single day.
 
 But here's the thing: most developers use HTTP daily without truly understanding what happens when they call `fetch()`, `axios.get()`, or `http.Get()`. They know it "makes requests" but can't explain why a POST differs from a PUT at the protocol level, or why their API suddenly returns `304 Not Modified`, or what actually travels across the wire.
@@ -21,9 +19,7 @@ Understanding HTTP/1.1 isn't just interview prep - it's the difference between d
 
 Let's change that.
 
-## The Problem Space
-
-### What Problem Does HTTP Solve?
+## What Problem Does HTTP Solve?
 
 In the early 1990s, the internet existed but the **World Wide Web** didn't. Computers could exchange raw data over TCP/IP, but there was no standardized way to:
 
@@ -82,7 +78,7 @@ HTTP/1.1 (released in 1997, refined in 1999 via RFC 2616, updated in 2014 via RF
 
 
 
-## Mental Model: Building Your Understanding
+##  Building Your Understanding
 
 ### The Complete HTTP/1.1 Request-Response Cycle
 
@@ -262,12 +258,16 @@ Connection: keep-alive\r\n
 
 - `Set-Cookie`: Send cookie to client
   ```
-  Set-Cookie: session=abc123; Path=/; HttpOnly; Secure; SameSite=Strict
+    Set-Cookie:session=abc123;
+    Path=/; HttpOnly;
+    Secure;
+    SameSite=Strict
   ```
 
 - `Location`: Used with 3xx redirects and 201 Created
-  ```
-  Location: https://example.com/users/123
+  ```  
+    Location: https://example.com/users/123
+  
   ```
 
 ### Code Deep Dive: Complete Examples
@@ -861,7 +861,7 @@ function sendRawHTTPRequest(host, port, method, path, headers = {}, body = null)
         // Create TCP socket connection
         // WHY net.createConnection: Direct TCP socket, no HTTP abstraction
         const socket = net.createConnection({ host, port }, () => {
-            console.log('✅ TCP connection established');
+            console.log('TCP connection established');
 
             // Build HTTP request manually
             // WHY \r\n: HTTP spec requires CRLF (Carriage Return + Line Feed)
@@ -957,7 +957,7 @@ function sendRawHTTPRequest(host, port, method, path, headers = {}, body = null)
         });
 
         socket.on('error', (err) => {
-            console.error('❌ Socket error:', err.message);
+            console.error('Socket error:', err.message);
             reject(err);
         });
 
@@ -1078,7 +1078,7 @@ demo();
 
 ### When to Use HTTP/1.1
 
-✅ **Perfect for:**
+**Perfect for:**
 - RESTful APIs with moderate request rates
 - Server-to-server communication
 - Simple CRUD applications
@@ -1086,14 +1086,14 @@ demo();
 - Debugging (human-readable protocol)
 - Learning web fundamentals
 
-✅ **Specific scenarios:**
+**Specific scenarios:**
 - Internal microservices (simplicity > performance)
 - Webhooks (one-off requests, no connection reuse benefit)
 - IoT devices (lightweight, simple parsing)
 
 ### When NOT to Use
 
-❌ **Better alternatives exist:**
+**Better alternatives exist:**
 - **Real-time apps** (chat, gaming): Use WebSockets or HTTP/2 Server Push
 - **High-frequency trading**: HTTP/1.1 overhead too high, use binary protocols (gRPC, custom TCP)
 - **Streaming media**: HTTP/1.1 works but HTTP/2 or RTMP better suited
@@ -1109,11 +1109,11 @@ demo();
 #### 1. **Not reusing connections (connection pool exhaustion)**
 
 ```python
-# ❌ BAD: Creates new connection every time
+# BAD: Creates new connection every time
 for i in range(1000):
     response = requests.get('https://api.example.com/data')
 
-# ✅ GOOD: Reuses connection pool
+# GOOD: Reuses connection pool
 session = requests.Session()
 for i in range(1000):
     response = session.get('https://api.example.com/data')
@@ -1126,17 +1126,17 @@ for i in range(1000):
 #### 2. **Misusing PUT vs PATCH vs POST**
 
 ```javascript
-// ❌ BAD: Using POST for updates
+// BAD: Using POST for updates
 POST /users/123 { "name": "New Name" }
 
-// ❌ BAD: Using PUT for partial updates (overwrites other fields!)
+// BAD: Using PUT for partial updates (overwrites other fields!)
 PUT /users/123 { "name": "New Name" }
 // Result: email, phone, etc. all become null!
 
-// ✅ GOOD: Use PATCH for partial updates
+// GOOD: Use PATCH for partial updates
 PATCH /users/123 { "name": "New Name" }
 
-// ✅ GOOD: Use PUT only when sending complete resource
+// GOOD: Use PUT only when sending complete resource
 PUT /users/123 { "id": 123, "name": "New Name", "email": "user@example.com", ... }
 ```
 
@@ -1147,11 +1147,11 @@ PUT /users/123 { "id": 123, "name": "New Name", "email": "user@example.com", ...
 #### 3. **Ignoring status codes (treating all responses as success)**
 
 ```go
-// ❌ BAD: Not checking status
+// BAD: Not checking status
 resp, _ := http.Get("https://api.example.com/data")
 json.NewDecoder(resp.Body).Decode(&data) // Panics on 404!
 
-// ✅ GOOD: Check status and handle errors
+// GOOD: Check status and handle errors
 resp, err := http.Get("https://api.example.com/data")
 if err != nil {
     return err
@@ -1173,13 +1173,13 @@ json.NewDecoder(resp.Body).Decode(&data)
 #### 4. **Not setting timeouts (hanging forever)**
 
 ```python
-# ❌ BAD: No timeout - hangs indefinitely if server doesn't respond
+# BAD: No timeout - hangs indefinitely if server doesn't respond
 response = requests.get('https://slow-server.com')
 
-# ✅ GOOD: Set reasonable timeout
+# GOOD: Set reasonable timeout
 response = requests.get('https://slow-server.com', timeout=10)
 
-# ✅ BETTER: Separate connect vs read timeout
+# BETTER: Separate connect vs read timeout
 response = requests.get('https://slow-server.com', timeout=(3, 10))
 # 3s to connect, 10s to read response
 ```
@@ -1191,17 +1191,17 @@ response = requests.get('https://slow-server.com', timeout=(3, 10))
 #### 5. **Cache headers misconfiguration**
 
 ```http
-# ❌ BAD: Caching dynamic data
+# BAD: Caching dynamic data
 Cache-Control: max-age=86400
 Content: {"balance": "$1,234.56"}
 # User's balance cached for 24 hours!
 
-# ✅ GOOD: No caching for dynamic data
+# GOOD: No caching for dynamic data
 Cache-Control: no-cache, no-store, must-revalidate
 Pragma: no-cache
 Expires: 0
 
-# ✅ GOOD: Aggressive caching for static assets
+# GOOD: Aggressive caching for static assets
 Cache-Control: public, max-age=31536000, immutable
 Content: style.a8d9c2b7.css
 ```
@@ -1213,11 +1213,11 @@ Content: style.a8d9c2b7.css
 #### 6. **Not closing response bodies (resource leak)**
 
 ```go
-// ❌ BAD: Response body never closed - leaks TCP connections
+// BAD: Response body never closed - leaks TCP connections
 resp, _ := http.Get("https://api.example.com/data")
 json.NewDecoder(resp.Body).Decode(&data)
 
-// ✅ GOOD: Always defer close
+// GOOD: Always defer close
 resp, err := http.Get("https://api.example.com/data")
 if err != nil {
     return err
@@ -1234,14 +1234,14 @@ json.NewDecoder(resp.Body).Decode(&data)
 #### 7. **Sending wrong Content-Type**
 
 ```javascript
-// ❌ BAD: Sending JSON without Content-Type
+// BAD: Sending JSON without Content-Type
 fetch('/api/users', {
     method: 'POST',
     body: JSON.stringify({ name: 'Alice' })
     // Server receives it as text/plain or form data!
 });
 
-// ✅ GOOD: Explicit Content-Type
+// GOOD: Explicit Content-Type
 fetch('/api/users', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -1256,11 +1256,11 @@ fetch('/api/users', {
 #### 8. **Retry logic on non-idempotent methods**
 
 ```python
-# ❌ BAD: Retrying POST can create duplicate resources
+# BAD: Retrying POST can create duplicate resources
 response = requests.post('/api/orders', json=order_data,
                          retries=3)  # Might create 3 orders!
 
-# ✅ GOOD: Only retry idempotent methods
+# GOOD: Only retry idempotent methods
 retry_strategy = Retry(
     total=3,
     allowed_methods=["HEAD", "GET", "OPTIONS", "PUT", "DELETE"]
@@ -1290,38 +1290,38 @@ retry_strategy = Retry(
 - **Check:** `curl -H "Accept-Encoding: gzip" -I https://example.com`
 
 **Optimization checklist:**
-- ✅ Enable keep-alive (it's default in HTTP/1.1)
-- ✅ Use compression (gzip for text, brotli for modern browsers)
-- ✅ Implement caching with ETags/Last-Modified
-- ✅ Use connection pooling in clients
-- ✅ Set appropriate cache headers (immutable for hashed assets)
-- ✅ Consider HTTP/2 if you control both client and server
+- Enable keep-alive (it's default in HTTP/1.1)
+- Use compression (gzip for text, brotli for modern browsers)
+- Implement caching with ETags/Last-Modified
+- Use connection pooling in clients
+- Set appropriate cache headers (immutable for hashed assets)
+- Consider HTTP/2 if you control both client and server
 
 ### Security Considerations
 
 **1. Credentials in URLs**
 ```http
-# ❌ NEVER: Credentials logged in server access logs
+# NEVER: Credentials logged in server access logs
 GET /api/data?api_key=secret123
 
-# ✅ Use headers instead
+# Use headers instead
 GET /api/data
 Authorization: Bearer secret123
 ```
 
 **2. CORS misconfiguration**
 ```http
-# ❌ DANGEROUS: Allows any origin
+# DANGEROUS: Allows any origin
 Access-Control-Allow-Origin: *
 Access-Control-Allow-Credentials: true
 
-# ✅ Whitelist specific origins
+# Whitelist specific origins
 Access-Control-Allow-Origin: https://trusted-app.com
 ```
 
 **3. Missing security headers**
 ```http
-# ✅ Essential security headers
+# Essential security headers
 Strict-Transport-Security: max-age=31536000; includeSubDomains
 X-Content-Type-Options: nosniff
 X-Frame-Options: DENY
@@ -1330,19 +1330,19 @@ Content-Security-Policy: default-src 'self'
 
 **4. Insecure cookies**
 ```http
-# ❌ BAD: Cookie can be stolen by JavaScript or sent over HTTP
+# BAD: Cookie can be stolen by JavaScript or sent over HTTP
 Set-Cookie: session=abc123
 
-# ✅ GOOD: Secure, HttpOnly, SameSite
+# GOOD: Secure, HttpOnly, SameSite
 Set-Cookie: session=abc123; Secure; HttpOnly; SameSite=Strict; Path=/
 ```
 
 **5. Sensitive data in GET parameters**
 ```http
-# ❌ BAD: Password in URL (logged everywhere)
+# BAD: Password in URL (logged everywhere)
 GET /login?username=alice&password=secret123
 
-# ✅ GOOD: POST with body
+# GOOD: POST with body
 POST /login
 Content-Type: application/json
 
@@ -1355,10 +1355,10 @@ Content-Type: application/json
 |---------|----------|--------|---------------|------------|------|
 | **Transport** | TCP | TCP | UDP (QUIC) | TCP | TCP (HTTP/2) |
 | **Format** | Text | Binary | Binary | Binary | Binary (Protobuf) |
-| **Multiplexing** | ❌ (HOL blocking) | ✅ (stream multiplexing) | ✅ (better than HTTP/2) | N/A (persistent) | ✅ (inherits HTTP/2) |
-| **Header Compression** | ❌ | ✅ (HPACK) | ✅ (QPACK) | ❌ | ✅ (HPACK) |
-| **Server Push** | ❌ | ✅ (rarely used) | ✅ | N/A | ✅ (streaming) |
-| **Bidirectional** | ❌ | Limited | Limited | ✅ | ✅ (full-duplex) |
+| **Multiplexing** | (HOL blocking) | (stream multiplexing) | (better than HTTP/2) | N/A (persistent) | (inherits HTTP/2) |
+| **Header Compression** | | (HPACK) | (QPACK) | | (HPACK) |
+| **Server Push** | | (rarely used) | | N/A | (streaming) |
+| **Bidirectional** | | Limited | Limited | | (full-duplex) |
 | **Use Case** | REST APIs, simple web | Modern web, APIs | Mobile, lossy networks | Chat, gaming, realtime | Microservices, RPC |
 | **Latency** | Moderate (50-200ms) | Low (20-100ms) | Lowest (10-50ms) | Very low (constant) | Very low |
 | **Debugging** | Easy (human readable) | Moderate | Hard | Moderate | Hard |
@@ -1415,7 +1415,7 @@ class CachedAPIClient {
         // Check if resource hasn't changed
         // WHY 304: Server validated our cached version is still current
         if (response.status === 304) {
-            console.log('✅ Cache hit! Using cached data.');
+            console.log('Cache hit! Using cached data.');
             return cached.data;
         }
 
@@ -1495,11 +1495,11 @@ client.demo();
 
 === Second Request (conditional) ===
 🔄 Sending conditional request with ETag: "1-v1"
-✅ Cache hit! Using cached data.
+Cache hit! Using cached data.
 
 === Third Request (still cached) ===
 🔄 Sending conditional request with ETag: "1-v1"
-✅ Cache hit! Using cached data.
+Cache hit! Using cached data.
 ```
 
 **Testing:**
@@ -1609,8 +1609,8 @@ curl -w "@curl-format.txt" -o /dev/null -s https://example.com
 
 | Method | Purpose | Idempotent? | URI | Body |
 |--------|---------|-------------|-----|------|
-| POST | Create resource | ❌ No | Collection (`/users`) | New resource data |
-| PUT | Create or full replace | ✅ Yes | Specific resource (`/users/123`) | Complete resource |
+| POST | Create resource | No | Collection (`/users`) | New resource data |
+| PUT | Create or full replace | Yes | Specific resource (`/users/123`) | Complete resource |
 | PATCH | Partial update | ⚠️ Usually | Specific resource (`/users/123`) | Changed fields only |
 
 **Examples:**
@@ -1836,13 +1836,13 @@ sudo tcpdump -i any -s 0 -A 'tcp port 443 and host api.example.com'
 ```
 
 **Common causes checklist:**
-- ✅ Stale cache (browser, CDN, server)
-- ✅ Multiple backend servers with inconsistent data
-- ✅ Database replication lag
-- ✅ A/B testing or feature flags
-- ✅ Session-dependent responses without proper `Vary` headers
-- ✅ Time-based logic (rate limiting, scheduled tasks)
-- ✅ Race conditions in concurrent requests
+- Stale cache (browser, CDN, server)
+- Multiple backend servers with inconsistent data
+- Database replication lag
+- A/B testing or feature flags
+- Session-dependent responses without proper `Vary` headers
+- Time-based logic (rate limiting, scheduled tasks)
+- Race conditions in concurrent requests
 
 **Why they ask:** Tests practical debugging skills, production experience
 **Red flags to avoid:** Immediately blaming the server without investigation

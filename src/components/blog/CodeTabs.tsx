@@ -79,7 +79,7 @@ export default function CodeTabs({ blocks }: CodeTabsProps) {
   }
 
   return (
-    <div className="my-6 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800/50 bg-white dark:bg-[#030712]/70 shadow-lg">
+    <div className="my-6 rounded-xl md:max-w-[80%] max-h-150 overflow-y-auto border border-slate-200 dark:border-slate-800/50 bg-white dark:bg-[#030712]/70 shadow-lg">
       {/* Tabs Header */}
       <div className="border-b border-slate-200 dark:border-slate-800/50 flex items-center justify-between px-4">
         {/* Language Tabs */}

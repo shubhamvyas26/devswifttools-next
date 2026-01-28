@@ -19,7 +19,7 @@ In 2013, Google engineers asked a radical question: "What if we built a modern t
 
 Let's understand why HTTP/3 is revolutionary and how QUIC achieves what seemed impossible.
 
-## The Problem Space: TCP's Architectural Constraints
+##  TCP's Architectural Constraints
 
 ### What Problem Does HTTP/3 Solve?
 
@@ -29,9 +29,9 @@ HTTP/2 solved HTTP-level head-of-line blocking with multiplexing, but introduced
 
 ```
 HTTP/2 Multiplexing (Application Layer):
-Stream 1: [Frame A1][Frame A2][Frame A3] ✅ No blocking
-Stream 3: [Frame B1][Frame B2][Frame B3] ✅ No blocking
-Stream 5: [Frame C1][Frame C2][Frame C3] ✅ No blocking
+Stream 1: [Frame A1][Frame A2][Frame A3] No blocking
+Stream 3: [Frame B1][Frame B2][Frame B3] No blocking
+Stream 5: [Frame C1][Frame C2][Frame C3] No blocking
 
 TCP Layer (Transport):
 [Packet 1][Packet 2][LOST!][Packet 4][Packet 5]
@@ -89,7 +89,7 @@ Think of TCP vs QUIC like **elevator vs escalator in a building**:
 
 Just like escalators allow independent movement, QUIC allows independent stream delivery.
 
-## The Solution: QUIC's UDP-Based Revolution
+##  QUIC's UDP-Based Revolution
 
 ### How Does HTTP/3 Solve These Problems?
 
@@ -130,17 +130,17 @@ HTTP/3 = HTTP/2 semantics + QUIC transport (instead of TCP)
 
 **Why this approach wins:**
 
-✅ **No head-of-line blocking**: Streams truly independent
+**No head-of-line blocking**: Streams truly independent
 
-✅ **Faster handshakes**: 0-RTT for returning visitors
+**Faster handshakes**: 0-RTT for returning visitors
 
-✅ **Mobile-friendly**: Survives network changes
+**Mobile-friendly**: Survives network changes
 
-✅ **Rapid evolution**: Userspace = quick updates
+**Rapid evolution**: Userspace = quick updates
 
-✅ **Always secure**: TLS 1.3 mandatory
+**Always secure**: TLS 1.3 mandatory
 
-## Mental Model: Understanding QUIC's Architecture
+##  Understanding QUIC's Architecture
 
 ### QUIC Connection Establishment
 
@@ -228,13 +228,13 @@ TCP (4-tuple: src_ip, src_port, dst_ip, dst_port):
 WiFi: 192.168.1.5:12345 → server:443
 ↓ (IP changes)
 4G:  10.0.0.42:12345    → server:443
-❌ New 4-tuple = New connection = Dropped streams
+New 4-tuple = New connection = Dropped streams
 
 QUIC (Connection ID):
 WiFi: 192.168.1.5:12345, ConnID=0x1234
 ↓ (IP changes)
 4G:  10.0.0.42:12345, ConnID=0x1234
-✅ Same ConnID = Same connection = Streams continue!
+Same ConnID = Same connection = Streams continue!
 ```
 
 ## Deep Technical Dive
@@ -425,7 +425,7 @@ func handler(w http.ResponseWriter, r *http.Request) {
 // 0-RTT allows replay attacks
 // An attacker can capture and replay the encrypted packet
 
-// ❌ DANGEROUS with 0-RTT:
+// DANGEROUS with 0-RTT:
 func dangerousHandler(w http.ResponseWriter, r *http.Request) {
     if r.Method == "POST" {
         // Transfer $1000
@@ -433,7 +433,7 @@ func dangerousHandler(w http.ResponseWriter, r *http.Request) {
     }
 }
 
-// ✅ SAFE with 0-RTT:
+// SAFE with 0-RTT:
 func safeHandler(w http.ResponseWriter, r *http.Request) {
     if !r.TLS.HandshakeComplete {
         // Reject non-idempotent operations in 0-RTT
@@ -502,7 +502,7 @@ func main() {
     n, _ := stream.Read(buf)
     fmt.Printf("Response: %s\n", buf[:n])
 
-    fmt.Printf("\n✅ Connection survived network change!")
+    fmt.Printf("\nConnection survived network change!")
     fmt.Printf("Same Connection ID: %x\n", conn.ConnectionState().TLS.ConnectionID)
 }
 ```
@@ -534,7 +534,7 @@ QUIC improves on TCP's loss detection:
 // Original send: Packet #100
 // Retransmit:    Packet #150 (NEW!)
 // ACK:           Ack for #150
-// ✅ Clear: ACK is for retransmission
+// Clear: ACK is for retransmission
 ```
 
 **Loss detection algorithm:**
@@ -636,7 +636,7 @@ func (ld *LossDetection) DetectLoss(acks []uint64) []uint64 {
 
 ### When to Use HTTP/3
 
-✅ **Perfect for:**
+**Perfect for:**
 
 1. **Mobile applications**
    - High packet loss tolerance
@@ -682,12 +682,12 @@ func (ld *LossDetection) DetectLoss(acks []uint64) []uint64 {
 #### Mistake 1: Not Implementing Fallback
 
 ```go
-// ❌ BAD: HTTP/3 only
+// BAD: HTTP/3 only
 client := &http3.Client{}
 resp, err := client.Get(url)
 // Fails if server doesn't support HTTP/3!
 
-// ✅ GOOD: Try HTTP/3, fallback to HTTP/2
+// GOOD: Try HTTP/3, fallback to HTTP/2
 func robustGet(url string) (*http.Response, error) {
     // Try HTTP/3 first
     h3Client := &http3.Client{}
@@ -705,14 +705,14 @@ func robustGet(url string) (*http.Response, error) {
 #### Mistake 2: Using 0-RTT for Non-Idempotent Operations
 
 ```go
-// ❌ DANGEROUS: 0-RTT POST
+// DANGEROUS: 0-RTT POST
 func handler(w http.ResponseWriter, r *http.Request) {
     if r.Method == "POST" {
         processPayment()  // Can be replayed!
     }
 }
 
-// ✅ SAFE: Check handshake completion
+// SAFE: Check handshake completion
 func handler(w http.ResponseWriter, r *http.Request) {
     if !r.TLS.HandshakeComplete && r.Method != "GET" {
         http.Error(w, "0-RTT not allowed for POST", 400)
@@ -726,12 +726,12 @@ func handler(w http.ResponseWriter, r *http.Request) {
 #### Mistake 3: Ignoring UDP Blockage
 
 ```go
-// ❌ BAD: No fallback strategy
+// BAD: No fallback strategy
 server := &http3.Server{Addr: ":443"}
 server.ListenAndServeTLS("cert", "key")
 // Clients behind UDP-blocking firewalls can't connect!
 
-// ✅ GOOD: Alt-Svc header for discovery
+// GOOD: Alt-Svc header for discovery
 http2Server := &http.Server{
     Handler: http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
         // Advertise HTTP/3 availability
@@ -749,10 +749,10 @@ go http3Server.ListenAndServeTLS(":443", "cert", "key")
 #### Mistake 4: Not Tuning QUIC Parameters
 
 ```go
-// ❌ BAD: Default settings for all scenarios
+// BAD: Default settings for all scenarios
 client := &http3.Client{}
 
-// ✅ GOOD: Tune for use case
+// GOOD: Tune for use case
 client := &http3.Client{
     QuicConfig: &quic.Config{
         // High-latency networks
@@ -893,11 +893,11 @@ func validateToken(token *ZeroRTTToken) bool {
 | Feature | HTTP/2 (TCP) | HTTP/3 (QUIC) | WebSocket | WebRTC |
 |---------|--------------|---------------|-----------|--------|
 | **Transport** | TCP | UDP (QUIC) | TCP | UDP |
-| **Multiplexing** | ✅ Yes | ✅ Yes | ❌ No | ✅ Yes |
-| **Head-of-line Blocking** | ❌ TCP level | ✅ None | ❌ TCP level | ✅ None |
-| **Connection Migration** | ❌ No | ✅ Yes | ❌ No | ⚠️ Limited |
-| **0-RTT Handshake** | ❌ No | ✅ Yes | ❌ No | ⚠️ Partial |
-| **Bidirectional** | ✅ Yes | ✅ Yes | ✅ Yes | ✅ Yes |
+| **Multiplexing** | Yes | Yes | No | Yes |
+| **Head-of-line Blocking** | TCP level | None | TCP level | None |
+| **Connection Migration** | No | Yes | No | ⚠️ Limited |
+| **0-RTT Handshake** | No | Yes | No | ⚠️ Partial |
+| **Bidirectional** | Yes | Yes | Yes | Yes |
 | **Browser Support** | 97% | 75% | 98% | 95% |
 | **Use Case** | Modern web | Mobile/lossy networks | Real-time chat | Video calls |
 
@@ -1105,7 +1105,7 @@ if packet.ConnectionID == existingConn.ID {
    HTTP/3: QUIC changes via app updates
    ```
 
-**Mental model:**
+****
 ```
 HTTP/3 = HTTP/2 semantics + QUIC transport
        = Keep the good (multiplexing) + Fix the bad (TCP limitations)

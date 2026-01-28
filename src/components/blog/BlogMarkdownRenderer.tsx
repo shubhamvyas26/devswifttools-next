@@ -43,7 +43,7 @@ export default function BlogMarkdownRenderer({
             return (
               <h1
                 id={id}
-                className="group flex items-center gap-3 text-5xl font-bold text-slate-900 dark:text-slate-100 mt-12 mb-8 tracking-tight scroll-mt-24"
+                className="group flex items-center gap-3 text-5xl font-bold text-slate-900 dark:text-slate-300 mt-12 mb-8 tracking-tight scroll-mt-24"
                 {...props}
               >
                 {children}
@@ -64,7 +64,7 @@ export default function BlogMarkdownRenderer({
             return (
               <h2
                 id={id}
-                className="group flex items-center gap-3 text-3xl font-semibold text-slate-900 dark:text-slate-100 mt-10 mb-6 tracking-tight scroll-mt-24"
+                className="group flex items-center gap-3 text-3xl font-semibold text-slate-900 dark:text-slate-300 mt-10 mb-6 tracking-tight scroll-mt-24"
                 {...props}
               >
                 {children}
@@ -85,7 +85,7 @@ export default function BlogMarkdownRenderer({
             return (
               <h3
                 id={id}
-                className="group flex items-center gap-2 text-2xl font-semibold text-slate-900 dark:text-slate-100 my-4 scroll-mt-24"
+                className="group flex items-center gap-2 text-2xl font-semibold text-slate-900 dark:text-slate-300 my-4 scroll-mt-24"
                 {...props}
               >
                 {children}
@@ -103,7 +103,7 @@ export default function BlogMarkdownRenderer({
 
           h4: ({ node, children, ...props }) => (
             <h4
-              className="text-xl font-semibold text-slate-900 dark:text-slate-100 my-4 scroll-mt-24"
+              className="text-xl font-semibold text-slate-900 dark:text-slate-300 my-4 scroll-mt-24"
               {...props}
             >
               {children}
@@ -111,28 +111,17 @@ export default function BlogMarkdownRenderer({
           ),
 
           p: ({ node, children, ...props }) => {
-            // Check if children contain code tabs marker
-            const hasCodeTabs = React.Children.toArray(children).some(
-              (child: any) =>
-                React.isValidElement(child) &&
-                (child.props as { className?: string })?.className?.includes('code-tabs-wrapper')
-            )
-
-            if (hasCodeTabs) {
-              return <>{children}</>
-            }
-
             // Check for other block elements
-            const hasBlockElement = React.Children.toArray(children).some(
-              (child: any) =>
-                React.isValidElement(child) &&
-                ((child.props as { className?: string })?.className?.includes('my-8') ||
-                  child.type === 'img')
-            )
+            // const hasBlockElement = React.Children.toArray(children).some(
+            //   (child: any) =>
+            //     React.isValidElement(child) &&
+            //     ((child.props as { className?: string })?.className?.includes('my-8') ||
+            //       child.type === 'img')
+            // )
 
-            if (hasBlockElement) {
-              return <>{children}</>
-            }
+            // if (hasBlockElement) {
+            //   return <>{children}</>
+            // }
 
             return (
               <div
@@ -160,7 +149,7 @@ export default function BlogMarkdownRenderer({
 
           blockquote: ({ node, children, ...props }) => (
             <blockquote
-              className="my-8 pl-6 pr-5 py-5 bg-gradient-to-r from-indigo-50/50 to-transparent dark:from-indigo-950/20 dark:to-transparent rounded-r-xl border-l-4 border-indigo-500 dark:border-indigo-400 italic text-slate-700 dark:text-slate-300 text-lg"
+              className="my-8 pl-6 pr-5 py-5 bg-linear-to-r from-indigo-50/50 to-transparent dark:from-indigo-950/20 dark:to-transparent rounded-r-xl border-l-4 border-indigo-500 dark:border-indigo-400 italic text-slate-700 dark:text-slate-300 text-lg"
               {...props}
             >
               {children}
@@ -194,18 +183,34 @@ export default function BlogMarkdownRenderer({
               )
             }
 
-            // Regular code block (not in tabs)
+            // Check if it's a single-line code block
+            const codeContent = String(children).replace(/\n$/, '')
+            const isSingleLine = codeContent.length < 30
             const language = className?.replace('language-', '') || 'text'
+
+            if (isSingleLine) {
+              return (
+                <div className="my-4 ">
+                  <code className="inline-block px-3 py-2 bg-slate-100 dark:bg-slate-800/60 text-indigo-600 dark:text-indigo-400 font-mono text-base rounded-md border border-slate-200/50 dark:border-slate-700/50">
+                    {codeContent}
+                  </code>
+                </div>
+              )
+            }
+
+            // Regular multi-line code block (not in tabs)
             return (
-              <div className="my-6 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800/50 bg-white dark:bg-[#030712]/70">
-                <div className="px-4 py-1 border-b border-slate-200 dark:border-slate-800/50">
+              <div className="my-6 max-h-150 overflow-y-auto md:max-w-[80%] rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800/50 bg-white dark:bg-[#030712]/70">
+                {
+                  language !== 'text' && <div className="px-4 py-1 border-b border-slate-200 dark:border-slate-800/50">
                   <span className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide">
                     {language}
                   </span>
                 </div>
+                }
                 <div className="relative syntax-highlighter-wrapper">
                   <CustomSyntaxHighlighter language={language}>
-                    {String(children).replace(/\n$/, '')}
+                    {codeContent}
                   </CustomSyntaxHighlighter>
                 </div>
               </div>
@@ -224,7 +229,7 @@ export default function BlogMarkdownRenderer({
 
             return (
               <div className="my-8">
-                <div className="relative rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900" style={{ maxWidth: '100%' }}>
+                <div className="relative w-max max-w-full rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900">
                   {isExternal || isApiRoute ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -282,11 +287,11 @@ export default function BlogMarkdownRenderer({
           ),
 
           hr: ({ node, ...props }) => (
-            <hr className="my-12 border-slate-200 dark:border-slate-800" {...props} />
+            <hr className="my-6 border-none" {...props} />
           ),
 
           table: ({ node, ...props }) => (
-            <div className="my-8 overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+            <div className="my-8 bg-white dark:bg-[#030712]/70 overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
               <table className="w-full" {...props} />
             </div>
           ),
@@ -297,7 +302,7 @@ export default function BlogMarkdownRenderer({
 
           th: ({ node, ...props }) => (
             <th
-              className="px-4 py-3 text-left text-sm font-semibold text-slate-900 dark:text-slate-100 border-b border-slate-200 dark:border-slate-800"
+              className="px-4 py-3 text-left text-sm font-semibold text-slate-900 dark:text-slate-300 border-b border-slate-200 dark:border-slate-800"
               {...props}
             />
           ),

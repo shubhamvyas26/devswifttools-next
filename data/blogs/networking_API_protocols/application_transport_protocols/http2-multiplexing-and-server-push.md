@@ -19,7 +19,7 @@ In 2015, HTTP/2 arrived as the first major update to HTTP in 16 years. Born from
 
 Let's understand what makes HTTP/2 revolutionary and how it achieves these gains.
 
-## The Problem Space: HTTP/1.1's Performance Ceiling
+##  HTTP/1.1's Performance Ceiling
 
 ### What Problem Does HTTP/2 Solve?
 
@@ -72,7 +72,7 @@ Think of HTTP/1.1 vs HTTP/2 like **single-lane highway vs multi-lane highway**:
 
 The genius: Instead of adding more booths (connections), HTTP/2 multiplexes traffic through one connection efficiently.
 
-## The Solution: HTTP/2's Binary Revolution
+##  HTTP/2's Binary Revolution
 
 ### How Does HTTP/2 Solve These Problems?
 
@@ -108,15 +108,15 @@ HTTP/2 introduces **binary framing layer** - a radical reimagining of how HTTP w
 
 **Why this approach wins:**
 
-✅ **One connection**: No connection overhead, better congestion control
+**One connection**: No connection overhead, better congestion control
 
-✅ **Full utilization**: No idle time, all bandwidth used
+**Full utilization**: No idle time, all bandwidth used
 
-✅ **Backward compatible**: Falls back to HTTP/1.1 gracefully
+**Backward compatible**: Falls back to HTTP/1.1 gracefully
 
-✅ **TLS by default**: Most implementations require HTTPS
+**TLS by default**: Most implementations require HTTPS
 
-## Mental Model: Understanding HTTP/2's Architecture
+##  Understanding HTTP/2's Architecture
 
 ### The Binary Framing Layer
 
@@ -607,7 +607,7 @@ http.ListenAndServeTLS(":443", "cert.pem", "key.pem", handler)
 
 ### When to Use HTTP/2
 
-✅ **Perfect for:**
+**Perfect for:**
 
 1. **Modern web applications**
    - Multiple resources (CSS, JS, images)
@@ -648,7 +648,7 @@ http.ListenAndServeTLS(":443", "cert.pem", "key.pem", handler)
 #### Mistake 1: Over-Using Server Push
 
 ```go
-// ❌ BAD: Push everything
+// BAD: Push everything
 pusher.Push("/style.css", nil)
 pusher.Push("/script.js", nil)
 pusher.Push("/image1.png", nil)
@@ -656,7 +656,7 @@ pusher.Push("/image2.png", nil)
 pusher.Push("/image3.png", nil)
 // ... 20 more resources
 
-// ✅ GOOD: Push only critical resources
+// GOOD: Push only critical resources
 pusher.Push("/critical.css", nil)  // Blocking resource
 pusher.Push("/main.js", nil)        // Needed immediately
 // Let browser request images as needed
@@ -672,11 +672,11 @@ pusher.Push("/main.js", nil)        // Needed immediately
 #### Mistake 2: Not Handling HTTP/1.1 Fallback
 
 ```go
-// ❌ BAD: Assuming HTTP/2
+// BAD: Assuming HTTP/2
 pusher := w.(http.Pusher)  // Panics if HTTP/1.1!
 pusher.Push("/style.css", nil)
 
-// ✅ GOOD: Check protocol
+// GOOD: Check protocol
 if pusher, ok := w.(http.Pusher); ok {
     pusher.Push("/style.css", nil)
 }
@@ -686,12 +686,12 @@ if pusher, ok := w.(http.Pusher); ok {
 #### Mistake 3: Keeping HTTP/1.1 Optimizations
 
 ```go
-// ❌ BAD: Domain sharding with HTTP/2
+// BAD: Domain sharding with HTTP/2
 <img src="https://static1.example.com/img1.png">
 <img src="https://static2.example.com/img2.png">
 // Creates 2 connections instead of 1!
 
-// ✅ GOOD: Single domain
+// GOOD: Single domain
 <img src="https://example.com/img1.png">
 <img src="https://example.com/img2.png">
 // Multiplexed over 1 connection
@@ -705,10 +705,10 @@ if pusher, ok := w.(http.Pusher); ok {
 #### Mistake 4: Not Compressing Response Bodies
 
 ```go
-// ❌ BAD: Forgetting body compression
+// BAD: Forgetting body compression
 w.Write(largeJSON)  // Sent uncompressed
 
-// ✅ GOOD: Enable gzip
+// GOOD: Enable gzip
 import "compress/gzip"
 
 gw := gzip.NewWriter(w)
@@ -722,7 +722,7 @@ gw.Write(largeJSON)
 #### Mistake 5: Ignoring Flow Control
 
 ```go
-// ❌ BAD: Sending huge responses without checking
+// BAD: Sending huge responses without checking
 func handler(w http.ResponseWriter, r *http.Request) {
     // Stream 10 GB file
     for i := 0; i < 10000000; i++ {
@@ -730,7 +730,7 @@ func handler(w http.ResponseWriter, r *http.Request) {
     }
 }
 
-// ✅ GOOD: Respect flow control
+// GOOD: Respect flow control
 func handler(w http.ResponseWriter, r *http.Request) {
     // HTTP/2 automatically handles flow control
     // But chunk appropriately
@@ -787,10 +787,10 @@ log.Printf("HTTP/2 connections: %d, streams: %d",
 Most browsers DON'T support it. Always use TLS:
 
 ```go
-// ✅ Use HTTPS
+// Use HTTPS
 http.ListenAndServeTLS(":443", "cert.pem", "key.pem", handler)
 
-// ❌ Avoid h2c (cleartext HTTP/2)
+// Avoid h2c (cleartext HTTP/2)
 // Only for internal services
 ```
 
@@ -827,9 +827,9 @@ server := &http2.Server{
 | Feature | HTTP/1.1 | HTTP/2 | HTTP/3 | WebSocket |
 |---------|----------|--------|--------|-----------|
 | **Protocol** | Text | Binary | Binary (QUIC) | Binary |
-| **Multiplexing** | ❌ No | ✅ Yes | ✅ Yes | ✅ Yes |
-| **Header Compression** | ❌ No | ✅ HPACK | ✅ QPACK | ❌ No |
-| **Server Push** | ❌ No | ✅ Yes | ✅ Yes | N/A |
+| **Multiplexing** | No | Yes | Yes | Yes |
+| **Header Compression** | No | HPACK | QPACK | No |
+| **Server Push** | No | Yes | Yes | N/A |
 | **Connection Setup** | Fast | Fast | Faster (0-RTT) | Fast |
 | **Encryption** | Optional | De facto required | Required | Optional |
 | **Use Case** | Simple sites | Modern web | Low-latency | Real-time bidirectional |
@@ -1281,19 +1281,19 @@ fmt.Printf("HTTP/2 speedup: %.1f%%\n",
 
 **When to use:**
 
-✅ **Critical render-blocking resources:**
+**Critical render-blocking resources:**
 ```go
 // Push critical CSS
 pusher.Push("/critical.css", nil)
 ```
 
-✅ **Resources guaranteed to be needed:**
+**Resources guaranteed to be needed:**
 ```go
 // Main JavaScript always needed
 pusher.Push("/app.js", nil)
 ```
 
-✅ **Resources for authenticated users:**
+**Resources for authenticated users:**
 ```go
 if authenticated {
     pusher.Push("/user-data.json", nil)
@@ -1302,15 +1302,15 @@ if authenticated {
 
 **When NOT to use:**
 
-❌ **Cached resources:**
+**Cached resources:**
 - Browser cache is faster than network
 - Check headers first (complex)
 
-❌ **User-specific variations:**
+**User-specific variations:**
 - Might push wrong version
 - Wasted bandwidth
 
-❌ **Non-critical resources:**
+**Non-critical resources:**
 - Images below fold
 - Analytics scripts
 - Better to lazy-load
