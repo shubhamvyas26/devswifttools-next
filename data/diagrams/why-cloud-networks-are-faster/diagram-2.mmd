@@ -1,0 +1,18 @@
+sequenceDiagram
+    participant DB as Database Server<br/>AWS us-east-1a
+    participant Switch as AWS Internal<br/>Network Switch
+    participant API as API Server<br/>AWS us-east-1b
+
+    Note over DB: Send data
+    DB->>Switch: Private network<br/>Dedicated fiber<br/>No public internet
+    Note over Switch: Hardware routing<br/>Sub-microsecond<br/>No queue delays
+    Switch->>API: Direct delivery
+    Note over API: Total time: 0.5-1ms
+
+    API->>Switch: Response
+    Switch->>DB: Return path
+    Note over DB: Round trip: 1-2ms<br/>50-100x faster than internet
+
+    rect rgb(59, 130, 246, 0.1)
+        Note over DB,API: All traffic stays within<br/>AWS controlled network
+    end

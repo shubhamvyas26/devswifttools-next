@@ -48,6 +48,8 @@ export function getAllBlogs(): BlogStructure {
   const topics = fs.readdirSync(blogsDirectory)
 
   topics.forEach((topic) => {
+        console.log('Processing topic:', topic)
+
     const topicPath = path.join(blogsDirectory, topic)
     const stat = fs.statSync(topicPath)
 
@@ -153,6 +155,7 @@ export function getAllBlogPaths() {
   const topics = fs.readdirSync(blogsDirectory)
 
   topics.forEach((topic) => {
+    console.log('Processing topic:', topic)
     const topicPath = path.join(blogsDirectory, topic)
     const stat = fs.statSync(topicPath)
 

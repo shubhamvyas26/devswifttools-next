@@ -1,0 +1,22 @@
+sequenceDiagram
+    participant Client as Your Server<br/>New York
+    participant ISP1 as Your ISP<br/>Router
+    participant Internet as Public Internet<br/>Multiple Hops
+    participant ISP2 as Destination ISP<br/>Router
+    participant Server as Target Server<br/>California
+
+    Note over Client: Send packet
+    Client->>ISP1: Packet via public route
+    Note over ISP1: Route lookup<br/>Queue wait
+    ISP1->>Internet: Forward through internet
+    Note over Internet: 10-20 router hops<br/>Different networks<br/>Varying speeds<br/>30-50ms added
+    Internet->>ISP2: Arrives at destination network
+    Note over ISP2: Route lookup<br/>Queue wait
+    ISP2->>Server: Final delivery
+    Note over Server: Total time: 50-100ms
+
+    Server->>ISP2: Response packet
+    ISP2->>Internet: Return journey
+    Internet->>ISP1: Through internet
+    ISP1->>Client: Delivered
+    Note over Client: Round trip: 100-200ms

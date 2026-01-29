@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import { useEffect, useRef } from "react";
 import { EditorState, Compartment } from "@codemirror/state";
@@ -7,12 +7,12 @@ import { json, jsonParseLinter } from "@codemirror/lang-json";
 import { xml } from "@codemirror/lang-xml";
 import { yaml } from "@codemirror/lang-yaml";
 import { linter, lintGutter } from "@codemirror/lint";
-import { advancedSetup } from '@/lib/utils/editorSetup';
+import { advancedSetup } from "@/lib/utils/editorSetup";
 import { lightTheme, darkTheme } from "@/styles/codemirror-theme";
-import { useTheme } from 'next-themes';
-import { sql } from "@codemirror/lang-sql"
-import { markdown } from "@codemirror/lang-markdown"
-import { html } from "@codemirror/lang-html"
+import { useTheme } from "next-themes";
+import { sql } from "@codemirror/lang-sql";
+import { markdown } from "@codemirror/lang-markdown";
+import { html } from "@codemirror/lang-html";
 
 type Language = "json" | "xml" | "yaml" | "sql" | "json5" | "markdown" | "html";
 
@@ -33,7 +33,7 @@ const languageMap = {
   sql: sql(),
   json5: json(),
   markdown: markdown(),
-  html: html()
+  html: html(),
 };
 
 const jsonLinter = linter(jsonParseLinter());
@@ -53,7 +53,7 @@ export default function CodeEditor({
   const themeCompartmentRef = useRef(new Compartment());
   const readOnlyCompartmentRef = useRef(new Compartment());
   const { resolvedTheme } = useTheme();
-  const isDarkMode = resolvedTheme === 'dark';
+  const isDarkMode = resolvedTheme === "dark";
   function putEditorOnFocus() {
     viewRef.current?.focus();
   }
@@ -152,7 +152,7 @@ export default function CodeEditor({
   }, [readOnly]);
 
   return (
-    <div className="w-full h-full" style={{ display: hide ? 'none' : 'block' }}>
+    <div className="w-full h-full" style={{ display: hide ? "none" : "block" }}>
       <div
         className="w-full text-sm h-full min-h-[505px] font-mono px-2 cursor-text"
         onClick={putEditorOnFocus}

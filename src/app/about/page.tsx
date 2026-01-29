@@ -21,8 +21,6 @@ import {
 } from "lucide-react";
 import { Footer } from "@/components/common/Footer";
 import Link from "next/link";
-import { InterviewPrepSection } from "@/components/common/InterviewPrepSection";
-
 export const metadata: Metadata = {
   title: "About Us - DevSwiftTools | Privacy-First Developer Utilities",
   description:
@@ -366,11 +364,6 @@ export default function AboutPage() {
                 </div>
               </div>
             </div>
-          </section>
-
-          {/* INTERVIEW PREP SECTION */}
-          <section className="mt-32">
-            <InterviewPrepSection />
           </section>
 
           {/* 5. CALL TO ACTION / CONTACT - Matching Primary CTA style */}

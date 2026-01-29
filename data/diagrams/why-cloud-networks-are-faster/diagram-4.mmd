@@ -1,0 +1,49 @@
+graph TB
+    subgraph "User Request Flow"
+        User[User Request] --> LB[Load Balancer]
+    end
+
+    subgraph "Application Layer - us-east-1a"
+        LB --> API1[API Server 1]
+        LB --> API2[API Server 2]
+        LB --> API3[API Server 3]
+    end
+
+    subgraph "Data Layer - us-east-1b"
+        API1 --> Cache[Redis Cache<br/>1ms latency]
+        API2 --> Cache
+        API3 --> Cache
+
+        API1 --> DB[(PostgreSQL<br/>Database<br/>1-2ms latency)]
+        API2 --> DB
+        API3 --> DB
+    end
+
+    subgraph "Background Processing - us-east-1c"
+        API1 --> Queue[Message Queue<br/>0.5ms latency]
+        API2 --> Queue
+        API3 --> Queue
+
+        Queue --> Worker1[Background Worker 1]
+        Queue --> Worker2[Background Worker 2]
+
+        Worker1 --> Storage[Object Storage<br/>S3<br/>2-5ms latency]
+        Worker2 --> Storage
+    end
+
+    subgraph "Fast Internal Network"
+        Network[All communication under 5ms<br/>Total user response: 50-100ms<br/>Dozens of internal calls]
+    end
+
+    style User fill:#8B5CF6,stroke:#6D28D9,stroke-width:2px,color:#FFFFFF
+    style LB fill:#3B82F6,stroke:#1E40AF,stroke-width:2px,color:#FFFFFF
+    style API1 fill:#10B981,stroke:#059669,stroke-width:2px,color:#FFFFFF
+    style API2 fill:#10B981,stroke:#059669,stroke-width:2px,color:#FFFFFF
+    style API3 fill:#10B981,stroke:#059669,stroke-width:2px,color:#FFFFFF
+    style Cache fill:#F59E0B,stroke:#D97706,stroke-width:2px,color:#FFFFFF
+    style DB fill:#06B6D4,stroke:#0891B2,stroke-width:2px,color:#FFFFFF
+    style Queue fill:#8B5CF6,stroke:#6D28D9,stroke-width:2px,color:#FFFFFF
+    style Worker1 fill:#6B7280,stroke:#374151,stroke-width:2px,color:#FFFFFF
+    style Worker2 fill:#6B7280,stroke:#374151,stroke-width:2px,color:#FFFFFF
+    style Storage fill:#F59E0B,stroke:#D97706,stroke-width:2px,color:#FFFFFF
+    style Network fill:#10B981,stroke:#059669,stroke-width:3px,color:#FFFFFF

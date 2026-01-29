@@ -1,0 +1,53 @@
+graph TB
+    subgraph "Modern RPC Technologies"
+        A[RPC Frameworks]
+    end
+
+    A --> B[gRPC<br/>Google]
+    A --> C[JSON-RPC<br/>Simple]
+    A --> D[Apache Thrift<br/>Facebook]
+    A --> E[Traditional RPC<br/>Legacy]
+
+    subgraph "gRPC - Modern and Fast"
+        B --> F[Uses Protocol Buffers<br/>Binary format, compact]
+        B --> G[HTTP/2 Based<br/>Fast, multiplexed]
+        B --> H[Supports Streaming<br/>Real time data]
+        B --> I[Multi Language<br/>Go, Python, Java, etc]
+    end
+
+    subgraph "JSON-RPC - Simple and Flexible"
+        C --> J[Uses JSON<br/>Human readable]
+        C --> K[HTTP Based<br/>Works everywhere]
+        C --> L[Easy to Debug<br/>Text format]
+        C --> M[Great for Web Apps<br/>JavaScript friendly]
+    end
+
+    subgraph "Who Uses What"
+        N[Google Services<br/>YouTube, Google Cloud]
+        O[Netflix Internal APIs<br/>Microservices]
+        P[Square Payment Systems<br/>High performance]
+        Q[Uber Ride Coordination<br/>Real time communication]
+    end
+
+    F -.->|Powers| N
+    G -.->|Powers| O
+    H -.->|Powers| P
+    I -.->|Powers| Q
+
+    style A fill:#3B82F6,stroke:#1E40AF,stroke-width:3px,color:#FFFFFF
+    style B fill:#10B981,stroke:#059669,stroke-width:2px,color:#FFFFFF
+    style C fill:#8B5CF6,stroke:#6D28D9,stroke-width:2px,color:#FFFFFF
+    style D fill:#6B7280,stroke:#374151,stroke-width:2px,color:#FFFFFF
+    style E fill:#6B7280,stroke:#374151,stroke-width:2px,color:#FFFFFF
+    style F fill:#06B6D4,stroke:#0891B2,stroke-width:1px,color:#FFFFFF
+    style G fill:#06B6D4,stroke:#0891B2,stroke-width:1px,color:#FFFFFF
+    style H fill:#06B6D4,stroke:#0891B2,stroke-width:1px,color:#FFFFFF
+    style I fill:#06B6D4,stroke:#0891B2,stroke-width:1px,color:#FFFFFF
+    style J fill:#F59E0B,stroke:#D97706,stroke-width:1px,color:#FFFFFF
+    style K fill:#F59E0B,stroke:#D97706,stroke-width:1px,color:#FFFFFF
+    style L fill:#F59E0B,stroke:#D97706,stroke-width:1px,color:#FFFFFF
+    style M fill:#F59E0B,stroke:#D97706,stroke-width:1px,color:#FFFFFF
+    style N fill:#8B5CF6,stroke:#6D28D9,stroke-width:2px,color:#FFFFFF
+    style O fill:#8B5CF6,stroke:#6D28D9,stroke-width:2px,color:#FFFFFF
+    style P fill:#8B5CF6,stroke:#6D28D9,stroke-width:2px,color:#FFFFFF
+    style Q fill:#8B5CF6,stroke:#6D28D9,stroke-width:2px,color:#FFFFFF

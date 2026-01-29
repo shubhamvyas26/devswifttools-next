@@ -71,7 +71,7 @@ export default async function BlogPage({ params }: BlogPageProps) {
       </header> */}
 
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-12 py-12">
+      <div className="max-w-7xl mx-auto md:px-12 px-4 lg:px-12 py-12">
         <div className="flex gap-12">
           {/* Article */}
           <article className="flex-1 min-w-0 max-w-6xl mx-auto">

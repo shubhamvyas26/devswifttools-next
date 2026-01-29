@@ -1,134 +1,136 @@
-import type { Metadata } from 'next';
-import { Inter, Audiowide } from 'next/font/google';
-import './globals.css';
-import { Providers } from './providers';
-import { Navbar } from '@/components/common/Navbar';
-import { StructuredData } from '@/components/seo/StructuredData';
-import { ToastContainer } from '@/components/common/ToastContainer';
-import { Analytics } from "@vercel/analytics/next"
+import type { Metadata } from "next";
+import { Inter, Audiowide } from "next/font/google";
+import "./globals.css";
+import { Providers } from "./providers";
+import { Navbar } from "@/components/common/Navbar";
+import { StructuredData } from "@/components/seo/StructuredData";
+import { ToastContainer } from "@/components/common/ToastContainer";
+import { Analytics } from "@vercel/analytics/next";
 // Load fonts with Next.js optimization (better performance than link tags)
 const inter = Inter({
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-inter',
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-inter",
 });
 
 const audiowide = Audiowide({
-  weight: '400',
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-audiowide',
+  weight: "400",
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-audiowide",
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://devswifttools.com'),
+  metadataBase: new URL("https://devswifttools.com"),
   title: {
-    default: 'DevSwiftTools - Free Online Developer Tools | JSON Formatter, XML, YAML, Converters & Generators',
-    template: '%s | DevSwiftTools',
+    default:
+      "DevSwiftTools - Free Online Developer Tools | JSON Formatter, XML, YAML, Converters & Generators",
+    template: "%s | DevSwiftTools",
   },
   description:
-    'Free online developer tools including JSON formatter, XML formatter, YAML formatter, Base64 encoder/decoder, diff checker, mock data generator, JSON to SQL converter, UUID generator, and password generator. 100% client-side processing. Privacy-first, lightning-fast, and SEO-optimized.',
-  applicationName: 'DevSwiftTools',
-  referrer: 'origin-when-cross-origin',
-  category: 'Developer Tools',
+    "Free online developer tools including JSON formatter, XML formatter, YAML formatter, Base64 encoder/decoder, diff checker, mock data generator, JSON to SQL converter, UUID generator, and password generator. 100% client-side processing. Privacy-first, lightning-fast, and SEO-optimized.",
+  applicationName: "DevSwiftTools",
+  referrer: "origin-when-cross-origin",
+  category: "Developer Tools",
   icons: {
     icon: [
-      { url: '/images/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
-      { url: '/images/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
-      { url: '/images/favicon.ico', sizes: 'any' },
+      { url: "/images/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/images/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+      { url: "/images/favicon.ico", sizes: "any" },
     ],
-    apple: '/images/apple-touch-icon.png',
+    apple: "/images/apple-touch-icon.png",
   },
   keywords: [
     // Primary keywords
-    'developer tools',
-    'online developer tools',
-    'free developer tools',
+    "developer tools",
+    "online developer tools",
+    "free developer tools",
     // Formatters
-    'json formatter',
-    'json beautifier',
-    'json validator',
-    'xml formatter',
-    'xml beautifier',
-    'yaml formatter',
-    'yaml validator',
-    'sql formatter',
-    'html formatter',
-    'json5 formatter',
+    "json formatter",
+    "json beautifier",
+    "json validator",
+    "xml formatter",
+    "xml beautifier",
+    "yaml formatter",
+    "yaml validator",
+    "sql formatter",
+    "html formatter",
+    "json5 formatter",
     // Converters
-    'json to sql',
-    'json to csv',
-    'json to xml',
-    'xml to json',
-    'yaml to json',
-    'json to yaml',
-    'base64 encoder',
-    'base64 decoder',
-    'base64 to image',
-    'markdown to html',
+    "json to sql",
+    "json to csv",
+    "json to xml",
+    "xml to json",
+    "yaml to json",
+    "json to yaml",
+    "base64 encoder",
+    "base64 decoder",
+    "base64 to image",
+    "markdown to html",
     // Generators
-    'uuid generator',
-    'guid generator',
-    'password generator',
-    'mock data generator',
-    'fake data generator',
-    'test data generator',
-    'hash generator',
-    'sha256 generator',
-    'random data generator',
+    "uuid generator",
+    "guid generator",
+    "password generator",
+    "mock data generator",
+    "fake data generator",
+    "test data generator",
+    "hash generator",
+    "sha256 generator",
+    "random data generator",
     // Other tools
-    'diff checker',
-    'text diff',
-    'json diff',
-    'code diff',
-    'schema generator',
-    'unit converter',
+    "diff checker",
+    "text diff",
+    "json diff",
+    "code diff",
+    "schema generator",
+    "unit converter",
     // Modifiers
-    'online formatter',
-    'web based tools',
-    'browser tools',
-    'privacy first',
-    'client side processing',
-    'no server upload',
-    'seo optimized',
+    "online formatter",
+    "web based tools",
+    "browser tools",
+    "privacy first",
+    "client side processing",
+    "no server upload",
+    "seo optimized",
   ],
-  authors: [{ name: 'DevSwiftTools' }],
-  creator: 'DevSwiftTools',
-  publisher: 'DevSwiftTools',
+  authors: [{ name: "DevSwiftTools" }],
+  creator: "DevSwiftTools",
+  publisher: "DevSwiftTools",
   formatDetection: {
     email: false,
     address: false,
     telephone: false,
   },
   openGraph: {
-    type: 'website',
-    locale: 'en_US',
-    url: 'https://devswifttools.com',
-    title: 'DevSwiftTools - Free Online Developer Tools | JSON Formatter, XML, YAML, Converters & Generators',
+    type: "website",
+    locale: "en_US",
+    url: "https://devswifttools.com",
+    title:
+      "DevSwiftTools - Free Online Developer Tools | JSON Formatter, XML, YAML, Converters & Generators",
     description:
-      'Free online developer tools including JSON formatter, XML formatter, YAML formatter, Base64 encoder/decoder, diff checker, mock data generator, and more. 100% client-side processing. Privacy-first and lightning-fast.',
-    siteName: 'DevSwiftTools',
+      "Free online developer tools including JSON formatter, XML formatter, YAML formatter, Base64 encoder/decoder, diff checker, mock data generator, and more. 100% client-side processing. Privacy-first and lightning-fast.",
+    siteName: "DevSwiftTools",
     images: [
       {
-        url: 'https://devswifttools.com/og-image.png',
+        url: "https://devswifttools.com/og-image.png",
         width: 1200,
         height: 630,
-        alt: 'DevSwiftTools - Free Developer Tools',
-        type: 'image/png',
+        alt: "DevSwiftTools - Free Developer Tools",
+        type: "image/png",
       },
     ],
   },
   twitter: {
-    card: 'summary_large_image',
-    title: 'DevSwiftTools - Free Online Developer Tools',
+    card: "summary_large_image",
+    title: "DevSwiftTools - Free Online Developer Tools",
     description:
-      'Free online developer tools including JSON formatter, XML formatter, YAML formatter, Base64 encoder/decoder, diff checker, mock data generator, and more. Privacy-first, client-side processing.',
-    creator: '@devswifttools',
-    site: '@devswifttools',
-    images: ['https://devswifttools.com/twitter-image.png'],
+      "Free online developer tools including JSON formatter, XML formatter, YAML formatter, Base64 encoder/decoder, diff checker, mock data generator, and more. Privacy-first, client-side processing.",
+    creator: "@devswifttools",
+    site: "@devswifttools",
+    images: ["https://devswifttools.com/twitter-image.png"],
   },
   alternates: {
-    canonical: 'https://devswifttools.com',
+    canonical: "https://devswifttools.com",
   },
   robots: {
     index: true,
@@ -136,13 +138,13 @@ export const metadata: Metadata = {
     googleBot: {
       index: true,
       follow: true,
-      'max-video-preview': -1,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
     },
   },
   verification: {
-    google: 'rWKR1fNXGIpBZPHzOMdAdCMWIXBk9gCL5WW_IX2J19c',
+    google: "rWKR1fNXGIpBZPHzOMdAdCMWIXBk9gCL5WW_IX2J19c",
     // yandex: 'your-yandex-verification-code',
     // bing: 'your-bing-verification-code',
   },
@@ -197,10 +199,12 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${inter.variable} ${audiowide.variable} antialiased selection:bg-indigo-500/40 bg-slate-50 dark:bg-[#0B1120] text-slate-900 dark:text-slate-100 transition-all duration-500`}>
+      <body
+        className={`${inter.variable} ${audiowide.variable} antialiased selection:bg-indigo-500/40 bg-slate-50 dark:bg-[#0B1120] text-slate-900 dark:text-slate-100 transition-all duration-500`}
+      >
         <Providers>
           <Navbar />
-          <main className='mt-12'>{children}</main>
+          <main className="mt-12">{children}</main>
           <Analytics />
           <ToastContainer />
         </Providers>

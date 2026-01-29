@@ -1,0 +1,246 @@
+{
+  "experiences": [
+    {
+      "id": "exp-001",
+      "company": "Google",
+      "position": "Software Engineer L4",
+      "location": "Mountain View, CA",
+      "date": "2025-12",
+      "outcome": "Offer Accepted",
+      "difficulty": "Hard",
+      "totalRounds": 5,
+      "rounds": [
+        {
+          "round": 1,
+          "type": "Phone Screen",
+          "duration": "45 min",
+          "topics": ["Data Structures", "Algorithms"],
+          "questions": [
+            {
+              "question": "Design a LRU Cache with O(1) operations",
+              "hints": "Think about using HashMap + Doubly Linked List",
+              "relatedBlogs": []
+            },
+            {
+              "question": "Given a sorted array, find the first and last position of a target element",
+              "hints": "Binary search variant",
+              "relatedBlogs": []
+            }
+          ]
+        },
+        {
+          "round": 2,
+          "type": "Technical Interview 1",
+          "duration": "60 min",
+          "topics": ["System Design", "Scalability"],
+          "questions": [
+            {
+              "question": "Design a URL shortener like bit.ly",
+              "hints": "Consider Base62 encoding, distributed ID generation, database sharding",
+              "relatedBlogs": ["rest-api-architectural-style", "grpc-high-performance-rpc-framework"]
+            }
+          ]
+        },
+        {
+          "round": 3,
+          "type": "Technical Interview 2",
+          "duration": "60 min",
+          "topics": ["Concurrency", "Multithreading"],
+          "questions": [
+            {
+              "question": "Implement a thread-safe bounded blocking queue",
+              "hints": "Use locks, condition variables",
+              "relatedBlogs": []
+            },
+            {
+              "question": "Detect and prevent deadlocks in a multi-threaded environment",
+              "hints": "Resource ordering, timeout mechanisms",
+              "relatedBlogs": []
+            }
+          ]
+        },
+        {
+          "round": 4,
+          "type": "System Design",
+          "duration": "60 min",
+          "topics": ["Distributed Systems", "Architecture"],
+          "questions": [
+            {
+              "question": "Design Google Drive / Dropbox",
+              "hints": "File chunking, sync algorithms, conflict resolution, metadata storage",
+              "relatedBlogs": ["tcp-ip-the-foundation-of-internet-communication", "tls-mtls-securing-internet-communication", "websocket-real-time-bidirectional-communication"]
+            }
+          ]
+        },
+        {
+          "round": 5,
+          "type": "Behavioral",
+          "duration": "45 min",
+          "topics": ["Leadership", "Collaboration"],
+          "questions": [
+            {
+              "question": "Tell me about a time you disagreed with a technical decision",
+              "hints": "STAR method - Situation, Task, Action, Result"
+            },
+            {
+              "question": "Describe your most challenging project and how you handled it",
+              "hints": "Focus on problem-solving approach and impact"
+            }
+          ]
+        }
+      ],
+      "tips": [
+        "Google focuses heavily on algorithmic problem-solving",
+        "Practice writing clean, production-ready code",
+        "Be ready to discuss trade-offs in system design",
+        "Googleyness and leadership principles matter"
+      ]
+    }
+  ],
+  "highlightedBlogs": [
+    {
+      "id": "blog-001",
+      "title": "TCP Deep Dive: Reliability, Flow Control, and Congestion Explained",
+      "slug": "tcp-ip-the-foundation-of-internet-communication",
+      "topic": "networking",
+      "category": "network_fundamentals",
+      "description": "A practical explanation of how TCP ensures reliable delivery using handshakes, sequence numbers, retransmissions, and congestion control.",
+      "difficulty": "Intermediate",
+      "readTime": "16 min",
+      "tags": ["tcp", "networking", "transport-layer", "interview-prep"],
+      "featured": true
+    },
+    {
+      "id": "blog-002",
+      "title": "TLS and mTLS Explained: How Secure Communication Actually Works",
+      "slug": "tls-mtls-securing-internet-communication",
+      "topic": "networking",
+      "category": "authentication_authorization_layer",
+      "description": "Understand TLS handshakes, certificates, encryption, and how mutual TLS enables zero-trust service-to-service authentication.",
+      "difficulty": "Intermediate",
+      "readTime": "18 min",
+      "tags": ["tls", "mtls", "security", "networking", "interview-prep"],
+      "featured": true
+    },
+    {
+      "id": "blog-003",
+      "title": "HTTP/1.1 Complete Guide",
+      "slug": "http1.1-complete-guide",
+      "topic": "networking",
+      "category": "application_transport_protocols",
+      "description": "Master HTTP/1.1 fundamentals: request-response cycle, headers, methods, status codes, persistent connections, and caching strategies.",
+      "difficulty": "Beginner",
+      "readTime": "14 min",
+      "tags": ["http", "networking", "web", "interview-prep"],
+      "featured": true
+    },
+    {
+      "id": "blog-004",
+      "title": "HTTP/2: Multiplexing and Server Push",
+      "slug": "http2-multiplexing-and-server-push",
+      "topic": "networking",
+      "category": "application_transport_protocols",
+      "description": "Discover how HTTP/2 revolutionizes web performance with binary framing, stream multiplexing, header compression, and server push.",
+      "difficulty": "Intermediate",
+      "readTime": "15 min",
+      "tags": ["http2", "networking", "performance", "interview-prep"],
+      "featured": true
+    },
+    {
+      "id": "blog-005",
+      "title": "REST API Architectural Style",
+      "slug": "rest-api-architectural-style",
+      "topic": "networking",
+      "category": "application_layer_protocols",
+      "description": "Learn REST principles, resource design, HTTP methods, status codes, HATEOAS, and best practices for building scalable APIs.",
+      "difficulty": "Beginner",
+      "readTime": "12 min",
+      "tags": ["rest", "api", "architecture", "interview-prep"],
+      "featured": true
+    },
+    {
+      "id": "blog-006",
+      "title": "gRPC: High-Performance RPC Framework",
+      "slug": "grpc-high-performance-rpc-framework",
+      "topic": "networking",
+      "category": "application_layer_protocols",
+      "description": "Explore gRPC's Protocol Buffers, streaming modes, performance benefits, and when to choose gRPC over REST.",
+      "difficulty": "Intermediate",
+      "readTime": "16 min",
+      "tags": ["grpc", "rpc", "microservices", "interview-prep"],
+      "featured": true
+    },
+    {
+      "id": "blog-007",
+      "title": "How Data Travels Across the Internet",
+      "slug": "how-data-travels-across-the-internet",
+      "topic": "networking",
+      "category": "network_fundamentals",
+      "description": "Follow a packet's journey from your browser to a server and back. Understand DNS, routing, switches, and the OSI model in action.",
+      "difficulty": "Beginner",
+      "readTime": "20 min",
+      "tags": ["networking", "internet", "fundamentals", "interview-prep"],
+      "featured": true
+    },
+    {
+      "id": "blog-008",
+      "title": "WebSocket: Real-time Bidirectional Communication",
+      "slug": "websocket-real-time-bidirectional-communication",
+      "topic": "networking",
+      "category": "network_fundamentals",
+      "description": "Build real-time applications with WebSocket. Learn the upgrade handshake, message framing, and when WebSocket beats HTTP polling.",
+      "difficulty": "Intermediate",
+      "readTime": "16 min",
+      "tags": ["websocket", "real-time", "networking", "interview-prep"],
+      "featured": true
+    },
+    {
+      "id": "blog-009",
+      "title": "UDP: When Speed Trumps Reliability",
+      "slug": "udp-when-speed-trumps-reliability",
+      "topic": "networking",
+      "category": "network_fundamentals",
+      "description": "Understand UDP's connectionless design, when to use it for gaming, video streaming, DNS, and how it differs from TCP.",
+      "difficulty": "Intermediate",
+      "readTime": "12 min",
+      "tags": ["udp", "networking", "transport-layer", "interview-prep"],
+      "featured": true
+    },
+    {
+      "id": "blog-010",
+      "title": "HTTP/3 and QUIC: The Future of Web",
+      "slug": "http3-and-quic-the-future-of-web",
+      "topic": "networking",
+      "category": "application_transport_protocols",
+      "description": "Discover how HTTP/3 and QUIC eliminate head-of-line blocking, reduce latency, and why they're built on UDP instead of TCP.",
+      "difficulty": "Advanced",
+      "readTime": "18 min",
+      "tags": ["http3", "quic", "networking", "performance", "interview-prep"],
+      "featured": true
+    },
+    {
+      "id": "blog-011",
+      "title": "GraphQL: Flexible Query Language",
+      "slug": "graphql-flexible-query-language",
+      "topic": "networking",
+      "category": "application_layer_protocols",
+      "description": "Master GraphQL schemas, queries, mutations, subscriptions, and understand when GraphQL is better than REST.",
+      "difficulty": "Intermediate",
+      "readTime": "14 min",
+      "tags": ["graphql", "api", "data-fetching", "interview-prep"],
+      "featured": true
+    },
+    {
+      "id": "blog-012",
+      "title": "SOAP: Simple Object Access Protocol",
+      "slug": "soap-simple-object-access-protocol",
+      "topic": "networking",
+      "category": "application_layer_protocols",
+      "description": "Understand SOAP's XML-based messaging, WSDL contracts, security features, and when enterprise systems still prefer SOAP over REST.",
+      "difficulty": "Intermediate",
+      "readTime": "13 min",
+      "tags": ["soap", "xml", "web-services", "interview-prep"],
+      "featured": true
+    }
+  ]
+}

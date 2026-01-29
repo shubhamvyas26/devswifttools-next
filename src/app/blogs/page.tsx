@@ -16,7 +16,9 @@ import {
   Target,
   Layers,
   ArrowUpRight,
+  Activity,
 } from "lucide-react";
+import { Footer } from "@/components/common/Footer";
 
 export default function BlogsPage() {
   const blogs = getAllBlogs();
@@ -53,13 +55,96 @@ export default function BlogsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-white dark:bg-[#0B1120] text-slate-900 dark:text-slate-200 font-sans selection:bg-indigo-100 dark:selection:bg-indigo-900">
+    <div className="min-h-screen relative bg-white dark:bg-[#0B1120] text-slate-900 dark:text-slate-200 font-sans selection:bg-indigo-100 dark:selection:bg-indigo-900">
       {/* Background Grid */}
-      <div className="absolute inset-0 z-0 h-[700px] w-full bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:32px_32px] [mask-image:linear-gradient(to_bottom,#000_60%,transparent_100%)]"></div>
+      <div className="absolute inset-0 z-0 h-full w-full bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-size-[24px_24px] mask-[radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] pointer-events-none"></div>
+      {/* --- HERO SECTION --- */}
+      <div className="p-4">
+        <section className="grid max-w-6xl mx-auto lg:grid-cols-12 gap-8 items-center border-b border-slate-100 dark:border-slate-900 py-16">
+          {/* Left Column: Typography (7/12) */}
+          <div className="lg:col-span-7 space-y-6">
+            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-100 dark:border-indigo-500/20 text-indigo-600 dark:text-indigo-400 text-[10px] font-bold uppercase tracking-widest">
+              <Cpu className="w-3 h-3" />
+              <span>Technical Documentation</span>
+            </div>
 
-      {/* --- HERO SECTION --- */}
-      {/* --- HERO SECTION --- */}
-      <section className="relative z-10 pt-32 pb-16 px-6">
+            <h1 className="text-5xl md:text-6xl font-black tracking-tight leading-[1] transition-all">
+              Master Systems. <br />
+              <span className="text-indigo-500">Scale Architecture.</span>
+            </h1>
+
+            <p className="text-lg text-slate-500 dark:text-slate-400 max-w-lg leading-relaxed font-medium">
+              A curated repository of deep dive technical insights covering
+              protocols, distributed systems, and high performance software
+              logic.
+            </p>
+
+            {/* <div className="flex flex-wrap gap-3">
+            <button className="px-5 py-2.5 bg-slate-900 dark:bg-white dark:text-slate-900 text-white text-sm font-bold rounded-lg hover:opacity-90 transition-opacity">
+              Start Learning
+            </button>
+            <button className="px-5 py-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-sm font-bold rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors">
+              View Archive
+            </button>
+          </div> */}
+          </div>
+
+          {/* Right Column: Stats & Meta (5/12) */}
+          <div className="lg:col-span-5 grid grid-cols-2 gap-4">
+            {/* Stat 1 */}
+            <div className="p-6 bg-white z-1 dark:bg-slate-900/50 shadow-md rounded-2xl border border-slate-100 dark:border-slate-800">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="p-2 bg-white dark:bg-slate-800 rounded-lg shadow-sm">
+                  <BookOpen className="w-4 h-4 text-indigo-500" />
+                </div>
+                <span className="text-[10px] font-bold uppercase tracking-tighter text-slate-400">
+                  Articles
+                </span>
+              </div>
+              <div className="text-3xl font-black">{totalBlogs}+</div>
+            </div>
+
+            {/* Stat 2 */}
+            <div className="p-6 z-1 bg-white dark:bg-slate-900/50 rounded-2xl shadow-md border border-slate-100 dark:border-slate-800">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="p-2 bg-white dark:bg-slate-800 rounded-lg shadow-sm">
+                  <Layers className="w-4 h-4 text-purple-500" />
+                </div>
+                <span className="text-[10px] font-bold uppercase tracking-tighter text-slate-400">
+                  Domains
+                </span>
+              </div>
+              <div className="text-3xl font-black">{topics.length}</div>
+            </div>
+
+            {/* Large Activity Card (Spans 2 columns) */}
+            <div className="col-span-2 p-6 bg-indigo-500 dark:bg-indigo-800 text-white dark:text-slate-200 rounded-2xl shadow-md shadow-indigo-500/20 relative overflow-hidden group">
+              <div className="relative z-10">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-2">
+                    <Activity className="w-4 h-4 animate-pulse" />
+                    <span className="text-[10px] font-bold uppercase tracking-widest opacity-80">
+                      Knowledge Status
+                    </span>
+                  </div>
+                  <span className="text-[10px] bg-white/20 px-2 py-0.5 rounded-full font-bold">
+                    LIVE
+                  </span>
+                </div>
+                <div className="text-xl font-bold mb-2">
+                  Weekly Deep-Dive: <br />
+                  REST APIs Demystified
+                </div>
+                <p className="text-xs text-indigo-100 font-medium">
+                  Released 2 hours ago • 12 min read
+                </p>
+              </div>
+              {/* Decorative Background Icon */}
+              <Zap className="absolute -right-4 -bottom-4 w-24 h-24 text-white/10 rotate-12 group-hover:rotate-0 transition-transform duration-500" />
+            </div>
+          </div>
+        </section>
+        {/* <section className="relative z-10 pt-32 pb-16 px-6">
         <div className="max-w-6xl mx-auto text-center">
           <div
             className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full 
@@ -84,9 +169,9 @@ export default function BlogsPage() {
             the core logic of high-scale software engineering.
           </p>
         </div>
-      </section>
-      {/* --- STATS SECTION --- */}
-      <section className="relative z-10 py-12 px-6">
+      </section> */}
+        {/* --- STATS SECTION --- */}
+        {/* <section className="relative z-10 py-12 px-6">
         <div className="max-w-6xl mx-auto">
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-8">
             <div className="group p-6 bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm border border-slate-200 dark:border-slate-800 rounded-3xl hover:border-indigo-500/30 transition-all text-center">
@@ -115,12 +200,12 @@ export default function BlogsPage() {
             </div>
           </div>
         </div>
-      </section>
+      </section> */}
 
-      {/* --- FUNDAMENTALS BLOG SECTION --- */}
-      <section className="relative z-10 py-12 pb-40">
-        <div className="max-w-6xl mx-auto">
-          <div className="flex items-center gap-4 mb-20 pb-8">
+        {/* --- FUNDAMENTALS BLOG SECTION --- */}
+        <section className="relative z-10 py-12 pb-40">
+          <div className="max-w-6xl mx-auto">
+            {/* <div className="flex items-center gap-4 mb-20 pb-8">
             <div className="p-3 rounded-2xl bg-indigo-500/10 text-indigo-500">
               <Layers className="w-6 h-6" />
             </div>
@@ -132,79 +217,81 @@ export default function BlogsPage() {
                 Structured models for system architecture and high-level design.
               </p>
             </div>
-          </div>
+          </div> */}
 
-          <div className="space-y-32">
-            {topics.map((topic) => {
-              const categories = blogs[topic];
-              return (
-                <div key={topic} className="relative group/topic">
-                  {/* Topic Header */}
-                  <div className="flex items-center gap-4 mb-12">
-                    <div className="h-10 w-1 bg-indigo-500 rounded-full" />
-                    <h3 className="text-4xl font-black tracking-tight text-slate-900 dark:text-white">
-                      {formatName(topic)}
-                    </h3>
-                  </div>
+            <div className="space-y-32">
+              {topics.map((topic) => {
+                const categories = blogs[topic];
+                return (
+                  <div key={topic} className="relative group/topic">
+                    {/* Topic Header */}
+                    <div className="flex items-center gap-4 mb-12">
+                      <div className="h-10 w-1 bg-indigo-500 rounded-full" />
+                      <h3 className="text-4xl font-black tracking-tight text-slate-900 dark:text-white">
+                        {formatName(topic)}
+                      </h3>
+                    </div>
 
-                  <div className="space-y-20">
-                    {Object.entries(categories).map(
-                      ([category, posts]: [string, any]) => (
-                        <div
-                          key={category}
-                          className="pl-6 border-l-2 border-slate-100 dark:border-slate-800 ml-0.5"
-                        >
-                          <div className="flex items-center gap-2 mb-8">
-                            <div className="p-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-sm text-indigo-500">
-                              <ChevronRight size={14} className="rotate-0" />
+                    <div className="space-y-20">
+                      {Object.entries(categories).map(
+                        ([category, posts]: [string, any]) => (
+                          <div
+                            key={category}
+                            className="pl-6 border-l-2 border-slate-100 dark:border-slate-800 ml-0.5"
+                          >
+                            <div className="flex items-center gap-2 mb-8">
+                              <div className="p-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-sm text-indigo-500">
+                                <ChevronRight size={14} className="rotate-0" />
+                              </div>
+                              <h4 className="text-xl font-bold text-slate-700 dark:text-slate-300 tracking-tight">
+                                {formatName(category)}
+                              </h4>
                             </div>
-                            <h4 className="text-xl font-bold text-slate-700 dark:text-slate-300 tracking-tight">
-                              {formatName(category)}
-                            </h4>
-                          </div>
 
-                          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                            {posts.map((post: any) => (
-                              <a
-                                key={post.slug}
-                                href={`/blogs/${topic}/${category}/${post.slug}`}
-                                className="group flex flex-col h-full bg-white dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800 rounded-3xl overflow-hidden hover:scale-[1.02] hover:border-indigo-500/40 transition-all duration-300 ease-out"
-                              >
-                                <div className="p-7 flex-1">
-                                  <div className="flex justify-between items-start mb-4">
-                                    <div className="flex items-center gap-2 px-2.5 py-1 rounded-md bg-slate-50 dark:bg-slate-800/50 text-slate-400 text-[10px] font-bold uppercase tracking-widest border border-slate-100 dark:border-slate-700/50">
+                            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                              {posts.map((post: any) => (
+                                <a
+                                  key={post.slug}
+                                  href={`/blogs/${topic}/${category}/${post.slug}`}
+                                  className="group relative flex flex-col h-full bg-white dark:bg-slate-900/40 border cursor border-slate-200 dark:border-slate-800 rounded-3xl overflow-hidden hover:scale-[1.02] hover:border-indigo-500/40"
+                                >
+                                  <div className="absolute right-1 top-2 p-2 rounded-full flex items-center gap-1 ">
+                                    <ArrowUpRight className="w-4 h-4 text-slate-300 group-hover:text-indigo-500 transition-colors" />
+                                  </div>
+                                  <div className="p-7 flex-1">
+                                    <h5 className="text-lg font-bold mb-3 group-hover:text-indigo-500 transition-colors leading-snug tracking-tight">
+                                      {post.title}
+                                    </h5>
+                                    {post.description && (
+                                      <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-3">
+                                        {post.description}
+                                      </p>
+                                    )}
+                                  </div>
+                                  <div className="px-7 py-4 flex justify-between bg-slate-50/50 dark:bg-slate-800/20 border-t border-slate-100 dark:border-slate-800/50 group-hover:bg-indigo-50 dark:group-hover:bg-indigo-500/5 transition-colors">
+                                    <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-indigo-600 dark:text-indigo-400">
+                                      Read now
+                                    </span>
+                                    <div className="flex items-center gap-2 px-2.5 py-1  text-slate-400 text-[10px] font-bold uppercase tracking-widest ">
                                       <Clock size={10} />
                                       {post.readtime} Min
                                     </div>
-                                    <ArrowUpRight className="w-4 h-4 text-slate-300 group-hover:text-indigo-500 transition-colors" />
                                   </div>
-                                  <h5 className="text-lg font-bold mb-3 group-hover:text-indigo-500 transition-colors leading-snug tracking-tight">
-                                    {post.title}
-                                  </h5>
-                                  {post.description && (
-                                    <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed line-clamp-3">
-                                      {post.description}
-                                    </p>
-                                  )}
-                                </div>
-                                <div className="px-7 py-4 bg-slate-50/50 dark:bg-slate-800/20 border-t border-slate-100 dark:border-slate-800/50 group-hover:bg-indigo-50 dark:group-hover:bg-indigo-500/5 transition-colors">
-                                  <span className="text-[11px] font-bold uppercase tracking-[0.15em] text-indigo-600 dark:text-indigo-400">
-                                    Learn More
-                                  </span>
-                                </div>
-                              </a>
-                            ))}
+                                </a>
+                              ))}
+                            </div>
                           </div>
-                        </div>
-                      ),
-                    )}
+                        ),
+                      )}
+                    </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
+      <Footer />
     </div>
   );
 }

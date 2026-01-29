@@ -4,8 +4,6 @@ import {  TOOL_CATEGORIES, getToolsByCategory } from '@/data/tools.registry';
 import { ToolDocSection } from '@/components/docs/ToolDocSection';
 import { DocsSidebar } from '@/components/docs/DocsSidebar';
 import { Footer } from '@/components/common/Footer';
-import Link from 'next/link';
-import { InterviewPrepSection } from '@/components/common/InterviewPrepSection';
 
 export const metadata: Metadata = {
   title: 'Documentation - DevSwiftTools | Complete Developer Tools Guide',

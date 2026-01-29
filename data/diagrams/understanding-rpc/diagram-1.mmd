@@ -1,0 +1,29 @@
+graph LR
+    subgraph "Your Computer"
+        A[Your Code] -->|Calls function| B[Local Function]
+        B -->|Returns result| A
+
+        C[Your Code] -->|Calls what looks like<br/>a local function| D[RPC Stub]
+    end
+
+    subgraph "Network"
+        D -->|Sends request<br/>over network| E[Internet]
+    end
+
+    subgraph "Remote Server - Across the Country"
+        E -->|Delivers request| F[RPC Stub]
+        F -->|Calls actual function| G[Remote Function]
+        G -->|Returns result| F
+        F -->|Sends response| E
+    end
+
+    E -->|Delivers response| D
+    D -->|Returns result| C
+
+    style A fill:#3B82F6,stroke:#1E40AF,stroke-width:2px,color:#FFFFFF
+    style B fill:#10B981,stroke:#059669,stroke-width:2px,color:#FFFFFF
+    style C fill:#3B82F6,stroke:#1E40AF,stroke-width:2px,color:#FFFFFF
+    style D fill:#8B5CF6,stroke:#6D28D9,stroke-width:2px,color:#FFFFFF
+    style E fill:#6B7280,stroke:#374151,stroke-width:2px,color:#FFFFFF
+    style F fill:#8B5CF6,stroke:#6D28D9,stroke-width:2px,color:#FFFFFF
+    style G fill:#F59E0B,stroke:#D97706,stroke-width:2px,color:#FFFFFF

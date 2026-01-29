@@ -304,10 +304,15 @@ export default function BlogMarkdownRenderer({
               {...props}
             />
           ),
-
+          tr: ({ node, ...props }) => (
+            <tr
+              className="even:bg-slate-50 dark:even:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800 "
+              {...props}
+            />
+          ),
           td: ({ node, ...props }) => (
             <td
-              className="px-4 py-3 text-base text-slate-700 dark:text-slate-300 border-b border-slate-200 dark:border-slate-800 last:border-b-0"
+              className="px-4 py-3 text-base text-slate-700 dark:text-slate-300"
               {...props}
             />
           ),
