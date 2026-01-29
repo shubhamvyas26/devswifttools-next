@@ -1,0 +1,26 @@
+sequenceDiagram
+    participant Client as Your Computer<br/>192.168.1.100
+    participant Router1 as Home Router<br/>192.168.1.1
+    participant ISP as ISP Router<br/>203.0.113.1
+    participant Backbone as Internet Backbone<br/>Multiple Hops
+    participant WebRouter as Web Server Router<br/>93.184.216.1
+    participant WebServer as Web Server<br/>93.184.216.34
+
+    Note over Client: TTL = 64
+    Client->>Router1: Packet: Dest 93.184.216.34
+    Note over Router1: TTL = 63<br/>Route lookup
+    Router1->>ISP: Forward packet
+    Note over ISP: TTL = 62<br/>Route lookup
+    ISP->>Backbone: Forward to backbone
+    Note over Backbone: TTL = 61, 60, 59...<br/>Multiple router hops<br/>5-15 hops typically
+    Backbone->>WebRouter: Forward to destination network
+    Note over WebRouter: TTL = 52<br/>Local delivery
+    WebRouter->>WebServer: Deliver to server
+    Note over WebServer: Packet received!<br/>Decapsulate headers<br/>Process request
+
+    WebServer->>WebRouter: Response packet
+    WebRouter->>Backbone: Forward response
+    Backbone->>ISP: Forward response
+    ISP->>Router1: Forward response
+    Router1->>Client: Deliver response
+    Note over Client: Round trip complete!<br/>Typically 20-200ms

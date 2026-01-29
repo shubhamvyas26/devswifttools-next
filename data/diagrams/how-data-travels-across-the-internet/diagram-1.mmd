@@ -1,0 +1,22 @@
+graph TB
+    subgraph "Circuit Switching Problems"
+        A[Computer A] -->|Dedicated Circuit| B[Computer B]
+        C[Computer C] -->|Dedicated Circuit| D[Computer D]
+        E[Computer E] -.->|Wants to connect but all circuits busy| F[Computer F]
+    end
+
+    subgraph "Issues"
+        G[Resource Waste<br/>Unused bandwidth during silence]
+        H[Inflexible<br/>Cannot share connections]
+        I[Expensive<br/>Each connection needs dedicated path]
+        J[Single Point of Failure<br/>Circuit break = connection lost]
+    end
+
+    style A fill:#ffcccc,stroke:#333,stroke-width:2px
+    style B fill:#ffcccc,stroke:#333,stroke-width:2px
+    style E fill:#ff6666,stroke:#333,stroke-width:3px
+    style F fill:#ff6666,stroke:#333,stroke-width:3px
+    style G fill:#ffffcc,stroke:#333,stroke-width:2px
+    style H fill:#ffffcc,stroke:#333,stroke-width:2px
+    style I fill:#ffffcc,stroke:#333,stroke-width:2px
+    style J fill:#ffffcc,stroke:#333,stroke-width:2px

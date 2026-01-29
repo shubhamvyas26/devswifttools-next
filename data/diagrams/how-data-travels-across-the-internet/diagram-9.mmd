@@ -1,0 +1,27 @@
+graph LR
+    subgraph "Request Journey"
+        A[Browser creates<br/>HTTP request] --> B[OS breaks into<br/>packets]
+        B --> C[Add headers<br/>TCP, IP, Ethernet]
+        C --> D[Transmit on<br/>network]
+        D --> E[Router forwarding<br/>10-20 hops]
+        E --> F[Arrive at<br/>web server]
+        F --> G[Decapsulate<br/>headers]
+        G --> H[Web server<br/>processes]
+    end
+
+    subgraph "Response Journey"
+        H --> I[Create HTTP<br/>response]
+        I --> J[Break into<br/>packets]
+        J --> K[Add headers<br/>TCP, IP, Ethernet]
+        K --> L[Transmit on<br/>network]
+        L --> M[Router forwarding<br/>10-20 hops]
+        M --> N[Arrive at<br/>your computer]
+        N --> O[Decapsulate<br/>headers]
+        O --> P[Browser renders<br/>webpage]
+    end
+
+    style A fill:#FFE4B5,stroke:#333,stroke-width:2px
+    style H fill:#87CEEB,stroke:#333,stroke-width:2px
+    style P fill:#90EE90,stroke:#333,stroke-width:3px
+    style E fill:#DDA0DD,stroke:#333,stroke-width:2px
+    style M fill:#DDA0DD,stroke:#333,stroke-width:2px

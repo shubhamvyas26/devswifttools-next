@@ -1,0 +1,35 @@
+graph TB
+    subgraph "Data Packetization Process"
+        A[HTTP Request<br/>GET /index.html] --> B[TCP Layer]
+        B --> C[Add TCP Header<br/>Ports, Sequence, Checksum]
+        C --> D[IP Layer]
+        D --> E[Add IP Header<br/>Source/Dest IPs, TTL]
+        E --> F[Ethernet Layer]
+        F --> G[Add Ethernet Header<br/>MAC Addresses]
+        G --> H[Physical Transmission<br/>Electrical Signals]
+    end
+
+    subgraph "Packet Structure"
+        I[Ethernet<br/>Header<br/>14 bytes]
+        J[IP<br/>Header<br/>20 bytes]
+        K[TCP<br/>Header<br/>20 bytes]
+        L[Payload<br/>Data<br/>1-1460 bytes]
+        M[Ethernet<br/>Trailer<br/>4 bytes]
+    end
+
+    H --> I
+    I --> J
+    J --> K
+    K --> L
+    L --> M
+
+    style A fill:#FFE4B5,stroke:#333,stroke-width:2px
+    style C fill:#87CEEB,stroke:#333,stroke-width:2px
+    style E fill:#90EE90,stroke:#333,stroke-width:2px
+    style G fill:#FFB6C1,stroke:#333,stroke-width:2px
+    style H fill:#DDA0DD,stroke:#333,stroke-width:2px
+    style I fill:#FFB6C1,stroke:#333,stroke-width:2px
+    style J fill:#90EE90,stroke:#333,stroke-width:2px
+    style K fill:#87CEEB,stroke:#333,stroke-width:2px
+    style L fill:#FFE4B5,stroke:#333,stroke-width:2px
+    style M fill:#FFB6C1,stroke:#333,stroke-width:2px

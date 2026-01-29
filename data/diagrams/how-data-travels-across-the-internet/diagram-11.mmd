@@ -1,0 +1,38 @@
+flowchart TB
+    Start([Packet arrives]) --> Buffer[Buffer in memory]
+    Buffer --> Checksum{Verify IP<br/>checksum}
+    Checksum -->|Invalid| Drop1[Drop packet<br/>silently]
+    Checksum -->|Valid| TTL[Decrement TTL]
+
+    TTL --> TTLCheck{TTL > 0?}
+    TTLCheck -->|No| Drop2[Drop packet<br/>Send ICMP Time Exceeded]
+    TTLCheck -->|Yes| Lookup[Routing table<br/>lookup]
+
+    Lookup --> LPM[Longest Prefix<br/>Match algorithm]
+    LPM --> Found{Route<br/>found?}
+    Found -->|No| Drop3[Drop packet<br/>Send ICMP Dest Unreachable]
+    Found -->|Yes| NextHop[Determine next hop]
+
+    NextHop --> Direct{Directly<br/>connected?}
+    Direct -->|Yes| ARP1[ARP for destination]
+    Direct -->|No| ARP2[ARP for next hop router]
+
+    ARP1 --> NewFrame[Create new<br/>Ethernet frame]
+    ARP2 --> NewFrame
+
+    NewFrame --> Transmit[Transmit on<br/>output interface]
+    Transmit --> End([Packet forwarded])
+
+    Drop1 --> End1([Dropped])
+    Drop2 --> End1
+    Drop3 --> End1
+
+    style Start fill:#90EE90,stroke:#333,stroke-width:2px
+    style Lookup fill:#87CEEB,stroke:#333,stroke-width:2px
+    style LPM fill:#FFE4B5,stroke:#333,stroke-width:2px
+    style Transmit fill:#90EE90,stroke:#333,stroke-width:2px
+    style Drop1 fill:#ff6666,stroke:#333,stroke-width:2px
+    style Drop2 fill:#ff6666,stroke:#333,stroke-width:2px
+    style Drop3 fill:#ff6666,stroke:#333,stroke-width:2px
+    style End fill:#90EE90,stroke:#333,stroke-width:2px
+    style End1 fill:#ff6666,stroke:#333,stroke-width:2px

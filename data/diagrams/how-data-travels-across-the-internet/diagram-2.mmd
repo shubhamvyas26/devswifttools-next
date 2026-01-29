@@ -1,0 +1,29 @@
+flowchart TB
+    Start([Start: Application Data]) --> Break[Break into Packets]
+    Break --> P1[Packet 1<br/>Header + Data]
+    Break --> P2[Packet 2<br/>Header + Data]
+    Break --> P3[Packet 3<br/>Header + Data]
+    Break --> P4[Packet 4<br/>Header + Data]
+
+    P1 --> R1[Router 1]
+    P2 --> R2[Router 2]
+    P3 --> R1
+    P4 --> R3[Router 3]
+
+    R1 --> R4[Router 4]
+    R2 --> R4
+    R3 --> R5[Router 5]
+
+    R4 --> Dest[Destination]
+    R5 --> Dest
+
+    Dest --> Reassemble[Reassemble Packets<br/>in Correct Order]
+    Reassemble --> End([Complete Data Delivered])
+
+    style Start fill:#90EE90,stroke:#333,stroke-width:2px
+    style End fill:#90EE90,stroke:#333,stroke-width:2px
+    style P1 fill:#87CEEB,stroke:#333,stroke-width:2px
+    style P2 fill:#87CEEB,stroke:#333,stroke-width:2px
+    style P3 fill:#87CEEB,stroke:#333,stroke-width:2px
+    style P4 fill:#87CEEB,stroke:#333,stroke-width:2px
+    style Dest fill:#FFB6C1,stroke:#333,stroke-width:2px

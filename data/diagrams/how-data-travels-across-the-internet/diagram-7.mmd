@@ -1,0 +1,29 @@
+flowchart TB
+    Start[Packet arrives at Router] --> Check{Check<br/>Destination IP}
+    Check --> Local{Is destination<br/>on local<br/>network?}
+    Local -->|Yes| Forward1[Forward directly<br/>to destination]
+    Local -->|No| Lookup[Lookup in<br/>Routing Table]
+
+    Lookup --> Match{Find<br/>matching<br/>route?}
+    Match -->|Yes - Specific Route| Forward2[Forward to<br/>next hop router]
+    Match -->|Yes - Default Route| Forward3[Forward to<br/>default gateway]
+    Match -->|No Match| Drop[Drop packet<br/>Send ICMP error]
+
+    Forward1 --> ARP1[ARP lookup for<br/>destination MAC]
+    Forward2 --> ARP2[ARP lookup for<br/>next hop MAC]
+    Forward3 --> ARP3[ARP lookup for<br/>gateway MAC]
+
+    ARP1 --> Transmit[Transmit packet<br/>out interface]
+    ARP2 --> Transmit
+    ARP3 --> Transmit
+
+    Transmit --> End([Packet forwarded])
+    Drop --> End2([Packet dropped])
+
+    style Start fill:#90EE90,stroke:#333,stroke-width:2px
+    style Check fill:#87CEEB,stroke:#333,stroke-width:2px
+    style Lookup fill:#FFE4B5,stroke:#333,stroke-width:2px
+    style Drop fill:#ff6666,stroke:#333,stroke-width:2px
+    style Transmit fill:#90EE90,stroke:#333,stroke-width:2px
+    style End fill:#90EE90,stroke:#333,stroke-width:2px
+    style End2 fill:#ff6666,stroke:#333,stroke-width:2px

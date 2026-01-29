@@ -1,0 +1,59 @@
+graph TB
+    subgraph "Complete Packet Structure"
+        A[Ethernet Header - 14 bytes]
+        B[IP Header - 20 bytes]
+        C[TCP Header - 20 bytes]
+        D[Payload - 1 to 1460 bytes]
+        E[Ethernet Trailer - 4 bytes]
+    end
+
+    subgraph "Ethernet Header Details"
+        A1[Destination MAC - 6 bytes]
+        A2[Source MAC - 6 bytes]
+        A3[EtherType - 2 bytes]
+    end
+
+    subgraph "IP Header Details"
+        B1[Version, Length, ToS - 4 bytes]
+        B2[Total Length, ID, Flags - 6 bytes]
+        B3[TTL, Protocol, Checksum - 4 bytes]
+        B4[Source IP - 4 bytes]
+        B5[Destination IP - 4 bytes]
+    end
+
+    subgraph "TCP Header Details"
+        C1[Source Port - 2 bytes]
+        C2[Dest Port - 2 bytes]
+        C3[Sequence Number - 4 bytes]
+        C4[Ack Number - 4 bytes]
+        C5[Flags, Window - 4 bytes]
+        C6[Checksum, Urgent - 4 bytes]
+    end
+
+    A --> A1
+    A1 --> A2
+    A2 --> A3
+
+    B --> B1
+    B1 --> B2
+    B2 --> B3
+    B3 --> B4
+    B4 --> B5
+
+    C --> C1
+    C1 --> C2
+    C2 --> C3
+    C3 --> C4
+    C4 --> C5
+    C5 --> C6
+
+    A --> B
+    B --> C
+    C --> D
+    D --> E
+
+    style A fill:#FFB6C1,stroke:#333,stroke-width:2px
+    style B fill:#90EE90,stroke:#333,stroke-width:2px
+    style C fill:#87CEEB,stroke:#333,stroke-width:2px
+    style D fill:#FFE4B5,stroke:#333,stroke-width:3px
+    style E fill:#FFB6C1,stroke:#333,stroke-width:2px

@@ -699,6 +699,85 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
       'Debugging text differences',
     ],
   },
+  {
+    id: 'ai-humanizer',
+    name: 'AI Humanizer',
+    description: 'Transform AI-generated text into natural, human-like writing',
+    longDescription: 'Convert AI-generated content into natural, human-like writing. Adjust tone, complexity, and sentence structure to make text sound more authentic and engaging. Removes common AI patterns and adds conversational elements.',
+    category: 'development',
+    route: '/tools/ai-humanizer',
+    icon: 'Wand2',
+    badge: 'New',
+    features: [
+      'Multiple tone options (natural, formal, casual, friendly)',
+      'Adjustable complexity level (1-10 scale)',
+      'Variable sentence structure for natural flow',
+      'Removes common AI writing patterns',
+      'Adds contractions and natural transitions',
+      'Real-time statistics on changes made',
+      'Preserves original meaning and intent',
+      'Client-side processing for privacy',
+    ],
+    useCases: [
+      'Improving AI-generated blog posts and articles',
+      'Making chatbot responses sound more natural',
+      'Humanizing automated email content',
+      'Refining AI-written documentation',
+      'Polishing AI-generated marketing copy',
+      'Converting formal AI text to conversational tone',
+    ],
+    options: [
+      {
+        name: 'Tone',
+        description: 'Adjust the writing style from formal to casual',
+        type: 'select',
+        defaultValue: 'natural',
+      },
+      {
+        name: 'Complexity',
+        description: 'Control vocabulary sophistication (1=simple, 10=advanced)',
+        type: 'slider',
+        defaultValue: 5,
+      },
+      {
+        name: 'Variability',
+        description: 'Adjust sentence structure diversity for natural flow',
+        type: 'slider',
+        defaultValue: 5,
+      },
+    ],
+    examples: [
+      {
+        title: 'Formal to Natural',
+        input: 'The utilization of this methodology will facilitate enhanced optimization of your workflow processes. It is important to note that substantial improvements can be achieved.',
+        output: 'Using this method will help optimize your workflow. You can achieve big improvements.',
+        description: 'Simplify overly formal AI writing',
+      },
+      {
+        title: 'Add Contractions',
+        input: 'You will not be able to access the system until you have completed the verification process. We are confident that you will find it straightforward.',
+        output: 'You won\'t be able to access the system until you\'ve completed verification. We\'re confident you\'ll find it straightforward.',
+        description: 'Make text more conversational with contractions',
+      },
+      {
+        title: 'Remove AI Patterns',
+        input: 'In the realm of software development, it is worth noting that delving into the intricacies of AI can ensure that enhanced functionality is achieved.',
+        output: 'In software development, exploring AI can help achieve better functionality.',
+        description: 'Remove typical AI phrases and redundancy',
+      },
+    ],
+    notes: [
+      'All text processing happens in your browser - your data never leaves your device',
+      'Best results with AI-generated content that sounds overly formal or robotic',
+      'Experiment with different tone and complexity settings for optimal results',
+      'The tool preserves the core meaning while improving natural flow',
+    ],
+    limitations: [
+      'Works best with English text',
+      'May require manual adjustment for highly technical content',
+      'Effectiveness depends on the quality of input text',
+    ],
+  },
 ];
 
 /**
