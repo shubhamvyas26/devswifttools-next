@@ -7,7 +7,7 @@ difficulty: "intermediate"
 tags: ["docker", "containers", "devops", "infrastructure", "microservices"]
 date: "2026-02-01"
 author: "DevSwiftTools Team"
-readTime: "8 min read"
+readTime: "8"
 ---
 
 # Docker Demystified: Containers, Images, Volumes, and Networks Explained
@@ -30,7 +30,101 @@ Images are built in layers. When you create a Dockerfile, each instruction (like
 
 **Why layers matter:** If your base image (like `node:18`) is 900MB and your app code is 10MB, you don't download 910MB every time. Docker reuses the base layer. Only the changed 10MB gets transferred.
 
-### Multistage Docker Builds: Leaner Images
+## Anatomy of a Dockerfile: Line by Line Breakdown
+
+Before we dive into multistage builds, let's understand what each line in a Dockerfile actually does. Here's a complete example for a Node.js application:
+
+```dockerfile
+FROM node:18-alpine
+
+LABEL maintainer="team@example.com"
+
+ENV NODE_ENV=production \
+    PORT=3000
+
+WORKDIR /app
+
+RUN apk add --no-cache curl
+
+COPY package*.json ./
+
+RUN npm ci --only=production
+
+COPY . .
+
+RUN addgroup -g 1001 -S nodejs && \
+    adduser -S nodejs -u 1001 && \
+    chown -R nodejs:nodejs /app
+
+USER nodejs
+
+EXPOSE 3000
+
+HEALTHCHECK --interval=30s --timeout=3s \
+  CMD curl -f http://localhost:3000/health || exit 1
+
+CMD ["node", "server.js"]
+
+```
+
+---
+
+### **1. Foundation & Metadata**
+
+| Instruction | Explanation |
+| --- | --- |
+| **`FROM node:18-alpine`** | This is the base image your container builds upon. Think of it as the foundation. The `node:18-alpine` image contains Node.js version 18 on Alpine Linux, a minimal distribution. Alpine is only 5MB compared to Ubuntu which is 70MB+. Every Dockerfile must start with FROM. |
+| **`LABEL maintainer=...`** | Labels are metadata attached to your image. They don't affect how the container runs but help with organization. You can add labels for version numbers, descriptions, or contact information. Think of them as tags on a file folder. |
+
+---
+
+### **2. Environment & Workspace**
+
+| Instruction | Explanation |
+| --- | --- |
+| **`ENV NODE_ENV=...`** | ENV sets environment variables that will be available inside the container. These variables persist when the container runs, unlike ARG which only exists during build. Applications can read these values. Here we're telling Node.js to run in production mode and setting the default port. |
+| **`WORKDIR /app`** | This sets the working directory for all subsequent instructions. It's like doing `cd /app` in your terminal. If the directory doesn't exist, Docker creates it. All relative paths in COPY, RUN, and CMD will be relative to this directory. |
+
+---
+
+### **3. Build Dependencies & Logic**
+
+| Instruction | Explanation |
+| --- | --- |
+| **`RUN apk add ...`** | RUN executes commands during image build. Each RUN creates a new layer. Here we're installing curl using Alpine's package manager (apk). The `--no-cache` flag prevents saving the package index, reducing image size. We need curl for the health check later. |
+| **`COPY package*.json ./`** | COPY transfers files from your host machine into the image. The `package*.json` pattern matches both package.json and package-lock.json. We copy these first (before copying all code) because Docker caches layers. If package.json hasn't changed, Docker skips the npm install step, making rebuilds faster. |
+| **`RUN npm ci ...`** | This installs dependencies. We use `npm ci` instead of `npm install` because it's faster and more reliable in automated environments. It installs exactly what's in package-lock.json. The `--only=production` flag skips development dependencies, shrinking the image. |
+| **`COPY . .`** | Now we copy the rest of the application code. This comes after dependency installation so changes to your code don't invalidate the cached dependency layer. The first dot means "current directory on host" and second dot means "current WORKDIR in container" which is /app. |
+
+---
+
+### **4. Security & User Management**
+
+| Instruction | Explanation |
+| --- | --- |
+| **`RUN addgroup ...`** | Security best practice: don't run containers as root. This creates a system group and user named nodejs with specific IDs, then changes ownership of /app to this user. We chain commands with && to create a single layer instead of three. |
+| **`USER nodejs`** | This switches to the nodejs user we just created. All subsequent RUN, CMD, and ENTRYPOINT commands will execute as this user, not root. If an attacker compromises your container, they won't have root privileges. |
+
+---
+
+### **5. Networking & Health**
+
+| Instruction | Explanation |
+| --- | --- |
+| **`EXPOSE 3000`** | This documents which port the container listens on. It's purely informational and doesn't actually publish the port. You still need `-p 3000:3000` when running the container. Think of it as a note saying "this app uses port 3000." |
+| **`HEALTHCHECK ...`** | This tells Docker how to test if your container is healthy. Every 30 seconds, Docker runs the curl command. If it fails or times out after 3 seconds, the container is marked unhealthy. Orchestration tools can automatically restart unhealthy containers. |
+
+---
+
+### **6. Execution**
+
+| Instruction | Explanation |
+| --- | --- |
+| **`CMD ["node", "server.js"]`** | This is the default command that runs when the container starts. Unlike RUN which executes during build, CMD executes when you `docker run`. The array syntax (exec form) is preferred over string syntax because it doesn't invoke a shell, making it more efficient and signals work properly. |
+
+Would you like me to create a comparison table for the differences between **COPY vs ADD** or **CMD vs ENTRYPOINT**?
+
+## Multistage Docker Builds: Leaner Images
 
 Traditional Dockerfiles include build tools (compilers, npm, maven) in the final image, bloating its size. Multistage builds solve this by separating build and runtime environments.
 

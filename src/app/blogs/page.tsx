@@ -234,7 +234,12 @@ export default function BlogsPage() {
 
                     <div className="space-y-20">
                       {Object.entries(categories).map(
-                        ([category, posts]: [string, any]) => (
+                        ([category, posts]: [string, any]) => {
+                          // Split category to handle subcategories (e.g., "category/subcategory")
+                          const categoryParts = category.split('/')
+                          const displayName = categoryParts.map(part => formatName(part)).join(' / ')
+
+                          return (
                           <div
                             key={category}
                             className="pl-6 border-l-2 border-slate-100 dark:border-slate-800 ml-0.5"
@@ -244,7 +249,7 @@ export default function BlogsPage() {
                                 <ChevronRight size={14} className="rotate-0" />
                               </div>
                               <h4 className="text-xl font-bold text-slate-700 dark:text-slate-300 tracking-tight">
-                                {formatName(category)}
+                                {displayName}
                               </h4>
                             </div>
 
@@ -281,7 +286,8 @@ export default function BlogsPage() {
                               ))}
                             </div>
                           </div>
-                        ),
+                        )
+                        }
                       )}
                     </div>
                   </div>

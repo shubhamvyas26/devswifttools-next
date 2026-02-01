@@ -36,6 +36,9 @@ export interface BlogStructure {
 
 /**
  * Get all blogs organized by topic and category
+ * Intelligently handles both structures:
+ * - With subcategories: /topic/category/subcategory/slug.md
+ * - Without subcategories: /topic/category/slug.md
  */
 export function getAllBlogs(): BlogStructure {
   const structure: BlogStructure = {}
@@ -48,7 +51,7 @@ export function getAllBlogs(): BlogStructure {
   const topics = fs.readdirSync(blogsDirectory)
 
   topics.forEach((topic) => {
-        console.log('Processing topic:', topic)
+    console.log('Processing topic:', topic)
 
     const topicPath = path.join(blogsDirectory, topic)
     const stat = fs.statSync(topicPath)
@@ -66,32 +69,76 @@ export function getAllBlogs(): BlogStructure {
 
       if (!categoryStat.isDirectory()) return
 
-      structure[topic][category] = []
+      // Check if this directory contains markdown files or subdirectories
+      const items = fs.readdirSync(categoryPath)
+      const hasMarkdownFiles = items.some(item => item.endsWith('.md'))
+      const hasSubdirectories = items.some(item => {
+        const itemPath = path.join(categoryPath, item)
+        return fs.statSync(itemPath).isDirectory()
+      })
 
-      // Read markdown files within category
-      const files = fs.readdirSync(categoryPath)
+      if (hasMarkdownFiles) {
+        // This category has blogs directly (no subcategories)
+        structure[topic][category] = []
 
-      files.forEach((file) => {
-        if (!file.endsWith('.md')) return
+        items.forEach((file) => {
+          if (!file.endsWith('.md')) return
 
-        const slug = file.replace(/\.md$/, '')
-        const filePath = path.join(categoryPath, file)
-        const fileContents = fs.readFileSync(filePath, 'utf8')
-        const { data } = matter(fileContents)
-        structure[topic][category].push({
-          slug,
-          title: data.title || slug,
-          description: data.description,
-          date: data.date,
-          readtime: data.readtime,
+          const slug = file.replace(/\.md$/, '')
+          const filePath = path.join(categoryPath, file)
+          const fileContents = fs.readFileSync(filePath, 'utf8')
+          const { data } = matter(fileContents)
+          structure[topic][category].push({
+            slug,
+            title: data.title || slug,
+            description: data.description,
+            date: data.date,
+            readtime: data.readtime,
+          })
         })
-      })
 
-      // Sort by date (newest first)
-      structure[topic][category].sort((a, b) => {
-        if (!a.date || !b.date) return 0
-        return new Date(b.date).getTime() - new Date(a.date).getTime()
-      })
+        // Sort by date (newest first)
+        structure[topic][category].sort((a, b) => {
+          if (!a.date || !b.date) return 0
+          return new Date(b.date).getTime() - new Date(a.date).getTime()
+        })
+      } else if (hasSubdirectories) {
+        // This category has subcategories
+        items.forEach((subcategory) => {
+          const subcategoryPath = path.join(categoryPath, subcategory)
+          const subcategoryStat = fs.statSync(subcategoryPath)
+
+          if (!subcategoryStat.isDirectory()) return
+
+          const subcategoryKey = `${category}/${subcategory}`
+          structure[topic][subcategoryKey] = []
+
+          // Read markdown files within subcategory
+          const files = fs.readdirSync(subcategoryPath)
+
+          files.forEach((file) => {
+            if (!file.endsWith('.md')) return
+
+            const slug = file.replace(/\.md$/, '')
+            const filePath = path.join(subcategoryPath, file)
+            const fileContents = fs.readFileSync(filePath, 'utf8')
+            const { data } = matter(fileContents)
+            structure[topic][subcategoryKey].push({
+              slug,
+              title: data.title || slug,
+              description: data.description,
+              date: data.date,
+              readtime: data.readtime,
+            })
+          })
+
+          // Sort by date (newest first)
+          structure[topic][subcategoryKey].sort((a, b) => {
+            if (!a.date || !b.date) return 0
+            return new Date(b.date).getTime() - new Date(a.date).getTime()
+          })
+        })
+      }
     })
     console.log('Structure after topic', topic, ':', structure)
   })
@@ -101,6 +148,7 @@ export function getAllBlogs(): BlogStructure {
 
 /**
  * Get a single blog post by topic, category, and slug
+ * Handles both structures (with and without subcategories)
  */
 export function getBlogPost(
   topic: string,
@@ -113,6 +161,7 @@ export function getBlogPost(
     const decodedCategory = decodeURIComponent(category)
     const decodedSlug = decodeURIComponent(slug)
 
+    // Category might contain a path like "category/subcategory"
     const filePath = path.join(blogsDirectory, decodedTopic, decodedCategory, `${decodedSlug}.md`)
 
     if (!fs.existsSync(filePath)) {
@@ -144,6 +193,7 @@ export function getBlogPost(
 
 /**
  * Get all blog posts paths for static generation
+ * Handles both structures (with and without subcategories)
  */
 export function getAllBlogPaths() {
   const paths: { topic: string; category: string; slug: string }[] = []
@@ -169,14 +219,39 @@ export function getAllBlogPaths() {
 
       if (!categoryStat.isDirectory()) return
 
-      const files = fs.readdirSync(categoryPath)
-
-      files.forEach((file) => {
-        if (!file.endsWith('.md')) return
-
-        const slug = file.replace(/\.md$/, '')
-        paths.push({ topic, category, slug })
+      const items = fs.readdirSync(categoryPath)
+      const hasMarkdownFiles = items.some(item => item.endsWith('.md'))
+      const hasSubdirectories = items.some(item => {
+        const itemPath = path.join(categoryPath, item)
+        return fs.statSync(itemPath).isDirectory()
       })
+
+      if (hasMarkdownFiles) {
+        // Direct markdown files in category
+        items.forEach((file) => {
+          if (!file.endsWith('.md')) return
+
+          const slug = file.replace(/\.md$/, '')
+          paths.push({ topic, category, slug })
+        })
+      } else if (hasSubdirectories) {
+        // Has subcategories
+        items.forEach((subcategory) => {
+          const subcategoryPath = path.join(categoryPath, subcategory)
+          const subcategoryStat = fs.statSync(subcategoryPath)
+
+          if (!subcategoryStat.isDirectory()) return
+
+          const files = fs.readdirSync(subcategoryPath)
+
+          files.forEach((file) => {
+            if (!file.endsWith('.md')) return
+
+            const slug = file.replace(/\.md$/, '')
+            paths.push({ topic, category: `${category}/${subcategory}`, slug })
+          })
+        })
+      }
     })
   })
 

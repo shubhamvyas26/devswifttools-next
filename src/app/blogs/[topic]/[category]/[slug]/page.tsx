@@ -86,7 +86,7 @@ export default async function BlogPage({ params }: BlogPageProps) {
               <span>/</span>
               <span>{formatName(topic)}</span>
               <span>/</span>
-              <span>{formatName(category)}</span>
+              <span>{category.split('/').map(part => formatName(part)).join(' / ')}</span>
             </nav>
             {/* Meta */}
             {/* <div className="flex flex-wrap items-center gap-6 mb-8 pb-8 border-b border-slate-200 dark:border-slate-800">
