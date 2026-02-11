@@ -1,6 +1,16 @@
-# The Complete Go Mastery Guide
+---
+title: "The Complete Go Mastery Guide"
+date: "2026-02-11"
+author: "DevSwiftTools"
+category: "Programming Language"
+description: "A practical guide covers everything, from the basics of the type system to production observability"
+tags: ["go", "golang"]
+difficulty: "Beginner"
+readtime: "20"
+---
 
-## For Senior Developers: From Fundamentals to Production Excellence
+
+# The Complete Go Mastery Guide
 
 This guide covers everything a senior Go developer should know - from the basics of the type system to production observability. Each section builds on the previous, creating a complete mental model of the Go language and ecosystem.
 
