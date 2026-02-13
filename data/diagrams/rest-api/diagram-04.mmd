@@ -1,0 +1,15 @@
+graph TB
+    subgraph "Good URL Design"
+        A["/users"] --> B["GET: List users"]
+        A --> C["POST: Create user"]
+        D["/users/123"] --> E["GET: Get user"]
+        D --> F["PUT: Replace user"]
+        D --> G["PATCH: Update user"]
+        D --> H["DELETE: Delete user"]
+        I["/users/123/orders"] --> J["GET: User's orders"]
+        I --> K["POST: Create order for user"]
+    end
+
+    style A fill:#90EE90
+    style D fill:#87CEEB
+    style I fill:#FFB6C1

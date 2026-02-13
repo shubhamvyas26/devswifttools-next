@@ -1,0 +1,36 @@
+sequenceDiagram
+    participant Client
+    participant API
+    participant AuthService
+    participant Database
+    participant TokenStore
+
+    Note over Client,TokenStore: Login Flow
+    Client->>API: POST /auth/login (credentials)
+    API->>AuthService: ValidateCredentials
+    AuthService->>Database: GetUserByEmail
+    Database-->>AuthService: User record
+    AuthService->>AuthService: VerifyPassword
+    AuthService->>TokenStore: GenerateTokens
+    TokenStore-->>AuthService: Access + Refresh tokens
+    AuthService-->>API: Tokens
+    API-->>Client: 200 OK (tokens)
+
+    Note over Client,TokenStore: Authenticated Request
+    Client->>API: GET /users (Authorization: Bearer token)
+    API->>AuthService: ValidateToken
+    AuthService->>TokenStore: VerifySignature
+    TokenStore-->>AuthService: Token claims
+    AuthService-->>API: User context
+    API->>API: Process request
+    API-->>Client: 200 OK (data)
+
+    Note over Client,TokenStore: Token Refresh
+    Client->>API: POST /auth/refresh (refresh_token)
+    API->>AuthService: RefreshTokens
+    AuthService->>TokenStore: ValidateRefreshToken
+    TokenStore-->>AuthService: Valid
+    AuthService->>TokenStore: GenerateNewTokens
+    TokenStore-->>AuthService: New tokens
+    AuthService-->>API: Tokens
+    API-->>Client: 200 OK (new tokens)

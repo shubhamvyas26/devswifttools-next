@@ -1,0 +1,42 @@
+graph TB
+    subgraph "1xx Informational"
+        100[100 Continue]
+        101[101 Switching Protocols]
+    end
+
+    subgraph "2xx Success"
+        200[200 OK]
+        201[201 Created]
+        202[202 Accepted]
+        204[204 No Content]
+    end
+
+    subgraph "3xx Redirection"
+        301[301 Moved Permanently]
+        302[302 Found]
+        304[304 Not Modified]
+    end
+
+    subgraph "4xx Client Error"
+        400[400 Bad Request]
+        401[401 Unauthorized]
+        403[403 Forbidden]
+        404[404 Not Found]
+        409[409 Conflict]
+        422[422 Unprocessable Entity]
+        429[429 Too Many Requests]
+    end
+
+    subgraph "5xx Server Error"
+        500[500 Internal Server Error]
+        502[502 Bad Gateway]
+        503[503 Service Unavailable]
+        504[504 Gateway Timeout]
+    end
+
+    style 200 fill:#90EE90
+    style 201 fill:#90EE90
+    style 204 fill:#90EE90
+    style 400 fill:#FFB6C1
+    style 401 fill:#FFB6C1
+    style 500 fill:#FF6B6B

@@ -1,0 +1,19 @@
+graph TB
+    subgraph "Rate Limiting Strategies"
+        A[Fixed Window] --> A1[100 requests per minute]
+        B[Sliding Window] --> B1[Smooth rate limiting]
+        C[Token Bucket] --> C1[Burst allowed]
+        D[Leaky Bucket] --> D1[Consistent rate]
+    end
+
+    subgraph "Identification"
+        E[By IP Address]
+        F[By User ID]
+        G[By API Key]
+        H[Combined]
+    end
+
+    style A fill:#87CEEB
+    style B fill:#90EE90
+    style C fill:#FFD700
+    style D fill:#FFB6C1

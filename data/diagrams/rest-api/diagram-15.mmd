@@ -1,0 +1,18 @@
+graph TB
+    subgraph "HATEOAS Response"
+        A[Resource Data] --> B[id, name, email]
+        C[Links] --> D[self: /users/123]
+        C --> E[orders: /users/123/orders]
+        C --> F[update: /users/123]
+        C --> G[delete: /users/123]
+    end
+
+    subgraph "Benefits"
+        H[Self-Documenting]
+        I[Discoverable API]
+        J[Decoupled Clients]
+        K[Evolvable API]
+    end
+
+    style A fill:#90EE90
+    style C fill:#87CEEB

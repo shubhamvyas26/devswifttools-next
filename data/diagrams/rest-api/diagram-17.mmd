@@ -1,0 +1,18 @@
+graph TB
+    subgraph "Testing Pyramid"
+        A[Unit Tests] --> A1[Fast, many]
+        B[Integration Tests] --> B1[Medium speed, some]
+        C[E2E Tests] --> C1[Slow, few]
+    end
+
+    subgraph "What to Test"
+        D[Handlers]
+        E[Services]
+        F[Repositories]
+        G[Middleware]
+        H[Full API flows]
+    end
+
+    style A fill:#90EE90
+    style B fill:#FFD700
+    style C fill:#FFB6C1

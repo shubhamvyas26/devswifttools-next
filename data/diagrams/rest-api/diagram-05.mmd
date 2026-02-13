@@ -1,0 +1,23 @@
+sequenceDiagram
+    participant Client
+    participant Recovery
+    participant CORS
+    participant Logging
+    participant RateLimit
+    participant Auth
+    participant Handler
+    participant Response
+
+    Client->>Recovery: Request
+    Recovery->>CORS: Forward
+    CORS->>Logging: Forward
+    Logging->>RateLimit: Forward
+    RateLimit->>Auth: Forward
+    Auth->>Handler: Forward
+    Handler->>Response: Process
+    Response->>Auth: Return
+    Auth->>RateLimit: Return
+    RateLimit->>Logging: Return (log duration)
+    Logging->>CORS: Return
+    CORS->>Recovery: Return
+    Recovery->>Client: Response

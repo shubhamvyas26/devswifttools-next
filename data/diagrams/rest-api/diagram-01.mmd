@@ -1,0 +1,32 @@
+graph TB
+    subgraph "Production Ready API Components"
+        A[Client Request] --> B[Load Balancer]
+        B --> C[Rate Limiter]
+        C --> D[Authentication]
+        D --> E[Authorization]
+        E --> F[Request Validation]
+        F --> G[Business Logic]
+        G --> H[Database/Cache]
+        H --> I[Response Formatting]
+        I --> J[Logging/Metrics]
+        J --> K[Client Response]
+    end
+
+    subgraph "Cross Cutting Concerns"
+        L[Structured Logging]
+        M[Distributed Tracing]
+        N[Health Checks]
+        O[Graceful Shutdown]
+        P[Circuit Breakers]
+    end
+
+    G -.-> L
+    G -.-> M
+    G -.-> N
+    G -.-> O
+    G -.-> P
+
+    style A fill:#90EE90
+    style K fill:#90EE90
+    style G fill:#87CEEB
+    style H fill:#FFB6C1

@@ -1,0 +1,17 @@
+flowchart TD
+    A[Incoming Request] --> B{Valid JSON?}
+    B -->|No| C[400 Bad Request]
+    B -->|Yes| D{Required Fields Present?}
+    D -->|No| E[422 Missing Fields]
+    D -->|Yes| F{Field Types Correct?}
+    F -->|No| G[422 Type Error]
+    F -->|Yes| H{Business Rules Valid?}
+    H -->|No| I[422 Business Rule Violation]
+    H -->|Yes| J[Process Request]
+
+    style A fill:#90EE90
+    style J fill:#90EE90
+    style C fill:#FFB6C1
+    style E fill:#FFB6C1
+    style G fill:#FFB6C1
+    style I fill:#FFB6C1

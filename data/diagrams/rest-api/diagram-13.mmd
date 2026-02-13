@@ -1,0 +1,19 @@
+graph TB
+    subgraph "Log Levels"
+        A[DEBUG] --> A1[Detailed debugging info]
+        B[INFO] --> B1[Normal operations]
+        C[WARN] --> C1[Potential issues]
+        D[ERROR] --> D1[Failures requiring attention]
+    end
+
+    subgraph "Structured Logging"
+        E[JSON Format]
+        F[Consistent Fields]
+        G[Request Correlation]
+        H[Searchable]
+    end
+
+    style A fill:#87CEEB
+    style B fill:#90EE90
+    style C fill:#FFD700
+    style D fill:#FF6B6B

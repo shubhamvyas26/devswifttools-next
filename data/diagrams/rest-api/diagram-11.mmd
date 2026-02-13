@@ -1,0 +1,19 @@
+graph TB
+    subgraph "Cache Strategies"
+        A[Client Request] --> B{In Cache?}
+        B -->|Yes| C[Return Cached]
+        B -->|No| D[Query Database]
+        D --> E[Store in Cache]
+        E --> F[Return Data]
+    end
+
+    subgraph "Cache Invalidation"
+        G[Data Changed] --> H[Invalidate Cache]
+        H --> I[Delete Key]
+        H --> J[Update Key]
+        H --> K[Publish Event]
+    end
+
+    style B fill:#FFD700
+    style C fill:#90EE90
+    style F fill:#90EE90

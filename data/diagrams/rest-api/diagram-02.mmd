@@ -1,0 +1,24 @@
+graph LR
+    subgraph "Safe Methods (No Side Effects)"
+        GET[GET - Read]
+        HEAD[HEAD - Headers Only]
+        OPTIONS[OPTIONS - Capabilities]
+    end
+
+    subgraph "Idempotent Methods"
+        PUT[PUT - Replace]
+        DELETE[DELETE - Remove]
+    end
+
+    subgraph "Non-Idempotent Methods"
+        POST[POST - Create]
+        PATCH[PATCH - Partial Update]
+    end
+
+    style GET fill:#90EE90
+    style HEAD fill:#90EE90
+    style OPTIONS fill:#90EE90
+    style PUT fill:#87CEEB
+    style DELETE fill:#87CEEB
+    style POST fill:#FFB6C1
+    style PATCH fill:#FFB6C1

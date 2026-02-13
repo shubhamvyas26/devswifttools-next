@@ -1,0 +1,17 @@
+graph TB
+    subgraph "Versioning Strategies"
+        A[URL Path] --> A1["/api/v1/users"]
+        B[Header] --> B1["Accept: application/vnd.api.v1+json"]
+        C[Query Parameter] --> C1["/api/users?version=1"]
+    end
+
+    subgraph "Recommendation"
+        D[URL Path Versioning]
+        D --> E[Simple]
+        D --> F[Explicit]
+        D --> G[Cacheable]
+        D --> H[Easy to route]
+    end
+
+    style A fill:#90EE90
+    style D fill:#90EE90

@@ -1,0 +1,19 @@
+graph TB
+    subgraph "Authentication"
+        A[Who are you?]
+        A --> B[JWT Token]
+        B --> C[User Identity]
+    end
+
+    subgraph "Authorization"
+        D[What can you do?]
+        D --> E{Check Role}
+        E --> F[Admin: All access]
+        E --> G[User: Own resources]
+        E --> H[Guest: Read only]
+    end
+
+    C --> D
+
+    style A fill:#87CEEB
+    style D fill:#90EE90

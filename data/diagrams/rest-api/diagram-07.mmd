@@ -1,0 +1,27 @@
+graph TB
+    subgraph "Error Categories"
+        A[Client Errors 4xx] --> A1[Bad Input]
+        A --> A2[Auth Issues]
+        A --> A3[Not Found]
+
+        B[Server Errors 5xx] --> B1[Internal Failures]
+        B --> B2[Dependency Failures]
+        B --> B3[Timeouts]
+    end
+
+    subgraph "Error Response"
+        C[Error Code]
+        D[Human Message]
+        E[Field Details]
+        F[Request ID]
+    end
+
+    A1 --> C
+    A1 --> D
+    A1 --> E
+    B1 --> C
+    B1 --> D
+    B1 --> F
+
+    style A fill:#FFB6C1
+    style B fill:#FF6B6B
