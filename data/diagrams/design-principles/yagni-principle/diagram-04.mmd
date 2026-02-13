@@ -1,0 +1,23 @@
+flowchart LR
+    subgraph "Speculative Features = Real Cost"
+        SPEC[Speculative Feature]
+        WRITE[Time to Write]
+        TEST[Time to Test]
+        MAINTAIN[Time to Maintain]
+        DOC[Time to Document]
+        MAYBE[Maybe Never Used]
+
+        SPEC --> WRITE --> TEST --> MAINTAIN --> DOC --> MAYBE
+    end
+
+    subgraph "Missing Feature = Zero Cost"
+        MISSING[Feature Not Built]
+        NOCOST[No Cost Until Needed]
+        BUILD[Build When Needed]
+        VALUE[Delivers Actual Value]
+
+        MISSING --> NOCOST --> BUILD --> VALUE
+    end
+
+    style MAYBE fill:#ff6b6b,color:#fff
+    style VALUE fill:#4ecdc4,color:#fff

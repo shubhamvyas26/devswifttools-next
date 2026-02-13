@@ -1,0 +1,24 @@
+flowchart TB
+    subgraph "Abstraction in Cars"
+        subgraph "Simple Interface (What you use)"
+            STEER[Steering Wheel<br/>Turn to steer]
+            GAS[Gas Pedal<br/>Press to accelerate]
+            BRAKE[Brake Pedal<br/>Press to stop]
+        end
+
+        subgraph "Complex Implementation (Hidden)"
+            POWER[Power Steering<br/>Hydraulics, sensors]
+            ENGINE[Engine<br/>Combustion, timing, fuel injection]
+            TRANS[Transmission<br/>Gears, clutch, torque]
+            ABS[Braking System<br/>ABS, brake fluid, calipers]
+        end
+
+        STEER -.-> POWER
+        GAS -.-> ENGINE
+        GAS -.-> TRANS
+        BRAKE -.-> ABS
+    end
+
+    style STEER fill:#4ecdc4
+    style GAS fill:#4ecdc4
+    style BRAKE fill:#4ecdc4

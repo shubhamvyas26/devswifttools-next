@@ -1,0 +1,18 @@
+flowchart TB
+    DUP[Consider Allowing Duplication]
+
+    DUP --> TEST[In Test Code<br/>Clarity over DRY]
+    DUP --> CONTEXT[Different Contexts<br/>May evolve differently]
+    DUP --> EARLY[Too Early<br/>Don't know the pattern yet]
+    DUP --> FORCE[Forced Abstraction<br/>Creates coupling]
+
+    TEST --> OK1[OK: Duplicate test setup<br/>for readability]
+    CONTEXT --> OK2[OK: Similar code for<br/>different business domains]
+    EARLY --> OK3[OK: Wait for rule of three]
+    FORCE --> OK4[OK: Independence over<br/>shared code]
+
+    style DUP fill:#ffd93d,color:#000
+    style OK1 fill:#95e1d3,color:#000
+    style OK2 fill:#95e1d3,color:#000
+    style OK3 fill:#95e1d3,color:#000
+    style OK4 fill:#95e1d3,color:#000

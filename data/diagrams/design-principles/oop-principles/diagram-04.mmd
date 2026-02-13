@@ -1,0 +1,26 @@
+flowchart TB
+    subgraph "Inheritance (Rigid)"
+        ANIMAL[Animal] --> DOG[Dog]
+        ANIMAL --> CAT[Cat]
+        DOG --> LABRADOR[Labrador]
+        DOG --> POODLE[Poodle]
+
+        NOTE1[Deep hierarchy<br/>Inflexible<br/>Diamond problem]
+    end
+
+    subgraph "Composition (Flexible)"
+        PET[Pet]
+        BARK[Barker]
+        SWIM[Swimmer]
+        FETCH[Fetcher]
+
+        LAB2[Labrador] -->|has| PET
+        LAB2 -->|has| BARK
+        LAB2 -->|has| SWIM
+        LAB2 -->|has| FETCH
+
+        NOTE2[Flat structure<br/>Mix and match<br/>Easy to change]
+    end
+
+    style NOTE1 fill:#ff6b6b,color:#fff
+    style NOTE2 fill:#4ecdc4,color:#fff

@@ -1,0 +1,34 @@
+flowchart TB
+    subgraph "Before SRP: Monolithic User"
+        USER1[User Struct<br/>Database + Email + Validation<br/>+ Serialization + Reporting + Files]
+
+        USER1 -->|Change Request 1| C1[Database Schema]
+        USER1 -->|Change Request 2| C2[Email Template]
+        USER1 -->|Change Request 3| C3[Password Rules]
+        USER1 -->|Change Request 4| C4[API Format]
+        USER1 -->|Change Request 5| C5[Report Layout]
+    end
+
+    style USER1 fill:#ff6b6b,color:#fff
+
+    subgraph "After SRP: Focused Components"
+        USER2[User<br/>Data Only]
+        REPO[UserRepository<br/>Database]
+        EMAIL[EmailService<br/>Notifications]
+        VALID[UserValidator<br/>Validation]
+        SERIAL[UserSerializer<br/>Formatting]
+        REPORT[ReportGenerator<br/>Reports]
+
+        REPO -->|Only when| C1B[Database Schema Changes]
+        EMAIL -->|Only when| C2B[Email Requirements Change]
+        VALID -->|Only when| C3B[Validation Rules Change]
+        SERIAL -->|Only when| C4B[API Format Changes]
+        REPORT -->|Only when| C5B[Report Layout Changes]
+    end
+
+    style USER2 fill:#4ecdc4,color:#fff
+    style REPO fill:#95e1d3,color:#000
+    style EMAIL fill:#95e1d3,color:#000
+    style VALID fill:#95e1d3,color:#000
+    style SERIAL fill:#95e1d3,color:#000
+    style REPORT fill:#95e1d3,color:#000

@@ -1,0 +1,24 @@
+flowchart LR
+    subgraph "Without DRY"
+        CHANGE[One Change Needed]
+        CHANGE --> F1[File 1]
+        CHANGE --> F2[File 2]
+        CHANGE --> F3[File 3]
+        CHANGE --> F4[File 4]
+        CHANGE --> F5[File 5]
+        CHANGE --> DOTS[...]
+        CHANGE --> F47[File 47]
+    end
+
+    subgraph "With DRY"
+        CHANGE2[One Change Needed]
+        CHANGE2 --> SINGLE[Single Location]
+        SINGLE --> DONE[Done!]
+    end
+
+    style CHANGE fill:#ff6b6b
+    style F1 fill:#ff6b6b
+    style F47 fill:#ff6b6b
+    style CHANGE2 fill:#4ecdc4
+    style SINGLE fill:#4ecdc4
+    style DONE fill:#4ecdc4

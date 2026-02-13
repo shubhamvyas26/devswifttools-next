@@ -1,0 +1,31 @@
+flowchart LR
+    subgraph "Without YAGNI"
+        REQ1[Current Requirement]
+        FUT1[Future Requirement 1<br/>Maybe needed]
+        FUT2[Future Requirement 2<br/>Possibly needed]
+        FUT3[Future Requirement 3<br/>Could be needed]
+
+        BUILD1[Build ALL<br/>3 months work]
+        WASTE[Result: 75% unused]
+
+        REQ1 --> BUILD1
+        FUT1 --> BUILD1
+        FUT2 --> BUILD1
+        FUT3 --> BUILD1
+        BUILD1 --> WASTE
+    end
+
+    subgraph "With YAGNI"
+        REQ2[Current Requirement]
+        BUILD2[Build ONLY what's needed<br/>3 weeks work]
+        SHIP[Ship & Get Feedback]
+        NEXT[Build next thing<br/>based on real needs]
+
+        REQ2 --> BUILD2
+        BUILD2 --> SHIP
+        SHIP --> NEXT
+    end
+
+    style WASTE fill:#ff6b6b,color:#fff
+    style SHIP fill:#4ecdc4,color:#fff
+    style NEXT fill:#4ecdc4,color:#fff

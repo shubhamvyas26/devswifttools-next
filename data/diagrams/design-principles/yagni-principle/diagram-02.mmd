@@ -1,0 +1,22 @@
+flowchart TB
+    subgraph "The Over-Engineering Cycle"
+        FEAR[Fear of Future] --> IMAGINE[Imagine Requirements]
+        IMAGINE --> BUILD[Build Speculatively]
+        BUILD --> COMPLEX[Complex, Hard to Change]
+        COMPLEX --> SLOW[Slow Development]
+        SLOW --> MORE_FEAR[More Fear<br/>Can't keep up]
+        MORE_FEAR --> FEAR
+    end
+
+    subgraph "The YAGNI Cycle"
+        REAL[Real Requirement] --> SIMPLE[Build Simply]
+        SIMPLE --> SHIP[Ship Quickly]
+        SHIP --> LEARN[Learn from Users]
+        LEARN --> ITERATE[Iterate Based on Feedback]
+        ITERATE --> REAL
+    end
+
+    style COMPLEX fill:#ff6b6b,color:#fff
+    style MORE_FEAR fill:#ff6b6b,color:#fff
+    style SHIP fill:#4ecdc4,color:#fff
+    style LEARN fill:#4ecdc4,color:#fff

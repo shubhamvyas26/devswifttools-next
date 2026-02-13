@@ -1,0 +1,16 @@
+flowchart TB
+    subgraph "SOLID Principles"
+        S["<b>S</b>ingle Responsibility Principle<br/>One job, one reason to change"]
+        O["<b>O</b>pen/Closed Principle<br/>Open for extension, closed for modification"]
+        L["<b>L</b>iskov Substitution Principle<br/>Subtypes must be substitutable"]
+        I["<b>I</b>nterface Segregation Principle<br/>Many specific interfaces beat one general"]
+        D["<b>D</b>ependency Inversion Principle<br/>Depend on abstractions, not concretions"]
+    end
+
+    S --> O --> L --> I --> D
+
+    style S fill:#ff6b6b,color:#fff
+    style O fill:#ffd93d,color:#000
+    style L fill:#4ecdc4,color:#fff
+    style I fill:#95e1d3,color:#000
+    style D fill:#a8e6cf,color:#000

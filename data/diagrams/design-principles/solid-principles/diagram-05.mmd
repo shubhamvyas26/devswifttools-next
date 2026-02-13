@@ -1,0 +1,32 @@
+flowchart TB
+    subgraph "Before ISP: One Big Interface"
+        BIG[Worker Interface<br/>12 methods]
+        BOT1[Robot] -->|must implement 12 methods| BIG
+        HUM1[Human] -->|must implement 12 methods| BIG
+    end
+
+    subgraph "After ISP: Small Focused Interfaces"
+        W[Worker<br/>2 methods]
+        B[Breakable<br/>2 methods]
+        F[Feedable<br/>2 methods]
+        S[Sleepable<br/>2 methods]
+        CR[CodeReviewer<br/>1 method]
+        D[Deployer<br/>1 method]
+
+        HUM2[Human Dev] -.-> W
+        HUM2 -.-> B
+        HUM2 -.-> F
+        HUM2 -.-> S
+
+        BOT2[CI/CD Bot] -.-> W
+        BOT2 -.-> CR
+        BOT2 -.-> D
+    end
+
+    style BIG fill:#ff6b6b
+    style W fill:#4ecdc4
+    style B fill:#4ecdc4
+    style F fill:#4ecdc4
+    style S fill:#4ecdc4
+    style CR fill:#4ecdc4
+    style D fill:#4ecdc4

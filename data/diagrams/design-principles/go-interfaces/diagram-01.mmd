@@ -1,0 +1,21 @@
+flowchart LR
+    subgraph "Java/C# Style"
+        I1[interface Animal]
+        D1[class Dog] -->|"implements"| I1
+        C1[class Cat] -->|"implements"| I1
+        NOTE1[Must declare relationship<br/>Compile-time coupling]
+    end
+
+    subgraph "Go Style"
+        I2[interface Speaker]
+        D2[type Dog]
+        C2[type Cat]
+        D2 -.->|"has method"| SP1[Speak]
+        C2 -.->|"has method"| SP2[Speak]
+        SP1 -.->|"satisfies"| I2
+        SP2 -.->|"satisfies"| I2
+        NOTE2[No declaration needed<br/>Decoupled]
+    end
+
+    style NOTE1 fill:#ff6b6b,color:#fff
+    style NOTE2 fill:#4ecdc4,color:#fff

@@ -1,0 +1,20 @@
+flowchart TB
+    subgraph "The Four Pillars"
+        E[ENCAPSULATION<br/>━━━━━━━━━━━━━<br/>• Bundle data + methods<br/>• Control access<br/>• Protect invariants]
+
+        A[ABSTRACTION<br/>━━━━━━━━━━━━━<br/>• Hide complexity<br/>• Show essentials<br/>• Simple interfaces]
+
+        C[COMPOSITION<br/>━━━━━━━━━━━━━<br/>• Build from parts<br/>• Flexible combinations<br/>• Prefer over inheritance]
+
+        P[POLYMORPHISM<br/>━━━━━━━━━━━━━<br/>• One interface<br/>• Many implementations<br/>• Interchangeable types]
+    end
+
+    E --> BENEFIT1[Protected Data<br/>Enforced Rules]
+    A --> BENEFIT2[Simple APIs<br/>Hidden Complexity]
+    C --> BENEFIT3[Flexible Design<br/>Easy Testing]
+    P --> BENEFIT4[Extensibility<br/>Loose Coupling]
+
+    style E fill:#ff6b6b,color:#fff
+    style A fill:#ffd93d,color:#000
+    style C fill:#95e1d3,color:#000
+    style P fill:#a8e6cf,color:#000

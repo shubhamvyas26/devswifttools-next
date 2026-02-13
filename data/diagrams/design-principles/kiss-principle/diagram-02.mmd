@@ -1,0 +1,19 @@
+flowchart TB
+    subgraph "Complex Door (Bad)"
+        D1[Door] --> F[Fingerprint]
+        D1 --> V[Voice]
+        D1 --> R[Retina]
+        D1 --> P[PIN]
+        D1 --> M[Motion]
+        F --> FAIL1[Any component fails = Locked out]
+    end
+
+    subgraph "Simple Door (Good)"
+        D2[Door] --> H[Handle]
+        H --> WORKS[Always Works]
+    end
+
+    style D1 fill:#ff6b6b
+    style FAIL1 fill:#ff6b6b
+    style D2 fill:#4ecdc4
+    style WORKS fill:#4ecdc4

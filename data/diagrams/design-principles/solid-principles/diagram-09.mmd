@@ -1,0 +1,21 @@
+flowchart TB
+    subgraph "Before SRP: Monolithic User"
+        USER1[User Struct<br/>Database + Email + Validation<br/>+ Serialization + Reporting + Files]
+    end
+
+    subgraph "After SRP: Focused Components"
+        USER2[User<br/>Data Only]
+        REPO[UserRepository<br/>Database]
+        EMAIL[EmailService<br/>Notifications]
+        VALID[UserValidator<br/>Validation]
+        SERIAL[UserSerializer<br/>Formatting]
+        REPORT[ReportGenerator<br/>Reports]
+    end
+
+    style USER1 fill:#ff6b6b,color:#fff
+    style USER2 fill:#4ecdc4,color:#fff
+    style REPO fill:#95e1d3,color:#000
+    style EMAIL fill:#95e1d3,color:#000
+    style VALID fill:#95e1d3,color:#000
+    style SERIAL fill:#95e1d3,color:#000
+    style REPORT fill:#95e1d3,color:#000

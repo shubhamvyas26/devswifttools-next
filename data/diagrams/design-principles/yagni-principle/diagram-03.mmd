@@ -1,0 +1,23 @@
+flowchart TB
+    START[Feature Idea] --> Q1{Do we have a user<br/>asking for this?}
+
+    Q1 -->|Yes| Q2{Is it needed for<br/>current sprint/release?}
+    Q1 -->|No| SKIP1[Don't build it<br/>YAGNI!]
+
+    Q2 -->|Yes| Q3{Is there a simpler<br/>way to solve this?}
+    Q2 -->|No| BACKLOG[Add to backlog<br/>Prioritize later]
+
+    Q3 -->|Yes| SIMPLE[Build the simple solution]
+    Q3 -->|No| Q4{Can we ship a<br/>smaller version first?}
+
+    Q4 -->|Yes| MVP[Build minimum viable version]
+    Q4 -->|No| BUILD[Build it, but no gold-plating]
+
+    SIMPLE --> SHIP[Ship it!]
+    MVP --> SHIP
+    BUILD --> SHIP
+
+    style SKIP1 fill:#ff6b6b,color:#fff
+    style BACKLOG fill:#ffd93d,color:#000
+    style SHIP fill:#4ecdc4,color:#fff
+    style SIMPLE fill:#4ecdc4,color:#fff

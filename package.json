@@ -56,6 +56,7 @@
     "web-vitals": "^3.5.0",
     "xml-formatter": "^3.6.7",
     "yaml": "^2.8.2",
+    "zod": "^4.3.6",
     "zustand": "^4.4.0"
   },
   "devDependencies": {

@@ -1,0 +1,37 @@
+flowchart TB
+    subgraph "Before DIP"
+        HL1[NotificationService<br/>High-Level] --> LL1[MySQLDatabase<br/>Low-Level]
+        HL1 --> LL2[SMTPEmailer<br/>Low-Level]
+    end
+
+    subgraph "After DIP"
+        HL2[NotificationService<br/>High-Level]
+
+        ABS1[UserRepository<br/>Interface]
+        ABS2[EmailSender<br/>Interface]
+
+        HL2 -->|depends on| ABS1
+        HL2 -->|depends on| ABS2
+
+        LL3[MySQLRepository] -.->|implements| ABS1
+        LL4[PostgresRepository] -.->|implements| ABS1
+        LL5[InMemoryRepository] -.->|implements| ABS1
+
+        LL6[SMTPEmailSender] -.->|implements| ABS2
+        LL7[SendGridSender] -.->|implements| ABS2
+        LL8[MockEmailSender] -.->|implements| ABS2
+    end
+
+    style HL1 fill:#ff6b6b
+    style LL1 fill:#ff6b6b
+    style LL2 fill:#ff6b6b
+
+    style HL2 fill:#4ecdc4
+    style ABS1 fill:#4ecdc4
+    style ABS2 fill:#4ecdc4
+    style LL3 fill:#95e1d3
+    style LL4 fill:#95e1d3
+    style LL5 fill:#95e1d3
+    style LL6 fill:#95e1d3
+    style LL7 fill:#95e1d3
+    style LL8 fill:#95e1d3

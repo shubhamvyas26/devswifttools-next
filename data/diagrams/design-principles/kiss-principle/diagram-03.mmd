@@ -1,0 +1,23 @@
+flowchart TB
+    START[New Code Decision] --> Q1{Can a junior developer<br/>understand this in 5 minutes?}
+
+    Q1 -->|Yes| Q2{Is there a simpler<br/>way to do this?}
+    Q1 -->|No| SIMPLIFY[Simplify the code]
+
+    Q2 -->|Yes| SIMPLIFY
+    Q2 -->|No| Q3{Am I solving a real problem<br/>or an imaginary one?}
+
+    Q3 -->|Real problem| Q4{Will this be read<br/>more than once?}
+    Q3 -->|Imaginary| YAGNI[Don't build it<br/>YAGNI]
+
+    Q4 -->|Yes| DOCUMENT[Add comments<br/>and continue]
+    Q4 -->|No| QUICK[Quick solution<br/>is fine]
+
+    SIMPLIFY --> Q2
+    DOCUMENT --> DONE[Ship it!]
+    QUICK --> DONE
+    YAGNI --> DONE
+
+    style DONE fill:#4ecdc4,color:#fff
+    style SIMPLIFY fill:#ffd93d,color:#000
+    style YAGNI fill:#ff6b6b,color:#fff

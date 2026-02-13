@@ -1,0 +1,31 @@
+flowchart TB
+    subgraph "Closed for Modification"
+        PS[PaymentService]
+        PI[PaymentProcessor Interface]
+        PS -->|uses| PI
+    end
+
+    subgraph "Open for Extension"
+        CC[CreditCardProcessor]
+        PP[PayPalProcessor]
+        CR[CryptoProcessor]
+        AP[ApplePayProcessor]
+        GP[GooglePayProcessor<br/>Future]
+        VN[VenmoProcessor<br/>Future]
+    end
+
+    CC -.->|implements| PI
+    PP -.->|implements| PI
+    CR -.->|implements| PI
+    AP -.->|implements| PI
+    GP -.->|implements| PI
+    VN -.->|implements| PI
+
+    style PS fill:#4ecdc4,color:#fff
+    style PI fill:#4ecdc4,color:#fff
+    style CC fill:#95e1d3,color:#000
+    style PP fill:#95e1d3,color:#000
+    style CR fill:#95e1d3,color:#000
+    style AP fill:#95e1d3,color:#000
+    style GP fill:#ffd93d,color:#000
+    style VN fill:#ffd93d,color:#000

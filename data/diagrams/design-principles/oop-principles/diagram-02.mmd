@@ -1,0 +1,34 @@
+flowchart TB
+    subgraph "ATM Encapsulation"
+        subgraph "Public Interface (What you see)"
+            INSERT[Insert Card]
+            PIN[Enter PIN]
+            AMOUNT[Select Amount]
+            CASH[Get Cash]
+        end
+
+        subgraph "Private Implementation (Hidden)"
+            READ[Card Reader Logic]
+            VAULT[Vault Access]
+            NETWORK[Bank Network]
+            SECURITY[Security Checks]
+            BILLS[Bill Dispenser]
+        end
+
+        INSERT --> READ
+        PIN --> SECURITY
+        AMOUNT --> NETWORK
+        NETWORK --> VAULT
+        VAULT --> BILLS
+        BILLS --> CASH
+    end
+
+    style INSERT fill:#4ecdc4
+    style PIN fill:#4ecdc4
+    style AMOUNT fill:#4ecdc4
+    style CASH fill:#4ecdc4
+    style READ fill:#ff6b6b
+    style VAULT fill:#ff6b6b
+    style NETWORK fill:#ff6b6b
+    style SECURITY fill:#ff6b6b
+    style BILLS fill:#ff6b6b

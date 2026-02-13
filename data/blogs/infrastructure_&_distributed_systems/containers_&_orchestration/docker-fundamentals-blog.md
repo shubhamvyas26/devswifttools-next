@@ -7,7 +7,7 @@ difficulty: "intermediate"
 tags: ["docker", "containers", "devops", "infrastructure", "microservices"]
 date: "2026-02-01"
 author: "DevSwiftTools Team"
-readTime: "8"
+readtime: "8"
 ---
 
 # Docker Demystified: Containers, Images, Volumes, and Networks Explained

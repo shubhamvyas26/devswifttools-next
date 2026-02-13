@@ -1,0 +1,23 @@
+flowchart TB
+    START[Found Similar Code] --> Q1{Exactly the same<br/>or just similar?}
+
+    Q1 -->|Exactly same| Q2{Same business reason<br/>for change?}
+    Q1 -->|Just similar| MAYBE[Maybe different<br/>abstractions needed]
+
+    Q2 -->|Yes| EXTRACT[Extract shared code]
+    Q2 -->|No| KEEP[Keep separate<br/>may evolve differently]
+
+    MAYBE --> Q3{Rule of three?<br/>Seen it 3+ times?}
+
+    Q3 -->|Yes| EXTRACT
+    Q3 -->|No| WAIT[Wait and observe]
+
+    EXTRACT --> Q4{Can name the<br/>abstraction clearly?}
+
+    Q4 -->|Yes| DO[Do extract!]
+    Q4 -->|No| THINK[Think more about<br/>the abstraction]
+
+    style DO fill:#4ecdc4,color:#fff
+    style EXTRACT fill:#4ecdc4,color:#fff
+    style KEEP fill:#ffd93d,color:#000
+    style WAIT fill:#ffd93d,color:#000

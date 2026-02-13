@@ -1,0 +1,18 @@
+flowchart TB
+    DRY[DRY Principle]
+
+    DRY --> CODE[Code Duplication<br/>Same logic in multiple places]
+    DRY --> DATA[Data Duplication<br/>Same data stored twice]
+    DRY --> CONFIG[Config Duplication<br/>Same settings in multiple files]
+    DRY --> DOC[Documentation Duplication<br/>Same info in multiple places]
+
+    CODE --> SOLUTION1[Extract Functions/Methods]
+    DATA --> SOLUTION2[Single Source of Truth]
+    CONFIG --> SOLUTION3[Centralized Configuration]
+    DOC --> SOLUTION4[Generate from Source]
+
+    style DRY fill:#4ecdc4,color:#fff
+    style SOLUTION1 fill:#95e1d3,color:#000
+    style SOLUTION2 fill:#95e1d3,color:#000
+    style SOLUTION3 fill:#95e1d3,color:#000
+    style SOLUTION4 fill:#95e1d3,color:#000

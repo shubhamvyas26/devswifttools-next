@@ -7,7 +7,7 @@ difficulty: "intermediate"
 tags: ["docker-compose", "docker", "microservices", "devops", "orchestration"]
 date: "2026-02-01"
 author: "DevSwiftTools Team"
-readTime: "10"
+readtime: "10"
 ---
 
 # Docker Compose: Orchestrate Multi-Container Apps Like a Pro

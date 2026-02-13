@@ -1,0 +1,20 @@
+flowchart TB
+    subgraph "LSP Violation Example"
+        BIRD[Bird Interface<br/>fly, eat, sleep]
+        EAGLE[Eagle<br/>implements all ✓]
+        PENGUIN[Penguin<br/>fly throws error! ✗]
+    end
+
+    subgraph "LSP Compliant Design"
+        BIRDBASE[Bird Interface<br/>eat, sleep]
+        FLYER[Flyer Interface<br/>fly]
+
+        EAGLE2[Eagle<br/>Bird + Flyer ✓]
+        PENGUIN2[Penguin<br/>Bird only ✓]
+        SWIMMER[Swimmer Interface<br/>swim]
+        PENGUIN2 -.-> SWIMMER
+    end
+
+    style PENGUIN fill:#ff6b6b
+    style EAGLE2 fill:#4ecdc4
+    style PENGUIN2 fill:#4ecdc4

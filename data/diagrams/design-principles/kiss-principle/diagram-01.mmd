@@ -1,0 +1,21 @@
+flowchart LR
+    subgraph "The KISS Philosophy"
+        SIMPLE[Simple Code] --> UNDERSTAND[Easy to Understand]
+        UNDERSTAND --> MAINTAIN[Easy to Maintain]
+        MAINTAIN --> DEBUG[Easy to Debug]
+        DEBUG --> EXTEND[Easy to Extend]
+        EXTEND --> HAPPY[Happy Team]
+    end
+
+    subgraph "The Anti-KISS Reality"
+        COMPLEX[Complex Code] --> CONFUSE[Hard to Understand]
+        CONFUSE --> FEAR[Fear to Change]
+        FEAR --> BUGS[Hidden Bugs]
+        BUGS --> TECH_DEBT[Technical Debt]
+        TECH_DEBT --> SAD[Frustrated Team]
+    end
+
+    style SIMPLE fill:#4ecdc4,color:#fff
+    style HAPPY fill:#4ecdc4,color:#fff
+    style COMPLEX fill:#ff6b6b,color:#fff
+    style SAD fill:#ff6b6b,color:#fff

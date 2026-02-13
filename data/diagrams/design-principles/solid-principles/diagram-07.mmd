@@ -1,0 +1,50 @@
+flowchart TB
+    subgraph "Complete SOLID Architecture"
+        subgraph "SRP: Single Responsibilities"
+            User[User<br/>Data Only]
+            Repo[Repository<br/>Data Access]
+            Valid[Validator<br/>Validation]
+            Email[EmailService<br/>Notifications]
+        end
+
+        subgraph "OCP: Open for Extension"
+            IRepo[Repository Interface]
+            MySQL[MySQL Repo]
+            Postgres[Postgres Repo]
+            InMem[InMemory Repo]
+
+            MySQL -.-> IRepo
+            Postgres -.-> IRepo
+            InMem -.-> IRepo
+        end
+
+        subgraph "LSP: Substitutable Implementations"
+            Service[UserService]
+            Service -->|uses| IRepo
+        end
+
+        subgraph "ISP: Segregated Interfaces"
+            IRead[Reader]
+            IWrite[Writer]
+            IDelete[Deleter]
+
+            MySQL -.-> IRead
+            MySQL -.-> IWrite
+            MySQL -.-> IDelete
+
+            ReadOnly[ReadOnlyRepo] -.-> IRead
+        end
+
+        subgraph "DIP: Injected Dependencies"
+            App[Application]
+            App -->|injects| Service
+            App -->|injects| Email
+            App -->|injects| Valid
+        end
+    end
+
+    style User fill:#ff6b6b
+    style IRepo fill:#ffd93d
+    style Service fill:#4ecdc4
+    style IRead fill:#95e1d3
+    style App fill:#a8e6cf
