@@ -1,0 +1,12 @@
+sequenceDiagram
+    participant Sender as Sender Goroutine
+    participant Chan as Channel
+    participant Receiver as Receiver Goroutine
+
+    Sender->>Chan: ch <- value
+    Note over Sender: Blocked waiting
+
+    Receiver->>Chan: value := <-ch
+    Chan-->>Receiver: value delivered
+    Chan-->>Sender: Unblocked
+    Note over Sender,Receiver: Both continue execution

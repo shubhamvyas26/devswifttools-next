@@ -1,0 +1,13 @@
+flowchart LR
+    subgraph "Compile Time"
+        CT[Type Known] --> CS[Type Safe]
+        CS --> CF[Fast]
+    end
+
+    subgraph "Runtime with Reflection"
+        RT[Type Unknown] --> RE[Examine Type]
+        RE --> RD[Dynamic Operations]
+    end
+
+    style CT fill:#4ecdc4
+    style RT fill:#ffd93d

@@ -1,0 +1,32 @@
+flowchart LR
+    subgraph "Job Queue"
+        J1[Job 1]
+        J2[Job 2]
+        J3[Job 3]
+        J4[Job 4]
+        J5[Job 5]
+    end
+
+    subgraph "Worker Pool"
+        W1[Worker 1]
+        W2[Worker 2]
+        W3[Worker 3]
+    end
+
+    subgraph "Results"
+        R[Result Channel]
+    end
+
+    J1 --> W1
+    J2 --> W2
+    J3 --> W3
+    J4 --> W1
+    J5 --> W2
+
+    W1 --> R
+    W2 --> R
+    W3 --> R
+
+    style W1 fill:#4ecdc4
+    style W2 fill:#4ecdc4
+    style W3 fill:#4ecdc4

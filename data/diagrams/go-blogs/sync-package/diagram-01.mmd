@@ -1,0 +1,13 @@
+flowchart TB
+    subgraph "Channel Use Case"
+        G1[Producer] -->|data| CH[Channel] -->|data| G2[Consumer]
+    end
+
+    subgraph "Sync Use Case"
+        G3[Goroutine 1] -->|read/write| M[(Shared State)]
+        G4[Goroutine 2] -->|read/write| M
+        G5[Goroutine 3] -->|read/write| M
+    end
+
+    style CH fill:#4ecdc4
+    style M fill:#ffd93d

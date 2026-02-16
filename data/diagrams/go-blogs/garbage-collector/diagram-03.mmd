@@ -1,0 +1,25 @@
+flowchart LR
+    subgraph "Initial State (All White)"
+        W1[Root: White] --> W2[Node 2: White]
+        W2 --> W3[Node 3: White]
+        W4[Orphan: White]
+    end
+
+    subgraph "After Marking"
+        B1[Root: Black] --> B2[Node 2: Black]
+        B2 --> B3[Node 3: Black]
+        O[Orphan: White]
+    end
+
+    subgraph "After Sweep"
+        F1[Root: Alive] --> F2[Node 2: Alive]
+        F2 --> F3[Node 3: Alive]
+        X[Orphan: Freed]
+    end
+
+    style W4 fill:#ffffff,stroke:#000
+    style O fill:#ffffff,stroke:#000
+    style X fill:#ff6b6b
+    style B1 fill:#333,color:#fff
+    style B2 fill:#333,color:#fff
+    style B3 fill:#333,color:#fff

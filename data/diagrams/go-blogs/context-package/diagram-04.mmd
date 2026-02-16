@@ -1,0 +1,19 @@
+flowchart TD
+    Q1{Need cancellation<br>or timeout?}
+    Q1 -->|Yes| Q2{Timeout or<br>deadline?}
+    Q1 -->|No| Q3{Need to pass<br>request data?}
+
+    Q2 -->|Timeout| WT[WithTimeout]
+    Q2 -->|Deadline| WD[WithDeadline]
+
+    Q3 -->|Yes| WV[WithValue]
+    Q3 -->|No| BG[Use parent as-is]
+
+    WT --> PROP[Propagate to all callees]
+    WD --> PROP
+    WV --> PROP
+    BG --> PROP
+
+    style WT fill:#4ecdc4
+    style WD fill:#4ecdc4
+    style WV fill:#ffd93d

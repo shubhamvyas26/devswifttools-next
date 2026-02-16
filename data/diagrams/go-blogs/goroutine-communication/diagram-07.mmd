@@ -1,0 +1,12 @@
+flowchart LR
+    subgraph "Job Distribution"
+        J[Jobs Channel] --> W1[Worker 1]
+        J --> W2[Worker 2]
+        J --> W3[Worker 3]
+        W1 --> R[Results Channel]
+        W2 --> R
+        W3 --> R
+    end
+
+    style J fill:#ffd93d
+    style R fill:#4ecdc4

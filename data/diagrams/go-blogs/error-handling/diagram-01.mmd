@@ -1,0 +1,18 @@
+flowchart TB
+    subgraph "Exception Style"
+        A[func A] -->|calls| B[func B]
+        B -->|calls| C[func C]
+        C -->|throws| E[Exception]
+        E -.->|bubbles up| A
+        A -->|catches?| H[Handler]
+    end
+
+    subgraph "Go Style"
+        G1[func A] -->|calls| G2[func B]
+        G2 -->|returns| R1[value, error]
+        R1 -->|check| G1
+        G1 -->|handle| H2[Handle immediately]
+    end
+
+    style E fill:#ff6b6b
+    style R1 fill:#4ecdc4

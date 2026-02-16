@@ -1,0 +1,12 @@
+flowchart LR
+    subgraph "Regular Variable"
+        V["name: string<br>value: Alice"]
+    end
+
+    subgraph "Pointer Variable"
+        P["ptr: pointer to string<br>value: 0x14000102050"] -->|points to| M[("Memory Address<br>0x14000102050<br>Contains: Alice")]
+    end
+
+    style V fill:#4ecdc4
+    style P fill:#ffd93d
+    style M fill:#95e1d3

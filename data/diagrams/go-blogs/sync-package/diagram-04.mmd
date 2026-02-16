@@ -1,0 +1,21 @@
+sequenceDiagram
+    participant Main
+    participant WG as WaitGroup
+    participant W1 as Worker 1
+    participant W2 as Worker 2
+
+    Main->>WG: Add(1)
+    Main->>W1: go worker()
+    Main->>WG: Add(1)
+    Main->>W2: go worker()
+    Main->>WG: Wait()
+    Note over Main: Blocked
+
+    W1->>W1: Do work
+    W1->>WG: Done()
+
+    W2->>W2: Do work
+    W2->>WG: Done()
+
+    WG-->>Main: Unblocked
+    Note over Main: All complete

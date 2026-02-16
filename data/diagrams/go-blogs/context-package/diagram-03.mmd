@@ -1,0 +1,25 @@
+flowchart TB
+    subgraph "HTTP Request"
+        R[Request arrives] --> H[Handler gets r.Context]
+    end
+
+    subgraph "Add Constraints"
+        H --> TO[WithTimeout]
+        TO --> V[WithValue for request ID]
+    end
+
+    subgraph "Propagate Down"
+        V --> DB[Database Call]
+        V --> API[API Call]
+        V --> CACHE[Cache Call]
+    end
+
+    subgraph "Check at Each Step"
+        DB --> CHK1{ctx.Done?}
+        API --> CHK2{ctx.Done?}
+        CACHE --> CHK3{ctx.Done?}
+    end
+
+    style CHK1 fill:#4ecdc4
+    style CHK2 fill:#4ecdc4
+    style CHK3 fill:#4ecdc4

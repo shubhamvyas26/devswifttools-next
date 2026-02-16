@@ -28,21 +28,11 @@ Channels are fantastic for passing data between goroutines. But sometimes you ne
 - A counter tracking active connections
 - Configuration that rarely changes but is read constantly
 
-```mermaid
-flowchart TB
-    subgraph "Channel Use Case"
-        G1[Producer] -->|data| CH[Channel] -->|data| G2[Consumer]
-    end
 
-    subgraph "Sync Use Case"
-        G3[Goroutine 1] -->|read/write| M[(Shared State)]
-        G4[Goroutine 2] -->|read/write| M
-        G5[Goroutine 3] -->|read/write| M
-    end
 
-    style CH fill:#4ecdc4
-    style M fill:#ffd93d
-```
+![Go blog diagram 1](/diagrams/go-blogs/sync-package/diagram-01.png)
+
+
 
 Protecting shared state with channels feels awkward and slow. The sync package gives you the right tools.
 
@@ -113,26 +103,11 @@ Final count: 1000
 
 Without the Mutex, you'd get random values less than 1000.
 
-```mermaid
-sequenceDiagram
-    participant G1 as Goroutine 1
-    participant M as Mutex
-    participant G2 as Goroutine 2
-    participant D as Shared Data
 
-    G1->>M: Lock()
-    Note over M: Locked by G1
-    G2->>M: Lock()
-    Note over G2: Waiting...
 
-    G1->>D: Read/Modify/Write
-    G1->>M: Unlock()
-    Note over M: Unlocked
+![Go blog diagram 2](/diagrams/go-blogs/sync-package/diagram-02.png)
 
-    M-->>G2: Lock acquired
-    G2->>D: Read/Modify/Write
-    G2->>M: Unlock()
-```
+
 
 ## RWMutex: Readers Welcome
 
@@ -204,24 +179,11 @@ Reader 1 got: Gopher
 ... (all 10 readers complete)
 ```
 
-```mermaid
-flowchart TB
-    subgraph "RWMutex Behavior"
-        subgraph "Multiple Readers OK"
-            R1[Reader 1] --> RS[(Shared Data)]
-            R2[Reader 2] --> RS
-            R3[Reader 3] --> RS
-        end
 
-        subgraph "Writer Blocks All"
-            W[Writer] -.->|waits| WS[(Shared Data)]
-            R4[Reader 4] -.->|waits| WS
-        end
-    end
 
-    style RS fill:#4ecdc4
-    style WS fill:#ff6b6b
-```
+![Go blog diagram 3](/diagrams/go-blogs/sync-package/diagram-03.png)
+
+
 
 ## WaitGroup: Waiting for Everyone
 
@@ -273,29 +235,11 @@ Worker 2 done
 All workers completed!
 ```
 
-```mermaid
-sequenceDiagram
-    participant Main
-    participant WG as WaitGroup
-    participant W1 as Worker 1
-    participant W2 as Worker 2
 
-    Main->>WG: Add(1)
-    Main->>W1: go worker()
-    Main->>WG: Add(1)
-    Main->>W2: go worker()
-    Main->>WG: Wait()
-    Note over Main: Blocked
 
-    W1->>W1: Do work
-    W1->>WG: Done()
+![Go blog diagram 4](/diagrams/go-blogs/sync-package/diagram-04.png)
 
-    W2->>W2: Do work
-    W2->>WG: Done()
 
-    WG-->>Main: Unblocked
-    Note over Main: All complete
-```
 
 **Critical Rules:**
 1. Call `Add()` before starting the goroutine
@@ -515,32 +459,11 @@ Request 5: Rate limited
 
 ## Choosing the Right Tool
 
-```mermaid
-flowchart TD
-    Start([Need Synchronization?]) --> Q1{Passing data<br>between goroutines?}
-    Q1 -->|Yes| Channels[Use Channels]
-    Q1 -->|No| Q2{Protecting<br>shared state?}
 
-    Q2 -->|Yes| Q3{Read heavy?}
-    Q3 -->|Yes| RWMutex[Use RWMutex]
-    Q3 -->|No| Mutex[Use Mutex]
 
-    Q2 -->|No| Q4{Waiting for<br>goroutines?}
-    Q4 -->|Yes| WaitGroup[Use WaitGroup]
+![Go blog diagram 5](/diagrams/go-blogs/sync-package/diagram-05.png)
 
-    Q4 -->|No| Q5{One-time<br>initialization?}
-    Q5 -->|Yes| Once[Use sync.Once]
 
-    Q5 -->|No| Q6{Reusing<br>objects?}
-    Q6 -->|Yes| Pool[Use sync.Pool]
-
-    style Channels fill:#4ecdc4
-    style Mutex fill:#ffd93d
-    style RWMutex fill:#95e1d3
-    style WaitGroup fill:#a8e6cf
-    style Once fill:#dcedc1
-    style Pool fill:#ffd3a5
-```
 
 | Primitive | Use Case | Overhead |
 |-----------|----------|----------|

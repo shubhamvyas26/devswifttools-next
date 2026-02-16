@@ -1,0 +1,23 @@
+sequenceDiagram
+    participant Main as main()
+    participant R as Go Runtime
+    participant G1 as Goroutine 1
+    participant G2 as Goroutine 2
+    participant G3 as Goroutine 3
+
+    Main->>R: go task1()
+    R->>G1: Create and schedule
+    Main->>R: go task2()
+    R->>G2: Create and schedule
+    Main->>R: go task3()
+    R->>G3: Create and schedule
+
+    par Parallel Execution
+        G1->>G1: Execute task1
+        G2->>G2: Execute task2
+        G3->>G3: Execute task3
+    end
+
+    G1-->>R: Complete
+    G2-->>R: Complete
+    G3-->>R: Complete

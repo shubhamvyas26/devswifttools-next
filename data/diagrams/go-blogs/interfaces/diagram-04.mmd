@@ -1,0 +1,13 @@
+flowchart LR
+    subgraph "Truly Nil Interface"
+        N1[Type: nil] --> N2[Value: nil]
+        N2 --> EQ1[== nil: true]
+    end
+
+    subgraph "Interface with Nil Value"
+        T1[Type: *EmailNotifier] --> V1[Value: nil]
+        V1 --> EQ2[== nil: false]
+    end
+
+    style EQ1 fill:#4ecdc4
+    style EQ2 fill:#ff6b6b

@@ -1,0 +1,37 @@
+graph TB
+    subgraph "Publishers"
+        P1[User Service]
+        P2[Order Service]
+        P3[Payment Service]
+    end
+
+    subgraph "Message Broker / Topics"
+        T1[user.created]
+        T2[order.placed]
+        T3[payment.completed]
+    end
+
+    subgraph "Subscribers"
+        S1[Email Service]
+        S2[Analytics Service]
+        S3[Notification Service]
+        S4[Inventory Service]
+    end
+
+    P1 -->|publish| T1
+    P2 -->|publish| T2
+    P3 -->|publish| T3
+
+    T1 -->|subscribe| S1
+    T1 -->|subscribe| S2
+    T1 -->|subscribe| S3
+
+    T2 -->|subscribe| S2
+    T2 -->|subscribe| S4
+
+    T3 -->|subscribe| S1
+    T3 -->|subscribe| S2
+
+    style T1 fill:#FFD700
+    style T2 fill:#FFD700
+    style T3 fill:#FFD700

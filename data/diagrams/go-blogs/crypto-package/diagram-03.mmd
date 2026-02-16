@@ -1,0 +1,19 @@
+flowchart LR
+    subgraph "Encryption"
+        P[Plaintext] --> AES[AES-GCM]
+        K1[Secret Key] --> AES
+        N[Random Nonce] --> AES
+        AES --> C[Ciphertext]
+    end
+
+    subgraph "Decryption"
+        C2[Ciphertext] --> AES2[AES-GCM]
+        K2[Same Key] --> AES2
+        N2[Extract Nonce] --> AES2
+        AES2 --> P2[Plaintext]
+    end
+
+    style K1 fill:#ffd93d
+    style K2 fill:#ffd93d
+    style C fill:#4ecdc4
+    style C2 fill:#4ecdc4

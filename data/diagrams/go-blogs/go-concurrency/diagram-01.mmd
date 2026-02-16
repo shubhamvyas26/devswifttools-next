@@ -1,0 +1,12 @@
+flowchart LR
+    subgraph "Sequential Execution - The Old Way"
+        A[Request 1] --> B[Process 1]
+        B --> C[Request 2]
+        C --> D[Process 2]
+        D --> E[Request 3]
+        E --> F[Process 3]
+    end
+
+    style A fill:#ff6b6b
+    style C fill:#ff6b6b
+    style E fill:#ff6b6b

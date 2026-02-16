@@ -1,0 +1,14 @@
+flowchart TB
+    subgraph "Generic Stack"
+        ST["Stack#lt;T#gt;"] --> SI["Stack#lt;int#gt;"]
+        ST --> SS["Stack#lt;string#gt;"]
+        ST --> SP["Stack#lt;Person#gt;"]
+    end
+
+    subgraph "Stack int Operations"
+        SI --> Push1["Push 1"]
+        Push1 --> Push2["Push 2"]
+        Push2 --> Pop["Pop returns 2"]
+    end
+
+    style ST fill:#4ecdc4

@@ -1,0 +1,16 @@
+flowchart TB
+    subgraph "RWMutex Behavior"
+        subgraph "Multiple Readers OK"
+            R1[Reader 1] --> RS[(Shared Data)]
+            R2[Reader 2] --> RS
+            R3[Reader 3] --> RS
+        end
+
+        subgraph "Writer Blocks All"
+            W[Writer] -.->|waits| WS[(Shared Data)]
+            R4[Reader 4] -.->|waits| WS
+        end
+    end
+
+    style RS fill:#4ecdc4
+    style WS fill:#ff6b6b

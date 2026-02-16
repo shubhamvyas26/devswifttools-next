@@ -22,25 +22,11 @@ The culprit? Goroutine leaks. Thousands of goroutines stuck forever, each holdin
 
 A goroutine leak occurs when a goroutine is created but never terminates. The goroutine sits there, waiting forever for something that will never happen.
 
-```mermaid
-flowchart TB
-    subgraph "Normal Goroutine"
-        N1[Start] --> N2[Work]
-        N2 --> N3[Complete]
-        N3 --> N4[Garbage Collected]
-    end
 
-    subgraph "Leaked Goroutine"
-        L1[Start] --> L2[Work]
-        L2 --> L3[Blocked Forever]
-        L3 --> L4[Never Collected]
-        L4 --> L5[Memory Wasted]
-    end
 
-    style N4 fill:#4ecdc4
-    style L4 fill:#ff6b6b
-    style L5 fill:#ff6b6b
-```
+![Go blog diagram 1](/diagrams/go-blogs/goroutine-leaks/diagram-01.png)
+
+
 
 Unlike memory leaks where you lose reference to allocated memory, goroutine leaks are worse. The goroutine is still reachable. The runtime tracks it. It just never finishes.
 
@@ -586,21 +572,11 @@ func main() {
 
 ## Detection Checklist
 
-```mermaid
-flowchart TD
-    Start([Goroutine Count Growing?]) --> Q1{Check pprof}
-    Q1 --> Q2[Find blocked goroutines]
-    Q2 --> Q3{Channel operation?}
-    Q3 -->|Yes| Fix1[Add buffering or<br>done channel]
-    Q3 -->|No| Q4{Waiting on I/O?}
-    Q4 -->|Yes| Fix2[Add timeout or<br>context cancellation]
-    Q4 -->|No| Q5{Infinite loop?}
-    Q5 -->|Yes| Fix3[Add exit condition]
 
-    style Fix1 fill:#4ecdc4
-    style Fix2 fill:#4ecdc4
-    style Fix3 fill:#4ecdc4
-```
+
+![Go blog diagram 2](/diagrams/go-blogs/goroutine-leaks/diagram-02.png)
+
+
 
 | Symptom | Likely Cause | Fix |
 |---------|--------------|-----|

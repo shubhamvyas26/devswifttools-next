@@ -1,0 +1,20 @@
+sequenceDiagram
+    participant Main
+    participant Ctx as Context
+    participant W1 as Worker 1
+    participant W2 as Worker 2
+
+    Main->>Ctx: WithCancel()
+    Main->>W1: start with ctx
+    Main->>W2: start with ctx
+
+    loop Working
+        W1->>W1: Check ctx.Done()
+        W2->>W2: Check ctx.Done()
+    end
+
+    Main->>Ctx: cancel()
+    Ctx-->>W1: Done() closes
+    Ctx-->>W2: Done() closes
+    W1->>Main: Exit
+    W2->>Main: Exit

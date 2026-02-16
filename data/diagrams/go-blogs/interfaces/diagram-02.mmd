@@ -1,0 +1,16 @@
+flowchart TB
+    subgraph "Interface"
+        N[Notifier] -->|requires| NM[Notify method]
+    end
+
+    subgraph "Implementations"
+        E[EmailNotifier] -->|has| EM[Notify method]
+        S[SMSNotifier] -->|has| SM[Notify method]
+    end
+
+    E -.->|satisfies| N
+    S -.->|satisfies| N
+
+    style N fill:#4ecdc4
+    style E fill:#95e1d3
+    style S fill:#95e1d3

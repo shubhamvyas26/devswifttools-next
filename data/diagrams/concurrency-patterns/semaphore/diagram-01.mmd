@@ -1,0 +1,26 @@
+graph TB
+    subgraph "Semaphore (capacity: 3)"
+        S[Semaphore: 3 slots]
+        G1[Goroutine 1] -->|acquire| S
+        G2[Goroutine 2] -->|acquire| S
+        G3[Goroutine 3] -->|acquire| S
+        G4[Goroutine 4] -->|waiting...| S
+        G5[Goroutine 5] -->|waiting...| S
+    end
+
+    subgraph "Resource Pool"
+        R1[Resource 1]
+        R2[Resource 2]
+        R3[Resource 3]
+    end
+
+    S --> R1
+    S --> R2
+    S --> R3
+
+    style S fill:#FFD700
+    style G1 fill:#90EE90
+    style G2 fill:#90EE90
+    style G3 fill:#90EE90
+    style G4 fill:#FFB6C1
+    style G5 fill:#FFB6C1

@@ -1,0 +1,14 @@
+flowchart TB
+    subgraph "Before DIP"
+        OS1[OrderService] -->|depends on| MY1[MySQLDatabase]
+    end
+
+    subgraph "After DIP"
+        OS2[OrderService] -->|depends on| DB[Database Interface]
+        MY2[MySQLDatabase] -.->|implements| DB
+        PG[PostgresDatabase] -.->|implements| DB
+        MK[MockDatabase] -.->|implements| DB
+    end
+
+    style MY1 fill:#ff6b6b
+    style DB fill:#4ecdc4

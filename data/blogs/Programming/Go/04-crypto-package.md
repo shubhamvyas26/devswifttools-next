@@ -30,22 +30,11 @@ Cryptography isn't just for security specialists. Every application that handles
 
 needs proper cryptographic protection.
 
-```mermaid
-flowchart TB
-    subgraph "Without Crypto"
-        P1[Password: secret123] -->|stored| DB1[(Database)]
-        DB1 -->|breach| E1[Exposed: secret123]
-    end
 
-    subgraph "With Crypto"
-        P2[Password: secret123] -->|hashed| H[bcrypt hash]
-        H -->|stored| DB2[(Database)]
-        DB2 -->|breach| E2[Exposed: $2a$10$N9qo8uLOi...]
-    end
 
-    style E1 fill:#ff6b6b
-    style E2 fill:#4ecdc4
-```
+![Go blog diagram 1](/diagrams/go-blogs/crypto-package/diagram-01.png)
+
+
 
 ## The Safe Deposit Box Analogy
 
@@ -164,26 +153,11 @@ Correct password: true
 Wrong password:   false
 ```
 
-```mermaid
-flowchart LR
-    subgraph "Password Registration"
-        P[User Password] --> B[bcrypt Hash]
-        B --> S[(Store Hash)]
-    end
 
-    subgraph "Password Verification"
-        L[Login Password] --> BC[bcrypt Compare]
-        SH[(Stored Hash)] --> BC
-        BC --> R{Match?}
-        R -->|Yes| A[Allow Access]
-        R -->|No| D[Deny Access]
-    end
 
-    style B fill:#4ecdc4
-    style BC fill:#4ecdc4
-    style A fill:#95e1d3
-    style D fill:#ff6b6b
-```
+![Go blog diagram 2](/diagrams/go-blogs/crypto-package/diagram-02.png)
+
+
 
 ## Symmetric Encryption: Same Key for Both
 
@@ -301,27 +275,11 @@ Encrypted: nR2F8Kj9pLm3qWxY...base64encoded...
 Decrypted: Sensitive data that needs protection
 ```
 
-```mermaid
-flowchart LR
-    subgraph "Encryption"
-        P[Plaintext] --> AES[AES-GCM]
-        K1[Secret Key] --> AES
-        N[Random Nonce] --> AES
-        AES --> C[Ciphertext]
-    end
 
-    subgraph "Decryption"
-        C2[Ciphertext] --> AES2[AES-GCM]
-        K2[Same Key] --> AES2
-        N2[Extract Nonce] --> AES2
-        AES2 --> P2[Plaintext]
-    end
 
-    style K1 fill:#ffd93d
-    style K2 fill:#ffd93d
-    style C fill:#4ecdc4
-    style C2 fill:#4ecdc4
-```
+![Go blog diagram 3](/diagrams/go-blogs/crypto-package/diagram-03.png)
+
+
 
 ## Asymmetric Encryption: Public and Private Keys
 
@@ -397,26 +355,11 @@ Decrypted: Secret message for RSA
 
 Digital signatures prove that data came from a specific sender and wasn't modified.
 
-```mermaid
-flowchart LR
-    subgraph "Signing"
-        D[Document] --> H[Hash]
-        H --> S[Sign]
-        PK[Private Key] --> S
-        S --> SIG[Signature]
-    end
 
-    subgraph "Verification"
-        D2[Document] --> H2[Hash]
-        SIG2[Signature] --> V[Verify]
-        PUB[Public Key] --> V
-        H2 --> V
-        V --> R{Valid?}
-    end
 
-    style PK fill:#ff6b6b
-    style PUB fill:#4ecdc4
-```
+![Go blog diagram 4](/diagrams/go-blogs/crypto-package/diagram-04.png)
+
+
 
 ```go
 // Filename: digital_signature.go

@@ -26,27 +26,11 @@ Context solves the problem of request-scoped data and cancellation across API bo
 - What deadline is this operation working against?
 - What request-specific data should be available?
 
-```mermaid
-flowchart LR
-    subgraph "Without Context"
-        U1[User Cancels] -.-> A1[API keeps working]
-        A1 --> D1[DB keeps working]
-        D1 --> S1[Service keeps working]
-    end
 
-    subgraph "With Context"
-        U2[User Cancels] -->|cancel signal| A2[API stops]
-        A2 -->|propagates| D2[DB stops]
-        D2 -->|propagates| S2[Service stops]
-    end
 
-    style A1 fill:#ff6b6b
-    style D1 fill:#ff6b6b
-    style S1 fill:#ff6b6b
-    style A2 fill:#4ecdc4
-    style D2 fill:#4ecdc4
-    style S2 fill:#4ecdc4
-```
+![Go blog diagram 1](/diagrams/go-blogs/context-package/diagram-01.png)
+
+
 
 ## The Radio Broadcast Analogy
 
@@ -140,28 +124,11 @@ Worker-1: received cancel signal, stopping
 Main: done
 ```
 
-```mermaid
-sequenceDiagram
-    participant Main
-    participant Ctx as Context
-    participant W1 as Worker 1
-    participant W2 as Worker 2
 
-    Main->>Ctx: WithCancel()
-    Main->>W1: start with ctx
-    Main->>W2: start with ctx
 
-    loop Working
-        W1->>W1: Check ctx.Done()
-        W2->>W2: Check ctx.Done()
-    end
+![Go blog diagram 2](/diagrams/go-blogs/context-package/diagram-02.png)
 
-    Main->>Ctx: cancel()
-    Ctx-->>W1: Done() closes
-    Ctx-->>W2: Done() closes
-    W1->>Main: Exit
-    W2->>Main: Exit
-```
+
 
 ### Context with Timeout
 
@@ -386,33 +353,11 @@ func main() {
 
 ## Context Propagation Pattern
 
-```mermaid
-flowchart TB
-    subgraph "HTTP Request"
-        R[Request arrives] --> H[Handler gets r.Context]
-    end
 
-    subgraph "Add Constraints"
-        H --> TO[WithTimeout]
-        TO --> V[WithValue for request ID]
-    end
 
-    subgraph "Propagate Down"
-        V --> DB[Database Call]
-        V --> API[API Call]
-        V --> CACHE[Cache Call]
-    end
+![Go blog diagram 3](/diagrams/go-blogs/context-package/diagram-03.png)
 
-    subgraph "Check at Each Step"
-        DB --> CHK1{ctx.Done?}
-        API --> CHK2{ctx.Done?}
-        CACHE --> CHK3{ctx.Done?}
-    end
 
-    style CHK1 fill:#4ecdc4
-    style CHK2 fill:#4ecdc4
-    style CHK3 fill:#4ecdc4
-```
 
 ## Best Practices
 
@@ -526,27 +471,11 @@ func (s *Service) Process(ctx context.Context) error {
 
 ## Context Decision Tree
 
-```mermaid
-flowchart TD
-    Q1{Need cancellation<br>or timeout?}
-    Q1 -->|Yes| Q2{Timeout or<br>deadline?}
-    Q1 -->|No| Q3{Need to pass<br>request data?}
 
-    Q2 -->|Timeout| WT[WithTimeout]
-    Q2 -->|Deadline| WD[WithDeadline]
 
-    Q3 -->|Yes| WV[WithValue]
-    Q3 -->|No| BG[Use parent as-is]
+![Go blog diagram 4](/diagrams/go-blogs/context-package/diagram-04.png)
 
-    WT --> PROP[Propagate to all callees]
-    WD --> PROP
-    WV --> PROP
-    BG --> PROP
 
-    style WT fill:#4ecdc4
-    style WD fill:#4ecdc4
-    style WV fill:#ffd93d
-```
 
 ## Context Comparison
 

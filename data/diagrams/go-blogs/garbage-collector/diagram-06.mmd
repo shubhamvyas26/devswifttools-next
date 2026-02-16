@@ -1,0 +1,14 @@
+flowchart LR
+    subgraph "Without GOMEMLIMIT"
+        A1[Heap Grows] --> A2[OOM Kill]
+    end
+
+    subgraph "With GOMEMLIMIT"
+        B1[Heap Grows] --> B2{Near Limit?}
+        B2 -->|Yes| B3[Aggressive GC]
+        B3 --> B4[Memory Reclaimed]
+        B2 -->|No| B5[Normal GC]
+    end
+
+    style A2 fill:#ff6b6b
+    style B4 fill:#4ecdc4

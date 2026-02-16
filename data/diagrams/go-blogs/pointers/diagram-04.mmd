@@ -1,0 +1,27 @@
+flowchart TB
+    subgraph "Always Value"
+        V1[int, float, bool]
+        V2[Small immutable structs]
+        V3[Slice, map, channel params]
+    end
+
+    subgraph "Usually Pointer"
+        P1[Methods that modify]
+        P2[Large structs]
+        P3[Optional fields - nil meaningful]
+        P4[Consistency with other methods]
+    end
+
+    subgraph "Depends"
+        D1[Return values - consider escape]
+        D2[JSON optional fields]
+        D3[Database nullable columns]
+    end
+
+    style V1 fill:#4ecdc4
+    style V2 fill:#4ecdc4
+    style V3 fill:#4ecdc4
+    style P1 fill:#ffd93d
+    style P2 fill:#ffd93d
+    style P3 fill:#ffd93d
+    style P4 fill:#ffd93d

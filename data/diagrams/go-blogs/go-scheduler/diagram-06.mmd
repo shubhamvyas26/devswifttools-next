@@ -1,0 +1,20 @@
+flowchart TB
+    subgraph "Goroutine Lifecycle"
+        New[New G Created] --> Queue[In Run Queue]
+        Queue --> Running[Running on M]
+        Running --> |syscall| Syscall[Blocked]
+        Running --> |channel| Chan[Waiting]
+        Running --> |done| Done[Finished]
+        Syscall --> Queue
+        Chan --> Queue
+    end
+
+    subgraph "M Lifecycle"
+        Idle[Idle M] --> Spin[Spinning<br>Looking for work]
+        Spin --> Work[Executing G]
+        Work --> |G yields| Spin
+        Work --> |no work| Idle
+    end
+
+    style Running fill:#4ecdc4
+    style Spin fill:#ffd93d

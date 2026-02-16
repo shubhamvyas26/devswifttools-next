@@ -1,0 +1,14 @@
+flowchart TB
+    subgraph "Without Crypto"
+        P1[Password: secret123] -->|stored| DB1[(Database)]
+        DB1 -->|breach| E1[Exposed: secret123]
+    end
+
+    subgraph "With Crypto"
+        P2[Password: secret123] -->|hashed| H[bcrypt hash]
+        H -->|stored| DB2[(Database)]
+        DB2 -->|breach| E2[Exposed: $2a$10$N9qo8uLOi...]
+    end
+
+    style E1 fill:#ff6b6b
+    style E2 fill:#4ecdc4

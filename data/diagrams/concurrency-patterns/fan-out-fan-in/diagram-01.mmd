@@ -1,0 +1,23 @@
+graph LR
+    subgraph "Fan-Out"
+        I[Input] --> W1[Worker 1]
+        I --> W2[Worker 2]
+        I --> W3[Worker 3]
+        I --> W4[Worker 4]
+    end
+
+    subgraph "Fan-In"
+        W1 --> M[Merge]
+        W2 --> M
+        W3 --> M
+        W4 --> M
+        M --> O[Output]
+    end
+
+    style I fill:#90EE90
+    style W1 fill:#87CEEB
+    style W2 fill:#87CEEB
+    style W3 fill:#87CEEB
+    style W4 fill:#87CEEB
+    style M fill:#FFD700
+    style O fill:#FFB6C1

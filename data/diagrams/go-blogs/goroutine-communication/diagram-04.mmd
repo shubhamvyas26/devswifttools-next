@@ -1,0 +1,12 @@
+flowchart TB
+    subgraph "Buffered Channel (capacity 3)"
+        direction LR
+        S[Sender] --> B1[Slot 1: 1]
+        B1 --> B2[Slot 2: 2]
+        B2 --> B3[Slot 3: 3]
+        B3 --> R[Receiver]
+    end
+
+    style B1 fill:#4ecdc4
+    style B2 fill:#4ecdc4
+    style B3 fill:#4ecdc4

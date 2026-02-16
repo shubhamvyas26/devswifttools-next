@@ -1,0 +1,12 @@
+sequenceDiagram
+    participant P1 as P1 (empty)
+    participant GRQ as Global Queue
+    participant P2 as P2 (has work)
+
+    P1->>GRQ: Check global queue
+    GRQ-->>P1: Empty
+
+    P1->>P2: Steal half of your queue
+    P2-->>P1: Here are 2 goroutines
+
+    Note over P1: P1 resumes work

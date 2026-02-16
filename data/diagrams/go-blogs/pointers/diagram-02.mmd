@@ -1,0 +1,14 @@
+flowchart TB
+    subgraph "Pass by Value"
+        O1[Original User<br>Name: Alice] -->|copy| C1[Copy in Function<br>Name: Alice]
+        C1 -->|modify| C2[Copy: Name = Bob]
+        O1 -.->|unchanged| O1
+    end
+
+    subgraph "Pass by Pointer"
+        O2[Original User<br>Name: Alice] -->|address| P[Pointer in Function]
+        P -->|modify via pointer| O2A[Original: Name = Bob]
+    end
+
+    style C2 fill:#ff6b6b
+    style O2A fill:#4ecdc4

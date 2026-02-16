@@ -1,0 +1,11 @@
+flowchart LR
+    subgraph "Channel Lifecycle"
+        Open[Open Channel] -->|send values| Active[Active]
+        Active -->|close| Closed[Closed Channel]
+        Closed -->|receive remaining| Drained[Drained]
+    end
+
+    style Open fill:#4ecdc4
+    style Active fill:#95e1d3
+    style Closed fill:#ffd93d
+    style Drained fill:#ff6b6b

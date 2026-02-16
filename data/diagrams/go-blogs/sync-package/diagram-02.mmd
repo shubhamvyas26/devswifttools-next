@@ -1,0 +1,18 @@
+sequenceDiagram
+    participant G1 as Goroutine 1
+    participant M as Mutex
+    participant G2 as Goroutine 2
+    participant D as Shared Data
+
+    G1->>M: Lock()
+    Note over M: Locked by G1
+    G2->>M: Lock()
+    Note over G2: Waiting...
+
+    G1->>D: Read/Modify/Write
+    G1->>M: Unlock()
+    Note over M: Unlocked
+
+    M-->>G2: Lock acquired
+    G2->>D: Read/Modify/Write
+    G2->>M: Unlock()

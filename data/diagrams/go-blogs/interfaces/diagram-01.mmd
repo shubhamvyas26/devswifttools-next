@@ -1,0 +1,13 @@
+flowchart LR
+    subgraph "Java/C# Style"
+        I1[Interface Notifier] -->|implements| C1[class EmailNotifier]
+        C1 -->|explicit declaration| OK1[Works]
+    end
+
+    subgraph "Go Style"
+        I2[Interface Notifier] -.->|has methods| C2[EmailNotifier]
+        C2 -->|automatic| OK2[Works]
+    end
+
+    style OK1 fill:#ffd93d
+    style OK2 fill:#4ecdc4

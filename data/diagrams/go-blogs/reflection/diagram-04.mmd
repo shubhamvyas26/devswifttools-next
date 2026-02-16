@@ -1,0 +1,14 @@
+flowchart LR
+    subgraph "Performance Comparison"
+        D[Direct Access<br>1x] --> R[Reflection Access<br>50-100x slower]
+    end
+
+    subgraph "When to Use"
+        OK[Initialization<br>Configuration<br>Marshaling]
+        BAD[Hot Loops<br>Per-Request Logic<br>Critical Paths]
+    end
+
+    style D fill:#4ecdc4
+    style R fill:#ff6b6b
+    style OK fill:#4ecdc4
+    style BAD fill:#ff6b6b

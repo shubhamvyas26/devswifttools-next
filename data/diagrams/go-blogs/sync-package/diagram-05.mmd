@@ -1,0 +1,24 @@
+flowchart TD
+    Start([Need Synchronization?]) --> Q1{Passing data<br>between goroutines?}
+    Q1 -->|Yes| Channels[Use Channels]
+    Q1 -->|No| Q2{Protecting<br>shared state?}
+
+    Q2 -->|Yes| Q3{Read heavy?}
+    Q3 -->|Yes| RWMutex[Use RWMutex]
+    Q3 -->|No| Mutex[Use Mutex]
+
+    Q2 -->|No| Q4{Waiting for<br>goroutines?}
+    Q4 -->|Yes| WaitGroup[Use WaitGroup]
+
+    Q4 -->|No| Q5{One-time<br>initialization?}
+    Q5 -->|Yes| Once[Use sync.Once]
+
+    Q5 -->|No| Q6{Reusing<br>objects?}
+    Q6 -->|Yes| Pool[Use sync.Pool]
+
+    style Channels fill:#4ecdc4
+    style Mutex fill:#ffd93d
+    style RWMutex fill:#95e1d3
+    style WaitGroup fill:#a8e6cf
+    style Once fill:#dcedc1
+    style Pool fill:#ffd3a5

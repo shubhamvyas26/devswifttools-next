@@ -1,0 +1,9 @@
+flowchart LR
+    subgraph "Shared Memory Problem"
+        T1[Thread 1] -->|read counter| M[(Memory: counter = 5)]
+        T2[Thread 2] -->|read counter| M
+        T1 -->|write counter = 6| M
+        T2 -->|write counter = 6| M
+    end
+
+    style M fill:#ff6b6b

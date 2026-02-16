@@ -1,0 +1,13 @@
+flowchart TB
+    subgraph "Manual Memory Management"
+        A[Allocate Memory] --> U[Use Memory]
+        U --> F{Remember to Free?}
+        F -->|No| L[Memory Leak]
+        F -->|Yes| C{Already Freed?}
+        C -->|Yes| D[Double Free Crash]
+        C -->|No| S[Success]
+    end
+
+    style L fill:#ff6b6b
+    style D fill:#ff6b6b
+    style S fill:#4ecdc4

@@ -20,22 +20,11 @@ SOLID principles prevent this nightmare. They're five guidelines for writing cod
 
 ## What SOLID Stands For
 
-```mermaid
-flowchart TB
-    S[S - Single Responsibility<br>One reason to change]
-    O[O - Open/Closed<br>Open for extension, closed for modification]
-    L[L - Liskov Substitution<br>Subtypes must be substitutable]
-    I[I - Interface Segregation<br>Many specific interfaces]
-    D[D - Dependency Inversion<br>Depend on abstractions]
 
-    S --> O --> L --> I --> D
 
-    style S fill:#ff6b6b
-    style O fill:#ffd93d
-    style L fill:#4ecdc4
-    style I fill:#95e1d3
-    style D fill:#a8e6cf
-```
+![Go blog diagram 1](/diagrams/go-blogs/solid-principles/diagram-01.png)
+
+
 
 ## Single Responsibility Principle (SRP)
 
@@ -140,25 +129,11 @@ Sending welcome email to alice@example.com
 Report for Alice (ID: 1)
 ```
 
-```mermaid
-flowchart LR
-    subgraph "Before SRP"
-        U1[User<br>Save + Email + Report]
-    end
 
-    subgraph "After SRP"
-        U2[User<br>Data only]
-        R[UserRepository<br>Persistence]
-        E[EmailService<br>Notifications]
-        G[ReportGenerator<br>Reporting]
-    end
 
-    style U1 fill:#ff6b6b
-    style U2 fill:#4ecdc4
-    style R fill:#4ecdc4
-    style E fill:#4ecdc4
-    style G fill:#4ecdc4
-```
+![Go blog diagram 2](/diagrams/go-blogs/solid-principles/diagram-02.png)
+
+
 
 ## Open/Closed Principle (OCP)
 
@@ -471,28 +446,11 @@ func main() {
 [Canon Pro] Printing: scanned document
 ```
 
-```mermaid
-flowchart TB
-    subgraph "Before ISP"
-        BIG[AllInOneDevice<br>Print + Scan + Fax + Copy]
-        SP1[SimplePrinter] -.->|forced to implement all| BIG
-    end
 
-    subgraph "After ISP"
-        P[Printer]
-        S[Scanner]
-        F[Faxer]
-        SP2[SimplePrinter] -.->|only Printer| P
-        MF[MultiFunctionPrinter] -.-> P
-        MF -.-> S
-        MF -.-> F
-    end
 
-    style BIG fill:#ff6b6b
-    style P fill:#4ecdc4
-    style S fill:#4ecdc4
-    style F fill:#4ecdc4
-```
+![Go blog diagram 3](/diagrams/go-blogs/solid-principles/diagram-03.png)
+
+
 
 ## Dependency Inversion Principle (DIP)
 
@@ -610,22 +568,11 @@ Postgres: Saving Order 002: Gadget x 3
 Mock saved: [Order 003: Test item]
 ```
 
-```mermaid
-flowchart TB
-    subgraph "Before DIP"
-        OS1[OrderService] -->|depends on| MY1[MySQLDatabase]
-    end
 
-    subgraph "After DIP"
-        OS2[OrderService] -->|depends on| DB[Database Interface]
-        MY2[MySQLDatabase] -.->|implements| DB
-        PG[PostgresDatabase] -.->|implements| DB
-        MK[MockDatabase] -.->|implements| DB
-    end
 
-    style MY1 fill:#ff6b6b
-    style DB fill:#4ecdc4
-```
+![Go blog diagram 4](/diagrams/go-blogs/solid-principles/diagram-04.png)
+
+
 
 ## SOLID in Practice: Complete Example
 

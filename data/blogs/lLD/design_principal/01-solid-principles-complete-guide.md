@@ -2926,23 +2926,3 @@ Now that you understand SOLID:
 3. **Check Dependencies**: Are your high-level modules importing low-level implementation packages directly? Consider introducing interfaces.
 
 4. **Write Tests**: If testing is hard, you probably have DIP violations. Introduce interfaces for external dependencies.
-
-5. **Read Next**:
-   - [KISS Principle](/blogs/design-principles/02-kiss-principle.md)
-   - [DRY Principle](/blogs/design-principles/03-dry-principle.md)
-   - [Go Interfaces Deep Dive](/blogs/design-principles/06-go-interfaces-deep-dive.md)
-
- **Summary:**
-Created a comprehensive, in-depth blog post covering:
-- All 5 SOLID principles with detailed explanations
-- Real-world analogies for each principle
-- Complete, runnable Go code examples
-- Before/after comparisons showing problems and solutions
-- Visual diagrams explaining concepts
-- Practical guidelines on when to apply (and when not to)
-- Common mistakes to avoid
-
-Total diagrams: 3 (main ones, more embedded in content)
-Code examples: 6 complete, runnable programs
-Word count: ~6000+ words
-Estimated read time: 35 minutes

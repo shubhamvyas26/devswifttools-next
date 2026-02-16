@@ -1,0 +1,21 @@
+flowchart TB
+    subgraph "Good for Concurrency"
+        A[Web Requests]
+        B[File Operations]
+        C[Database Calls]
+        D[API Fetching]
+    end
+
+    subgraph "Consider Carefully"
+        E[CPU Intensive Math]
+        F[Memory Bound Tasks]
+        G[Sequential Dependencies]
+    end
+
+    style A fill:#4ecdc4
+    style B fill:#4ecdc4
+    style C fill:#4ecdc4
+    style D fill:#4ecdc4
+    style E fill:#ffd93d
+    style F fill:#ffd93d
+    style G fill:#ffd93d

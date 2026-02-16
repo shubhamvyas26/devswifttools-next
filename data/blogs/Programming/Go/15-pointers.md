@@ -22,20 +22,11 @@ This is the classic "pass by value" confusion. Go copies values when passing to 
 
 A pointer is a variable that stores the memory address of another variable. Instead of holding a value directly, it holds the location where a value lives.
 
-```mermaid
-flowchart LR
-    subgraph "Regular Variable"
-        V[name: string<br>value: "Alice"]
-    end
 
-    subgraph "Pointer Variable"
-        P[ptr: *string<br>value: 0x14000102050] -->|points to| M[(Memory Address<br>0x14000102050<br>Contains: "Alice")]
-    end
 
-    style V fill:#4ecdc4
-    style P fill:#ffd93d
-    style M fill:#95e1d3
-```
+![Go blog diagram 1](/diagrams/go-blogs/pointers/diagram-01.png)
+
+
 
 ```go
 // Filename: pointer_basics.go
@@ -146,22 +137,11 @@ Inside function: Bob
 After function: Bob
 ```
 
-```mermaid
-flowchart TB
-    subgraph "Pass by Value"
-        O1[Original User<br>Name: Alice] -->|copy| C1[Copy in Function<br>Name: Alice]
-        C1 -->|modify| C2[Copy: Name = Bob]
-        O1 -.->|unchanged| O1
-    end
 
-    subgraph "Pass by Pointer"
-        O2[Original User<br>Name: Alice] -->|address| P[Pointer in Function]
-        P -->|modify via pointer| O2A[Original: Name = Bob]
-    end
 
-    style C2 fill:#ff6b6b
-    style O2A fill:#4ecdc4
-```
+![Go blog diagram 2](/diagrams/go-blogs/pointers/diagram-02.png)
+
+
 
 ## The *string Question: When to Use Pointer Types
 
@@ -316,23 +296,11 @@ func ProcessPointer(b *BigData) {
 
 ## Pointer Decision Guide
 
-```mermaid
-flowchart TD
-    Q1{Need to modify<br>the original?}
-    Q1 -->|Yes| PTR1[Use pointer]
-    Q1 -->|No| Q2{Struct larger<br>than ~64 bytes?}
 
-    Q2 -->|Yes| PTR2[Use pointer]
-    Q2 -->|No| Q3{Need to<br>distinguish<br>nil vs zero?}
 
-    Q3 -->|Yes| PTR3[Use pointer]
-    Q3 -->|No| VAL[Use value]
+![Go blog diagram 3](/diagrams/go-blogs/pointers/diagram-03.png)
 
-    style PTR1 fill:#4ecdc4
-    style PTR2 fill:#4ecdc4
-    style PTR3 fill:#4ecdc4
-    style VAL fill:#ffd93d
-```
+
 
 | Scenario | Use Pointer | Use Value |
 |----------|-------------|-----------|
@@ -543,35 +511,11 @@ func appendItem(items *[]int, item int) {
 
 ## Summary: The Pointer Cheat Sheet
 
-```mermaid
-flowchart TB
-    subgraph "Always Value"
-        V1[int, float, bool]
-        V2[Small immutable structs]
-        V3[Slice, map, channel params]
-    end
 
-    subgraph "Usually Pointer"
-        P1[Methods that modify]
-        P2[Large structs]
-        P3[Optional fields - nil meaningful]
-        P4[Consistency with other methods]
-    end
 
-    subgraph "Depends"
-        D1[Return values - consider escape]
-        D2[JSON optional fields]
-        D3[Database nullable columns]
-    end
+![Go blog diagram 4](/diagrams/go-blogs/pointers/diagram-04.png)
 
-    style V1 fill:#4ecdc4
-    style V2 fill:#4ecdc4
-    style V3 fill:#4ecdc4
-    style P1 fill:#ffd93d
-    style P2 fill:#ffd93d
-    style P3 fill:#ffd93d
-    style P4 fill:#ffd93d
-```
+
 
 ## What You Learned
 

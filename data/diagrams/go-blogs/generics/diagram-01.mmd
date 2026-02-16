@@ -1,0 +1,22 @@
+flowchart TB
+    subgraph "Before Generics"
+        I["interface any"] --> U["Unsafe"]
+        I --> R["Runtime Errors"]
+        I --> P["Poor Performance"]
+
+        CG["Code Generation"] --> C["Complex Build"]
+        CG --> B["Bloated Binaries"]
+    end
+
+    subgraph "With Generics"
+        G["Generics"] --> TS["Type Safe"]
+        G --> CT["Compile Time Checks"]
+        G --> GP["Good Performance"]
+    end
+
+    style U fill:#ff6b6b
+    style R fill:#ff6b6b
+    style P fill:#ff6b6b
+    style TS fill:#4ecdc4
+    style CT fill:#4ecdc4
+    style GP fill:#4ecdc4

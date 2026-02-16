@@ -22,26 +22,11 @@ This happens when error handling is an afterthought. Go's explicit error handlin
 
 Many languages use exceptions. When something fails, they throw an exception that bubbles up until something catches it. The problem? You can't see which functions might fail by looking at their signature.
 
-```mermaid
-flowchart TB
-    subgraph "Exception Style"
-        A[func A] -->|calls| B[func B]
-        B -->|calls| C[func C]
-        C -->|throws| E[Exception]
-        E -.->|bubbles up| A
-        A -->|catches?| H[Handler]
-    end
 
-    subgraph "Go Style"
-        G1[func A] -->|calls| G2[func B]
-        G2 -->|returns| R1[value, error]
-        R1 -->|check| G1
-        G1 -->|handle| H2[Handle immediately]
-    end
 
-    style E fill:#ff6b6b
-    style R1 fill:#4ecdc4
-```
+![Go blog diagram 1](/diagrams/go-blogs/error-handling/diagram-01.png)
+
+
 
 Go makes errors explicit. Functions return errors as values. You see immediately which operations can fail. You decide exactly how to handle each error.
 
@@ -213,19 +198,11 @@ Error: initializing app: loading settings: reading config file: open /etc/app/co
 The config file doesn't exist
 ```
 
-```mermaid
-flowchart TB
-    subgraph "Error Wrapping Chain"
-        E1[os.ErrNotExist] -->|wrapped by| E2[reading config file]
-        E2 -->|wrapped by| E3[loading settings]
-        E3 -->|wrapped by| E4[initializing app]
-    end
 
-    E4 -->|errors.Is| E1
 
-    style E4 fill:#4ecdc4
-    style E1 fill:#ffd93d
-```
+![Go blog diagram 2](/diagrams/go-blogs/error-handling/diagram-02.png)
+
+
 
 ## errors.Is: Checking Error Types
 
@@ -496,21 +473,11 @@ Validation errors: name too short; invalid email; age cannot be negative
 
 ## Best Practices
 
-```mermaid
-flowchart TD
-    Q1{What level?} -->|Low level| LP[Return detailed error]
-    Q1 -->|Mid level| MP[Wrap with context]
-    Q1 -->|Top level| TP[Handle/log error]
 
-    LP --> W[Use %w for wrapping]
-    MP --> W
-    TP --> L[Log full chain]
-    TP --> R[Return user-friendly message]
 
-    style LP fill:#4ecdc4
-    style MP fill:#ffd93d
-    style TP fill:#ff6b6b
-```
+![Go blog diagram 3](/diagrams/go-blogs/error-handling/diagram-03.png)
+
+
 
 | Practice | Why |
 |----------|-----|

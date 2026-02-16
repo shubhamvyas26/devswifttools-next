@@ -22,21 +22,11 @@ This is what happens when you don't understand Go's garbage collector. It's not 
 
 Languages like C require you to free every piece of memory you allocate. Forget once? Memory leak. Free twice? Crash. Use after free? Security vulnerability.
 
-```mermaid
-flowchart TB
-    subgraph "Manual Memory Management"
-        A[Allocate Memory] --> U[Use Memory]
-        U --> F{Remember to Free?}
-        F -->|No| L[Memory Leak]
-        F -->|Yes| C{Already Freed?}
-        C -->|Yes| D[Double Free Crash]
-        C -->|No| S[Success]
-    end
 
-    style L fill:#ff6b6b
-    style D fill:#ff6b6b
-    style S fill:#4ecdc4
-```
+
+![Go blog diagram 1](/diagrams/go-blogs/garbage-collector/diagram-01.png)
+
+
 
 Go's garbage collector handles this automatically. You allocate, you use, you forget. The GC figures out when memory is no longer needed and reclaims it.
 
@@ -54,14 +44,11 @@ Go uses a tricolor mark and sweep algorithm. Every object in memory gets one of 
 - **Gray**: Needs to be scanned (has pointers that haven't been checked)
 - **Black**: Scanned and alive (all pointers checked)
 
-```mermaid
-stateDiagram-v2
-    [*] --> White: Object Created
-    White --> Gray: Marked Reachable
-    Gray --> Black: All References Scanned
-    Black --> White: GC Cycle Complete
-    White --> [*]: Collected
-```
+
+
+![Go blog diagram 2](/diagrams/go-blogs/garbage-collector/diagram-02.png)
+
+
 
 ### The Process Step by Step
 
@@ -99,33 +86,11 @@ func main() {
 }
 ```
 
-```mermaid
-flowchart LR
-    subgraph "Initial State (All White)"
-        W1[Root: White] --> W2[Node 2: White]
-        W2 --> W3[Node 3: White]
-        W4[Orphan: White]
-    end
 
-    subgraph "After Marking"
-        B1[Root: Black] --> B2[Node 2: Black]
-        B2 --> B3[Node 3: Black]
-        O[Orphan: White]
-    end
 
-    subgraph "After Sweep"
-        F1[Root: Alive] --> F2[Node 2: Alive]
-        F2 --> F3[Node 3: Alive]
-        X[Orphan: Freed]
-    end
+![Go blog diagram 3](/diagrams/go-blogs/garbage-collector/diagram-03.png)
 
-    style W4 fill:#ffffff,stroke:#000
-    style O fill:#ffffff,stroke:#000
-    style X fill:#ff6b6b
-    style B1 fill:#333,color:#fff
-    style B2 fill:#333,color:#fff
-    style B3 fill:#333,color:#fff
-```
+
 
 ## GC Phases Explained
 
@@ -143,33 +108,11 @@ Brief pause to finish marking. Handles objects modified during concurrent markin
 ### Phase 4: Concurrent Sweep
 Reclaims white objects. Runs entirely concurrently.
 
-```mermaid
-sequenceDiagram
-    participant App as Application
-    participant GC as Garbage Collector
 
-    Note over App,GC: Phase 1: Mark Setup (STW)
-    App->>GC: Pause (microseconds)
-    GC->>GC: Enable write barrier
 
-    Note over App,GC: Phase 2: Concurrent Mark
-    par Application runs
-        App->>App: Normal execution
-    and GC marks
-        GC->>GC: Mark reachable objects
-    end
+![Go blog diagram 4](/diagrams/go-blogs/garbage-collector/diagram-04.png)
 
-    Note over App,GC: Phase 3: Mark Termination (STW)
-    App->>GC: Pause (microseconds)
-    GC->>GC: Complete marking
 
-    Note over App,GC: Phase 4: Concurrent Sweep
-    par Application runs
-        App->>App: Normal execution
-    and GC sweeps
-        GC->>GC: Reclaim white objects
-    end
-```
 
 ## Understanding GOGC
 
@@ -186,20 +129,11 @@ GOGC controls when garbage collection triggers. Default is 100, meaning GC runs 
 // GC triggers when heap reaches 300MB (less frequent)
 ```
 
-```mermaid
-flowchart TB
-    subgraph "GOGC Impact"
-        H[Current Heap: 100MB]
 
-        H --> G50[GOGC=50<br>Trigger at 150MB<br>More CPU, Less Memory]
-        H --> G100[GOGC=100<br>Trigger at 200MB<br>Balanced]
-        H --> G200[GOGC=200<br>Trigger at 300MB<br>Less CPU, More Memory]
-    end
 
-    style G50 fill:#ff6b6b
-    style G100 fill:#4ecdc4
-    style G200 fill:#ffd93d
-```
+![Go blog diagram 5](/diagrams/go-blogs/garbage-collector/diagram-05.png)
+
+
 
 ### Setting GOGC
 
@@ -254,22 +188,11 @@ func main() {
 }
 ```
 
-```mermaid
-flowchart LR
-    subgraph "Without GOMEMLIMIT"
-        A1[Heap Grows] --> A2[OOM Kill]
-    end
 
-    subgraph "With GOMEMLIMIT"
-        B1[Heap Grows] --> B2{Near Limit?}
-        B2 -->|Yes| B3[Aggressive GC]
-        B3 --> B4[Memory Reclaimed]
-        B2 -->|No| B5[Normal GC]
-    end
 
-    style A2 fill:#ff6b6b
-    style B4 fill:#4ecdc4
-```
+![Go blog diagram 6](/diagrams/go-blogs/garbage-collector/diagram-06.png)
+
+
 
 ## Writing GC Friendly Code
 
@@ -452,23 +375,11 @@ GODEBUG=gctrace=1 ./myapp
 | Memory constrained | 100 | Set to limit | Balanced within constraints |
 | Batch processing | 400+ | High | Let heap grow, GC at end |
 
-```mermaid
-flowchart TD
-    Start([Need GC Tuning?]) --> Q1{Latency Critical?}
-    Q1 -->|Yes| L[Lower GOGC 25-50]
-    Q1 -->|No| Q2{Memory Critical?}
 
-    Q2 -->|Yes| M[Set GOMEMLIMIT]
-    Q2 -->|No| Q3{CPU Critical?}
 
-    Q3 -->|Yes| C[Higher GOGC 200+]
-    Q3 -->|No| D[Default GOGC 100]
+![Go blog diagram 7](/diagrams/go-blogs/garbage-collector/diagram-07.png)
 
-    style L fill:#4ecdc4
-    style M fill:#ffd93d
-    style C fill:#95e1d3
-    style D fill:#ddd
-```
+
 
 ## Common GC Misconceptions
 

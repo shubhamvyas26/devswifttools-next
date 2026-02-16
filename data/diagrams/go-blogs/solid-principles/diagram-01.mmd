@@ -1,0 +1,14 @@
+flowchart TB
+    S[S - Single Responsibility<br>One reason to change]
+    O[O - Open/Closed<br>Open for extension, closed for modification]
+    L[L - Liskov Substitution<br>Subtypes must be substitutable]
+    I[I - Interface Segregation<br>Many specific interfaces]
+    D[D - Dependency Inversion<br>Depend on abstractions]
+
+    S --> O --> L --> I --> D
+
+    style S fill:#ff6b6b
+    style O fill:#ffd93d
+    style L fill:#4ecdc4
+    style I fill:#95e1d3
+    style D fill:#a8e6cf

@@ -1,0 +1,16 @@
+flowchart LR
+    subgraph "Fan Out"
+        I[Input] --> G1[Goroutine 1]
+        I --> G2[Goroutine 2]
+        I --> G3[Goroutine 3]
+    end
+
+    subgraph "Fan In"
+        G1 --> M[Merge]
+        G2 --> M
+        G3 --> M
+        M --> O[Output]
+    end
+
+    style I fill:#ffd93d
+    style O fill:#4ecdc4

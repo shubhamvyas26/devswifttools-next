@@ -26,40 +26,11 @@ Concurrency patterns are proven solutions to these common problems. They're the 
 
 When you have many tasks but limited resources (database connections, API rate limits, memory), a worker pool controls concurrency.
 
-```mermaid
-flowchart LR
-    subgraph "Job Queue"
-        J1[Job 1]
-        J2[Job 2]
-        J3[Job 3]
-        J4[Job 4]
-        J5[Job 5]
-    end
 
-    subgraph "Worker Pool"
-        W1[Worker 1]
-        W2[Worker 2]
-        W3[Worker 3]
-    end
 
-    subgraph "Results"
-        R[Result Channel]
-    end
+![Go blog diagram 1](/diagrams/go-blogs/concurrency-patterns/diagram-01.png)
 
-    J1 --> W1
-    J2 --> W2
-    J3 --> W3
-    J4 --> W1
-    J5 --> W2
 
-    W1 --> R
-    W2 --> R
-    W3 --> R
-
-    style W1 fill:#4ecdc4
-    style W2 fill:#4ecdc4
-    style W3 fill:#4ecdc4
-```
 
 ```go
 // Filename: worker_pool.go
@@ -145,24 +116,11 @@ Worker 1 processed: Task-4
 
 Split work across multiple goroutines (fan out), then combine results (fan in). Great for CPU intensive tasks.
 
-```mermaid
-flowchart LR
-    subgraph "Fan Out"
-        I[Input] --> G1[Goroutine 1]
-        I --> G2[Goroutine 2]
-        I --> G3[Goroutine 3]
-    end
 
-    subgraph "Fan In"
-        G1 --> M[Merge]
-        G2 --> M
-        G3 --> M
-        M --> O[Output]
-    end
 
-    style I fill:#ffd93d
-    style O fill:#4ecdc4
-```
+![Go blog diagram 2](/diagrams/go-blogs/concurrency-patterns/diagram-02.png)
+
+
 
 ```go
 // Filename: fan_out_fan_in.go
@@ -246,19 +204,11 @@ func main() {
 
 Chain processing stages where each stage transforms data and passes it to the next. Each stage runs concurrently.
 
-```mermaid
-flowchart LR
-    subgraph "Pipeline"
-        S1[Stage 1<br>Generate] --> S2[Stage 2<br>Transform]
-        S2 --> S3[Stage 3<br>Filter]
-        S3 --> S4[Stage 4<br>Output]
-    end
 
-    style S1 fill:#ff6b6b
-    style S2 fill:#ffd93d
-    style S3 fill:#4ecdc4
-    style S4 fill:#95e1d3
-```
+
+![Go blog diagram 3](/diagrams/go-blogs/concurrency-patterns/diagram-03.png)
+
+
 
 ```go
 // Filename: pipeline.go
@@ -605,26 +555,11 @@ func main() {
 
 ## Pattern Comparison
 
-```mermaid
-flowchart TB
-    Q1{Many similar<br>tasks?} -->|Yes| Q2{Need to limit<br>concurrency?}
-    Q1 -->|No| Q3{Sequential<br>stages?}
 
-    Q2 -->|Yes| WP[Worker Pool]
-    Q2 -->|No| FO[Fan Out/Fan In]
 
-    Q3 -->|Yes| PL[Pipeline]
-    Q3 -->|No| Q4{First winner<br>needed?}
+![Go blog diagram 4](/diagrams/go-blogs/concurrency-patterns/diagram-04.png)
 
-    Q4 -->|Yes| OR[Or Channel]
-    Q4 -->|No| SM[Semaphore]
 
-    style WP fill:#4ecdc4
-    style FO fill:#95e1d3
-    style PL fill:#ffd93d
-    style OR fill:#ff6b6b
-    style SM fill:#a8e6cf
-```
 
 | Pattern | Use Case | Pros | Cons |
 |---------|----------|------|------|

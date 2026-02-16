@@ -24,21 +24,11 @@ This is where reflection comes in. It lets your code examine and manipulate itse
 
 Go is statically typed. The compiler knows every type at compile time. This gives us safety and performance. But it also means we can't write truly generic code that handles any type.
 
-```mermaid
-flowchart LR
-    subgraph "Compile Time"
-        CT[Type Known] --> CS[Type Safe]
-        CS --> CF[Fast]
-    end
 
-    subgraph "Runtime with Reflection"
-        RT[Type Unknown] --> RE[Examine Type]
-        RE --> RD[Dynamic Operations]
-    end
 
-    style CT fill:#4ecdc4
-    style RT fill:#ffd93d
-```
+![Go blog diagram 1](/diagrams/go-blogs/reflection/diagram-01.png)
+
+
 
 Reflection breaks this wall. It lets us inspect types at runtime, read struct fields we don't know about, and call methods dynamically.
 
@@ -100,23 +90,11 @@ Fields:
   Age (int) = 30
 ```
 
-```mermaid
-flowchart TB
-    subgraph "reflect.TypeOf"
-        T[Type] --> TN[Name: Person]
-        T --> TK[Kind: struct]
-        T --> TF[Fields: Name, Age]
-    end
 
-    subgraph "reflect.ValueOf"
-        V[Value] --> VD[Data: Alice, 30]
-        V --> VA[Addressable: false]
-        V --> VS[Settable: false]
-    end
 
-    style T fill:#4ecdc4
-    style V fill:#ffd93d
-```
+![Go blog diagram 2](/diagrams/go-blogs/reflection/diagram-02.png)
+
+
 
 ## Kind vs Type
 
@@ -272,21 +250,11 @@ CanSet: true
 After: {production.example.com 443}
 ```
 
-```mermaid
-flowchart LR
-    subgraph "Read Only"
-        V1[ValueOf(struct)] --> RO[CanSet: false]
-    end
 
-    subgraph "Modifiable"
-        V2[ValueOf(&struct)] --> E[.Elem]
-        E --> RW[CanSet: true]
-        RW --> S[SetString/SetInt/etc]
-    end
 
-    style RO fill:#ff6b6b
-    style RW fill:#4ecdc4
-```
+![Go blog diagram 3](/diagrams/go-blogs/reflection/diagram-03.png)
+
+
 
 ## Real World Example: Simple Validator
 
@@ -489,22 +457,11 @@ Slice: [{Alice 30} {Bob 25}]
 
 Reflection is slow compared to direct access. Use it for setup, not hot paths.
 
-```mermaid
-flowchart LR
-    subgraph "Performance Comparison"
-        D[Direct Access<br>1x] --> R[Reflection Access<br>50-100x slower]
-    end
 
-    subgraph "When to Use"
-        OK[Initialization<br>Configuration<br>Marshaling]
-        BAD[Hot Loops<br>Per-Request Logic<br>Critical Paths]
-    end
 
-    style D fill:#4ecdc4
-    style R fill:#ff6b6b
-    style OK fill:#4ecdc4
-    style BAD fill:#ff6b6b
-```
+![Go blog diagram 4](/diagrams/go-blogs/reflection/diagram-04.png)
+
+
 
 | Operation | Direct | Reflection | Slowdown |
 |-----------|--------|------------|----------|

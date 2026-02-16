@@ -1,0 +1,14 @@
+flowchart TB
+    subgraph "Composed Interfaces"
+        R[Reader] --> RW[ReadWriter]
+        W[Writer] --> RW
+        RW --> RWC[ReadWriteCloser]
+        C[Closer] --> RWC
+    end
+
+    subgraph "Implementation"
+        F[File] -.->|satisfies| RWC
+    end
+
+    style RWC fill:#4ecdc4
+    style F fill:#95e1d3

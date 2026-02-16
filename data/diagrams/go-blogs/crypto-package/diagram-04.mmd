@@ -1,0 +1,18 @@
+flowchart LR
+    subgraph "Signing"
+        D[Document] --> H[Hash]
+        H --> S[Sign]
+        PK[Private Key] --> S
+        S --> SIG[Signature]
+    end
+
+    subgraph "Verification"
+        D2[Document] --> H2[Hash]
+        SIG2[Signature] --> V[Verify]
+        PUB[Public Key] --> V
+        H2 --> V
+        V --> R{Valid?}
+    end
+
+    style PK fill:#ff6b6b
+    style PUB fill:#4ecdc4

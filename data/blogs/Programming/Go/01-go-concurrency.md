@@ -36,20 +36,11 @@ This worked fine when computers did simple things. But modern applications need 
 
 The old way? Everything queues up. Your user stares at a loading screen. Your server chokes under load.
 
-```mermaid
-flowchart LR
-    subgraph "Sequential Execution - The Old Way"
-        A[Request 1] --> B[Process 1]
-        B --> C[Request 2]
-        C --> D[Process 2]
-        D --> E[Request 3]
-        E --> F[Process 3]
-    end
 
-    style A fill:#ff6b6b
-    style C fill:#ff6b6b
-    style E fill:#ff6b6b
-```
+
+![Go blog diagram 1](/diagrams/go-blogs/go-concurrency/diagram-01.png)
+
+
 
 Each request waits for the previous one to complete. If processing takes 100ms each, three requests take 300ms total. Scale that to 10,000 requests and you're looking at 16 minutes of processing that could happen in milliseconds.
 
@@ -65,22 +56,11 @@ The beauty? You don't manage the complexity. You just say "start cooking this di
 
 A goroutine is simply a function that runs independently of the code that started it. Creating one takes a single keyword: `go`.
 
-```mermaid
-flowchart TB
-    subgraph "Main Program"
-        A[main function starts] --> B[go task1]
-        A --> C[go task2]
-        A --> D[go task3]
-        B --> E[task1 runs independently]
-        C --> F[task2 runs independently]
-        D --> G[task3 runs independently]
-    end
 
-    style A fill:#4ecdc4
-    style E fill:#95e1d3
-    style F fill:#95e1d3
-    style G fill:#95e1d3
-```
+
+![Go blog diagram 2](/diagrams/go-blogs/go-concurrency/diagram-02.png)
+
+
 
 Here's the magic in action:
 
@@ -141,33 +121,11 @@ Traditional threads are heavyweight. Each thread needs about 1MB of memory just 
 
 Goroutines flip this on its head:
 
-```mermaid
-flowchart LR
-    subgraph "OS Threads"
-        T1[Thread 1<br>~1MB stack]
-        T2[Thread 2<br>~1MB stack]
-        T3[Thread 3<br>~1MB stack]
-    end
 
-    subgraph "Goroutines"
-        G1[Goroutine 1<br>~2KB stack]
-        G2[Goroutine 2<br>~2KB stack]
-        G3[Goroutine 3<br>~2KB stack]
-        G4[Goroutine 4<br>~2KB stack]
-        G5[Goroutine 5<br>~2KB stack]
-        G6[Goroutine 6<br>~2KB stack]
-    end
 
-    style T1 fill:#ff6b6b
-    style T2 fill:#ff6b6b
-    style T3 fill:#ff6b6b
-    style G1 fill:#4ecdc4
-    style G2 fill:#4ecdc4
-    style G3 fill:#4ecdc4
-    style G4 fill:#4ecdc4
-    style G5 fill:#4ecdc4
-    style G6 fill:#4ecdc4
-```
+![Go blog diagram 3](/diagrams/go-blogs/go-concurrency/diagram-03.png)
+
+
 
 | Feature | OS Threads | Goroutines |
 |---------|------------|------------|
@@ -259,31 +217,11 @@ Without goroutines, this would take the sum of all request times. With goroutine
 
 ## The Execution Model Explained
 
-```mermaid
-sequenceDiagram
-    participant Main as main()
-    participant R as Go Runtime
-    participant G1 as Goroutine 1
-    participant G2 as Goroutine 2
-    participant G3 as Goroutine 3
 
-    Main->>R: go task1()
-    R->>G1: Create and schedule
-    Main->>R: go task2()
-    R->>G2: Create and schedule
-    Main->>R: go task3()
-    R->>G3: Create and schedule
 
-    par Parallel Execution
-        G1->>G1: Execute task1
-        G2->>G2: Execute task2
-        G3->>G3: Execute task3
-    end
+![Go blog diagram 4](/diagrams/go-blogs/go-concurrency/diagram-04.png)
 
-    G1-->>R: Complete
-    G2-->>R: Complete
-    G3-->>R: Complete
-```
+
 
 When you write `go someFunction()`, here's what happens:
 
@@ -308,29 +246,11 @@ Concurrency works best when your program spends time waiting. This includes:
 - Handling separate user requests
 - Running parallel computations
 
-```mermaid
-flowchart TB
-    subgraph "Good for Concurrency"
-        A[Web Requests]
-        B[File Operations]
-        C[Database Calls]
-        D[API Fetching]
-    end
 
-    subgraph "Consider Carefully"
-        E[CPU Intensive Math]
-        F[Memory Bound Tasks]
-        G[Sequential Dependencies]
-    end
 
-    style A fill:#4ecdc4
-    style B fill:#4ecdc4
-    style C fill:#4ecdc4
-    style D fill:#4ecdc4
-    style E fill:#ffd93d
-    style F fill:#ffd93d
-    style G fill:#ffd93d
-```
+![Go blog diagram 5](/diagrams/go-blogs/go-concurrency/diagram-05.png)
+
+
 
 ## Common Mistakes to Avoid
 

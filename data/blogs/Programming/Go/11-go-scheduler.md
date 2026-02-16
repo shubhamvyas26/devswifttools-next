@@ -28,49 +28,11 @@ Operating system threads are expensive. Each thread needs:
 - Expensive context switches (save all registers, switch page tables)
 - Kernel scheduling overhead
 
-```mermaid
-flowchart TB
-    subgraph "OS Thread Model"
-        T1[Thread 1<br>1MB stack]
-        T2[Thread 2<br>1MB stack]
-        T3[Thread 3<br>1MB stack]
-        T4[Thread 4<br>1MB stack]
 
-        K[Kernel Scheduler<br>Expensive switches]
-        T1 --> K
-        T2 --> K
-        T3 --> K
-        T4 --> K
-    end
 
-    subgraph "Go Model"
-        G1[G]
-        G2[G]
-        G3[G]
-        G4[G]
-        G5[G]
-        G6[G]
+![Go blog diagram 1](/diagrams/go-blogs/go-scheduler/diagram-01.png)
 
-        P1[P]
-        P2[P]
 
-        M1[M Thread]
-        M2[M Thread]
-
-        G1 --> P1
-        G2 --> P1
-        G3 --> P1
-        G4 --> P2
-        G5 --> P2
-        G6 --> P2
-        P1 --> M1
-        P2 --> M2
-    end
-
-    style K fill:#ff6b6b
-    style P1 fill:#4ecdc4
-    style P2 fill:#4ecdc4
-```
 
 Go's scheduler runs in user space, making goroutine switches orders of magnitude faster than thread switches.
 
@@ -88,45 +50,11 @@ Go's scheduler uses three main entities:
 
 **P (Processor)**: A logical processor. Holds a run queue of goroutines. Required for an M to execute G.
 
-```mermaid
-flowchart TB
-    subgraph "GMP Model"
-        subgraph "Goroutines"
-            G1[G1]
-            G2[G2]
-            G3[G3]
-            G4[G4]
-            G5[G5]
-            G6[G6]
-        end
 
-        subgraph "Processors"
-            P1[P1<br>Local Run Queue]
-            P2[P2<br>Local Run Queue]
-        end
 
-        subgraph "Machines"
-            M1[M1<br>OS Thread]
-            M2[M2<br>OS Thread]
-        end
+![Go blog diagram 2](/diagrams/go-blogs/go-scheduler/diagram-02.png)
 
-        GRQ[Global Run Queue]
 
-        G1 --> P1
-        G2 --> P1
-        G3 --> P1
-        G4 --> P2
-        G5 --> P2
-        G6 --> GRQ
-
-        P1 --> M1
-        P2 --> M2
-    end
-
-    style P1 fill:#4ecdc4
-    style P2 fill:#4ecdc4
-    style GRQ fill:#ffd93d
-```
 
 ### The Number of Ps
 
@@ -184,20 +112,11 @@ If a P's local queue is empty, it tries:
 2. Check network poller
 3. Steal from another P's queue
 
-```mermaid
-sequenceDiagram
-    participant P1 as P1 (empty)
-    participant GRQ as Global Queue
-    participant P2 as P2 (has work)
 
-    P1->>GRQ: Check global queue
-    GRQ-->>P1: Empty
 
-    P1->>P2: Steal half of your queue
-    P2-->>P1: Here are 2 goroutines
+![Go blog diagram 3](/diagrams/go-blogs/go-scheduler/diagram-03.png)
 
-    Note over P1: P1 resumes work
-```
+
 
 ## Work Stealing in Action
 
@@ -251,44 +170,21 @@ go func() {
 
 Go 1.14+ introduced asynchronous preemption using signals. The scheduler can now interrupt any goroutine, even in tight loops.
 
-```mermaid
-flowchart LR
-    subgraph "Before 1.14"
-        G1[Goroutine in loop] -->|never yields| Block[Others blocked]
-    end
 
-    subgraph "After 1.14"
-        G2[Goroutine in loop] -->|signal| Preempt[Preempted]
-        Preempt --> G3[Other goroutine runs]
-        G3 --> G2
-    end
 
-    style Block fill:#ff6b6b
-    style Preempt fill:#4ecdc4
-```
+![Go blog diagram 4](/diagrams/go-blogs/go-scheduler/diagram-04.png)
+
+
 
 ## Scheduling During System Calls
 
 When a goroutine makes a blocking system call (file I/O, network), the M blocks. But P shouldn't wait!
 
-```mermaid
-sequenceDiagram
-    participant G as Goroutine
-    participant P as Processor
-    participant M1 as Machine 1
-    participant M2 as Machine 2
 
-    G->>M1: Blocking syscall
-    Note over M1: M1 blocked in kernel
 
-    P->>M1: Detach from M1
-    P->>M2: Attach to M2 (new or idle)
+![Go blog diagram 5](/diagrams/go-blogs/go-scheduler/diagram-05.png)
 
-    Note over P,M2: P continues with other Gs
 
-    M1-->>P: Syscall complete
-    G->>P: Return to queue
-```
 
 This is why blocking operations don't block the whole scheduler.
 
@@ -448,28 +344,11 @@ SCHED 1000ms: gomaxprocs=8 idleprocs=6 threads=9 spinningthreads=1 idlethreads=2
 
 ## Scheduler Internals Summary
 
-```mermaid
-flowchart TB
-    subgraph "Goroutine Lifecycle"
-        New[New G Created] --> Queue[In Run Queue]
-        Queue --> Running[Running on M]
-        Running --> |syscall| Syscall[Blocked]
-        Running --> |channel| Chan[Waiting]
-        Running --> |done| Done[Finished]
-        Syscall --> Queue
-        Chan --> Queue
-    end
 
-    subgraph "M Lifecycle"
-        Idle[Idle M] --> Spin[Spinning<br>Looking for work]
-        Spin --> Work[Executing G]
-        Work --> |G yields| Spin
-        Work --> |no work| Idle
-    end
 
-    style Running fill:#4ecdc4
-    style Spin fill:#ffd93d
-```
+![Go blog diagram 6](/diagrams/go-blogs/go-scheduler/diagram-06.png)
+
+
 
 ## Common Misconceptions
 

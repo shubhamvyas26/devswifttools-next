@@ -41,30 +41,11 @@ func Max(a, b interface{}) interface{} {
 
 Both approaches had significant drawbacks. Generics give us type safety with flexibility.
 
-```mermaid
-flowchart TB
-    subgraph "Before Generics"
-        I[interface{}] --> U[Unsafe]
-        I --> R[Runtime Errors]
-        I --> P[Poor Performance]
 
-        CG[Code Generation] --> C[Complex Build]
-        CG --> B[Bloated Binaries]
-    end
 
-    subgraph "With Generics"
-        G[Generics] --> TS[Type Safe]
-        G --> CT[Compile Time Checks]
-        G --> GP[Good Performance]
-    end
+![Go blog diagram 1](/diagrams/go-blogs/generics/diagram-01.png)
 
-    style U fill:#ff6b6b
-    style R fill:#ff6b6b
-    style P fill:#ff6b6b
-    style TS fill:#4ecdc4
-    style CT fill:#4ecdc4
-    style GP fill:#4ecdc4
-```
+
 
 ## The Universal Adapter
 
@@ -109,18 +90,11 @@ Max float: 3.14
 Max string: banana
 ```
 
-```mermaid
-flowchart LR
-    subgraph "Type Parameter Resolution"
-        C1[Max[int](10, 20)] --> R1[Returns int]
-        C2[Max[float64](3.14, 2.71)] --> R2[Returns float64]
-        C3[Max[string]("a", "b")] --> R3[Returns string]
-    end
 
-    style R1 fill:#4ecdc4
-    style R2 fill:#4ecdc4
-    style R3 fill:#4ecdc4
-```
+
+![Go blog diagram 2](/diagrams/go-blogs/generics/diagram-02.png)
+
+
 
 ## Understanding Constraints
 
@@ -311,22 +285,11 @@ Popped int: 3
 Peek string: World
 ```
 
-```mermaid
-flowchart TB
-    subgraph "Generic Stack"
-        ST[Stack[T]] --> SI[Stack[int]]
-        ST --> SS[Stack[string]]
-        ST --> SP[Stack[Person]]
-    end
 
-    subgraph "Stack[int] Operations"
-        SI --> Push1[Push 1]
-        Push1 --> Push2[Push 2]
-        Push2 --> Pop[Pop returns 2]
-    end
 
-    style ST fill:#4ecdc4
-```
+![Go blog diagram 3](/diagrams/go-blogs/generics/diagram-03.png)
+
+
 
 ## Real World Example: Generic Cache
 
@@ -435,24 +398,11 @@ Type inference makes generic code cleaner while maintaining type safety.
 
 ## When Generics Make Sense
 
-```mermaid
-flowchart TD
-    Q1{Same logic for<br>multiple types?} -->|No| Skip[Skip Generics]
-    Q1 -->|Yes| Q2{Type safety<br>matters?}
 
-    Q2 -->|No| Interface[Use interface{}]
-    Q2 -->|Yes| Q3{Performance<br>critical?}
 
-    Q3 -->|Yes| Generics[Use Generics]
-    Q3 -->|No| Q4{interface{}<br>acceptable?}
+![Go blog diagram 4](/diagrams/go-blogs/generics/diagram-04.png)
 
-    Q4 -->|Yes| Either[Either works]
-    Q4 -->|No| Generics
 
-    style Generics fill:#4ecdc4
-    style Skip fill:#ddd
-    style Interface fill:#ffd93d
-```
 
 **Use Generics When:**
 - Writing data structures (lists, maps, trees)

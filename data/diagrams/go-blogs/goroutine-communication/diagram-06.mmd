@@ -1,0 +1,14 @@
+flowchart TB
+    subgraph "Select Statement"
+        S[select] --> C1{case ch1}
+        S --> C2{case ch2}
+        S --> C3{case ch3}
+        S --> D[default]
+
+        C1 -->|ready| H1[Handle ch1]
+        C2 -->|ready| H2[Handle ch2]
+        C3 -->|ready| H3[Handle ch3]
+        D -->|none ready| HD[Handle default]
+    end
+
+    style S fill:#4ecdc4

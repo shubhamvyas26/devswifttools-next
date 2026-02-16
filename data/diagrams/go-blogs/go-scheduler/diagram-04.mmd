@@ -1,0 +1,13 @@
+flowchart LR
+    subgraph "Before 1.14"
+        G1[Goroutine in loop] -->|never yields| Block[Others blocked]
+    end
+
+    subgraph "After 1.14"
+        G2[Goroutine in loop] -->|signal| Preempt[Preempted]
+        Preempt --> G3[Other goroutine runs]
+        G3 --> G2
+    end
+
+    style Block fill:#ff6b6b
+    style Preempt fill:#4ecdc4

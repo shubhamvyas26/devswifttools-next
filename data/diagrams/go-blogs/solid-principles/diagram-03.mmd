@@ -1,0 +1,20 @@
+flowchart TB
+    subgraph "Before ISP"
+        BIG[AllInOneDevice<br>Print + Scan + Fax + Copy]
+        SP1[SimplePrinter] -.->|forced to implement all| BIG
+    end
+
+    subgraph "After ISP"
+        P[Printer]
+        S[Scanner]
+        F[Faxer]
+        SP2[SimplePrinter] -.->|only Printer| P
+        MF[MultiFunctionPrinter] -.-> P
+        MF -.-> S
+        MF -.-> F
+    end
+
+    style BIG fill:#ff6b6b
+    style P fill:#4ecdc4
+    style S fill:#4ecdc4
+    style F fill:#4ecdc4

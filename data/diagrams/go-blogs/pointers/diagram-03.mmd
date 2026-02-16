@@ -1,0 +1,15 @@
+flowchart TD
+    Q1{Need to modify<br>the original?}
+    Q1 -->|Yes| PTR1[Use pointer]
+    Q1 -->|No| Q2{Struct larger<br>than ~64 bytes?}
+
+    Q2 -->|Yes| PTR2[Use pointer]
+    Q2 -->|No| Q3{Need to<br>distinguish<br>nil vs zero?}
+
+    Q3 -->|Yes| PTR3[Use pointer]
+    Q3 -->|No| VAL[Use value]
+
+    style PTR1 fill:#4ecdc4
+    style PTR2 fill:#4ecdc4
+    style PTR3 fill:#4ecdc4
+    style VAL fill:#ffd93d

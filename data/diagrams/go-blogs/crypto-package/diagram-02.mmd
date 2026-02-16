@@ -1,0 +1,18 @@
+flowchart LR
+    subgraph "Password Registration"
+        P[User Password] --> B[bcrypt Hash]
+        B --> S[(Store Hash)]
+    end
+
+    subgraph "Password Verification"
+        L[Login Password] --> BC[bcrypt Compare]
+        SH[(Stored Hash)] --> BC
+        BC --> R{Match?}
+        R -->|Yes| A[Allow Access]
+        R -->|No| D[Deny Access]
+    end
+
+    style B fill:#4ecdc4
+    style BC fill:#4ecdc4
+    style A fill:#95e1d3
+    style D fill:#ff6b6b

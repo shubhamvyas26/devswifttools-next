@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant G as Goroutine
+    participant P as Processor
+    participant M1 as Machine 1
+    participant M2 as Machine 2
+
+    G->>M1: Blocking syscall
+    Note over M1: M1 blocked in kernel
+
+    P->>M1: Detach from M1
+    P->>M2: Attach to M2 (new or idle)
+
+    Note over P,M2: P continues with other Gs
+
+    M1-->>P: Syscall complete
+    G->>P: Return to queue

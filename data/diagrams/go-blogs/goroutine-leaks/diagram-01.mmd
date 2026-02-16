@@ -1,0 +1,17 @@
+flowchart TB
+    subgraph "Normal Goroutine"
+        N1[Start] --> N2[Work]
+        N2 --> N3[Complete]
+        N3 --> N4[Garbage Collected]
+    end
+
+    subgraph "Leaked Goroutine"
+        L1[Start] --> L2[Work]
+        L2 --> L3[Blocked Forever]
+        L3 --> L4[Never Collected]
+        L4 --> L5[Memory Wasted]
+    end
+
+    style N4 fill:#4ecdc4
+    style L4 fill:#ff6b6b
+    style L5 fill:#ff6b6b

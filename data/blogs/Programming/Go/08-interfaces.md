@@ -26,21 +26,11 @@ Traditional object oriented languages require explicit implementation declaratio
 
 Go does it differently. If your type has the right methods, it implements the interface. No declaration needed. The compiler figures it out.
 
-```mermaid
-flowchart LR
-    subgraph "Java/C# Style"
-        I1[Interface Notifier] -->|implements| C1[class EmailNotifier]
-        C1 -->|explicit declaration| OK1[Works]
-    end
 
-    subgraph "Go Style"
-        I2[Interface Notifier] -.->|has methods| C2[EmailNotifier]
-        C2 -->|automatic| OK2[Works]
-    end
 
-    style OK1 fill:#ffd93d
-    style OK2 fill:#4ecdc4
-```
+![Go blog diagram 1](/diagrams/go-blogs/interfaces/diagram-01.png)
+
+
 
 ## The USB Analogy
 
@@ -108,24 +98,11 @@ Sending email to user@example.com: Server is down!
 Sending SMS to +1234567890: Server is down!
 ```
 
-```mermaid
-flowchart TB
-    subgraph "Interface"
-        N[Notifier] -->|requires| NM[Notify method]
-    end
 
-    subgraph "Implementations"
-        E[EmailNotifier] -->|has| EM[Notify method]
-        S[SMSNotifier] -->|has| SM[Notify method]
-    end
 
-    E -.->|satisfies| N
-    S -.->|satisfies| N
+![Go blog diagram 2](/diagrams/go-blogs/interfaces/diagram-02.png)
 
-    style N fill:#4ecdc4
-    style E fill:#95e1d3
-    style S fill:#95e1d3
-```
+
 
 ## The Empty Interface
 
@@ -346,22 +323,11 @@ Reading from data.txt
 Writing to data.txt: copied
 ```
 
-```mermaid
-flowchart TB
-    subgraph "Composed Interfaces"
-        R[Reader] --> RW[ReadWriter]
-        W[Writer] --> RW
-        RW --> RWC[ReadWriteCloser]
-        C[Closer] --> RWC
-    end
 
-    subgraph "Implementation"
-        F[File] -.->|satisfies| RWC
-    end
 
-    style RWC fill:#4ecdc4
-    style F fill:#95e1d3
-```
+![Go blog diagram 3](/diagrams/go-blogs/interfaces/diagram-03.png)
+
+
 
 ## Real World Example: Plugin System
 
@@ -549,21 +515,11 @@ n == nil: false
 n type: *main.EmailNotifier
 ```
 
-```mermaid
-flowchart LR
-    subgraph "Truly Nil Interface"
-        N1[Type: nil] --> N2[Value: nil]
-        N2 --> EQ1[== nil: true]
-    end
 
-    subgraph "Interface with Nil Value"
-        T1[Type: *EmailNotifier] --> V1[Value: nil]
-        V1 --> EQ2[== nil: false]
-    end
 
-    style EQ1 fill:#4ecdc4
-    style EQ2 fill:#ff6b6b
-```
+![Go blog diagram 4](/diagrams/go-blogs/interfaces/diagram-04.png)
+
+
 
 ## Common Mistakes
 

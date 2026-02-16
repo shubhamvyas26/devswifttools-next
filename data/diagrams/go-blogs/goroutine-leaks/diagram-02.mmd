@@ -1,0 +1,13 @@
+flowchart TD
+    Start([Goroutine Count Growing?]) --> Q1{Check pprof}
+    Q1 --> Q2[Find blocked goroutines]
+    Q2 --> Q3{Channel operation?}
+    Q3 -->|Yes| Fix1[Add buffering or<br>done channel]
+    Q3 -->|No| Q4{Waiting on I/O?}
+    Q4 -->|Yes| Fix2[Add timeout or<br>context cancellation]
+    Q4 -->|No| Q5{Infinite loop?}
+    Q5 -->|Yes| Fix3[Add exit condition]
+
+    style Fix1 fill:#4ecdc4
+    style Fix2 fill:#4ecdc4
+    style Fix3 fill:#4ecdc4

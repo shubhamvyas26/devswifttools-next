@@ -24,17 +24,11 @@ Go's channels solve this elegantly. They're the conductor that keeps your gorout
 
 Traditional concurrent programming uses shared memory. Multiple threads access the same variables. Sounds simple until you realize:
 
-```mermaid
-flowchart LR
-    subgraph "Shared Memory Problem"
-        T1[Thread 1] -->|read counter| M[(Memory: counter = 5)]
-        T2[Thread 2] -->|read counter| M
-        T1 -->|write counter = 6| M
-        T2 -->|write counter = 6| M
-    end
 
-    style M fill:#ff6b6b
-```
+
+![Go blog diagram 1](/diagrams/go-blogs/goroutine-communication/diagram-01.png)
+
+
 
 Both threads read 5, both increment to 6, but we lost an increment. This is a race condition. It happens randomly, making bugs nearly impossible to reproduce.
 
@@ -61,15 +55,11 @@ ch <- 42
 value := <-ch
 ```
 
-```mermaid
-flowchart LR
-    subgraph "Channel Communication"
-        G1[Goroutine 1] -->|ch <- 42| CH[Channel<br>chan int]
-        CH -->|value := <-ch| G2[Goroutine 2]
-    end
 
-    style CH fill:#4ecdc4
-```
+
+![Go blog diagram 2](/diagrams/go-blogs/goroutine-communication/diagram-02.png)
+
+
 
 Here's your first working example:
 
@@ -109,20 +99,11 @@ Unbuffered channels block. This is a feature, not a bug.
 **When you send:** The sender blocks until someone receives
 **When you receive:** The receiver blocks until someone sends
 
-```mermaid
-sequenceDiagram
-    participant Sender as Sender Goroutine
-    participant Chan as Channel
-    participant Receiver as Receiver Goroutine
 
-    Sender->>Chan: ch <- value
-    Note over Sender: Blocked waiting
 
-    Receiver->>Chan: value := <-ch
-    Chan-->>Receiver: value delivered
-    Chan-->>Sender: Unblocked
-    Note over Sender,Receiver: Both continue execution
-```
+![Go blog diagram 3](/diagrams/go-blogs/goroutine-communication/diagram-03.png)
+
+
 
 This synchronization happens automatically. No locks needed. No race conditions possible. The channel ensures safe handoff.
 
@@ -173,20 +154,11 @@ ch <- 3 // Doesn't block
 ch <- 4 // BLOCKS - buffer is full
 ```
 
-```mermaid
-flowchart TB
-    subgraph "Buffered Channel (capacity 3)"
-        direction LR
-        S[Sender] --> B1[Slot 1: 1]
-        B1 --> B2[Slot 2: 2]
-        B2 --> B3[Slot 3: 3]
-        B3 --> R[Receiver]
-    end
 
-    style B1 fill:#4ecdc4
-    style B2 fill:#4ecdc4
-    style B3 fill:#4ecdc4
-```
+
+![Go blog diagram 4](/diagrams/go-blogs/goroutine-communication/diagram-04.png)
+
+
 
 **When to use buffered channels:**
 - Known number of items to process
@@ -230,19 +202,11 @@ value, ok := <-ch
 // ok is false if channel is closed and empty
 ```
 
-```mermaid
-flowchart LR
-    subgraph "Channel Lifecycle"
-        Open[Open Channel] -->|send values| Active[Active]
-        Active -->|close| Closed[Closed Channel]
-        Closed -->|receive remaining| Drained[Drained]
-    end
 
-    style Open fill:#4ecdc4
-    style Active fill:#95e1d3
-    style Closed fill:#ffd93d
-    style Drained fill:#ff6b6b
-```
+
+![Go blog diagram 5](/diagrams/go-blogs/goroutine-communication/diagram-05.png)
+
+
 
 A powerful pattern is ranging over a channel:
 
@@ -287,22 +251,11 @@ Channel closed, loop ended
 
 Real programs often work with multiple channels. The `select` statement lets you wait on multiple channel operations.
 
-```mermaid
-flowchart TB
-    subgraph "Select Statement"
-        S[select] --> C1{case ch1}
-        S --> C2{case ch2}
-        S --> C3{case ch3}
-        S --> D[default]
 
-        C1 -->|ready| H1[Handle ch1]
-        C2 -->|ready| H2[Handle ch2]
-        C3 -->|ready| H3[Handle ch3]
-        D -->|none ready| HD[Handle default]
-    end
 
-    style S fill:#4ecdc4
-```
+![Go blog diagram 6](/diagrams/go-blogs/goroutine-communication/diagram-06.png)
+
+
 
 ```go
 // Filename: select_example.go
@@ -426,20 +379,11 @@ Worker 1 processed: Task-4
 Worker 3 processed: Task-5
 ```
 
-```mermaid
-flowchart LR
-    subgraph "Job Distribution"
-        J[Jobs Channel] --> W1[Worker 1]
-        J --> W2[Worker 2]
-        J --> W3[Worker 3]
-        W1 --> R[Results Channel]
-        W2 --> R
-        W3 --> R
-    end
 
-    style J fill:#ffd93d
-    style R fill:#4ecdc4
-```
+
+![Go blog diagram 7](/diagrams/go-blogs/goroutine-communication/diagram-07.png)
+
+
 
 ## Channel Direction: Making Intent Clear
 

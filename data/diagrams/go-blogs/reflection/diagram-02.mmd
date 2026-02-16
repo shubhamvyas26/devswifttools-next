@@ -1,0 +1,15 @@
+flowchart TB
+    subgraph "reflect.TypeOf"
+        T[Type] --> TN[Name: Person]
+        T --> TK[Kind: struct]
+        T --> TF[Fields: Name, Age]
+    end
+
+    subgraph "reflect.ValueOf"
+        V[Value] --> VD[Data: Alice, 30]
+        V --> VA[Addressable: false]
+        V --> VS[Settable: false]
+    end
+
+    style T fill:#4ecdc4
+    style V fill:#ffd93d

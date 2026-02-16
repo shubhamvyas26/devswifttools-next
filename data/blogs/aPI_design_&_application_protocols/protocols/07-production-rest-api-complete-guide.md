@@ -7,7 +7,7 @@ difficulty: "advanced"
 tags: ["golang", "rest-api", "production", "microservices", "authentication", "middleware", "caching", "rate-limiting", "observability"]
 date: "2024-01-15"
 author: "DevSwiftTools Team"
-readTime: "75"
+readtime: "75"
 ---
 
 # Building Production Ready REST APIs in Go: The Complete Gold Standard Guide

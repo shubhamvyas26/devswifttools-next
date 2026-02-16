@@ -1,0 +1,17 @@
+flowchart LR
+    subgraph "Before SRP"
+        U1[User<br>Save + Email + Report]
+    end
+
+    subgraph "After SRP"
+        U2[User<br>Data only]
+        R[UserRepository<br>Persistence]
+        E[EmailService<br>Notifications]
+        G[ReportGenerator<br>Reporting]
+    end
+
+    style U1 fill:#ff6b6b
+    style U2 fill:#4ecdc4
+    style R fill:#4ecdc4
+    style E fill:#4ecdc4
+    style G fill:#4ecdc4

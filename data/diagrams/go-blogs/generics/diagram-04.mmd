@@ -1,0 +1,16 @@
+flowchart TD
+    Q1{"Same logic for<br>multiple types?"} -->|No| Skip["Skip Generics"]
+    Q1 -->|Yes| Q2{"Type safety<br>matters?"}
+
+    Q2 -->|No| Interface["Use interface any"]
+    Q2 -->|Yes| Q3{"Performance<br>critical?"}
+
+    Q3 -->|Yes| Generics["Use Generics"]
+    Q3 -->|No| Q4{"interface any<br>acceptable?"}
+
+    Q4 -->|Yes| Either["Either works"]
+    Q4 -->|No| Generics
+
+    style Generics fill:#4ecdc4
+    style Skip fill:#ddd
+    style Interface fill:#ffd93d

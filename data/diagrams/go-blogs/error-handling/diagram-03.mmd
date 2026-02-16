@@ -1,0 +1,13 @@
+flowchart TD
+    Q1{What level?} -->|Low level| LP[Return detailed error]
+    Q1 -->|Mid level| MP[Wrap with context]
+    Q1 -->|Top level| TP[Handle/log error]
+
+    LP --> W[Use %w for wrapping]
+    MP --> W
+    TP --> L[Log full chain]
+    TP --> R[Return user-friendly message]
+
+    style LP fill:#4ecdc4
+    style MP fill:#ffd93d
+    style TP fill:#ff6b6b

@@ -1,0 +1,15 @@
+flowchart TD
+    Start([Need GC Tuning?]) --> Q1{Latency Critical?}
+    Q1 -->|Yes| L[Lower GOGC 25-50]
+    Q1 -->|No| Q2{Memory Critical?}
+
+    Q2 -->|Yes| M[Set GOMEMLIMIT]
+    Q2 -->|No| Q3{CPU Critical?}
+
+    Q3 -->|Yes| C[Higher GOGC 200+]
+    Q3 -->|No| D[Default GOGC 100]
+
+    style L fill:#4ecdc4
+    style M fill:#ffd93d
+    style C fill:#95e1d3
+    style D fill:#ddd

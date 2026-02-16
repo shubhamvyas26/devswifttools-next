@@ -1,0 +1,18 @@
+flowchart TB
+    Q1{Many similar<br>tasks?} -->|Yes| Q2{Need to limit<br>concurrency?}
+    Q1 -->|No| Q3{Sequential<br>stages?}
+
+    Q2 -->|Yes| WP[Worker Pool]
+    Q2 -->|No| FO[Fan Out/Fan In]
+
+    Q3 -->|Yes| PL[Pipeline]
+    Q3 -->|No| Q4{First winner<br>needed?}
+
+    Q4 -->|Yes| OR[Or Channel]
+    Q4 -->|No| SM[Semaphore]
+
+    style WP fill:#4ecdc4
+    style FO fill:#95e1d3
+    style PL fill:#ffd93d
+    style OR fill:#ff6b6b
+    style SM fill:#a8e6cf

@@ -1,0 +1,23 @@
+graph TB
+    subgraph "Context Propagation"
+        A[Parent Context] --> B[Child Context 1]
+        A --> C[Child Context 2]
+        B --> D[Grandchild Context]
+        B --> E[Grandchild Context]
+        C --> F[Grandchild Context]
+    end
+
+    subgraph "Cancellation"
+        G[Cancel Parent]
+        G --> H[All Children Cancelled]
+    end
+
+    A -.->|cancel| G
+    G -.->|propagates| B
+    G -.->|propagates| C
+    G -.->|propagates| D
+    G -.->|propagates| E
+    G -.->|propagates| F
+
+    style A fill:#90EE90
+    style G fill:#FFB6C1

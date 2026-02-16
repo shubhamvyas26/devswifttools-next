@@ -1,0 +1,11 @@
+flowchart TB
+    subgraph "Error Wrapping Chain"
+        E1[os.ErrNotExist] -->|wrapped by| E2[reading config file]
+        E2 -->|wrapped by| E3[loading settings]
+        E3 -->|wrapped by| E4[initializing app]
+    end
+
+    E4 -->|errors.Is| E1
+
+    style E4 fill:#4ecdc4
+    style E1 fill:#ffd93d

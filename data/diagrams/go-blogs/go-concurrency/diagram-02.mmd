@@ -1,0 +1,14 @@
+flowchart TB
+    subgraph "Main Program"
+        A[main function starts] --> B[go task1]
+        A --> C[go task2]
+        A --> D[go task3]
+        B --> E[task1 runs independently]
+        C --> F[task2 runs independently]
+        D --> G[task3 runs independently]
+    end
+
+    style A fill:#4ecdc4
+    style E fill:#95e1d3
+    style F fill:#95e1d3
+    style G fill:#95e1d3

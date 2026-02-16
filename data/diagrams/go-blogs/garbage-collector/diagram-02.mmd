@@ -1,0 +1,6 @@
+stateDiagram-v2
+    [*] --> White: Object Created
+    White --> Gray: Marked Reachable
+    Gray --> Black: All References Scanned
+    Black --> White: GC Cycle Complete
+    White --> [*]: Collected

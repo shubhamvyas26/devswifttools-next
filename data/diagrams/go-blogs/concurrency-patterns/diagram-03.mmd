@@ -1,0 +1,11 @@
+flowchart LR
+    subgraph "Pipeline"
+        S1[Stage 1<br>Generate] --> S2[Stage 2<br>Transform]
+        S2 --> S3[Stage 3<br>Filter]
+        S3 --> S4[Stage 4<br>Output]
+    end
+
+    style S1 fill:#ff6b6b
+    style S2 fill:#ffd93d
+    style S3 fill:#4ecdc4
+    style S4 fill:#95e1d3

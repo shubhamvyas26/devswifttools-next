@@ -1,0 +1,12 @@
+flowchart TB
+    subgraph "GOGC Impact"
+        H[Current Heap: 100MB]
+
+        H --> G50[GOGC=50<br>Trigger at 150MB<br>More CPU, Less Memory]
+        H --> G100[GOGC=100<br>Trigger at 200MB<br>Balanced]
+        H --> G200[GOGC=200<br>Trigger at 300MB<br>Less CPU, More Memory]
+    end
+
+    style G50 fill:#ff6b6b
+    style G100 fill:#4ecdc4
+    style G200 fill:#ffd93d

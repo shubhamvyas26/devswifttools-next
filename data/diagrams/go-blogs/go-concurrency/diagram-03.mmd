@@ -1,0 +1,25 @@
+flowchart LR
+    subgraph "OS Threads"
+        T1[Thread 1<br>~1MB stack]
+        T2[Thread 2<br>~1MB stack]
+        T3[Thread 3<br>~1MB stack]
+    end
+
+    subgraph "Goroutines"
+        G1[Goroutine 1<br>~2KB stack]
+        G2[Goroutine 2<br>~2KB stack]
+        G3[Goroutine 3<br>~2KB stack]
+        G4[Goroutine 4<br>~2KB stack]
+        G5[Goroutine 5<br>~2KB stack]
+        G6[Goroutine 6<br>~2KB stack]
+    end
+
+    style T1 fill:#ff6b6b
+    style T2 fill:#ff6b6b
+    style T3 fill:#ff6b6b
+    style G1 fill:#4ecdc4
+    style G2 fill:#4ecdc4
+    style G3 fill:#4ecdc4
+    style G4 fill:#4ecdc4
+    style G5 fill:#4ecdc4
+    style G6 fill:#4ecdc4

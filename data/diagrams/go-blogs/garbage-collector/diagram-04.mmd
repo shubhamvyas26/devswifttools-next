@@ -1,0 +1,25 @@
+sequenceDiagram
+    participant App as Application
+    participant GC as Garbage Collector
+
+    Note over App,GC: Phase 1: Mark Setup (STW)
+    App->>GC: Pause (microseconds)
+    GC->>GC: Enable write barrier
+
+    Note over App,GC: Phase 2: Concurrent Mark
+    par Application runs
+        App->>App: Normal execution
+    and GC marks
+        GC->>GC: Mark reachable objects
+    end
+
+    Note over App,GC: Phase 3: Mark Termination (STW)
+    App->>GC: Pause (microseconds)
+    GC->>GC: Complete marking
+
+    Note over App,GC: Phase 4: Concurrent Sweep
+    par Application runs
+        App->>App: Normal execution
+    and GC sweeps
+        GC->>GC: Reclaim white objects
+    end

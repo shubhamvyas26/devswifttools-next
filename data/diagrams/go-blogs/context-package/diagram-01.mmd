@@ -1,0 +1,19 @@
+flowchart LR
+    subgraph "Without Context"
+        U1[User Cancels] -.-> A1[API keeps working]
+        A1 --> D1[DB keeps working]
+        D1 --> S1[Service keeps working]
+    end
+
+    subgraph "With Context"
+        U2[User Cancels] -->|cancel signal| A2[API stops]
+        A2 -->|propagates| D2[DB stops]
+        D2 -->|propagates| S2[Service stops]
+    end
+
+    style A1 fill:#ff6b6b
+    style D1 fill:#ff6b6b
+    style S1 fill:#ff6b6b
+    style A2 fill:#4ecdc4
+    style D2 fill:#4ecdc4
+    style S2 fill:#4ecdc4

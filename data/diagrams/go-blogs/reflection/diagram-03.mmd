@@ -1,0 +1,13 @@
+flowchart LR
+    subgraph "Read Only"
+        V1["ValueOf struct"] --> RO["CanSet: false"]
+    end
+
+    subgraph "Modifiable"
+        V2["ValueOf pointer"] --> E[".Elem"]
+        E --> RW["CanSet: true"]
+        RW --> S["SetString/SetInt/etc"]
+    end
+
+    style RO fill:#ff6b6b
+    style RW fill:#4ecdc4

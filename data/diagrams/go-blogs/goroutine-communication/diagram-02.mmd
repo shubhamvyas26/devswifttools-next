@@ -1,0 +1,7 @@
+flowchart LR
+    subgraph "Channel Communication"
+        G1[Goroutine 1] -->|ch <- 42| CH[Channel<br>chan int]
+        CH -->|value := <-ch| G2[Goroutine 2]
+    end
+
+    style CH fill:#4ecdc4
