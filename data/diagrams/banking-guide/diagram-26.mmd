@@ -1,0 +1,24 @@
+flowchart TB
+    subgraph "Mumbai - Primary Site"
+        M_LB["Load Balancer"]
+        M_APP["Application Servers"]
+        M_PG["PostgreSQL Primary"]
+        M_REDIS["Redis Primary"]
+    end
+
+    subgraph "Chennai - DR Site"
+        C_LB["Load Balancer (Standby)"]
+        C_APP["Application Servers (Standby)"]
+        C_PG["PostgreSQL Replica"]
+        C_REDIS["Redis Replica"]
+    end
+
+    M_PG -->|"Async Replication<br>~100ms delay"| C_PG
+    M_REDIS -->|"Async Replication"| C_REDIS
+
+    DNS["Global DNS<br>route53 / cloudflare"]
+    DNS -->|"Normal"| M_LB
+    DNS -.->|"Failover"| C_LB
+
+    style M_PG fill:#4ecdc4
+    style C_PG fill:#ffd93d

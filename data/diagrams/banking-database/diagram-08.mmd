@@ -1,0 +1,33 @@
+flowchart TB
+    subgraph "Primary Region (Mumbai)"
+        LB1["Load Balancer"]
+        APP1["App Servers<br>Active"]
+        PG1["PostgreSQL Primary"]
+        PG1S["Sync Standby"]
+        REDIS1["Redis Primary"]
+    end
+
+    subgraph "DR Region (Chennai)"
+        LB2["Load Balancer"]
+        APP2["App Servers<br>Standby"]
+        PG2["PostgreSQL<br>Async Replica"]
+        REDIS2["Redis Replica"]
+    end
+
+    subgraph "Cross-Region Replication"
+        PG1 -->|"Sync"| PG1S
+        PG1 -->|"Async<br>~100ms lag"| PG2
+        REDIS1 -->|"Async"| REDIS2
+    end
+
+    subgraph "Global DNS"
+        DNS["Route 53 / Cloud DNS<br>Health Checks"]
+    end
+
+    DNS -->|"Primary"| LB1
+    DNS -.->|"Failover"| LB2
+
+    style PG1 fill:#4ecdc4
+    style APP1 fill:#4ecdc4
+    style PG2 fill:#ffd93d
+    style APP2 fill:#ffd93d

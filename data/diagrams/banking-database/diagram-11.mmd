@@ -1,0 +1,32 @@
+flowchart TB
+    subgraph "Business Metrics"
+        TPS["Transactions/sec"]
+        TV["Transaction Volume"]
+        SR["Success Rate"]
+        AV["Average Value"]
+    end
+
+    subgraph "Performance Metrics"
+        LAT["P50/P95/P99 Latency"]
+        QPS["Queries/sec"]
+        CONN["Connection Pool"]
+        CACHE["Cache Hit Rate"]
+    end
+
+    subgraph "System Metrics"
+        CPU["CPU Usage"]
+        MEM["Memory Usage"]
+        DISK["Disk I/O"]
+        NET["Network I/O"]
+    end
+
+    subgraph "Database Metrics"
+        REP["Replication Lag"]
+        LOCK["Lock Waits"]
+        SLOW["Slow Queries"]
+        VAC["Vacuum Status"]
+    end
+
+    style TPS fill:#4ecdc4
+    style LAT fill:#ffd93d
+    style REP fill:#ff6b6b

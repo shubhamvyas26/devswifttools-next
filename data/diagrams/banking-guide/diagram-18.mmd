@@ -1,0 +1,16 @@
+flowchart TB
+    subgraph "PostgreSQL Setup for Banking"
+        PRIMARY["PRIMARY (Writer)<br>All transactions write here"]
+        SYNC["SYNC REPLICA<br>Exact copy, no data loss"]
+        ASYNC1["ASYNC REPLICA 1<br>For read queries"]
+        ASYNC2["ASYNC REPLICA 2<br>For reporting"]
+
+        PRIMARY -->|"Synchronous<br>Waits for confirmation"| SYNC
+        PRIMARY -->|"Asynchronous<br>Slight delay OK"| ASYNC1
+        PRIMARY -->|"Asynchronous"| ASYNC2
+    end
+
+    style PRIMARY fill:#ff6b6b
+    style SYNC fill:#ffd93d
+    style ASYNC1 fill:#4ecdc4
+    style ASYNC2 fill:#4ecdc4

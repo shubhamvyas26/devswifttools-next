@@ -1,0 +1,17 @@
+flowchart TD
+    subgraph "Database Selection for Banking"
+        CORE["Core Banking<br>Transactions, Accounts"]
+        CACHE["Caching Layer<br>Session, Balance Cache"]
+        ANALYTICS["Analytics<br>Reporting, BI"]
+        AUDIT["Audit & Compliance<br>Immutable Logs"]
+        SEARCH["Search<br>Customer Lookup"]
+    end
+
+    CORE --> PG["PostgreSQL / Oracle<br>ACID, Proven, Mature"]
+    CACHE --> REDIS["Redis Cluster<br>Sub-ms latency"]
+    ANALYTICS --> CH["ClickHouse / Snowflake<br>Columnar, Fast aggregations"]
+    AUDIT --> KAFKA["Kafka + S3/Glacier<br>Immutable, Append-only"]
+    SEARCH --> ES["Elasticsearch<br>Full-text, Fuzzy matching"]
+
+    style CORE fill:#ff6b6b
+    style PG fill:#4ecdc4

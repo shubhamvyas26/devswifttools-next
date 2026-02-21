@@ -1,0 +1,17 @@
+flowchart TB
+    subgraph "Primary-Replica Replication"
+        APP[Application] -->|Writes| P[Primary DB]
+        P -->|Replication Stream| R1[Replica 1]
+        P -->|Replication Stream| R2[Replica 2]
+        P -->|Replication Stream| R3[Replica 3]
+
+        APP -->|Reads| LB[Load Balancer]
+        LB --> R1
+        LB --> R2
+        LB --> R3
+    end
+
+    style P fill:#ff6b6b
+    style R1 fill:#4ecdc4
+    style R2 fill:#4ecdc4
+    style R3 fill:#4ecdc4

@@ -1,0 +1,10 @@
+flowchart LR
+    subgraph "Without Load Balancer"
+        U1["User 1"] --> S["Single Server"]
+        U2["User 2"] --> S
+        U3["User 3"] --> S
+        UN["1000 Users"] --> S
+        S -->|"OVERLOADED!"| CRASH["💥"]
+    end
+
+    style CRASH fill:#ff6b6b

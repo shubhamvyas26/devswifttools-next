@@ -1,0 +1,13 @@
+flowchart TB
+    subgraph "Inventory Display (Approximate OK)"
+        CACHE["Redis Cache<br>sku:inventory:{sku}"]
+        CACHE --> DISPLAY["Show '10+ in stock'<br>'Low stock'<br>'Out of stock'"]
+    end
+
+    subgraph "Inventory Reservation (Accurate)"
+        DB["PostgreSQL<br>Row-level locking"]
+        DB --> RESERVE["Atomic decrement<br>with check"]
+    end
+
+    style CACHE fill:#4ecdc4
+    style DB fill:#ff6b6b

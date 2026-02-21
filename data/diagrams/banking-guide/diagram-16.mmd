@@ -1,0 +1,12 @@
+flowchart TB
+    subgraph "Without Kafka - Tight Coupling"
+        TXN["Transaction Service"]
+        TXN -->|"Call directly"| SMS["SMS Service"]
+        TXN -->|"Call directly"| EMAIL["Email Service"]
+        TXN -->|"Call directly"| FRAUD["Fraud Service"]
+        TXN -->|"Call directly"| REPORT["Reporting Service"]
+
+        SMS_DOWN["SMS Service DOWN"] -->|"Transaction FAILS!"| PROBLEM["❌"]
+    end
+
+    style PROBLEM fill:#ff6b6b

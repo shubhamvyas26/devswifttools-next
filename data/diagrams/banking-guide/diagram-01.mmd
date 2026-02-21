@@ -1,0 +1,20 @@
+flowchart TB
+    subgraph "What a Bank Does - The Simple Version"
+        direction TB
+        STORE["1. STORE MONEY<br>People deposit cash"]
+        TRACK["2. TRACK MONEY<br>Keep record of every rupee"]
+        MOVE["3. MOVE MONEY<br>Transfer between accounts"]
+        LEND["4. LEND MONEY<br>Give loans, charge interest"]
+        PROTECT["5. PROTECT MONEY<br>Never lose a single rupee"]
+    end
+
+    STORE --> TRACK
+    TRACK --> MOVE
+    MOVE --> LEND
+    LEND --> PROTECT
+
+    style STORE fill:#4ecdc4
+    style TRACK fill:#4ecdc4
+    style MOVE fill:#ffd93d
+    style LEND fill:#ffd93d
+    style PROTECT fill:#ff6b6b

@@ -1,0 +1,15 @@
+flowchart TB
+    APP[Application] -->|Writes| PRIMARY["Primary DB"]
+    PRIMARY -->|Replication| R1["Read Replica 1"]
+    PRIMARY -->|Replication| R2["Read Replica 2"]
+    PRIMARY -->|Replication| R3["Read Replica 3"]
+
+    APP -->|Reads| LB["Read Load Balancer"]
+    LB --> R1
+    LB --> R2
+    LB --> R3
+
+    style PRIMARY fill:#ff6b6b
+    style R1 fill:#4ecdc4
+    style R2 fill:#4ecdc4
+    style R3 fill:#4ecdc4

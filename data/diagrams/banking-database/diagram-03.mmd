@@ -1,0 +1,58 @@
+erDiagram
+    CUSTOMER ||--o{ ACCOUNT : has
+    CUSTOMER ||--o{ ADDRESS : has
+    CUSTOMER ||--o{ KYC_DOCUMENT : has
+    ACCOUNT ||--o{ TRANSACTION : has
+    ACCOUNT ||--o{ STANDING_INSTRUCTION : has
+    ACCOUNT }o--|| BRANCH : belongs_to
+    ACCOUNT }o--|| ACCOUNT_TYPE : is
+    TRANSACTION }o--|| TRANSACTION_TYPE : is
+    LOAN ||--|| ACCOUNT : linked_to
+    LOAN ||--o{ EMI_SCHEDULE : has
+    CARD ||--|| ACCOUNT : linked_to
+    CARD ||--o{ CARD_TRANSACTION : has
+
+    CUSTOMER {
+        bigint customer_id PK
+        varchar customer_number UK
+        varchar first_name
+        varchar last_name
+        date date_of_birth
+        varchar pan_number UK
+        varchar aadhaar_hash UK
+        varchar email
+        varchar phone_primary
+        enum status
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    ACCOUNT {
+        bigint account_id PK
+        varchar account_number UK
+        bigint customer_id FK
+        int account_type_id FK
+        int branch_id FK
+        decimal balance
+        decimal available_balance
+        decimal hold_amount
+        enum status
+        timestamp opened_at
+        timestamp closed_at
+        int version
+    }
+
+    TRANSACTION {
+        bigint transaction_id PK
+        uuid transaction_ref UK
+        bigint account_id FK
+        int transaction_type_id FK
+        decimal amount
+        decimal balance_after
+        varchar description
+        varchar reference_number
+        bigint related_transaction_id
+        enum status
+        timestamp created_at
+        timestamp processed_at
+    }

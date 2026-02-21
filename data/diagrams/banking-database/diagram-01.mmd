@@ -1,0 +1,33 @@
+flowchart TB
+    subgraph "Core Banking Operations"
+        ACC["Account Management"]
+        TXN["Transactions"]
+        LOAN["Loans & Credit"]
+        INV["Investments"]
+        PAY["Payments"]
+    end
+
+    subgraph "Account Management"
+        ACC --> ACC1["Open/Close Accounts"]
+        ACC --> ACC2["KYC Management"]
+        ACC --> ACC3["Account Types<br>Savings, Current, FD, RD"]
+        ACC --> ACC4["Nominee Management"]
+    end
+
+    subgraph "Transactions"
+        TXN --> TXN1["Deposits"]
+        TXN --> TXN2["Withdrawals"]
+        TXN --> TXN3["Transfers<br>NEFT, RTGS, IMPS, UPI"]
+        TXN --> TXN4["Standing Instructions"]
+    end
+
+    subgraph "Payments"
+        PAY --> PAY1["Bill Payments"]
+        PAY --> PAY2["Card Transactions"]
+        PAY --> PAY3["Merchant Payments"]
+        PAY --> PAY4["International"]
+    end
+
+    style TXN fill:#ff6b6b
+    style ACC fill:#4ecdc4
+    style PAY fill:#ffd93d

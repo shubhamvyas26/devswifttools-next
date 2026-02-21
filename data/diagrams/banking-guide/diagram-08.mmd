@@ -1,0 +1,17 @@
+flowchart TB
+    subgraph "Audit Log - The Database's Security Camera"
+        direction TB
+        H["📹 AUDIT_LOGS"]
+
+        A1["What changed: table name, record ID"]
+        A2["How it changed: INSERT, UPDATE, DELETE"]
+        A3["Old values: JSON of previous data"]
+        A4["New values: JSON of new data"]
+        A5["Who changed it: user ID, user type"]
+        A6["When: timestamp"]
+        A7["From where: IP address, session ID"]
+    end
+
+    H --> A1 --> A2 --> A3 --> A4 --> A5 --> A6 --> A7
+
+    style H fill:#ff6b6b

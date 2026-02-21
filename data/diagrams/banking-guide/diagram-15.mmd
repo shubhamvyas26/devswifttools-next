@@ -1,0 +1,11 @@
+flowchart LR
+    subgraph "With Redis Cache"
+        R1["Request 1: Get balance"] --> CACHE["Cache MISS"]
+        CACHE --> DB["Database<br>10ms"]
+        DB --> CACHE2["Store in Redis"]
+
+        R2["Request 2: Get balance"] --> REDIS["Redis HIT<br>0.5ms"]
+        R3["Request 3: Get balance"] --> REDIS
+    end
+
+    style REDIS fill:#4ecdc4

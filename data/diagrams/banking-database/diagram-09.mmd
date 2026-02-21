@@ -1,0 +1,23 @@
+sequenceDiagram
+    participant P as Primary
+    participant S as Sync Standby
+    participant E as ETCD Cluster
+    participant PA as Patroni Agent
+    participant A as Application
+
+    Note over P: Primary fails
+
+    PA->>E: Health check fails
+    E->>PA: Leader key expires
+
+    PA->>S: Promote to Primary
+    S->>S: Finish applying WAL
+    S->>S: Promote
+
+    PA->>E: Register new leader
+    E->>A: New primary available
+
+    A->>S: Reconnect to new Primary
+
+    Note over S: Now Primary
+    Note over P: Becomes replica when recovered

@@ -1,0 +1,19 @@
+flowchart TB
+    subgraph "What to Cache"
+        CACHE_YES["✓ CACHE THIS"]
+        Y1["Balance for display"]
+        Y2["Customer profile"]
+        Y3["Recent transactions"]
+        Y4["Branch information"]
+
+        CACHE_NO["✗ DON'T CACHE THIS"]
+        N1["Balance during transfer"]
+        N2["Lock status"]
+        N3["Transaction processing"]
+    end
+
+    CACHE_YES --> Y1 & Y2 & Y3 & Y4
+    CACHE_NO --> N1 & N2 & N3
+
+    style CACHE_YES fill:#4ecdc4
+    style CACHE_NO fill:#ff6b6b

@@ -1,0 +1,12 @@
+flowchart TB
+    APP[Application Layer] --> PG["PostgreSQL<br>Orders, Users, Inventory<br>(ACID transactions)"]
+    APP --> MONGO["MongoDB<br>Product Catalog<br>(Flexible attributes)"]
+    APP --> REDIS["Redis<br>Sessions, Cart, Cache<br>(Speed)"]
+    APP --> ES["Elasticsearch<br>Product Search<br>(Full-text search)"]
+    APP --> CASSANDRA["Cassandra<br>Activity Logs, Analytics<br>(Write throughput)"]
+
+    style PG fill:#4ecdc4
+    style MONGO fill:#ffd93d
+    style REDIS fill:#ff6b6b
+    style ES fill:#95e1d3
+    style CASSANDRA fill:#dda0dd

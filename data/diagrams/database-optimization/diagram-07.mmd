@@ -1,0 +1,24 @@
+flowchart TD
+    Q1{"Need ACID transactions?"} -->|Yes| SQL["Choose SQL"]
+    Q1 -->|No| Q2{"Complex relationships<br>with JOINs?"}
+
+    Q2 -->|Yes| SQL
+    Q2 -->|No| Q3{"Flexible schema<br>needed?"}
+
+    Q3 -->|Yes| DOC["Document Store"]
+    Q3 -->|No| Q4{"Simple key lookups?"}
+
+    Q4 -->|Yes| KV["Key-Value Store"]
+    Q4 -->|No| Q5{"Time-series or<br>write-heavy?"}
+
+    Q5 -->|Yes| WC["Wide-Column Store"]
+    Q5 -->|No| Q6{"Graph traversals?"}
+
+    Q6 -->|Yes| GRAPH["Graph Database"]
+    Q6 -->|No| SQL
+
+    style SQL fill:#4ecdc4
+    style DOC fill:#ffd93d
+    style KV fill:#ffd93d
+    style WC fill:#ffd93d
+    style GRAPH fill:#ffd93d

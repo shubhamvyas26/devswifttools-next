@@ -1,0 +1,20 @@
+flowchart LR
+    subgraph "Transfer: A sends 1000 to B"
+        A["Account A<br>Balance: 5000"] -->|"Debit 1000"| T["Transaction"]
+        T -->|"Credit 1000"| B["Account B<br>Balance: 3000"]
+    end
+
+    subgraph "After Transfer"
+        A2["Account A<br>Balance: 4000"]
+        B2["Account B<br>Balance: 4000"]
+    end
+
+    subgraph "Ledger Entries"
+        L1["Entry 1: Debit A, 1000"]
+        L2["Entry 2: Credit B, 1000"]
+        L1 -.-> L2
+        L2 -.->|"Sum = 0<br>Books Balance"| CHECK["✓"]
+    end
+
+    style T fill:#ffd93d
+    style CHECK fill:#4ecdc4

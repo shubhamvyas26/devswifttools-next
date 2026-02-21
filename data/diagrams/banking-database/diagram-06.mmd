@@ -1,0 +1,53 @@
+flowchart TB
+    subgraph "Client Layer"
+        MB["Mobile App"]
+        WB["Web Banking"]
+        ATM["ATM Network"]
+        BR["Branch Systems"]
+        API["Partner APIs"]
+    end
+
+    subgraph "Gateway Layer"
+        LB["Load Balancer<br>HAProxy/AWS ALB"]
+        APIGW["API Gateway<br>Kong/AWS API GW"]
+        RATE["Rate Limiter"]
+    end
+
+    subgraph "Application Layer"
+        SVC1["Banking Service<br>Pod 1"]
+        SVC2["Banking Service<br>Pod 2"]
+        SVCN["Banking Service<br>Pod N"]
+    end
+
+    subgraph "Caching Layer"
+        REDIS["Redis Cluster<br>6 nodes"]
+    end
+
+    subgraph "Database Layer"
+        PG_PRIMARY["PostgreSQL Primary<br>Write Operations"]
+        PG_SYNC["Sync Replica<br>Standby"]
+        PG_ASYNC1["Async Replica 1<br>Read Operations"]
+        PG_ASYNC2["Async Replica 2<br>Reporting"]
+    end
+
+    subgraph "Message Layer"
+        KAFKA["Kafka Cluster<br>Event Streaming"]
+    end
+
+    MB & WB & ATM & BR & API --> LB
+    LB --> APIGW
+    APIGW --> RATE
+    RATE --> SVC1 & SVC2 & SVCN
+
+    SVC1 & SVC2 & SVCN --> REDIS
+    SVC1 & SVC2 & SVCN -->|Writes| PG_PRIMARY
+    SVC1 & SVC2 & SVCN -->|Reads| PG_ASYNC1
+
+    PG_PRIMARY -->|Sync| PG_SYNC
+    PG_PRIMARY -->|Async| PG_ASYNC1 & PG_ASYNC2
+
+    SVC1 & SVC2 & SVCN --> KAFKA
+
+    style PG_PRIMARY fill:#ff6b6b
+    style PG_SYNC fill:#ffd93d
+    style REDIS fill:#4ecdc4

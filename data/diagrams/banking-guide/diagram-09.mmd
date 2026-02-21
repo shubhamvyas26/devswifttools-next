@@ -1,0 +1,56 @@
+flowchart TB
+    subgraph "Users"
+        MB["📱 Mobile App"]
+        WB["💻 Net Banking"]
+        ATM["🏧 ATM"]
+        BR["🏦 Branch"]
+        UPI["📲 UPI Apps"]
+    end
+
+    subgraph "Entry Point"
+        LB["Load Balancer<br>Distributes traffic"]
+        API["API Gateway<br>Authentication, Rate Limiting"]
+    end
+
+    subgraph "Application Layer"
+        SVC1["Banking Service 1"]
+        SVC2["Banking Service 2"]
+        SVC3["Banking Service 3"]
+    end
+
+    subgraph "Speed Layer"
+        REDIS["Redis Cache<br>Frequently accessed data"]
+    end
+
+    subgraph "Data Layer"
+        PG_W["PostgreSQL Primary<br>All WRITES go here"]
+        PG_R1["PostgreSQL Replica 1<br>READS"]
+        PG_R2["PostgreSQL Replica 2<br>READS"]
+    end
+
+    subgraph "Message Layer"
+        KAFKA["Apache Kafka<br>Event streaming"]
+    end
+
+    subgraph "Downstream Systems"
+        NOTIFY["Notification Service<br>SMS, Email, Push"]
+        FRAUD["Fraud Detection<br>ML models"]
+        REPORT["Reporting System<br>Analytics"]
+    end
+
+    MB & WB & ATM & BR & UPI --> LB
+    LB --> API
+    API --> SVC1 & SVC2 & SVC3
+
+    SVC1 & SVC2 & SVC3 --> REDIS
+    SVC1 & SVC2 & SVC3 -->|"Writes"| PG_W
+    SVC1 & SVC2 & SVC3 -->|"Reads"| PG_R1 & PG_R2
+
+    PG_W -->|"Replication"| PG_R1 & PG_R2
+
+    SVC1 & SVC2 & SVC3 --> KAFKA
+    KAFKA --> NOTIFY & FRAUD & REPORT
+
+    style PG_W fill:#ff6b6b
+    style REDIS fill:#4ecdc4
+    style KAFKA fill:#ffd93d

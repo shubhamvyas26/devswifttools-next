@@ -1,0 +1,12 @@
+flowchart LR
+    subgraph "Cache-Aside Pattern"
+        A[Application] -->|1. Check Cache| C[Cache]
+        C -->|2a. Cache Hit| A
+        C -.->|2b. Cache Miss| A
+        A -->|3. Query DB| D[Database]
+        D -->|4. Return Data| A
+        A -->|5. Update Cache| C
+    end
+
+    style C fill:#4ecdc4
+    style D fill:#ffd93d

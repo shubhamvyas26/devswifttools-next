@@ -1,0 +1,17 @@
+flowchart TB
+    subgraph "Security Layers - Like an Onion"
+        L1["Layer 1: NETWORK<br>Firewalls, VPC, DDoS protection"]
+        L2["Layer 2: TRANSPORT<br>TLS encryption, certificate pinning"]
+        L3["Layer 3: APPLICATION<br>Authentication, authorization"]
+        L4["Layer 4: DATA<br>Encryption at rest, field-level encryption"]
+        L5["Layer 5: AUDIT<br>Logging everything, alerting"]
+    end
+
+    ATTACKER["🔓 Attacker"] --> L1
+    L1 --> L2 --> L3 --> L4 --> L5
+    L5 --> DATA["💰 Data"]
+
+    style L1 fill:#ff6b6b
+    style L2 fill:#ff6b6b
+    style L3 fill:#ffd93d
+    style L4 fill:#4ecdc4

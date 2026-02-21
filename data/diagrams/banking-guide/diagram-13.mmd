@@ -1,0 +1,11 @@
+flowchart LR
+    subgraph "API Gateway Functions"
+        REQ["Incoming Request"] --> AUTH["1. Authentication<br>Is this a real user?"]
+        AUTH --> RATE["2. Rate Limiting<br>Is this user sending too many requests?"]
+        RATE --> VALID["3. Validation<br>Is the request properly formed?"]
+        VALID --> LOG["4. Logging<br>Record this request"]
+        LOG --> SVC["Forward to Service"]
+    end
+
+    style AUTH fill:#ff6b6b
+    style RATE fill:#ffd93d

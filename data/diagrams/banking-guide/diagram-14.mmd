@@ -1,0 +1,6 @@
+flowchart LR
+    subgraph "Without Cache"
+        R1["Request 1: Get balance"] --> DB1["Database<br>10ms"]
+        R2["Request 2: Get balance"] --> DB2["Database<br>10ms"]
+        R3["Request 3: Get balance"] --> DB3["Database<br>10ms"]
+    end

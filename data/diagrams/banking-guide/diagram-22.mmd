@@ -1,0 +1,16 @@
+flowchart TB
+    subgraph "Sharding by Account Range"
+        ROUTER["Shard Router<br>'Which database for this account?'"]
+
+        S1["Shard 1<br>Accounts 0001-2500"]
+        S2["Shard 2<br>Accounts 2501-5000"]
+        S3["Shard 3<br>Accounts 5001-7500"]
+        S4["Shard 4<br>Accounts 7501-9999"]
+
+        ROUTER --> S1
+        ROUTER --> S2
+        ROUTER --> S3
+        ROUTER --> S4
+    end
+
+    style ROUTER fill:#ffd93d

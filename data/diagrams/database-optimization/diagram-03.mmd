@@ -1,0 +1,16 @@
+flowchart TD
+    Q1{"Column in WHERE/JOIN/ORDER BY?"} -->|No| SKIP["Don't Index"]
+    Q1 -->|Yes| Q2{"High cardinality?<br>Many unique values?"}
+
+    Q2 -->|No| SKIP
+    Q2 -->|Yes| Q3{"Read-heavy workload?"}
+
+    Q3 -->|No| MAYBE["Consider Carefully"]
+    Q3 -->|Yes| Q4{"Table has >10K rows?"}
+
+    Q4 -->|No| SKIP
+    Q4 -->|Yes| INDEX["Create Index"]
+
+    style INDEX fill:#4ecdc4
+    style SKIP fill:#ff6b6b
+    style MAYBE fill:#ffd93d

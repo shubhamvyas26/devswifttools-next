@@ -1,0 +1,16 @@
+flowchart TB
+    subgraph "Read Scaling"
+        APP["Application"]
+
+        APP -->|"WRITES"| PRIMARY["Primary<br>1 server"]
+        APP -->|"READS"| REPLICAS["Read Replicas<br>5 servers"]
+
+        REPLICAS --> R1["Replica 1"]
+        REPLICAS --> R2["Replica 2"]
+        REPLICAS --> R3["Replica 3"]
+        REPLICAS --> R4["Replica 4"]
+        REPLICAS --> R5["Replica 5"]
+    end
+
+    style PRIMARY fill:#ff6b6b
+    style REPLICAS fill:#4ecdc4

@@ -1,0 +1,12 @@
+flowchart LR
+    subgraph "With Load Balancer"
+        U1["User 1"] --> LB["Load Balancer"]
+        U2["User 2"] --> LB
+        UN["1000 Users"] --> LB
+
+        LB --> S1["Server 1<br>~333 users"]
+        LB --> S2["Server 2<br>~333 users"]
+        LB --> S3["Server 3<br>~333 users"]
+    end
+
+    style LB fill:#4ecdc4

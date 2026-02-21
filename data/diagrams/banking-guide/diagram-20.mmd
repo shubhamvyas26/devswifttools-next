@@ -1,0 +1,22 @@
+flowchart TB
+    START["Begin Transaction"]
+    LOCK["Lock Accounts"]
+    CHECK["Check Balance"]
+    DEBIT["Debit Sender"]
+    CREDIT["Credit Receiver"]
+    RECORDS["Create Records"]
+
+    START --> LOCK
+    LOCK --> CHECK
+    CHECK -->|"OK"| DEBIT
+    CHECK -->|"Insufficient"| ROLLBACK["ROLLBACK<br>Undo everything"]
+    DEBIT --> CREDIT
+    CREDIT --> RECORDS
+    RECORDS --> COMMIT["COMMIT<br>Make permanent"]
+
+    DEBIT -->|"Error"| ROLLBACK
+    CREDIT -->|"Error"| ROLLBACK
+    RECORDS -->|"Error"| ROLLBACK
+
+    style COMMIT fill:#4ecdc4
+    style ROLLBACK fill:#ff6b6b

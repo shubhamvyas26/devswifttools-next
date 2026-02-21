@@ -1,0 +1,13 @@
+flowchart LR
+    subgraph "Cache Stampede"
+        EXP["Cache Expires"] --> R1["Request 1 → DB"]
+        EXP --> R2["Request 2 → DB"]
+        EXP --> R3["Request 3 → DB"]
+        EXP --> RN["Request N → DB"]
+        R1 --> OVERLOAD["Database<br>Overwhelmed"]
+        R2 --> OVERLOAD
+        R3 --> OVERLOAD
+        RN --> OVERLOAD
+    end
+
+    style OVERLOAD fill:#ff6b6b

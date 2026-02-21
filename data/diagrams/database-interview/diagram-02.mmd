@@ -1,0 +1,28 @@
+flowchart TD
+    Q1{"Complex relationships<br>with JOINs?"} -->|Yes| SQL1["Favor SQL"]
+    Q1 -->|No| Q2{"Need ACID<br>transactions?"}
+
+    Q2 -->|Yes| SQL2["Favor SQL"]
+    Q2 -->|No| Q3{"Flexible/evolving<br>schema?"}
+
+    Q3 -->|Yes| NOSQL1["Favor NoSQL"]
+    Q3 -->|No| Q4{"Massive write<br>throughput?"}
+
+    Q4 -->|Yes| NOSQL2["Favor NoSQL"]
+    Q4 -->|No| Q5{"Need complex<br>ad-hoc queries?"}
+
+    Q5 -->|Yes| SQL3["Favor SQL"]
+    Q5 -->|No| EITHER["Either Works"]
+
+    SQL1 --> SQLDB["PostgreSQL, MySQL"]
+    SQL2 --> SQLDB
+    SQL3 --> SQLDB
+
+    NOSQL1 --> NOSQLDB["MongoDB, DynamoDB"]
+    NOSQL2 --> NOSQLDB
+
+    style SQL1 fill:#4ecdc4
+    style SQL2 fill:#4ecdc4
+    style SQL3 fill:#4ecdc4
+    style NOSQL1 fill:#ffd93d
+    style NOSQL2 fill:#ffd93d

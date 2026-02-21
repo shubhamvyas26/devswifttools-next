@@ -1,0 +1,38 @@
+flowchart TB
+    subgraph "TRANSACTIONS TABLE - The Money Diary"
+        direction TB
+        H["💸 TRANSACTIONS"]
+
+        subgraph "What Happened"
+            T1["transaction_id: Unique ID for this transaction"]
+            T2["transaction_ref: UUID for external reference"]
+            T3["transaction_type: DEPOSIT, WITHDRAWAL, TRANSFER, etc."]
+            T4["amount: How much money moved"]
+            T5["direction: 'C' for Credit, 'D' for Debit"]
+        end
+
+        subgraph "The Snapshot"
+            T6["balance_before: Balance BEFORE this transaction"]
+            T7["balance_after: Balance AFTER this transaction"]
+        end
+
+        subgraph "Context"
+            T8["channel: ATM, NETBANKING, UPI, BRANCH"]
+            T9["description: 'Transfer to John Doe'"]
+            T10["reference_number: UTR number for NEFT/RTGS"]
+        end
+
+        subgraph "Audit"
+            T11["created_at: When it happened"]
+            T12["ip_address: From where"]
+            T13["device_id: Which device"]
+        end
+    end
+
+    H --> |"Records"| What_Happened
+    What_Happened --> The_Snapshot
+    The_Snapshot --> Context
+    Context --> Audit
+
+    style H fill:#4ecdc4
+    style The_Snapshot fill:#ff6b6b

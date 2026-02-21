@@ -1,0 +1,17 @@
+flowchart TB
+    subgraph "Disaster Scenarios"
+        D1["Server Crash<br>Hardware failure"]
+        D2["Data Center Down<br>Power outage, fire"]
+        D3["Network Partition<br>Can't reach database"]
+        D4["Data Corruption<br>Bug deleted data"]
+        D5["Human Error<br>Wrong query executed"]
+    end
+
+    D1 --> R1["RTO: 30 seconds<br>Automatic failover"]
+    D2 --> R2["RTO: 5 minutes<br>Switch to DR site"]
+    D3 --> R3["RTO: 2 minutes<br>Network fixes"]
+    D4 --> R4["RTO: 4 hours<br>Restore from backup"]
+    D5 --> R5["RTO: 1 hour<br>Point-in-time recovery"]
+
+    style D1 fill:#ffd93d
+    style D2 fill:#ff6b6b

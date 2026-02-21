@@ -1,0 +1,11 @@
+flowchart LR
+    subgraph "2-Phase Commit"
+        C["Coordinator"] -->|1. Prepare| S1["Shard 1"]
+        C -->|1. Prepare| S2["Shard 2"]
+        S1 -->|2. Ready| C
+        S2 -->|2. Ready| C
+        C -->|3. Commit| S1
+        C -->|3. Commit| S2
+    end
+
+    style C fill:#ffd93d

@@ -1,0 +1,17 @@
+flowchart TB
+    subgraph "Without Index - Full Table Scan"
+        T1["Row 1"] --> T2["Row 2"]
+        T2 --> T3["Row 3"]
+        T3 --> T4["..."]
+        T4 --> TN["Row 10M"]
+    end
+
+    subgraph "With B-Tree Index"
+        R["Root Node"] --> L1["Left Branch"]
+        R --> L2["Middle Branch"]
+        R --> L3["Right Branch"]
+        L2 --> LF["Leaf: Points to Row"]
+    end
+
+    style T4 fill:#ff6b6b
+    style LF fill:#4ecdc4

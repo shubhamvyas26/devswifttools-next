@@ -1,0 +1,24 @@
+flowchart TB
+    subgraph "Critical Metrics"
+        BIZ["BUSINESS METRICS"]
+        B1["Transactions per second"]
+        B2["Success rate (should be >99.9%)"]
+        B3["Average transaction value"]
+
+        PERF["PERFORMANCE METRICS"]
+        P1["Response time (P50, P95, P99)"]
+        P2["Database query time"]
+        P3["Cache hit rate"]
+
+        INFRA["INFRASTRUCTURE METRICS"]
+        I1["CPU, Memory, Disk usage"]
+        I2["Network latency"]
+        I3["Error rates"]
+    end
+
+    BIZ --> B1 & B2 & B3
+    PERF --> P1 & P2 & P3
+    INFRA --> I1 & I2 & I3
+
+    style B2 fill:#ff6b6b
+    style P1 fill:#ffd93d

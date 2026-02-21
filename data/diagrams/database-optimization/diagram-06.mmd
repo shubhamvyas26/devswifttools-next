@@ -1,0 +1,18 @@
+flowchart TB
+    subgraph "Sharding Architecture"
+        APP[Application] --> ROUTER[Shard Router]
+        ROUTER --> S1[Shard 1<br>Users A-H]
+        ROUTER --> S2[Shard 2<br>Users I-P]
+        ROUTER --> S3[Shard 3<br>Users Q-Z]
+    end
+
+    subgraph "Each Shard"
+        S1 --> S1P[Primary]
+        S1P --> S1R1[Replica]
+        S1P --> S1R2[Replica]
+    end
+
+    style ROUTER fill:#ffd93d
+    style S1 fill:#4ecdc4
+    style S2 fill:#4ecdc4
+    style S3 fill:#4ecdc4

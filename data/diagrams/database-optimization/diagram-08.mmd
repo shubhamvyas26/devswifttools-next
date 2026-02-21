@@ -1,0 +1,17 @@
+flowchart TD
+    START["Performance Problem"] --> Q["1. Query Optimization"]
+    Q --> I["2. Indexing"]
+    I --> C["3. Caching"]
+    C --> REP["4. Read Replicas"]
+    REP --> PART["5. Partitioning"]
+    PART --> SHARD["6. Sharding"]
+
+    Q -.->|"Usually solves<br>80% of issues"| DONE["Problem Solved"]
+    I -.->|"Solves most<br>remaining issues"| DONE
+
+    style Q fill:#4ecdc4
+    style I fill:#4ecdc4
+    style C fill:#ffd93d
+    style REP fill:#ffd93d
+    style PART fill:#ff6b6b
+    style SHARD fill:#ff6b6b

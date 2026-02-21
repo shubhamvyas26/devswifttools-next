@@ -1,0 +1,14 @@
+flowchart LR
+    subgraph "Saga: Cross-Shard Transfer"
+        S1["Step 1: HOLD ₹5000<br>in Rahul's account<br>(Shard 1)"]
+        S2["Step 2: CREDIT ₹5000<br>to Priya's account<br>(Shard 3)"]
+        S3["Step 3: CONFIRM DEBIT<br>Release hold, deduct<br>(Shard 1)"]
+
+        S1 -->|"Success"| S2
+        S2 -->|"Success"| S3
+
+        S2 -->|"Failed!"| C1["COMPENSATE:<br>Release hold on Rahul's account"]
+    end
+
+    style S3 fill:#4ecdc4
+    style C1 fill:#ff6b6b

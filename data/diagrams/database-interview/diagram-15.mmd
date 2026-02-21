@@ -1,0 +1,16 @@
+flowchart TB
+    subgraph "Database Health Metrics"
+        QP["Query Performance<br>- P50, P95, P99 latency<br>- Slow query count"]
+        CONN["Connections<br>- Active connections<br>- Connection pool usage"]
+        REP["Replication<br>- Replication lag<br>- Replica health"]
+        RES["Resources<br>- CPU, Memory, Disk<br>- IOPS"]
+    end
+
+    subgraph "Cache Health Metrics"
+        HIT["Hit Rate<br>Target: >95%"]
+        MEM["Memory Usage<br>- Eviction rate<br>- Memory pressure"]
+        LATENCY["Latency<br>- Get/Set latency<br>- Connection latency"]
+    end
+
+    style QP fill:#4ecdc4
+    style HIT fill:#ffd93d

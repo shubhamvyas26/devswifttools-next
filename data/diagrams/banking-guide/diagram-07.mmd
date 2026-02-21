@@ -1,0 +1,19 @@
+flowchart LR
+    subgraph "When You Transfer ₹1000 from A to B"
+        direction LR
+        A["Account A<br>Gets DEBITED<br>-₹1000"]
+        B["Account B<br>Gets CREDITED<br>+₹1000"]
+    end
+
+    subgraph "Ledger Entries Created"
+        L1["Entry 1: DEBIT A, ₹1000"]
+        L2["Entry 2: CREDIT B, ₹1000"]
+        SUM["Sum of all entries = ₹0<br>BOOKS BALANCE ✓"]
+    end
+
+    A --> L1
+    B --> L2
+    L1 --> SUM
+    L2 --> SUM
+
+    style SUM fill:#4ecdc4

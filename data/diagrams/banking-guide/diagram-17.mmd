@@ -1,0 +1,15 @@
+flowchart TB
+    subgraph "With Kafka - Loose Coupling"
+        TXN["Transaction Service"]
+        TXN -->|"Publish event"| KAFKA["Kafka<br>'Transaction Completed'"]
+
+        KAFKA --> SMS["SMS Service<br>Subscribes"]
+        KAFKA --> EMAIL["Email Service<br>Subscribes"]
+        KAFKA --> FRAUD["Fraud Service<br>Subscribes"]
+        KAFKA --> REPORT["Reporting Service<br>Subscribes"]
+
+        SMS_DOWN["SMS Service DOWN"] -->|"Transaction still succeeds!<br>SMS sent when service recovers"| OK["✓"]
+    end
+
+    style KAFKA fill:#ffd93d
+    style OK fill:#4ecdc4

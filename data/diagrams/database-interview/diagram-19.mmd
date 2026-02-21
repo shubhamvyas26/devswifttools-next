@@ -1,0 +1,16 @@
+flowchart TB
+    subgraph "Pull Model (Fan-out on read)"
+        PULL["User requests feed"]
+        PULL --> GET["Get all followed users"]
+        GET --> QUERY["Query recent posts from each"]
+        QUERY --> MERGE["Merge and sort"]
+    end
+
+    subgraph "Push Model (Fan-out on write)"
+        POST["User creates post"]
+        POST --> FANOUT["For each follower"]
+        FANOUT --> WRITE["Write to follower's feed cache"]
+    end
+
+    style PULL fill:#4ecdc4
+    style POST fill:#ffd93d

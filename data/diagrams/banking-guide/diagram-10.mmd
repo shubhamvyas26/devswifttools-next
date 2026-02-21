@@ -1,0 +1,56 @@
+sequenceDiagram
+    participant R as Rahul's Browser
+    participant LB as Load Balancer
+    participant API as API Gateway
+    participant SVC as Banking Service
+    participant REDIS as Redis Cache
+    participant PG as PostgreSQL
+    participant KAFKA as Kafka
+    participant NOTIFY as Notification Service
+
+    R->>LB: Transfer ₹5000 to Priya
+    LB->>API: Forward request
+
+    Note over API: Verify Rahul's login token
+    Note over API: Check rate limits
+
+    API->>SVC: Process transfer request
+
+    Note over SVC: Generate unique transaction ID
+    Note over SVC: Check idempotency (is this a retry?)
+
+    SVC->>REDIS: Get Rahul's cached balance
+    REDIS-->>SVC: ₹10,000 available
+
+    Note over SVC: Preliminary check: ₹10,000 > ₹5,000 ✓
+
+    SVC->>PG: BEGIN TRANSACTION (Serializable)
+
+    SVC->>PG: Lock Rahul's account FOR UPDATE
+    SVC->>PG: Lock Priya's account FOR UPDATE
+
+    Note over PG: Both accounts locked
+
+    SVC->>PG: Verify Rahul has ₹5000 (actual DB check)
+    PG-->>SVC: Yes, balance = ₹10,000
+
+    SVC->>PG: Debit Rahul: ₹10,000 → ₹5,000
+    SVC->>PG: Credit Priya: ₹8,000 → ₹13,000
+    SVC->>PG: Create transaction records
+    SVC->>PG: Create ledger entries
+
+    SVC->>PG: COMMIT TRANSACTION
+
+    Note over PG: All changes permanent
+
+    SVC->>REDIS: Invalidate Rahul's balance cache
+    SVC->>REDIS: Invalidate Priya's balance cache
+
+    SVC->>KAFKA: Publish "transfer completed" event
+
+    KAFKA->>NOTIFY: Send notifications
+
+    Note over NOTIFY: SMS to Rahul: "₹5000 debited"
+    Note over NOTIFY: SMS to Priya: "₹5000 credited"
+
+    SVC-->>R: Transfer successful!

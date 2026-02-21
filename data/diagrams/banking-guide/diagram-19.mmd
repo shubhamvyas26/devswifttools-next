@@ -1,0 +1,14 @@
+flowchart TB
+    subgraph "Idempotency in Action"
+        R1["Request 1<br>IdempotencyKey: abc123<br>Amount: ₹5000"]
+        R2["Request 2 (Retry)<br>IdempotencyKey: abc123<br>Amount: ₹5000"]
+
+        R1 -->|"First time seeing abc123"| PROCESS["Process Transfer"]
+        PROCESS --> SAVE["Save result with key abc123"]
+
+        R2 -->|"Already seen abc123"| LOOKUP["Lookup saved result"]
+        LOOKUP --> RETURN["Return same result<br>No double transfer!"]
+    end
+
+    style PROCESS fill:#4ecdc4
+    style RETURN fill:#ffd93d

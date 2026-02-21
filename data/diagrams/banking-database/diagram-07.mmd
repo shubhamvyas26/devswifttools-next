@@ -1,0 +1,22 @@
+flowchart TB
+    subgraph "Sharding by Account Number Range"
+        ROUTER["Shard Router"]
+
+        S1["Shard 1<br>Accounts: 0001-2500<br>Mumbai DC"]
+        S2["Shard 2<br>Accounts: 2501-5000<br>Delhi DC"]
+        S3["Shard 3<br>Accounts: 5001-7500<br>Bangalore DC"]
+        S4["Shard 4<br>Accounts: 7501-9999<br>Chennai DC"]
+
+        ROUTER --> S1 & S2 & S3 & S4
+
+        S1 --> S1R["Replicas"]
+        S2 --> S2R["Replicas"]
+        S3 --> S3R["Replicas"]
+        S4 --> S4R["Replicas"]
+    end
+
+    style ROUTER fill:#ffd93d
+    style S1 fill:#4ecdc4
+    style S2 fill:#4ecdc4
+    style S3 fill:#4ecdc4
+    style S4 fill:#4ecdc4

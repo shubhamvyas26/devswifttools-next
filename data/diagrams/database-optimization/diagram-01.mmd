@@ -1,0 +1,21 @@
+flowchart TD
+    subgraph "Root Causes of Slow Databases"
+        S["Slow Queries"] --> SC["Scanning Too Much Data"]
+        S --> LC["Lock Contention"]
+        S --> RE["Resource Exhaustion"]
+        S --> NL["Network Latency"]
+    end
+
+    SC --> I["Solution: Indexing"]
+    LC --> O["Solution: Optimistic Locking"]
+    RE --> V["Solution: Vertical/Horizontal Scaling"]
+    NL --> B["Solution: Batching & Caching"]
+
+    style SC fill:#ff6b6b
+    style LC fill:#ff6b6b
+    style RE fill:#ff6b6b
+    style NL fill:#ff6b6b
+    style I fill:#4ecdc4
+    style O fill:#4ecdc4
+    style V fill:#4ecdc4
+    style B fill:#4ecdc4

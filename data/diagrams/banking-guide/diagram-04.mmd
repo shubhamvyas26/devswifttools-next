@@ -1,0 +1,32 @@
+flowchart TB
+    subgraph "ACCOUNTS TABLE - The Money Container"
+        direction TB
+        H["🏦 ACCOUNTS"]
+
+        subgraph "Identity"
+            A1["account_id: System identifier"]
+            A2["account_number: 'Your A/C: 1234567890'"]
+        end
+
+        subgraph "Ownership"
+            A3["customer_id: Who owns this?"]
+            A4["branch_id: Which branch?"]
+            A5["account_type_id: Savings? Current? FD?"]
+        end
+
+        subgraph "Money"
+            A6["balance: Total money in account"]
+            A7["available_balance: Money you can actually use"]
+            A8["hold_amount: Money frozen (cheque clearing, etc.)"]
+        end
+
+        subgraph "Safety"
+            A9["version: For preventing race conditions"]
+            A10["status: ACTIVE, FROZEN, DORMANT, CLOSED"]
+        end
+    end
+
+    H --> Identity --> Ownership --> Money --> Safety
+
+    style H fill:#4ecdc4
+    style Money fill:#ff6b6b

@@ -1,0 +1,19 @@
+flowchart LR
+    subgraph "Without Partitioning"
+        BIG["One Giant Table<br>3.65 Billion Rows<br>Slow queries<br>Backup takes hours"]
+    end
+
+    subgraph "With Partitioning"
+        P1["Jan 2024<br>300M rows"]
+        P2["Feb 2024<br>280M rows"]
+        P3["Mar 2024<br>310M rows"]
+        PN["...<br>..."]
+    end
+
+    BIG -->|"Split by Month"| P1
+    P1 --> P2 --> P3 --> PN
+
+    style BIG fill:#ff6b6b
+    style P1 fill:#4ecdc4
+    style P2 fill:#4ecdc4
+    style P3 fill:#4ecdc4

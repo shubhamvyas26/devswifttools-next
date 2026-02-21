@@ -1,0 +1,21 @@
+flowchart TD
+    START["Database Design Interview"] --> REQ["1. Gather Requirements"]
+    REQ --> FUNC["Functional:<br>Entities, Relationships,<br>Access Patterns"]
+    REQ --> NFUNC["Non-Functional:<br>Scale, Latency,<br>Availability, Consistency"]
+
+    FUNC --> DESIGN["2. Design Phase"]
+    NFUNC --> DESIGN
+
+    DESIGN --> CHOICE["Choose Database Type"]
+    DESIGN --> SCHEMA["Design Schema"]
+    DESIGN --> INDEX["Plan Indexes"]
+
+    CHOICE --> SCALE["3. Scaling Strategy"]
+    SCHEMA --> SCALE
+    INDEX --> SCALE
+
+    SCALE --> OPS["4. Operational Concerns"]
+
+    style REQ fill:#4ecdc4
+    style DESIGN fill:#ffd93d
+    style SCALE fill:#ff6b6b

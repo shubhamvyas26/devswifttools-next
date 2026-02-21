@@ -1,0 +1,27 @@
+flowchart TD
+    subgraph "Transaction Edge Cases"
+        START["Transfer Request"] --> IDEM{"Idempotency<br>Check"}
+        IDEM -->|"Duplicate"| RETURN["Return Cached Result"]
+        IDEM -->|"New"| VALID{"Validate<br>Request"}
+
+        VALID -->|"Invalid"| REJECT["Reject"]
+        VALID -->|"Valid"| LOCK{"Lock<br>Accounts"}
+
+        LOCK -->|"Lock Failed"| RETRY["Retry with Backoff"]
+        LOCK -->|"Locked"| BAL{"Check<br>Balance"}
+
+        BAL -->|"Insufficient"| ROLLBACK["Rollback"]
+        BAL -->|"OK"| LIMIT{"Check<br>Limits"}
+
+        LIMIT -->|"Exceeded"| ROLLBACK
+        LIMIT -->|"OK"| EXEC["Execute Transfer"]
+
+        EXEC -->|"Success"| COMMIT["Commit"]
+        EXEC -->|"Failure"| ROLLBACK
+
+        COMMIT --> NOTIFY["Async Notifications"]
+    end
+
+    style COMMIT fill:#4ecdc4
+    style ROLLBACK fill:#ff6b6b
+    style RETRY fill:#ffd93d

@@ -1,0 +1,18 @@
+flowchart TB
+    subgraph "CUSTOMERS TABLE"
+        direction TB
+        H["🧑 CUSTOMERS"]
+        F1["customer_id: Unique number for each customer"]
+        F2["customer_number: Human-readable ID like 'CUST0001234'"]
+        F3["first_name, last_name: Their name"]
+        F4["pan_number: Tax ID (encrypted!)"]
+        F5["aadhaar_hash: ID proof (only hash stored, not actual number)"]
+        F6["phone, email: Contact details"]
+        F7["status: ACTIVE, SUSPENDED, CLOSED"]
+        F8["kyc_status: Is their identity verified?"]
+        F9["risk_category: LOW, NORMAL, HIGH, PEP"]
+    end
+
+    H --> F1 --> F2 --> F3 --> F4 --> F5 --> F6 --> F7 --> F8 --> F9
+
+    style H fill:#4ecdc4

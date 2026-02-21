@@ -1,0 +1,25 @@
+flowchart TB
+    subgraph "Document Stores"
+        DOC["MongoDB, CouchDB"]
+        DOC_USE["Use: Flexible schemas,<br>content management,<br>catalogs"]
+    end
+
+    subgraph "Key-Value Stores"
+        KV["Redis, DynamoDB"]
+        KV_USE["Use: Caching, sessions,<br>simple lookups,<br>high throughput"]
+    end
+
+    subgraph "Wide-Column Stores"
+        WC["Cassandra, HBase"]
+        WC_USE["Use: Time-series,<br>IoT data, logs,<br>write-heavy"]
+    end
+
+    subgraph "Graph Databases"
+        GRAPH["Neo4j, Neptune"]
+        GRAPH_USE["Use: Social networks,<br>recommendations,<br>fraud detection"]
+    end
+
+    style DOC fill:#4ecdc4
+    style KV fill:#ffd93d
+    style WC fill:#ff6b6b
+    style GRAPH fill:#95e1d3

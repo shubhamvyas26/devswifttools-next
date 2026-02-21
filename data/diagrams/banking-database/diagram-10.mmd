@@ -1,0 +1,16 @@
+flowchart TB
+    subgraph "Security Layers"
+        N["Network Security<br>VPC, Security Groups, WAF"]
+        T["Transport Security<br>TLS 1.3, mTLS"]
+        A["Application Security<br>AuthN, AuthZ, Input Validation"]
+        D["Data Security<br>Encryption at Rest, Field-level"]
+        AU["Audit & Monitoring<br>Logs, Alerts, SIEM"]
+    end
+
+    N --> T --> A --> D --> AU
+
+    style N fill:#4ecdc4
+    style T fill:#4ecdc4
+    style A fill:#ffd93d
+    style D fill:#ff6b6b
+    style AU fill:#95e1d3

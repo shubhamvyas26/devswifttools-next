@@ -1,0 +1,12 @@
+flowchart LR
+    subgraph "Backup Tiers"
+        T1["Continuous WAL<br>Every transaction logged<br>RPO: 0"]
+        T2["Hourly Incremental<br>Changes since last backup"]
+        T3["Daily Full Backup<br>Complete database copy"]
+        T4["Weekly Archive<br>To cold storage (Glacier)"]
+    end
+
+    T1 --> T2 --> T3 --> T4
+
+    style T1 fill:#4ecdc4
+    style T4 fill:#ffd93d
