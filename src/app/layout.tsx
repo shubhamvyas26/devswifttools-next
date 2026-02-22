@@ -6,6 +6,7 @@ import { Navbar } from "@/components/common/Navbar";
 import { StructuredData } from "@/components/seo/StructuredData";
 import { ToastContainer } from "@/components/common/ToastContainer";
 import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next"
 // Load fonts with Next.js optimization (better performance than link tags)
 const inter = Inter({
   subsets: ["latin"],
@@ -206,6 +207,7 @@ export default function RootLayout({
           <Navbar />
           <main className="mt-12">{children}</main>
           <Analytics />
+          <SpeedInsights />
           <ToastContainer />
         </Providers>
       </body>
