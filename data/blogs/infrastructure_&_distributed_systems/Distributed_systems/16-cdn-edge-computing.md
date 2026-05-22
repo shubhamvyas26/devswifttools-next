@@ -1,490 +1,687 @@
 ---
 title: "CDN and Edge Computing"
-description: "Content delivery networks, edge caching, geo-distribution, and reducing global latency."
+description: "Content delivery networks, edge caching, geo-distribution, edge computing patterns, and reducing global latency for distributed systems."
 topic: "distributed-systems"
 category: "system-design"
 difficulty: "intermediate"
-tags: ["cdn", "edge-computing", "latency", "global-systems"]
+tags: ["cdn", "edge-computing", "latency", "global-systems", "caching", "geo-distribution"]
 date: "2024-02-16"
 author: "DevSwiftTools"
-readtime: "35"
+readtime: "45"
 ---
+
 # Module 16: CDN and Edge Computing
 
-## What is a CDN?
+---
 
-A Content Delivery Network (CDN) is a geographically distributed network of servers that delivers content to users from the nearest location.
+## 🔥 The Problem
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                     CDN OVERVIEW                                │
-├─────────────────────────────────────────────────────────────────┤
-│                                                                 │
-│  WITHOUT CDN:                                                   │
-│  ┌───────────────────────────────────────────────────────┐     │
-│  │                                                       │     │
-│  │  User (Tokyo) ─────────── 150ms ─────────► Origin    │     │
-│  │                                           (New York)  │     │
-│  │  User (London) ──────────  80ms ─────────►           │     │
-│  │                                                       │     │
-│  │  User (Sydney) ────────── 200ms ─────────►           │     │
-│  │                                                       │     │
-│  └───────────────────────────────────────────────────────┘     │
-│                                                                 │
-│  WITH CDN:                                                      │
-│  ┌───────────────────────────────────────────────────────┐     │
-│  │                                                       │     │
-│  │  User (Tokyo) ──── 10ms ───► Edge (Tokyo)            │     │
-│  │                                    │                  │     │
-│  │  User (London) ── 15ms ──► Edge (London)             │     │
-│  │                                    │ (cache miss)     │     │
-│  │  User (Sydney) ── 12ms ──► Edge (Sydney)             │     │
-│  │                                    │                  │     │
-│  │                                    ▼                  │     │
-│  │                              Origin (New York)        │     │
-│  │                                                       │     │
-│  └───────────────────────────────────────────────────────┘     │
-│                                                                 │
-│  Benefits:                                                      │
-│  ┌───────────────────────────────────────────────────────┐     │
-│  │ • Lower latency (closer to users)                     │     │
-│  │ • Reduced origin load                                 │     │
-│  │ • DDoS protection                                     │     │
-│  │ • Global availability                                 │     │
-│  │ • SSL/TLS termination at edge                         │     │
-│  │ • Bandwidth cost savings                              │     │
-│  └───────────────────────────────────────────────────────┘     │
-│                                                                 │
-└─────────────────────────────────────────────────────────────────┘
-```
+Your e-commerce site serves customers globally. A user in Tokyo loads your product page. The request travels 15,000 kilometers to your servers in Virginia. Round-trip time: 180ms minimum (speed of light through fiber). Add server processing, database queries, and rendering—the page takes 2.5 seconds to load.
+
+Meanwhile, your competitor serves the same page in 400ms. Their secret: the content was already waiting 50ms away from that Tokyo user.
+
+**Real latency impact:**
+
+| User Location | Distance to Virginia | Min RTT (Physics) | Actual RTT | With CDN |
+|---------------|---------------------|-------------------|------------|----------|
+| New York | 400 km | 4ms | 15ms | 15ms (origin) |
+| London | 5,900 km | 60ms | 85ms | 12ms |
+| Tokyo | 10,900 km | 110ms | 180ms | 8ms |
+| Sydney | 15,900 km | 160ms | 220ms | 15ms |
+| São Paulo | 7,600 km | 76ms | 140ms | 18ms |
+
+**The cascade effect of latency:**
+- Every 100ms of added latency costs 1% conversion (Amazon study)
+- A 2-second delay increases bounce rate by 103% (Google study)
+- Mobile users on 4G add another 80-150ms network latency
+
+**Origin server problems at global scale:**
+- Single point of failure for the entire world
+- Bandwidth costs concentrated at one location
+- Server overload during traffic spikes
+- No geographic resilience
 
 ---
 
-## CDN Architecture
+## 💡 Inspiration
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                  CDN ARCHITECTURE                               │
-├─────────────────────────────────────────────────────────────────┤
-│                                                                 │
-│                    ┌─────────────────┐                         │
-│                    │  DNS (GeoDNS)   │                         │
-│                    └────────┬────────┘                         │
-│                             │                                   │
-│           ┌─────────────────┼─────────────────┐                │
-│           │                 │                 │                │
-│           ▼                 ▼                 ▼                │
-│     ┌──────────┐     ┌──────────┐     ┌──────────┐            │
-│     │  Edge    │     │  Edge    │     │  Edge    │            │
-│     │  PoP 1   │     │  PoP 2   │     │  PoP 3   │            │
-│     │ (London) │     │ (Tokyo)  │     │ (Sydney) │            │
-│     └────┬─────┘     └────┬─────┘     └────┬─────┘            │
-│          │                │                │                   │
-│          │       (Cache Miss - fetch from origin)              │
-│          │                │                │                   │
-│          └────────────────┼────────────────┘                   │
-│                           │                                     │
-│                    ┌──────▼──────┐                             │
-│                    │   Shield    │  (Optional mid-tier cache)  │
-│                    │   PoP       │                             │
-│                    └──────┬──────┘                             │
-│                           │                                     │
-│                    ┌──────▼──────┐                             │
-│                    │   Origin    │                             │
-│                    │   Server    │                             │
-│                    └─────────────┘                             │
-│                                                                 │
-│  Components:                                                    │
-│  ┌───────────────────────────────────────────────────────┐     │
-│  │ PoP (Point of Presence): Edge server location         │     │
-│  │ Edge Server: Caches and serves content                │     │
-│  │ Shield: Mid-tier cache protecting origin              │     │
-│  │ Origin: Source of truth for content                   │     │
-│  │ GeoDNS: Routes users to nearest PoP                   │     │
-│  └───────────────────────────────────────────────────────┘     │
-│                                                                 │
-└─────────────────────────────────────────────────────────────────┘
-```
+The solution came from content distribution networks, first deployed by Akamai in 1998. The insight was simple: if you can't make light travel faster, bring the content closer.
+
+**Evolution of content delivery:**
+
+| Era | Approach | Latency | Problems |
+|-----|----------|---------|----------|
+| **1995** | Single server | 200-500ms | Single point of failure |
+| **1998** | Mirror sites | 100-200ms | Manual sync, stale content |
+| **2000** | CDN caching | 20-50ms | Static content only |
+| **2010** | Dynamic CDN | 10-30ms | Cache invalidation complexity |
+| **2018** | Edge computing | 5-15ms | Code at the edge, not just content |
+| **2023** | Edge-native | 1-10ms | Full applications at edge |
+
+**Key insight**: Moving from "content near users" to "computation near users" opened new possibilities—authentication, personalization, and real-time decisions happening milliseconds from users instead of continents away.
 
 ---
 
-## Content Types and Caching
+## 🛠️ The Solution
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                 WHAT TO CACHE ON CDN                            │
-├─────────────────────────────────────────────────────────────────┤
-│                                                                 │
-│  STATIC CONTENT (Always cache):                                │
-│  ┌───────────────────────────────────────────────────────┐     │
-│  │ • Images (JPEG, PNG, WebP, SVG)                       │     │
-│  │ • CSS files                                           │     │
-│  │ • JavaScript files                                    │     │
-│  │ • Fonts (WOFF, WOFF2)                                 │     │
-│  │ • Videos (MP4, WebM)                                  │     │
-│  │ • Static HTML                                         │     │
-│  │                                                       │     │
-│  │ Cache-Control: public, max-age=31536000, immutable    │     │
-│  └───────────────────────────────────────────────────────┘     │
-│                                                                 │
-│  DYNAMIC CONTENT (Cache with care):                            │
-│  ┌───────────────────────────────────────────────────────┐     │
-│  │ • API responses (product listings, search results)    │     │
-│  │ • Personalized pages (can use Edge Side Includes)     │     │
-│  │ • HTML pages                                          │     │
-│  │                                                       │     │
-│  │ Cache-Control: public, max-age=60, s-maxage=300       │     │
-│  │ (Browser: 1 min, CDN: 5 min)                          │     │
-│  └───────────────────────────────────────────────────────┘     │
-│                                                                 │
-│  NEVER CACHE:                                                  │
-│  ┌───────────────────────────────────────────────────────┐     │
-│  │ • User-specific data (cart, profile)                  │     │
-│  │ • Authentication endpoints                            │     │
-│  │ • POST/PUT/DELETE requests                            │     │
-│  │ • Real-time data                                      │     │
-│  │                                                       │     │
-│  │ Cache-Control: private, no-store                      │     │
-│  └───────────────────────────────────────────────────────┘     │
-│                                                                 │
-└─────────────────────────────────────────────────────────────────┘
-```
+A Content Delivery Network (CDN) is a geographically distributed network of servers that delivers content from locations nearest to users. Edge computing extends this by running application code at those same edge locations.
+
+**CDN architecture overview:**
+
+| Component | Role | Count (Major CDN) |
+|-----------|------|-------------------|
+| **PoP (Point of Presence)** | Edge server clusters | 200-300 locations |
+| **Edge Server** | Cache + serve content | 10-100 per PoP |
+| **Origin Shield** | Mid-tier cache, protects origin | 5-10 regions |
+| **Origin Server** | Source of truth | Your infrastructure |
+| **GeoDNS** | Routes users to nearest PoP | Distributed |
+| **Control Plane** | Config, purge, analytics | Centralized |
+
+**What CDNs cache:**
+
+| Content Type | Cache Duration | Strategy |
+|--------------|----------------|----------|
+| Static assets (JS, CSS, images) | 1 year | Immutable with hash |
+| HTML pages | 0-5 minutes | stale-while-revalidate |
+| API responses (lists) | 1-5 minutes | Vary by Accept-Language |
+| User-specific data | Never | no-store |
+| Real-time data | Never | Bypass CDN |
 
 ---
 
-## Cache-Control Headers
+## 🔍 Detailed Explanation
+
+### CDN Request Flow
+
+When a user requests content, the CDN intercepts and potentially serves it without touching your origin:
 
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│               CACHE-CONTROL HEADERS                             │
-├─────────────────────────────────────────────────────────────────┤
-│                                                                 │
-│  Directives:                                                    │
-│  ┌───────────────────────────────────────────────────────┐     │
-│  │ public      : Can be cached by CDN and browsers       │     │
-│  │ private     : Only browser cache, not CDN             │     │
-│  │ no-cache    : Must revalidate before using cached     │     │
-│  │ no-store    : Don't cache at all                      │     │
-│  │ max-age=N   : Cache for N seconds                     │     │
-│  │ s-maxage=N  : CDN cache for N seconds (overrides)     │     │
-│  │ immutable   : Content will never change               │     │
-│  │ stale-while-revalidate=N : Serve stale while updating │     │
-│  │ stale-if-error=N : Serve stale if origin fails        │     │
-│  └───────────────────────────────────────────────────────┘     │
-│                                                                 │
-│  Common Patterns:                                               │
-│                                                                 │
-│  Versioned static files (app.v1.2.3.js):                       │
-│  Cache-Control: public, max-age=31536000, immutable            │
-│                                                                 │
-│  Frequently updated content:                                    │
-│  Cache-Control: public, max-age=0, s-maxage=60,                │
-│                 stale-while-revalidate=300                      │
-│                                                                 │
-│  User-specific content:                                        │
-│  Cache-Control: private, max-age=0, no-store                   │
-│                                                                 │
-│  API responses (list endpoints):                               │
-│  Cache-Control: public, max-age=60,                            │
-│                 stale-if-error=300                              │
-│                                                                 │
-└─────────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           CDN REQUEST FLOW                                  │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│  User in Tokyo                                                              │
+│       │                                                                     │
+│       │ 1. DNS Query: cdn.example.com                                       │
+│       ▼                                                                     │
+│  ┌─────────────┐                                                           │
+│  │   GeoDNS    │ ──► Returns IP of Tokyo PoP                               │
+│  └─────────────┘                                                           │
+│       │                                                                     │
+│       │ 2. Request to Tokyo PoP (8ms RTT)                                  │
+│       ▼                                                                     │
+│  ┌─────────────────────────────────────────────────────────┐               │
+│  │                    TOKYO POP                             │               │
+│  │  ┌───────────┐                                           │               │
+│  │  │   Edge    │◄── Cache HIT? ────► Return cached (8ms)  │               │
+│  │  │   Cache   │                                           │               │
+│  │  └─────┬─────┘                                           │               │
+│  │        │ Cache MISS                                      │               │
+│  │        ▼                                                 │               │
+│  │  ┌───────────┐                                           │               │
+│  │  │  Shield   │◄── Shield HIT? ──► Return + cache locally│               │
+│  │  │   Check   │                                           │               │
+│  │  └─────┬─────┘                                           │               │
+│  │        │ Shield MISS                                     │               │
+│  └────────┼─────────────────────────────────────────────────┘               │
+│           │                                                                 │
+│           │ 3. Fetch from Origin Shield (Singapore, 60ms)                   │
+│           ▼                                                                 │
+│  ┌─────────────────────────────────────────────────────────┐               │
+│  │               SINGAPORE SHIELD                           │               │
+│  │  ┌───────────┐                                           │               │
+│  │  │  Shield   │◄── Cache HIT? ──► Return to Edge (68ms)  │               │
+│  │  │   Cache   │                                           │               │
+│  │  └─────┬─────┘                                           │               │
+│  │        │ Cache MISS                                      │               │
+│  └────────┼─────────────────────────────────────────────────┘               │
+│           │                                                                 │
+│           │ 4. Fetch from Origin (Virginia, 180ms)                          │
+│           ▼                                                                 │
+│  ┌─────────────────────────────────────────────────────────┐               │
+│  │                    ORIGIN (Virginia)                     │               │
+│  │  Generate response ──► Return to Shield ──► Edge ──► User│               │
+│  │  Total time on miss: 180 + 60 + 8 + processing = ~300ms │               │
+│  └─────────────────────────────────────────────────────────┘               │
+│                                                                             │
+│  Subsequent requests: 8ms (edge hit)                                        │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-### Setting Cache Headers in Go
+### Cache-Control Headers Deep Dive
 
-```go
-package main
-
-import (
-    "fmt"
-    "net/http"
-    "path/filepath"
-    "strings"
-    "time"
-)
-
-// CacheControl generates Cache-Control header value
-type CacheControl struct {
-    Public              bool
-    Private             bool
-    MaxAge              time.Duration
-    SMaxAge             time.Duration
-    NoCache             bool
-    NoStore             bool
-    Immutable           bool
-    StaleWhileRevalidate time.Duration
-    StaleIfError        time.Duration
-}
-
-func (c CacheControl) String() string {
-    var parts []string
-
-    if c.NoStore {
-        return "no-store"
-    }
-
-    if c.NoCache {
-        parts = append(parts, "no-cache")
-    }
-
-    if c.Public {
-        parts = append(parts, "public")
-    } else if c.Private {
-        parts = append(parts, "private")
-    }
-
-    if c.MaxAge > 0 {
-        parts = append(parts, fmt.Sprintf("max-age=%d", int(c.MaxAge.Seconds())))
-    }
-
-    if c.SMaxAge > 0 {
-        parts = append(parts, fmt.Sprintf("s-maxage=%d", int(c.SMaxAge.Seconds())))
-    }
-
-    if c.Immutable {
-        parts = append(parts, "immutable")
-    }
-
-    if c.StaleWhileRevalidate > 0 {
-        parts = append(parts, fmt.Sprintf("stale-while-revalidate=%d",
-            int(c.StaleWhileRevalidate.Seconds())))
-    }
-
-    if c.StaleIfError > 0 {
-        parts = append(parts, fmt.Sprintf("stale-if-error=%d",
-            int(c.StaleIfError.Seconds())))
-    }
-
-    return strings.Join(parts, ", ")
-}
-
-// Predefined cache policies
-var (
-    // Immutable static assets (hashed filenames)
-    ImmutableAssets = CacheControl{
-        Public:    true,
-        MaxAge:    365 * 24 * time.Hour,
-        Immutable: true,
-    }
-
-    // Short-lived dynamic content
-    DynamicContent = CacheControl{
-        Public:               true,
-        MaxAge:               0,
-        SMaxAge:              60 * time.Second,
-        StaleWhileRevalidate: 5 * time.Minute,
-    }
-
-    // API list endpoints
-    APIListResponse = CacheControl{
-        Public:       true,
-        MaxAge:       60 * time.Second,
-        StaleIfError: 5 * time.Minute,
-    }
-
-    // Private user data
-    PrivateUserData = CacheControl{
-        Private: true,
-        NoStore: true,
-    }
-)
-
-// CacheMiddleware sets appropriate cache headers
-func CacheMiddleware(next http.Handler) http.Handler {
-    return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-        // Determine cache policy based on path
-        cc := getCachePolicy(r.URL.Path)
-        w.Header().Set("Cache-Control", cc.String())
-
-        // Add Vary header for content negotiation
-        w.Header().Set("Vary", "Accept-Encoding")
-
-        next.ServeHTTP(w, r)
-    })
-}
-
-func getCachePolicy(path string) CacheControl {
-    ext := filepath.Ext(path)
-
-    // Static assets with hash in filename
-    if isHashedAsset(path) {
-        return ImmutableAssets
-    }
-
-    // Static assets without hash
-    switch ext {
-    case ".js", ".css", ".woff", ".woff2":
-        return CacheControl{
-            Public: true,
-            MaxAge: 24 * time.Hour,
-        }
-    case ".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg":
-        return CacheControl{
-            Public: true,
-            MaxAge: 7 * 24 * time.Hour,
-        }
-    }
-
-    // API endpoints
-    if strings.HasPrefix(path, "/api/") {
-        if strings.Contains(path, "/user/") || strings.Contains(path, "/cart/") {
-            return PrivateUserData
-        }
-        return APIListResponse
-    }
-
-    // HTML pages
-    return DynamicContent
-}
-
-func isHashedAsset(path string) bool {
-    // Match patterns like: app.abc123.js, style.def456.css
-    parts := strings.Split(filepath.Base(path), ".")
-    if len(parts) >= 3 {
-        hash := parts[len(parts)-2]
-        return len(hash) >= 6 && len(hash) <= 32
-    }
-    return false
-}
-
-// Handler example with custom caching
-func ProductsHandler(w http.ResponseWriter, r *http.Request) {
-    // Set cache headers for product listing
-    w.Header().Set("Cache-Control", "public, max-age=60, s-maxage=300, stale-while-revalidate=600")
-    w.Header().Set("Vary", "Accept-Encoding, Accept-Language")
-
-    // Set ETag for conditional requests
-    etag := generateETag(getProductsLastModified())
-    w.Header().Set("ETag", etag)
-
-    // Check If-None-Match
-    if r.Header.Get("If-None-Match") == etag {
-        w.WriteHeader(http.StatusNotModified)
-        return
-    }
-
-    // Return products
-    w.Header().Set("Content-Type", "application/json")
-    w.Write([]byte(`{"products": [...]}`))
-}
-
-func generateETag(t time.Time) string {
-    return fmt.Sprintf(`"%d"`, t.UnixNano())
-}
-
-func getProductsLastModified() time.Time {
-    return time.Now() // In practice, track actual modification time
-}
-```
-
----
-
-## CDN Cache Invalidation
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│               CDN CACHE INVALIDATION                            │
-├─────────────────────────────────────────────────────────────────┤
-│                                                                 │
-│  Methods:                                                       │
-│                                                                 │
-│  1. PURGE (Immediate invalidation)                             │
-│  ┌───────────────────────────────────────────────────────┐     │
-│  │ DELETE /purge/path/to/file                            │     │
-│  │                                                       │     │
-│  │ Pros: Immediate effect                                │     │
-│  │ Cons: Rate limits, costs, propagation delay           │     │
-│  └───────────────────────────────────────────────────────┘     │
-│                                                                 │
-│  2. VERSION/HASH IN URL                                        │
-│  ┌───────────────────────────────────────────────────────┐     │
-│  │ /static/app.v1.2.3.js → /static/app.v1.2.4.js        │     │
-│  │ /images/logo.abc123.png                               │     │
-│  │                                                       │     │
-│  │ Pros: No purge needed, immutable caching              │     │
-│  │ Cons: Requires build process, HTML must update        │     │
-│  └───────────────────────────────────────────────────────┘     │
-│                                                                 │
-│  3. SHORT TTL + REVALIDATION                                   │
-│  ┌───────────────────────────────────────────────────────┐     │
-│  │ Cache-Control: max-age=60, stale-while-revalidate=300 │     │
-│  │                                                       │     │
-│  │ CDN serves stale while fetching fresh content         │     │
-│  │                                                       │     │
-│  │ Pros: Always fresh within TTL, graceful updates       │     │
-│  │ Cons: More origin requests                            │     │
-│  └───────────────────────────────────────────────────────┘     │
-│                                                                 │
-│  4. CACHE TAGS (Surrogate Keys)                                │
-│  ┌───────────────────────────────────────────────────────┐     │
-│  │ Response: Surrogate-Key: product-123 category-shoes   │     │
-│  │ Purge: POST /purge {"tags": ["product-123"]}          │     │
-│  │                                                       │     │
-│  │ Pros: Purge related content together                  │     │
-│  │ Cons: CDN-specific, complexity                        │     │
-│  └───────────────────────────────────────────────────────┘     │
-│                                                                 │
-└─────────────────────────────────────────────────────────────────┘
-```
-
-### CDN Purge Implementation
+HTTP caching relies on `Cache-Control` headers to communicate caching policy:
 
 ```go
 package cdn
 
 import (
-    "bytes"
     "context"
-    "encoding/json"
+    "crypto/sha256"
+    "encoding/hex"
     "fmt"
     "net/http"
+    "path/filepath"
+    "strings"
+    "sync"
     "time"
 )
 
-// CDNPurger handles cache invalidation
+// CacheDirective represents a Cache-Control directive
+type CacheDirective struct {
+    Public               bool
+    Private              bool
+    NoCache              bool          // Must revalidate before using
+    NoStore              bool          // Never cache
+    MaxAge               time.Duration // Browser + CDN cache duration
+    SMaxAge              time.Duration // CDN-only cache duration (overrides MaxAge for CDN)
+    Immutable            bool          // Content will never change
+    StaleWhileRevalidate time.Duration // Serve stale while fetching fresh
+    StaleIfError         time.Duration // Serve stale if origin fails
+    MustRevalidate       bool          // Must revalidate when stale
+    ProxyRevalidate      bool          // CDN must revalidate when stale
+}
+
+// String generates the Cache-Control header value
+func (c CacheDirective) String() string {
+    if c.NoStore {
+        return "no-store"
+    }
+
+    var directives []string
+
+    if c.NoCache {
+        directives = append(directives, "no-cache")
+    }
+
+    if c.Public {
+        directives = append(directives, "public")
+    } else if c.Private {
+        directives = append(directives, "private")
+    }
+
+    if c.MaxAge > 0 {
+        directives = append(directives, fmt.Sprintf("max-age=%d", int(c.MaxAge.Seconds())))
+    } else if c.MaxAge == 0 && !c.NoCache && !c.NoStore {
+        directives = append(directives, "max-age=0")
+    }
+
+    if c.SMaxAge > 0 {
+        directives = append(directives, fmt.Sprintf("s-maxage=%d", int(c.SMaxAge.Seconds())))
+    }
+
+    if c.Immutable {
+        directives = append(directives, "immutable")
+    }
+
+    if c.MustRevalidate {
+        directives = append(directives, "must-revalidate")
+    }
+
+    if c.ProxyRevalidate {
+        directives = append(directives, "proxy-revalidate")
+    }
+
+    if c.StaleWhileRevalidate > 0 {
+        directives = append(directives, fmt.Sprintf("stale-while-revalidate=%d", int(c.StaleWhileRevalidate.Seconds())))
+    }
+
+    if c.StaleIfError > 0 {
+        directives = append(directives, fmt.Sprintf("stale-if-error=%d", int(c.StaleIfError.Seconds())))
+    }
+
+    return strings.Join(directives, ", ")
+}
+
+// Predefined cache policies for common use cases
+var (
+    // ImmutableAsset: Static files with content hash in filename
+    // Example: app.a1b2c3d4.js, styles.x9y8z7.css
+    // Cache for 1 year, immutable (browser won't even check for updates)
+    ImmutableAsset = CacheDirective{
+        Public:    true,
+        MaxAge:    365 * 24 * time.Hour,
+        Immutable: true,
+    }
+
+    // StaticAssetNoHash: Static files without hash (logo.png, favicon.ico)
+    // Cache for 1 week, but revalidate with conditional request
+    StaticAssetNoHash = CacheDirective{
+        Public:         true,
+        MaxAge:         7 * 24 * time.Hour,
+        MustRevalidate: true,
+    }
+
+    // DynamicHTML: HTML pages that change frequently
+    // Browser: don't cache without revalidation
+    // CDN: cache for 60 seconds, serve stale for 5 min while updating
+    DynamicHTML = CacheDirective{
+        Public:               true,
+        MaxAge:               0,
+        SMaxAge:              60 * time.Second,
+        StaleWhileRevalidate: 5 * time.Minute,
+        StaleIfError:         1 * time.Hour,
+    }
+
+    // APIPublicList: Public API responses (product listings, search)
+    // Cache for 1 minute, serve stale for 5 min on error
+    APIPublicList = CacheDirective{
+        Public:       true,
+        MaxAge:       60 * time.Second,
+        SMaxAge:      5 * time.Minute,
+        StaleIfError: 5 * time.Minute,
+    }
+
+    // APIPrivate: User-specific API responses (cart, profile)
+    // Never cache on CDN, browser can cache briefly
+    APIPrivate = CacheDirective{
+        Private:        true,
+        MaxAge:         0,
+        MustRevalidate: true,
+    }
+
+    // NeverCache: Sensitive data (auth tokens, payment info)
+    NeverCache = CacheDirective{
+        NoStore: true,
+    }
+)
+
+// CachePolicy determines caching strategy based on request/response
+type CachePolicy struct {
+    policies map[string]CacheDirective
+    mu       sync.RWMutex
+}
+
+func NewCachePolicy() *CachePolicy {
+    return &CachePolicy{
+        policies: make(map[string]CacheDirective),
+    }
+}
+
+// RegisterPolicy sets a cache policy for a path pattern
+func (cp *CachePolicy) RegisterPolicy(pattern string, directive CacheDirective) {
+    cp.mu.Lock()
+    defer cp.mu.Unlock()
+    cp.policies[pattern] = directive
+}
+
+// GetPolicy returns the appropriate cache policy for a request
+func (cp *CachePolicy) GetPolicy(r *http.Request) CacheDirective {
+    path := r.URL.Path
+    method := r.Method
+
+    // Never cache non-GET/HEAD requests
+    if method != http.MethodGet && method != http.MethodHead {
+        return NeverCache
+    }
+
+    // Check for Authorization header - private by default
+    if r.Header.Get("Authorization") != "" {
+        return APIPrivate
+    }
+
+    // Check for cookies that indicate user session
+    if _, err := r.Cookie("session"); err == nil {
+        // Has session cookie, might be user-specific
+        if !isPublicPath(path) {
+            return APIPrivate
+        }
+    }
+
+    // Check registered policies
+    cp.mu.RLock()
+    for pattern, directive := range cp.policies {
+        if matched, _ := filepath.Match(pattern, path); matched {
+            cp.mu.RUnlock()
+            return directive
+        }
+    }
+    cp.mu.RUnlock()
+
+    // Determine by file extension
+    ext := strings.ToLower(filepath.Ext(path))
+
+    // Check for hashed filename pattern: name.hash.ext
+    if isHashedFilename(path) {
+        return ImmutableAsset
+    }
+
+    switch ext {
+    case ".js", ".css", ".woff", ".woff2", ".ttf", ".eot":
+        return StaticAssetNoHash
+    case ".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg", ".ico":
+        return StaticAssetNoHash
+    case ".mp4", ".webm", ".mp3", ".ogg":
+        return CacheDirective{
+            Public: true,
+            MaxAge: 30 * 24 * time.Hour,
+        }
+    case ".html", ".htm":
+        return DynamicHTML
+    case ".json":
+        if strings.HasPrefix(path, "/api/") {
+            return APIPublicList
+        }
+        return StaticAssetNoHash
+    }
+
+    // Default for unknown content
+    return DynamicHTML
+}
+
+// isHashedFilename checks for patterns like: app.a1b2c3d4.js
+func isHashedFilename(path string) bool {
+    base := filepath.Base(path)
+    parts := strings.Split(base, ".")
+
+    if len(parts) < 3 {
+        return false
+    }
+
+    // Check if second-to-last part looks like a hash
+    potentialHash := parts[len(parts)-2]
+    if len(potentialHash) >= 6 && len(potentialHash) <= 32 {
+        // Check if it's hex characters
+        for _, c := range potentialHash {
+            if !((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')) {
+                return false
+            }
+        }
+        return true
+    }
+    return false
+}
+
+func isPublicPath(path string) bool {
+    publicPaths := []string{
+        "/api/products",
+        "/api/categories",
+        "/api/search",
+        "/api/static",
+    }
+    for _, p := range publicPaths {
+        if strings.HasPrefix(path, p) {
+            return true
+        }
+    }
+    return false
+}
+
+// CacheMiddleware applies cache headers based on policy
+type CacheMiddleware struct {
+    policy *CachePolicy
+}
+
+func NewCacheMiddleware(policy *CachePolicy) *CacheMiddleware {
+    return &CacheMiddleware{policy: policy}
+}
+
+func (cm *CacheMiddleware) Handler(next http.Handler) http.Handler {
+    return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+        directive := cm.policy.GetPolicy(r)
+
+        // Set Cache-Control header
+        w.Header().Set("Cache-Control", directive.String())
+
+        // Set Vary header for proper cache keying
+        vary := []string{"Accept-Encoding"}
+        if directive.Private {
+            vary = append(vary, "Authorization", "Cookie")
+        }
+        w.Header().Set("Vary", strings.Join(vary, ", "))
+
+        next.ServeHTTP(w, r)
+    })
+}
+```
+
+### ETag and Conditional Requests
+
+ETags enable efficient cache validation without transferring content:
+
+```go
+// ETagGenerator generates and validates ETags for responses
+type ETagGenerator struct {
+    weakETags bool // Use weak ETags (W/"...") for semantically equivalent content
+}
+
+func NewETagGenerator(weak bool) *ETagGenerator {
+    return &ETagGenerator{weakETags: weak}
+}
+
+// Generate creates an ETag from content
+func (e *ETagGenerator) Generate(content []byte) string {
+    hash := sha256.Sum256(content)
+    etag := hex.EncodeToString(hash[:8]) // Use first 8 bytes (16 hex chars)
+
+    if e.weakETags {
+        return fmt.Sprintf(`W/"%s"`, etag)
+    }
+    return fmt.Sprintf(`"%s"`, etag)
+}
+
+// GenerateFromModTime creates an ETag from modification time and size
+func (e *ETagGenerator) GenerateFromModTime(modTime time.Time, size int64) string {
+    data := fmt.Sprintf("%d-%d", modTime.UnixNano(), size)
+    hash := sha256.Sum256([]byte(data))
+    etag := hex.EncodeToString(hash[:8])
+
+    if e.weakETags {
+        return fmt.Sprintf(`W/"%s"`, etag)
+    }
+    return fmt.Sprintf(`"%s"`, etag)
+}
+
+// Match checks if client's If-None-Match header matches current ETag
+func (e *ETagGenerator) Match(clientETags, currentETag string) bool {
+    // Handle "*" (match any)
+    if clientETags == "*" {
+        return true
+    }
+
+    // Parse client ETags (can be comma-separated list)
+    for _, clientETag := range strings.Split(clientETags, ",") {
+        clientETag = strings.TrimSpace(clientETag)
+
+        // Strip weak validator prefix for comparison
+        clientCompare := strings.TrimPrefix(clientETag, `W/`)
+        currentCompare := strings.TrimPrefix(currentETag, `W/`)
+
+        if clientCompare == currentCompare {
+            return true
+        }
+    }
+
+    return false
+}
+
+// ConditionalMiddleware handles If-None-Match and If-Modified-Since
+type ConditionalMiddleware struct {
+    etagGen *ETagGenerator
+}
+
+func NewConditionalMiddleware() *ConditionalMiddleware {
+    return &ConditionalMiddleware{
+        etagGen: NewETagGenerator(false),
+    }
+}
+
+func (cm *ConditionalMiddleware) Handler(next http.Handler) http.Handler {
+    return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+        // Wrap response writer to capture response
+        wrapper := &conditionalResponseWriter{
+            ResponseWriter: w,
+            request:        r,
+            etagGen:        cm.etagGen,
+        }
+
+        next.ServeHTTP(wrapper, r)
+    })
+}
+
+type conditionalResponseWriter struct {
+    http.ResponseWriter
+    request    *http.Request
+    etagGen    *ETagGenerator
+    statusCode int
+    buffer     []byte
+    etag       string
+}
+
+func (w *conditionalResponseWriter) WriteHeader(statusCode int) {
+    w.statusCode = statusCode
+}
+
+func (w *conditionalResponseWriter) Write(data []byte) (int, error) {
+    if w.statusCode == 0 {
+        w.statusCode = http.StatusOK
+    }
+
+    // Only process successful GET/HEAD responses
+    if w.statusCode != http.StatusOK ||
+       (w.request.Method != http.MethodGet && w.request.Method != http.MethodHead) {
+        w.ResponseWriter.WriteHeader(w.statusCode)
+        return w.ResponseWriter.Write(data)
+    }
+
+    // Generate ETag
+    w.etag = w.etagGen.Generate(data)
+    w.Header().Set("ETag", w.etag)
+
+    // Check If-None-Match
+    if clientETags := w.request.Header.Get("If-None-Match"); clientETags != "" {
+        if w.etagGen.Match(clientETags, w.etag) {
+            w.ResponseWriter.WriteHeader(http.StatusNotModified)
+            return 0, nil
+        }
+    }
+
+    // Check If-Modified-Since (if Last-Modified is set)
+    if lastMod := w.Header().Get("Last-Modified"); lastMod != "" {
+        if ims := w.request.Header.Get("If-Modified-Since"); ims != "" {
+            imsTime, err1 := http.ParseTime(ims)
+            lmTime, err2 := http.ParseTime(lastMod)
+            if err1 == nil && err2 == nil && !lmTime.After(imsTime) {
+                w.ResponseWriter.WriteHeader(http.StatusNotModified)
+                return 0, nil
+            }
+        }
+    }
+
+    // Return full response
+    w.ResponseWriter.WriteHeader(w.statusCode)
+    return w.ResponseWriter.Write(data)
+}
+```
+
+### CDN Cache Invalidation
+
+When content changes, we need to invalidate CDN caches:
+
+```go
+// CDNPurger abstracts cache invalidation across CDN providers
 type CDNPurger interface {
+    // PurgeURL invalidates a single URL
     PurgeURL(ctx context.Context, url string) error
+
+    // PurgeURLs invalidates multiple URLs (batched)
     PurgeURLs(ctx context.Context, urls []string) error
+
+    // PurgeTags invalidates by surrogate key/cache tag
     PurgeTags(ctx context.Context, tags []string) error
+
+    // PurgePrefix invalidates all URLs with prefix
+    PurgePrefix(ctx context.Context, prefix string) error
+
+    // PurgeAll invalidates entire cache (dangerous!)
     PurgeAll(ctx context.Context) error
 }
 
 // CloudflarePurger implements CDN purging for Cloudflare
 type CloudflarePurger struct {
-    zoneID    string
-    apiToken  string
-    client    *http.Client
+    zoneID     string
+    apiToken   string
+    client     *http.Client
+    rateLimit  *RateLimiter
 }
 
 func NewCloudflarePurger(zoneID, apiToken string) *CloudflarePurger {
     return &CloudflarePurger{
-        zoneID:   zoneID,
-        apiToken: apiToken,
-        client:   &http.Client{Timeout: 30 * time.Second},
+        zoneID:    zoneID,
+        apiToken:  apiToken,
+        client:    &http.Client{Timeout: 30 * time.Second},
+        rateLimit: NewRateLimiter(1000, time.Minute), // 1000 purges per minute
     }
 }
 
 func (c *CloudflarePurger) PurgeURLs(ctx context.Context, urls []string) error {
-    payload := map[string][]string{"files": urls}
-    return c.purge(ctx, payload)
+    // Cloudflare allows up to 30 URLs per request
+    const batchSize = 30
+
+    for i := 0; i < len(urls); i += batchSize {
+        end := i + batchSize
+        if end > len(urls) {
+            end = len(urls)
+        }
+
+        batch := urls[i:end]
+        if err := c.purgeBatch(ctx, batch); err != nil {
+            return fmt.Errorf("failed to purge batch starting at %d: %w", i, err)
+        }
+    }
+
+    return nil
+}
+
+func (c *CloudflarePurger) purgeBatch(ctx context.Context, urls []string) error {
+    // Respect rate limits
+    if err := c.rateLimit.Wait(ctx); err != nil {
+        return err
+    }
+
+    payload := map[string]interface{}{
+        "files": urls,
+    }
+
+    return c.apiRequest(ctx, "POST", "/purge_cache", payload)
 }
 
 func (c *CloudflarePurger) PurgeTags(ctx context.Context, tags []string) error {
-    payload := map[string][]string{"tags": tags}
-    return c.purge(ctx, payload)
+    // Enterprise feature: purge by Cache-Tag header
+    payload := map[string]interface{}{
+        "tags": tags,
+    }
+
+    return c.apiRequest(ctx, "POST", "/purge_cache", payload)
+}
+
+func (c *CloudflarePurger) PurgePrefix(ctx context.Context, prefix string) error {
+    // Enterprise feature: purge by prefix
+    payload := map[string]interface{}{
+        "prefixes": []string{prefix},
+    }
+
+    return c.apiRequest(ctx, "POST", "/purge_cache", payload)
 }
 
 func (c *CloudflarePurger) PurgeAll(ctx context.Context) error {
-    payload := map[string]bool{"purge_everything": true}
-    return c.purge(ctx, payload)
+    payload := map[string]interface{}{
+        "purge_everything": true,
+    }
+
+    return c.apiRequest(ctx, "POST", "/purge_cache", payload)
 }
 
-func (c *CloudflarePurger) purge(ctx context.Context, payload interface{}) error {
-    url := fmt.Sprintf("https://api.cloudflare.com/client/v4/zones/%s/purge_cache", c.zoneID)
+func (c *CloudflarePurger) apiRequest(ctx context.Context, method, endpoint string, payload interface{}) error {
+    url := fmt.Sprintf("https://api.cloudflare.com/client/v4/zones/%s%s", c.zoneID, endpoint)
 
-    body, _ := json.Marshal(payload)
-    req, err := http.NewRequestWithContext(ctx, "POST", url, bytes.NewReader(body))
+    body, err := json.Marshal(payload)
+    if err != nil {
+        return err
+    }
+
+    req, err := http.NewRequestWithContext(ctx, method, url, bytes.NewReader(body))
     if err != nil {
         return err
     }
@@ -499,7 +696,8 @@ func (c *CloudflarePurger) purge(ctx context.Context, payload interface{}) error
     defer resp.Body.Close()
 
     if resp.StatusCode != http.StatusOK {
-        return fmt.Errorf("purge failed: %d", resp.StatusCode)
+        respBody, _ := io.ReadAll(resp.Body)
+        return fmt.Errorf("CDN API error: %d - %s", resp.StatusCode, string(respBody))
     }
 
     return nil
@@ -535,17 +733,16 @@ func (f *FastlyPurger) PurgeURL(ctx context.Context, url string) error {
     defer resp.Body.Close()
 
     if resp.StatusCode != http.StatusOK {
-        return fmt.Errorf("purge failed: %d", resp.StatusCode)
+        return fmt.Errorf("Fastly purge failed: %d", resp.StatusCode)
     }
 
     return nil
 }
 
 func (f *FastlyPurger) PurgeTags(ctx context.Context, tags []string) error {
-    // Fastly uses surrogate keys
+    // Fastly uses Surrogate-Key header for soft purge
     for _, tag := range tags {
-        url := fmt.Sprintf("https://api.fastly.com/service/%s/purge/%s",
-            f.serviceID, tag)
+        url := fmt.Sprintf("https://api.fastly.com/service/%s/purge/%s", f.serviceID, tag)
 
         req, err := http.NewRequestWithContext(ctx, "POST", url, nil)
         if err != nil {
@@ -553,6 +750,7 @@ func (f *FastlyPurger) PurgeTags(ctx context.Context, tags []string) error {
         }
 
         req.Header.Set("Fastly-Key", f.apiKey)
+        req.Header.Set("Fastly-Soft-Purge", "1") // Soft purge: mark stale, don't delete
 
         resp, err := f.client.Do(req)
         if err != nil {
@@ -561,274 +759,486 @@ func (f *FastlyPurger) PurgeTags(ctx context.Context, tags []string) error {
         resp.Body.Close()
 
         if resp.StatusCode != http.StatusOK {
-            return fmt.Errorf("purge tag %s failed: %d", tag, resp.StatusCode)
+            return fmt.Errorf("Fastly purge tag '%s' failed: %d", tag, resp.StatusCode)
         }
     }
+
     return nil
 }
 
-// Usage with product updates
-type ProductService struct {
-    db     Database
-    cdn    CDNPurger
-    cache  Cache
-}
+// CacheTagMiddleware adds cache tags to responses for granular invalidation
+type CacheTagMiddleware struct{}
 
-func (s *ProductService) UpdateProduct(ctx context.Context, product *Product) error {
-    // Update in database
-    if err := s.db.UpdateProduct(ctx, product); err != nil {
-        return err
-    }
-
-    // Invalidate caches
-    go func() {
-        bgCtx := context.Background()
-
-        // Local/Redis cache
-        s.cache.Delete(bgCtx, fmt.Sprintf("product:%d", product.ID))
-
-        // CDN cache
-        urls := []string{
-            fmt.Sprintf("https://example.com/products/%d", product.ID),
-            fmt.Sprintf("https://example.com/api/products/%d", product.ID),
+func (m *CacheTagMiddleware) Handler(next http.Handler) http.Handler {
+    return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+        // Wrap to capture tags
+        wrapper := &tagResponseWriter{
+            ResponseWriter: w,
+            tags:           []string{},
         }
-        s.cdn.PurgeURLs(bgCtx, urls)
 
-        // Or use tags
-        s.cdn.PurgeTags(bgCtx, []string{
-            fmt.Sprintf("product-%d", product.ID),
-            fmt.Sprintf("category-%d", product.CategoryID),
-        })
-    }()
+        // Store wrapper in context for handlers to add tags
+        ctx := context.WithValue(r.Context(), cacheTagWriterKey, wrapper)
 
-    return nil
+        next.ServeHTTP(wrapper, r.WithContext(ctx))
+
+        // Set cache tag headers
+        if len(wrapper.tags) > 0 {
+            // Cloudflare: Cache-Tag
+            w.Header().Set("Cache-Tag", strings.Join(wrapper.tags, ","))
+            // Fastly: Surrogate-Key
+            w.Header().Set("Surrogate-Key", strings.Join(wrapper.tags, " "))
+        }
+    })
+}
+
+type tagResponseWriter struct {
+    http.ResponseWriter
+    tags []string
+}
+
+func (w *tagResponseWriter) AddTag(tag string) {
+    w.tags = append(w.tags, tag)
+}
+
+type contextKey string
+const cacheTagWriterKey contextKey = "cacheTagWriter"
+
+// AddCacheTag adds a cache tag to the current response
+func AddCacheTag(ctx context.Context, tag string) {
+    if tw, ok := ctx.Value(cacheTagWriterKey).(*tagResponseWriter); ok {
+        tw.AddTag(tag)
+    }
+}
+
+// Example: Product handler with cache tags
+func ProductHandler(w http.ResponseWriter, r *http.Request) {
+    ctx := r.Context()
+    productID := r.URL.Query().Get("id")
+
+    // Add cache tags for granular invalidation
+    AddCacheTag(ctx, fmt.Sprintf("product-%s", productID))
+    AddCacheTag(ctx, "products")
+
+    // Fetch product...
+    product := getProduct(productID)
+
+    AddCacheTag(ctx, fmt.Sprintf("category-%s", product.CategoryID))
+
+    // Return response
+    json.NewEncoder(w).Encode(product)
 }
 ```
 
----
+### Edge Computing
 
-## Edge Computing
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                   EDGE COMPUTING                                │
-├─────────────────────────────────────────────────────────────────┤
-│                                                                 │
-│  Beyond caching: Run code at the edge                          │
-│                                                                 │
-│  Traditional CDN:                                               │
-│  Request → Edge (cache) → Origin                               │
-│                                                                 │
-│  Edge Computing:                                                │
-│  Request → Edge (compute + cache) → Origin (maybe)             │
-│                                                                 │
-│  Use Cases:                                                     │
-│  ┌───────────────────────────────────────────────────────┐     │
-│  │ 1. A/B Testing                                        │     │
-│  │    Route users to different experiences at edge       │     │
-│  │                                                       │     │
-│  │ 2. Authentication/Authorization                       │     │
-│  │    Validate JWT at edge, reject unauthorized          │     │
-│  │                                                       │     │
-│  │ 3. Geolocation                                        │     │
-│  │    Personalize content based on user location         │     │
-│  │                                                       │     │
-│  │ 4. Bot Detection                                      │     │
-│  │    Block malicious traffic before it reaches origin   │     │
-│  │                                                       │     │
-│  │ 5. Request/Response Transformation                    │     │
-│  │    Modify headers, rewrite URLs, transform content    │     │
-│  │                                                       │     │
-│  │ 6. API Gateway                                        │     │
-│  │    Rate limiting, request routing, authentication     │     │
-│  └───────────────────────────────────────────────────────┘     │
-│                                                                 │
-│  Providers:                                                     │
-│  • Cloudflare Workers                                          │
-│  • AWS Lambda@Edge / CloudFront Functions                      │
-│  • Fastly Compute@Edge                                         │
-│  • Vercel Edge Functions                                       │
-│  • Deno Deploy                                                 │
-│                                                                 │
-└─────────────────────────────────────────────────────────────────┘
-```
-
-### Edge Function Examples
+Edge computing moves computation to CDN edge locations:
 
 ```go
-// Cloudflare Workers example (JavaScript, but concepts apply)
-// This shows typical edge computing patterns
-
-package edge
-
-import (
-    "context"
-    "crypto/hmac"
-    "crypto/sha256"
-    "encoding/base64"
-    "encoding/json"
-    "net/http"
-    "strings"
-    "time"
-)
-
-// EdgeHandler represents an edge function
-type EdgeHandler interface {
+// EdgeFunction represents code running at the edge
+type EdgeFunction interface {
+    // Handle processes requests at the edge
+    // Returns response to send, or nil to continue to origin
     Handle(ctx context.Context, req *http.Request) (*http.Response, error)
 }
 
-// ABTestHandler routes users to different variants
-type ABTestHandler struct {
-    variants    []string
-    cookieName  string
-    distribution []float64 // e.g., [0.5, 0.5] for 50/50
+// ABTestRouter routes users to different variants at the edge
+type ABTestRouter struct {
+    experiments map[string]*Experiment
+    kvStore     EdgeKVStore
 }
 
-func (h *ABTestHandler) Handle(ctx context.Context, req *http.Request) (*http.Response, error) {
-    // Check existing assignment
-    cookie, _ := req.Cookie(h.cookieName)
-    var variant string
+type Experiment struct {
+    Name        string
+    Variants    []Variant
+    StickyKey   string // Cookie name for sticky sessions
+    ExpiresAt   time.Time
+}
 
-    if cookie != nil {
-        variant = cookie.Value
-    } else {
-        // Assign new variant based on random hash
-        variant = h.assignVariant(req)
+type Variant struct {
+    Name       string
+    Weight     float64 // 0.0 to 1.0
+    OriginPath string  // Path rewrite for this variant
+}
+
+func NewABTestRouter(kvStore EdgeKVStore) *ABTestRouter {
+    return &ABTestRouter{
+        experiments: make(map[string]*Experiment),
+        kvStore:     kvStore,
+    }
+}
+
+func (r *ABTestRouter) AddExperiment(exp *Experiment) {
+    // Normalize weights
+    total := 0.0
+    for _, v := range exp.Variants {
+        total += v.Weight
+    }
+    for i := range exp.Variants {
+        exp.Variants[i].Weight /= total
     }
 
-    // Modify request to route to variant
-    if variant == "B" {
-        req.URL.Path = "/b" + req.URL.Path
+    r.experiments[exp.Name] = exp
+}
+
+func (r *ABTestRouter) Handle(ctx context.Context, req *http.Request) (*http.Response, error) {
+    // Find applicable experiment
+    exp := r.findExperiment(req)
+    if exp == nil {
+        return nil, nil // No experiment, continue to origin
     }
 
-    // Add variant header for origin
-    req.Header.Set("X-Variant", variant)
+    // Check for existing assignment
+    variant := r.getExistingAssignment(req, exp)
+    if variant == nil {
+        // Assign new variant
+        variant = r.assignVariant(req, exp)
+    }
 
-    // Return modified request (in real edge, this would forward)
+    // Rewrite request for variant
+    if variant.OriginPath != "" {
+        req.URL.Path = variant.OriginPath + req.URL.Path
+    }
+
+    // Add headers for analytics
+    req.Header.Set("X-Experiment", exp.Name)
+    req.Header.Set("X-Variant", variant.Name)
+
+    // Set cookie for sticky sessions
+    cookie := &http.Cookie{
+        Name:     exp.StickyKey,
+        Value:    variant.Name,
+        Path:     "/",
+        Expires:  exp.ExpiresAt,
+        HttpOnly: true,
+        Secure:   true,
+        SameSite: http.SameSiteLaxMode,
+    }
+
+    // We need to add Set-Cookie to response, so we'll forward to origin
+    // and add the cookie header. Return nil to indicate "continue to origin"
+    // but modify the request.
     return nil, nil
 }
 
-func (h *ABTestHandler) assignVariant(req *http.Request) string {
-    // Use client IP + user agent for consistent assignment
-    key := req.RemoteAddr + req.UserAgent()
-    hash := sha256.Sum256([]byte(key))
-    value := float64(hash[0]) / 256.0
-
-    cumulative := 0.0
-    for i, prob := range h.distribution {
-        cumulative += prob
-        if value < cumulative {
-            return h.variants[i]
+func (r *ABTestRouter) findExperiment(req *http.Request) *Experiment {
+    // Match experiment based on path, user segment, etc.
+    for _, exp := range r.experiments {
+        if time.Now().Before(exp.ExpiresAt) {
+            return exp
         }
     }
-    return h.variants[len(h.variants)-1]
+    return nil
 }
 
-// JWTAuthHandler validates JWT tokens at the edge
-type JWTAuthHandler struct {
-    publicKey []byte
-    origin    http.Handler
+func (r *ABTestRouter) getExistingAssignment(req *http.Request, exp *Experiment) *Variant {
+    cookie, err := req.Cookie(exp.StickyKey)
+    if err != nil {
+        return nil
+    }
+
+    for i := range exp.Variants {
+        if exp.Variants[i].Name == cookie.Value {
+            return &exp.Variants[i]
+        }
+    }
+    return nil
 }
 
-func (h *JWTAuthHandler) Handle(ctx context.Context, req *http.Request) (*http.Response, error) {
-    // Extract token from Authorization header
+func (r *ABTestRouter) assignVariant(req *http.Request, exp *Experiment) *Variant {
+    // Use consistent hashing based on user identifier
+    // This ensures same user always gets same variant
+    key := r.getUserKey(req)
+    hash := sha256.Sum256([]byte(exp.Name + ":" + key))
+    value := float64(binary.BigEndian.Uint32(hash[:4])) / float64(1<<32)
+
+    cumulative := 0.0
+    for i := range exp.Variants {
+        cumulative += exp.Variants[i].Weight
+        if value < cumulative {
+            return &exp.Variants[i]
+        }
+    }
+
+    return &exp.Variants[len(exp.Variants)-1]
+}
+
+func (r *ABTestRouter) getUserKey(req *http.Request) string {
+    // Try user ID from cookie
+    if cookie, err := req.Cookie("user_id"); err == nil {
+        return cookie.Value
+    }
+
+    // Fall back to IP + User-Agent hash
+    return req.RemoteAddr + req.UserAgent()
+}
+
+// JWTValidator validates JWT tokens at the edge
+type JWTValidator struct {
+    publicKey    []byte
+    issuer       string
+    audience     string
+    allowedRoles map[string][]string // path pattern -> allowed roles
+}
+
+func NewJWTValidator(publicKey []byte, issuer, audience string) *JWTValidator {
+    return &JWTValidator{
+        publicKey:    publicKey,
+        issuer:       issuer,
+        audience:     audience,
+        allowedRoles: make(map[string][]string),
+    }
+}
+
+func (v *JWTValidator) AllowRoles(pathPattern string, roles ...string) {
+    v.allowedRoles[pathPattern] = roles
+}
+
+func (v *JWTValidator) Handle(ctx context.Context, req *http.Request) (*http.Response, error) {
+    // Skip auth for public paths
+    if v.isPublicPath(req.URL.Path) {
+        return nil, nil
+    }
+
+    // Extract token
     auth := req.Header.Get("Authorization")
     if !strings.HasPrefix(auth, "Bearer ") {
-        return unauthorizedResponse(), nil
+        return v.unauthorized("Missing token"), nil
     }
 
     token := strings.TrimPrefix(auth, "Bearer ")
 
-    // Validate JWT (simplified)
-    claims, err := h.validateJWT(token)
+    // Parse and validate JWT
+    claims, err := v.validateToken(token)
     if err != nil {
-        return unauthorizedResponse(), nil
+        return v.unauthorized(err.Error()), nil
     }
 
-    // Add user info to request for origin
-    req.Header.Set("X-User-ID", claims.UserID)
-    req.Header.Set("X-User-Role", claims.Role)
+    // Check roles
+    if !v.hasRequiredRole(req.URL.Path, claims.Roles) {
+        return v.forbidden("Insufficient permissions"), nil
+    }
+
+    // Add user context to request for origin
+    req.Header.Set("X-User-ID", claims.Subject)
+    req.Header.Set("X-User-Email", claims.Email)
+    req.Header.Set("X-User-Roles", strings.Join(claims.Roles, ","))
 
     // Continue to origin
     return nil, nil
 }
 
 type JWTClaims struct {
-    UserID string `json:"sub"`
-    Role   string `json:"role"`
-    Exp    int64  `json:"exp"`
+    Subject   string   `json:"sub"`
+    Email     string   `json:"email"`
+    Roles     []string `json:"roles"`
+    Issuer    string   `json:"iss"`
+    Audience  string   `json:"aud"`
+    ExpiresAt int64    `json:"exp"`
+    IssuedAt  int64    `json:"iat"`
 }
 
-func (h *JWTAuthHandler) validateJWT(token string) (*JWTClaims, error) {
+func (v *JWTValidator) validateToken(token string) (*JWTClaims, error) {
     parts := strings.Split(token, ".")
     if len(parts) != 3 {
         return nil, fmt.Errorf("invalid token format")
     }
 
-    // Decode payload
-    payload, err := base64.RawURLEncoding.DecodeString(parts[1])
+    // Decode header
+    headerJSON, err := base64.RawURLEncoding.DecodeString(parts[0])
     if err != nil {
-        return nil, err
+        return nil, fmt.Errorf("invalid header encoding")
+    }
+
+    var header struct {
+        Alg string `json:"alg"`
+        Typ string `json:"typ"`
+    }
+    if err := json.Unmarshal(headerJSON, &header); err != nil {
+        return nil, fmt.Errorf("invalid header")
+    }
+
+    if header.Alg != "RS256" && header.Alg != "ES256" {
+        return nil, fmt.Errorf("unsupported algorithm: %s", header.Alg)
+    }
+
+    // Decode payload
+    payloadJSON, err := base64.RawURLEncoding.DecodeString(parts[1])
+    if err != nil {
+        return nil, fmt.Errorf("invalid payload encoding")
     }
 
     var claims JWTClaims
-    if err := json.Unmarshal(payload, &claims); err != nil {
-        return nil, err
+    if err := json.Unmarshal(payloadJSON, &claims); err != nil {
+        return nil, fmt.Errorf("invalid payload")
     }
 
-    // Check expiration
-    if claims.Exp < time.Now().Unix() {
+    // Validate claims
+    now := time.Now().Unix()
+
+    if claims.ExpiresAt < now {
         return nil, fmt.Errorf("token expired")
     }
 
-    // Verify signature (simplified - use proper JWT library)
-    // ...
+    if claims.IssuedAt > now+60 { // Allow 60s clock skew
+        return nil, fmt.Errorf("token issued in future")
+    }
+
+    if claims.Issuer != v.issuer {
+        return nil, fmt.Errorf("invalid issuer")
+    }
+
+    if claims.Audience != v.audience {
+        return nil, fmt.Errorf("invalid audience")
+    }
+
+    // Verify signature (simplified - use proper crypto library)
+    // In real implementation, use crypto/ecdsa or crypto/rsa
+    // signature := parts[2]
+    // signedData := parts[0] + "." + parts[1]
+    // ... verify signature with public key ...
 
     return &claims, nil
 }
 
-func unauthorizedResponse() *http.Response {
+func (v *JWTValidator) isPublicPath(path string) bool {
+    publicPaths := []string{"/health", "/metrics", "/public/", "/api/v1/public/"}
+    for _, p := range publicPaths {
+        if strings.HasPrefix(path, p) {
+            return true
+        }
+    }
+    return false
+}
+
+func (v *JWTValidator) hasRequiredRole(path string, userRoles []string) bool {
+    for pattern, allowedRoles := range v.allowedRoles {
+        if matched, _ := filepath.Match(pattern, path); matched {
+            for _, required := range allowedRoles {
+                for _, have := range userRoles {
+                    if have == required || have == "admin" {
+                        return true
+                    }
+                }
+            }
+            return false
+        }
+    }
+    return true // No role requirement for this path
+}
+
+func (v *JWTValidator) unauthorized(message string) *http.Response {
+    body := fmt.Sprintf(`{"error": "unauthorized", "message": "%s"}`, message)
     return &http.Response{
         StatusCode: http.StatusUnauthorized,
-        Body:       io.NopCloser(strings.NewReader("Unauthorized")),
+        Header: http.Header{
+            "Content-Type":     []string{"application/json"},
+            "WWW-Authenticate": []string{"Bearer"},
+        },
+        Body: io.NopCloser(strings.NewReader(body)),
     }
 }
 
-// GeoRoutingHandler routes based on user location
-type GeoRoutingHandler struct {
-    regionOrigins map[string]string // region -> origin URL
-    defaultOrigin string
+func (v *JWTValidator) forbidden(message string) *http.Response {
+    body := fmt.Sprintf(`{"error": "forbidden", "message": "%s"}`, message)
+    return &http.Response{
+        StatusCode: http.StatusForbidden,
+        Header: http.Header{
+            "Content-Type": []string{"application/json"},
+        },
+        Body: io.NopCloser(strings.NewReader(body)),
+    }
 }
 
-func (h *GeoRoutingHandler) Handle(ctx context.Context, req *http.Request) (*http.Response, error) {
-    // Get user's country from CDN headers (provided by edge)
-    country := req.Header.Get("CF-IPCountry") // Cloudflare
-    if country == "" {
-        country = req.Header.Get("X-Country-Code") // Generic
+// GeoRouter routes requests based on user location
+type GeoRouter struct {
+    regionOrigins  map[string]string // region -> origin URL
+    defaultOrigin  string
+    restrictedGeos map[string]bool   // Countries to block
+}
+
+func NewGeoRouter(defaultOrigin string) *GeoRouter {
+    return &GeoRouter{
+        regionOrigins:  make(map[string]string),
+        defaultOrigin:  defaultOrigin,
+        restrictedGeos: make(map[string]bool),
+    }
+}
+
+func (g *GeoRouter) SetRegionOrigin(region, origin string) {
+    g.regionOrigins[region] = origin
+}
+
+func (g *GeoRouter) BlockCountry(countryCode string) {
+    g.restrictedGeos[countryCode] = true
+}
+
+func (g *GeoRouter) Handle(ctx context.Context, req *http.Request) (*http.Response, error) {
+    // Get country from CDN headers
+    country := g.getCountry(req)
+
+    // Check geo restrictions
+    if g.restrictedGeos[country] {
+        return g.geoBlocked(), nil
     }
 
-    // Map country to region
-    region := h.countryToRegion(country)
+    // Get region for country
+    region := g.countryToRegion(country)
 
-    // Get origin for region
-    origin, ok := h.regionOrigins[region]
+    // Select origin
+    origin, ok := g.regionOrigins[region]
     if !ok {
-        origin = h.defaultOrigin
+        origin = g.defaultOrigin
     }
 
-    // Rewrite request to appropriate origin
+    // Rewrite request to regional origin
     req.URL.Host = origin
-    req.Header.Set("X-User-Country", country)
-    req.Header.Set("X-User-Region", region)
+    req.Host = origin
+
+    // Add geo headers for origin
+    req.Header.Set("X-Country-Code", country)
+    req.Header.Set("X-Region", region)
+
+    // Add city/coordinates if available
+    if city := req.Header.Get("CF-IPCity"); city != "" {
+        req.Header.Set("X-City", city)
+    }
+    if lat := req.Header.Get("CF-IPLatitude"); lat != "" {
+        req.Header.Set("X-Latitude", lat)
+    }
+    if lon := req.Header.Get("CF-IPLongitude"); lon != "" {
+        req.Header.Set("X-Longitude", lon)
+    }
 
     return nil, nil
 }
 
-func (h *GeoRoutingHandler) countryToRegion(country string) string {
+func (g *GeoRouter) getCountry(req *http.Request) string {
+    // Cloudflare
+    if country := req.Header.Get("CF-IPCountry"); country != "" {
+        return country
+    }
+    // AWS CloudFront
+    if country := req.Header.Get("CloudFront-Viewer-Country"); country != "" {
+        return country
+    }
+    // Fastly
+    if country := req.Header.Get("X-Country-Code"); country != "" {
+        return country
+    }
+    return "US" // Default
+}
+
+func (g *GeoRouter) countryToRegion(country string) string {
     regions := map[string][]string{
-        "us":   {"US", "CA", "MX"},
-        "eu":   {"GB", "DE", "FR", "IT", "ES", "NL"},
-        "apac": {"JP", "KR", "AU", "SG", "IN"},
+        "us-east":    {"US", "CA"},
+        "us-west":    {"MX"},
+        "eu-west":    {"GB", "IE", "FR", "ES", "PT"},
+        "eu-central": {"DE", "NL", "BE", "AT", "CH", "PL", "CZ"},
+        "asia-east":  {"JP", "KR", "TW"},
+        "asia-south": {"SG", "MY", "TH", "VN", "ID", "PH"},
+        "oceania":    {"AU", "NZ"},
+        "south-america": {"BR", "AR", "CL", "CO", "PE"},
     }
 
     for region, countries := range regions {
@@ -838,184 +1248,479 @@ func (h *GeoRoutingHandler) countryToRegion(country string) string {
             }
         }
     }
-    return "default"
+    return "us-east" // Default region
 }
 
-// RateLimitHandler implements edge rate limiting
-type RateLimitHandler struct {
-    store        KVStore // Edge KV store (like Cloudflare KV)
-    limit        int
-    windowSeconds int
+func (g *GeoRouter) geoBlocked() *http.Response {
+    body := `{"error": "service_unavailable", "message": "Service not available in your region"}`
+    return &http.Response{
+        StatusCode: http.StatusForbidden,
+        Header: http.Header{
+            "Content-Type": []string{"application/json"},
+        },
+        Body: io.NopCloser(strings.NewReader(body)),
+    }
 }
 
-type KVStore interface {
+// EdgeRateLimiter implements rate limiting at the edge
+type EdgeRateLimiter struct {
+    store         EdgeKVStore
+    requestsLimit int
+    windowSize    time.Duration
+    keyExtractor  func(*http.Request) string
+}
+
+type EdgeKVStore interface {
     Get(ctx context.Context, key string) (string, error)
-    Put(ctx context.Context, key string, value string, ttlSeconds int) error
-    Incr(ctx context.Context, key string) (int, error)
+    Put(ctx context.Context, key string, value string, ttl time.Duration) error
+    Increment(ctx context.Context, key string, delta int64) (int64, error)
 }
 
-func (h *RateLimitHandler) Handle(ctx context.Context, req *http.Request) (*http.Response, error) {
-    // Create rate limit key based on IP or API key
-    key := fmt.Sprintf("ratelimit:%s", req.RemoteAddr)
+func NewEdgeRateLimiter(store EdgeKVStore, limit int, window time.Duration) *EdgeRateLimiter {
+    return &EdgeRateLimiter{
+        store:         store,
+        requestsLimit: limit,
+        windowSize:    window,
+        keyExtractor:  defaultKeyExtractor,
+    }
+}
+
+func defaultKeyExtractor(req *http.Request) string {
+    // Use API key if present
+    if apiKey := req.Header.Get("X-API-Key"); apiKey != "" {
+        return "api:" + apiKey
+    }
+
+    // Fall back to IP
+    ip := req.Header.Get("CF-Connecting-IP")
+    if ip == "" {
+        ip = req.Header.Get("X-Forwarded-For")
+    }
+    if ip == "" {
+        ip = req.RemoteAddr
+    }
+
+    // Extract first IP if X-Forwarded-For has multiple
+    if idx := strings.Index(ip, ","); idx != -1 {
+        ip = strings.TrimSpace(ip[:idx])
+    }
+
+    return "ip:" + ip
+}
+
+func (r *EdgeRateLimiter) Handle(ctx context.Context, req *http.Request) (*http.Response, error) {
+    key := r.keyExtractor(req)
+    windowKey := fmt.Sprintf("ratelimit:%s:%d", key, time.Now().Unix()/int64(r.windowSize.Seconds()))
 
     // Increment counter
-    count, err := h.store.Incr(ctx, key)
+    count, err := r.store.Increment(ctx, windowKey, 1)
     if err != nil {
-        // On error, allow request
+        // On error, allow request (fail open)
         return nil, nil
     }
 
-    // Set TTL on first request
+    // Set TTL on first request in window
     if count == 1 {
-        h.store.Put(ctx, key, "1", h.windowSeconds)
+        _ = r.store.Put(ctx, windowKey, "1", r.windowSize*2)
     }
 
-    // Check limit
-    if count > h.limit {
-        return &http.Response{
-            StatusCode: http.StatusTooManyRequests,
-            Header: http.Header{
-                "Retry-After": []string{fmt.Sprintf("%d", h.windowSeconds)},
-            },
-            Body: io.NopCloser(strings.NewReader("Rate limit exceeded")),
-        }, nil
+    remaining := r.requestsLimit - int(count)
+    if remaining < 0 {
+        remaining = 0
     }
 
-    // Add headers for client
-    req.Header.Set("X-RateLimit-Limit", fmt.Sprintf("%d", h.limit))
-    req.Header.Set("X-RateLimit-Remaining", fmt.Sprintf("%d", h.limit-count))
+    // Add rate limit headers
+    req.Header.Set("X-RateLimit-Limit", fmt.Sprintf("%d", r.requestsLimit))
+    req.Header.Set("X-RateLimit-Remaining", fmt.Sprintf("%d", remaining))
+    req.Header.Set("X-RateLimit-Reset", fmt.Sprintf("%d",
+        time.Now().Add(r.windowSize).Unix()))
+
+    // Check if over limit
+    if count > int64(r.requestsLimit) {
+        return r.rateLimited(remaining), nil
+    }
 
     return nil, nil
+}
+
+func (r *EdgeRateLimiter) rateLimited(remaining int) *http.Response {
+    retryAfter := int(r.windowSize.Seconds())
+    body := fmt.Sprintf(`{"error": "rate_limit_exceeded", "retry_after": %d}`, retryAfter)
+
+    return &http.Response{
+        StatusCode: http.StatusTooManyRequests,
+        Header: http.Header{
+            "Content-Type":        []string{"application/json"},
+            "Retry-After":         []string{fmt.Sprintf("%d", retryAfter)},
+            "X-RateLimit-Limit":   []string{fmt.Sprintf("%d", r.requestsLimit)},
+            "X-RateLimit-Remaining": []string{"0"},
+        },
+        Body: io.NopCloser(strings.NewReader(body)),
+    }
 }
 ```
 
 ---
 
-## CDN Best Practices
+## 🏗️ Architecture
+
+### CDN Multi-Tier Architecture
 
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│                 CDN BEST PRACTICES                              │
-├─────────────────────────────────────────────────────────────────┤
-│                                                                 │
-│  1. USE VERSIONED ASSETS                                       │
-│  ┌───────────────────────────────────────────────────────┐     │
-│  │ ✓ /static/app.abc123.js (hash in filename)           │     │
-│  │ ✗ /static/app.js?v=123 (query string)                │     │
-│  │                                                       │     │
-│  │ Hash in filename → immutable → cache forever         │     │
-│  │ Query string may not be cached by all CDNs           │     │
-│  └───────────────────────────────────────────────────────┘     │
-│                                                                 │
-│  2. SET APPROPRIATE CACHE HEADERS                              │
-│  ┌───────────────────────────────────────────────────────┐     │
-│  │ Static assets: Cache-Control: public, max-age=1y     │     │
-│  │ HTML pages: Cache-Control: no-cache (or short TTL)   │     │
-│  │ API responses: Vary by appropriate headers           │     │
-│  └───────────────────────────────────────────────────────┘     │
-│                                                                 │
-│  3. USE STALE-WHILE-REVALIDATE                                 │
-│  ┌───────────────────────────────────────────────────────┐     │
-│  │ Serve stale content while fetching fresh in bg       │     │
-│  │ Users always get fast response                       │     │
-│  │ Content refreshes automatically                      │     │
-│  └───────────────────────────────────────────────────────┘     │
-│                                                                 │
-│  4. IMPLEMENT CACHE TAGS                                       │
-│  ┌───────────────────────────────────────────────────────┐     │
-│  │ Tag responses with logical identifiers               │     │
-│  │ Purge by tag when underlying data changes            │     │
-│  │ More efficient than URL-by-URL purging               │     │
-│  └───────────────────────────────────────────────────────┘     │
-│                                                                 │
-│  5. MONITOR CDN PERFORMANCE                                    │
-│  ┌───────────────────────────────────────────────────────┐     │
-│  │ • Cache hit ratio (target: >90%)                     │     │
-│  │ • Origin request rate                                │     │
-│  │ • Edge latency by region                             │     │
-│  │ • Error rates (5xx from origin)                      │     │
-│  │ • Bandwidth usage                                    │     │
-│  └───────────────────────────────────────────────────────┘     │
-│                                                                 │
-│  6. COMPRESS CONTENT                                           │
-│  ┌───────────────────────────────────────────────────────┐     │
-│  │ Enable gzip/brotli compression                       │     │
-│  │ Most CDNs handle this automatically                  │     │
-│  │ Reduces bandwidth, improves load times               │     │
-│  └───────────────────────────────────────────────────────┘     │
-│                                                                 │
-└─────────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                        CDN MULTI-TIER ARCHITECTURE                          │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│                              ┌─────────────┐                                │
+│                              │   GeoDNS    │                                │
+│                              │   Anycast   │                                │
+│                              └──────┬──────┘                                │
+│                                     │                                       │
+│         ┌───────────────────────────┼───────────────────────────┐          │
+│         │                           │                           │          │
+│         ▼                           ▼                           ▼          │
+│  ┌─────────────┐             ┌─────────────┐             ┌─────────────┐   │
+│  │  EDGE PoP   │             │  EDGE PoP   │             │  EDGE PoP   │   │
+│  │   London    │             │   Tokyo     │             │   Sydney    │   │
+│  │  ┌───────┐  │             │  ┌───────┐  │             │  ┌───────┐  │   │
+│  │  │ Cache │  │             │  │ Cache │  │             │  │ Cache │  │   │
+│  │  │ 100GB │  │             │  │ 100GB │  │             │  │ 100GB │  │   │
+│  │  └───┬───┘  │             │  └───┬───┘  │             │  └───┬───┘  │   │
+│  │  ┌───┴───┐  │             │  ┌───┴───┐  │             │  ┌───┴───┐  │   │
+│  │  │ Edge  │  │             │  │ Edge  │  │             │  │ Edge  │  │   │
+│  │  │Compute│  │             │  │Compute│  │             │  │Compute│  │   │
+│  │  └───────┘  │             │  └───────┘  │             │  └───────┘  │   │
+│  └──────┬──────┘             └──────┬──────┘             └──────┬──────┘   │
+│         │                           │                           │          │
+│         │         MISS              │         MISS              │   MISS   │
+│         └───────────────────────────┼───────────────────────────┘          │
+│                                     │                                       │
+│                              ┌──────▼──────┐                                │
+│                              │   SHIELD    │                                │
+│                              │   LAYER     │                                │
+│                              │  ┌───────┐  │                                │
+│                              │  │ Cache │  │                                │
+│                              │  │  1TB  │  │                                │
+│                              │  └───────┘  │                                │
+│                              └──────┬──────┘                                │
+│                                     │                                       │
+│                              MISS   │                                       │
+│                                     │                                       │
+│         ┌───────────────────────────┼───────────────────────────┐          │
+│         │                           │                           │          │
+│         ▼                           ▼                           ▼          │
+│  ┌─────────────┐             ┌─────────────┐             ┌─────────────┐   │
+│  │   ORIGIN    │             │   ORIGIN    │             │   ORIGIN    │   │
+│  │  Virginia   │◄───────────►│   Dublin    │◄───────────►│  Singapore  │   │
+│  │  (Primary)  │  Replicate  │  (Replica)  │  Replicate  │  (Replica)  │   │
+│  └─────────────┘             └─────────────┘             └─────────────┘   │
+│                                                                             │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│  LATENCY BY LAYER:                                                          │
+│  ┌────────────────┬──────────────────────────────────────────────────┐     │
+│  │ Edge Hit       │ 5-20ms (nearest PoP)                             │     │
+│  │ Shield Hit     │ 30-80ms (edge RTT + shield lookup)               │     │
+│  │ Origin Miss    │ 100-300ms (full request path)                    │     │
+│  │ Origin Fail    │ Stale content served (stale-if-error)            │     │
+│  └────────────────┴──────────────────────────────────────────────────┘     │
+│                                                                             │
+│  CACHE HIT RATES (Target):                                                  │
+│  ┌────────────────┬────────────┬─────────────────────────────────────┐     │
+│  │ Content Type   │ Hit Rate   │ Strategy                            │     │
+│  ├────────────────┼────────────┼─────────────────────────────────────┤     │
+│  │ Static assets  │ 99%+       │ Immutable, 1-year TTL               │     │
+│  │ Images         │ 95%+       │ Long TTL, hash-based invalidation   │     │
+│  │ HTML pages     │ 80-90%     │ Short TTL + stale-while-revalidate  │     │
+│  │ API responses  │ 60-80%     │ Vary headers, short TTL             │     │
+│  │ Personalized   │ 0%         │ Bypass cache or ESI                 │     │
+│  └────────────────┴────────────┴─────────────────────────────────────┘     │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### Edge Computing Decision Flow
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                     EDGE VS ORIGIN DECISION FLOW                            │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│                          ┌─────────────────┐                                │
+│                          │  Request Arrives │                               │
+│                          │    at Edge       │                               │
+│                          └────────┬─────────┘                               │
+│                                   │                                         │
+│                                   ▼                                         │
+│                    ┌──────────────────────────────┐                         │
+│                    │ Rate Limit Check             │                         │
+│                    │ (Edge KV lookup)             │                         │
+│                    └──────────────┬───────────────┘                         │
+│                                   │                                         │
+│                         ┌─────────┴─────────┐                               │
+│                         ▼                   ▼                               │
+│                   ┌──────────┐        ┌──────────────┐                      │
+│                   │ BLOCKED  │        │  Continue    │                      │
+│                   │ 429      │        └──────┬───────┘                      │
+│                   └──────────┘               │                              │
+│                                              ▼                              │
+│                          ┌───────────────────────────────┐                  │
+│                          │ Authentication Required?       │                 │
+│                          └───────────────┬───────────────┘                  │
+│                                          │                                  │
+│                           ┌──────────────┼──────────────┐                   │
+│                           ▼              │              ▼                   │
+│                    ┌────────────┐        │       ┌────────────┐             │
+│                    │ Validate   │        │       │ Public     │             │
+│                    │ JWT at Edge│        │       │ Continue   │             │
+│                    └─────┬──────┘        │       └─────┬──────┘             │
+│                          │               │             │                    │
+│               ┌──────────┴────────┐      │             │                    │
+│               ▼                   ▼      │             │                    │
+│        ┌───────────┐       ┌──────────┐  │             │                    │
+│        │ INVALID   │       │  Valid   │  │             │                    │
+│        │ 401       │       │ Add User │  │             │                    │
+│        └───────────┘       │ Headers  │  │             │                    │
+│                            └────┬─────┘  │             │                    │
+│                                 │        │             │                    │
+│                                 └────────┼─────────────┘                    │
+│                                          │                                  │
+│                                          ▼                                  │
+│                          ┌───────────────────────────────┐                  │
+│                          │ A/B Test Active?              │                  │
+│                          └───────────────┬───────────────┘                  │
+│                                          │                                  │
+│                           ┌──────────────┼──────────────┐                   │
+│                           ▼                             ▼                   │
+│                    ┌────────────┐                ┌────────────┐             │
+│                    │ Assign     │                │  Continue  │             │
+│                    │ Variant    │                │  to Cache  │             │
+│                    │ Rewrite URL│                │  Lookup    │             │
+│                    └─────┬──────┘                └─────┬──────┘             │
+│                          │                             │                    │
+│                          └──────────────┬──────────────┘                    │
+│                                         │                                   │
+│                                         ▼                                   │
+│                          ┌───────────────────────────────┐                  │
+│                          │ Cache Lookup                  │                  │
+│                          │ (Check Edge → Shield)         │                  │
+│                          └───────────────┬───────────────┘                  │
+│                                          │                                  │
+│                           ┌──────────────┼──────────────┐                   │
+│                           ▼                             ▼                   │
+│                    ┌────────────┐                ┌────────────┐             │
+│                    │ CACHE HIT  │                │ CACHE MISS │             │
+│                    │ Return     │                │ Forward to │             │
+│                    │ Cached     │                │ Origin     │             │
+│                    └────────────┘                └────────────┘             │
+│                                                                             │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│  EDGE COMPUTE LIMITS (typical):                                             │
+│  ┌────────────────────┬──────────────────────────────────────────────┐     │
+│  │ CPU Time           │ 10-50ms per request (soft limit)             │     │
+│  │ Memory             │ 128MB - 1GB                                  │     │
+│  │ KV Read Latency    │ 5-10ms                                       │     │
+│  │ KV Write Latency   │ 10-50ms (async, eventual consistency)        │     │
+│  │ Subrequest Limit   │ 50-1000 per request                          │     │
+│  │ Response Size      │ 10MB - 100MB                                 │     │
+│  └────────────────────┴──────────────────────────────────────────────┘     │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## Interview Questions
+## ⚖️ Tradeoffs
 
-1. **How does a CDN improve performance?**
-   - Reduced latency (edge servers closer to users)
-   - Reduced origin load (cached responses)
-   - Better availability (multiple PoPs)
-   - Bandwidth savings
+### CDN vs Direct Origin
 
-2. **How do you handle cache invalidation with a CDN?**
-   - Versioned filenames for static assets
-   - Purge API for immediate invalidation
-   - Short TTL with stale-while-revalidate
-   - Cache tags for grouped invalidation
+| Aspect | CDN | Direct Origin |
+|--------|-----|---------------|
+| **Latency** | 5-50ms globally | 50-300ms globally |
+| **Availability** | 99.99% (distributed) | 99.9% (single region) |
+| **Cost** | Bandwidth fees + request fees | Egress only |
+| **Cache Invalidation** | Complex (propagation delay) | Instant (no cache) |
+| **Personalization** | Limited without edge compute | Full flexibility |
+| **Security** | DDoS protection included | DIY |
+| **Complexity** | Additional layer to manage | Simpler architecture |
 
-3. **What's the difference between max-age and s-maxage?**
-   - max-age: Both browser and CDN caching
-   - s-maxage: CDN only (overrides max-age for CDN)
-   - Use different values for different caching needs
+### Edge Computing vs Origin Computing
 
-4. **When would you use edge computing vs origin?**
-   - Edge: Auth, A/B testing, geolocation, rate limiting
-   - Origin: Complex business logic, database access
-   - Edge is faster but has compute limits
+| Aspect | Edge Compute | Origin Compute |
+|--------|--------------|----------------|
+| **Latency** | 5-20ms | 50-300ms |
+| **CPU/Memory** | Limited (50ms, 128MB) | Unlimited |
+| **Database Access** | No direct access | Full access |
+| **State** | Edge KV (eventual) | Full consistency |
+| **Cost** | Per request (higher) | Per compute time |
+| **Cold Start** | <1ms (V8 isolates) | 100ms-5s (containers) |
+| **Debugging** | Limited observability | Full access |
 
-5. **How do you handle personalized content with a CDN?**
-   - Edge Side Includes (ESI)
-   - Client-side hydration
-   - Cookie-based variant caching
-   - Bypass cache for personalized sections
+### Cache Invalidation Strategies
+
+| Strategy | Freshness | Complexity | Cost | Use Case |
+|----------|-----------|------------|------|----------|
+| **Versioned URLs** | Perfect | Medium | Free | Static assets |
+| **Short TTL** | Minutes | Low | Higher origin load | Dynamic content |
+| **Purge API** | Immediate | Medium | API limits | Critical updates |
+| **Cache Tags** | Immediate | High | Enterprise feature | Granular invalidation |
+| **stale-while-revalidate** | Seconds | Low | Background fetches | Best UX |
+
+### CDN Provider Comparison
+
+| Feature | Cloudflare | AWS CloudFront | Fastly | Akamai |
+|---------|------------|----------------|--------|--------|
+| **PoPs** | 300+ | 400+ | 90+ | 4,000+ |
+| **Edge Compute** | Workers (V8) | Lambda@Edge / Functions | Compute@Edge (Wasm) | EdgeWorkers |
+| **Purge Speed** | <1 second | 5-10 minutes | <150ms | 5-10 seconds |
+| **Free Tier** | Generous | Limited | None | None |
+| **Cache Tags** | Enterprise | Yes | Yes (Surrogate-Key) | Yes |
+| **Price Model** | Flat bandwidth | Per-request + bandwidth | Per-request | Custom |
+| **Best For** | Full-stack edge | AWS ecosystem | Real-time purge | Enterprise scale |
 
 ---
 
-## Summary
+## 📝 Summary
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│               CDN & EDGE SUMMARY                                │
-├─────────────────────────────────────────────────────────────────┤
-│                                                                 │
-│  CDN Benefits:                                                  │
-│  • Reduced latency (edge proximity)                            │
-│  • Reduced origin load (caching)                               │
-│  • DDoS protection                                             │
-│  • Global availability                                         │
-│                                                                 │
-│  Cache Strategy:                                                │
-│  • Static: Long TTL + immutable                                │
-│  • Dynamic: Short TTL + stale-while-revalidate                 │
-│  • Private: no-store                                           │
-│                                                                 │
-│  Invalidation:                                                  │
-│  • Best: Versioned filenames                                   │
-│  • Good: Cache tags with purge                                 │
-│  • OK: Short TTL with revalidation                             │
-│                                                                 │
-│  Edge Computing:                                                │
-│  • Auth/authz at edge                                          │
-│  • A/B testing without origin                                  │
-│  • Rate limiting at edge                                       │
-│  • Request transformation                                      │
-│                                                                 │
-│  Key Insight:                                                   │
-│  "Move computation closer to users. CDN caches content,        │
-│   edge computing runs your code at those same locations."      │
-│                                                                 │
-└─────────────────────────────────────────────────────────────────┘
-```
+CDNs reduce latency by serving content from locations near users. Edge computing extends this by running application logic at those same edge locations.
+
+**Key concepts:**
+
+1. **CDN architecture**: GeoDNS routes users to nearest PoP; shield layer protects origin
+
+2. **Cache-Control headers**: Control caching at browser (`max-age`) and CDN (`s-maxage`) independently
+
+3. **Invalidation strategies**: Version URLs for static assets, use cache tags for dynamic content, leverage stale-while-revalidate for best UX
+
+4. **Edge computing use cases**: Authentication, A/B testing, rate limiting, geo-routing—anything not requiring database access
+
+5. **Cache hit rate target**: 90%+ for static, 70%+ for dynamic content
+
+**When to use CDN:**
+- Global user base with latency-sensitive content
+- High traffic that would overwhelm origin
+- Static assets (always)
+- DDoS protection needed
+
+**When to use edge compute:**
+- Authentication/authorization without origin round-trip
+- A/B testing and feature flags
+- Request routing and transformation
+- Rate limiting before traffic reaches origin
+
+---
+
+## ❓ Questions to Think About
+
+### 1. You deploy a new feature and need to invalidate CDN cache immediately. Your CDN purge API has a rate limit of 1,000 requests per minute, but you have 50,000 unique URLs to purge. How do you handle this?
+
+**Answer:** Several strategies can help:
+- **Cache tags**: If you tagged responses with `feature-x`, purge the single tag instead of 50,000 URLs
+- **Prefix purge**: If URLs share a prefix (`/api/v2/*`), purge by prefix
+- **Version in URL**: Deploy new URLs (`/api/v2.1/`) and update references in HTML/JS (which itself gets purged)
+- **Short TTL fallback**: If content had `stale-while-revalidate`, it will refresh within minutes anyway
+- **Prioritized purge**: Purge high-traffic URLs first, let long-tail expire naturally
+
+### 2. Your CDN cache hit rate is only 40% despite proper Cache-Control headers. How would you debug and improve this?
+
+**Answer:** Common causes and fixes:
+- **Vary header too broad**: `Vary: *` or `Vary: Cookie` destroys cache hits. Use specific headers or remove unnecessary Vary
+- **Query string variations**: `/product?id=1&tracking=abc` vs `/product?id=1` are different cache keys. Normalize or ignore tracking params
+- **Personalized responses**: If responses include user-specific data, they can't be cached. Use ESI or client-side hydration
+- **Short TTL**: If TTL < time between requests, you'll miss. Increase TTL or use stale-while-revalidate
+- **Cache key collisions**: Check if CDN is caching by full URL including host. Multiple domains = multiple cache entries
+
+### 3. An edge function validates JWT tokens, but you need to revoke a compromised token immediately. JWTs are self-contained and don't require database lookups. How do you handle token revocation at the edge?
+
+**Answer:** Options for edge token revocation:
+- **Short expiry**: Use 5-15 minute token lifetime. Revocation is eventual but guaranteed
+- **Edge KV blacklist**: Store revoked token IDs in Edge KV; check on each request. Adds 5-10ms latency
+- **Token versioning**: Include a version claim in tokens; increment version on revocation. Edge checks against stored version
+- **Signed revocation list**: Origin publishes signed list of revoked tokens; edge caches and checks
+- **Hybrid**: Short-lived access tokens (5min) + longer refresh tokens validated at origin
+
+### 4. Your e-commerce site serves personalized product recommendations on every page. How do you cache pages when every user sees different content?
+
+**Answer:** Strategies for personalized content:
+- **Edge Side Includes (ESI)**: Cache the page shell, fetch personalized blocks separately: `<esi:include src="/api/recommendations?user=123"/>`
+- **Client-side hydration**: Cache static HTML, fetch personalization via JavaScript after load
+- **Segmented caching**: Group users into segments (new/returning, region, device); cache per segment
+- **Delayed personalization**: Show generic content, personalize after interaction (scroll, click)
+- **Personalization at edge**: Use edge compute to inject personalized content before sending response
+
+### 5. You're implementing a global rate limiter at the edge. The limit is 100 requests per minute per API key. With 300 edge PoPs, how do you ensure accurate counting?
+
+**Answer:** Distributed rate limiting options:
+- **Local + sync**: Each PoP tracks locally, syncs to central store periodically. Allows 100 × 300 = 30,000 in worst case
+- **Central counter**: All PoPs check central Redis/KV. Adds latency (50-100ms) per request
+- **Sliding window with sync**: Local counting with async background sync every second. 10-20% overage possible
+- **Token bucket at edge**: Edge KV stores tokens; replenish centrally. Eventual consistency acceptable
+- **Sticky routing**: Route API key to same PoP always (via GeoDNS or header). Simple but loses geo benefit
+
+For most use cases, accepting 10-20% overage with eventual consistency is the right trade-off for edge rate limiting.
+
+### 6. Your CDN is returning stale content even after you purged it. What could cause this and how would you debug?
+
+**Answer:** Stale content after purge causes:
+- **Propagation delay**: Purge may not have reached all PoPs yet. Wait 30-60 seconds and retry
+- **Browser cache**: User's browser has cached copy. Check with `Cache-Control: no-cache` request header
+- **Multiple cache layers**: Origin may have its own cache (Varnish, nginx). Purge all layers
+- **Cache key mismatch**: Purged URL doesn't match cached URL (http vs https, www vs non-www, query params)
+- **Shield caching**: Content cached at shield layer; edge sees stale. Check shield cache separately
+- **DNS caching**: User hitting different CDN/origin due to DNS cache
+- **Debug**: Use `curl -I` to check response headers (`Age`, `X-Cache`, `CF-Cache-Status`), compare from multiple locations
+
+### 7. You need to A/B test a new checkout flow. How do you ensure a user always sees the same variant, even across devices and clearing cookies?
+
+**Answer:** Cross-device A/B consistency:
+- **Authenticated users**: Store variant assignment in user profile; check on each request
+- **Device fingerprinting**: Use browser fingerprint + IP as consistent hash input. Privacy concerns
+- **URL-based**: Include variant in URL (`/checkout-v2/`); user bookmarks preserve it
+- **Email/SMS links**: Embed variant in campaign links; carry through session
+- **Probabilistic reset**: Accept some inconsistency; 95% consistency may be sufficient for statistical validity
+- **First-party ID**: Set long-lived first-party cookie on first assignment; degrade gracefully without it
+
+### 8. Your origin server is overwhelmed during a flash sale. How would you use CDN and edge computing to protect it while still serving fresh inventory data?
+
+**Answer:** Flash sale protection strategy:
+- **Static content caching**: Cache product pages for 60 seconds; `stale-while-revalidate` for graceful updates
+- **Request coalescing**: CDN collapses identical origin requests into one; reduces thundering herd
+- **Queue at edge**: Edge function returns "in queue" page, redirects when capacity available
+- **Inventory approximation**: Cache inventory counts; show "In Stock" vs "Low Stock" vs "Out of Stock" (3 states cache well)
+- **Write-through edge**: Purchases write to edge KV, batch-sync to origin. Accept eventual consistency
+- **Rate limiting**: Aggressive rate limits at edge; legitimate users retry, bots blocked
+- **Graceful degradation**: Serve cached "heavy traffic" page when origin error rate exceeds threshold
+
+### 9. You're deploying a multi-region application. How do you decide what to handle at the edge vs. at regional origins?
+
+**Answer:** Edge vs. regional origin decision framework:
+
+| Handle at Edge | Handle at Regional Origin |
+|----------------|---------------------------|
+| Authentication/token validation | Database operations |
+| Rate limiting | Transaction processing |
+| Request routing | Complex business logic |
+| Static content serving | User data mutations |
+| Bot detection | Consistency-critical reads |
+| Feature flags | Long-running computations |
+| A/B test assignment | Session management |
+| Geo-blocking | Payment processing |
+
+Key question: Does it need database access or strong consistency? If yes, origin. If no, edge.
+
+### 10. A competitor's site loads in 200ms while yours takes 800ms. Both use CDNs. What architectural differences might explain the gap?
+
+**Answer:** Performance gap analysis:
+- **Cache hit rate**: They may have 95% hit rate vs. your 60%. Check Vary headers, TTLs, cache keys
+- **Edge compute**: They may validate auth and personalize at edge; you round-trip to origin
+- **HTML delivery**: They may use streaming/chunked transfer; you wait for full render
+- **Critical path**: They may inline critical CSS; you have render-blocking resources
+- **Origin performance**: Their origin may respond in 50ms; yours in 400ms
+- **Geographic presence**: They may have more PoPs or better shield placement
+- **HTTP/3 and QUIC**: They may use modern protocols; you're on HTTP/1.1
+- **Resource hints**: They may use `preconnect`, `prefetch`, `preload` effectively
+- **Image optimization**: They may use WebP/AVIF, lazy loading, proper sizing; you serve unoptimized
 
 ---
 
