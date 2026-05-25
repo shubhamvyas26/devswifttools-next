@@ -21,7 +21,7 @@ Bank processes over 10 million transactions daily. That's roughly 115 transactio
 - **Atomic**: Either complete fully or not at all
 - **Consistent**: Never violate business rules (negative balance, duplicate transfers)
 - **Isolated**: Concurrent transactions don't interfere
-- **Durable**: Once confirmed, never lost—even if the data center burns down
+- **Durable**: Once confirmed, never lost even if the data center burns down
 
 This guide covers everything: the schema design, transaction management, scaling strategies, disaster recovery, and the operational practices that keep a bank running.
 
@@ -477,7 +477,7 @@ INSERT INTO transaction_types (code, name, category, requires_approval, approval
 
 ### The Golden Rule: Double-Entry Bookkeeping
 
-Every money movement has two sides. Money doesn't appear or disappear—it moves.
+Every money movement has two sides. Money doesn't appear or disappear it moves.
 
 
 

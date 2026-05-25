@@ -29,7 +29,7 @@ The cascade was immediate:
 - Response times increased from 5ms to 2000ms
 - Users experienced timeouts and errors
 
-Recovery took 45 minutes as the cache slowly warmed. We had to coordinate the migration during a maintenance window at 3 AM—but even then, the impact was severe.
+Recovery took 45 minutes as the cache slowly warmed. We had to coordinate the migration during a maintenance window at 3 AM but even then, the impact was severe.
 
 **The mathematics of modular hashing:**
 - Adding 1 server to N servers: (N)/(N+1) of keys move
@@ -49,7 +49,7 @@ Recovery took 45 minutes as the cache slowly warmed. We had to coordinate the mi
 
 ### The Original Paper (1997)
 
-Consistent hashing was introduced by Karger et al. at MIT in their 1997 paper "Consistent Hashing and Random Trees." The original motivation was web caching—specifically, how to distribute cached web pages across a cluster of cache servers.
+Consistent hashing was introduced by Karger et al. at MIT in their 1997 paper "Consistent Hashing and Random Trees." The original motivation was web caching specifically, how to distribute cached web pages across a cluster of cache servers.
 
 The key insight was geometric: arrange both servers and keys on a circular ring of hash values. Each key is assigned to the first server encountered when walking clockwise around the ring. Adding or removing servers only affects keys in adjacent regions of the ring.
 
@@ -81,7 +81,7 @@ Today, consistent hashing powers:
 
 ## 🛠️ The Solution
 
-Consistent hashing distributes data across nodes such that adding or removing nodes moves only a minimal fraction of data—approximately 1/N of the total.
+Consistent hashing distributes data across nodes such that adding or removing nodes moves only a minimal fraction of data approximately 1/N of the total.
 
 ### Consistent Hashing Approaches
 
@@ -1390,7 +1390,7 @@ Consistent hashing solves the fundamental problem of distributing data across a 
 - Monitor key distribution for hot spots
 - Implement gradual migration during rebalancing
 
-The philosophy of consistent hashing extends beyond the algorithm: design systems where changes are proportional. When one thing changes, move one thing's worth of data—not reorganize everything.
+The philosophy of consistent hashing extends beyond the algorithm: design systems where changes are proportional. When one thing changes, move one thing's worth of data not reorganize everything.
 
 ---
 
@@ -1402,7 +1402,7 @@ The optimal number of virtual nodes depends on cluster size, memory constraints,
 
 **Mathematical analysis**: With V virtual nodes per server and N servers, the expected load on each server is 1/N of total keys. The standard deviation of load decreases proportionally to √(V). With V=100, the coefficient of variation (CV) is about 10%. With V=1000, CV drops to about 3%.
 
-**Memory cost**: Each virtual node requires storing its hash position (8 bytes) plus a mapping to the physical server. For 1000 servers × 100 vnodes = 100,000 entries, this is about 1-2 MB—negligible. For 1000 servers × 1000 vnodes = 1 million entries, it's 10-20 MB—still manageable but worth considering.
+**Memory cost**: Each virtual node requires storing its hash position (8 bytes) plus a mapping to the physical server. For 1000 servers × 100 vnodes = 100,000 entries, this is about 1-2 MB negligible. For 1000 servers × 1000 vnodes = 1 million entries, it's 10-20 MB still manageable but worth considering.
 
 **Lookup cost**: Binary search through the ring is O(log(N×V)). For 1000 servers × 100 vnodes, that's about 17 comparisons. For 1000 × 1000, it's about 20 comparisons. The difference is minimal in practice.
 
@@ -1414,7 +1414,7 @@ The optimal number of virtual nodes depends on cluster size, memory constraints,
 - Large clusters (100+ nodes): 150-200 vnodes (diminishing returns beyond)
 - Memory-constrained: Use jump hash or fewer vnodes
 
-The sweet spot is typically 100-200 vnodes—good balance without excessive memory or lookup overhead.
+The sweet spot is typically 100-200 vnodes good balance without excessive memory or lookup overhead.
 
 ### 2. When a server fails, its keys redistribute to the next server clockwise, potentially doubling that server's load. How do you handle this cascade risk?
 
@@ -1468,7 +1468,7 @@ Hot keys violate the assumption of uniform key popularity. The ring distributes 
 
 **Detection is key**: Monitor per-key request rates. Without visibility, you can't know which keys are hot until they cause problems. Implement top-K tracking or sampling.
 
-### 5. Rendezvous hashing has O(N) lookup—too slow for large clusters. Are there optimizations that maintain its simplicity while improving performance?
+### 5. Rendezvous hashing has O(N) lookup too slow for large clusters. Are there optimizations that maintain its simplicity while improving performance?
 
 Standard rendezvous hashing requires computing scores for all N servers, which doesn't scale. Several optimizations exist.
 
@@ -1488,7 +1488,7 @@ The trade-off is always complexity vs. performance. Rendezvous's simplicity is v
 
 ### 6. Jump hash assumes buckets numbered 0 to n-1, making arbitrary removal impossible. How do you adapt it for systems where any server can fail?
 
-Jump hash's limitation is fundamental to its design—it can only handle adding/removing from the end. Adapting it for arbitrary removal requires workarounds.
+Jump hash's limitation is fundamental to its design it can only handle adding/removing from the end. Adapting it for arbitrary removal requires workarounds.
 
 **Indirection layer**: Maintain a mapping from logical bucket numbers (0 to n-1) to physical servers. Jump hash returns a logical bucket; look up the physical server. When a server fails, reassign its logical bucket to another server. New keys for that bucket go to the new server; existing keys need migration.
 
@@ -1506,7 +1506,7 @@ The cleanest approach is the indirection layer, trading O(1) lookup for O(1) + t
 
 ### 7. Maglev builds a lookup table requiring O(M×N) computation when membership changes, where M is table size. How do you handle frequent membership changes?
 
-Maglev's lookup table provides O(1) lookups but O(M×N) rebuilds. For M=65537 and N=100 servers, rebuilding takes tens of milliseconds—fine for occasional changes, problematic for frequent ones.
+Maglev's lookup table provides O(1) lookups but O(M×N) rebuilds. For M=65537 and N=100 servers, rebuilding takes tens of milliseconds fine for occasional changes, problematic for frequent ones.
 
 **Incremental updates**: When adding a server, compute only the new server's permutation and fill in positions that were previously filled by other servers. This is still O(M) but with a smaller constant. Removal is trickier; you need to recompute which server now "wins" each position the removed server held.
 
@@ -1540,7 +1540,7 @@ Virtual nodes are simple but memory-hungry for fine-grained weights. With weight
 
 The best choice depends on how often weights change, how precise they need to be, and whether you can tolerate probabilistic vs. deterministic routing.
 
-### 9. How do you test that a consistent hashing implementation actually provides the properties it claims—minimal movement, good balance, correct routing?
+### 9. How do you test that a consistent hashing implementation actually provides the properties it claims minimal movement, good balance, correct routing?
 
 Testing consistent hashing requires property-based testing beyond simple unit tests.
 
@@ -1562,7 +1562,7 @@ Testing consistent hashing requires property-based testing beyond simple unit te
 
 ### 10. Consistent hashing was designed for caching and storage. How does it apply to other distributed systems problems like job scheduling or stream partitioning?
 
-Consistent hashing's core property—stable assignment under membership changes—applies broadly beyond storage.
+Consistent hashing's core property stable assignment under membership changes applies broadly beyond storage.
 
 **Job scheduling**: Hash job IDs to worker nodes. When a worker joins/leaves, only jobs assigned to that worker are affected. Jobs on other workers continue uninterrupted. This provides affinity: the same job type tends to go to the same worker, enabling worker specialization.
 

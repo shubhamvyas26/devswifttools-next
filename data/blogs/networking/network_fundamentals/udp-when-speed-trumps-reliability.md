@@ -13,9 +13,9 @@ readtime: "12"
 
 ## The Live Stream That Couldn't Wait
 
-You're watching the World Cup final. Your team is about to score. The commentator screams—but on your screen, the ball is still mid-air. By the time you see the goal, your neighbor has already erupted in celebration. You've just experienced the pain of network latency, and it's a problem that UDP was born to solve.
+You're watching the World Cup final. Your team is about to score. The commentator screams but on your screen, the ball is still mid-air. By the time you see the goal, your neighbor has already erupted in celebration. You've just experienced the pain of network latency, and it's a problem that UDP was born to solve.
 
-In the world of real-time applications—video streaming, online gaming, VoIP calls—waiting for perfect data delivery is worse than receiving slightly imperfect data immediately. A dropped video frame is barely noticeable, but a 500ms delay makes a video call unbearable. This is where UDP shines.
+In the world of real-time applications video streaming, online gaming, VoIP calls waiting for perfect data delivery is worse than receiving slightly imperfect data immediately. A dropped video frame is barely noticeable, but a 500ms delay makes a video call unbearable. This is where UDP shines.
 
 Let's understand why UDP exists, when to use it, and how it works under the hood.
 
@@ -45,7 +45,7 @@ Let's understand why UDP exists, when to use it, and how it works under the hood
 
 For real-time applications, these TCP features become bugs:
 
-- A lost video frame from 100ms ago is useless—don't retransmit it
+- A lost video frame from 100ms ago is useless don't retransmit it
 - Voice packets out of order are better than delayed packets
 - Gaming input needs to arrive NOW, not reliably in 200ms
 
@@ -1433,7 +1433,7 @@ QUIC is "TCP reinvented on UDP" with modern features.
 
 UDP embodies a fundamental principle in systems design: **simple primitives enable complex solutions**. By providing only the bare minimum (addressing via ports, optional corruption detection), UDP lets applications build exactly the reliability model they need.
 
-This is the opposite of TCP's philosophy: "provide everything, applications opt out." UDP says "provide nothing, applications opt in." Neither is wrong—they serve different needs.
+This is the opposite of TCP's philosophy: "provide everything, applications opt out." UDP says "provide nothing, applications opt in." Neither is wrong they serve different needs.
 
 ### Connection to Broader Concepts
 

@@ -16,11 +16,11 @@ readtime: "30"
 
 ## Introduction
 
-A developer stores user passwords in plain text. "It's just a small app," they rationalize. Six months later, the database is breached. Every user's password is exposed—the same passwords many users employ for banking, email, and social media. Lives are disrupted, trust is destroyed, and legal consequences follow.
+A developer stores user passwords in plain text. "It's just a small app," they rationalize. Six months later, the database is breached. Every user's password is exposed the same passwords many users employ for banking, email, and social media. Lives are disrupted, trust is destroyed, and legal consequences follow.
 
 This scenario plays out with alarming frequency. In 2023 alone, billions of credentials were exposed in data breaches, many of which could have been prevented with proper cryptographic practices. The remedy is straightforward: apply cryptography correctly from the start.
 
-Go's `crypto` package provides production-ready implementations of cryptographic primitives. This chapter teaches you not just *how* to use them, but *when* and *why*—knowledge that separates secure applications from headline-making breaches.
+Go's `crypto` package provides production-ready implementations of cryptographic primitives. This chapter teaches you not just *how* to use them, but *when* and *why* knowledge that separates secure applications from headline-making breaches.
 
 **Why every Go developer needs cryptography knowledge:**
 
@@ -32,7 +32,7 @@ Every application handling sensitive data requires cryptographic protection:
 - **Session tokens**: Must be cryptographically random
 - **Data integrity**: Verified through hashes and signatures
 
-Understanding cryptography isn't optional—it's fundamental to responsible software development.
+Understanding cryptography isn't optional it's fundamental to responsible software development.
 
 ---
 
@@ -47,12 +47,12 @@ Before diving into code, understand the fundamental difference between these two
 **Hashing** is a *one-way* transformation. You convert data into a fixed-size fingerprint (hash). You cannot reverse this process to recover the original data. Same input always produces the same output.
 
 - Use case: Password storage, data integrity verification, deduplication
-- Analogy: A meat grinder—you can grind steak into ground beef, but you cannot reconstruct the steak
+- Analogy: A meat grinder you can grind steak into ground beef, but you cannot reconstruct the steak
 
 **Encryption** is a *two-way* transformation. You convert readable data (plaintext) into unreadable data (ciphertext) using a key. With the correct key, you can reverse the process.
 
 - Use case: Protecting sensitive data that must be recovered
-- Analogy: A safe deposit box—lock something inside with a key, and only the key can open it again
+- Analogy: A safe deposit box lock something inside with a key, and only the key can open it again
 
 ### Symmetric vs Asymmetric Encryption
 
@@ -63,7 +63,7 @@ Within encryption, two paradigms exist:
 - Challenge: How do you securely share the key?
 - Example: AES
 
-**Asymmetric encryption** uses a *key pair*—public and private:
+**Asymmetric encryption** uses a *key pair* public and private:
 - Encrypt with public key (anyone can do this)
 - Decrypt with private key (only the holder can do this)
 - Slower, typically used for key exchange or small data
@@ -71,7 +71,7 @@ Within encryption, two paradigms exist:
 
 ### The Cryptographic Random Number Requirement
 
-One fundamental rule: **never use `math/rand` for security purposes**. The `math/rand` package produces deterministic sequences—given the same seed, you get the same "random" numbers. An attacker who knows the seed can predict every value.
+One fundamental rule: **never use `math/rand` for security purposes**. The `math/rand` package produces deterministic sequences given the same seed, you get the same "random" numbers. An attacker who knows the seed can predict every value.
 
 Security requires **cryptographically secure random numbers** from `crypto/rand`, which draws from operating system entropy sources (hardware random number generators, system events, etc.).
 
@@ -128,12 +128,12 @@ func main() {
 
 **Critical rule: Never use SHA-256 directly for passwords.**
 
-SHA-256 is designed to be fast—modern GPUs can compute billions of hashes per second. For passwords, this is a vulnerability: attackers can try billions of password guesses rapidly.
+SHA-256 is designed to be fast modern GPUs can compute billions of hashes per second. For passwords, this is a vulnerability: attackers can try billions of password guesses rapidly.
 
 **bcrypt** is designed specifically for passwords:
 - Intentionally slow (configurable work factor)
 - Includes salt automatically (prevents rainbow table attacks)
-- Adaptive—can be made slower as hardware improves
+- Adaptive can be made slower as hardware improves
 
 ```go
 // Filename: password_hashing.go
@@ -161,7 +161,7 @@ func HashPassword(password string) (string, error) {
 
 // CheckPassword compares a plaintext password against a stored hash.
 // Returns true if they match, false otherwise.
-// This is the ONLY correct way to verify passwords—never compare hashes directly.
+// This is the ONLY correct way to verify passwords never compare hashes directly.
 func CheckPassword(password, hash string) bool {
     err := bcrypt.CompareHashAndPassword([]byte(hash), []byte(password))
     return err == nil
@@ -195,7 +195,7 @@ func main() {
 
 **Why bcrypt works:**
 
-1. **Salt**: Each hash includes a random salt—same password produces different hashes each time. Attackers cannot precompute rainbow tables.
+1. **Salt**: Each hash includes a random salt same password produces different hashes each time. Attackers cannot precompute rainbow tables.
 
 2. **Work factor**: The `12` parameter means 2^12 = 4096 iterations internally. This makes each hash computation slow, but login is still fast enough for users.
 
@@ -235,7 +235,7 @@ func Encrypt(plaintext []byte, key []byte) (string, error) {
     }
 
     // Create GCM mode wrapper
-    // GCM provides authenticated encryption—both secrecy and integrity
+    // GCM provides authenticated encryption both secrecy and integrity
     gcm, err := cipher.NewGCM(block)
     if err != nil {
         return "", err
@@ -418,7 +418,7 @@ func main() {
 
 ### Proving Authenticity
 
-Digital signatures prove that data came from a specific sender and hasn't been modified. Unlike encryption, signatures don't hide data—they verify it.
+Digital signatures prove that data came from a specific sender and hasn't been modified. Unlike encryption, signatures don't hide data they verify it.
 
 ```go
 // Filename: digital_signature.go

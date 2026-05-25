@@ -10,13 +10,13 @@ author: "DevSwiftTools"
 readtime: "55"
 ---
 
-# Module 27: Load Balancing — Distributing Traffic Effectively
+# Module 27: Load Balancing   Distributing Traffic Effectively
 
 ---
 
 ## 🔥 The Problem
 
-It's Monday morning, 9:03 AM. Our e-commerce platform has three identical servers behind a simple round-robin load balancer. Traffic is light—everything looks fine. Then the morning rush hits.
+It's Monday morning, 9:03 AM. Our e-commerce platform has three identical servers behind a simple round-robin load balancer. Traffic is light everything looks fine. Then the morning rush hits.
 
 By 9:15 AM, we notice something strange. Server 1 is at 95% CPU. Server 2 is at 92%. But Server 3 is at 12%. Round-robin is distributing requests evenly, so what's happening?
 
@@ -34,7 +34,7 @@ Basic load balancing seems easy: divide requests among servers. But real-world c
 | **Slow backends** | One server becomes slow, queues grow, timeouts cascade |
 | **Stateful workloads** | User session on Server 1, but subsequent request goes to Server 2 |
 | **Hot spots** | Celebrity user's data causes one server to be overwhelmed |
-| **Geographic spread** | User in Tokyo routed to server in Virginia—200ms latency |
+| **Geographic spread** | User in Tokyo routed to server in Virginia 200ms latency |
 | **Deployment changes** | New version deployed to 1/3 of servers, traffic splits oddly |
 
 **The math that fails:**
@@ -56,7 +56,7 @@ User experience: 33% of requests fail or timeout
 
 ### Real Load Balancing Failures
 
-**Knight Capital (2012)**: A software deployment reached only 7 of 8 servers. The load balancer kept routing traffic to the server running old code. This caused $440 million in losses in 45 minutes—the company went bankrupt.
+**Knight Capital (2012)**: A software deployment reached only 7 of 8 servers. The load balancer kept routing traffic to the server running old code. This caused $440 million in losses in 45 minutes the company went bankrupt.
 
 **Amazon Prime Day 2018**: A cascading failure started when one database server became slow. The load balancer kept routing traffic to it, causing timeouts. The retry storms amplified the problem, eventually taking down the entire shopping cart service.
 
@@ -74,7 +74,7 @@ Early solutions were simple: **round-robin** (next call goes to next exchange) a
 
 ### The Web Era
 
-The World Wide Web in the 1990s brought new challenges. Web servers weren't identical—they ran different applications, had different amounts of RAM, and experienced different loads based on which users hit which pages.
+The World Wide Web in the 1990s brought new challenges. Web servers weren't identical they ran different applications, had different amounts of RAM, and experienced different loads based on which users hit which pages.
 
 **Cisco's LocalDirector (1996)** was one of the first commercial load balancers. It introduced:
 - Health checks (is the server responding?)
@@ -335,7 +335,7 @@ func (b *BaseBalancer) Release(backend *Backend, latency time.Duration, err erro
 }
 ```
 
-### Part 2: Round Robin — Simple and Equal
+### Part 2: Round Robin   Simple and Equal
 
 Round robin distributes requests evenly across all backends. It's simple but assumes all backends have equal capacity.
 
@@ -492,7 +492,7 @@ func (wrr *WeightedRoundRobinBalancer) RemoveBackend(id string) {
 }
 ```
 
-### Part 3: Least Connections — Route to Least Busy
+### Part 3: Least Connections   Route to Least Busy
 
 Least connections routes to the server with the fewest active requests. This naturally balances load even when request durations vary.
 
@@ -614,7 +614,7 @@ func (wlc *WeightedLeastConnectionsBalancer) Select(ctx context.Context) (*Backe
 }
 ```
 
-### Part 4: Least Response Time — Route to Fastest
+### Part 4: Least Response Time   Route to Fastest
 
 Least response time routes to the server that responds fastest, directly optimizing for latency.
 
@@ -767,7 +767,7 @@ func (pe *PeakEWMABalancer) Select(ctx context.Context) (*Backend, error) {
         state, exists := pe.ewmaState[b.ID]
 
         if !exists {
-            // New backend—give it a chance
+            // New backend give it a chance
             selected = b
             break
         }
@@ -827,7 +827,7 @@ func (pe *PeakEWMABalancer) Release(backend *Backend, latency time.Duration, err
 }
 ```
 
-### Part 5: Consistent Hashing — Session Affinity
+### Part 5: Consistent Hashing   Session Affinity
 
 Consistent hashing ensures the same key always maps to the same backend, crucial for caching and session stickiness.
 
@@ -989,7 +989,7 @@ func GetKey(ctx context.Context) (string, bool) {
 }
 ```
 
-### Part 6: Power of Two Choices — Near-Optimal Efficiency
+### Part 6: Power of Two Choices   Near-Optimal Efficiency
 
 Power of Two Choices (P2C) achieves near-optimal load distribution with O(1) selection time. It's used by Envoy, Linkerd, and other modern load balancers.
 
@@ -1149,7 +1149,7 @@ func (wp *WeightedP2CBalancer) Select(ctx context.Context) (*Backend, error) {
 }
 ```
 
-### Part 7: Health Checking — Detecting Failed Backends
+### Part 7: Health Checking   Detecting Failed Backends
 
 Health checking is critical: we must detect unhealthy backends before users experience failures.
 

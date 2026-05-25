@@ -1,5 +1,5 @@
 ---
-title: "System Design Part 5: Caching — The Complete Guide"
+title: "System Design Part 5: Caching   The Complete Guide"
 date: "2026-02-23"
 author: "DevSwiftTools"
 category: "Backend Engineering"
@@ -454,7 +454,7 @@ Extreme Load (100K req/s):
 ### The Two Hardest Problems in Computer Science
 
 > "There are only two hard things in Computer Science: cache invalidation and naming things."
-> — Phil Karlton
+>   Phil Karlton
 
 ### Strategy 1: Time-Based Expiration (TTL)
 

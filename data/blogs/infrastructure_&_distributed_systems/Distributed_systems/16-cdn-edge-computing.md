@@ -16,7 +16,7 @@ readtime: "45"
 
 ## 🔥 The Problem
 
-Your e-commerce site serves customers globally. A user in Tokyo loads your product page. The request travels 15,000 kilometers to your servers in Virginia. Round-trip time: 180ms minimum (speed of light through fiber). Add server processing, database queries, and rendering—the page takes 2.5 seconds to load.
+Your e-commerce site serves customers globally. A user in Tokyo loads your product page. The request travels 15,000 kilometers to your servers in Virginia. Round-trip time: 180ms minimum (speed of light through fiber). Add server processing, database queries, and rendering the page takes 2.5 seconds to load.
 
 Meanwhile, your competitor serves the same page in 400ms. Their secret: the content was already waiting 50ms away from that Tokyo user.
 
@@ -58,7 +58,7 @@ The solution came from content distribution networks, first deployed by Akamai i
 | **2018** | Edge computing | 5-15ms | Code at the edge, not just content |
 | **2023** | Edge-native | 1-10ms | Full applications at edge |
 
-**Key insight**: Moving from "content near users" to "computation near users" opened new possibilities—authentication, personalization, and real-time decisions happening milliseconds from users instead of continents away.
+**Key insight**: Moving from "content near users" to "computation near users" opened new possibilities authentication, personalization, and real-time decisions happening milliseconds from users instead of continents away.
 
 ---
 
@@ -1593,7 +1593,7 @@ CDNs reduce latency by serving content from locations near users. Edge computing
 
 3. **Invalidation strategies**: Version URLs for static assets, use cache tags for dynamic content, leverage stale-while-revalidate for best UX
 
-4. **Edge computing use cases**: Authentication, A/B testing, rate limiting, geo-routing—anything not requiring database access
+4. **Edge computing use cases**: Authentication, A/B testing, rate limiting, geo-routing anything not requiring database access
 
 5. **Cache hit rate target**: 90%+ for static, 70%+ for dynamic content
 

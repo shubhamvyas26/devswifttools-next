@@ -12,7 +12,7 @@ readtime: "55"
 
 # Part 41: Security in Distributed Systems - Protecting the Extended Surface
 
-*"A distributed system is not more secure because its components are spread across machines—it's less secure, because each connection, each service, each protocol is another surface for attack. Security in distributed systems requires thinking about trust, identity, and protection at every layer."*
+*"A distributed system is not more secure because its components are spread across machines it's less secure, because each connection, each service, each protocol is another surface for attack. Security in distributed systems requires thinking about trust, identity, and protection at every layer."*
 
 ---
 
@@ -23,7 +23,7 @@ Our e-commerce platform has grown to 150 microservices across three cloud region
 **The core security challenges we face**:
 
 1. **Expanded attack surface**: 150 services means 150 potential entry points, each with its own dependencies and vulnerabilities
-2. **Implicit trust**: Services communicate over internal networks assuming they're safe—they're not
+2. **Implicit trust**: Services communicate over internal networks assuming they're safe they're not
 3. **Secrets sprawl**: API keys, database passwords, and certificates are scattered across configuration files and environment variables
 4. **Identity confusion**: When Service A calls Service B, B doesn't verify A's identity or authority
 5. **Unencrypted internal traffic**: Data flows between services in plaintext on "trusted" networks
@@ -2037,7 +2037,7 @@ Migrating to zero trust is challenging when existing systems assume network-base
 **Incremental adoption**:
 - **Service mesh overlay**: Deploy Istio/Linkerd to add mTLS without changing applications. Start with permissive mode (observe but don't enforce), then gradually tighten.
 - **Sidecar proxies**: Add proxies that handle authentication before traffic reaches legacy services.
-- **Identity bridging**: Issue identity tokens to legacy services even if they can't verify them—downstream services can verify.
+- **Identity bridging**: Issue identity tokens to legacy services even if they can't verify them downstream services can verify.
 
 **Phased approach**:
 1. **Inventory**: Map all services and communication patterns.
@@ -2098,7 +2098,7 @@ Security controls that frustrate developers get bypassed. The goal is security t
 - **Clear guidance**: When security blocks something, explain why and what to do instead.
 
 **Productivity-preserving security**:
-- **Automated secret management**: No manual secret handling—tools inject secrets automatically.
+- **Automated secret management**: No manual secret handling tools inject secrets automatically.
 - **Self-service authorization**: Teams can grant permissions within their scope without security team involvement.
 - **Local development**: Security controls that work locally, not just in production.
 
@@ -2130,7 +2130,7 @@ When an attacker gains access to a service's credentials, detection and response
 
 ### 6. How do you secure data that must flow across trust boundaries?
 
-When data leaves your control—going to third parties, crossing organizational boundaries—different security models apply.
+When data leaves your control going to third parties, crossing organizational boundaries different security models apply.
 
 **Data protection strategies**:
 - **Encryption before transit**: Encrypt with keys only the recipient can access.
@@ -2152,7 +2152,7 @@ When data leaves your control—going to third parties, crossing organizational 
 Ephemeral infrastructure creates both security opportunities and challenges.
 
 **Security benefits**:
-- **Immutability**: Containers don't change after deployment—compromise can't persist.
+- **Immutability**: Containers don't change after deployment compromise can't persist.
 - **Fresh state**: Each instance starts clean, no accumulated vulnerabilities.
 - **Fast rotation**: Easy to redeploy with patched images.
 

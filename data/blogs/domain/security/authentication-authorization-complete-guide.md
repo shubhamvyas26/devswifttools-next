@@ -1,6 +1,6 @@
 ---
 title: "Authentication & Authorization: From Passwords to Biometrics"
-description: "A deep technical guide to authentication and authorization systems — covering passwords, OTP, MPIN, JWT, OAuth2, biometrics, RBAC, token security, and real-world production architecture."
+description: "A deep technical guide to authentication and authorization systems   covering passwords, OTP, MPIN, JWT, OAuth2, biometrics, RBAC, token security, and real-world production architecture."
 topic: "security"
 category: "distributed-systems"
 difficulty: "intermediate-to-advanced"
@@ -14,7 +14,7 @@ readtime: "45"
 
 ## A Complete System Design Deep Dive for Production Systems
 
-When a user taps "Login" on your banking app, what happens in the next 500 milliseconds determines whether their money stays secure or becomes vulnerable. This guide examines authentication and authorization at the systems level—how they work, why they fail, and how to build them correctly.
+When a user taps "Login" on your banking app, what happens in the next 500 milliseconds determines whether their money stays secure or becomes vulnerable. This guide examines authentication and authorization at the systems level how they work, why they fail, and how to build them correctly.
 
 ---
 
@@ -49,7 +49,7 @@ System Verifies: Compare with stored credential
 
 **Authorization (AuthZ)** answers: "What can you do?"
 
-After knowing who you are, the system determines what you're allowed to access. A bank teller can view account balances but cannot modify interest rates—that requires manager authorization.
+After knowing who you are, the system determines what you're allowed to access. A bank teller can view account balances but cannot modify interest rates that requires manager authorization.
 
 ```
 Authorization Flow:
@@ -285,7 +285,7 @@ Common Password Attacks:
 
 ### 2.2 OTP-Based Authentication
 
-One-Time Passwords add a second factor—something you have (your phone).
+One-Time Passwords add a second factor something you have (your phone).
 
 #### SMS OTP
 
@@ -2080,7 +2080,7 @@ func LogAuthEvent(event AuthEvent) {
 
 ## Conclusion
 
-Authentication and authorization are not single features—they're layered security systems. The strongest architectures:
+Authentication and authorization are not single features they're layered security systems. The strongest architectures:
 
 1. **Use multiple factors** - Something you know, have, and are
 2. **Verify continuously** - Not just at login, but throughout the session
@@ -2088,4 +2088,4 @@ Authentication and authorization are not single features—they're layered secur
 4. **Log everything** - Detection is as important as prevention
 5. **Keep it usable** - Security that users bypass is no security at all
 
-The goal is defense in depth: if one layer fails, others protect the system. Build your auth system like you're protecting a bank—because in many cases, you are.
+The goal is defense in depth: if one layer fails, others protect the system. Build your auth system like you're protecting a bank because in many cases, you are.

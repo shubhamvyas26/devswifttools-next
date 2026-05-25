@@ -16,7 +16,7 @@ readtime: "55"
 
 ## 🔥 The Problem
 
-Your database is on fire. The product listing page makes 50 queries per request. Each query takes 10ms. That's 500ms just for database round-trips—before any rendering or network latency. Users are abandoning your site. The database CPU is at 95%. You're already on the largest RDS instance available.
+Your database is on fire. The product listing page makes 50 queries per request. Each query takes 10ms. That's 500ms just for database round-trips before any rendering or network latency. Users are abandoning your site. The database CPU is at 95%. You're already on the largest RDS instance available.
 
 You add a cache. Cache hit: 0.5ms. You're now 1000x faster for cached data. But now you have new problems:
 
@@ -28,7 +28,7 @@ You add a cache. Cache hit: 0.5ms. You're now 1000x faster for cached data. But 
 
 **A developer caches user permissions. Users can access resources they shouldn't.** Security-sensitive data was cached without considering authorization.
 
-Caching is one of the most powerful techniques in computing—and one of the most dangerous. It's a tradeoff between performance and correctness. Get it right, and you can serve millions of users with modest hardware. Get it wrong, and you have stale data, inconsistent behavior, and the infamous "two hard problems in computer science."
+Caching is one of the most powerful techniques in computing and one of the most dangerous. It's a tradeoff between performance and correctness. Get it right, and you can serve millions of users with modest hardware. Get it wrong, and you have stale data, inconsistent behavior, and the infamous "two hard problems in computer science."
 
 **The numbers that matter:**
 
@@ -42,7 +42,7 @@ Caching is one of the most powerful techniques in computing—and one of the mos
 | Network round-trip (cross-region) | 150ms |
 | HDD seek | 10ms |
 
-The difference between memory (100ns) and disk (10ms) is **100,000x**. This is why caching works. But it also shows why cache misses are so expensive—going from 0.5ms (Redis) to 100ms (database under load) is a 200x slowdown.
+The difference between memory (100ns) and disk (10ms) is **100,000x**. This is why caching works. But it also shows why cache misses are so expensive going from 0.5ms (Redis) to 100ms (database under load) is a 200x slowdown.
 
 ---
 
@@ -54,9 +54,9 @@ Caching is as old as computing itself. CPUs have had caches since the 1960s. But
 
 **"There are only two hard things in Computer Science: cache invalidation and naming things." - Phil Karlton**: This quote, attributed to a Netscape engineer, captures the fundamental challenge. Caching is easy. Knowing when your cache is wrong is hard.
 
-**Redis (2009)**: Salvatore Sanfilippo created Redis with richer data structures (lists, sets, sorted sets, hashes) beyond Memcached's simple key-value model. Redis became the Swiss Army knife of caching—also used for sessions, queues, rate limiting, and leaderboards.
+**Redis (2009)**: Salvatore Sanfilippo created Redis with richer data structures (lists, sets, sorted sets, hashes) beyond Memcached's simple key-value model. Redis became the Swiss Army knife of caching also used for sessions, queues, rate limiting, and leaderboards.
 
-**CDN evolution (2000s-2010s)**: Content Delivery Networks like Akamai, CloudFlare, and Fastly moved caching to the edge—geographically distributed points close to users. This reduced latency for static content from hundreds of milliseconds to single digits.
+**CDN evolution (2000s-2010s)**: Content Delivery Networks like Akamai, CloudFlare, and Fastly moved caching to the edge geographically distributed points close to users. This reduced latency for static content from hundreds of milliseconds to single digits.
 
 **Facebook's Memcached scaling (2013)**: Facebook published their famous paper on scaling Memcached to handle billions of requests per second. They introduced techniques like lease-based invalidation, thundering herd prevention, and regional pools that influenced the industry.
 
@@ -1452,31 +1452,31 @@ Caching is a trade-off between **performance** and **correctness**. The key insi
 
 1. **You cache user permissions with a 5-minute TTL. A user is removed from an admin group. For 5 minutes, they can still access admin features. How do you fix this?**
 
-   *This is a security-critical cache. Options: (1) Don't cache permissions—accept the latency. (2) Very short TTL (seconds). (3) Explicit invalidation when permissions change—but you need to track all affected users. (4) Event-based invalidation with pub/sub. (5) Version-based tokens that invalidate when permissions change. The right answer depends on how critical the security is vs. performance needs.*
+   *This is a security-critical cache. Options: (1) Don't cache permissions accept the latency. (2) Very short TTL (seconds). (3) Explicit invalidation when permissions change but you need to track all affected users. (4) Event-based invalidation with pub/sub. (5) Version-based tokens that invalidate when permissions change. The right answer depends on how critical the security is vs. performance needs.*
 
 2. **Your product page caches 50 database queries. After deployment, all caches are cold. The first 1000 users all cause cache misses. How do you prevent the database from being overwhelmed?**
 
-   *This is cold cache / cache stampede. Solutions: (1) Cache warming on deployment—preload popular items before receiving traffic. (2) Gradual traffic ramp—start with 1% traffic, increase as cache warms. (3) Singleflight—only one request loads each key, others wait. (4) Staggered TTLs with jitter—prevent synchronized expiration. (5) Persistent cache (Redis RDB/AOF)—cache survives restarts.*
+   *This is cold cache / cache stampede. Solutions: (1) Cache warming on deployment preload popular items before receiving traffic. (2) Gradual traffic ramp start with 1% traffic, increase as cache warms. (3) Singleflight only one request loads each key, others wait. (4) Staggered TTLs with jitter prevent synchronized expiration. (5) Persistent cache (Redis RDB/AOF) cache survives restarts.*
 
 3. **You have 10 app servers, each with an in-process cache. User updates their profile. 9 servers still serve stale data. How do you solve this?**
 
-   *In-process caches are per-instance. Solutions: (1) Pub/sub invalidation—on update, publish event, all servers clear their cache. (2) Very short TTL for in-process cache (seconds). (3) Two-tier caching—L1 (in-process, short TTL) + L2 (Redis, longer TTL), invalidate both. (4) Skip in-process cache for frequently updated data. The key insight is that in-process caching trades consistency for speed.*
+   *In-process caches are per-instance. Solutions: (1) Pub/sub invalidation on update, publish event, all servers clear their cache. (2) Very short TTL for in-process cache (seconds). (3) Two-tier caching L1 (in-process, short TTL) + L2 (Redis, longer TTL), invalidate both. (4) Skip in-process cache for frequently updated data. The key insight is that in-process caching trades consistency for speed.*
 
 4. **A flash sale starts at noon. At 11:59 AM, you have 10 requests/second. At 12:00, you have 100,000 requests/second. All for the same product page. Your cache TTL is 60 seconds. What happens?**
 
-   *At 12:00, the cache is probably still warm from 11:59. The problem is when it expires—100,000 requests all try to reload simultaneously. Solutions: (1) Pre-warm the cache before noon. (2) Extend TTL during the sale. (3) Singleflight for cache population. (4) Background refresh before expiry (probabilistic early refresh). (5) Multiple cache keys with staggered TTLs.*
+   *At 12:00, the cache is probably still warm from 11:59. The problem is when it expires 100,000 requests all try to reload simultaneously. Solutions: (1) Pre-warm the cache before noon. (2) Extend TTL during the sale. (3) Singleflight for cache population. (4) Background refresh before expiry (probabilistic early refresh). (5) Multiple cache keys with staggered TTLs.*
 
 5. **You're caching API responses from a third-party service that charges per request. How do you minimize costs while keeping data fresh?**
 
-   *This is about optimizing for cost. Strategies: (1) Long TTL with background refresh—cache for hours, refresh periodically. (2) Conditional requests (ETag/If-Modified-Since)—only fetch if changed. (3) Webhook-based invalidation—if the service supports it. (4) Batch requests—cache entire datasets, not individual items. (5) Predict freshness—some data changes rarely, cache longer.*
+   *This is about optimizing for cost. Strategies: (1) Long TTL with background refresh cache for hours, refresh periodically. (2) Conditional requests (ETag/If-Modified-Since) only fetch if changed. (3) Webhook-based invalidation if the service supports it. (4) Batch requests cache entire datasets, not individual items. (5) Predict freshness some data changes rarely, cache longer.*
 
 6. **Your cache hit rate is 60%. Is this good or bad? What would you investigate?**
 
-   *60% is often not great for a cache (target 90%+). Investigation: (1) Key distribution—are you caching the right things? (2) TTL too short—items expire before being reused. (3) Working set too large—cache can't hold enough data. (4) Access pattern—long tail where most items are accessed once. (5) Invalidation too aggressive—are you deleting more than needed? Solutions depend on findings: cache more, longer TTL, larger cache, or accept that caching doesn't help this workload.*
+   *60% is often not great for a cache (target 90%+). Investigation: (1) Key distribution are you caching the right things? (2) TTL too short items expire before being reused. (3) Working set too large cache can't hold enough data. (4) Access pattern long tail where most items are accessed once. (5) Invalidation too aggressive are you deleting more than needed? Solutions depend on findings: cache more, longer TTL, larger cache, or accept that caching doesn't help this workload.*
 
 7. **You're using write-behind caching for analytics counters. The cache server crashes with 10,000 pending writes. What data was lost? How do you prevent this?**
 
-   *Write-behind risks data loss. Prevention: (1) Shorter flush intervals—reduce pending data. (2) Redis persistence (AOF with fsync every second). (3) Replica for redundancy—write to primary and replica. (4) Write-ahead log—log to disk before acknowledging. (5) Accept some loss—if analytics can tolerate missing data. (6) Hybrid approach—write-through for critical, write-behind for non-critical.*
+   *Write-behind risks data loss. Prevention: (1) Shorter flush intervals reduce pending data. (2) Redis persistence (AOF with fsync every second). (3) Replica for redundancy write to primary and replica. (4) Write-ahead log log to disk before acknowledging. (5) Accept some loss if analytics can tolerate missing data. (6) Hybrid approach write-through for critical, write-behind for non-critical.*
 
 8. **Two requests arrive simultaneously: Request A reads user, Request B updates user and invalidates cache. What orderings are possible, and which cause stale data?**
 
@@ -1484,11 +1484,11 @@ Caching is a trade-off between **performance** and **correctness**. The key insi
 
 9. **Your microservice architecture has 20 services, each with its own cache. Service A updates data that Service B caches. How do you keep B's cache consistent?**
 
-   *Cross-service cache invalidation is hard. Options: (1) Event-driven architecture—A publishes "data changed" event, B subscribes and invalidates. (2) Short TTLs everywhere—accept eventual consistency. (3) Centralized cache—both services use the same Redis, invalidation is shared. (4) API versioning—A's API includes version number, B caches with version. (5) Cache tags—A's update event includes tags that B uses to invalidate. The event-driven approach is most common in microservices.*
+   *Cross-service cache invalidation is hard. Options: (1) Event-driven architecture A publishes "data changed" event, B subscribes and invalidates. (2) Short TTLs everywhere accept eventual consistency. (3) Centralized cache both services use the same Redis, invalidation is shared. (4) API versioning A's API includes version number, B caches with version. (5) Cache tags A's update event includes tags that B uses to invalidate. The event-driven approach is most common in microservices.*
 
 10. **You implement LRU caching but notice the cache keeps evicting items that are accessed frequently but in bursts (e.g., items popular during certain hours). What eviction policy might work better?**
 
-    *LRU doesn't account for frequency, only recency. Better options: (1) LFU (Least Frequently Used)—keeps frequently accessed items. (2) LRU-K (LRU with K accesses)—only cache after K accesses. (3) SLRU (Segmented LRU)—probationary and protected segments. (4) ARC (Adaptive Replacement Cache)—balances recency and frequency. (5) Time-aware LFU—decay counts over time. Redis 4.0+ supports LFU with `volatile-lfu` or `allkeys-lfu` policies. The right choice depends on your access pattern.*
+    *LRU doesn't account for frequency, only recency. Better options: (1) LFU (Least Frequently Used) keeps frequently accessed items. (2) LRU-K (LRU with K accesses) only cache after K accesses. (3) SLRU (Segmented LRU) probationary and protected segments. (4) ARC (Adaptive Replacement Cache) balances recency and frequency. (5) Time-aware LFU decay counts over time. Redis 4.0+ supports LFU with `volatile-lfu` or `allkeys-lfu` policies. The right choice depends on your access pattern.*
 
 ---
 

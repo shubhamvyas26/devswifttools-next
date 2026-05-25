@@ -16,13 +16,13 @@ readtime: "45"
 
 ## 🔥 The Problem
 
-It's Black Friday at 2:47 AM. Our payment service deploys a routine update. The deployment takes 8 seconds—during which the service is unavailable. No big deal, right?
+It's Black Friday at 2:47 AM. Our payment service deploys a routine update. The deployment takes 8 seconds during which the service is unavailable. No big deal, right?
 
-During those 8 seconds, 12,000 payment requests fail. Each client immediately retries. Now we have 24,000 requests hitting a service that just came back online. Half of those timeout. Each timeout triggers another retry. Within 45 seconds, we're handling 180,000 requests per second—ten times our normal peak load. The payment service crashes. The database connection pool is exhausted. The load balancer marks all instances as unhealthy.
+During those 8 seconds, 12,000 payment requests fail. Each client immediately retries. Now we have 24,000 requests hitting a service that just came back online. Half of those timeout. Each timeout triggers another retry. Within 45 seconds, we're handling 180,000 requests per second ten times our normal peak load. The payment service crashes. The database connection pool is exhausted. The load balancer marks all instances as unhealthy.
 
 What started as an 8-second blip has become a 23-minute outage. We lost $2.8 million in failed transactions.
 
-**This is a retry storm**—and it's one of the most common ways distributed systems fail catastrophically.
+**This is a retry storm** and it's one of the most common ways distributed systems fail catastrophically.
 
 ### The Retry Paradox
 
@@ -95,7 +95,7 @@ The insight transferred to distributed systems in the 1990s as services became n
 
 Pure exponential backoff still has a problem: **synchronized retries**. If 1,000 clients fail at the same moment, they all calculate the same backoff (say, 4 seconds). Four seconds later, all 1,000 retry simultaneously.
 
-**Jitter**—adding randomness to the delay—solves this. Instead of all clients retrying at exactly 4 seconds, they retry at 3.2, 3.8, 4.1, 4.6, etc. The load spreads out.
+**Jitter** adding randomness to the delay solves this. Instead of all clients retrying at exactly 4 seconds, they retry at 3.2, 3.8, 4.1, 4.6, etc. The load spreads out.
 
 AWS's analysis showed that different jitter approaches have dramatically different performance:
 
@@ -133,7 +133,7 @@ We need a retry system that:
 
 ## 🔍 Detailed Explanation
 
-### Part 1: Retry Classification — Knowing What to Retry
+### Part 1: Retry Classification   Knowing What to Retry
 
 The first rule of retries: **don't retry permanent failures**. If a user sends invalid JSON, retrying won't fix the JSON. If they're unauthorized, retrying won't grant them access.
 
@@ -164,7 +164,7 @@ const (
 
     // ClassNonRetryable means the error is permanent.
     // Examples: 400 Bad Request, 401 Unauthorized, 404 Not Found.
-    // Retrying would be pointless—the same input will produce the same error.
+    // Retrying would be pointless the same input will produce the same error.
     ClassNonRetryable
 
     // ClassThrottled means we're being rate limited.
@@ -177,7 +177,7 @@ const (
 )
 
 // ErrorClassifier examines errors and determines retry strategy.
-// A good classifier is critical—misclassifying a permanent error as
+// A good classifier is critical misclassifying a permanent error as
 // retryable wastes resources; misclassifying a transient error as
 // permanent causes unnecessary user-facing failures.
 type ErrorClassifier struct {
@@ -234,11 +234,11 @@ func (c *ErrorClassifier) Classify(err error) (ErrorClassification, string) {
 
     // Check for context errors
     if errors.Is(err, context.Canceled) {
-        // Request was deliberately canceled—don't retry
+        // Request was deliberately canceled don't retry
         return ClassNonRetryable, "context canceled"
     }
     if errors.Is(err, context.DeadlineExceeded) {
-        // Timeout—this is usually retryable, but the new attempt
+        // Timeout this is usually retryable, but the new attempt
         // needs a fresh deadline
         return ClassRetryable, "deadline exceeded"
     }
@@ -264,7 +264,7 @@ func (c *ErrorClassifier) Classify(err error) (ErrorClassification, string) {
         return ClassRetryable, "connection reset"
     }
     if errors.Is(err, syscall.EPIPE) {
-        // Broken pipe—usually means server closed connection
+        // Broken pipe usually means server closed connection
         return ClassRetryable, "broken pipe"
     }
     if errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) {
@@ -298,25 +298,25 @@ func (c *ErrorClassifier) Classify(err error) (ErrorClassification, string) {
 // HTTP semantics provide clear guidance on which errors are transient.
 func (c *ErrorClassifier) classifyHTTPStatus(status int) (ErrorClassification, string) {
     switch {
-    // 2xx Success—no retry needed
+    // 2xx Success no retry needed
     case status >= 200 && status < 300:
         return ClassNonRetryable, "success"
 
-    // 3xx Redirects—typically handled by HTTP client, but if we see
+    // 3xx Redirects typically handled by HTTP client, but if we see
     // them as errors, they're not transient
     case status >= 300 && status < 400:
         return ClassNonRetryable, "redirect (not an error)"
 
     // Specific 4xx errors
     case status == http.StatusRequestTimeout: // 408
-        // Server didn't receive complete request in time—transient
+        // Server didn't receive complete request in time transient
         return ClassRetryable, "request timeout"
 
     case status == http.StatusTooManyRequests: // 429
-        // Rate limited—should retry with longer delay
+        // Rate limited should retry with longer delay
         return ClassThrottled, "rate limited"
 
-    // General 4xx—client errors, permanent
+    // General 4xx client errors, permanent
     case status >= 400 && status < 500:
         return ClassNonRetryable, fmt.Sprintf("client error: %d", status)
 
@@ -324,10 +324,10 @@ func (c *ErrorClassifier) classifyHTTPStatus(status int) (ErrorClassification, s
     case status == http.StatusBadGateway,           // 502
          status == http.StatusServiceUnavailable,    // 503
          status == http.StatusGatewayTimeout:        // 504
-        // Infrastructure issues—usually transient
+        // Infrastructure issues usually transient
         return ClassRetryable, fmt.Sprintf("infrastructure error: %d", status)
 
-    // General 5xx—server errors
+    // General 5xx server errors
     case status >= 500 && status < 600:
         // Could be transient (overload) or permanent (bug).
         // We err on the side of retrying since server errors
@@ -368,7 +368,7 @@ func NewHTTPError(resp *http.Response) *HTTPError {
 }
 ```
 
-### Part 2: Backoff Strategies — The Math of Waiting
+### Part 2: Backoff Strategies   The Math of Waiting
 
 The backoff strategy determines how long to wait between retry attempts. Get this wrong, and you either:
 - Wait too little → amplify failures (retry storms)
@@ -609,7 +609,7 @@ func (e *EqualJitterBackoff) Reset() {}
 // sequences across clients, providing the best load distribution.
 //
 // AWS analysis shows this reduces contention by ~92% compared
-// to no jitter—the best of all strategies tested.
+// to no jitter the best of all strategies tested.
 type DecorrelatedJitterBackoff struct {
     BaseDelay time.Duration
     MaxDelay  time.Duration
@@ -688,7 +688,7 @@ Key insights:
 */
 ```
 
-### Part 3: The Retryer — Orchestrating Retry Logic
+### Part 3: The Retryer   Orchestrating Retry Logic
 
 Now we combine classification and backoff into a complete retry system:
 
@@ -888,7 +888,7 @@ func (r *Retryer) DoContext(ctx context.Context, fn func(context.Context) error)
 
         // Check if we should retry
         if class == ClassNonRetryable {
-            // Permanent error—don't retry
+            // Permanent error don't retry
             log.Printf("[%s] Non-retryable error on attempt %d: %v (reason: %s)",
                 r.name, attempt+1, err, reason)
             atomic.AddInt64(&r.metrics.TotalFailures, 1)
@@ -896,7 +896,7 @@ func (r *Retryer) DoContext(ctx context.Context, fn func(context.Context) error)
         }
 
         if class == ClassCircuitOpen {
-            // Circuit breaker is open—fail fast
+            // Circuit breaker is open fail fast
             log.Printf("[%s] Circuit open, failing fast on attempt %d", r.name, attempt+1)
             atomic.AddInt64(&r.metrics.TotalFailures, 1)
             break
@@ -979,7 +979,7 @@ func (r *Retryer) GetMetrics() RetryMetrics {
 }
 ```
 
-### Part 4: Retry Budgets — Limiting Amplification
+### Part 4: Retry Budgets   Limiting Amplification
 
 Even with good backoff, retries amplify load. Retry budgets cap how much amplification is allowed:
 
@@ -1252,7 +1252,7 @@ func (b *BudgetedRetryer) DoContext(ctx context.Context, fn func(context.Context
 
         // Try to acquire retry budget
         if !b.budget.TryAcquire() {
-            // Budget exhausted—fail fast
+            // Budget exhausted fail fast
             result.LastError = fmt.Errorf("retry budget exhausted: %w", err)
             break
         }
@@ -1275,9 +1275,9 @@ func (b *BudgetedRetryer) DoContext(ctx context.Context, fn func(context.Context
 }
 ```
 
-### Part 5: Idempotency — Making Retries Safe
+### Part 5: Idempotency   Making Retries Safe
 
-Retries are only safe if the operation is idempotent—repeating it produces the same result. For operations with side effects (payments, orders), we need idempotency keys:
+Retries are only safe if the operation is idempotent repeating it produces the same result. For operations with side effects (payments, orders), we need idempotency keys:
 
 ```go
 package retry
@@ -1492,7 +1492,7 @@ func (e *IdempotentExecutor) Execute(
     err = e.store.Create(ctx, newRecord)
     if err != nil {
         if errors.Is(err, ErrKeyExists) {
-            // Race condition—another request claimed the key
+            // Race condition another request claimed the key
             // Retry logic should handle this
             return nil, errors.New("operation claimed by another request")
         }
@@ -1512,9 +1512,9 @@ func (e *IdempotentExecutor) Execute(
     }
     newRecord.CompletedAt = time.Now()
 
-    // Update store (best effort—operation already completed)
+    // Update store (best effort operation already completed)
     if updateErr := e.store.Update(ctx, newRecord); updateErr != nil {
-        // Log but don't fail—the operation succeeded
+        // Log but don't fail the operation succeeded
         fmt.Printf("warning: failed to update idempotency record: %v\n", updateErr)
     }
 
@@ -1653,7 +1653,7 @@ func (c *RetryableHTTPClient) Do(req *http.Request) (*http.Response, error) {
         if isRetryableStatus(resp.StatusCode) {
             // Check retry budget before allowing retry
             if c.budget != nil && !c.budget.TryAcquire() {
-                // Budget exhausted—accept the error response
+                // Budget exhausted accept the error response
                 return nil
             }
 
@@ -1684,7 +1684,7 @@ func (c *RetryableHTTPClient) Do(req *http.Request) (*http.Response, error) {
 
     if !result.Success {
         if resp != nil {
-            // Return the response even on "failure"—it might be
+            // Return the response even on "failure" it might be
             // a legitimate 4xx that the caller should handle
             return resp, nil
         }
@@ -1768,9 +1768,9 @@ func parseRetryAfter(value string) time.Duration {
 }
 ```
 
-### Part 7: Request Hedging — Speculative Retries for Latency
+### Part 7: Request Hedging   Speculative Retries for Latency
 
-Sometimes the first request isn't failing—it's just slow. Hedging sends speculative retries before the first request completes:
+Sometimes the first request isn't failing it's just slow. Hedging sends speculative retries before the first request completes:
 
 ```go
 package retry
@@ -1875,7 +1875,7 @@ func (h *Hedger) Do(
                     WasHedged:  result.index > 0,
                 }
             }
-            // Failure—continue waiting for other attempts
+            // Failure continue waiting for other attempts
             // If all attempts fail, we'll return the last error
 
         case <-hedgeTimer.C:
@@ -2077,7 +2077,7 @@ t=1.0s  │████████                                             
 
 ## 📝 Summary
 
-Retry strategies transform temporary failures into transparent recovery—but require careful design to avoid making failures worse.
+Retry strategies transform temporary failures into transparent recovery but require careful design to avoid making failures worse.
 
 **Core principles:**
 1. **Classify errors**: Only retry transient failures. Permanent errors should fail fast.
@@ -2103,7 +2103,7 @@ Retry strategies transform temporary failures into transparent recovery—but re
 
 ### 1. How would you handle a "poison request" that always fails but keeps retrying across restarts?
 
-A poison request is one that fails consistently—maybe due to a bug triggered by specific input—but retries forever because the error looks transient.
+A poison request is one that fails consistently maybe due to a bug triggered by specific input but retries forever because the error looks transient.
 
 **Detection approaches:**
 - **Request fingerprinting**: Hash the request and track failure counts per hash. After N failures of the same fingerprint, quarantine it.
@@ -2111,7 +2111,7 @@ A poison request is one that fails consistently—maybe due to a bug triggered b
 - **Circuit breaker per request type**: If a specific operation type (e.g., "import large file") has high failure rates, circuit-break that operation.
 
 **Prevention approaches:**
-- **Idempotency with failure recording**: If the same idempotency key fails repeatedly, the stored result is the failure—don't re-execute.
+- **Idempotency with failure recording**: If the same idempotency key fails repeatedly, the stored result is the failure don't re-execute.
 - **Request TTL**: Include an "expires at" timestamp. If the request is too old when it finally succeeds, reject it anyway.
 
 **The key insight**: not all "transient" errors are transient. A 500 caused by a database timeout is different from a 500 caused by a code bug. The former will recover; the latter won't.
@@ -2120,7 +2120,7 @@ A poison request is one that fails consistently—maybe due to a bug triggered b
 
 Yes, fundamentally differently.
 
-**Reads** are naturally idempotent—reading the same data twice gives the same result (assuming no concurrent writes). Retrying a failed read is always safe.
+**Reads** are naturally idempotent reading the same data twice gives the same result (assuming no concurrent writes). Retrying a failed read is always safe.
 
 **Writes** change state. Retrying a write without idempotency guarantees can cause duplicates:
 - Double payment
@@ -2130,7 +2130,7 @@ Yes, fundamentally differently.
 **Strategy for writes:**
 1. **Require idempotency key**: Client provides a unique ID for the operation
 2. **Server-side deduplication**: Check if key was seen before, return cached result
-3. **Careful status code mapping**: A 500 after the write succeeded is dangerous—the client shouldn't retry
+3. **Careful status code mapping**: A 500 after the write succeeded is dangerous the client shouldn't retry
 
 **Strategy for reads:**
 - Can retry more aggressively

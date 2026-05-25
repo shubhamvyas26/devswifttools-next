@@ -18,9 +18,9 @@ readtime: "30"
 
 You launch a million goroutines on an 8-core machine. Each runs. None blocks the others excessively. The system stays responsive. How does Go achieve this feat that would cripple traditional threading?
 
-Operating systems can't handle a million threads. Context switching would consume all CPU time. Memory would explode—each thread needs a megabyte or more of stack space. Yet Go makes a million goroutines feel effortless.
+Operating systems can't handle a million threads. Context switching would consume all CPU time. Memory would explode each thread needs a megabyte or more of stack space. Yet Go makes a million goroutines feel effortless.
 
-The secret is Go's scheduler—a sophisticated piece of runtime software that maps potentially millions of goroutines onto a handful of OS threads. Understanding this scheduler transforms you from someone who uses goroutines to someone who writes goroutine-optimal code.
+The secret is Go's scheduler a sophisticated piece of runtime software that maps potentially millions of goroutines onto a handful of OS threads. Understanding this scheduler transforms you from someone who uses goroutines to someone who writes goroutine-optimal code.
 
 **Why scheduler knowledge matters:**
 
@@ -46,7 +46,7 @@ Operating system threads are expensive:
 | Context switch | 1-10 μs (kernel) | ~200 ns (user-space) |
 | Max practical count | Thousands | Millions |
 
-Creating a million OS threads is physically impossible on most systems—the memory alone would require terabytes. Even thousands of threads cause severe performance degradation from context switching overhead.
+Creating a million OS threads is physically impossible on most systems the memory alone would require terabytes. Even thousands of threads cause severe performance degradation from context switching overhead.
 
 ### Go's Solution: User-Space Scheduling
 
@@ -59,7 +59,7 @@ Go implements its own scheduler that runs in **user space**, not the kernel. The
 3. Multiplexes goroutines onto available threads
 4. Handles blocking operations by parking goroutines, not threads
 
-This design means goroutine operations (create, switch, destroy) happen without kernel involvement—orders of magnitude faster than thread operations.
+This design means goroutine operations (create, switch, destroy) happen without kernel involvement orders of magnitude faster than thread operations.
 
 ### The Air Traffic Controller Analogy
 
@@ -87,11 +87,11 @@ Go's scheduler implements exactly this for your goroutines.
 
 Go's scheduler uses three main entities, known as the **GMP model**:
 
-**G (Goroutine)**: The work unit—your function, its stack, instruction pointer, and state.
+**G (Goroutine)**: The work unit your function, its stack, instruction pointer, and state.
 
 **M (Machine)**: An OS thread. Actually executes code on a CPU core.
 
-**P (Processor)**: A logical processor—a scheduling context with a local run queue. Required for an M to execute a G.
+**P (Processor)**: A logical processor a scheduling context with a local run queue. Required for an M to execute a G.
 
 ### How They Interact
 
@@ -286,7 +286,7 @@ conn.Read(buffer)
 // 5. Network poller wakes goroutine when data arrives
 ```
 
-This allows thousands of goroutines to wait on network I/O efficiently—no threads blocked, no spinning.
+This allows thousands of goroutines to wait on network I/O efficiently no threads blocked, no spinning.
 
 ### The Network Poller's Role
 
@@ -302,7 +302,7 @@ Network Poller: marks G2 as runnable
 Scheduler: picks up G2, runs it
 ```
 
-This is why Go handles 10,000+ concurrent connections efficiently—they're not threads, just parked goroutines waiting on the network poller.
+This is why Go handles 10,000+ concurrent connections efficiently they're not threads, just parked goroutines waiting on the network poller.
 
 ---
 

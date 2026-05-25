@@ -16,9 +16,9 @@ readtime: "25"
 
 ## Introduction
 
-Imagine walking into a coffee shop with a single barista serving a line of 50 customers. Each coffee takes 3 minutes to prepare. Simple arithmetic tells you the last person in line waits 150 minutes—over two hours for a coffee. Now imagine the same shop with 10 baristas working simultaneously. Suddenly, 10 customers get served every 3 minutes, and the wait drops dramatically.
+Imagine walking into a coffee shop with a single barista serving a line of 50 customers. Each coffee takes 3 minutes to prepare. Simple arithmetic tells you the last person in line waits 150 minutes over two hours for a coffee. Now imagine the same shop with 10 baristas working simultaneously. Suddenly, 10 customers get served every 3 minutes, and the wait drops dramatically.
 
-This scenario perfectly illustrates what concurrency does for your programs. Your Go application might currently be operating like that single barista—handling one task while everything else waits in line. This chapter will teach you how to change that.
+This scenario perfectly illustrates what concurrency does for your programs. Your Go application might currently be operating like that single barista handling one task while everything else waits in line. This chapter will teach you how to change that.
 
 **Why does this matter in real-world systems?**
 
@@ -39,13 +39,13 @@ Without concurrency, each of these operations would queue up, creating unaccepta
 
 ![Go blog diagram 1](/diagrams/go-blogs/go-concurrency/diagram-01.png)
 
-Before diving into code, let's establish a clear understanding of what concurrency actually means—and importantly, how it differs from parallelism.
+Before diving into code, let's establish a clear understanding of what concurrency actually means and importantly, how it differs from parallelism.
 
 **Concurrency** is about *dealing with* multiple things at once. It's a way of structuring your program so that multiple tasks can make progress, even if they're not literally executing at the same instant.
 
 **Parallelism** is about *doing* multiple things at once. It requires multiple CPU cores physically executing instructions simultaneously.
 
-Think of it this way: a single chef can be cooking multiple dishes concurrently by switching between them—stirring the soup, then flipping the pancake, then checking the oven. That's concurrency. Having multiple chefs each cooking their own dish simultaneously is parallelism.
+Think of it this way: a single chef can be cooking multiple dishes concurrently by switching between them stirring the soup, then flipping the pancake, then checking the oven. That's concurrency. Having multiple chefs each cooking their own dish simultaneously is parallelism.
 
 Go gives you concurrency primitives (goroutines and channels), and the Go runtime automatically leverages parallelism when multiple CPU cores are available. You write concurrent code; Go handles the parallel execution.
 
@@ -66,9 +66,9 @@ Each task had to fully complete before the next could begin. This worked fine wh
 3. Read a file from disk (50ms I/O wait)
 4. Process the combined results (10ms computation)
 
-In a sequential model, this takes 360ms total—even though your CPU only did 10ms of actual work. The remaining 350ms was spent *waiting*.
+In a sequential model, this takes 360ms total even though your CPU only did 10ms of actual work. The remaining 350ms was spent *waiting*.
 
-Concurrent programming allows your program to start the database query, immediately start the API call (without waiting for the database), immediately start the file read (without waiting for either), and then combine the results when they arrive. The total time drops to roughly the longest individual wait plus processing time—perhaps 210ms instead of 360ms.
+Concurrent programming allows your program to start the database query, immediately start the API call (without waiting for the database), immediately start the file read (without waiting for either), and then combine the results when they arrive. The total time drops to roughly the longest individual wait plus processing time perhaps 210ms instead of 360ms.
 
 ### The Go Philosophy: Communicating Sequential Processes
 
@@ -76,7 +76,7 @@ Go's approach to concurrency is rooted in a formal model called **Communicating 
 
 > "Don't communicate by sharing memory; share memory by communicating."
 
-Traditional multi-threaded programming often involves multiple threads accessing shared variables, protected by locks and mutexes. This approach is notoriously error-prone—deadlocks, race conditions, and subtle bugs are common.
+Traditional multi-threaded programming often involves multiple threads accessing shared variables, protected by locks and mutexes. This approach is notoriously error-prone deadlocks, race conditions, and subtle bugs are common.
 
 Go encourages a different approach: independent processes (goroutines) that communicate by sending messages through channels. Each goroutine owns its data and shares it only by explicitly passing it to another goroutine. This model is easier to reason about and less prone to synchronization bugs.
 
@@ -208,7 +208,7 @@ When a processor becomes available, it picks a goroutine from its queue and runs
 - Is preempted by the scheduler (after ~10ms of execution)
 
 **Step 4: Cleanup**
-When the goroutine's function returns, the runtime cleans up its stack and marks it as done. There's no value to return to—the calling code continued long ago.
+When the goroutine's function returns, the runtime cleans up its stack and marks it as done. There's no value to return to the calling code continued long ago.
 
 ---
 
@@ -216,7 +216,7 @@ When the goroutine's function returns, the runtime cleans up its stack and marks
 
 ### A Practical Example: Concurrent Web Checker
 
-Let's build something useful—a tool that checks whether multiple websites are online:
+Let's build something useful a tool that checks whether multiple websites are online:
 
 ```go
 // Filename: website_checker.go
@@ -329,7 +329,7 @@ func main() {
 }
 ```
 
-When `main()` returns, the entire program terminates—including all running goroutines. Your "Hello!" never prints because the goroutine didn't get a chance to execute.
+When `main()` returns, the entire program terminates including all running goroutines. Your "Hello!" never prints because the goroutine didn't get a chance to execute.
 
 **Correct approach (temporary):**
 ```go
@@ -510,7 +510,7 @@ for _, task := range tasks {
 
 - **Concurrency shines for I/O-bound work**: Network calls, file operations, and database queries benefit most.
 
-**What's next:** Goroutines alone are limited—they can't easily share results or coordinate with each other. In the next chapter, we'll explore **channels**, Go's mechanism for goroutine communication, which transforms isolated concurrent tasks into coordinated workflows.
+**What's next:** Goroutines alone are limited they can't easily share results or coordinate with each other. In the next chapter, we'll explore **channels**, Go's mechanism for goroutine communication, which transforms isolated concurrent tasks into coordinated workflows.
 
 ---
 

@@ -148,7 +148,7 @@ Early chapters (1-30) include Go code examples for practical implementation. Adv
 
 Distributed systems are among the most challenging and rewarding areas of software engineering. They power everything from social networks to financial systems, from search engines to autonomous vehicles.
 
-This course won't make you an expert overnight—nothing can. But it will give you the conceptual foundation to understand distributed systems deeply, the patterns to design them effectively, and the vocabulary to discuss them clearly.
+This course won't make you an expert overnight nothing can. But it will give you the conceptual foundation to understand distributed systems deeply, the patterns to design them effectively, and the vocabulary to discuss them clearly.
 
 Welcome to the journey.
 

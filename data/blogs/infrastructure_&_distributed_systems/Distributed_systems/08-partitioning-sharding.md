@@ -1,6 +1,6 @@
 ---
 title: "Partitioning and Sharding at Scale"
-description: "A deep dive into data partitioning—key-range vs hash partitioning, consistent hashing, virtual nodes, compound partition keys, and the challenges of rebalancing. We explore how to scale databases to billions of records while avoiding hotspots."
+description: "A deep dive into data partitioning key-range vs hash partitioning, consistent hashing, virtual nodes, compound partition keys, and the challenges of rebalancing. We explore how to scale databases to billions of records while avoiding hotspots."
 topic: "distributed-systems"
 category: "system-design"
 difficulty: "advanced"
@@ -18,11 +18,11 @@ readtime: "60"
 
 Your database has 500 million users. Each user has an average of 1KB of profile data, 100KB of activity history, and 50KB of preferences. That's 75TB of data. A single PostgreSQL instance maxes out at maybe 10TB before performance degrades catastrophically. Even if you could fit the data, you can't serve 100,000 queries per second from one machine.
 
-You add read replicas. Now you can serve 500,000 reads per second across 5 replicas. But writes still go through the single primary. Your write throughput is capped at 10,000 writes per second. You need 50,000 writes per second. And your data is still growing—you're adding 1 million users per month.
+You add read replicas. Now you can serve 500,000 reads per second across 5 replicas. But writes still go through the single primary. Your write throughput is capped at 10,000 writes per second. You need 50,000 writes per second. And your data is still growing you're adding 1 million users per month.
 
 Replication doesn't solve this. Replication copies data to multiple machines for fault tolerance and read scaling. But every replica has all the data. You can't fit 75TB on each machine, and you can't scale writes beyond a single primary.
 
-You need partitioning. Partitioning splits the data across multiple machines. Each machine holds a subset—users A-M on partition 1, users N-Z on partition 2. Now you can have 75TB across 10 machines with 7.5TB each. And writes are distributed: writes for users A-M go to partition 1, N-Z to partition 2. You've scaled both storage and write throughput.
+You need partitioning. Partitioning splits the data across multiple machines. Each machine holds a subset users A-M on partition 1, users N-Z on partition 2. Now you can have 75TB across 10 machines with 7.5TB each. And writes are distributed: writes for users A-M go to partition 1, N-Z to partition 2. You've scaled both storage and write throughput.
 
 But partitioning introduces hard problems. How do you decide which data goes where? What happens when users starting with A are 10x more active than users starting with Z? How do you add machines without copying all the data? How do you query across partitions? These questions have answers, but the answers involve tradeoffs that will shape your entire architecture.
 
@@ -30,15 +30,15 @@ But partitioning introduces hard problems. How do you decide which data goes whe
 
 ## 💡 Inspiration
 
-Partitioning is as old as databases themselves. In the 1980s, "partitioning" often meant putting different tables on different disks—crude, but it worked when a disk held 100MB and databases had millions of rows.
+Partitioning is as old as databases themselves. In the 1980s, "partitioning" often meant putting different tables on different disks crude, but it worked when a disk held 100MB and databases had millions of rows.
 
 The modern era of partitioning began with Google's Bigtable (2006), which partitioned data by key ranges and automatically split partitions as they grew. Amazon's Dynamo (2007) used consistent hashing to distribute data evenly and minimize data movement when nodes joined or left. These papers influenced nearly every distributed database that followed.
 
-Consistent hashing, invented by Karger et al. in 1997, was the key algorithmic breakthrough. Before consistent hashing, adding a server to a hash-based system required rehashing all keys—moving most of your data. Consistent hashing arranges servers on a virtual ring; adding a server only moves keys between its neighbors, about 1/N of the data.
+Consistent hashing, invented by Karger et al. in 1997, was the key algorithmic breakthrough. Before consistent hashing, adding a server to a hash-based system required rehashing all keys moving most of your data. Consistent hashing arranges servers on a virtual ring; adding a server only moves keys between its neighbors, about 1/N of the data.
 
 The compound partition key pattern, popularized by Cassandra, combined the benefits of hash partitioning (even distribution) with range partitioning (efficient range queries within a partition). You hash the partition key for distribution but keep clustering keys sorted within each partition. This insight made time-series databases and activity feeds practical at scale.
 
-Today, partitioning is built into every major distributed database. But understanding how it works—and its tradeoffs—remains essential for designing systems that scale.
+Today, partitioning is built into every major distributed database. But understanding how it works and its tradeoffs remains essential for designing systems that scale.
 
 ---
 
@@ -48,7 +48,7 @@ We have three main partitioning strategies:
 
 **Key-Range Partitioning**: Assign contiguous ranges of keys to each partition. Partition 1 holds user_id 1-1,000,000; partition 2 holds 1,000,001-2,000,000. This supports efficient range queries (find all users with IDs 500-1000 → single partition) but can create hotspots if writes cluster in a key range (all new users have the highest IDs → all writes hit the last partition).
 
-**Hash Partitioning**: Apply a hash function to the key; the hash determines the partition. `partition = hash(user_id) % num_partitions`. This distributes data evenly regardless of key patterns, but destroys key ordering—range queries must scan all partitions.
+**Hash Partitioning**: Apply a hash function to the key; the hash determines the partition. `partition = hash(user_id) % num_partitions`. This distributes data evenly regardless of key patterns, but destroys key ordering range queries must scan all partitions.
 
 **Compound Partition Keys**: Combine hash and range. Use a hash of one column (the partition key) to choose the partition, then sort by another column (the clustering key) within the partition. `PRIMARY KEY ((user_id), timestamp)` hashes user_id for distribution but keeps each user's events sorted by timestamp.
 
@@ -185,13 +185,13 @@ Partition 2: ~250,000 keys (25%)
 Partition 3: ~250,000 keys (25%)
 ```
 
-Sequential IDs, alphabetical names, random UUIDs—all get distributed evenly.
+Sequential IDs, alphabetical names, random UUIDs all get distributed evenly.
 
 **Advantages**:
 
 1. **Even distribution**: No hotspots from key patterns. Even if all your users have names starting with 'A', they're spread across partitions.
 
-2. **Works with any key type**: Strings, integers, compound keys—anything hashable.
+2. **Works with any key type**: Strings, integers, compound keys anything hashable.
 
 3. **Simple routing**: Given a key, compute the partition directly.
 
@@ -772,7 +772,7 @@ Partitioning splits data across multiple machines, enabling storage and write sc
 
 **Consistent hashing** arranges partitions on a ring. Adding/removing partitions moves only ~1/N of keys. Virtual nodes (multiple ring positions per physical node) improve distribution and enable heterogeneous node capacity.
 
-**Compound partition keys** combine hash distribution with sorted data within partitions. Hash the partition key for distribution; sort by clustering key within. Perfect for time-series, activity feeds, chat—any data with an entity ID and timestamp.
+**Compound partition keys** combine hash distribution with sorted data within partitions. Hash the partition key for distribution; sort by clustering key within. Perfect for time-series, activity feeds, chat any data with an entity ID and timestamp.
 
 **Rebalancing** is necessary when nodes join or leave. Strategies include fixed partitions (simple but must size upfront), dynamic partitions (adapts but complex), and proportional to nodes (scales naturally). Always throttle rebalancing and verify data integrity.
 
@@ -784,11 +784,11 @@ Partitioning splits data across multiple machines, enabling storage and write sc
 
 1. **You're building a social network. How do you partition user data vs. the social graph (friend relationships)?**
 
-   This exposes the challenge of multiple partition keys. User data (profiles) is naturally partitioned by user_id. But the social graph has two users per edge (friend_a, friend_b). Partition by friend_a? Then "who are friend_b's friends?" requires scanning all partitions. Solutions: store each edge twice (once per direction), use separate storage for graph queries (Neo4j, Dgraph), or accept scatter-gather for some queries. This illustrates that different access patterns may need different partitioning strategies—sometimes for the same data.
+   This exposes the challenge of multiple partition keys. User data (profiles) is naturally partitioned by user_id. But the social graph has two users per edge (friend_a, friend_b). Partition by friend_a? Then "who are friend_b's friends?" requires scanning all partitions. Solutions: store each edge twice (once per direction), use separate storage for graph queries (Neo4j, Dgraph), or accept scatter-gather for some queries. This illustrates that different access patterns may need different partitioning strategies sometimes for the same data.
 
 2. **Your hash-partitioned database has 10 partitions. You add 10 more nodes but keep 10 partitions. What happens?**
 
-   This tests understanding of partitions vs. nodes. Partitions are logical; nodes are physical. With 10 partitions and 20 nodes, each partition now has 2 replicas per node, or some nodes are idle. You haven't improved write scalability (still 10 write leaders). You've only improved read capacity and fault tolerance. To scale writes, you need more partitions—which means data movement or repartitioning.
+   This tests understanding of partitions vs. nodes. Partitions are logical; nodes are physical. With 10 partitions and 20 nodes, each partition now has 2 replicas per node, or some nodes are idle. You haven't improved write scalability (still 10 write leaders). You've only improved read capacity and fault tolerance. To scale writes, you need more partitions which means data movement or repartitioning.
 
 3. **Cassandra uses consistent hashing with virtual nodes. Why not just use `hash % N`?**
 
@@ -796,7 +796,7 @@ Partitioning splits data across multiple machines, enabling storage and write sc
 
 4. **You partition by user_id, but one user has 100x more data than average. How do you handle this?**
 
-   This is the "whale" or "celebrity" problem. Options: (1) Explicit sharding—split the large user's data into "user_123_part_0", "user_123_part_1", etc. Application logic handles the split. (2) Separate storage—move the large user to dedicated infrastructure. (3) Accept the imbalance—if it's one user out of millions, the partition is only slightly larger. (4) Change the data model—aggregate or summarize instead of storing every item. The right answer depends on the access pattern and how severe the imbalance is.
+   This is the "whale" or "celebrity" problem. Options: (1) Explicit sharding split the large user's data into "user_123_part_0", "user_123_part_1", etc. Application logic handles the split. (2) Separate storage move the large user to dedicated infrastructure. (3) Accept the imbalance if it's one user out of millions, the partition is only slightly larger. (4) Change the data model aggregate or summarize instead of storing every item. The right answer depends on the access pattern and how severe the imbalance is.
 
 5. **Your partition key is timestamp. Writes are 10,000/second. What happens?**
 
@@ -816,7 +816,7 @@ Partitioning splits data across multiple machines, enabling storage and write sc
 
 9. **Why does DynamoDB charge more for strongly consistent reads than eventually consistent reads?**
 
-   Eventually consistent reads can go to any replica—distributed load. Strongly consistent reads must go to the leader (or use a quorum), which concentrates load. More load on fewer nodes = higher cost. Also, strongly consistent reads may need to wait for replication to catch up, using more resources. This pricing reflects the actual resource consumption difference. The lesson: consistency has real costs, and pricing can incentivize appropriate consistency choices.
+   Eventually consistent reads can go to any replica distributed load. Strongly consistent reads must go to the leader (or use a quorum), which concentrates load. More load on fewer nodes = higher cost. Also, strongly consistent reads may need to wait for replication to catch up, using more resources. This pricing reflects the actual resource consumption difference. The lesson: consistency has real costs, and pricing can incentivize appropriate consistency choices.
 
 10. **Your compound key is (user_id, timestamp). A query asks for the last 100 events across all users. How does this perform?**
 
@@ -824,4 +824,4 @@ Partitioning splits data across multiple machines, enabling storage and write sc
 
 ---
 
-**Next Module**: Consensus Algorithms—how distributed systems agree on values when nodes can fail, exploring Paxos, Raft, and their practical applications.
+**Next Module**: Consensus Algorithms how distributed systems agree on values when nodes can fail, exploring Paxos, Raft, and their practical applications.

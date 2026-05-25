@@ -18,7 +18,7 @@ readtime: "30"
 
 Your Go service starts with 100MB of memory. A week later, it consumes 4GB. Nothing changed in the code. Memory profiling shows minimal heap usage, yet memory keeps growing. Users complain about sluggish responses. Your monitoring alerts fire. You restart the service daily as a band-aid.
 
-This scenario haunts many developers who don't understand Go's garbage collector. The GC isn't broken—it's doing exactly what it's designed to do. You're simply not speaking its language.
+This scenario haunts many developers who don't understand Go's garbage collector. The GC isn't broken it's doing exactly what it's designed to do. You're simply not speaking its language.
 
 Understanding the garbage collector transforms you from someone who fights memory management into someone who works *with* it. This chapter pulls back the curtain on one of Go's most sophisticated systems.
 
@@ -85,7 +85,7 @@ Think of Go's garbage collector as a cleaning crew in an office building:
 - Work continues uninterrupted in occupied offices (low pause times)
 - The crew coordinates to avoid disrupting workers (sophisticated scheduling)
 
-This "concurrent" approach—garbage collection happening alongside program execution—is Go's key innovation.
+This "concurrent" approach garbage collection happening alongside program execution is Go's key innovation.
 
 ---
 
@@ -119,7 +119,7 @@ While gray objects exist:
 3. Color the original object black
 
 **Phase 3: Sweep (Concurrent)**
-Reclaim all white objects—they're unreachable.
+Reclaim all white objects they're unreachable.
 
 ```go
 // Filename: gc_concept.go
@@ -160,7 +160,7 @@ The key insight: while the GC scans, your program keeps running and modifying re
 
 **Invariant**: A black object never points directly to a white object.
 
-If your program creates such a reference while GC is running, Go uses a **write barrier**—a small piece of code that runs on pointer writes—to maintain the invariant by coloring objects appropriately.
+If your program creates such a reference while GC is running, Go uses a **write barrier** a small piece of code that runs on pointer writes to maintain the invariant by coloring objects appropriately.
 
 ---
 
@@ -398,7 +398,7 @@ Only use pointers when necessary (shared references, optional fields, large valu
 
 Go's compiler decides whether variables live on the stack (cheap) or heap (requires GC):
 
-- **Stack**: Automatic cleanup when function returns—no GC involvement
+- **Stack**: Automatic cleanup when function returns no GC involvement
 - **Heap**: Tracked by GC, more expensive
 
 ```go

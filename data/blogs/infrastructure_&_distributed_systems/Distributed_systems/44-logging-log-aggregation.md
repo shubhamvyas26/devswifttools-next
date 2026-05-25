@@ -97,7 +97,7 @@ The ELK stack democratized log aggregation, making it accessible to organization
 **Cloud-Native Logging (2017):**
 
 Kubernetes and containers created new challenges:
-- Containers are ephemeral—logs disappear when containers die
+- Containers are ephemeral logs disappear when containers die
 - Thousands of containers generate massive log volumes
 - Traditional log files don't work in orchestrated environments
 
@@ -1983,7 +1983,7 @@ Distributed logging is the foundation of observability in distributed systems. W
 | **4. Correlated** | Trace IDs everywhere | Follow requests |
 | **5. Analyzed** | Anomaly detection, alerting | Proactive issue detection |
 
-Start at Level 3. You can retrofit structure (Level 2) later, but you cannot debug production without centralization. Correlation (Level 4) should be your immediate next step—it transforms logging from "we have logs" to "we can use logs."
+Start at Level 3. You can retrofit structure (Level 2) later, but you cannot debug production without centralization. Correlation (Level 4) should be your immediate next step it transforms logging from "we have logs" to "we can use logs."
 
 ---
 
@@ -2009,7 +2009,7 @@ Each language has different logging libraries, but they all support structured J
 // Java: {"trace_id":"abc","level":"info","message":"..."}
 ```
 
-The key is that field names match exactly—`trace_id`, not `traceId` or `TraceID`. Different serialization of the same field name breaks aggregation queries.
+The key is that field names match exactly `trace_id`, not `traceId` or `TraceID`. Different serialization of the same field name breaks aggregation queries.
 
 For async messaging, embed correlation context in message headers or envelope. When a Kafka consumer picks up a message, it extracts the trace ID from Kafka headers and sets it in the processing context.
 
@@ -2068,7 +2068,7 @@ The buffer provides non-blocking writes. A background goroutine drains the buffe
 - Monitor: Track `overflow` counter as a metric
 - Sampling: At extreme scale, sample DEBUG logs (1 in 100)
 
-The dropped log counter is itself a signal—if you're dropping logs, either reduce logging volume or scale log collection.
+The dropped log counter is itself a signal if you're dropping logs, either reduce logging volume or scale log collection.
 
 ---
 
@@ -2150,7 +2150,7 @@ The goal is graceful degradation: lose some DEBUG/INFO logs during spikes but ne
 
 ### 6. What's the right granularity for log levels?
 
-Teams often abuse log levels—DEBUG everywhere in development, then change to INFO in production and lose visibility.
+Teams often abuse log levels DEBUG everywhere in development, then change to INFO in production and lose visibility.
 
 **Level semantics that work:**
 
@@ -2287,4 +2287,4 @@ Start with structure and correlation. These are cheap to implement and provide 8
 
 ---
 
-*Next in Part 45: We'll explore metrics and monitoring—the quantitative counterpart to logging that enables dashboards, alerting, and capacity planning.*
+*Next in Part 45: We'll explore metrics and monitoring the quantitative counterpart to logging that enables dashboards, alerting, and capacity planning.*

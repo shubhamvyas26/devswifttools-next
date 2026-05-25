@@ -13,9 +13,9 @@ readtime: "16"
 
 You've just deployed your new microservice to production. Users are reporting intermittent connection failures, and you're staring at logs filled with "Connection reset by peer" and "Connection timeout" errors. Your monitoring dashboard shows spikes in latency, and some requests are mysteriously disappearing into the void. Sound familiar?
 
-Here's the thing: most developers write networked applications daily without understanding what happens when they call `http.Get()` or `socket.send()`. They treat the network as a black box—magical infrastructure that "just works." Until it doesn't.
+Here's the thing: most developers write networked applications daily without understanding what happens when they call `http.Get()` or `socket.send()`. They treat the network as a black box magical infrastructure that "just works." Until it doesn't.
 
-Understanding TCP/IP isn't just about fixing bugs. It's about building a mental model that lets you design better systems, debug production issues in minutes instead of hours, and make informed decisions about when to use TCP, when to reach for UDP, and why WebSocket implementations behave the way they do. Every single thing you do on the internet—from streaming videos to reading this article—relies on TCP/IP working correctly. Let's pull back the curtain.
+Understanding TCP/IP isn't just about fixing bugs. It's about building a mental model that lets you design better systems, debug production issues in minutes instead of hours, and make informed decisions about when to use TCP, when to reach for UDP, and why WebSocket implementations behave the way they do. Every single thing you do on the internet from streaming videos to reading this article relies on TCP/IP working correctly. Let's pull back the curtain.
 
 ## What Problem Does TCP/IP Solve?
 
@@ -25,7 +25,7 @@ The internet needed two fundamental capabilities:
 
 1. **Routing across networks** (the IP part): How do you get a message from your laptop in San Francisco to a server in Tokyo, passing through dozens of intermediate routers?
 
-2. **Reliable delivery** (the TCP part): How do you ensure that data arrives intact, in order, and without corruption—even when the underlying network randomly loses packets, duplicates them, or delivers them out of sequence?
+2. **Reliable delivery** (the TCP part): How do you ensure that data arrives intact, in order, and without corruption even when the underlying network randomly loses packets, duplicates them, or delivers them out of sequence?
 
 ![Diagram 1](../diagrams/tcp-ip-the-foundation-of-internet-communication/diagram-1.png)
 
@@ -35,7 +35,7 @@ The underlying network infrastructure (cables, routers, switches) is inherently 
 - **Packets get corrupted**: Electrical interference or bit errors
 - **Packets get duplicated**: Routing loops or retransmissions
 
-**Why was a new solution needed?** UDP already existed and provided basic packet delivery, but offered no reliability guarantees. Applications would need to implement their own acknowledgment systems, retransmission logic, flow control, and congestion management—over and over again. TCP abstracted all of this complexity into a single, battle-tested protocol.
+**Why was a new solution needed?** UDP already existed and provided basic packet delivery, but offered no reliability guarantees. Applications would need to implement their own acknowledgment systems, retransmission logic, flow control, and congestion management over and over again. TCP abstracted all of this complexity into a single, battle-tested protocol.
 
 ### Real-World Analogy
 
@@ -73,7 +73,7 @@ TCP/IP uses a layered approach, separating concerns into two distinct protocols:
 - **Congestion control**: Prevents overwhelming the network
 - **Connection-oriented**: Establishes state before data transfer
 
-**Why this approach?** Separating routing (IP) from reliability (TCP) creates a clean abstraction. Routers only need to understand IP—they forward packets without tracking connections. End hosts (your laptop, servers) handle the complexity of reliable delivery. This keeps the network core simple and scalable.
+**Why this approach?** Separating routing (IP) from reliability (TCP) creates a clean abstraction. Routers only need to understand IP they forward packets without tracking connections. End hosts (your laptop, servers) handle the complexity of reliable delivery. This keeps the network core simple and scalable.
 
 ![Diagram 2](../diagrams/tcp-ip-the-foundation-of-internet-communication/diagram-2.png)
 
@@ -138,7 +138,7 @@ TCP assumes packet loss indicates network congestion (not always true, but a rea
 **Slow Start:**
 - Starts conservatively (1 MSS - Maximum Segment Size, typically 1460 bytes) because TCP doesn't know network capacity.
 - Doubles every RTT (Round Trip Time) to quickly discover available bandwidth.
-- "Slow" is relative—it's exponential growth!
+- "Slow" is relative it's exponential growth!
 
 **Congestion Avoidance:**
 - Once near network capacity (ssthresh = slow start threshold), growth becomes linear.
@@ -151,7 +151,7 @@ TCP assumes packet loss indicates network congestion (not always true, but a rea
 - Why? Some packets are still getting through; don't be too aggressive.
 
 **Timeout:**
-- Indicates serious congestion—no ACKs arriving.
+- Indicates serious congestion no ACKs arriving.
 - Resets to slow start (cwnd = 1) to avoid making congestion worse.
 
 #### Packet Structure Deep Dive
@@ -1015,7 +1015,7 @@ When you call `socket.connect()`, here's the journey through the software stack:
 - **No corruption handling**: Checksums ensure integrity
 
 **Reliability guarantees:**
-- Data arrives intact or connection fails—no silent corruption
+- Data arrives intact or connection fails no silent corruption
 - No duplicate data delivered to application
 - No gaps in data stream
 
@@ -1062,7 +1062,7 @@ When you call `socket.connect()`, here's the journey through the software stack:
 **Avoid TCP for:**
 
 1. **Latency-sensitive real-time apps**: Gaming, VoIP, video conferencing
-   - **Why**: Head-of-line blocking—if one packet is lost, all subsequent packets wait for retransmission, causing latency spikes
+   - **Why**: Head-of-line blocking if one packet is lost, all subsequent packets wait for retransmission, causing latency spikes
    - **Alternative**: UDP with application-level selective retransmission
 
 2. **Broadcast/multicast**: Sending to multiple recipients
@@ -1327,7 +1327,7 @@ sysctl -w net.ipv4.tcp_synack_retries=2
 #### Best Practices
 
 1. **Always use TLS** for sensitive data (HTTPS, not HTTP)
-2. **Validate input** at application layer—TCP doesn't protect against malicious data
+2. **Validate input** at application layer TCP doesn't protect against malicious data
 3. **Rate limit** new connections to prevent resource exhaustion
 4. **Monitor** connection states and metrics for anomalies
 5. **Harden** OS TCP/IP stack (disable unused features, tune parameters)
@@ -1889,7 +1889,7 @@ Both sides exchange initial sequence numbers, allocate buffers, and transition t
 **Why they ask:** Tests fundamental understanding of TCP connection establishment.
 
 **Red flags to avoid:** 
-- Saying it's for "authentication" (it's not—anyone can complete the handshake)
+- Saying it's for "authentication" (it's not anyone can complete the handshake)
 - Not mentioning sequence numbers
 - Confusing with TLS/SSL handshake
 
@@ -1962,8 +1962,8 @@ This prevents a fast sender from overwhelming a slow receiver's buffer.
 **Congestion Avoidance**: cwnd increases linearly (by 1 MSS per RTT)
 
 **Loss detection**:
-- **Timeout**: Severe congestion—reset cwnd to 1, halve ssthresh, return to slow start
-- **3 duplicate ACKs**: Mild congestion—fast recovery halves cwnd but doesn't reset to 1
+- **Timeout**: Severe congestion reset cwnd to 1, halve ssthresh, return to slow start
+- **3 duplicate ACKs**: Mild congestion fast recovery halves cwnd but doesn't reset to 1
 
 Modern algorithms (Cubic, BBR) improve on this basic scheme.
 
@@ -2098,7 +2098,7 @@ RST immediately aborts the connection without graceful shutdown, discarding any 
 - Not understanding configurability
 - Claiming it's always needed (it's optional)
 
-**Pro tip:** Mention that keep-alive is often insufficient for production systems—most applications implement their own heartbeat/ping mechanism with shorter timeouts (30-60 seconds) for faster failure detection.
+**Pro tip:** Mention that keep-alive is often insufficient for production systems most applications implement their own heartbeat/ping mechanism with shorter timeouts (30-60 seconds) for faster failure detection.
 
 ### Quick Reference Sheet
 
@@ -2141,14 +2141,14 @@ RST immediately aborts the connection without graceful shutdown, discarding any 
 
 ## Insights & Reflection
 
-TCP/IP represents one of computing's most successful abstractions. By separating routing (IP) from reliability (TCP), it enabled the internet to scale from a few hundred hosts to billions of devices. The protocol's genius lies not in complexity but in simplicity—a few elegant mechanisms (sequence numbers, ACKs, sliding windows) provide robust reliability over chaotic networks.
+TCP/IP represents one of computing's most successful abstractions. By separating routing (IP) from reliability (TCP), it enabled the internet to scale from a few hundred hosts to billions of devices. The protocol's genius lies not in complexity but in simplicity a few elegant mechanisms (sequence numbers, ACKs, sliding windows) provide robust reliability over chaotic networks.
 
 The end-to-end principle guides TCP's design: intelligence at the edges, simplicity in the core. Routers simply forward packets; end hosts handle reliability. This makes the network deployable, upgradeable, and resilient. New congestion control algorithms (BBR, Cubic) improve performance without upgrading every router.
 
 TCP's evolution reflects changing network conditions. In 1981, networks were slow (56 kbps), high-latency (satellite links), and lossy. Today, we have gigabit connections with millisecond latencies. Yet TCP adapts: window scaling for high-bandwidth networks, SACK for lossy wireless, fast open for low latency. The protocol's extensibility (options field) enables innovation within the same framework.
 
-Modern applications push TCP's limits. Real-time communication (gaming, VoIP) suffers from head-of-line blocking. Protocols like QUIC reimagine reliability by implementing TCP-like mechanisms over UDP, gaining flexibility TCP can't provide (per-stream ordering, 0-RTT connection establishment). Yet TCP remains foundational—most internet traffic still flows over it.
+Modern applications push TCP's limits. Real-time communication (gaming, VoIP) suffers from head-of-line blocking. Protocols like QUIC reimagine reliability by implementing TCP-like mechanisms over UDP, gaining flexibility TCP can't provide (per-stream ordering, 0-RTT connection establishment). Yet TCP remains foundational most internet traffic still flows over it.
 
-Understanding TCP deeply changes how you approach system design. You stop treating the network as magic and start reasoning about failure modes, latency budgets, and resource consumption. You appreciate trade-offs: reliability vs. latency, throughput vs. fairness, simplicity vs. optimization. These lessons extend beyond networking—they're fundamental to distributed systems.
+Understanding TCP deeply changes how you approach system design. You stop treating the network as magic and start reasoning about failure modes, latency budgets, and resource consumption. You appreciate trade-offs: reliability vs. latency, throughput vs. fairness, simplicity vs. optimization. These lessons extend beyond networking they're fundamental to distributed systems.
 
-TCP isn't just a protocol; it's a philosophy of building robust systems in unreliable environments. Its techniques—acknowledgments, timeouts, exponential backoff, adaptive algorithms—appear throughout computer science. Master TCP, and you master a mental model applicable far beyond networking.
+TCP isn't just a protocol; it's a philosophy of building robust systems in unreliable environments. Its techniques acknowledgments, timeouts, exponential backoff, adaptive algorithms appear throughout computer science. Master TCP, and you master a mental model applicable far beyond networking.

@@ -89,7 +89,7 @@ But DNS has limitations for microservices:
 
 Apache ZooKeeper, originally built for Hadoop coordination, became popular for service discovery. Services register themselves as ephemeral znodes. When a service dies, its znode disappears, and watchers are notified.
 
-ZooKeeper proved that consensus-based service registries work but was complex to operate—requiring careful attention to session timeouts, watches, and quorum configuration.
+ZooKeeper proved that consensus-based service registries work but was complex to operate requiring careful attention to session timeouts, watches, and quorum configuration.
 
 **Consul by HashiCorp (2014):**
 
@@ -1982,7 +1982,7 @@ func resolveWithFallback(serviceName string) ([]*ServiceInstance, error) {
 
 ---
 
-### 3. How do we handle version routing—sending traffic to specific service versions?
+### 3. How do we handle version routing sending traffic to specific service versions?
 
 When deploying a new version, you often want to route specific traffic (canary users, beta testers) to the new version while others use the stable version.
 
@@ -2289,4 +2289,4 @@ Service mesh is the modern approach for Kubernetes environments, but simpler dis
 
 ---
 
-*Next in Part 47: We'll explore configuration management—how to manage distributed configuration, feature flags, and secrets at scale.*
+*Next in Part 47: We'll explore configuration management how to manage distributed configuration, feature flags, and secrets at scale.*

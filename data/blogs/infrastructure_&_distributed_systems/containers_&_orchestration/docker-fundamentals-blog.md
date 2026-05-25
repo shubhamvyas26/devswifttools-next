@@ -14,19 +14,19 @@ readtime: "8"
 
 ## Why Containers Changed Everything
 
-Remember the days of "but it works on my machine"? You'd spend hours configuring dependencies, libraries, and environment variables only to have your app crash in production. Different OS versions, missing packages, conflicting Python or Node versions—deployment was a nightmare. Docker solved this by packaging your application with everything it needs to run, guaranteed to work the same way everywhere.
+Remember the days of "but it works on my machine"? You'd spend hours configuring dependencies, libraries, and environment variables only to have your app crash in production. Different OS versions, missing packages, conflicting Python or Node versions deployment was a nightmare. Docker solved this by packaging your application with everything it needs to run, guaranteed to work the same way everywhere.
 
 ## The Box That Travels Anywhere
 
-> **Think of it like this:** Shipping containers revolutionized global trade by standardizing how goods are transported. A container fits on any ship, train, or truck—no repacking needed. Docker does the same for software. Your app, its dependencies, and configuration are packaged once and run anywhere—your laptop, staging server, or production cloud.
+> **Think of it like this:** Shipping containers revolutionized global trade by standardizing how goods are transported. A container fits on any ship, train, or truck no repacking needed. Docker does the same for software. Your app, its dependencies, and configuration are packaged once and run anywhere your laptop, staging server, or production cloud.
 
 Before containers, you shipped code and hoped the server had the right environment. With Docker, you ship the entire environment.
 
 ## Docker Images: The Blueprint
 
-A **Docker image** is a read only template containing your application code, runtime, libraries, and dependencies. Think of it as a snapshot or a class in programming—it defines what the container will be.
+A **Docker image** is a read only template containing your application code, runtime, libraries, and dependencies. Think of it as a snapshot or a class in programming it defines what the container will be.
 
-Images are built in layers. When you create a Dockerfile, each instruction (like `RUN`, `COPY`, `ADD`) creates a new layer. Docker caches these layers, so if you change just one line in your code, only affected layers rebuild—making builds incredibly fast.
+Images are built in layers. When you create a Dockerfile, each instruction (like `RUN`, `COPY`, `ADD`) creates a new layer. Docker caches these layers, so if you change just one line in your code, only affected layers rebuild making builds incredibly fast.
 
 **Why layers matter:** If your base image (like `node:18`) is 900MB and your app code is 10MB, you don't download 910MB every time. Docker reuses the base layer. Only the changed 10MB gets transferred.
 
@@ -168,7 +168,7 @@ CMD ["./main"]
 
 ## Docker Containers: Running Instances
 
-If an image is a blueprint, a **container** is the actual running house. You can create multiple containers from one image—like running multiple instances of your web server.
+If an image is a blueprint, a **container** is the actual running house. You can create multiple containers from one image like running multiple instances of your web server.
 
 Containers are isolated but lightweight. Unlike virtual machines (which virtualize hardware), containers share the host OS kernel but have isolated processes, filesystems, and networks. This makes them start in milliseconds instead of minutes.
 
@@ -202,7 +202,7 @@ Volumes are storage managed by Docker, living outside the container filesystem. 
 
 ## Docker Networks: Container Communication
 
-Containers need to talk to each other—your web app needs the database, the API needs Redis. Docker networks make this seamless and secure.
+Containers need to talk to each other your web app needs the database, the API needs Redis. Docker networks make this seamless and secure.
 
 **Network types:**
 
@@ -219,7 +219,7 @@ docker run --network=my_network --name=database postgres
 docker run --network=my_network --name=webapp myapp
 ```
 
-Inside `webapp`, you connect to `database:5432`—Docker resolves it automatically. No hardcoded IPs. Restart the database container? New IP doesn't matter; the name stays the same.
+Inside `webapp`, you connect to `database:5432` Docker resolves it automatically. No hardcoded IPs. Restart the database container? New IP doesn't matter; the name stays the same.
 
 **Security win:** Containers on different networks can't communicate unless explicitly connected. Your public facing web container can't directly access your internal admin database unless you allow it.
 
@@ -313,7 +313,7 @@ CMD ["node", "server.js"]
 
 You've learned how Docker images serve as templates, containers run your applications, volumes persist data, and networks enable communication. Multistage builds keep images lean and deployments fast.
 
-The power of Docker isn't just isolation—it's consistency. Build once, run anywhere. No more "works on my machine." The same container that runs on your laptop runs identically in production.
+The power of Docker isn't just isolation it's consistency. Build once, run anywhere. No more "works on my machine." The same container that runs on your laptop runs identically in production.
 
 ### Next Steps
 

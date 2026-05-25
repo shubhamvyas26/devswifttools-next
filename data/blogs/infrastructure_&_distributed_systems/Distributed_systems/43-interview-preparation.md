@@ -12,7 +12,7 @@ readtime: "70"
 
 # Part 43: Mastering Distributed Systems - Interview Preparation and Beyond
 
-*"This final chapter is both an ending and a beginning. We'll prepare you for system design interviews, but more importantly, we'll reflect on the journey and chart the path forward—because mastering distributed systems is a lifelong pursuit."*
+*"This final chapter is both an ending and a beginning. We'll prepare you for system design interviews, but more importantly, we'll reflect on the journey and chart the path forward because mastering distributed systems is a lifelong pursuit."*
 
 ---
 
@@ -933,8 +933,8 @@ The knowledge in this course provides a foundation. Mastery comes from applying 
 
 ---
 
-*"The end of this course is the beginning of your practice. Take what you've learned, apply it, question it, extend it. The systems of tomorrow will be built by those who master these principles today—and then push beyond them."*
+*"The end of this course is the beginning of your practice. Take what you've learned, apply it, question it, extend it. The systems of tomorrow will be built by those who master these principles today and then push beyond them."*
 
 ---
 
-Thank you for completing this comprehensive distributed systems course. May your systems be scalable, your failures be graceful, and your data be consistent—at least eventually.
+Thank you for completing this comprehensive distributed systems course. May your systems be scalable, your failures be graceful, and your data be consistent at least eventually.

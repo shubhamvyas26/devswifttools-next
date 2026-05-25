@@ -18,7 +18,7 @@ readtime: "28"
 
 You write a function to find the maximum value in a slice of integers. It works perfectly. The next week, you need the same logic for floats. You copy, paste, and change `int` to `float64`. A month later, strings. Copy, paste again.
 
-Now you have three nearly identical functions. A bug lurks in one version—the fix you applied to the int version never made it to the others. Duplicated code is a maintenance nightmare waiting to happen.
+Now you have three nearly identical functions. A bug lurks in one version the fix you applied to the int version never made it to the others. Duplicated code is a maintenance nightmare waiting to happen.
 
 This is the problem generics solve. One function. Any type. Zero duplication.
 

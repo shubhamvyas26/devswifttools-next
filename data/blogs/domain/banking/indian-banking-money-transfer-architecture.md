@@ -60,7 +60,7 @@ Before diving into transactions, you need to understand the players and their ro
 
 ### Reserve Bank of India (RBI)
 
-RBI is not just the regulator—it's the ultimate settlement bank. Every scheduled commercial bank maintains a **Current Account** with RBI. This is real money that banks own at the central bank.
+RBI is not just the regulator it's the ultimate settlement bank. Every scheduled commercial bank maintains a **Current Account** with RBI. This is real money that banks own at the central bank.
 
 **Key RBI Functions in Payments:**
 
@@ -91,7 +91,7 @@ RBI Settlement Account: HDFC001RBI
 
 ### NPCI (National Payments Corporation of India)
 
-NPCI is the **switching and clearing infrastructure** for retail payments. It doesn't hold money—it routes messages and calculates settlement positions.
+NPCI is the **switching and clearing infrastructure** for retail payments. It doesn't hold money it routes messages and calculates settlement positions.
 
 **NPCI Systems:**
 
@@ -2638,10 +2638,10 @@ If you're building payment systems:
 
 The Indian payment ecosystem is a marvel of distributed systems engineering. Behind every "Payment Successful" message lies a complex choreography of systems, regulations, and reconciliation processes working in harmony.
 
-Understanding these internals isn't just academic—it's essential for anyone building financial systems. Whether you're designing a new fintech product, debugging a failed transaction, or preparing for a system design interview, knowing how money actually moves gives you the foundation to build reliable, compliant, and scalable payment infrastructure.
+Understanding these internals isn't just academic it's essential for anyone building financial systems. Whether you're designing a new fintech product, debugging a failed transaction, or preparing for a system design interview, knowing how money actually moves gives you the foundation to build reliable, compliant, and scalable payment infrastructure.
 
 The next time you tap "Send," you'll know exactly what happens in those 2 seconds.
 
 ---
 
-*This guide reflects the Indian banking system as of 2024. Regulations and systems evolve—always refer to RBI and NPCI official documentation for current specifications.*
+*This guide reflects the Indian banking system as of 2024. Regulations and systems evolve always refer to RBI and NPCI official documentation for current specifications.*

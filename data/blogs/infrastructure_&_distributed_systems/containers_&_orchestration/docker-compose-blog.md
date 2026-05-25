@@ -14,11 +14,11 @@ readtime: "10"
 
 ## From Docker Chaos to Compose Clarity
 
-Running a single container is easy. But modern applications need multiple services—a web server, database, cache, message queue, and monitoring. Running each with separate `docker run` commands with dozens of flags quickly becomes unmaintainable. One typo, one forgotten environment variable, and your app breaks. Docker Compose solves this chaos.
+Running a single container is easy. But modern applications need multiple services a web server, database, cache, message queue, and monitoring. Running each with separate `docker run` commands with dozens of flags quickly becomes unmaintainable. One typo, one forgotten environment variable, and your app breaks. Docker Compose solves this chaos.
 
 ## The Orchestra Conductor Analogy
 
-> **Think of it like this:** An orchestra has violins, cellos, drums, and flutes. Each musician plays individually, but the conductor ensures they start together, play in harmony, and follow the same tempo. Docker Compose is your conductor—defining how all your containers work together, starting and stopping them as one cohesive application.
+> **Think of it like this:** An orchestra has violins, cellos, drums, and flutes. Each musician plays individually, but the conductor ensures they start together, play in harmony, and follow the same tempo. Docker Compose is your conductor defining how all your containers work together, starting and stopping them as one cohesive application.
 
 Instead of remembering complex `docker run` commands, you declare your entire stack in one YAML file and launch everything with `docker compose up`.
 
@@ -739,7 +739,7 @@ Always set memory and CPU limits to prevent container resource hogging.
 
 ## Mastering Multi-Container Applications
 
-You've learned how Docker Compose transforms complex multi-container setups into simple, declarative configurations. From basic two-service apps to production-ready stacks with load balancing, health checks, and resource limits—Compose makes it all manageable.
+You've learned how Docker Compose transforms complex multi-container setups into simple, declarative configurations. From basic two-service apps to production-ready stacks with load balancing, health checks, and resource limits Compose makes it all manageable.
 
 The key insight: your infrastructure should be code, version controlled, and reproducible. `docker compose up` should take you from zero to a running application in seconds, whether on your laptop or a production server.
 

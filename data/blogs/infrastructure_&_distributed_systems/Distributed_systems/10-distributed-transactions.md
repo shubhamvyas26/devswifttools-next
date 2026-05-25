@@ -1,6 +1,6 @@
 ---
 title: "Distributed Transactions: 2PC, 3PC, and the Saga Pattern"
-description: "A comprehensive guide to distributed transactions—two-phase commit, three-phase commit, and the Saga pattern. We explore the tradeoffs between strong consistency and availability, with real implementation details and failure scenarios."
+description: "A comprehensive guide to distributed transactions two-phase commit, three-phase commit, and the Saga pattern. We explore the tradeoffs between strong consistency and availability, with real implementation details and failure scenarios."
 topic: "distributed-systems"
 category: "system-design"
 difficulty: "advanced"
@@ -22,23 +22,23 @@ You now have $500 of customer money and no way to fulfill the order. The custome
 
 This isn't a hypothetical. In 2020, a major airline's booking system had exactly this failure mode. Payment processing and seat reservation were handled by different microservices. Network latency caused the payment to complete while the reservation timed out. Thousands of customers were charged for flights they didn't have seats on. The company spent weeks processing refunds and lost significant trust.
 
-The fundamental challenge is atomicity across boundaries. In a single database, transactions are atomic—everything commits or nothing does. But when a "transaction" spans multiple services, databases, or organizations, there's no single system to enforce atomicity. Each service has its own database, its own commit. If the network fails between services, one might commit while the other doesn't.
+The fundamental challenge is atomicity across boundaries. In a single database, transactions are atomic everything commits or nothing does. But when a "transaction" spans multiple services, databases, or organizations, there's no single system to enforce atomicity. Each service has its own database, its own commit. If the network fails between services, one might commit while the other doesn't.
 
-Distributed transactions solve this, but at a cost. Two-phase commit (2PC) provides atomicity but blocks on coordinator failure. Sagas provide availability but only eventual consistency. Understanding these tradeoffs—when to use which, and how to implement them correctly—is essential for building reliable distributed systems.
+Distributed transactions solve this, but at a cost. Two-phase commit (2PC) provides atomicity but blocks on coordinator failure. Sagas provide availability but only eventual consistency. Understanding these tradeoffs when to use which, and how to implement them correctly is essential for building reliable distributed systems.
 
 ---
 
 ## 💡 Inspiration
 
-The problem of coordinating commits across multiple systems was recognized in the early days of distributed databases. Jim Gray, working at IBM in the 1970s, formalized the two-phase commit protocol. The insight was elegant: before committing, have everyone vote. If everyone votes yes, commit. If anyone votes no, abort. The two phases—voting and deciding—ensure that all participants reach the same decision.
+The problem of coordinating commits across multiple systems was recognized in the early days of distributed databases. Jim Gray, working at IBM in the 1970s, formalized the two-phase commit protocol. The insight was elegant: before committing, have everyone vote. If everyone votes yes, commit. If anyone votes no, abort. The two phases voting and deciding ensure that all participants reach the same decision.
 
 2PC became the standard for distributed transactions. It's built into the XA specification (eXtended Architecture), supported by most enterprise databases and message brokers. For decades, it worked well for tightly-coupled systems within a single organization.
 
-But as systems became more distributed—across datacenters, across organizations, across the internet—2PC's weaknesses became apparent. The coordinator is a single point of failure. If it crashes after sending "prepare" but before sending "commit," participants are stuck holding locks indefinitely. In a world of microservices and eventual consistency, this blocking behavior is unacceptable.
+But as systems became more distributed across datacenters, across organizations, across the internet 2PC's weaknesses became apparent. The coordinator is a single point of failure. If it crashes after sending "prepare" but before sending "commit," participants are stuck holding locks indefinitely. In a world of microservices and eventual consistency, this blocking behavior is unacceptable.
 
 Hector Garcia-Molina and Kenneth Salem introduced the Saga pattern in 1987, though it wasn't widely adopted until the microservices era. The key insight: instead of trying to make a distributed transaction atomic, break it into a sequence of local transactions. Each local transaction commits immediately. If a later step fails, run compensating transactions to undo earlier steps. You lose atomicity (there's a window where some steps are committed and others aren't), but you gain availability (no distributed locks).
 
-Today, Sagas are the dominant pattern for microservices. Orchestration tools like Temporal, Cadence, and AWS Step Functions make them easier to implement. But 2PC isn't dead—it lives on in distributed databases like Spanner and CockroachDB, where the coordinator is replicated via consensus to eliminate the single point of failure.
+Today, Sagas are the dominant pattern for microservices. Orchestration tools like Temporal, Cadence, and AWS Step Functions make them easier to implement. But 2PC isn't dead it lives on in distributed databases like Spanner and CockroachDB, where the coordinator is replicated via consensus to eliminate the single point of failure.
 
 ---
 
@@ -46,11 +46,11 @@ Today, Sagas are the dominant pattern for microservices. Orchestration tools lik
 
 We have three main approaches to distributed transactions:
 
-**Two-Phase Commit (2PC)** is the classic protocol. A coordinator asks all participants to prepare (vote). If all vote yes, the coordinator tells them to commit. If any votes no, the coordinator tells them to abort. This provides atomicity—all commit or none do—but the coordinator is a single point of failure. If it fails after prepare but before the decision, participants are stuck.
+**Two-Phase Commit (2PC)** is the classic protocol. A coordinator asks all participants to prepare (vote). If all vote yes, the coordinator tells them to commit. If any votes no, the coordinator tells them to abort. This provides atomicity all commit or none do but the coordinator is a single point of failure. If it fails after prepare but before the decision, participants are stuck.
 
 **Three-Phase Commit (3PC)** adds a pre-commit phase between voting and committing. The idea is that if the coordinator fails, participants can look at each other's state and decide: if anyone is in pre-commit, we can commit; if no one is, we abort. This reduces blocking but doesn't eliminate it, and it fails badly under network partitions. 3PC is rarely used in practice.
 
-**Saga Pattern** abandons atomicity for availability. A saga is a sequence of local transactions, each with a compensating transaction that undoes its effect. If step 3 fails, you run compensations for steps 1 and 2. The system is eventually consistent—there's a window where some steps are committed and others aren't—but no distributed locks are held.
+**Saga Pattern** abandons atomicity for availability. A saga is a sequence of local transactions, each with a compensating transaction that undoes its effect. If step 3 fails, you run compensations for steps 1 and 2. The system is eventually consistent there's a window where some steps are committed and others aren't but no distributed locks are held.
 
 Modern distributed databases (Spanner, CockroachDB, TiDB) use **replicated 2PC**: the coordinator is a Paxos/Raft group, not a single node. This eliminates the single point of failure while preserving atomicity. But it only works within a single database system, not across independent services.
 
@@ -118,7 +118,7 @@ Coordinator                 Participant A         Participant B
     │ Decision: COMMIT           │                     │
 ```
 
-A participant that votes YES makes a promise: it will not abort unilaterally. It will wait for the coordinator's decision. This is a critical commitment—the participant holds locks until it hears the decision.
+A participant that votes YES makes a promise: it will not abort unilaterally. It will wait for the coordinator's decision. This is a critical commitment the participant holds locks until it hears the decision.
 
 **Phase 2: Commit or Abort (Decision)**
 
@@ -153,7 +153,7 @@ Both coordinator and participants must write to durable storage before certain a
 - Coordinator: Write commit/abort record before sending decision
 - Participant: Write commit/abort record after receiving decision
 
-If a participant crashes after voting YES but before receiving the decision, it recovers by asking the coordinator. If the coordinator crashed, the participant is stuck—the "in-doubt" state.
+If a participant crashes after voting YES but before receiving the decision, it recovers by asking the coordinator. If the coordinator crashed, the participant is stuck the "in-doubt" state.
 
 ```go
 // Participant state machine
@@ -250,7 +250,7 @@ Participants in the prepared state can't proceed. They can't commit (maybe other
 
 **Mitigations**:
 1. **Replicate the coordinator**: Use Paxos/Raft for the coordinator. If the leader fails, a new one takes over with the decision log.
-2. **Timeouts with heuristic decisions**: After a long timeout, participant can heuristically decide (risky—might cause inconsistency).
+2. **Timeouts with heuristic decisions**: After a long timeout, participant can heuristically decide (risky might cause inconsistency).
 3. **Cooperative termination**: Participants ask each other about the decision. If any is committed/aborted, follow suit. If all are prepared, still stuck.
 
 **Latency**
@@ -523,7 +523,7 @@ func (s *SagaOrchestrator) runWithRetry(comp Compensation, maxRetries int) error
 
 ### Idempotency: Making Operations Safe to Retry
 
-Both 2PC and Sagas require retries. Retries are only safe if operations are idempotent—executing them multiple times has the same effect as executing once.
+Both 2PC and Sagas require retries. Retries are only safe if operations are idempotent executing them multiple times has the same effect as executing once.
 
 **Idempotency Keys**
 
@@ -591,7 +591,7 @@ Modern distributed databases like Spanner and CockroachDB implement distributed 
 
 **Replicated Coordinator**
 
-The coordinator isn't a single node—it's a Paxos or Raft group. If the leader fails, a new leader takes over with the full transaction log.
+The coordinator isn't a single node it's a Paxos or Raft group. If the leader fails, a new leader takes over with the full transaction log.
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
@@ -734,13 +734,13 @@ Here's how distributed transactions fit into a microservices architecture:
 
 ## 📝 Summary
 
-Distributed transactions coordinate commits across multiple systems. The fundamental challenge is atomicity—either all operations commit or none do—when each system has its own independent commit.
+Distributed transactions coordinate commits across multiple systems. The fundamental challenge is atomicity either all operations commit or none do when each system has its own independent commit.
 
 **Two-Phase Commit (2PC)** provides atomicity through a voting protocol. In Phase 1 (Prepare), the coordinator asks participants to vote. In Phase 2 (Commit/Abort), the coordinator sends the decision. The critical flaw is blocking: if the coordinator fails after prepare, participants are stuck holding locks indefinitely.
 
-**Three-Phase Commit (3PC)** adds a pre-commit phase, allowing participants to coordinate among themselves if the coordinator fails. But it fails under network partitions—different sides of the partition may make different decisions. 3PC is rarely used.
+**Three-Phase Commit (3PC)** adds a pre-commit phase, allowing participants to coordinate among themselves if the coordinator fails. But it fails under network partitions different sides of the partition may make different decisions. 3PC is rarely used.
 
-**Saga Pattern** abandons atomicity for availability. A saga is a sequence of local transactions, each committing immediately. If a step fails, compensating transactions undo earlier steps. Sagas are eventually consistent—there's a window of inconsistency—but no distributed locks are held. Sagas can use orchestration (central coordinator) or choreography (event-driven).
+**Saga Pattern** abandons atomicity for availability. A saga is a sequence of local transactions, each committing immediately. If a step fails, compensating transactions undo earlier steps. Sagas are eventually consistent there's a window of inconsistency but no distributed locks are held. Sagas can use orchestration (central coordinator) or choreography (event-driven).
 
 **Modern distributed databases** (Spanner, CockroachDB) use replicated 2PC: the coordinator is a Paxos/Raft group, eliminating the single point of failure. This provides ACID across partitions within the database, but not across independent services.
 
@@ -754,11 +754,11 @@ Choose based on your requirements: 2PC for strong consistency in tightly-coupled
 
 1. **Your order service uses a saga: CreateOrder → ReserveInventory → ChargePayment → SendConfirmation. The payment fails. How do you handle the confirmation email that was already sent?**
 
-   This highlights that ordering matters. Email sending should be last—it's non-compensatable (can't unsend). Better saga order: CreateOrder → ReserveInventory → ChargePayment → SendConfirmation. If payment fails, you haven't sent the email yet. But what if SendConfirmation fails after payment succeeds? You've charged but not notified. Solution: payment success triggers an async notification job that retries until success. The saga completes when payment succeeds; notification is best-effort with retries.
+   This highlights that ordering matters. Email sending should be last it's non-compensatable (can't unsend). Better saga order: CreateOrder → ReserveInventory → ChargePayment → SendConfirmation. If payment fails, you haven't sent the email yet. But what if SendConfirmation fails after payment succeeds? You've charged but not notified. Solution: payment success triggers an async notification job that retries until success. The saga completes when payment succeeds; notification is best-effort with retries.
 
 2. **A participant votes YES in 2PC, but the coordinator's COMMIT message is lost due to network failure. What happens?**
 
-   The participant is in the "prepared" state, holding locks. It doesn't know the decision. It must ask the coordinator (or wait for the coordinator to retry COMMIT). If the coordinator crashed, the participant is stuck indefinitely. This is the classic blocking problem. Mitigations: replicate the coordinator, implement cooperative termination (participants ask each other), or set a long timeout and heuristically decide (risky—might cause inconsistency).
+   The participant is in the "prepared" state, holding locks. It doesn't know the decision. It must ask the coordinator (or wait for the coordinator to retry COMMIT). If the coordinator crashed, the participant is stuck indefinitely. This is the classic blocking problem. Mitigations: replicate the coordinator, implement cooperative termination (participants ask each other), or set a long timeout and heuristically decide (risky might cause inconsistency).
 
 3. **You're building a ride-sharing app. A ride involves: matching driver, charging rider, crediting driver. Design the transaction strategy.**
 
@@ -778,20 +778,20 @@ Choose based on your requirements: 2PC for strong consistency in tightly-coupled
 
 7. **Spanner uses 2PC but claims high availability. How does it avoid the blocking problem?**
 
-   Spanner's 2PC coordinator is a Paxos group. If the coordinator leader fails, Paxos elects a new leader that has the full transaction log. The new leader sends the decision (COMMIT or ABORT) to participants. Participants are also Paxos groups, so they don't lose prepared state on crash. The combination of replicated coordinators and participants means 2PC's blocking problem is eliminated—there's always a living node that knows the decision.
+   Spanner's 2PC coordinator is a Paxos group. If the coordinator leader fails, Paxos elects a new leader that has the full transaction log. The new leader sends the decision (COMMIT or ABORT) to participants. Participants are also Paxos groups, so they don't lose prepared state on crash. The combination of replicated coordinators and participants means 2PC's blocking problem is eliminated there's always a living node that knows the decision.
 
 8. **Your saga charges a credit card in step 3. In step 5, something fails, and you need to compensate. But the credit card refund takes 5-7 business days. What's the user experience?**
 
-   This highlights the visibility of eventual consistency. The user sees "Order cancelled" immediately, but the refund is pending. Solutions: (1) show "Refund pending, 5-7 days" in the UI, (2) issue store credit immediately while waiting for actual refund, (3) use payment authorization instead of capture—authorization can be released instantly, capture triggers the refund process. Option 3 is preferred: authorize payment at order start, capture only at fulfillment.
+   This highlights the visibility of eventual consistency. The user sees "Order cancelled" immediately, but the refund is pending. Solutions: (1) show "Refund pending, 5-7 days" in the UI, (2) issue store credit immediately while waiting for actual refund, (3) use payment authorization instead of capture authorization can be released instantly, capture triggers the refund process. Option 3 is preferred: authorize payment at order start, capture only at fulfillment.
 
 9. **Why doesn't 2PC use consensus (Paxos/Raft) among participants to decide commit/abort if the coordinator fails?**
 
-   They can, but it doesn't fully solve the problem. If all participants are in PREPARED state, they know everyone voted YES, and they could use consensus to decide COMMIT. But if some participants haven't voted yet (coordinator crashed during PREPARE), the surviving participants don't know if the missing participant would have voted YES or NO. They can't proceed. The fundamental issue is that consensus can't create information that doesn't exist—the missing participant's vote is unknown.
+   They can, but it doesn't fully solve the problem. If all participants are in PREPARED state, they know everyone voted YES, and they could use consensus to decide COMMIT. But if some participants haven't voted yet (coordinator crashed during PREPARE), the surviving participants don't know if the missing participant would have voted YES or NO. They can't proceed. The fundamental issue is that consensus can't create information that doesn't exist the missing participant's vote is unknown.
 
 10. **Your team is debating: use a distributed database with built-in transactions (CockroachDB) or use separate databases per service with Sagas. What factors drive the decision?**
 
-    Key factors: (1) **Consistency requirements**: Strong consistency everywhere → CockroachDB. Eventual consistency acceptable → Sagas. (2) **Team expertise**: Operating CockroachDB requires different skills than implementing Sagas. (3) **Heterogeneity**: If services use different storage (Postgres, MongoDB, Elasticsearch), CockroachDB can't span them—Sagas are required. (4) **Latency**: CockroachDB cross-region transactions have higher latency than local Saga steps. (5) **Complexity**: CockroachDB hides transaction complexity; Sagas expose it (compensations, idempotency). (6) **Vendor lock-in**: CockroachDB is a specific choice; Sagas work with any services.
+    Key factors: (1) **Consistency requirements**: Strong consistency everywhere → CockroachDB. Eventual consistency acceptable → Sagas. (2) **Team expertise**: Operating CockroachDB requires different skills than implementing Sagas. (3) **Heterogeneity**: If services use different storage (Postgres, MongoDB, Elasticsearch), CockroachDB can't span them Sagas are required. (4) **Latency**: CockroachDB cross-region transactions have higher latency than local Saga steps. (5) **Complexity**: CockroachDB hides transaction complexity; Sagas expose it (compensations, idempotency). (6) **Vendor lock-in**: CockroachDB is a specific choice; Sagas work with any services.
 
 ---
 
-**Next Module**: Kafka Deep Dive—understanding Apache Kafka's architecture, partitioning, consumer groups, exactly-once semantics, and how it enables reliable event-driven architectures.
+**Next Module**: Kafka Deep Dive understanding Apache Kafka's architecture, partitioning, consumer groups, exactly-once semantics, and how it enables reliable event-driven architectures.

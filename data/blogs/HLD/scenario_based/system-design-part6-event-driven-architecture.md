@@ -1,5 +1,5 @@
 ---
-title: "System Design Part 6: Event-Driven Architecture — The Complete Guide"
+title: "System Design Part 6: Event-Driven Architecture   The Complete Guide"
 date: "2026-03-02"
 author: "DevSwiftTools"
 category: "Backend Engineering"

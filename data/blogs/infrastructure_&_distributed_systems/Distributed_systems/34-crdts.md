@@ -20,7 +20,7 @@ We built a collaborative document editor for a distributed team across five offi
 
 Then came the conflicts.
 
-User A in New York deleted paragraph 3. User B in Tokyo, simultaneously and without knowledge of A's deletion, edited paragraph 3. When the changes synced, the system faced an impossible choice: honor the deletion (losing B's work) or preserve the edit (ignoring A's intention). We tried timestamps—but clock skew meant "later" was meaningless. We tried operational transforms—but the algorithm had edge cases that corrupted documents.
+User A in New York deleted paragraph 3. User B in Tokyo, simultaneously and without knowledge of A's deletion, edited paragraph 3. When the changes synced, the system faced an impossible choice: honor the deletion (losing B's work) or preserve the edit (ignoring A's intention). We tried timestamps but clock skew meant "later" was meaningless. We tried operational transforms but the algorithm had edge cases that corrupted documents.
 
 At 3:47 PM on a Tuesday, a document containing the company's Q4 strategy became an unintelligible mess of duplicated text, missing sections, and phantom characters. The CEO was presenting it in an hour.
 
@@ -49,7 +49,7 @@ The breakthrough insight came from mathematics, specifically the theory of semil
 - **Associative**: (a ⊔ b) ⊔ c = a ⊔ (b ⊔ c) (grouping doesn't matter)
 - **Idempotent**: a ⊔ a = a (duplicates are harmless)
 
-If state merging forms a semilattice, then no matter how states are combined—in any order, with any number of duplicates—the result is always the same.
+If state merging forms a semilattice, then no matter how states are combined in any order, with any number of duplicates the result is always the same.
 
 ### The Bayou Project (1994-1997)
 
@@ -61,7 +61,7 @@ Amazon's Dynamo paper popularized vector clocks for tracking causality in eventu
 
 ### Marc Shapiro's CRDT Formalization (2007-2011)
 
-Researchers at INRIA, led by Marc Shapiro, formalized CRDTs in a series of papers. They showed that certain data structures could guarantee convergence purely through their mathematical properties—no application-level conflict resolution needed.
+Researchers at INRIA, led by Marc Shapiro, formalized CRDTs in a series of papers. They showed that certain data structures could guarantee convergence purely through their mathematical properties no application-level conflict resolution needed.
 
 Key papers:
 - "A comprehensive study of Convergent and Commutative Replicated Data Types" (2011)
@@ -218,7 +218,7 @@ func (vc VectorClock) Clone() VectorClock {
 
 ### G-Counter: Grow-Only Counter
 
-The simplest CRDT—a counter that can only increment.
+The simplest CRDT a counter that can only increment.
 
 ```go
 // Filename: crdt/gcounter.go
@@ -891,7 +891,7 @@ func (s *TwoPSet) MarshalJSON() ([]byte, error) {
 
 ### OR-Set: Observed-Remove Set
 
-The most flexible set CRDT—allows adding, removing, and re-adding elements.
+The most flexible set CRDT allows adding, removing, and re-adding elements.
 
 ```go
 // Filename: crdt/or_set.go
@@ -1821,7 +1821,7 @@ CRDTs represent a fundamental shift in distributed systems design: instead of co
 - Integration with existing systems requires thought
 - Choose the right CRDT for your semantic needs
 
-CRDTs don't eliminate the challenges of distributed systems—they dissolve one particular challenge (write conflicts) by mathematical elegance. Understanding when and how to apply them is a powerful tool in the distributed systems designer's toolkit.
+CRDTs don't eliminate the challenges of distributed systems they dissolve one particular challenge (write conflicts) by mathematical elegance. Understanding when and how to apply them is a powerful tool in the distributed systems designer's toolkit.
 
 ---
 
@@ -1847,7 +1847,7 @@ The appropriate strategy depends on the application. Social media can show stale
 
 Garbage collection in CRDTs faces a fundamental tension: metadata is needed for correct merging, but metadata grows without bound. Several strategies address this.
 
-**Tombstone collection via causal stability** waits until all replicas have seen a remove operation. Once stable (all replicas have merged past the removal point), the associated tags can be garbage collected. This requires knowing when stability is achieved—typically through periodic checkpointing or explicit acknowledgments.
+**Tombstone collection via causal stability** waits until all replicas have seen a remove operation. Once stable (all replicas have merged past the removal point), the associated tags can be garbage collected. This requires knowing when stability is achieved typically through periodic checkpointing or explicit acknowledgments.
 
 **Periodic compaction with coordination** briefly coordinates to establish a checkpoint. At the checkpoint, all replicas agree on the current state, and metadata from before the checkpoint can be discarded. This violates pure CRDT assumptions but is practical for long-running systems.
 
@@ -1929,7 +1929,7 @@ Side effects in CRDTs are challenging because merge might be applied multiple ti
 
 **Idempotent side effects** designs external effects to be safe for duplication. Send an email with a unique message ID that the email provider deduplicates. Webhook receivers check idempotency keys. This pushes deduplication to the external system.
 
-**Probabilistic deduplication** accepts that occasional duplicate side effects might occur and the recipients can handle it. User sees two notifications for the same event—annoying but not catastrophic.
+**Probabilistic deduplication** accepts that occasional duplicate side effects might occur and the recipients can handle it. User sees two notifications for the same event annoying but not catastrophic.
 
 The appropriate strategy depends on the cost of duplicate side effects. Duplicate emails are usually acceptable; duplicate financial transactions are not.
 
@@ -2011,4 +2011,4 @@ CRDT research and practice continue to evolve across several directions.
 
 **Real-time collaboration** continues to refine text and rich-text CRDTs, addressing interleaving artifacts, performance at scale, and integration with existing editors.
 
-The field is maturing from research into production practice, with open-source libraries making CRDTs accessible to more developers. The fundamental insights—designing for convergence rather than coordination—are influencing distributed systems design broadly.
+The field is maturing from research into production practice, with open-source libraries making CRDTs accessible to more developers. The fundamental insights designing for convergence rather than coordination are influencing distributed systems design broadly.

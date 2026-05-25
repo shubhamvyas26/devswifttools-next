@@ -18,7 +18,7 @@ readtime: "65"
 
 ## 🔥 The Problem
 
-System design interviews and real-world architecture challenges require us to combine multiple distributed systems concepts into coherent solutions. We've learned about consistency models, replication, sharding, caching, and more—but how do these pieces fit together for specific use cases?
+System design interviews and real-world architecture challenges require us to combine multiple distributed systems concepts into coherent solutions. We've learned about consistency models, replication, sharding, caching, and more but how do these pieces fit together for specific use cases?
 
 **The challenges we address in this chapter**:
 

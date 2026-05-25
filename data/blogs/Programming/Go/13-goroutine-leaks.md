@@ -20,7 +20,7 @@ Your Go service starts with 50MB of memory. A week later, it's using 2GB. No obv
 
 The culprit? Goroutine leaks. Thousands of goroutines stuck forever, each holding a small stack. They never complete. They never get garbage collected. They accumulate silently until your service dies.
 
-Unlike typical memory leaks where you lose reference to allocated memory, goroutine leaks are insidious because the runtime still tracks the goroutines—they're reachable, they just never finish.
+Unlike typical memory leaks where you lose reference to allocated memory, goroutine leaks are insidious because the runtime still tracks the goroutines they're reachable, they just never finish.
 
 **Why goroutine leaks are particularly dangerous:**
 
@@ -37,7 +37,7 @@ Unlike typical memory leaks where you lose reference to allocated memory, gorout
 
 ### What Is a Goroutine Leak?
 
-A goroutine leak occurs when a goroutine is created but never terminates. It sits there, waiting forever for something that will never happen—a channel send that never has a receiver, a receive from a channel that never gets data or closes.
+A goroutine leak occurs when a goroutine is created but never terminates. It sits there, waiting forever for something that will never happen a channel send that never has a receiver, a receive from a channel that never gets data or closes.
 
 Unlike garbage collection where unreachable memory is reclaimed, leaked goroutines remain reachable. The runtime tracks them. They consume resources indefinitely.
 
@@ -76,7 +76,7 @@ func leakySend() {
     ch := make(chan int)  // Unbuffered!
 
     go func() {
-        ch <- 42  // Blocks forever—no receiver!
+        ch <- 42  // Blocks forever no receiver!
         fmt.Println("This never prints")
     }()
 
@@ -103,7 +103,7 @@ func leakyReceive() {
     ch := make(chan int)
 
     go func() {
-        <-ch  // Blocks forever—no sender, never closed!
+        <-ch  // Blocks forever no sender, never closed!
         fmt.Println("This never prints")
     }()
 

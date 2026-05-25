@@ -227,7 +227,7 @@ func main() {
 
 ### Carrying Request-Scoped Data
 
-Context can carry request-scoped values—data that should be available throughout a request's lifecycle.
+Context can carry request-scoped values data that should be available throughout a request's lifecycle.
 
 ```go
 // Filename: context_values.go

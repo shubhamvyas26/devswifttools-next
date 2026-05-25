@@ -16,7 +16,7 @@ part: 2
 
 ## Why Joins Matter
 
-Joins are the heart of relational databases. They're what make "relational" meaningful—connecting data across tables based on relationships.
+Joins are the heart of relational databases. They're what make "relational" meaningful connecting data across tables based on relationships.
 
 After 20+ years of database work, I can tell you: **understanding joins deeply separates junior developers from senior engineers**. This part covers every join type with real performance implications.
 
@@ -712,7 +712,7 @@ WHERE EXISTS (SELECT 1 FROM order_items oi WHERE oi.product_id = p.product_id);
 ```
 
 **Performance:**
-`EXISTS` stops at the first match. It doesn't need to find all matching rows—just one.
+`EXISTS` stops at the first match. It doesn't need to find all matching rows just one.
 
 ---
 
@@ -1177,4 +1177,4 @@ CREATE INDEX idx_orders_user_created ON orders(user_id, created_at DESC);
 
 ---
 
-*This is Part 2 of the SQL Mastery Guide series. Practice these join patterns—they appear in almost every production query.*
+*This is Part 2 of the SQL Mastery Guide series. Practice these join patterns they appear in almost every production query.*

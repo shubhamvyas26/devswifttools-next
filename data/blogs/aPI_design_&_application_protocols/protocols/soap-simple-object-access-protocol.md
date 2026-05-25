@@ -22,7 +22,7 @@ In 2024, you might think SOAP is dead. REST dominates public APIs, GraphQL power
 - **Enterprise ERP:** SAP, Oracle, Salesforce integrations
 - **Airline reservations:** Global Distribution Systems (GDS)
 
-When you see "SOAP" in a job description, it means **working with mission-critical legacy systems** that process billions of dollars daily. These systems won't be rewritten—they'll outlive REST and GraphQL.
+When you see "SOAP" in a job description, it means **working with mission-critical legacy systems** that process billions of dollars daily. These systems won't be rewritten they'll outlive REST and GraphQL.
 
 By the end of this deep-dive, you'll understand:
 - Why SOAP uses XML instead of JSON (spoiler: it's not just verbosity)
@@ -30,7 +30,7 @@ By the end of this deep-dive, you'll understand:
 - When SOAP beats REST (yes, really!)
 - How to integrate with legacy SOAP services from modern Go applications
 
-**Real-world impact:** A single SOAP API misconfiguration at a major bank can expose millions of customer records or cause multi-million dollar transaction failures. Understanding SOAP isn't optional for enterprise developers—it's essential.
+**Real-world impact:** A single SOAP API misconfiguration at a major bank can expose millions of customer records or cause multi-million dollar transaction failures. Understanding SOAP isn't optional for enterprise developers it's essential.
 
 ##  What SOAP Solves
 

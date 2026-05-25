@@ -69,7 +69,7 @@ E-commerce company implemented 2PC for orders. Payment processor response times 
 
 **The Database Paper (1987):**
 
-Hector Garcia-Molina and Kenneth Salem published "Sagas" at Princeton. They observed that long-running transactions (LRTs) in databases—batch jobs running for hours—couldn't hold locks that long. Their solution: break LRTs into a sequence of smaller transactions, with compensating transactions to undo completed work if needed.
+Hector Garcia-Molina and Kenneth Salem published "Sagas" at Princeton. They observed that long-running transactions (LRTs) in databases batch jobs running for hours couldn't hold locks that long. Their solution: break LRTs into a sequence of smaller transactions, with compensating transactions to undo completed work if needed.
 
 **The insight:** Replace atomic transactions with eventual consistency through compensation.
 

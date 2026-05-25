@@ -16,7 +16,7 @@ readtime: "50"
 
 ## 🔥 The Problem
 
-We're building a fraud detection system for a payment processor. They handle 50,000 transactions per second. When a fraudulent transaction occurs, they need to block it in real-time—not after a nightly batch job discovers it. By then, the money is gone.
+We're building a fraud detection system for a payment processor. They handle 50,000 transactions per second. When a fraudulent transaction occurs, they need to block it in real-time not after a nightly batch job discovers it. By then, the money is gone.
 
 **The batch processing problem:**
 
@@ -664,7 +664,7 @@ func NewSessionWindowAssigner(gap time.Duration) *SessionWindowAssigner {
     return &SessionWindowAssigner{gap: gap}
 }
 
-// For sessions, we need a different approach—we merge windows dynamically.
+// For sessions, we need a different approach we merge windows dynamically.
 // This returns a "seed" window that will be merged with adjacent windows.
 func (a *SessionWindowAssigner) AssignWindows(event Event) []TimeWindow {
     // Create a point window that will be merged with others
@@ -935,7 +935,7 @@ func (a *SumAggregator) Aggregate(key string, window Window) Event {
 
 ### Stateful Processing
 
-Stateful operators maintain information across events—critical for deduplication, sessionization, and pattern detection.
+Stateful operators maintain information across events critical for deduplication, sessionization, and pattern detection.
 
 ```go
 package stream
@@ -1892,7 +1892,7 @@ func (s *TwoPhaseCommitSink) Close() error {
 Stream processing handles unbounded, continuously arriving data with low latency.
 
 **Key concepts:**
-1. **Event time** vs **processing time**—use event time for correctness
+1. **Event time** vs **processing time** use event time for correctness
 2. **Watermarks** track progress and handle late data
 3. **Windows** bound infinite streams for aggregation
 4. **State** enables complex operations but requires checkpointing
@@ -1913,15 +1913,15 @@ Stream processing handles unbounded, continuously arriving data with low latency
 
 ### 2. Events arrive out of order: event A (timestamp 10:00:05) arrives before event B (timestamp 10:00:00). Your watermark generator uses max observed timestamp minus 10 seconds. What's the watermark after each event? Can B still be processed?
 
-**Answer:** After A arrives: watermark = 10:00:05 - 10s = 09:59:55. After B arrives: watermark stays at 09:59:55 (B's timestamp 10:00:00 is less than max observed 10:00:05). Event B can still be processed because its timestamp (10:00:00) is after the watermark (09:59:55). The 10-second lateness allowance gives B time to arrive. If instead B arrived with timestamp 09:59:50 (before watermark 09:59:55), it would be considered late. The watermark essentially says "I'm confident all events before this time have arrived"—events arriving with timestamps before the watermark are late.
+**Answer:** After A arrives: watermark = 10:00:05 - 10s = 09:59:55. After B arrives: watermark stays at 09:59:55 (B's timestamp 10:00:00 is less than max observed 10:00:05). Event B can still be processed because its timestamp (10:00:00) is after the watermark (09:59:55). The 10-second lateness allowance gives B time to arrive. If instead B arrived with timestamp 09:59:50 (before watermark 09:59:55), it would be considered late. The watermark essentially says "I'm confident all events before this time have arrived" events arriving with timestamps before the watermark are late.
 
 ### 3. You're processing 1 million events/second across 100 partitions. Each partition maintains windowed counts. A machine fails. How do you recover without losing data or duplicating counts?
 
-**Answer:** Exactly-once recovery requires: (1) **Checkpointing**: Periodically snapshot operator state (window contents, counts) and source offsets to durable storage (S3, HDFS). (2) **Coordinated checkpoints**: Use barriers to ensure all operators checkpoint at consistent points—no operator should be "ahead" of another. (3) **Recovery**: On failure, restore state from last successful checkpoint and replay from corresponding source offset. (4) **Idempotent sinks**: If sink already wrote some events before crash, it must deduplicate on recovery (using sequence numbers or exactly-once Kafka transactions). Flink uses Chandy-Lamport distributed snapshots. Kafka Streams uses changelog topics. The key insight: checkpoint state + source offset atomically, so we can restore to a consistent point.
+**Answer:** Exactly-once recovery requires: (1) **Checkpointing**: Periodically snapshot operator state (window contents, counts) and source offsets to durable storage (S3, HDFS). (2) **Coordinated checkpoints**: Use barriers to ensure all operators checkpoint at consistent points no operator should be "ahead" of another. (3) **Recovery**: On failure, restore state from last successful checkpoint and replay from corresponding source offset. (4) **Idempotent sinks**: If sink already wrote some events before crash, it must deduplicate on recovery (using sequence numbers or exactly-once Kafka transactions). Flink uses Chandy-Lamport distributed snapshots. Kafka Streams uses changelog topics. The key insight: checkpoint state + source offset atomically, so we can restore to a consistent point.
 
 ### 4. Your session window has a 30-minute gap timeout. A user is active from 10:00-10:15, goes idle, then returns at 10:50. How many sessions? What if they return at 10:40?
 
-**Answer:** With activity 10:00-10:15, the session window extends until 10:45 (last activity + 30 min gap). If user returns at 10:50 (after 10:45), that's 2 sessions: [10:00-10:45) and [10:50-...). If user returns at 10:40 (before 10:45), that's 1 session: the 10:40 activity extends the session to 11:10. Session windows are dynamic—they grow as activity continues within the gap. This is powerful for analytics ("average session duration") but tricky to implement because windows merge when events arrive. The merger must handle events arriving out of order and potentially bridging previously separate sessions.
+**Answer:** With activity 10:00-10:15, the session window extends until 10:45 (last activity + 30 min gap). If user returns at 10:50 (after 10:45), that's 2 sessions: [10:00-10:45) and [10:50-...). If user returns at 10:40 (before 10:45), that's 1 session: the 10:40 activity extends the session to 11:10. Session windows are dynamic they grow as activity continues within the gap. This is powerful for analytics ("average session duration") but tricky to implement because windows merge when events arrive. The merger must handle events arriving out of order and potentially bridging previously separate sessions.
 
 ### 5. You're joining a high-volume stream (clicks, 100K/sec) with a low-volume stream (purchases, 1K/sec) within a 1-hour window. The click buffer grows huge. How do you optimize?
 
@@ -1933,11 +1933,11 @@ Stream processing handles unbounded, continuously arriving data with low latency
 
 ### 7. Your stream processor maintains 100GB of state across 50 workers. How do you take a consistent checkpoint without stopping processing?
 
-**Answer:** Use Chandy-Lamport distributed snapshots: (1) **Inject barrier**: Source injects a special "checkpoint barrier" event. (2) **Barrier propagation**: When an operator receives a barrier on one input, it blocks that input until barriers arrive on all inputs. This ensures consistent cut. (3) **Snapshot on barrier alignment**: When barriers from all inputs arrive, operator snapshots its state to durable storage asynchronously. (4) **Continue processing**: After triggering snapshot, operator resumes processing from all inputs. Barriers flow downstream. (5) **Completion**: Checkpoint is complete when all operators have acknowledged their snapshots. This achieves consistency without stopping—operators briefly buffer during barrier alignment. Flink does this; checkpoints take seconds for 100GB state with minimal latency impact.
+**Answer:** Use Chandy-Lamport distributed snapshots: (1) **Inject barrier**: Source injects a special "checkpoint barrier" event. (2) **Barrier propagation**: When an operator receives a barrier on one input, it blocks that input until barriers arrive on all inputs. This ensures consistent cut. (3) **Snapshot on barrier alignment**: When barriers from all inputs arrive, operator snapshots its state to durable storage asynchronously. (4) **Continue processing**: After triggering snapshot, operator resumes processing from all inputs. Barriers flow downstream. (5) **Completion**: Checkpoint is complete when all operators have acknowledged their snapshots. This achieves consistency without stopping operators briefly buffer during barrier alignment. Flink does this; checkpoints take seconds for 100GB state with minimal latency impact.
 
 ### 8. You're implementing exactly-once semantics writing to both Kafka and PostgreSQL. A crash happens after Kafka commit but before PostgreSQL commit. On restart, what happens?
 
-**Answer:** This is the classic "dual write" problem. Without coordination, you'll have data in Kafka but not PostgreSQL—inconsistency. Solutions: (1) **Transactional outbox**: Write to PostgreSQL with an outbox table in the same transaction. A separate process reads the outbox and writes to Kafka, then marks as processed. PostgreSQL is source of truth. (2) **Kafka as source of truth**: Write to Kafka first (with exactly-once producer). A separate consumer reads Kafka and writes to PostgreSQL idempotently. Use sequence numbers for deduplication. (3) **Two-phase commit**: Prepare both, commit both. But PostgreSQL doesn't support distributed 2PC well. (4) **Change Data Capture**: Write only to PostgreSQL. Use CDC (Debezium) to capture changes and publish to Kafka. One source of truth, derived streams.
+**Answer:** This is the classic "dual write" problem. Without coordination, you'll have data in Kafka but not PostgreSQL inconsistency. Solutions: (1) **Transactional outbox**: Write to PostgreSQL with an outbox table in the same transaction. A separate process reads the outbox and writes to Kafka, then marks as processed. PostgreSQL is source of truth. (2) **Kafka as source of truth**: Write to Kafka first (with exactly-once producer). A separate consumer reads Kafka and writes to PostgreSQL idempotently. Use sequence numbers for deduplication. (3) **Two-phase commit**: Prepare both, commit both. But PostgreSQL doesn't support distributed 2PC well. (4) **Change Data Capture**: Write only to PostgreSQL. Use CDC (Debezium) to capture changes and publish to Kafka. One source of truth, derived streams.
 
 ### 9. Events have timestamps but some producers have clock skew (up to 30 seconds fast or slow). How does this affect your watermarks and windowing?
 
@@ -1945,7 +1945,7 @@ Stream processing handles unbounded, continuously arriving data with low latency
 
 ### 10. Your streaming job needs to process historical data (backfill) and then switch to real-time processing seamlessly. How do you handle the transition without duplicates or gaps?
 
-**Answer:** This is the "Kappa architecture" challenge—unifying batch and stream. Approach: (1) **Source with replay**: Use Kafka with sufficient retention (or tiered storage). Historical data and real-time data are in the same topic. (2) **Start from beginning**: New job starts consuming from earliest offset (historical). (3) **Process at max speed**: During backfill, events arrive faster than real-time. Process as fast as possible. (4) **Use event time**: Windows and watermarks based on event timestamps, not processing time. Historical windows fire when watermarks advance. (5) **Catch up**: Job eventually catches up to real-time. Latency drops from "hours behind" to "seconds behind". (6) **Same logic**: Identical processing for historical and real-time—no "batch mode" vs "streaming mode". The transition is seamless because event-time processing doesn't care whether events are historical or live.
+**Answer:** This is the "Kappa architecture" challenge unifying batch and stream. Approach: (1) **Source with replay**: Use Kafka with sufficient retention (or tiered storage). Historical data and real-time data are in the same topic. (2) **Start from beginning**: New job starts consuming from earliest offset (historical). (3) **Process at max speed**: During backfill, events arrive faster than real-time. Process as fast as possible. (4) **Use event time**: Windows and watermarks based on event timestamps, not processing time. Historical windows fire when watermarks advance. (5) **Catch up**: Job eventually catches up to real-time. Latency drops from "hours behind" to "seconds behind". (6) **Same logic**: Identical processing for historical and real-time no "batch mode" vs "streaming mode". The transition is seamless because event-time processing doesn't care whether events are historical or live.
 
 ---
 

@@ -115,7 +115,7 @@ REST forces versioning:
 /api/v3/users  (newer clients)
 ```
 
-GraphQL doesn't need versions—you just add new fields:
+GraphQL doesn't need versions you just add new fields:
 ```graphql
 type User {
   name: String
@@ -1059,4 +1059,4 @@ A: Field-level authorization:
 4. **Tools:** Learn GraphiQL/Apollo Studio for testing
 5. **Advanced:** Implement custom directives and schema stitching
 
-GraphQL isn't just about fetching data—it's a paradigm shift in how clients and servers communicate. Master it for building modern, efficient APIs.
+GraphQL isn't just about fetching data it's a paradigm shift in how clients and servers communicate. Master it for building modern, efficient APIs.

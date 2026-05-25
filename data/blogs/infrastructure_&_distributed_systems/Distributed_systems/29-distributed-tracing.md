@@ -112,7 +112,7 @@ This means traces can flow across any system, vendor, or cloud provider.
 
 **OpenTelemetry Unification (2019-2023):**
 
-OpenTracing merged with OpenCensus (Google's tracing project) to form OpenTelemetry—now the CNCF's second-most active project after Kubernetes. It provides unified APIs for:
+OpenTracing merged with OpenCensus (Google's tracing project) to form OpenTelemetry now the CNCF's second-most active project after Kubernetes. It provides unified APIs for:
 - Traces (request paths)
 - Metrics (aggregated measurements)
 - Logs (events with context)
@@ -1939,7 +1939,7 @@ All services: hash("abc123") = 0.03
 Result: Complete trace
 ```
 
-This is why parent-based sampling exists—child spans should honor the parent's decision, which was made deterministically.
+This is why parent-based sampling exists child spans should honor the parent's decision, which was made deterministically.
 
 ### 2. What happens to trace context when a message goes through a queue (async processing)?
 
@@ -2325,7 +2325,7 @@ func (t *Tracer) HandleCrossOrgRequest(ctx context.Context, correlationID string
 
 ### 8. How do you implement trace-based testing (verifying traces in integration tests)?
 
-Traces are behavior—they should be tested like any other contract.
+Traces are behavior they should be tested like any other contract.
 
 **Approach:**
 

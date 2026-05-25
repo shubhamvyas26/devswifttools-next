@@ -20,7 +20,7 @@ You've mastered goroutines and channels. You can spin up concurrent tasks. But r
 
 How do you limit concurrent database connections to avoid overwhelming the server? How do you process a million items without exhausting memory? How do you gracefully handle partial failures? How do you coordinate completion of multiple concurrent tasks?
 
-These questions arise in every production concurrent system. Fortunately, experienced Go developers have solved them repeatedly, refining solutions into reusable **patterns**—proven approaches to common problems.
+These questions arise in every production concurrent system. Fortunately, experienced Go developers have solved them repeatedly, refining solutions into reusable **patterns** proven approaches to common problems.
 
 This chapter presents the essential concurrency patterns you'll reach for daily.
 
@@ -40,7 +40,7 @@ This chapter presents the essential concurrency patterns you'll reach for daily.
 
 ### Why Patterns Matter
 
-Patterns aren't about memorization—they're about recognition. When you encounter a problem like "I need to process 10,000 URLs but can only have 50 concurrent connections," you recognize it as a bounded concurrency problem and reach for a worker pool.
+Patterns aren't about memorization they're about recognition. When you encounter a problem like "I need to process 10,000 URLs but can only have 50 concurrent connections," you recognize it as a bounded concurrency problem and reach for a worker pool.
 
 Without patterns, you'd reinvent solutions repeatedly. With patterns, you apply proven solutions that others have battle-tested.
 
@@ -52,7 +52,7 @@ Think of a car factory. It doesn't have one worker building entire cars. It's an
 - Station 3: Paint
 - Station 4: Quality check
 
-Work flows through stages, each optimized for its task. Workers at each station work concurrently—they don't wait for the entire previous car to finish.
+Work flows through stages, each optimized for its task. Workers at each station work concurrently they don't wait for the entire previous car to finish.
 
 Go concurrency patterns create similar assembly lines for data, maximizing throughput while maintaining order and correctness.
 
@@ -185,7 +185,7 @@ func Generator(nums ...int) <-chan int {
     return out
 }
 
-// Square computes squares—the work we're distributing
+// Square computes squares the work we're distributing
 func Square(in <-chan int) <-chan int {
     out := make(chan int)
     go func() {

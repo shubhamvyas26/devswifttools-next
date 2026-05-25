@@ -14,7 +14,7 @@ readtime: "45"
 
 ## Introduction
 
-When Redis's memory limits become constraints, when you need predictable sub-millisecond latencies at terabyte scale, when every microsecond of ad-tech bidding matters—that's when Aerospike enters the conversation.
+When Redis's memory limits become constraints, when you need predictable sub-millisecond latencies at terabyte scale, when every microsecond of ad-tech bidding matters that's when Aerospike enters the conversation.
 
 Aerospike is engineered for a specific problem: massive datasets with predictable low-latency access. Understanding its architecture reveals why companies like PayPal, Airtel, and major ad exchanges choose it for their most demanding workloads.
 
@@ -26,7 +26,7 @@ This guide examines Aerospike's hybrid memory model, its approach to persistence
 
 ### Core Identity
 
-Aerospike is a **distributed NoSQL database** with a **hybrid memory architecture**. Unlike Redis (pure in-memory) or traditional databases (pure disk), Aerospike keeps indexes in RAM while storing data on SSDs—getting the speed of memory-based lookups with the capacity of disk storage.
+Aerospike is a **distributed NoSQL database** with a **hybrid memory architecture**. Unlike Redis (pure in-memory) or traditional databases (pure disk), Aerospike keeps indexes in RAM while storing data on SSDs getting the speed of memory-based lookups with the capacity of disk storage.
 
 ```
 Traditional Database vs Redis vs Aerospike:
@@ -1086,7 +1086,7 @@ Aerospike and Redis solve different problems, though they overlap in use cases.
 - Data must survive restarts (not just cache)
 - Cost optimization is important
 
-The key insight about Aerospike's performance isn't just "it uses SSDs well"—it's the architectural decision to keep indexes in RAM while leveraging SSDs for their random-read performance. This hybrid approach gives you memory-like lookup speeds with disk-like capacity.
+The key insight about Aerospike's performance isn't just "it uses SSDs well" it's the architectural decision to keep indexes in RAM while leveraging SSDs for their random-read performance. This hybrid approach gives you memory-like lookup speeds with disk-like capacity.
 
 Neither database is universally "better." Understanding their architectures helps you make the right choice for your specific requirements.
 

@@ -1065,4 +1065,4 @@ A:
 4. **Advanced:** Study CRDT for collaborative editing (Figma, Google Docs)
 5. **Production:** Learn Kubernetes WebSocket load balancing strategies
 
-WebSocket isn't just another protocol—it's the foundation for real-time web applications. Master it, and you'll build experiences users love.
+WebSocket isn't just another protocol it's the foundation for real-time web applications. Master it, and you'll build experiences users love.

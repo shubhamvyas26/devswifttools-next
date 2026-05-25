@@ -16,9 +16,9 @@ readtime: "50"
 
 ## 🔥 The Problem
 
-You have 10 backend servers behind a load balancer. One of them is significantly slower than the others—it's running on degraded hardware and responds in 500ms instead of 50ms. With round-robin load balancing, this slow server gets 10% of all requests. But because it holds requests 10x longer, it accumulates connections. Soon, this one server is handling 50% of all active connections while 9 healthy servers sit mostly idle. Response times spike. Users complain. Your monitoring shows "all servers healthy."
+You have 10 backend servers behind a load balancer. One of them is significantly slower than the others it's running on degraded hardware and responds in 500ms instead of 50ms. With round-robin load balancing, this slow server gets 10% of all requests. But because it holds requests 10x longer, it accumulates connections. Soon, this one server is handling 50% of all active connections while 9 healthy servers sit mostly idle. Response times spike. Users complain. Your monitoring shows "all servers healthy."
 
-This is the **load balancing problem**—distributing work across servers so that no single server becomes a bottleneck, while handling failures gracefully and maintaining low latency.
+This is the **load balancing problem** distributing work across servers so that no single server becomes a bottleneck, while handling failures gracefully and maintaining low latency.
 
 **The challenge has several dimensions:**
 
@@ -57,17 +57,17 @@ For a web application serving 10,000 requests/second:
 
 Load balancing has evolved from simple hardware appliances to sophisticated software-defined systems.
 
-**Hardware load balancers (1990s-2000s)**: F5 Networks, Citrix NetScaler, and others built dedicated hardware appliances. These were expensive ($100K+), required specialized knowledge, and were single points of failure. But they were fast—purpose-built silicon could handle millions of connections.
+**Hardware load balancers (1990s-2000s)**: F5 Networks, Citrix NetScaler, and others built dedicated hardware appliances. These were expensive ($100K+), required specialized knowledge, and were single points of failure. But they were fast purpose-built silicon could handle millions of connections.
 
 **Software load balancers (2000s)**: HAProxy (2000) and nginx (2004) proved that commodity hardware could match dedicated appliances at a fraction of the cost. They became the standard for web-scale companies.
 
-**Layer 4 vs Layer 7 distinction**: L4 load balancers work at the TCP/UDP layer—they see IP addresses and ports but not HTTP content. L7 load balancers understand HTTP—they can route based on URLs, headers, and cookies. The tradeoff is speed vs intelligence.
+**Layer 4 vs Layer 7 distinction**: L4 load balancers work at the TCP/UDP layer they see IP addresses and ports but not HTTP content. L7 load balancers understand HTTP they can route based on URLs, headers, and cookies. The tradeoff is speed vs intelligence.
 
 **The Power of Two Choices (2001)**: Mitzenmacher's research showed that instead of tracking exact load on all servers (expensive), picking two random servers and choosing the less loaded one achieves near-optimal distribution with minimal overhead. This simple algorithm powers many modern load balancers.
 
 **Service meshes (2016+)**: Istio, Linkerd, and others moved load balancing into the network fabric. Every service instance runs a sidecar proxy that handles load balancing, making it consistent across all services without centralized configuration.
 
-**Cloud-native load balancing**: AWS ALB/NLB, Google Cloud Load Balancing, and Azure Load Balancer offer managed load balancers that scale automatically. You no longer provision capacity—the cloud handles it.
+**Cloud-native load balancing**: AWS ALB/NLB, Google Cloud Load Balancing, and Azure Load Balancer offer managed load balancers that scale automatically. You no longer provision capacity the cloud handles it.
 
 **Client-side load balancing**: gRPC and modern service-to-service frameworks implement load balancing in the client. Instead of going through a central load balancer, clients directly choose which backend to call. This eliminates a hop and scales with the number of clients.
 
@@ -1351,11 +1351,11 @@ Load balancing is the foundation of horizontal scaling. Key takeaways:
 
 1. **Your round-robin load balancer sends equal traffic to all servers, but one server is consistently slower. Users hitting that server complain about latency. What algorithm changes would you consider, and what are the tradeoffs?**
 
-   *This explores the limitations of round-robin. Options: (1) Least connections—automatically reduces traffic to slow servers as they accumulate connections. (2) Least response time—directly optimizes for latency but requires measuring it. (3) Weighted round-robin—manually reduce weight, but doesn't adapt. (4) Remove the slow server—simplest, but loses capacity. The best choice depends on whether the slowness is temporary or permanent.*
+   *This explores the limitations of round-robin. Options: (1) Least connections automatically reduces traffic to slow servers as they accumulate connections. (2) Least response time directly optimizes for latency but requires measuring it. (3) Weighted round-robin manually reduce weight, but doesn't adapt. (4) Remove the slow server simplest, but loses capacity. The best choice depends on whether the slowness is temporary or permanent.*
 
 2. **A corporate client with 10,000 employees all appear to come from the same IP address (corporate NAT). You're using IP hash for sticky sessions. What happens, and how would you fix it?**
 
-   *All 10,000 users get routed to the same server—potentially overwhelming it while others sit idle. Fixes: (1) Use cookie-based affinity instead of IP hash. (2) Use external session storage and remove sticky sessions entirely. (3) Use a more sophisticated hash (IP + User-Agent + other headers) to spread corporate users. The root cause is that IP hash assumes IP addresses represent individual users.*
+   *All 10,000 users get routed to the same server potentially overwhelming it while others sit idle. Fixes: (1) Use cookie-based affinity instead of IP hash. (2) Use external session storage and remove sticky sessions entirely. (3) Use a more sophisticated hash (IP + User-Agent + other headers) to spread corporate users. The root cause is that IP hash assumes IP addresses represent individual users.*
 
 3. **Your health check calls /health every 5 seconds. The endpoint connects to the database and cache, each with a 5-second timeout. What could go wrong?**
 
@@ -1367,7 +1367,7 @@ Load balancing is the foundation of horizontal scaling. Key takeaways:
 
 5. **You're designing a load balancer for WebSocket connections that can last hours. Round-robin initially distributes evenly, but after a while, connections become imbalanced as servers restart. How do you handle this?**
 
-   *WebSocket connections are sticky by nature—once established, they stay on one server. Problems: (1) New server starts with zero connections while old servers are loaded. (2) Server restart loses all its connections. Solutions: (1) Use least-connections for new connection establishment. (2) Implement graceful WebSocket migration (complex). (3) Over-provision to handle imbalance. (4) Periodic rebalancing by closing long-running connections (with client reconnect logic).*
+   *WebSocket connections are sticky by nature once established, they stay on one server. Problems: (1) New server starts with zero connections while old servers are loaded. (2) Server restart loses all its connections. Solutions: (1) Use least-connections for new connection establishment. (2) Implement graceful WebSocket migration (complex). (3) Over-provision to handle imbalance. (4) Periodic rebalancing by closing long-running connections (with client reconnect logic).*
 
 6. **Your L7 load balancer terminates SSL and routes /api/* to API servers and /static/* to CDN. It becomes a bottleneck at 50,000 requests/second. What are your options?**
 
@@ -1375,7 +1375,7 @@ Load balancing is the foundation of horizontal scaling. Key takeaways:
 
 7. **Your service mesh implements client-side load balancing. Each client picks a server directly. Compared to a centralized load balancer, what do you gain and what do you lose?**
 
-   *Gains: (1) No single point of failure—no central LB to fail. (2) Eliminates an extra network hop—lower latency. (3) Scales with clients—more clients, more LB capacity. (4) Per-client customization. Loses: (1) Global view—central LB sees all traffic, client only sees its own. (2) Consistent configuration—must push config to all clients. (3) Easier debugging—one place to look. (4) Non-client traffic—things that aren't part of the service mesh can't use it.*
+   *Gains: (1) No single point of failure no central LB to fail. (2) Eliminates an extra network hop lower latency. (3) Scales with clients more clients, more LB capacity. (4) Per-client customization. Loses: (1) Global view central LB sees all traffic, client only sees its own. (2) Consistent configuration must push config to all clients. (3) Easier debugging one place to look. (4) Non-client traffic things that aren't part of the service mesh can't use it.*
 
 8. **A global service has datacenters in US, EU, and Asia. A user in London gets routed to EU. During a partial EU outage, how should failover work? What are the latency implications?**
 
@@ -1383,7 +1383,7 @@ Load balancing is the foundation of horizontal scaling. Key takeaways:
 
 9. **You're implementing least-response-time algorithm. How do you bootstrap when you have no historical data? How do you handle response time spikes?**
 
-   *Bootstrap: (1) Start with round-robin until you have N samples per server. (2) Use health check response time as initial estimate. (3) Assume equal response time until measured. Spikes: (1) Use exponential moving average (EMA) to smooth spikes: `new_avg = 0.7 * old_avg + 0.3 * sample`. (2) Track percentiles, not just averages—median is more stable. (3) Consider a "penalty box" for servers with sustained high latency. (4) Have a floor—don't drop to zero traffic.*
+   *Bootstrap: (1) Start with round-robin until you have N samples per server. (2) Use health check response time as initial estimate. (3) Assume equal response time until measured. Spikes: (1) Use exponential moving average (EMA) to smooth spikes: `new_avg = 0.7 * old_avg + 0.3 * sample`. (2) Track percentiles, not just averages median is more stable. (3) Consider a "penalty box" for servers with sustained high latency. (4) Have a floor don't drop to zero traffic.*
 
 10. **A health check endpoint returns 200 OK, but the application is returning corrupted data to users. How would you design a more robust health check system?**
 

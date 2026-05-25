@@ -10,15 +10,15 @@ author: "DevSwiftTools"
 readtime: "50"
 ---
 
-# Module 26: Rate Limiting — Protecting Systems from Overload
+# Module 26: Rate Limiting   Protecting Systems from Overload
 
 ---
 
 ## 🔥 The Problem
 
-It's 3:17 AM when the alert fires: our API latency just spiked to 45 seconds. We're receiving 280,000 requests per second—roughly 50x our normal traffic. A viral tweet linked to our service, and now millions of curious users are hammering our API simultaneously.
+It's 3:17 AM when the alert fires: our API latency just spiked to 45 seconds. We're receiving 280,000 requests per second roughly 50x our normal traffic. A viral tweet linked to our service, and now millions of curious users are hammering our API simultaneously.
 
-Our database connections are exhausted. The CPU is pegged at 100%. Response times are climbing. And worse—our legitimate customers, the ones paying us money, can't access the service because they're competing with this traffic flood.
+Our database connections are exhausted. The CPU is pegged at 100%. Response times are climbing. And worse our legitimate customers, the ones paying us money, can't access the service because they're competing with this traffic flood.
 
 Within 12 minutes, we're completely down. The database has stopped accepting connections. The application servers are in a restart loop. Recovery takes 47 minutes. We estimate $340,000 in lost revenue and immeasurable reputation damage.
 
@@ -61,7 +61,7 @@ The key insight: **it's better to reject excess traffic immediately than to acce
 
 **Twitter's 2022 API Incident**: A misconfiguration removed rate limits from internal endpoints. Automated scripts flooded the API, causing a 3-hour partial outage.
 
-**GitHub's 2018 DDoS**: GitHub received 1.35 Tbps of traffic—the largest DDoS ever recorded at the time. Their rate limiting (via Akamai) helped, but the scale still caused 10 minutes of intermittent availability.
+**GitHub's 2018 DDoS**: GitHub received 1.35 Tbps of traffic the largest DDoS ever recorded at the time. Their rate limiting (via Akamai) helped, but the scale still caused 10 minutes of intermittent availability.
 
 **Cloudflare's 2020 Outage**: A software bug in router rules caused a global 27-minute outage. The recovery was complicated by internal rate limits blocking deployment traffic.
 
@@ -84,7 +84,7 @@ The key metrics they developed:
 
 **Token Bucket (1990s)**: Originally designed for ATM networks (the networking kind, not cash machines), the token bucket algorithm allowed bursts while enforcing average rates. It became the de facto standard for network traffic shaping.
 
-**Leaky Bucket**: A complementary algorithm that smooths traffic into a constant rate. Where token bucket allows bursts, leaky bucket creates steady output—useful when downstream systems can't handle bursts.
+**Leaky Bucket**: A complementary algorithm that smooths traffic into a constant rate. Where token bucket allows bursts, leaky bucket creates steady output useful when downstream systems can't handle bursts.
 
 **Sliding Window**: Emerged from web APIs in the 2000s as a more intuitive "X requests per Y seconds" model. Twitter's API was an early adopter, popularizing the pattern.
 
@@ -140,7 +140,7 @@ We need a rate limiting system that:
 
 ## 🔍 Detailed Explanation
 
-### Part 1: Token Bucket — The Versatile Standard
+### Part 1: Token Bucket   The Versatile Standard
 
 The token bucket is the most widely used rate limiting algorithm. It models a bucket that holds tokens:
 - Tokens are added at a constant rate (the "refill rate")
@@ -222,7 +222,7 @@ func NewTokenBucket(cfg TokenBucketConfig) *TokenBucket {
 
 // Allow checks if one token is available and consumes it.
 // Returns true if allowed, false if rate limited.
-// This is the hot path—should be fast.
+// This is the hot path should be fast.
 func (tb *TokenBucket) Allow() bool {
     return tb.AllowN(1)
 }
@@ -412,7 +412,7 @@ func (tb *TokenBucket) TokensAvailable() float64 {
 }
 ```
 
-### Part 2: Sliding Window — Accurate Request Counting
+### Part 2: Sliding Window   Accurate Request Counting
 
 The sliding window algorithm counts requests in a moving time window. It's more intuitive than token bucket ("100 requests per minute") and doesn't have fixed window boundary issues.
 
@@ -675,7 +675,7 @@ func (fwc *FixedWindowCounter) ResetTime() time.Time {
 }
 ```
 
-### Part 3: Leaky Bucket — Smooth Output Rate
+### Part 3: Leaky Bucket   Smooth Output Rate
 
 The leaky bucket produces a constant output rate regardless of input burstiness. It's like a bucket with a hole: water (requests) flows in, but drains out at a constant rate.
 
@@ -778,7 +778,7 @@ func (lb *LeakyBucket) leak() {
 
 // Submit adds a request to the bucket.
 // Returns true if queued, false if bucket is full.
-// This returns immediately—use Wait if you want to block.
+// This returns immediately use Wait if you want to block.
 func (lb *LeakyBucket) Submit() bool {
     req := &leakyRequest{
         doneCh: make(chan struct{}),
@@ -1844,7 +1844,7 @@ Rate limiting protects systems from overload by rejecting excess traffic. It's b
 
 **Core principles:**
 1. **Choose the right algorithm**: Token bucket for APIs, leaky bucket for smoothing, sliding window for accuracy
-2. **Multi-dimensional limits**: Per-user, per-IP, global—layer them appropriately
+2. **Multi-dimensional limits**: Per-user, per-IP, global layer them appropriately
 3. **Distributed coordination**: Use Redis for consistent limits across instances
 4. **Provide feedback**: Return rate limit headers so clients can adapt
 5. **Adapt to health**: Adjust limits based on latency and error rates

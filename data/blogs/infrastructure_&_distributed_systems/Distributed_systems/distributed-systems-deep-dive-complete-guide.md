@@ -1,6 +1,6 @@
 ---
-title: "Distributed Systems: Why, How, and When — A Deep Dive for Engineers"
-description: "A production-level deep dive into distributed systems — covering scalability, consistency, consensus, replication, fault tolerance, CAP theorem, and real-world architecture trade-offs."
+title: "Distributed Systems: Why, How, and When   A Deep Dive for Engineers"
+description: "A production-level deep dive into distributed systems   covering scalability, consistency, consensus, replication, fault tolerance, CAP theorem, and real-world architecture trade-offs."
 topic: "distributed-systems"
 category: "system-design"
 difficulty: "intermediate-to-advanced"
@@ -10,7 +10,7 @@ author: "DevSwiftTools"
 readtime: "45"
 ---
 
-# Distributed Systems: Why, How, and When — A Deep Dive for Engineers
+# Distributed Systems: Why, How, and When   A Deep Dive for Engineers
 
 *A practical guide from someone who's debugged 3 AM production incidents across 47 servers*
 
@@ -20,7 +20,7 @@ It's 2:47 AM. Your phone buzzes. The payment service is down. Users are angry. T
 
 You SSH into the server. Everything looks fine. CPU is at 12%. Memory is okay. Logs show nothing unusual.
 
-Then you realize—the problem isn't on *this* server. It's somewhere in the mesh of 23 microservices, 4 databases, 3 message queues, and 2 caching layers that make up your "simple" payment system.
+Then you realize the problem isn't on *this* server. It's somewhere in the mesh of 23 microservices, 4 databases, 3 message queues, and 2 caching layers that make up your "simple" payment system.
 
 Welcome to distributed systems.
 
@@ -54,7 +54,7 @@ But reality has other plans.
 
 **Think of it like a restaurant:**
 
-A single chef can cook for a family dinner. But when you're serving 10,000 customers during a cricket match final, one chef—no matter how talented—simply cannot keep up. You need multiple chefs, multiple kitchens, coordination, and systems to ensure everyone gets the right order.
+A single chef can cook for a family dinner. But when you're serving 10,000 customers during a cricket match final, one chef no matter how talented simply cannot keep up. You need multiple chefs, multiple kitchens, coordination, and systems to ensure everyone gets the right order.
 
 ### What Breaks First?
 
@@ -88,7 +88,7 @@ When your application starts hitting limits, something will break. Let's underst
 └─────────────────────────────────────────────────────────────────┘
 ```
 
-**CPU hits the wall first** when you're doing heavy computation—video encoding, ML inference, complex calculations.
+**CPU hits the wall first** when you're doing heavy computation video encoding, ML inference, complex calculations.
 
 **Memory becomes the bottleneck** when you're caching everything, running in-memory databases, or handling millions of concurrent connections (each connection consumes memory).
 
@@ -107,7 +107,7 @@ Salary day:     2,000,000 transactions in 2 hours
 Single DB:      Melted like butter in summer
 ```
 
-A major Indian bank I worked with saw their single PostgreSQL instance hit 100% CPU at 9:01 AM on the 1st of every month. The solution? They didn't just need a bigger machine—they needed to distribute the load across multiple database shards, each handling different account ranges.
+A major Indian bank I worked with saw their single PostgreSQL instance hit 100% CPU at 9:01 AM on the 1st of every month. The solution? They didn't just need a bigger machine they needed to distribute the load across multiple database shards, each handling different account ranges.
 
 **Netflix During Stranger Things Premiere:**
 ```
@@ -256,7 +256,7 @@ But let me give you the *real* definition:
 
 ### The Eight Fallacies of Distributed Computing
 
-In 1994, Peter Deutsch (and later James Gosling) identified assumptions that developers make about distributed systems—assumptions that are dangerously wrong:
+In 1994, Peter Deutsch (and later James Gosling) identified assumptions that developers make about distributed systems assumptions that are dangerously wrong:
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -465,7 +465,7 @@ CAP is about *during a network partition*. In normal operation, you can have all
 
 **Banking (CP):** When the network between Mumbai and Delhi datacenters breaks, the bank stops processing inter-city transfers rather than risk inconsistent balances. Money is too important to get wrong.
 
-**Social Media Likes (AP):** If Instagram's systems partition, they'll still show you likes—even if the count is slightly off. Nobody dies if a like count is temporarily wrong.
+**Social Media Likes (AP):** If Instagram's systems partition, they'll still show you likes even if the count is slightly off. Nobody dies if a like count is temporarily wrong.
 
 #### Strong vs. Eventual Consistency
 
@@ -661,7 +661,7 @@ When multiple nodes need to agree on something (who's the leader? what's the com
 
 ### E. Failure Handling
 
-In distributed systems, failures aren't exceptional—they're normal. You must design for them.
+In distributed systems, failures aren't exceptional they're normal. You must design for them.
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -1664,7 +1664,7 @@ When asked about distributed systems in interviews:
 
 ---
 
-**Final thought:** Distributed systems are hard. They're complex. They fail in ways you can't imagine. But they also enable experiences that single machines never could—global applications, real-time collaboration, systems that serve billions.
+**Final thought:** Distributed systems are hard. They're complex. They fail in ways you can't imagine. But they also enable experiences that single machines never could global applications, real-time collaboration, systems that serve billions.
 
 The engineers who master distributed systems don't memorize patterns. They understand the fundamental tradeoffs and apply judgment based on context.
 

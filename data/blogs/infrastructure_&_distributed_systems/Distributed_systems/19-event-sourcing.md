@@ -16,7 +16,7 @@ readtime: "55"
 
 ## 🔥 The Problem
 
-Your banking application stores account balances in a database. A customer calls claiming they made a $500 deposit last Tuesday that never appeared. You check the database: balance is $2,300. But what was the balance before? When did it change? Who changed it? Your only answer is "current balance is $2,300"—you can't reconstruct the history.
+Your banking application stores account balances in a database. A customer calls claiming they made a $500 deposit last Tuesday that never appeared. You check the database: balance is $2,300. But what was the balance before? When did it change? Who changed it? Your only answer is "current balance is $2,300" you can't reconstruct the history.
 
 Then regulators arrive demanding a complete audit trail of all transactions for the past 7 years. You have monthly statements, but they want every single state change, with timestamps, who made it, and why.
 
@@ -85,7 +85,7 @@ Full audit trail = All events ✓
 | **Healthcare** | Medical history is immutable | Patient records |
 | **Legal** | Evidence must be preserved | Court records |
 
-**Key insight**: Many critical domains already work this way—accounting ledgers, legal records, medical histories. Event sourcing formalizes this pattern for software systems.
+**Key insight**: Many critical domains already work this way accounting ledgers, legal records, medical histories. Event sourcing formalizes this pattern for software systems.
 
 ---
 
@@ -1488,7 +1488,7 @@ func (a *BankAccount) FromSnapshot(data json.RawMessage) error {
 
 ## 📝 Summary
 
-Event sourcing stores state as a sequence of immutable events rather than current state. This provides complete audit trails, temporal queries, and debugging capabilities—at the cost of increased complexity.
+Event sourcing stores state as a sequence of immutable events rather than current state. This provides complete audit trails, temporal queries, and debugging capabilities at the cost of increased complexity.
 
 **Key concepts:**
 
@@ -1559,7 +1559,7 @@ account.RaiseEvent("TransactionReversed", TransactionReversedEvent{
 
 5. **Parallel loading**: Load events in batches, apply in parallel (if aggregate supports it)
 
-### 3. You need to change the event schema—MoneyDeposited now needs a "currency" field that wasn't there before. How do you handle this?
+### 3. You need to change the event schema MoneyDeposited now needs a "currency" field that wasn't there before. How do you handle this?
 
 **Answer:** Event schema evolution strategies:
 

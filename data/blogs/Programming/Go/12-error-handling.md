@@ -18,7 +18,7 @@ readtime: "28"
 
 Your service returns "something went wrong" to users. You check the logs. They say "error occurred." Which error? Where? Why? You spend hours adding log statements, redeploying, and guessing.
 
-This happens when error handling is an afterthought. You catch errors, sure—but you don't provide context. You don't distinguish recoverable from fatal. You don't help the next developer (or your future self) understand what went wrong.
+This happens when error handling is an afterthought. You catch errors, sure but you don't provide context. You don't distinguish recoverable from fatal. You don't help the next developer (or your future self) understand what went wrong.
 
 Go's explicit error handling looks verbose at first glance. Every function that can fail returns an error, and you must check it. But this explicitness is a feature, not a bug. It forces you to think about failure modes. Done right, errors become a debugging roadmap, not a mystery.
 
@@ -37,7 +37,7 @@ Go's explicit error handling looks verbose at first glance. Every function that 
 
 ### The Exception Problem
 
-Many languages use exceptions. Code throws; something catches—maybe. The problem? You can't see which functions might fail by looking at signatures.
+Many languages use exceptions. Code throws; something catches maybe. The problem? You can't see which functions might fail by looking at signatures.
 
 ```python
 # Python: Which calls might raise exceptions?
@@ -48,7 +48,7 @@ def process_order(order):
     return create_order(user, items)   # Might throw?
 ```
 
-Exceptions can fly past multiple layers before someone catches them—or doesn't. This implicit flow makes reasoning about failure difficult.
+Exceptions can fly past multiple layers before someone catches them or doesn't. This implicit flow makes reasoning about failure difficult.
 
 ### Go's Explicit Approach
 
@@ -80,7 +80,7 @@ Think of error handling like package delivery:
 - When you send a package, you get tracking updates at each step
 - At each transfer point, the carrier reports status
 - If something goes wrong, you know exactly where and why
-- "Lost in transit" isn't acceptable—you want specifics
+- "Lost in transit" isn't acceptable you want specifics
 
 Go errors work the same way. Each function reports what happened. You decide how to handle it. Context accumulates as errors propagate.
 

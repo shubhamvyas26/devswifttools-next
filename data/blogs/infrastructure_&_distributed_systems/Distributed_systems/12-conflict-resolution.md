@@ -20,7 +20,7 @@ Two users are editing a shared document. Alice, in New York, changes the title t
 
 What should the final title be?
 
-This is the **conflict problem**. In any distributed system that allows writes to multiple replicas (for availability or latency reasons), concurrent modifications to the same data are not just possible—they are inevitable. The question isn't whether conflicts will occur, but how we detect them, how we resolve them, and whether our resolution preserves user intent.
+This is the **conflict problem**. In any distributed system that allows writes to multiple replicas (for availability or latency reasons), concurrent modifications to the same data are not just possible they are inevitable. The question isn't whether conflicts will occur, but how we detect them, how we resolve them, and whether our resolution preserves user intent.
 
 **Conflicts manifest in several painful ways:**
 
@@ -28,7 +28,7 @@ This is the **conflict problem**. In any distributed system that allows writes t
 
 2. **User-visible inconsistencies**: Different users see different versions of the same document depending on which replica they hit.
 
-3. **Sibling explosion**: Systems that keep all conflicting versions can accumulate thousands of "siblings"—concurrent versions that were never resolved.
+3. **Sibling explosion**: Systems that keep all conflicting versions can accumulate thousands of "siblings" concurrent versions that were never resolved.
 
 4. **Application bugs**: Code that doesn't expect multiple versions crashes when it receives them.
 
@@ -50,17 +50,17 @@ This is the **conflict problem**. In any distributed system that allows writes t
 
 The challenge of concurrent updates is as old as distributed systems themselves. Let's trace the evolution of solutions.
 
-**Pessimistic locking (1970s-1980s)**: The first approach was simply to prevent conflicts. Before writing, acquire a lock. Other writers wait or fail. This works for single-database systems but falls apart in distributed settings—a lock holder might crash, a network partition might isolate the lock, and waiting for locks across continents adds seconds of latency.
+**Pessimistic locking (1970s-1980s)**: The first approach was simply to prevent conflicts. Before writing, acquire a lock. Other writers wait or fail. This works for single-database systems but falls apart in distributed settings a lock holder might crash, a network partition might isolate the lock, and waiting for locks across continents adds seconds of latency.
 
-**Lamport's happens-before relation (1978)**: Leslie Lamport formalized when we can definitively say one event "happened before" another. If we can't establish happens-before, events are concurrent—and concurrent writes to the same data are conflicts.
+**Lamport's happens-before relation (1978)**: Leslie Lamport formalized when we can definitively say one event "happened before" another. If we can't establish happens-before, events are concurrent and concurrent writes to the same data are conflicts.
 
-**Vector clocks (1988)**: Colin Fidge and Friedemann Mattern independently developed vector clocks to track causality across multiple processes. Unlike Lamport clocks (which give a total order but can't detect concurrency), vector clocks can identify when events are concurrent—essential for detecting conflicts.
+**Vector clocks (1988)**: Colin Fidge and Friedemann Mattern independently developed vector clocks to track causality across multiple processes. Unlike Lamport clocks (which give a total order but can't detect concurrency), vector clocks can identify when events are concurrent essential for detecting conflicts.
 
 **Optimistic replication (1990s)**: Researchers realized that pessimistic locking doesn't scale. Better to allow conflicts and resolve them. This led to "optimistic" systems that assume conflicts are rare and handle them when they occur.
 
 **Amazon Dynamo (2007)**: Dynamo's paper introduced the masses to eventual consistency with explicit conflict handling. It used vector clocks for conflict detection and returned "siblings" (multiple concurrent versions) to the application for resolution. This influenced Riak, Cassandra, and countless other systems.
 
-**CRDTs (2011)**: Shapiro et al. formalized Conflict-free Replicated Data Types—data structures mathematically guaranteed to merge without conflicts. If you design your data as a CRDT, conflicts literally cannot occur.
+**CRDTs (2011)**: Shapiro et al. formalized Conflict-free Replicated Data Types data structures mathematically guaranteed to merge without conflicts. If you design your data as a CRDT, conflicts literally cannot occur.
 
 **Operational Transformation (2010s)**: Google Docs popularized OT for collaborative editing. Instead of storing values, store operations. Transform operations to account for concurrent edits. Complex to implement correctly, but enables real-time collaboration.
 
@@ -373,7 +373,7 @@ func (m *LWWMap) Merge(other *LWWMap) {
 
 ### Vector Clocks for Conflict Detection
 
-Vector clocks don't resolve conflicts—they detect them. Each write carries a vector of (nodeID, counter) pairs representing its causal history. By comparing vectors, we can determine if one event "happened before" another or if they're concurrent.
+Vector clocks don't resolve conflicts they detect them. Each write carries a vector of (nodeID, counter) pairs representing its causal history. By comparing vectors, we can determine if one event "happened before" another or if they're concurrent.
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -753,7 +753,7 @@ func (s *SiblingStore) ConflictCount() int {
 
 ### Dotted Version Vectors
 
-Standard version vectors suffer from "sibling explosion"—siblings accumulate faster than they're resolved. Dotted Version Vectors (DVV) solve this by tracking exactly which event created each value.
+Standard version vectors suffer from "sibling explosion" siblings accumulate faster than they're resolved. Dotted Version Vectors (DVV) solve this by tracking exactly which event created each value.
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -1724,7 +1724,7 @@ Conflicts are inevitable in distributed systems that prioritize availability. Th
 
 3. **Design to minimize conflicts**: Partition by user, use unique IDs, prefer append-only operations.
 
-4. **Make conflicts visible**: Log them, measure them, alert on high rates—they may indicate design problems.
+4. **Make conflicts visible**: Log them, measure them, alert on high rates they may indicate design problems.
 
 5. **CRDTs eliminate conflicts by design**: If your data fits a CRDT, use one.
 
@@ -1736,13 +1736,13 @@ The best conflict resolution strategy depends on your data semantics, consistenc
 
 ## ❓ Questions to Think About
 
-1. **Your e-commerce system uses LWW for product prices. Two operators update the same product's price at nearly the same time—one meant to raise it (flash sale ended), one meant to lower it (competitor match). How could this go wrong, and what alternative would you propose?**
+1. **Your e-commerce system uses LWW for product prices. Two operators update the same product's price at nearly the same time one meant to raise it (flash sale ended), one meant to lower it (competitor match). How could this go wrong, and what alternative would you propose?**
 
    *This question explores the danger of LWW for data where the semantic intent matters. LWW might pick the wrong price based on clock skew, not business intent. Alternatives include optimistic locking (version-based updates), operational approach (apply price changes as deltas), or requiring consensus for critical fields.*
 
 2. **A collaborative document editor uses CRDTs for the text. Users can write simultaneously without conflicts. But how would you handle formatting (bold, italic) that overlaps with concurrent text insertions?**
 
-   *This highlights that CRDTs solve merge convergence but not necessarily semantic correctness. Formatting ranges need special handling—probably storing formatting as character-level attributes or using RGA (Replicated Growable Array) with formatting marks. The deeper question is what "correct" means for overlapping formats.*
+   *This highlights that CRDTs solve merge convergence but not necessarily semantic correctness. Formatting ranges need special handling probably storing formatting as character-level attributes or using RGA (Replicated Growable Array) with formatting marks. The deeper question is what "correct" means for overlapping formats.*
 
 3. **Your system uses vector clocks and returns siblings on conflict. In production, you discover some keys have accumulated hundreds of siblings over weeks. How did this happen, and how do you fix it?**
 
@@ -1750,7 +1750,7 @@ The best conflict resolution strategy depends on your data semantics, consistenc
 
 4. **You're building a distributed counter for website views. Why can't you just use a regular integer and resolve conflicts with MAX?**
 
-   *MAX loses increments: if replica A has 100 and increments to 101, and replica B also has 100 and increments to 101, MAX gives 101 but correct answer is 102. This is why G-Counter exists—it tracks increments per node and sums them, making concurrent increments additive.*
+   *MAX loses increments: if replica A has 100 and increments to 101, and replica B also has 100 and increments to 101, MAX gives 101 but correct answer is 102. This is why G-Counter exists it tracks increments per node and sums them, making concurrent increments additive.*
 
 5. **A banking system needs to track account balances across multiple datacenters. Could you use a CRDT for this? What are the limitations?**
 
@@ -1770,11 +1770,11 @@ The best conflict resolution strategy depends on your data semantics, consistenc
 
 9. **An OR-Set allows adding and removing elements without conflict. But what happens if the same element is added, removed, and added again at different times? Trace through the semantics.**
 
-   *Each add creates a unique tag. Remove deletes all observed tags. Second add creates a new tag. Final state: element present (with the new tag). This is "add-wins" semantics—any add not yet observed by a remove survives. Trace through: (1) add creates tag T1, (2) remove at replica A deletes T1, (3) add at replica B creates T2, (4) merge: T2 survives → element present. The subtle part is if remove only saw T1, it doesn't affect T2.*
+   *Each add creates a unique tag. Remove deletes all observed tags. Second add creates a new tag. Final state: element present (with the new tag). This is "add-wins" semantics any add not yet observed by a remove survives. Trace through: (1) add creates tag T1, (2) remove at replica A deletes T1, (3) add at replica B creates T2, (4) merge: T2 survives → element present. The subtle part is if remove only saw T1, it doesn't affect T2.*
 
 10. **You're designing a conflict resolution strategy for a distributed cache. The cache has a TTL of 5 minutes. Does this change your approach compared to persistent storage?**
 
-    *Short TTL means conflicts resolve naturally through expiration. LWW becomes more acceptable—worst case, stale data lives 5 minutes. You might skip vector clocks entirely and use wall-clock timestamps with NTP sync (typically <100ms error). For persistent storage, a 100ms ordering error matters; for a 5-minute cache, it's negligible. The question tests understanding that conflict resolution requirements depend on data semantics and lifetime.*
+    *Short TTL means conflicts resolve naturally through expiration. LWW becomes more acceptable worst case, stale data lives 5 minutes. You might skip vector clocks entirely and use wall-clock timestamps with NTP sync (typically <100ms error). For persistent storage, a 100ms ordering error matters; for a 5-minute cache, it's negligible. The question tests understanding that conflict resolution requirements depend on data semantics and lifetime.*
 
 ---
 

@@ -1714,7 +1714,7 @@ Production-ready distributed systems require:
 7. **Testing**: Unit, integration, load, chaos
 8. **Deployment**: CI/CD, zero-downtime, rollback capability
 
-The difference between "works" and "production-ready" is how the system behaves when things go wrong—which they will.
+The difference between "works" and "production-ready" is how the system behaves when things go wrong which they will.
 
 ---
 
@@ -2284,7 +2284,7 @@ func (eb *ErrorBudget) CanDeploy() bool {
 - More review → fewer bugs, slower deployment
 - Canary deploys → safer releases, more complexity
 
-There's no universal right answer—it depends on your business, users, and risk tolerance.
+There's no universal right answer it depends on your business, users, and risk tolerance.
 
 ---
 

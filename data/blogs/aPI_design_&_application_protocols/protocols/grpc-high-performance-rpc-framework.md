@@ -26,7 +26,7 @@ Now imagine a world where:
 - Type safety is enforced at compile time, catching bugs before production
 - Bi-directional streaming is built-in for real-time features
 
-This is **gRPC**—Google's high-performance RPC framework that powers their internal microservices (handling 10 billion requests per second). It's used by Netflix, Square, Cisco, and thousands of companies to build production-grade distributed systems.
+This is **gRPC** Google's high-performance RPC framework that powers their internal microservices (handling 10 billion requests per second). It's used by Netflix, Square, Cisco, and thousands of companies to build production-grade distributed systems.
 
 By the end of this deep-dive, you'll understand:
 - How Protocol Buffers achieve 5-10x faster serialization than JSON
@@ -1131,4 +1131,4 @@ A:
 4. **Advanced:** Study gRPC internals (HTTP/2 framing, flow control)
 5. **Production:** Learn Istio or Linkerd for service mesh patterns
 
-gRPC isn't just a faster REST—it's a fundamentally different approach to building distributed systems. Master it, and you'll build services that scale to billions of requests.
+gRPC isn't just a faster REST it's a fundamentally different approach to building distributed systems. Master it, and you'll build services that scale to billions of requests.

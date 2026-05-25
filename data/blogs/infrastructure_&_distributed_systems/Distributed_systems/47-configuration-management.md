@@ -94,7 +94,7 @@ Answer: "Let me check 10 places..."
 
 **The 12-Factor App: Config in Environment (2011):**
 
-Heroku's 12-Factor methodology stated: "Store config in the environment." This was revolutionary—separating code from configuration. But environment variables have limitations:
+Heroku's 12-Factor methodology stated: "Store config in the environment." This was revolutionary separating code from configuration. But environment variables have limitations:
 
 - Require process restart to update
 - No built-in structure or typing
@@ -115,7 +115,7 @@ HashiCorp Consul included a key-value store alongside service discovery. The sam
 
 **Feature Flags Revolution (2010s):**
 
-Companies like Facebook and LinkedIn pioneered feature flags—configuration that controls feature visibility. LaunchDarkly, Split, and others productized this, enabling:
+Companies like Facebook and LinkedIn pioneered feature flags configuration that controls feature visibility. LaunchDarkly, Split, and others productized this, enabling:
 
 - Dark launches (code in production, feature off)
 - Gradual rollouts (1% → 10% → 100%)
@@ -124,7 +124,7 @@ Companies like Facebook and LinkedIn pioneered feature flags—configuration tha
 
 **GitOps Configuration (2017):**
 
-Weaveworks introduced GitOps—treating Git as the source of truth for configuration. Tools like ArgoCD and Flux watch Git repositories and sync changes to clusters. Configuration changes follow the same pull request workflow as code.
+Weaveworks introduced GitOps treating Git as the source of truth for configuration. Tools like ArgoCD and Flux watch Git repositories and sync changes to clusters. Configuration changes follow the same pull request workflow as code.
 
 ---
 

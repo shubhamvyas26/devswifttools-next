@@ -10,15 +10,15 @@ author: "DevSwiftTools"
 readtime: "45"
 ---
 
-# Module 25: The Bulkhead Pattern — Isolating Failures in Distributed Systems
+# Module 25: The Bulkhead Pattern   Isolating Failures in Distributed Systems
 
 ---
 
 ## 🔥 The Problem
 
-It's 11:47 PM on a Friday. Our e-commerce platform is humming along nicely—until someone in analytics decides to run an "urgent" report. The report query is massive: it joins five tables and scans 180 million rows. It needs database connections. Lots of them.
+It's 11:47 PM on a Friday. Our e-commerce platform is humming along nicely until someone in analytics decides to run an "urgent" report. The report query is massive: it joins five tables and scans 180 million rows. It needs database connections. Lots of them.
 
-The report grabs 15 of our 20 database connections. It holds them for 4 minutes. Meanwhile, checkout requests are piling up. They need database connections too—but only 5 are available. The checkout queue grows. Timeouts start firing. By 11:52 PM, checkout is completely dead. Customers are abandoning carts. We're losing $47,000 per minute.
+The report grabs 15 of our 20 database connections. It holds them for 4 minutes. Meanwhile, checkout requests are piling up. They need database connections too but only 5 are available. The checkout queue grows. Timeouts start firing. By 11:52 PM, checkout is completely dead. Customers are abandoning carts. We're losing $47,000 per minute.
 
 The report finally finishes at 11:51 PM. But the damage is done. The connection pool is still recovering. The checkout queue is 12,000 requests deep. It takes another 8 minutes to clear. Total damage: $520,000 in lost sales, plus the PR nightmare of social media posts about our "broken checkout."
 
@@ -40,7 +40,7 @@ The common thread: **one operation consuming resources needed by another**. With
 
 ### The Ship That Doesn't Sink
 
-Ships solved this problem centuries ago. A ship's hull is divided into watertight compartments called **bulkheads**. If the hull is breached in one compartment, water floods that compartment—but the bulkheads prevent it from spreading. The ship stays afloat because the damage is **isolated**.
+Ships solved this problem centuries ago. A ship's hull is divided into watertight compartments called **bulkheads**. If the hull is breached in one compartment, water floods that compartment but the bulkheads prevent it from spreading. The ship stays afloat because the damage is **isolated**.
 
 ```
 Ship without bulkheads:
@@ -70,7 +70,7 @@ Your services need the same protection. **The bulkhead pattern isolates resource
 
 The bulkhead concept in software emerged from observing how physical systems achieve resilience:
 
-**Ships (15th century onwards)**: Watertight compartments prevent total flooding. The Titanic actually had bulkheads—but they didn't extend high enough. Modern ships have bulkheads that reach the deck.
+**Ships (15th century onwards)**: Watertight compartments prevent total flooding. The Titanic actually had bulkheads but they didn't extend high enough. Modern ships have bulkheads that reach the deck.
 
 **Aircraft (1930s)**: Hydraulic systems are duplicated and isolated. If one hydraulic system fails, others continue operating. The Boeing 777 has three independent hydraulic systems.
 
@@ -128,7 +128,7 @@ We need a bulkhead system that:
 
 ## 🔍 Detailed Explanation
 
-### Part 1: Semaphore Bulkhead — The Foundation
+### Part 1: Semaphore Bulkhead   The Foundation
 
 A semaphore bulkhead limits how many operations can execute concurrently. It's like a nightclub bouncer: only N people inside at once, everyone else waits or leaves.
 
@@ -393,7 +393,7 @@ func (b *Bulkhead) AvailableCapacity() int {
 }
 ```
 
-### Part 2: Thread Pool Bulkhead — True Isolation
+### Part 2: Thread Pool Bulkhead   True Isolation
 
 Semaphore bulkheads limit concurrency but execute work on the caller's goroutine. Thread pool bulkheads provide **true isolation** by executing work on dedicated goroutines:
 
@@ -669,7 +669,7 @@ func (tp *ThreadPoolBulkhead) Shutdown(timeout time.Duration) error {
 }
 ```
 
-### Part 3: Service-Level Bulkheads — Organizing Isolation
+### Part 3: Service-Level Bulkheads   Organizing Isolation
 
 In real systems, you need multiple bulkheads for different operations. A registry manages them:
 
@@ -733,7 +733,7 @@ func (r *Registry) Execute(ctx context.Context, name string, fn func() error) er
     r.mu.RUnlock()
 
     if !exists {
-        // No bulkhead registered—execute directly
+        // No bulkhead registered execute directly
         // Consider logging a warning here
         return fn()
     }
@@ -829,7 +829,7 @@ func NewOrderService(db Database) *OrderService {
     return svc
 }
 
-// ProcessCheckout is the critical path—high priority, fail fast.
+// ProcessCheckout is the critical path high priority, fail fast.
 func (svc *OrderService) ProcessCheckout(ctx context.Context, order *Order) error {
     return svc.registry.Execute(ctx, "checkout", func() error {
         // Validate inventory
@@ -839,7 +839,7 @@ func (svc *OrderService) ProcessCheckout(ctx context.Context, order *Order) erro
     })
 }
 
-// GetOrder is a read operation—medium priority.
+// GetOrder is a read operation medium priority.
 func (svc *OrderService) GetOrder(ctx context.Context, orderID string) (*Order, error) {
     var order *Order
     err := svc.registry.Execute(ctx, "order-lookup", func() error {
@@ -850,7 +850,7 @@ func (svc *OrderService) GetOrder(ctx context.Context, orderID string) (*Order, 
     return order, err
 }
 
-// ExportOrders is a bulk operation—low priority, limited concurrency.
+// ExportOrders is a bulk operation low priority, limited concurrency.
 func (svc *OrderService) ExportOrders(ctx context.Context, filter ExportFilter) ([]Order, error) {
     var orders []Order
     err := svc.registry.Execute(ctx, "bulk-export", func() error {
@@ -871,7 +871,7 @@ func (svc *OrderService) ProcessRefundAsync(ctx context.Context, orderID string)
         return fmt.Errorf("failed to queue refund: %w", err)
     }
 
-    // Don't wait for result—it's async
+    // Don't wait for result it's async
     _ = resultCh
     return nil
 }
@@ -886,7 +886,7 @@ type Order struct{}
 type ExportFilter struct{}
 ```
 
-### Part 4: Connection Pool Bulkheads — Isolating Database Access
+### Part 4: Connection Pool Bulkheads   Isolating Database Access
 
 Database connections are precious. Isolate them by workload type:
 
@@ -1102,7 +1102,7 @@ func SetupDatabasePools() (*ConnectionPoolManager, error) {
     // Analytics: low capacity, long-running queries
     err = cpm.RegisterPool("analytics", PoolConfig{
         DSN:         "postgres://user:pass@analytics:5432/shop",
-        MaxOpen:     5, // Very limited—analytics shouldn't affect operations
+        MaxOpen:     5, // Very limited analytics shouldn't affect operations
         MaxIdle:     2,
         MaxLifetime: 30 * time.Minute,
         MaxIdleTime: 5 * time.Minute,
@@ -1127,7 +1127,7 @@ func SetupDatabasePools() (*ConnectionPoolManager, error) {
 }
 ```
 
-### Part 5: Priority Bulkhead — Protecting Critical Operations
+### Part 5: Priority Bulkhead   Protecting Critical Operations
 
 When under pressure, we want to prioritize important work over less important work:
 
@@ -1434,7 +1434,7 @@ func (pb *PriorityBulkhead) Shutdown(timeout time.Duration) error {
 }
 ```
 
-### Part 6: Adaptive Bulkhead — Dynamic Capacity
+### Part 6: Adaptive Bulkhead   Dynamic Capacity
 
 Static bulkhead sizes are guesses. Adaptive bulkheads adjust based on actual performance:
 
@@ -1708,16 +1708,16 @@ func (ab *AdaptiveBulkhead) adjust() {
     var newCapacity int
 
     if errorRate > ab.maxErrorRate {
-        // High error rate—reduce capacity significantly
+        // High error rate reduce capacity significantly
         newCapacity = int(float64(ab.currentCap) * ab.decreaseRatio)
     } else if p99 > ab.targetLatencyP99 {
-        // High latency—reduce capacity
+        // High latency reduce capacity
         newCapacity = int(float64(ab.currentCap) * ab.decreaseRatio)
     } else if p99 < ab.targetLatencyP99/2 && errorRate < ab.maxErrorRate/2 {
-        // Good performance—try increasing capacity
+        // Good performance try increasing capacity
         newCapacity = int(float64(ab.currentCap) * ab.increaseRatio)
     } else {
-        // Performance is acceptable—no change
+        // Performance is acceptable no change
         return
     }
 
@@ -1902,7 +1902,7 @@ Result: Analytics can't affect checkout = revenue protected!
 
 ## 📝 Summary
 
-Bulkheads prevent cascading failures by isolating resources. When one component fails or becomes overloaded, the damage is contained to that compartment—the rest of the system continues operating.
+Bulkheads prevent cascading failures by isolating resources. When one component fails or becomes overloaded, the damage is contained to that compartment the rest of the system continues operating.
 
 **Core principles:**
 1. **Identify isolation boundaries**: Group operations by criticality, resource usage, or downstream dependency

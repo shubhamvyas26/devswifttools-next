@@ -15,7 +15,7 @@ readtime: "15"
 
 Your company just deployed HTTP/2 across all services. Page loads are 40% faster. Success! Then you check mobile metrics: users on 4G still experience stuttering video calls and slow API responses. The culprit? A single lost packet blocking ALL your HTTP/2 streams, waiting for TCP retransmission. You've hit TCP's fundamental limitation, and HTTP/3 was born to break through it.
 
-In 2013, Google engineers asked a radical question: "What if we built a modern transport protocol from scratch, keeping TCP's reliability but removing its constraints?" The answer was QUIC (Quick UDP Internet Connections), and it's now the foundation of HTTP/3. Today, 25% of all internet traffic uses QUIC, including 75% of Google Chrome's HTTPS connections. The future isn't just faster—it's fundamentally different.
+In 2013, Google engineers asked a radical question: "What if we built a modern transport protocol from scratch, keeping TCP's reliability but removing its constraints?" The answer was QUIC (Quick UDP Internet Connections), and it's now the foundation of HTTP/3. Today, 25% of all internet traffic uses QUIC, including 75% of Google Chrome's HTTPS connections. The future isn't just faster it's fundamentally different.
 
 Let's understand why HTTP/3 is revolutionary and how QUIC achieves what seemed impossible.
 
@@ -1207,7 +1207,7 @@ w.Header().Set("Alt-Svc", `h3=":443"; ma=2592000`)
 
 QUIC embodies a radical principle: **when you can't fix the foundation, build on a simpler one**. TCP couldn't be fixed due to 40 years of ossification, so QUIC started fresh on UDP's blank slate.
 
-This isn't just about networking—it's a lesson in system design. Sometimes refactoring is harder than rebuilding. Sometimes the best path forward is to abandon technical debt.
+This isn't just about networking it's a lesson in system design. Sometimes refactoring is harder than rebuilding. Sometimes the best path forward is to abandon technical debt.
 
 ### Connection to Broader Concepts
 
@@ -1227,6 +1227,6 @@ The journey from TCP to QUIC mirrors other technology evolutions:
 
 All represent the same insight: independence enables resilience and performance.
 
-**The future**: QUIC is becoming the foundation for more than HTTP. WebRTC over QUIC, DNS over QUIC, even SSH over QUIC are being explored. QUIC isn't just the future of web—it's the future of transport.
+**The future**: QUIC is becoming the foundation for more than HTTP. WebRTC over QUIC, DNS over QUIC, even SSH over QUIC are being explored. QUIC isn't just the future of web it's the future of transport.
 
-The deeper lesson: **Sometimes the best innovation is removing constraints, not adding features**. QUIC doesn't add much to UDP—it just builds the right abstractions without TCP's baggage.
+The deeper lesson: **Sometimes the best innovation is removing constraints, not adding features**. QUIC doesn't add much to UDP it just builds the right abstractions without TCP's baggage.

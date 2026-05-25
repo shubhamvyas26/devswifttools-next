@@ -16,7 +16,7 @@ readtime: "75"
 
 This guide is written for two audiences:
 
-1. **If you're preparing for interviews**: Read everything. Understand the "why" behind each decision. Interviewers don't want you to memorize schemas—they want to see you think.
+1. **If you're preparing for interviews**: Read everything. Understand the "why" behind each decision. Interviewers don't want you to memorize schemas they want to see you think.
 
 2. **If you're new to system design**: Don't worry about understanding everything at once. Read it like a story. The concepts will click as you go.
 
@@ -28,7 +28,7 @@ This guide is written for two audiences:
 
 ### What Does a Bank Actually Do?
 
-Before we write a single line of code or draw a single table, let's understand what a bank does. This is where most interview candidates fail—they jump to solutions without understanding the problem.
+Before we write a single line of code or draw a single table, let's understand what a bank does. This is where most interview candidates fail they jump to solutions without understanding the problem.
 
 **A bank is essentially a trust machine.** People give it money, trusting they'll get it back. The bank keeps track of who gave what, who took what, and makes sure the numbers always add up.
 
@@ -184,7 +184,7 @@ CREATE INDEX idx_customers_name ON customers(last_name, first_name);
 This table tracks every bank account. One customer can have multiple accounts (savings, fixed deposit, loan).
 
 **Why do we need it?**
-Money doesn't belong to a person directly—it belongs to an account. The account is the container for money.
+Money doesn't belong to a person directly it belongs to an account. The account is the container for money.
 
 
 
@@ -287,7 +287,7 @@ CREATE TABLE accounts (
 ### Table 3: Transactions - The Money Movements
 
 **What is this table?**
-Every time money moves—deposit, withdrawal, transfer, interest credit, fee debit—it's recorded here.
+Every time money moves deposit, withdrawal, transfer, interest credit, fee debit it's recorded here.
 
 **Why do we need it?**
 This is your audit trail. If anyone asks "where did my money go?", this table has the answer.
@@ -375,7 +375,7 @@ CREATE TABLE transactions_2024_02 PARTITION OF transactions
 ### Table 4: Ledger Entries - The Accountant's Double-Entry
 
 **What is this table?**
-This is the accountant's view of transactions. Every money movement has TWO entries—a debit somewhere and a credit somewhere.
+This is the accountant's view of transactions. Every money movement has TWO entries a debit somewhere and a credit somewhere.
 
 **Why do we need it?**
 This is how banks ensure "money never appears or disappears." It's called double-entry bookkeeping.
@@ -412,7 +412,7 @@ FROM ledger_entries;
 
 **Interview Question: "Why do you need both transactions and ledger_entries tables?"**
 
-**Your Answer:** "The transactions table is customer-facing—it shows what happened to a specific account. The ledger_entries table is accounting-facing—it ensures the bank's books balance. A transfer creates one transaction record but two ledger entries. The ledger is how auditors verify the bank hasn't created or destroyed money."
+**Your Answer:** "The transactions table is customer-facing it shows what happened to a specific account. The ledger_entries table is accounting-facing it ensures the bank's books balance. A transfer creates one transaction record but two ledger entries. The ledger is how auditors verify the bank hasn't created or destroyed money."
 
 ---
 
@@ -649,7 +649,7 @@ But reads are faster because we're not waiting for confirmation.
 
 **Interview Question: "Why not make all replicas synchronous?"**
 
-**Your Answer:** "Synchronous replication adds latency—every write waits for replica confirmation. For high-throughput banking, we use one sync replica (for zero data loss) and async replicas (for fast reads). It's a balance between safety and speed."
+**Your Answer:** "Synchronous replication adds latency every write waits for replica confirmation. For high-throughput banking, we use one sync replica (for zero data loss) and async replicas (for fast reads). It's a balance between safety and speed."
 
 ---
 

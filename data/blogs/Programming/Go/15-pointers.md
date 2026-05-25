@@ -57,8 +57,8 @@ fmt.Println(*ptr)  // "Alice" (value at that address)
 
 When you give someone your home address instead of a photo of your house, they can visit and make changes. If you give them just a photo (a copy), they can look but can't change your actual house.
 
-- **Pointer**: Like giving your address—changes affect the real thing
-- **Value**: Like giving a photo—changes only affect the copy
+- **Pointer**: Like giving your address changes affect the real thing
+- **Value**: Like giving a photo changes only affect the copy
 
 ---
 

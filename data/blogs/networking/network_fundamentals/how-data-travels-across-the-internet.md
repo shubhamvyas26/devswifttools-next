@@ -282,7 +282,7 @@ Your computer receives the response packets, reassembles them into the complete 
 - **Why it happens**: User requested a webpage, now they see it
 - **State change**: Packets received → Webpage displayed
 
-This entire journey—breaking data into packets, sending them across multiple routers, reassembling them—happens in milliseconds. Sometimes hundreds of milliseconds if the server is far away, but still incredibly fast considering the complexity.
+This entire journey breaking data into packets, sending them across multiple routers, reassembling them happens in milliseconds. Sometimes hundreds of milliseconds if the server is far away, but still incredibly fast considering the complexity.
 
 ### The Anatomy of a Packet
 
@@ -347,7 +347,7 @@ For a 1,460 byte payload, that is only 3.7% overhead. Pretty efficient!
 
 ### How Routers Make Decisions
 
-Routers are the unsung heroes of the internet. They receive packets, figure out where to send them next, and forward them—billions of times per second across the entire internet. Let me show you how they actually work.
+Routers are the unsung heroes of the internet. They receive packets, figure out where to send them next, and forward them billions of times per second across the entire internet. Let me show you how they actually work.
 
 ![Diagram 11](/diagrams/how-data-travels-across-the-internet/diagram-11.png)
 
@@ -489,7 +489,7 @@ Packet switching is the foundation of the modern internet, but it is not perfect
 
 **Use packet switching when:**
 
-1. **Bursty traffic patterns**: Web browsing, API calls, file transfers—anything where you send data intermittently. Sharing bandwidth is incredibly efficient here.
+1. **Bursty traffic patterns**: Web browsing, API calls, file transfers anything where you send data intermittently. Sharing bandwidth is incredibly efficient here.
 
 2. **Many to many communication**: When you need any computer to potentially talk to any other computer. Circuit switching could never scale to billions of devices.
 

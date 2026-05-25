@@ -1,5 +1,5 @@
 ---
-title: "System Design Part 4: Database & Storage — The Complete Guide"
+title: "System Design Part 4: Database & Storage   The Complete Guide"
 date: "2026-02-16"
 author: "DevSwiftTools"
 category: "Backend Engineering"

@@ -20,7 +20,7 @@ You're building a JSON library. Users pass you arbitrary structs. You need to re
 
 Or you're building a validation framework. Users tag struct fields with rules like `validate:"required,min=5"`. You need to read those tags at runtime and enforce the rules. At compile time, you have no idea what fields or tags exist.
 
-This is where **reflection** enters. It lets your code examine and manipulate itself at runtime—inspecting types, reading fields, invoking methods, all without knowing the concrete types in advance.
+This is where **reflection** enters. It lets your code examine and manipulate itself at runtime inspecting types, reading fields, invoking methods, all without knowing the concrete types in advance.
 
 **Why reflection matters in real-world Go:**
 
@@ -55,7 +55,7 @@ With `interface{}`, you can accept any value, but you can't *do* anything with i
 
 ### The Mirror Analogy
 
-Think of reflection as looking in a mirror to examine yourself. Normally, you just act—you walk, talk, move. With a mirror, you can see what you look like, count your fingers, check your clothes. You gain self-awareness.
+Think of reflection as looking in a mirror to examine yourself. Normally, you just act you walk, talk, move. With a mirror, you can see what you look like, count your fingers, check your clothes. You gain self-awareness.
 
 Reflection lets your code do the same. Instead of just working with values, it can step back and ask:
 - "What type is this?"

@@ -34,7 +34,7 @@ Both approaches solve the immediate problem, but they lead to fundamentally diff
 
 **Real capacity crises we've seen:**
 
-- A startup scaled vertically to the largest available instance ($20K/month). It worked for 6 months. Then growth exceeded what one machine could handle. They needed a 3-month rewrite to go horizontal—during which competitors gained ground.
+- A startup scaled vertically to the largest available instance ($20K/month). It worked for 6 months. Then growth exceeded what one machine could handle. They needed a 3-month rewrite to go horizontal during which competitors gained ground.
 
 - An e-commerce site scaled horizontally to 50 app servers but kept a single database. The database became the bottleneck at 40% of their Black Friday target. They added read replicas with 2 weeks to spare.
 
@@ -42,7 +42,7 @@ Both approaches solve the immediate problem, but they lead to fundamentally diff
 
 **The core tension:**
 
-Vertical scaling is simpler but has a ceiling. Horizontal scaling is unlimited but complex. Every system eventually hits vertical limits—the question is whether you'll be ready when it happens.
+Vertical scaling is simpler but has a ceiling. Horizontal scaling is unlimited but complex. Every system eventually hits vertical limits the question is whether you'll be ready when it happens.
 
 ---
 
@@ -50,19 +50,19 @@ Vertical scaling is simpler but has a ceiling. Horizontal scaling is unlimited b
 
 The history of scaling is the history of computing itself.
 
-**Mainframe era (1960s-1980s)**: Scaling meant buying a bigger mainframe from IBM. The IBM 360 could be upgraded from small to large configurations. This was pure vertical scaling—one machine, bigger hardware.
+**Mainframe era (1960s-1980s)**: Scaling meant buying a bigger mainframe from IBM. The IBM 360 could be upgraded from small to large configurations. This was pure vertical scaling one machine, bigger hardware.
 
 **Client-server (1980s-1990s)**: Workloads split between clients and servers. Scaling the server was still vertical, but distributing clients was a form of horizontal distribution.
 
 **The Internet explosion (1990s)**: Suddenly, applications needed to serve millions of users. Yahoo couldn't buy a mainframe big enough. They pioneered scaling with clusters of cheap commodity servers. Google followed, building their infrastructure on thousands of low-cost machines rather than expensive servers.
 
-**Shared-nothing architecture (2000s)**: The realization that horizontal scaling works best when nodes don't share state. Each server should be independent—no shared disk, no shared memory, minimal coordination.
+**Shared-nothing architecture (2000s)**: The realization that horizontal scaling works best when nodes don't share state. Each server should be independent no shared disk, no shared memory, minimal coordination.
 
-**Cloud computing (2006+)**: AWS EC2 made scaling a API call away. You could add servers in minutes, not months. Auto-scaling appeared—systems that added capacity automatically based on load.
+**Cloud computing (2006+)**: AWS EC2 made scaling a API call away. You could add servers in minutes, not months. Auto-scaling appeared systems that added capacity automatically based on load.
 
 **Containerization (2013+)**: Docker and Kubernetes made horizontal scaling more granular. Instead of scaling whole servers, scale individual containers. Pack more workloads per machine. Scale specific services independently.
 
-**Serverless (2014+)**: AWS Lambda scaled automatically per request. No servers to manage. Pay only for what you use. Horizontal scaling became invisible—just write the function, the platform handles capacity.
+**Serverless (2014+)**: AWS Lambda scaled automatically per request. No servers to manage. Pay only for what you use. Horizontal scaling became invisible just write the function, the platform handles capacity.
 
 **Key insight from this evolution:** Vertical scaling works until it doesn't. Every major internet company eventually adopted horizontal scaling because there's no mainframe big enough to serve billions of users.
 
@@ -159,7 +159,7 @@ Vertical scaling means making one machine more powerful. It's conceptually simpl
 
 **When vertical scaling shines:**
 
-1. **Databases with large working sets**: A PostgreSQL database with 200GB of hot data benefits enormously from 256GB RAM (everything fits in cache). Adding more servers wouldn't help—you'd still need to query the data.
+1. **Databases with large working sets**: A PostgreSQL database with 200GB of hot data benefits enormously from 256GB RAM (everything fits in cache). Adding more servers wouldn't help you'd still need to query the data.
 
 2. **Single-threaded workloads**: A Redis instance serving 100K ops/sec can't use more than one core for reads. A faster core helps more than more cores.
 
@@ -1047,7 +1047,7 @@ Scaling is about matching capacity to demand efficiently. The key insights:
 
 6. **Know your limits before hitting them**: Load test regularly. Plan for 2-3x current peak.
 
-The goal isn't to scale—it's to serve users reliably and cost-effectively. Scaling is the means, not the end.
+The goal isn't to scale it's to serve users reliably and cost-effectively. Scaling is the means, not the end.
 
 ---
 
@@ -1059,23 +1059,23 @@ The goal isn't to scale—it's to serve users reliably and cost-effectively. Sca
 
 2. **You have a monolithic application with session state stored in memory. What's the migration path to horizontal scaling? What order would you tackle the changes?**
 
-   *This is practical migration planning. Typical order: (1) Externalize sessions to Redis, (2) Move file uploads to S3, (3) Ensure no in-memory caches that can't be shared, (4) Add load balancer, (5) Deploy multiple instances. The tricky part is often database connections—connection pooling becomes important.*
+   *This is practical migration planning. Typical order: (1) Externalize sessions to Redis, (2) Move file uploads to S3, (3) Ensure no in-memory caches that can't be shared, (4) Add load balancer, (5) Deploy multiple instances. The tricky part is often database connections connection pooling becomes important.*
 
 3. **Your auto-scaler adds instances during a traffic spike, but performance doesn't improve. What might be wrong?**
 
-   *Several possibilities: (1) Database is the bottleneck, not app servers, (2) Warm-up time—new instances aren't ready yet, (3) Connection pool exhaustion—DB can't accept more connections, (4) Contention—distributed locks or hot partitions, (5) Shared resource saturation—network, disk I/O. This tests understanding that adding instances doesn't always help.*
+   *Several possibilities: (1) Database is the bottleneck, not app servers, (2) Warm-up time new instances aren't ready yet, (3) Connection pool exhaustion DB can't accept more connections, (4) Contention distributed locks or hot partitions, (5) Shared resource saturation network, disk I/O. This tests understanding that adding instances doesn't always help.*
 
 4. **Database queries are your bottleneck. You're already on the largest available instance. What's your scaling strategy, and in what order?**
 
-   *Typical progression: (1) Add caching layer (Redis/Memcached) to reduce load, (2) Add read replicas for read scaling, (3) Optimize queries and indexes, (4) Consider query-level sharding (different queries to different replicas), (5) Full sharding for write scaling. Sharding is usually last because it's hardest—try everything else first.*
+   *Typical progression: (1) Add caching layer (Redis/Memcached) to reduce load, (2) Add read replicas for read scaling, (3) Optimize queries and indexes, (4) Consider query-level sharding (different queries to different replicas), (5) Full sharding for write scaling. Sharding is usually last because it's hardest try everything else first.*
 
 5. **You're designing auto-scaling rules for an e-commerce site. Black Friday is coming. What's your strategy?**
 
-   *Pure reactive auto-scaling won't work—new instances take minutes to provision, and Black Friday traffic spikes in seconds. Strategy: (1) Pre-scale based on last year's data, (2) Over-provision by 50-100% beyond predicted peak, (3) Set aggressive scale-up (add many instances quickly) and conservative scale-down (remove slowly), (4) Test the full capacity beforehand, (5) Have manual override ready.*
+   *Pure reactive auto-scaling won't work new instances take minutes to provision, and Black Friday traffic spikes in seconds. Strategy: (1) Pre-scale based on last year's data, (2) Over-provision by 50-100% beyond predicted peak, (3) Set aggressive scale-up (add many instances quickly) and conservative scale-down (remove slowly), (4) Test the full capacity beforehand, (5) Have manual override ready.*
 
-6. **A horizontally scaled service has inconsistent response times—some requests are fast, some are slow. All instances are identically configured. What might cause this?**
+6. **A horizontally scaled service has inconsistent response times some requests are fast, some are slow. All instances are identically configured. What might cause this?**
 
-   *Several possibilities: (1) Uneven load distribution—one instance handling more traffic, (2) Noisy neighbors—some instances on overloaded hosts, (3) Cache warming—new instances have cold caches, (4) Connection to backends—some instances have slower network paths, (5) GC pauses—some instances hitting garbage collection, (6) Data locality—requests hitting remote shards. This tests distributed systems debugging.*
+   *Several possibilities: (1) Uneven load distribution one instance handling more traffic, (2) Noisy neighbors some instances on overloaded hosts, (3) Cache warming new instances have cold caches, (4) Connection to backends some instances have slower network paths, (5) GC pauses some instances hitting garbage collection, (6) Data locality requests hitting remote shards. This tests distributed systems debugging.*
 
 7. **You've scaled from 2 to 20 instances, but costs increased 15x, not 10x. Where is the extra cost coming from?**
 
@@ -1083,11 +1083,11 @@ The goal isn't to scale—it's to serve users reliably and cost-effectively. Sca
 
 8. **Your team debates whether to use larger instances (fewer, more powerful) or smaller instances (more, less powerful) for the same total vCPU count. 4x16-vCPU vs 16x4-vCPU. What are the tradeoffs?**
 
-   *Fewer large instances: simpler networking, better cache efficiency per instance, less scheduling overhead. More small instances: better fault tolerance (lose 6% vs 25% on instance failure), more granular scaling, often better price-performance at small sizes. The answer depends on workload—memory-intensive favors larger, stateless compute favors smaller.*
+   *Fewer large instances: simpler networking, better cache efficiency per instance, less scheduling overhead. More small instances: better fault tolerance (lose 6% vs 25% on instance failure), more granular scaling, often better price-performance at small sizes. The answer depends on workload memory-intensive favors larger, stateless compute favors smaller.*
 
 9. **Explain why a Redis cache should scale horizontally (clustering) for large datasets, but a PostgreSQL database often stays vertical longer.**
 
-   *Redis: Key-value operations are partitionable—each key is independent. Cluster shards by key, no cross-partition coordination. PostgreSQL: Relational queries often need JOINs across tables. Sharding breaks JOINs. Foreign keys span shards. Transactions need coordination. The relational model makes horizontal scaling fundamentally harder. This is why many systems use vertical PostgreSQL with horizontal Redis.*
+   *Redis: Key-value operations are partitionable each key is independent. Cluster shards by key, no cross-partition coordination. PostgreSQL: Relational queries often need JOINs across tables. Sharding breaks JOINs. Foreign keys span shards. Transactions need coordination. The relational model makes horizontal scaling fundamentally harder. This is why many systems use vertical PostgreSQL with horizontal Redis.*
 
 10. **An auto-scaler is adding instances but then immediately removing them in a cycle (thrashing). What's happening and how do you fix it?**
 

@@ -15,7 +15,7 @@ readtime: "18"
 
 Every time you see that little padlock icon in your browser's address bar, you're witnessing TLS (Transport Layer Security) in action. This single protocol protects your credit card numbers, passwords, medical records, and private messages from being intercepted by attackers lurking on the network.
 
-But here's what most developers don't realize: **TLS isn't just about encryption**. It's a sophisticated dance of cryptographic algorithms, certificate validation, and key exchanges that must happen in milliseconds without the user noticing. A misconfigured TLS setup can be worse than no security at all—it creates a false sense of safety while leaving your data vulnerable.
+But here's what most developers don't realize: **TLS isn't just about encryption**. It's a sophisticated dance of cryptographic algorithms, certificate validation, and key exchanges that must happen in milliseconds without the user noticing. A misconfigured TLS setup can be worse than no security at all it creates a false sense of safety while leaving your data vulnerable.
 
 In modern microservices architectures, we've taken TLS even further with **mTLS (mutual TLS)**, where not just the server proves its identity to the client, but the client also proves its identity to the server. This is how services like Istio, Linkerd, and AWS App Mesh secure service-to-service communication in production.
 
@@ -25,7 +25,7 @@ By the end of this deep-dive, you'll understand:
 - When and how to implement mTLS for zero-trust architectures
 - Common TLS vulnerabilities and how to avoid them
 
-**Real-world impact:** A single TLS misconfiguration caused Equifax to expose 147 million records in 2017. Understanding TLS isn't optional—it's critical.
+**Real-world impact:** A single TLS misconfiguration caused Equifax to expose 147 million records in 2017. Understanding TLS isn't optional it's critical.
 
 ##  What TLS Solves
 
@@ -858,4 +858,4 @@ A:
 4. **Tools:** Master OpenSSL commands for certificate management
 5. **Security:** Study common TLS attacks (Heartbleed, POODLE, BEAST)
 
-TLS isn't just about adding an 'S' to HTTP—it's a sophisticated security protocol that every backend engineer must understand deeply. Master it, and you'll build systems that protect billions of users.
+TLS isn't just about adding an 'S' to HTTP it's a sophisticated security protocol that every backend engineer must understand deeply. Master it, and you'll build systems that protect billions of users.

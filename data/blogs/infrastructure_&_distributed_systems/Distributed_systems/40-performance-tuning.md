@@ -48,7 +48,7 @@ Performance engineering has evolved from single-machine optimization to distribu
 
 **The Unix profiling tradition** (1970s-80s) established the principle of measurement before optimization. Tools like `prof` and `gprof` showed developers where programs actually spent time, often contradicting intuition. The mantra "premature optimization is the root of all evil" (Knuth, 1974) emphasized measuring first.
 
-**The web performance movement** (2000s) brought attention to user-facing latency. Steve Souders' "High Performance Web Sites" (2007) showed that frontend optimization—reducing HTTP requests, enabling compression, using CDNs—often mattered more than backend optimization.
+**The web performance movement** (2000s) brought attention to user-facing latency. Steve Souders' "High Performance Web Sites" (2007) showed that frontend optimization reducing HTTP requests, enabling compression, using CDNs often mattered more than backend optimization.
 
 **Google's "Numbers Everyone Should Know"** (Jeff Dean, 2009) quantified the latency hierarchy, showing engineers just how expensive different operations are. This mental model guides optimization decisions: avoid disk when memory works, avoid network when local works.
 
@@ -2171,7 +2171,7 @@ type LoadTestStatus struct {
 
 Performance tuning in distributed systems requires systematic measurement, analysis, and optimization:
 
-1. **Measurement First**: Profile before optimizing. CPU, memory, and distributed traces reveal where time actually goes—often not where you expect.
+1. **Measurement First**: Profile before optimizing. CPU, memory, and distributed traces reveal where time actually goes often not where you expect.
 
 2. **Latency Hierarchy**: Network calls dominate distributed system latency. A single unnecessary RPC can dwarf thousands of CPU operations.
 
@@ -2365,8 +2365,8 @@ Caching is the most powerful performance optimization but introduces complexity 
 Average and tail latency often require different optimization approaches.
 
 **Why they differ**:
-- **Average latency**: Dominated by the common case—typical request path, typical data size.
-- **Tail latency**: Dominated by worst case—GC pauses, retry storms, bad data.
+- **Average latency**: Dominated by the common case typical request path, typical data size.
+- **Tail latency**: Dominated by worst case GC pauses, retry storms, bad data.
 
 **Average latency optimization**:
 - **Cache hit path**: Make the common case (cache hit) as fast as possible.
@@ -2415,7 +2415,7 @@ Stronger consistency generally means higher latency due to coordination requirem
 
 ### 10. How do you performance test a system that depends on many external services?
 
-External dependencies complicate performance testing—you can't generate load against third-party systems.
+External dependencies complicate performance testing you can't generate load against third-party systems.
 
 **Challenges**:
 - **Rate limits**: External services have rate limits you can't exceed in testing.

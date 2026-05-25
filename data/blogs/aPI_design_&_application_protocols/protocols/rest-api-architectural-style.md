@@ -3,7 +3,7 @@ title: "REST APIs Demystified: Design Principles, Tradeoffs, and Misconceptions"
 date: "2026-01-26"
 author: "DevSwiftTools"
 category: "API Design"
-description: "Understand REST from first principles—statelessness, resources, HTTP semantics, caching, and the common mistakes engineers make when building REST APIs."
+description: "Understand REST from first principles statelessness, resources, HTTP semantics, caching, and the common mistakes engineers make when building REST APIs."
 tags: ["rest", "http", "api-design", "networking", "interview-prep"]
 difficulty: "Beginner"
 readtime: "12"
@@ -13,9 +13,9 @@ readtime: "12"
 
 ##  Why This Matters
 
-In 2000, Roy Fielding introduced REST in his PhD dissertation, and it revolutionized how we build web services. Today, **REST powers the majority of public APIs**—from Twitter and GitHub to Stripe and Twilio. It's the de facto standard for building web services that scale.
+In 2000, Roy Fielding introduced REST in his PhD dissertation, and it revolutionized how we build web services. Today, **REST powers the majority of public APIs** from Twitter and GitHub to Stripe and Twilio. It's the de facto standard for building web services that scale.
 
-But here's the truth most developers miss: **REST isn't a protocol or a standard—it's an architectural style**. It's a set of constraints that, when followed correctly, create APIs that are:
+But here's the truth most developers miss: **REST isn't a protocol or a standard it's an architectural style**. It's a set of constraints that, when followed correctly, create APIs that are:
 - **Scalable:** Stateless design allows horizontal scaling
 - **Cacheable:** HTTP caching reduces server load by 70%+
 - **Discoverable:** HATEOAS makes APIs self-documenting
@@ -1004,7 +1004,7 @@ A:
 6. Uniform Interface: Resource-based, self-descriptive messages, HATEOAS
 
 **Q: What makes an HTTP method idempotent and why does it matter?**
-A: Idempotent means calling it multiple times has the same effect as calling it once. GET, PUT, DELETE are idempotent. POST is not. This matters for retry logic—idempotent operations can be safely retried without side effects.
+A: Idempotent means calling it multiple times has the same effect as calling it once. GET, PUT, DELETE are idempotent. POST is not. This matters for retry logic idempotent operations can be safely retried without side effects.
 
 **Q: How would you implement API versioning?**
 A: Four strategies:
@@ -1122,4 +1122,4 @@ Location: /videos/123
 4. **Tools:** Learn Postman, curl, and OpenAPI/Swagger
 5. **Advanced:** Study Richardson Maturity Model (levels 0-3 of REST)
 
-REST isn't just about HTTP endpoints—it's a philosophy for building scalable, maintainable, and cacheable web services. Master these principles, and you'll design APIs that developers love to use.
+REST isn't just about HTTP endpoints it's a philosophy for building scalable, maintainable, and cacheable web services. Master these principles, and you'll design APIs that developers love to use.

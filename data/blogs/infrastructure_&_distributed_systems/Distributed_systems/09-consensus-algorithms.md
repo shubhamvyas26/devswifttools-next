@@ -1,6 +1,6 @@
 ---
 title: "Consensus Algorithms: Paxos and Raft Explained"
-description: "A deep dive into distributed consensus—the FLP impossibility result, Paxos, Multi-Paxos, and Raft. We explore how distributed systems achieve agreement despite failures, with detailed protocol walkthroughs and implementation considerations."
+description: "A deep dive into distributed consensus the FLP impossibility result, Paxos, Multi-Paxos, and Raft. We explore how distributed systems achieve agreement despite failures, with detailed protocol walkthroughs and implementation considerations."
 topic: "distributed-systems"
 category: "system-design"
 difficulty: "advanced"
@@ -20,13 +20,13 @@ You have five database servers. One of them needs to be the leader that coordina
 
 Then the network partitions. Servers A and B can't communicate with C, D, and E. From A and B's perspective, C, D, and E disappeared. From C, D, and E's perspective, A and B disappeared.
 
-Server C thinks: "The leader (A) is gone. We need a new leader. I volunteer." Servers D and E agree—C is the new leader. C starts accepting writes.
+Server C thinks: "The leader (A) is gone. We need a new leader. I volunteer." Servers D and E agree C is the new leader. C starts accepting writes.
 
 Now you have two leaders: A and C. Both are accepting writes. Both think they're the legitimate leader. When the partition heals, their data has diverged. You have a split-brain, and there's no clear way to reconcile.
 
 This isn't a hypothetical scenario. In 2017, a MongoDB cluster at a major bank experienced exactly this. A network glitch caused the cluster to briefly partition. Both sides elected leaders. Customer transactions were recorded on both sides with different account balances. Reconciling the data required days of manual intervention and resulted in regulatory scrutiny.
 
-The consensus problem is: how do distributed nodes agree on a single value (like "who is the leader") in a way that prevents split-brain, even when nodes crash or networks partition? This turns out to be one of the hardest problems in distributed systems. The solutions—Paxos, Raft, and their variants—are the foundation of every reliable distributed system.
+The consensus problem is: how do distributed nodes agree on a single value (like "who is the leader") in a way that prevents split-brain, even when nodes crash or networks partition? This turns out to be one of the hardest problems in distributed systems. The solutions Paxos, Raft, and their variants are the foundation of every reliable distributed system.
 
 ---
 
@@ -36,13 +36,13 @@ The impossibility of consensus was proven before practical solutions existed. In
 
 The intuition is this: you can't distinguish a crashed node from a slow one. If you wait forever for a slow node, you never terminate. If you proceed without it, you might violate agreement (the slow node might have voted differently). There's no way out.
 
-This result seemed devastating. But Leslie Lamport, working at SRI International in the late 1980s, realized that FLP doesn't mean consensus is impossible—it means you can't have a deterministic algorithm that always terminates. What if you used timeouts and randomization? You couldn't guarantee termination in all cases, but you could guarantee safety (never disagreeing) and make termination extremely likely in practice.
+This result seemed devastating. But Leslie Lamport, working at SRI International in the late 1980s, realized that FLP doesn't mean consensus is impossible it means you can't have a deterministic algorithm that always terminates. What if you used timeouts and randomization? You couldn't guarantee termination in all cases, but you could guarantee safety (never disagreeing) and make termination extremely likely in practice.
 
-Lamport published Paxos in 1989 (though it wasn't widely known until 1998). The algorithm was notoriously difficult to understand—Lamport originally described it as a parliamentary protocol on a fictional Greek island called Paxos, complete with legislators and scribes. The presentation obscured rather than illuminated.
+Lamport published Paxos in 1989 (though it wasn't widely known until 1998). The algorithm was notoriously difficult to understand Lamport originally described it as a parliamentary protocol on a fictional Greek island called Paxos, complete with legislators and scribes. The presentation obscured rather than illuminated.
 
-Diego Ongaro and John Ousterhout, frustrated by Paxos's complexity, designed Raft in 2013 specifically for understandability. They decomposed consensus into leader election, log replication, and safety—each understandable independently. Raft has the same guarantees as Paxos but is dramatically easier to implement correctly.
+Diego Ongaro and John Ousterhout, frustrated by Paxos's complexity, designed Raft in 2013 specifically for understandability. They decomposed consensus into leader election, log replication, and safety each understandable independently. Raft has the same guarantees as Paxos but is dramatically easier to implement correctly.
 
-Today, Raft is the dominant consensus algorithm for new systems. etcd, Consul, TiKV, CockroachDB, and Kafka (KRaft mode) all use Raft. Paxos lives on in Google's Chubby and Spanner, and in systems that predate Raft. The two algorithms are equivalent in capability—the difference is pedagogical and practical.
+Today, Raft is the dominant consensus algorithm for new systems. etcd, Consul, TiKV, CockroachDB, and Kafka (KRaft mode) all use Raft. Paxos lives on in Google's Chubby and Spanner, and in systems that predate Raft. The two algorithms are equivalent in capability the difference is pedagogical and practical.
 
 ---
 
@@ -74,19 +74,19 @@ Before understanding the solutions, we need to understand the impossibility. Fis
 
 > In an asynchronous system where messages can be delayed arbitrarily and at least one node can crash, no deterministic consensus algorithm can guarantee termination.
 
-"Asynchronous" means there's no bound on message delay or processing time. This matches the real internet—messages can be delayed seconds, minutes, or dropped entirely. You can't distinguish "message is slow" from "recipient crashed."
+"Asynchronous" means there's no bound on message delay or processing time. This matches the real internet messages can be delayed seconds, minutes, or dropped entirely. You can't distinguish "message is slow" from "recipient crashed."
 
 The proof works by showing that from any non-decided state, there's always a schedule of message deliveries that leads to another non-decided state. You can always delay the critical message that would tip the decision, maintaining uncertainty forever.
 
 **What FLP doesn't say**:
-- It doesn't say consensus is impossible—just that termination can't be guaranteed
+- It doesn't say consensus is impossible just that termination can't be guaranteed
 - It doesn't apply to synchronous systems (bounded delays)
 - It doesn't prevent probabilistic termination
 
 **How real systems work anyway**:
 1. **Timeouts**: Assume a node is dead after no response for X milliseconds. May be wrong, but allows progress.
 2. **Randomization**: Randomized backoff after conflicts makes repeated non-termination exponentially unlikely.
-3. **Partial synchrony**: Assume the system is eventually synchronous—after some unknown point (GST, Global Stabilization Time), message delays are bounded.
+3. **Partial synchrony**: Assume the system is eventually synchronous after some unknown point (GST, Global Stabilization Time), message delays are bounded.
 
 Paxos and Raft guarantee safety (never disagree) absolutely. They guarantee liveness (eventually decide) with high probability, assuming partial synchrony or randomized timeouts.
 
@@ -200,7 +200,7 @@ P2: Accept(6, ?) → P2 saw no accepted values, proposes own value "Y"
 Value "Y" is chosen.
 ```
 
-If P2's Prepare had reached A1 (who accepted P1's value), P2 would have had to use "X". The ordering of messages determines the outcome, but safety is always maintained—there's never disagreement about the chosen value.
+If P2's Prepare had reached A1 (who accepted P1's value), P2 would have had to use "X". The ordering of messages determines the outcome, but safety is always maintained there's never disagreement about the chosen value.
 
 ### Multi-Paxos
 
@@ -235,7 +235,7 @@ Raft achieves the same goals as Multi-Paxos but with a clearer structure. It dec
 
 **Terms and States**
 
-Time in Raft is divided into terms, numbered sequentially. Each term has at most one leader. Terms act as a logical clock—a node with a lower term defers to a node with a higher term.
+Time in Raft is divided into terms, numbered sequentially. Each term has at most one leader. Terms act as a logical clock a node with a lower term defers to a node with a higher term.
 
 Nodes are in one of three states:
 - **Follower**: Passive; responds to requests from leader and candidates
@@ -516,7 +516,7 @@ The consensus problem is how distributed nodes agree on a value despite failures
 
 The FLP impossibility result proves that no deterministic algorithm can guarantee consensus in an asynchronous system with failures. Real systems use timeouts and randomization to achieve termination with high probability while guaranteeing safety absolutely.
 
-**Paxos** is the foundational algorithm. In Phase 1 (Prepare), a proposer gets permission from a majority. In Phase 2 (Accept), it proposes a value—if any acceptor already accepted a value, the proposer must use that value. Quorum intersection ensures safety: any two majorities overlap, so new proposals learn about already-chosen values.
+**Paxos** is the foundational algorithm. In Phase 1 (Prepare), a proposer gets permission from a majority. In Phase 2 (Accept), it proposes a value if any acceptor already accepted a value, the proposer must use that value. Quorum intersection ensures safety: any two majorities overlap, so new proposals learn about already-chosen values.
 
 **Multi-Paxos** optimizes for sequences of values by having a stable leader skip Phase 1, reducing message complexity from 4 to 2 per decision.
 
@@ -532,19 +532,19 @@ Practical systems optimize with batching (amortize consensus overhead), pipelini
 
 1. **Why do consensus algorithms need a majority (more than half) rather than any fixed number?**
 
-   This explores the fundamental principle. Any two majorities must overlap—if you need 3 of 5 nodes to commit, any two such sets share at least one node. This one node carries information from one decision to the next, ensuring safety. If you only needed 2 of 5, sets {A,B} and {C,D} could make independent decisions with no overlap, leading to disagreement. The majority requirement is the minimum needed for quorum intersection.
+   This explores the fundamental principle. Any two majorities must overlap if you need 3 of 5 nodes to commit, any two such sets share at least one node. This one node carries information from one decision to the next, ensuring safety. If you only needed 2 of 5, sets {A,B} and {C,D} could make independent decisions with no overlap, leading to disagreement. The majority requirement is the minimum needed for quorum intersection.
 
 2. **A 5-node Raft cluster has nodes A, B, C, D, E. The network partitions: {A, B} can't reach {C, D, E}. A was the leader. What happens?**
 
-   This tests partition handling. {A, B} has 2 nodes—not a majority. A can't commit new entries (can't get 3 acks). A continues sending heartbeats to B, but writes fail. {C, D, E} has 3 nodes—a majority. Eventually, election timeout triggers. Say C becomes candidate, gets votes from D and E, becomes leader for a higher term. When the partition heals, A discovers the higher term from C's heartbeats and steps down. A and B's uncommitted entries are overwritten by C's log. This is correct—uncommitted entries can be lost.
+   This tests partition handling. {A, B} has 2 nodes not a majority. A can't commit new entries (can't get 3 acks). A continues sending heartbeats to B, but writes fail. {C, D, E} has 3 nodes a majority. Eventually, election timeout triggers. Say C becomes candidate, gets votes from D and E, becomes leader for a higher term. When the partition heals, A discovers the higher term from C's heartbeats and steps down. A and B's uncommitted entries are overwritten by C's log. This is correct uncommitted entries can be lost.
 
 3. **In Paxos, what happens if a proposer crashes after Phase 1 but before completing Phase 2?**
 
-   This probes understanding of Paxos recovery. The acceptors promised not to accept lower-numbered proposals, but no value was chosen. A new proposer can run Phase 1 with a higher number. Acceptors respond with their promises and any accepted values (from older rounds). The new proposer learns about the in-progress round but sees no value was committed—it can propose its own value. The system recovers; the crash delayed but didn't break consensus.
+   This probes understanding of Paxos recovery. The acceptors promised not to accept lower-numbered proposals, but no value was chosen. A new proposer can run Phase 1 with a higher number. Acceptors respond with their promises and any accepted values (from older rounds). The new proposer learns about the in-progress round but sees no value was committed it can propose its own value. The system recovers; the crash delayed but didn't break consensus.
 
 4. **Raft requires that a candidate's log be "at least as up-to-date" to get a vote. Why isn't "has all committed entries" sufficient?**
 
-   This is subtle. The election restriction is conservative—it requires the candidate's log to be at least as up-to-date as the voter's, not just have all committed entries. Why? Because we can't always tell which entries are committed during an election. An entry on a majority might be committed, but individual nodes don't know if it's on a majority. The up-to-date requirement ensures the leader has everything any voter has, which includes all committed entries (since committed = on majority, and leader got votes from majority).
+   This is subtle. The election restriction is conservative it requires the candidate's log to be at least as up-to-date as the voter's, not just have all committed entries. Why? Because we can't always tell which entries are committed during an election. An entry on a majority might be committed, but individual nodes don't know if it's on a majority. The up-to-date requirement ensures the leader has everything any voter has, which includes all committed entries (since committed = on majority, and leader got votes from majority).
 
 5. **Your Raft cluster is deployed across 3 availability zones, one node per zone. Zone A has the leader. Zone A goes down. What happens to in-progress writes?**
 
@@ -572,4 +572,4 @@ Practical systems optimize with batching (amortize consensus overhead), pipelini
 
 ---
 
-**Next Module**: Distributed Transactions—how to achieve ACID guarantees across multiple nodes using two-phase commit (2PC), three-phase commit (3PC), and modern approaches like Saga patterns.
+**Next Module**: Distributed Transactions how to achieve ACID guarantees across multiple nodes using two-phase commit (2PC), three-phase commit (3PC), and modern approaches like Saga patterns.

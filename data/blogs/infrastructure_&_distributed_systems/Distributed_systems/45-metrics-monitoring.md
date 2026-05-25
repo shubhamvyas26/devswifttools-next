@@ -2118,7 +2118,7 @@ The SLO approach prevents alert fatigue (no false alarms when budget is healthy)
 | **4. Business** | Orders, revenue, conversions | Business health |
 | **5. SLO-driven** | Error budgets, burn rates | Reliability management |
 
-Most organizations are at Level 3. Level 5 requires organizational commitment—engineering velocity tied to reliability outcomes.
+Most organizations are at Level 3. Level 5 requires organizational commitment engineering velocity tied to reliability outcomes.
 
 ---
 
@@ -2254,7 +2254,7 @@ groups:
 
 **Downside**: Recording rules create additional time series and introduce staleness. If the raw data has 15s resolution but the recording rule runs every 30s, you lose precision.
 
-**Guideline**: Record aggregates that remove high-cardinality labels. Don't record raw metrics—they already exist.
+**Guideline**: Record aggregates that remove high-cardinality labels. Don't record raw metrics they already exist.
 
 ---
 
@@ -2325,13 +2325,13 @@ If Prometheus can't scrape a target:
 - Counter rates become inaccurate (gap in data)
 - Gauges have stale data
 
-For counters, `rate()` handles this gracefully—it only considers samples that exist. For gauges, you may see outdated values until the next successful scrape.
+For counters, `rate()` handles this gracefully it only considers samples that exist. For gauges, you may see outdated values until the next successful scrape.
 
 **Recommendation**: 15s for production services, 30s for batch jobs and infrastructure. Use 1m+ for expensive-to-scrape targets.
 
 ---
 
-### 7. How do we monitor monitors—ensuring our monitoring stack is reliable?
+### 7. How do we monitor monitors ensuring our monitoring stack is reliable?
 
 If Prometheus goes down, you don't see alerts. This is the meta-monitoring problem.
 
@@ -2364,7 +2364,7 @@ The principle: Monitoring failure should be loud. Use external systems that don'
 
 ### 8. How do we correlate metrics with logs and traces for faster debugging?
 
-The three pillars of observability—logs, metrics, traces—should link together:
+The three pillars of observability logs, metrics, traces should link together:
 - See latency spike in metrics → jump to traces for that time window
 - See slow trace → jump to logs for that trace ID
 - See error logs → see corresponding metrics impact
@@ -2491,4 +2491,4 @@ Start with RED for services and USE for resources. Add business metrics as you l
 
 ---
 
-*Next in Part 46: We'll explore service discovery and configuration management—how services find each other and manage configuration in dynamic environments.*
+*Next in Part 46: We'll explore service discovery and configuration management how services find each other and manage configuration in dynamic environments.*

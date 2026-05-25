@@ -39,11 +39,11 @@ Traditional deployment approaches force us to choose between velocity (shipping 
 
 The evolution of deployment strategies mirrors the evolution of software delivery itself.
 
-In the 1990s, "deployment" meant burning CDs, shipping boxes, and praying. A bug in released software meant physical recalls or waiting for the next version cycle. The cost of deployment failures was so high that companies deployed infrequently—annually for shrink-wrap software.
+In the 1990s, "deployment" meant burning CDs, shipping boxes, and praying. A bug in released software meant physical recalls or waiting for the next version cycle. The cost of deployment failures was so high that companies deployed infrequently annually for shrink-wrap software.
 
 **The web changed everything**. Suddenly, deployment meant updating files on a server, and you could fix bugs immediately. But this created new problems. In 2008, a Twitter engineer accidentally pushed code that took down the entire "fail whale" service for hours. There was no gradual rollout, no canary testing, no instant rollback.
 
-**Amazon's pioneering work** in the mid-2000s established many practices we now consider standard. They developed the concept of "one-box deployment"—deploying to a single server first and watching for problems before expanding. This evolved into sophisticated canary deployment systems.
+**Amazon's pioneering work** in the mid-2000s established many practices we now consider standard. They developed the concept of "one-box deployment" deploying to a single server first and watching for problems before expanding. This evolved into sophisticated canary deployment systems.
 
 **Netflix's Chaos Engineering** (2010s) added another dimension: instead of just carefully deploying, actively test that your deployment strategies work by injecting failures. Their deployment system could automatically roll back if error rates increased.
 
@@ -2836,7 +2836,7 @@ A poison pill deployment occurs when the new code has a bug triggered by specifi
 
 ### 2. What happens when a canary deployment shows improved metrics but actually has a subtle bug that will cause problems later?
 
-This is the "hidden regression" problem—the canary looks healthy but carries a time bomb.
+This is the "hidden regression" problem the canary looks healthy but carries a time bomb.
 
 **Examples of delayed-effect bugs**:
 - Memory leaks that only manifest after hours of operation
@@ -2885,7 +2885,7 @@ Configuration changes (environment variables, feature flags, connection strings)
 
 **Configuration deployment strategies**:
 - **Treat config as code**: Store configuration in version control. Review changes. Deploy through the same pipeline as code.
-- **Gradual config rollout**: Apply new configuration to one instance first, monitor, then expand—essentially rolling deployment for config.
+- **Gradual config rollout**: Apply new configuration to one instance first, monitor, then expand essentially rolling deployment for config.
 - **Config validation**: Before applying configuration, validate it programmatically. Check that URLs are reachable, credentials work, values are in expected ranges.
 
 **Runtime configuration systems**:
@@ -2917,7 +2917,7 @@ Compliance (SOC2, HIPAA, PCI-DSS) often requires approval processes that slow de
 
 ### 6. How do you deploy changes to stateful services (databases, message queues, caches) safely?
 
-Stateful services can't just be replaced—they hold data that must survive deployments.
+Stateful services can't just be replaced they hold data that must survive deployments.
 
 **Database deployments**:
 - **Schema changes via expand-contract**: Never do breaking schema changes atomically. Add new columns/tables, migrate data, remove old structures in separate deployments.
@@ -2936,7 +2936,7 @@ Stateful services can't just be replaced—they hold data that must survive depl
 
 ### 7. What monitoring and alerting should be in place specifically for deployments?
 
-Deployment monitoring goes beyond normal application monitoring—it needs to detect deployment-specific issues.
+Deployment monitoring goes beyond normal application monitoring it needs to detect deployment-specific issues.
 
 **Deployment-specific metrics**:
 - **Version cardinality**: Track how many versions are active. Spike might indicate stuck deployment.
@@ -2974,7 +2974,7 @@ Geographic distribution adds complexity: regions have different traffic patterns
 
 ### 9. What's the relationship between testing in CI/CD and deployment strategies?
 
-Testing and deployment strategies are complementary—more testing enables more aggressive deployment, less testing requires more cautious deployment.
+Testing and deployment strategies are complementary more testing enables more aggressive deployment, less testing requires more cautious deployment.
 
 **Testing as deployment confidence**:
 - **Test coverage → batch size**: High test coverage allows larger deployment batches. Low coverage requires single-instance deployments.
@@ -2989,7 +2989,7 @@ Testing and deployment strategies are complementary—more testing enables more 
 **Shift-left vs. shift-right**:
 - **Shift-left**: More testing before deployment (unit tests, integration tests, staging). Catch issues earlier.
 - **Shift-right**: More testing in production (canary, feature flags, observability). Catch issues faster when they occur.
-- **Both**: The best systems do both—comprehensive pre-production testing AND sophisticated production validation.
+- **Both**: The best systems do both comprehensive pre-production testing AND sophisticated production validation.
 
 ### 10. How do you build a deployment system that can evolve as your organization grows?
 

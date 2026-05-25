@@ -18,9 +18,9 @@ readtime: "28"
 
 Your banking application processes 1,000 concurrent users. Each performs a simple operation: read the account balance, add a deposit, write the new balance. It seems foolproof. But at the end of the day, $50,000 is missing. No hackers. No bugs in the arithmetic. Just concurrent access gone wrong.
 
-This is the classic **race condition**—two goroutines reading the same balance simultaneously, both adding their deposits, both writing back. One write overwrites the other. Money vanishes into thin air.
+This is the classic **race condition** two goroutines reading the same balance simultaneously, both adding their deposits, both writing back. One write overwrites the other. Money vanishes into thin air.
 
-In previous chapters, you learned to use channels for goroutine communication. Channels are excellent for transferring data between goroutines. But sometimes you need to **protect shared state** rather than transfer it. This chapter introduces Go's `sync` package—a collection of synchronization primitives that guard shared resources from concurrent access.
+In previous chapters, you learned to use channels for goroutine communication. Channels are excellent for transferring data between goroutines. But sometimes you need to **protect shared state** rather than transfer it. This chapter introduces Go's `sync` package a collection of synchronization primitives that guard shared resources from concurrent access.
 
 **Why the sync package matters:**
 
@@ -67,7 +67,7 @@ Think of a **Mutex** as a traffic light at a single-lane bridge:
 - When the car finishes, it turns the light green (unlocks)
 - The next waiting car proceeds
 
-This simple mechanism—only one car on the bridge at a time—prevents collisions (race conditions).
+This simple mechanism only one car on the bridge at a time prevents collisions (race conditions).
 
 An **RWMutex** is smarter, like library rules:
 - Many people can read books simultaneously
@@ -111,7 +111,7 @@ type UnsafeCounter struct {
 }
 
 func (c *UnsafeCounter) Increment() {
-    c.value++  // Read, modify, write—not atomic!
+    c.value++  // Read, modify, write not atomic!
 }
 
 func (c *UnsafeCounter) Value() int {
@@ -136,7 +136,7 @@ func main() {
 }
 ```
 
-Run this several times—you'll get different numbers, almost never 1000. The race detector (`go run -race`) would flag this immediately.
+Run this several times you'll get different numbers, almost never 1000. The race detector (`go run -race`) would flag this immediately.
 
 **Fixed version with Mutex:**
 
@@ -230,11 +230,11 @@ Consider a configuration store:
 - Thousands of goroutines read configuration every second
 - Configuration changes maybe once per hour
 
-With a regular Mutex, only one goroutine reads at a time—even though concurrent reads are perfectly safe. This creates unnecessary contention.
+With a regular Mutex, only one goroutine reads at a time even though concurrent reads are perfectly safe. This creates unnecessary contention.
 
 **RWMutex** distinguishes between readers and writers:
 - Multiple readers can hold the read lock simultaneously
-- A writer needs exclusive access—no other readers or writers
+- A writer needs exclusive access no other readers or writers
 
 ### Using RWMutex
 
@@ -257,7 +257,7 @@ func NewCache() *Cache {
     return &Cache{data: make(map[string]string)}
 }
 
-// Get acquires a read lock—multiple goroutines can read simultaneously
+// Get acquires a read lock multiple goroutines can read simultaneously
 func (c *Cache) Get(key string) (string, bool) {
     c.mu.RLock()          // Read lock
     defer c.mu.RUnlock()  // Read unlock
@@ -265,7 +265,7 @@ func (c *Cache) Get(key string) (string, bool) {
     return val, ok
 }
 
-// Set acquires a write lock—exclusive access
+// Set acquires a write lock exclusive access
 func (c *Cache) Set(key, value string) {
     c.mu.Lock()          // Write lock
     defer c.mu.Unlock()  // Write unlock
@@ -311,7 +311,7 @@ func main() {
 
 ### The "Wait for Everyone" Problem
 
-You spin up 100 goroutines to process items in parallel. When can main() safely continue? Using `time.Sleep` is a hack—you don't know how long to wait.
+You spin up 100 goroutines to process items in parallel. When can main() safely continue? Using `time.Sleep` is a hack you don't know how long to wait.
 
 **WaitGroup** provides a counter:
 - `Add(n)` increases the counter by n
@@ -462,7 +462,7 @@ Goroutine 5 got host: localhost
 - The function passed to `Do` runs exactly once
 - All callers block until the first call completes
 - Even if the function panics, `Do` considers it "done" and won't retry
-- Each `Once` instance tracks one execution—use separate `Once` for separate one-time operations
+- Each `Once` instance tracks one execution use separate `Once` for separate one-time operations
 
 ---
 
@@ -541,7 +541,7 @@ Only one buffer created! It gets reused across all five calls.
 - **Get**: Returns a pooled object or calls `New` if pool is empty
 - **Put**: Returns an object to the pool for potential reuse
 - **GC interaction**: Pool contents may be cleared at any garbage collection
-- **No guarantees**: Objects may not be reused—the pool is a hint, not a cache
+- **No guarantees**: Objects may not be reused the pool is a hint, not a cache
 
 ### When to Use Pool
 
@@ -686,7 +686,7 @@ func correct(c *Counter) {
 }
 ```
 
-When you copy a struct containing a mutex, you get a new mutex. The original and copy have independent locks—no protection.
+When you copy a struct containing a mutex, you get a new mutex. The original and copy have independent locks no protection.
 
 ### Mistake 2: Forgetting to Unlock
 
@@ -808,7 +808,7 @@ The race detector finds many concurrency bugs at runtime.
 
 - **Keep critical sections minimal**: Lock late, unlock early.
 
-**What's next:** With channels and sync primitives mastered, you have the foundational tools for concurrent Go programming. The next chapter explores practical concurrency patterns—worker pools, pipelines, fan-out/fan-in—that combine these tools into production-ready solutions.
+**What's next:** With channels and sync primitives mastered, you have the foundational tools for concurrent Go programming. The next chapter explores practical concurrency patterns worker pools, pipelines, fan-out/fan-in that combine these tools into production-ready solutions.
 
 ---
 

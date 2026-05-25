@@ -15,7 +15,7 @@ readtime: "25"
 
 It's 9 AM. Your Google interview is in 30 minutes. You've solved 300 LeetCode problems, but as you sit there, your mind goes blank. "Was this a DP problem? Should I use a HashMap? Wait, is this even solvable in O(n)?"
 
-You're not alone. The biggest challenge in coding interviews isn't knowing how to implement algorithms—it's **recognizing which technique to use in the first place**. You have 45 minutes to solve a problem you've never seen before, and the first 5 minutes of pattern recognition determine whether you succeed or struggle.
+You're not alone. The biggest challenge in coding interviews isn't knowing how to implement algorithms it's **recognizing which technique to use in the first place**. You have 45 minutes to solve a problem you've never seen before, and the first 5 minutes of pattern recognition determine whether you succeed or struggle.
 
 This cheatsheet solves that problem. It's the mental framework that transforms you from "I hope I remember this" to "I know exactly what to do." Let's build that framework.
 
@@ -75,7 +75,7 @@ Similarly, you learn to recognize:
 - "Optimal + overlapping subproblems" → Dynamic programming
 - "All possible combinations" → Backtracking
 
-**The skill isn't memorization—it's pattern recognition.**
+**The skill isn't memorization it's pattern recognition.**
 
 ##  A Mental Framework for Pattern Recognition
 
@@ -3171,7 +3171,7 @@ Are there overlapping subproblems?
 - Not recognizing when backtracking is needed
 - Not attempting to prove greedy correctness
 
-**Pro tip:** "This is a 'minimum coins' problem, suggesting DP. Let me check for overlapping subproblems: to make amount 11, I might compute amount 9 multiple times (11-2, 10-1). Yes, overlapping subproblems, so DP is correct. Greedy wouldn't work—for coins [1,3,4] and amount 6, greedy takes [4,1,1] but optimal is [3,3]."
+**Pro tip:** "This is a 'minimum coins' problem, suggesting DP. Let me check for overlapping subproblems: to make amount 11, I might compute amount 9 multiple times (11-2, 10-1). Yes, overlapping subproblems, so DP is correct. Greedy wouldn't work for coins [1,3,4] and amount 6, greedy takes [4,1,1] but optimal is [3,3]."
 
 ---
 
@@ -3259,7 +3259,7 @@ func twoSumSorted(nums []int, target int) []int {
 - Not knowing when O(n log n) is optimal (sorting)
 - Treating all complexities equally
 
-**Pro tip:** "For this problem with n up to 10^5, O(n log n) is perfectly acceptable—that's about 1-2 million operations, under 100ms. However, I notice we can avoid sorting by using a HashMap for O(n). Since both complexities work, I'll use the HashMap approach for the cleaner code."
+**Pro tip:** "For this problem with n up to 10^5, O(n log n) is perfectly acceptable that's about 1-2 million operations, under 100ms. However, I notice we can avoid sorting by using a HashMap for O(n). Since both complexities work, I'll use the HashMap approach for the cleaner code."
 
 ---
 
@@ -3632,13 +3632,13 @@ a = b^c → O(n log n)
 
 ### The Philosophy of Pattern Recognition
 
-Coding interviews aren't about memorizing 500 solutions—they're about **building mental models**. When you see a problem, your brain should trigger a pattern instantly, the same way a chess master recognizes positions.
+Coding interviews aren't about memorizing 500 solutions they're about **building mental models**. When you see a problem, your brain should trigger a pattern instantly, the same way a chess master recognizes positions.
 
 This cheatsheet teaches you to think like an expert:
 - **Novice**: "I've never seen this exact problem. Let me try random approaches."
-- **Expert**: "This has 'sorted array' and 'target sum'—that's the two-pointer pattern. O(n) solution in 2 minutes."
+- **Expert**: "This has 'sorted array' and 'target sum' that's the two-pointer pattern. O(n) solution in 2 minutes."
 
-The difference isn't intelligence or memorization—it's **structured knowledge**.
+The difference isn't intelligence or memorization it's **structured knowledge**.
 
 ### How This Fits Into the Bigger Picture
 
@@ -3650,7 +3650,7 @@ These patterns aren't arbitrary interview tricks. They're fundamental to compute
 - **BFS**: Web crawling, social networks
 - **Union-Find**: Network connectivity, image processing
 
-Mastering these patterns doesn't just help you pass interviews—it makes you a better engineer who recognizes solutions faster in production code.
+Mastering these patterns doesn't just help you pass interviews it makes you a better engineer who recognizes solutions faster in production code.
 
 ### Evolution and Future Directions
 
@@ -3672,7 +3672,7 @@ Interview patterns evolve with industry needs:
 
 **1. Constraints enable creativity**
 
-The 45-minute time limit forces you to recognize patterns instead of deriving solutions from scratch. This constraint actually makes you better—you develop intuition.
+The 45-minute time limit forces you to recognize patterns instead of deriving solutions from scratch. This constraint actually makes you better you develop intuition.
 
 **2. Simple beats clever**
 
@@ -3680,7 +3680,7 @@ A clean O(n log n) solution beats a buggy O(n) solution every time. Interviews r
 
 **3. Process over outcome**
 
-Interviewers want to see your thinking, not just the final code. Explaining your approach—even if you don't finish—shows problem-solving ability.
+Interviewers want to see your thinking, not just the final code. Explaining your approach even if you don't finish shows problem-solving ability.
 
 **4. Practice makes patterns unconscious**
 
@@ -3696,7 +3696,7 @@ Like learning to drive, patterns start conscious ("I need two pointers here") an
 
 Both require building a mental library of solutions and matching problems to patterns instantly.
 
-**Meta-learning**: Learning how to learn efficiently is the ultimate skill. This cheatsheet teaches you to extract transferable patterns, not memorize specific solutions—a skill that applies far beyond coding interviews.
+**Meta-learning**: Learning how to learn efficiently is the ultimate skill. This cheatsheet teaches you to extract transferable patterns, not memorize specific solutions a skill that applies far beyond coding interviews.
 
 ---
 

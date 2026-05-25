@@ -30,7 +30,7 @@ Interfaces flip this problem on its head. You define *what* you need (a way to n
 - **Composition**: Build complex behaviors from simple pieces
 - **Standard library**: Interfaces like `io.Reader` and `io.Writer` power Go's ecosystem
 
-Interfaces are Go's answer to polymorphism—and they work differently from most other languages.
+Interfaces are Go's answer to polymorphism and they work differently from most other languages.
 
 ---
 
@@ -80,7 +80,7 @@ The compiler figures out interface satisfaction automatically. This has profound
 
 ### The USB Analogy
 
-Think of a USB port. The port defines what signals it sends and receives. Any device that speaks USB can connect—phone, keyboard, hard drive. The port doesn't know about every device that will ever plug into it. It just defines the interface.
+Think of a USB port. The port defines what signals it sends and receives. Any device that speaks USB can connect phone, keyboard, hard drive. The port doesn't know about every device that will ever plug into it. It just defines the interface.
 
 Go interfaces work the same way. Define the methods you need. Any type with those methods can "plug in."
 
@@ -166,7 +166,7 @@ SMS to +1234567890: Server is down!
 Notice that:
 - `SendAlert` doesn't know about `EmailNotifier` or `SMSNotifier`
 - We can add `SlackNotifier` without changing `SendAlert`
-- Testing `SendAlert` is trivial—pass a mock `Notifier`
+- Testing `SendAlert` is trivial pass a mock `Notifier`
 
 ---
 
@@ -637,7 +637,7 @@ Split into smaller, focused interfaces.
 
 9. How does interface composition work? Give an example from the standard library.
 
-10. Where should interfaces be defined—in the package implementing them or the package using them? Why?
+10. Where should interfaces be defined in the package implementing them or the package using them? Why?
 
 11. Can a single type implement multiple interfaces? How does this work in Go?
 

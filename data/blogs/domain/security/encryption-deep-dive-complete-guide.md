@@ -1,6 +1,6 @@
 ---
 title: "Encryption Deep Dive: Symmetric, Asymmetric, Hashing & Real-World Security Architecture"
-description: "A comprehensive technical guide to encryption fundamentals — covering symmetric and asymmetric cryptography, hashing, digital signatures, TLS, key management, and real-world production security architecture."
+description: "A comprehensive technical guide to encryption fundamentals   covering symmetric and asymmetric cryptography, hashing, digital signatures, TLS, key management, and real-world production security architecture."
 topic: "security"
 category: "cryptography"
 difficulty: "intermediate-to-advanced"
@@ -14,7 +14,7 @@ readtime: "45"
 
 ## A Complete Technical Guide for Production Systems
 
-When you tap "Pay" on your banking app, cryptography protects your money through six different encryption operations in under 200 milliseconds. Understanding these operations—symmetric encryption, asymmetric key exchange, hashing, and digital signatures—is essential for building secure systems.
+When you tap "Pay" on your banking app, cryptography protects your money through six different encryption operations in under 200 milliseconds. Understanding these operations symmetric encryption, asymmetric key exchange, hashing, and digital signatures is essential for building secure systems.
 
 This guide examines cryptography at the implementation level: how algorithms work, when to use each type, and the mistakes that lead to breaches.
 

@@ -24,7 +24,7 @@ Payment service calls Order service which calls Inventory service which calls Sh
 - Order service circuit breakers trip inconsistently (some pods have them, some don't)
 - Shipping service times out waiting for Inventory
 - Customer-facing latency spikes from 50ms to 12 seconds
-- 15% of orders fail silently—customers charged but orders not placed
+- 15% of orders fail silently customers charged but orders not placed
 
 **Post-mortem reveals the chaos:**
 
@@ -33,7 +33,7 @@ Payment service calls Order service which calls Inventory service which calls Sh
 - 12 services have inconsistent timeout configurations
 - mTLS is enabled on 60% of connections (the other 40% are plaintext)
 - We cannot trace a single request through all 7 services it touched
-- Each team has different logging formats—correlating events is manual
+- Each team has different logging formats correlating events is manual
 
 **The numbers that hurt:**
 
@@ -66,7 +66,7 @@ Why should microservices be different?
 
 **Linkerd's Birth (2016):**
 
-Buoyant, founded by Twitter infrastructure engineers, released Linkerd—the first "service mesh." They had seen Twitter's internal infrastructure (Finagle) solve these problems at scale. The insight: extract communication logic from applications into a dedicated infrastructure layer.
+Buoyant, founded by Twitter infrastructure engineers, released Linkerd the first "service mesh." They had seen Twitter's internal infrastructure (Finagle) solve these problems at scale. The insight: extract communication logic from applications into a dedicated infrastructure layer.
 
 **The Sidecar Revolution (2017):**
 
@@ -2576,7 +2576,7 @@ In Kubernetes, service mesh typically uses a **mutating admission webhook**. Whe
 
 **If injection fails:**
 - **Webhook unavailable**: Pod creation fails entirely (by default) or proceeds without sidecar (if webhook configured with `failurePolicy: Ignore`)
-- **Init container fails**: Pod stays in Init:CrashLoopBackOff—traffic rules not set up
+- **Init container fails**: Pod stays in Init:CrashLoopBackOff traffic rules not set up
 - **Sidecar crashes**: App container may work but without mesh features (depends on iptables rules)
 
 **Mitigation:**
@@ -2587,7 +2587,7 @@ In Kubernetes, service mesh typically uses a **mutating admission webhook**. Whe
 
 ### 2. What is the "thundering herd" problem in service discovery, and how do service meshes mitigate it?
 
-The **thundering herd** occurs when many clients simultaneously discover a change and react identically—for example, all clients simultaneously connecting to a newly healthy endpoint or abandoning a marked-unhealthy one.
+The **thundering herd** occurs when many clients simultaneously discover a change and react identically for example, all clients simultaneously connecting to a newly healthy endpoint or abandoning a marked-unhealthy one.
 
 **The problem:**
 1. Service B has 3 instances: B1, B2, B3 (B1 marked unhealthy)
@@ -2745,14 +2745,14 @@ Service meshes are designed to survive control plane outages, but with degraded 
 Time 0:     Control plane healthy, config version 100
 Time 1h:    Control plane fails
 Time 1h+1s: Proxy continues with config version 100
-Time 2h:    Service B adds new pod—not discovered
-Time 3h:    Cert expires—mTLS fails (if TTL < 3h)
+Time 2h:    Service B adds new pod not discovered
+Time 3h:    Cert expires mTLS fails (if TTL < 3h)
 Time 4h:    Control plane recovers, config pushes resume
 ```
 
 ### 6. How do you implement zero-downtime certificate rotation in a service mesh?
 
-Certificate rotation must be seamless—no connection failures during the transition period.
+Certificate rotation must be seamless no connection failures during the transition period.
 
 **The challenge:**
 - Old cert: Valid until T+24h

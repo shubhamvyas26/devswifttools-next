@@ -16,7 +16,7 @@ part: 1
 
 ## Introduction: How to Use This Guide
 
-After 20+ years of designing databases for fintech, e-commerce, and high-scale platforms, I've seen thousands of engineers struggle with SQL—not because it's hard, but because they learned it wrong.
+After 20+ years of designing databases for fintech, e-commerce, and high-scale platforms, I've seen thousands of engineers struggle with SQL not because it's hard, but because they learned it wrong.
 
 Most tutorials teach you SELECT * FROM table and call it a day. Real production databases have millions of rows. That SELECT * would bring your server to its knees.
 
@@ -412,7 +412,7 @@ WHERE status <> 'discontinued';
 ```
 
 **Performance Concerns:**
-`NOT` and `!=` often can't use indexes efficiently. If 5% of products are discontinued, you're fetching 95% of the table—might as well full scan.
+`NOT` and `!=` often can't use indexes efficiently. If 5% of products are discontinued, you're fetching 95% of the table might as well full scan.
 
 **Better Alternative:**
 ```sql
@@ -868,7 +868,7 @@ But `GROUP BY` allows aggregations, `DISTINCT` doesn't.
 SELECT COUNT(DISTINCT user_id) FROM orders;
 ```
 
-**Warning:** `COUNT(DISTINCT)` on large tables is expensive—it must track every unique value.
+**Warning:** `COUNT(DISTINCT)` on large tables is expensive it must track every unique value.
 
 **Common Mistakes:**
 ```sql

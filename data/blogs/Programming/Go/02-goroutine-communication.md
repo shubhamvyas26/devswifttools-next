@@ -20,7 +20,7 @@ Imagine an orchestra where musicians cannot hear each other. The violinist finis
 
 This is exactly what happens when goroutines cannot communicate. They run independently but have no way to share results, coordinate timing, or signal completion. You end up with race conditions, missed data, and programs that work "sometimes."
 
-In the previous chapter, you learned how to create goroutines—independent threads of execution that can run concurrently. But isolated workers aren't very useful if they can't collaborate. This chapter introduces **channels**, Go's elegant solution for goroutine communication.
+In the previous chapter, you learned how to create goroutines independent threads of execution that can run concurrently. But isolated workers aren't very useful if they can't collaborate. This chapter introduces **channels**, Go's elegant solution for goroutine communication.
 
 **Why channels matter in real-world systems:**
 
@@ -29,7 +29,7 @@ In the previous chapter, you learned how to create goroutines—independent thre
 - A rate limiter needs to coordinate access to a shared resource
 - A graceful shutdown system must signal all workers to stop
 
-Without channels, you'd resort to shared memory protected by locks—error-prone, hard to reason about, and a source of subtle bugs. Channels provide a higher-level abstraction that makes concurrent programming safer and more intuitive.
+Without channels, you'd resort to shared memory protected by locks error-prone, hard to reason about, and a source of subtle bugs. Channels provide a higher-level abstraction that makes concurrent programming safer and more intuitive.
 
 ---
 
@@ -39,7 +39,7 @@ Without channels, you'd resort to shared memory protected by locks—error-prone
 
 ![Go blog diagram 1](/diagrams/go-blogs/goroutine-communication/diagram-01.png)
 
-Before understanding channels, let's see why they exist. Traditional concurrent programming uses shared memory—multiple threads access the same variables. This seems simple until you realize the dangers.
+Before understanding channels, let's see why they exist. Traditional concurrent programming uses shared memory multiple threads access the same variables. This seems simple until you realize the dangers.
 
 Consider two threads trying to increment a counter:
 
@@ -92,8 +92,8 @@ Key characteristics:
 - **Blocking by default**: Sends wait for receivers; receives wait for senders.
 
 The directional operators are intuitive:
-- `ch <- value` — Arrow points *into* the channel (send)
-- `value := <-ch` — Arrow points *out of* the channel (receive)
+- `ch <- value`   Arrow points *into* the channel (send)
+- `value := <-ch`   Arrow points *out of* the channel (receive)
 
 ---
 
@@ -103,7 +103,7 @@ The directional operators are intuitive:
 
 ### How Unbuffered Channels Work
 
-An unbuffered channel (the default) has no storage capacity. When you send a value, the sender blocks until another goroutine receives it. This creates a **synchronization point**—the sender and receiver must meet at the channel simultaneously.
+An unbuffered channel (the default) has no storage capacity. When you send a value, the sender blocks until another goroutine receives it. This creates a **synchronization point** the sender and receiver must meet at the channel simultaneously.
 
 ```go
 // Filename: basic_channel.go
@@ -234,7 +234,7 @@ func main() {
     // Create a channel that can buffer 3 values
     ch := make(chan int, 3)
 
-    // These sends don't block—buffer has room
+    // These sends don't block buffer has room
     ch <- 1
     ch <- 2
     ch <- 3
@@ -261,19 +261,19 @@ Sent 3 values without blocking
 
 ### Buffer Dynamics
 
-A buffered channel behaves like a queue (FIFO—first in, first out):
+A buffered channel behaves like a queue (FIFO first in, first out):
 
 ```
 Buffer capacity: 3
 State: [empty] [empty] [empty]
 
-Send 10: [10] [empty] [empty]      — no blocking
-Send 20: [10] [20] [empty]         — no blocking
-Send 30: [10] [20] [30]            — no blocking
-Send 40:                            — BLOCKS (buffer full)
+Send 10: [10] [empty] [empty]        no blocking
+Send 20: [10] [20] [empty]           no blocking
+Send 30: [10] [20] [30]              no blocking
+Send 40:                              BLOCKS (buffer full)
 
 Receive: returns 10, buffer becomes [20] [30] [empty]
-Send 40: [20] [30] [40]            — now succeeds
+Send 40: [20] [30] [40]              now succeeds
 ```
 
 ### When to Use Buffered vs Unbuffered
@@ -391,7 +391,7 @@ Received: 5
 Done receiving
 ```
 
-The `range` loop handles the closing detection automatically—cleaner than explicit comma-ok checks in a loop.
+The `range` loop handles the closing detection automatically cleaner than explicit comma-ok checks in a loop.
 
 ### Who Should Close?
 
@@ -416,7 +416,7 @@ Real programs often need to handle multiple channels. Maybe you're waiting for:
 - A timeout signal
 - A cancellation signal
 
-You can't just read from one channel—you might miss messages from others.
+You can't just read from one channel you might miss messages from others.
 
 ### The Select Statement
 
@@ -548,7 +548,7 @@ var sendOnly chan<- int = ch  // OK
 var recvOnly <-chan int = ch  // OK
 ```
 
-But not vice versa—once restricted, you can't get back to bidirectional.
+But not vice versa once restricted, you can't get back to bidirectional.
 
 ---
 
@@ -731,7 +731,7 @@ for v := range ch {  // Blocks forever after receiving 5
 ```go
 // BROKEN: Deadlock
 ch := make(chan int)
-ch <- 1  // Blocks forever—no receiver
+ch <- 1  // Blocks forever no receiver
 fmt.Println(<-ch)  // Never reached
 ```
 
@@ -805,7 +805,7 @@ Each channel has overhead (~96 bytes on 64-bit systems, plus buffer storage). Fo
 
 - **Only senders should close**: Closing is a broadcast signal that no more data is coming.
 
-**What's next:** Channels handle communication, but what about protecting shared state that doesn't transfer ownership? The next chapter explores the `sync` package—mutexes, wait groups, and other primitives for cases where channels aren't the best fit.
+**What's next:** Channels handle communication, but what about protecting shared state that doesn't transfer ownership? The next chapter explores the `sync` package mutexes, wait groups, and other primitives for cases where channels aren't the best fit.
 
 ---
 

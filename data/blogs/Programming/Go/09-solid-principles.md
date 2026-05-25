@@ -18,7 +18,7 @@ readtime: "30"
 
 Every developer knows *that* codebase. The one where changing a single line breaks three unrelated features. Where adding a feature requires modifying files across ten packages. Where testing means testing everything because nothing is isolated. Where new developers spend weeks just learning how to make a simple change.
 
-These codebases don't start bad. They rot slowly through thousands of small decisions—shortcuts, tight coupling, responsibilities that blur. The pattern is so common it has a name: technical debt. And like financial debt, it compounds.
+These codebases don't start bad. They rot slowly through thousands of small decisions shortcuts, tight coupling, responsibilities that blur. The pattern is so common it has a name: technical debt. And like financial debt, it compounds.
 
 SOLID principles are five guidelines that prevent this rot. They're not Go-specific, but Go's design philosophy makes them particularly natural to apply. This chapter translates these principles into idiomatic Go.
 

@@ -16,9 +16,9 @@ readtime: "50"
 
 ## 🔥 The Problem
 
-We built a web crawler that discovered 10 billion URLs. Before fetching a new URL, we needed to check if we'd already crawled it. The naive approach—store all URLs in a hash set—required 640 GB of memory (assuming 64-byte average URL length).
+We built a web crawler that discovered 10 billion URLs. Before fetching a new URL, we needed to check if we'd already crawled it. The naive approach store all URLs in a hash set required 640 GB of memory (assuming 64-byte average URL length).
 
-We couldn't afford 640 GB of RAM on every crawler instance. We tried moving the set to Redis, but with 100,000 URL lookups per second, the network latency became the bottleneck. Checking against a database was even slower—10ms per lookup meant only 100 lookups per second.
+We couldn't afford 640 GB of RAM on every crawler instance. We tried moving the set to Redis, but with 100,000 URL lookups per second, the network latency became the bottleneck. Checking against a database was even slower 10ms per lookup meant only 100 lookups per second.
 
 Meanwhile, URLs kept arriving faster than we could check them. The queue grew. The crawl fell behind. Some URLs were fetched multiple times because the "seen" check was too slow. We were wasting bandwidth, annoying webmasters, and missing new content.
 
@@ -44,11 +44,11 @@ Meanwhile, URLs kept arriving faster than we could check them. The queue grew. T
 
 Burton Bloom invented the Bloom filter in 1970 while working on spell-checking. The problem was similar: checking if a word was in a large dictionary without loading the entire dictionary into memory.
 
-His insight was radical: instead of storing items, store their "shadows"—hash positions in a bit array. You can't reconstruct what was stored, but you can check if something was probably stored. The space savings were dramatic.
+His insight was radical: instead of storing items, store their "shadows" hash positions in a bit array. You can't reconstruct what was stored, but you can check if something was probably stored. The space savings were dramatic.
 
 ### Database Systems (1980s-present)
 
-LSM-tree databases like LevelDB, RocksDB, Cassandra, and HBase use Bloom filters to avoid unnecessary disk reads. Each SSTable (sorted string table) has an associated Bloom filter. Before reading a file from disk to find a key, the database checks the Bloom filter. A negative result means the key is definitely not in that file—saving an I/O operation.
+LSM-tree databases like LevelDB, RocksDB, Cassandra, and HBase use Bloom filters to avoid unnecessary disk reads. Each SSTable (sorted string table) has an associated Bloom filter. Before reading a file from disk to find a key, the database checks the Bloom filter. A negative result means the key is definitely not in that file saving an I/O operation.
 
 This single optimization can reduce disk reads by 10x or more for workloads with many point lookups.
 
@@ -1305,7 +1305,7 @@ Probabilistic data structures trade small, controlled inaccuracy for dramatic im
 - Cache systems (check before fetching)
 - Stream processing (approximate counting)
 
-Sometimes "probably yes" is good enough—especially when the alternative is expensive certainty.
+Sometimes "probably yes" is good enough especially when the alternative is expensive certainty.
 
 ---
 
@@ -1315,7 +1315,7 @@ Sometimes "probably yes" is good enough—especially when the alternative is exp
 
 Exceeding capacity is a common operational challenge. The filter continues to work but with degraded accuracy.
 
-**The degradation curve**: As items exceed capacity, the false positive rate rises sharply. At 2x capacity, FPR roughly squares (1% becomes ~1%). At 3x capacity, it becomes essentially useless—most lookups return false positives.
+**The degradation curve**: As items exceed capacity, the false positive rate rises sharply. At 2x capacity, FPR roughly squares (1% becomes ~1%). At 3x capacity, it becomes essentially useless most lookups return false positives.
 
 **Monitoring is essential**: Track the fill ratio (percentage of bits set to 1). Alert when fill ratio exceeds 50%. At 50% fill, you're at optimal operation. Above 50%, FPR increases faster than linearly.
 
@@ -1325,7 +1325,7 @@ Exceeding capacity is a common operational challenge. The filter continues to wo
 
 **Adaptive sizing**: Monitor actual item rates and auto-scale. If you expect 1 million items but see 2 million arriving, allocate a 2x larger filter for the next period.
 
-**Accept degradation**: For some applications, higher FPR is acceptable. A web crawler with 5% FPR instead of 1% just skips a few more new URLs—annoying but not catastrophic.
+**Accept degradation**: For some applications, higher FPR is acceptable. A web crawler with 5% FPR instead of 1% just skips a few more new URLs annoying but not catastrophic.
 
 ### 2. In a distributed system, each node might have its own Bloom filter. How do you synchronize or combine them?
 
@@ -1347,7 +1347,7 @@ Distributed Bloom filters face synchronization challenges but have useful proper
 
 The overestimate guarantee shapes which applications Count-Min Sketch fits.
 
-**Good fit: Rate limiting**. If you're limiting users to 100 requests per minute, overestimating is safe. A user with 95 requests appears to have 97—you don't accidentally allow them 105. The worst case is falsely rate-limiting a user slightly early.
+**Good fit: Rate limiting**. If you're limiting users to 100 requests per minute, overestimating is safe. A user with 95 requests appears to have 97 you don't accidentally allow them 105. The worst case is falsely rate-limiting a user slightly early.
 
 **Good fit: Heavy hitters detection**. Finding the top-K most frequent items. Overestimating some items' counts means you might include items that aren't quite in the top-K, but you won't miss items that are. False positives in the candidate set are filtered by exact counting.
 
@@ -1371,7 +1371,7 @@ Insertion failures indicate the filter is too full for its configuration. Severa
 
 **Approximate deletion**: Identify items that can be deleted (expired sessions, old cache entries) and remove them. This makes room for new items. Requires knowing which items are safe to delete.
 
-**Load shedding**: If the filter is full and the item isn't critical, drop it. For caching use cases, dropping an item means a cache miss—expensive but not incorrect.
+**Load shedding**: If the filter is full and the item isn't critical, drop it. For caching use cases, dropping an item means a cache miss expensive but not incorrect.
 
 **Multiple filters**: Use multiple smaller filters instead of one large one. Round-robin insertions across filters. If one filter fails, try another. Lookups check all filters.
 
@@ -1385,9 +1385,9 @@ The key is expecting and planning for insertion failures rather than treating th
 
 Security applications require careful consideration of error costs.
 
-**False positives (blocking legitimate)**: Annoys users. Generates support tickets. Might cause business loss. Users might disable the protection. Generally recoverable—user can retry or report.
+**False positives (blocking legitimate)**: Annoys users. Generates support tickets. Might cause business loss. Users might disable the protection. Generally recoverable user can retry or report.
 
-**False negatives (missing threats)**: Security breach. Data loss. Legal liability. Reputation damage. Often irrecoverable—the damage is done by the time you notice.
+**False negatives (missing threats)**: Security breach. Data loss. Legal liability. Reputation damage. Often irrecoverable the damage is done by the time you notice.
 
 **Asymmetric cost suggests low FPR**: If false negatives cost $1M and false positives cost $100, spend more on reducing false positives until marginal cost equals marginal benefit. In practice, this often means 0.001% FPR or lower.
 
@@ -1395,11 +1395,11 @@ Security applications require careful consideration of error costs.
 
 **Temporal consideration**: New threats need to be added immediately. The filter should support rapid updates. Consider a separate "hot" filter for recent threats, merged periodically into the main filter.
 
-**User impact mitigation**: For blocked items, provide an appeals process. Log blocked requests for analysis. If blocking rate suddenly spikes, investigate—might indicate a filter bug.
+**User impact mitigation**: For blocked items, provide an appeals process. Log blocked requests for analysis. If blocking rate suddenly spikes, investigate might indicate a filter bug.
 
 **Audit and measurement**: Regularly sample blocked and allowed requests. Manually verify a subset to estimate actual false positive and false negative rates. Don't rely only on theoretical FPR.
 
-### 6. Bloom filters can't enumerate their contents—you can only query specific items. When is this limitation acceptable, and when does it require a different data structure?
+### 6. Bloom filters can't enumerate their contents you can only query specific items. When is this limitation acceptable, and when does it require a different data structure?
 
 The non-enumerable property is fundamental to Bloom filters' space efficiency.
 
@@ -1424,7 +1424,7 @@ The tradeoff is fundamental: space efficiency vs. recoverability. Bloom filters 
 
 Testing probabilistic structures requires statistical approaches.
 
-**Property-based testing**: Generate random inputs, verify invariants hold. "No false negatives" is a hard invariant—test that any item added is always found. Generate millions of test cases.
+**Property-based testing**: Generate random inputs, verify invariants hold. "No false negatives" is a hard invariant test that any item added is always found. Generate millions of test cases.
 
 **Statistical testing for FPR**: Add n items. Test m random items not added. Count false positives. FPR should be within statistical bounds of expected value. Use chi-squared or similar tests.
 
@@ -1460,7 +1460,7 @@ Bloom filter helps when: B < (1-p)×(1-f)×E
 
 **When Bloom filter hurts**:
 - B ≈ E (operation isn't much more expensive than Bloom check)
-- p is high (most keys exist—Bloom filter always says yes)
+- p is high (most keys exist Bloom filter always says yes)
 - E is very fast (in-memory hash table, already O(1))
 
 **Example where it helps**: E = 10ms disk read, B = 1μs Bloom check, p = 0.1, f = 0.01. Without Bloom: 10ms average. With Bloom: 0.001ms + 0.1×10ms + 0.9×0.01×10ms = 1.09ms. 9x speedup.

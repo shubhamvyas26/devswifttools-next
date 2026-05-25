@@ -53,7 +53,7 @@ The evolution of geo-distributed architecture follows business growth:
 | **Global** | Active-Active (2 regions) | 99.99% | 50-150ms | High |
 | **Hyperscale** | Active-Active (3+ regions) | 99.999% | 50-80ms | Very High |
 
-**Key insight from Google's Spanner paper**: The physics of latency cannot be overcome—we can only move computation closer to users. True global consistency requires either accepting latency (synchronous replication) or complexity (conflict resolution).
+**Key insight from Google's Spanner paper**: The physics of latency cannot be overcome we can only move computation closer to users. True global consistency requires either accepting latency (synchronous replication) or complexity (conflict resolution).
 
 **Evolution of Netflix's architecture:**
 - 2008: Single datacenter, 2 hours to recover from failure
@@ -1705,13 +1705,13 @@ type RegionStatus struct {
 
 ## 📝 Summary
 
-Multi-region architecture provides latency reduction, high availability, and compliance capabilities—but at the cost of significant complexity.
+Multi-region architecture provides latency reduction, high availability, and compliance capabilities but at the cost of significant complexity.
 
 **Key concepts:**
 
 1. **Start simple**: Active-passive provides DR without conflict resolution complexity
 
-2. **Latency math**: You cannot beat physics—50-200ms cross-region is unavoidable
+2. **Latency math**: You cannot beat physics 50-200ms cross-region is unavoidable
 
 3. **Replication lag**: All multi-region systems deal with eventual consistency; design for it
 
@@ -1719,7 +1719,7 @@ Multi-region architecture provides latency reduction, high availability, and com
 
 5. **Failover automation**: Automate detection, but consider manual approval for failover
 
-6. **Testing is critical**: Untested failover is no failover—run regular drills
+6. **Testing is critical**: Untested failover is no failover run regular drills
 
 **When to go multi-region:**
 - Global user base with latency requirements
@@ -1841,7 +1841,7 @@ Tools: AWS DMS, Debezium for CDC, custom verification scripts.
 **Answer:** CRDT corruption recovery:
 - **Detect**: Monitor for impossible states (negative counters, invalid merges)
 - **Isolate**: Stop replication from corrupted region
-- **Assess**: Determine scope—how many records affected?
+- **Assess**: Determine scope how many records affected?
 - **Options**:
   - **Reset from replica**: If one region is clean, rebuild from there
   - **Point-in-time recovery**: Restore from backup before corruption

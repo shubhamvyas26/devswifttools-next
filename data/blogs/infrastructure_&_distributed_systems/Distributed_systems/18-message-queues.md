@@ -16,9 +16,9 @@ readtime: "50"
 
 ## 🔥 The Problem
 
-Your e-commerce checkout service makes synchronous calls to payment, inventory, shipping, and notification services. A single checkout takes 2.3 seconds—500ms to payment, 300ms to inventory, 800ms to shipping estimation, 700ms to email service. But that's the happy path.
+Your e-commerce checkout service makes synchronous calls to payment, inventory, shipping, and notification services. A single checkout takes 2.3 seconds 500ms to payment, 300ms to inventory, 800ms to shipping estimation, 700ms to email service. But that's the happy path.
 
-When the email service is slow (3 seconds), checkout takes 5.1 seconds. When it's down, checkout fails entirely. Your customers see errors for a service they don't even care about immediately—they just want confirmation that payment worked.
+When the email service is slow (3 seconds), checkout takes 5.1 seconds. When it's down, checkout fails entirely. Your customers see errors for a service they don't even care about immediately they just want confirmation that payment worked.
 
 **The synchronous coupling problem:**
 
@@ -1604,7 +1604,7 @@ Message queues decouple services by enabling asynchronous communication. Produce
 
 1. **Visibility timeout**: Messages become invisible during processing; return to queue if not acknowledged
 
-2. **At-least-once delivery**: Default guarantee—consumers must be idempotent
+2. **At-least-once delivery**: Default guarantee consumers must be idempotent
 
 3. **Dead letter queues**: Store failed messages for inspection and replay
 
@@ -1639,7 +1639,7 @@ Solutions:
 - **Idempotency**: Make the consumer idempotent so duplicates are safe
 - **Break up work**: Split long operations into smaller messages
 
-Best practice: Combine visibility extension with idempotency—never rely solely on timeout.
+Best practice: Combine visibility extension with idempotency never rely solely on timeout.
 
 ### 2. You're processing 10,000 messages per second, but your DLQ is growing at 100 messages per second. How do you diagnose and fix this?
 
@@ -1659,7 +1659,7 @@ Common causes and fixes:
 
 ### 3. Two consumers receive the same message ID but with different content. How is this possible, and how do you prevent it?
 
-**Answer:** This indicates message ID reuse—the producer is generating duplicate IDs for different messages.
+**Answer:** This indicates message ID reuse the producer is generating duplicate IDs for different messages.
 
 Causes:
 - Weak ID generation (timestamp-based collision)

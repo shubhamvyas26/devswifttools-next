@@ -13,7 +13,7 @@ readtime: "45"
 
 ## Introduction
 
-Redis is often described as "just a cache," but that undersells what is actually one of the most elegantly engineered pieces of systems software. Understanding Redis at the architectural level transforms how you use it—from a black-box cache to a predictable, tunable component in your distributed system.
+Redis is often described as "just a cache," but that undersells what is actually one of the most elegantly engineered pieces of systems software. Understanding Redis at the architectural level transforms how you use it from a black-box cache to a predictable, tunable component in your distributed system.
 
 This guide goes beyond the documentation. We'll examine why Redis achieves sub-millisecond latencies, how its data structures are implemented, and what actually happens during persistence and failover.
 
@@ -23,7 +23,7 @@ This guide goes beyond the documentation. We'll examine why Redis achieves sub-m
 
 ### The Core Abstraction
 
-Redis is an **in-memory data structure server**. Not just a key-value store—a server that exposes rich data structures (strings, hashes, lists, sets, sorted sets, streams, hyperloglogs) with atomic operations.
+Redis is an **in-memory data structure server**. Not just a key-value store a server that exposes rich data structures (strings, hashes, lists, sets, sorted sets, streams, hyperloglogs) with atomic operations.
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -934,4 +934,4 @@ Understanding these internals helps you:
 - Troubleshoot performance issues
 - Make informed trade-offs
 
-Redis is not magic—it's carefully engineered. Knowing how it works makes you a better engineer.
+Redis is not magic it's carefully engineered. Knowing how it works makes you a better engineer.

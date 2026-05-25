@@ -20,7 +20,7 @@ readtime: "55"
 
 It's 2:47 AM on a Saturday. Our e-commerce platform suddenly shows a 500% increase in error rates. The payment service is failing, orders aren't processing, and customer support is being flooded with complaints. Revenue loss is estimated at $50,000 per minute.
 
-The on-call engineer is paged but has never seen this type of failure before. Multiple teams start investigating simultaneously without coordination. Some attempt fixes that make things worse. Communication breaks down—the executive team is asking for updates that no one has time to provide. After 47 minutes of chaos, someone discovers the root cause was a misconfigured database connection pool, but by then we've lost $2.3 million in revenue and significant customer trust.
+The on-call engineer is paged but has never seen this type of failure before. Multiple teams start investigating simultaneously without coordination. Some attempt fixes that make things worse. Communication breaks down the executive team is asking for updates that no one has time to provide. After 47 minutes of chaos, someone discovers the root cause was a misconfigured database connection pool, but by then we've lost $2.3 million in revenue and significant customer trust.
 
 **The core challenges we face**:
 
@@ -32,13 +32,13 @@ The on-call engineer is paged but has never seen this type of failure before. Mu
 6. **No rollback plan**: Teams hesitated to take action without clear rollback procedures
 7. **Post-incident learning**: The same type of incident had occurred before but wasn't properly documented
 
-Incident response isn't about preventing all failures—it's about handling them effectively when they inevitably occur.
+Incident response isn't about preventing all failures it's about handling them effectively when they inevitably occur.
 
 ---
 
 ## 💡 Inspiration
 
-The evolution of incident response practices draws from military command-and-control, aviation safety, and nuclear plant operations—all domains where failures have severe consequences.
+The evolution of incident response practices draws from military command-and-control, aviation safety, and nuclear plant operations all domains where failures have severe consequences.
 
 **The NASA approach** to incident management emerged from the Apollo program. After the Apollo 1 fire in 1967, NASA developed rigorous incident response procedures including clear command structures, documented procedures, and mandatory post-incident reviews. These practices saved Apollo 13's crew when disaster struck.
 
@@ -2898,7 +2898,7 @@ The key principles are:
 
 ### 1. How do you balance alert sensitivity with alert fatigue?
 
-Alert fatigue is one of the most insidious problems in operations. When on-call engineers receive too many alerts, they start ignoring them—including the real ones.
+Alert fatigue is one of the most insidious problems in operations. When on-call engineers receive too many alerts, they start ignoring them including the real ones.
 
 **The core tension**: Too sensitive means false positives (alert fatigue). Too loose means missing real issues (delayed detection).
 
@@ -3138,7 +3138,7 @@ Improving incident response requires measuring current performance and tracking 
 
 **Improvement approaches**:
 - **Incident reviews**: Regular (weekly/monthly) review of recent incidents with engineering leadership.
-- **Trend analysis**: Look for patterns—same service repeatedly? Same time of day? Same team?
+- **Trend analysis**: Look for patterns same service repeatedly? Same time of day? Same team?
 - **Action item themes**: Are similar actions being created repeatedly? That's a systemic issue.
 - **Benchmarking**: Compare metrics to industry standards or peer companies.
 
