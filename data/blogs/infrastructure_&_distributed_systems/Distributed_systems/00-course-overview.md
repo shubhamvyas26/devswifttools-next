@@ -2,7 +2,7 @@
 
 ## From Fundamentals to Production Systems
 
-A comprehensive 43-part course covering distributed systems from absolute basics to advanced production patterns. Designed for backend engineers, FAANG interview preparation, and engineers building high-scale systems. Written in a narrative book style that explains concepts thoroughly with real-world context.
+A comprehensive 47-part course covering distributed systems from absolute basics to advanced production patterns. Designed for backend engineers, FAANG interview preparation, and engineers building high-scale systems. Written in a narrative book style that explains concepts thoroughly with real-world context.
 
 ---
 
@@ -81,7 +81,15 @@ A comprehensive 43-part course covering distributed systems from absolute basics
 | 40 | Performance Tuning | Profiling, bottlenecks, caching, optimization |
 | 41 | Security | mTLS, authorization, secrets, encryption |
 
-### Part 9: Mastery (Modules 42-43)
+### Part 9: Observability & Operations (Modules 44-47)
+| Module | Topic | Key Concepts |
+|--------|-------|--------------|
+| 44 | Logging and Log Aggregation | Structured logging, ELK, Loki, correlation IDs |
+| 45 | Metrics and Monitoring | Prometheus, Grafana, SLOs, alerting |
+| 46 | Service Discovery | DNS, Consul, etcd, Kubernetes discovery |
+| 47 | Configuration Management | Feature flags, secrets, dynamic config |
+
+### Part 10: Mastery (Modules 42-43)
 | Module | Topic | Content |
 |--------|-------|---------|
 | 42 | System Design Case Studies | URL shortener, cache, queue, search, payments |
@@ -99,7 +107,7 @@ This course is written as a **book**, not a reference manual. Each chapter:
 - **Discusses tradeoffs** rather than prescribing solutions
 - **Prepares you for real-world decisions**, not just interviews
 
-Early chapters (1-30) include Go code examples for practical implementation. Later chapters (31-43) focus on conceptual depth with narrative explanations.
+Early chapters (1-30) include Go code examples for practical implementation. Advanced chapters (31-43) focus on conceptual depth with narrative explanations. The new observability modules (44-47) combine deep technical content with comprehensive Go implementations.
 
 ---
 
