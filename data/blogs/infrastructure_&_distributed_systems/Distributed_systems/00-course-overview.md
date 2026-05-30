@@ -1,3 +1,14 @@
+---
+title: "Distributed Systems: Complete Course Overview"
+description: "A comprehensive 47-part course covering distributed systems from fundamentals to production patterns for backend engineers and FAANG interview preparation"
+date: "2026-05-30"
+author: "DevSwiftTools"
+category: "Infrastructure & Distributed Systems"
+tags: ["distributed-systems", "backend", "scalability", "course", "system-design"]
+difficulty: "Beginner"
+readtime: "15"
+---
+
 # Distributed Systems: Complete Course
 
 ## From Fundamentals to Production Systems

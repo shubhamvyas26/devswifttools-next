@@ -97,10 +97,9 @@ export function getAllBlogs(): BlogStructure {
           })
         })
 
-        // Sort by date (newest first)
+        // Sort by slug in ascending order (00, 01, 02...)
         structure[topic][category].sort((a, b) => {
-          if (!a.date || !b.date) return 0
-          return new Date(b.date).getTime() - new Date(a.date).getTime()
+          return a.slug.localeCompare(b.slug, undefined, { numeric: true, sensitivity: 'base' })
         })
       } else if (hasSubdirectories) {
         // This category has subcategories
@@ -132,10 +131,9 @@ export function getAllBlogs(): BlogStructure {
             })
           })
 
-          // Sort by date (newest first)
+          // Sort by slug in ascending order (00, 01, 02...)
           structure[topic][subcategoryKey].sort((a, b) => {
-            if (!a.date || !b.date) return 0
-            return new Date(b.date).getTime() - new Date(a.date).getTime()
+            return a.slug.localeCompare(b.slug, undefined, { numeric: true, sensitivity: 'base' })
           })
         })
       }
