@@ -8,7 +8,6 @@ tags: ["system-design", "banking", "npcI", "rbi", "upi", "fintech", "interview-p
 difficulty: "Intermediate"
 readtime: "25"
 ---
-
 # The Complete Guide to Indian Banking and Payment Systems Engineering
 
 ## A Technical Reference for Software Engineers, Architects, and FinTech Professionals
@@ -3342,4 +3341,2667 @@ CREATE TABLE upi_mandates (
 
 ---
 
-This completes Part 3 (Core Banking) and begins Part 4 (Payment Rails). The document continues with detailed coverage of IMPS, NEFT, RTGS, Cards, NACH, and international remittance.
+# Chapter 5: IMPS - Immediate Payment Service
+
+## 5.1 What is IMPS?
+
+IMPS (Immediate Payment Service) is a real-time interbank electronic fund transfer system launched by NPCI in November 2010. It was India's first 24x7x365 instant payment system, predating UPI by six years.
+
+While UPI has largely overshadowed IMPS for retail payments, IMPS remains critical infrastructure because:
+- UPI uses IMPS rails for the actual fund transfer
+- IMPS supports higher transaction limits (up to ₹5 lakhs vs ₹1 lakh for UPI)
+- IMPS works without smartphone apps via USSD and SMS
+- Many corporate and B2B payments still use IMPS directly
+
+## 5.2 IMPS Architecture
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                        IMPS ARCHITECTURE                             │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│   ┌─────────────┐                              ┌─────────────┐      │
+│   │   Sender    │                              │  Receiver   │      │
+│   │   Customer  │                              │  Customer   │      │
+│   └──────┬──────┘                              └──────▲──────┘      │
+│          │                                            │              │
+│          ▼                                            │              │
+│   ┌─────────────┐                              ┌─────────────┐      │
+│   │   Sender    │                              │  Receiver   │      │
+│   │   Bank      │                              │   Bank      │      │
+│   │   (Remitter)│                              │(Beneficiary)│      │
+│   └──────┬──────┘                              └──────▲──────┘      │
+│          │                                            │              │
+│          │         ┌─────────────────────┐           │              │
+│          └────────▶│        NPCI         │───────────┘              │
+│                    │   IMPS SWITCH       │                          │
+│                    │                     │                          │
+│                    │  • Message Routing  │                          │
+│                    │  • Validation       │                          │
+│                    │  • Settlement       │                          │
+│                    └─────────────────────┘                          │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+## 5.3 IMPS Identifiers
+
+IMPS supports multiple ways to identify the beneficiary:
+
+### MMID (Mobile Money Identifier)
+```
+MMID: 7-digit number issued by bank
+Format: First 4 digits = Bank identifier, Last 3 digits = Unique number
+
+Example: 9876543
+- 9876 = HDFC Bank identifier
+- 543 = Customer's unique number within HDFC
+
+Registration: Customer links mobile number with bank account
+Result: Bank issues MMID for that mobile + account combination
+```
+
+### Account Number + IFSC
+```
+Account Number: Bank account number
+IFSC: Indian Financial System Code (11 characters)
+
+Example:
+Account: 50100123456789
+IFSC: HDFC0001234
+
+IFSC Format: AAAA0BBBBBB
+- AAAA = Bank code (4 letters)
+- 0 = Reserved (always 0)
+- BBBBBB = Branch code (6 characters)
+```
+
+### Aadhaar Number
+```
+Aadhaar: 12-digit unique identity number
+Requires: Aadhaar linked to bank account via NPCI mapper
+
+Example: 1234-5678-9012
+```
+
+## 5.4 IMPS Transaction Flow
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                    IMPS TRANSACTION FLOW                             │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  SENDER                NPCI                    BENEFICIARY          │
+│  BANK                  IMPS                    BANK                 │
+│    │                    │                         │                  │
+│    │  1. Transfer       │                         │                  │
+│    │     Request        │                         │                  │
+│    │───────────────────▶│                         │                  │
+│    │                    │                         │                  │
+│    │                    │  2. Route to            │                  │
+│    │                    │     Beneficiary Bank    │                  │
+│    │                    │────────────────────────▶│                  │
+│    │                    │                         │                  │
+│    │                    │                         │  3. Credit       │
+│    │                    │                         │     Account      │
+│    │                    │                         │     ───────      │
+│    │                    │                         │                  │
+│    │                    │  4. Credit              │                  │
+│    │                    │     Confirmation        │                  │
+│    │                    │◀────────────────────────│                  │
+│    │                    │                         │                  │
+│    │  5. Debit Account  │                         │                  │
+│    │     + Response     │                         │                  │
+│    │◀───────────────────│                         │                  │
+│    │                    │                         │                  │
+│    │  ═══════════════════════════════════════════│                  │
+│    │           SETTLEMENT (via RBI)              │                  │
+│    │  ═══════════════════════════════════════════│                  │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+## 5.5 IMPS Message Format
+
+```xml
+<!-- IMPS Transfer Request -->
+<IMPS>
+  <Header>
+    <MsgId>HDFC20240115123456789012</MsgId>
+    <OrgId>HDFC</OrgId>
+    <CreDtTm>2024-01-15T14:30:00</CreDtTm>
+    <MsgType>TRANSFER_REQ</MsgType>
+  </Header>
+  <Transaction>
+    <TxnId>HDFC240115143000123456</TxnId>
+    <TxnType>P2P</TxnType>
+    <Amount>10000.00</Amount>
+    <Currency>INR</Currency>
+  </Transaction>
+  <Remitter>
+    <AccountNo>50100123456789</AccountNo>
+    <IFSC>HDFC0001234</IFSC>
+    <Name>RAHUL SHARMA</Name>
+    <Mobile>9876543210</Mobile>
+  </Remitter>
+  <Beneficiary>
+    <AccountNo>026291800001234</AccountNo>
+    <IFSC>YESB0000262</IFSC>
+    <Name>PRIYA PATEL</Name>
+    <Mobile>9876543211</Mobile>
+  </Beneficiary>
+  <Purpose>
+    <Code>00</Code>
+    <Narration>Gift transfer</Narration>
+  </Purpose>
+</IMPS>
+```
+
+## 5.6 IMPS Response Codes
+
+```sql
+-- IMPS Response Code Reference
+CREATE TABLE imps_response_codes (
+    response_code   VARCHAR(3) PRIMARY KEY,
+    description     VARCHAR(200),
+    category        VARCHAR(50),
+    action          VARCHAR(100)
+);
+
+INSERT INTO imps_response_codes VALUES
+('00', 'Transaction successful', 'SUCCESS', 'None'),
+('01', 'Request in progress', 'PENDING', 'Wait and retry'),
+('02', 'Invalid beneficiary', 'FAILURE', 'Verify account details'),
+('03', 'Invalid MMID', 'FAILURE', 'Verify MMID'),
+('04', 'Invalid mobile number', 'FAILURE', 'Verify mobile'),
+('05', 'Account blocked/frozen', 'FAILURE', 'Contact bank'),
+('06', 'Insufficient funds', 'FAILURE', 'Check balance'),
+('07', 'Transaction limit exceeded', 'FAILURE', 'Reduce amount'),
+('08', 'Invalid IFSC', 'FAILURE', 'Verify IFSC code'),
+('09', 'Beneficiary bank unavailable', 'FAILURE', 'Retry later'),
+('10', 'Transaction timeout', 'PENDING', 'Check status'),
+('11', 'Duplicate transaction', 'FAILURE', 'Transaction already processed'),
+('12', 'Invalid account number', 'FAILURE', 'Verify account number'),
+('91', 'Beneficiary bank not reachable', 'FAILURE', 'Retry later'),
+('92', 'Invalid transaction', 'FAILURE', 'Contact support'),
+('96', 'System error', 'FAILURE', 'Retry later');
+```
+
+## 5.7 IMPS Settlement
+
+IMPS uses deferred net settlement through NPCI:
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                    IMPS SETTLEMENT CYCLE                             │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  Settlement Windows (Multiple per day):                             │
+│                                                                      │
+│  Window 1: 00:00 - 08:00  → Settlement at 08:30                    │
+│  Window 2: 08:00 - 11:00  → Settlement at 11:30                    │
+│  Window 3: 11:00 - 14:00  → Settlement at 14:30                    │
+│  Window 4: 14:00 - 17:00  → Settlement at 17:30                    │
+│  Window 5: 17:00 - 20:00  → Settlement at 20:30                    │
+│  Window 6: 20:00 - 00:00  → Settlement at 08:30 (next day)         │
+│                                                                      │
+│  Settlement Process:                                                 │
+│  1. NPCI calculates net positions for each bank                     │
+│  2. Net debit banks fund their settlement account                   │
+│  3. NPCI initiates multilateral netting via RBI                     │
+│  4. RBI debits/credits bank settlement accounts                     │
+│  5. Settlement confirmation sent to all banks                       │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+```sql
+-- IMPS Settlement Position Calculation
+CREATE TABLE imps_settlement_position (
+    settlement_id       VARCHAR(30) PRIMARY KEY,
+    settlement_window   INTEGER NOT NULL,
+    settlement_date     DATE NOT NULL,
+    bank_code           VARCHAR(10) NOT NULL,
+    total_outward       DECIMAL(18,2) DEFAULT 0,
+    total_inward        DECIMAL(18,2) DEFAULT 0,
+    net_position        DECIMAL(18,2) GENERATED ALWAYS AS
+                        (total_inward - total_outward) STORED,
+    transaction_count   INTEGER DEFAULT 0,
+    status              VARCHAR(20) DEFAULT 'PENDING',
+    settled_at          TIMESTAMP
+);
+
+-- Example: Calculate net positions
+SELECT
+    bank_code,
+    SUM(CASE WHEN direction = 'OUTWARD' THEN amount ELSE 0 END) as total_outward,
+    SUM(CASE WHEN direction = 'INWARD' THEN amount ELSE 0 END) as total_inward,
+    SUM(CASE WHEN direction = 'INWARD' THEN amount ELSE -amount END) as net_position
+FROM imps_transactions
+WHERE settlement_window = 3
+  AND settlement_date = '2024-01-15'
+  AND status = 'SUCCESS'
+GROUP BY bank_code;
+```
+
+## 5.8 IMPS vs UPI Comparison
+
+| Feature | IMPS | UPI |
+|---------|------|-----|
+| Launch Year | 2010 | 2016 |
+| Transaction Limit | ₹5,00,000 | ₹1,00,000 |
+| Identifier | Account+IFSC, MMID, Aadhaar | VPA |
+| Channel | Net Banking, Mobile, USSD | App only |
+| Collect Request | No | Yes |
+| QR Support | Limited | Full |
+| Merchant Payments | Limited | Extensive |
+| API Access | Bank APIs | PSP APIs |
+| International | No | Expanding |
+
+## 5.9 IMPS Database Schema
+
+```sql
+-- Core IMPS Transaction Table
+CREATE TABLE imps_transactions (
+    txn_id              VARCHAR(35) PRIMARY KEY,
+    rrn                 VARCHAR(12) NOT NULL UNIQUE,
+    npci_txn_id         VARCHAR(35),
+
+    -- Amount
+    amount              DECIMAL(18,2) NOT NULL,
+    currency            CHAR(3) DEFAULT 'INR',
+
+    -- Remitter (Sender)
+    remitter_account    VARCHAR(20) NOT NULL,
+    remitter_ifsc       VARCHAR(11) NOT NULL,
+    remitter_name       VARCHAR(100),
+    remitter_mobile     VARCHAR(15),
+    remitter_bank_code  VARCHAR(10) NOT NULL,
+
+    -- Beneficiary (Receiver)
+    beneficiary_account VARCHAR(20),
+    beneficiary_ifsc    VARCHAR(11),
+    beneficiary_mmid    VARCHAR(7),
+    beneficiary_mobile  VARCHAR(15),
+    beneficiary_aadhaar VARCHAR(12),
+    beneficiary_name    VARCHAR(100),
+    beneficiary_bank    VARCHAR(10) NOT NULL,
+
+    -- Identifier Type
+    identifier_type     VARCHAR(20) NOT NULL,
+    -- ACCOUNT_IFSC, MMID_MOBILE, AADHAAR
+
+    -- Transaction Details
+    purpose_code        VARCHAR(4),
+    narration           VARCHAR(100),
+
+    -- Status
+    status              VARCHAR(20) NOT NULL DEFAULT 'INITIATED',
+    response_code       VARCHAR(3),
+    response_message    VARCHAR(200),
+
+    -- Timestamps
+    initiated_at        TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    completed_at        TIMESTAMP,
+
+    -- Settlement
+    settlement_window   INTEGER,
+    settlement_date     DATE,
+    settlement_status   VARCHAR(20),
+
+    -- Indexes
+    INDEX idx_rrn (rrn),
+    INDEX idx_remitter (remitter_account, remitter_bank_code),
+    INDEX idx_beneficiary (beneficiary_account, beneficiary_bank),
+    INDEX idx_settlement (settlement_date, settlement_window)
+);
+```
+
+---
+
+## Chapter 5 Interview Questions
+
+### Basic Level
+
+1. What is IMPS? When was it launched?
+2. What is MMID? How is it generated?
+3. What are the different ways to send money via IMPS?
+4. What is the transaction limit for IMPS?
+5. Is IMPS available 24x7?
+6. What is the difference between IMPS and NEFT?
+7. What is an IFSC code? What does each part mean?
+8. Can IMPS transactions be reversed?
+9. What happens if beneficiary account is wrong?
+10. What are IMPS charges?
+
+### Intermediate Level
+
+11. Explain the complete IMPS transaction flow.
+12. How does IMPS settlement work?
+13. What is the relationship between UPI and IMPS?
+14. How does IMPS handle transaction failures?
+15. Explain IMPS response codes.
+16. How is IMPS different from RTGS?
+17. What security measures does IMPS use?
+18. How does Aadhaar-based IMPS work?
+19. What is NPCI's role in IMPS?
+20. How does IMPS handle duplicate transactions?
+
+### Advanced Level
+
+21. Design an IMPS-like instant payment system.
+22. How would you handle IMPS settlement failures?
+23. Design fraud detection for IMPS.
+24. How does IMPS achieve sub-second latency?
+25. Design the MMID registry for 500 million users.
+26. How would you implement IMPS timeout handling?
+27. Design disaster recovery for IMPS.
+28. How do you ensure exactly-once processing?
+29. Design IMPS reconciliation system.
+30. How would you scale IMPS to 100 million transactions/day?
+
+---
+
+# Chapter 6: NEFT - National Electronic Funds Transfer
+
+## 6.1 What is NEFT?
+
+NEFT (National Electronic Funds Transfer) is an electronic funds transfer system maintained by the Reserve Bank of India. Launched in November 2005, NEFT was India's first nationwide electronic fund transfer system and remains one of the most widely used payment rails for high-value transactions.
+
+Key characteristics:
+- Operates 24x7x365 (since December 2019)
+- Batch-based processing (half-hourly batches)
+- No minimum or maximum transaction limit
+- Deferred net settlement
+- Push-only (no collect requests)
+
+## 6.2 NEFT vs RTGS vs IMPS
+
+| Feature | NEFT | RTGS | IMPS |
+|---------|------|------|------|
+| Settlement | Deferred Net | Real-time Gross | Deferred Net |
+| Timing | 24x7 (half-hourly batches) | 24x7 (instant) | 24x7 (instant) |
+| Min Amount | ₹1 | ₹2,00,000 | ₹1 |
+| Max Amount | No limit | No limit | ₹5,00,000 |
+| Speed | 30 mins - 2 hours | Immediate | Immediate |
+| Operated by | RBI | RBI | NPCI |
+| Primary Use | Regular transfers | High-value/urgent | Instant retail |
+
+## 6.3 NEFT Architecture
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                        NEFT ARCHITECTURE                             │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  ┌────────────┐    ┌────────────┐    ┌────────────┐               │
+│  │  Sender    │    │  Sender    │    │  RBI NEFT  │               │
+│  │  Customer  │───▶│   Bank     │───▶│  Clearing  │               │
+│  └────────────┘    │  (Sending  │    │   House    │               │
+│                    │   Member)  │    └─────┬──────┘               │
+│                    └────────────┘          │                       │
+│                                            │                       │
+│                                    ┌───────┴───────┐               │
+│                                    │   SFMS/INFINET│               │
+│                                    │   Network     │               │
+│                                    └───────┬───────┘               │
+│                                            │                       │
+│  ┌────────────┐    ┌────────────┐         │                       │
+│  │  Receiver  │◀───│  Receiver  │◀────────┘                       │
+│  │  Customer  │    │   Bank     │                                  │
+│  └────────────┘    │ (Receiving │                                  │
+│                    │   Member)  │                                  │
+│                    └────────────┘                                  │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+## 6.4 NEFT Batch Processing
+
+NEFT processes transactions in half-hourly batches:
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                    NEFT BATCH SCHEDULE (24x7)                        │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  Batch 1:  00:00 - 00:30  →  Settlement at 00:30                   │
+│  Batch 2:  00:30 - 01:00  →  Settlement at 01:00                   │
+│  Batch 3:  01:00 - 01:30  →  Settlement at 01:30                   │
+│  ...                                                                 │
+│  Batch 48: 23:30 - 00:00  →  Settlement at 00:00 (next day)        │
+│                                                                      │
+│  Total: 48 batches per day                                          │
+│                                                                      │
+│  Cut-off times for each batch:                                       │
+│  - Sending bank: 10 minutes before batch time                       │
+│  - Message validation: 5 minutes before batch time                   │
+│  - Settlement: At batch time                                        │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+## 6.5 NEFT Transaction Flow
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                    NEFT TRANSACTION FLOW                             │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  Step 1: Initiation                                                 │
+│  ─────────────────                                                   │
+│  Customer initiates transfer via net banking/branch                  │
+│  Sender bank debits customer account immediately                     │
+│  Transaction queued for next NEFT batch                              │
+│                                                                      │
+│  Step 2: Message Creation                                            │
+│  ────────────────────────                                            │
+│  Bank creates NEFT message (ISO 8583 format)                         │
+│  Message includes: sender, receiver, amount, purpose                 │
+│  Message sent to NEFT clearing center (SFMS)                         │
+│                                                                      │
+│  Step 3: Batch Processing                                            │
+│  ────────────────────────                                            │
+│  RBI NEFT system collects messages for current batch                 │
+│  Messages validated and sorted by destination bank                   │
+│  Net positions calculated for all participating banks                │
+│                                                                      │
+│  Step 4: Settlement                                                  │
+│  ────────────────                                                    │
+│  Net debit banks' accounts debited at RBI                           │
+│  Net credit banks' accounts credited at RBI                         │
+│  Settlement confirmation sent to all banks                           │
+│                                                                      │
+│  Step 5: Credit to Beneficiary                                       │
+│  ─────────────────────────────                                       │
+│  Receiving bank gets credit advice                                   │
+│  Bank credits beneficiary account                                    │
+│  Confirmation sent to beneficiary                                    │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+## 6.6 NEFT Message Format (ISO 8583)
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                    NEFT MESSAGE STRUCTURE                            │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  Field   Description                    Example                     │
+│  ─────   ───────────                    ───────                     │
+│  MTI     Message Type Indicator         1100 (Auth Request)         │
+│  DE2     Primary Account Number         50100123456789              │
+│  DE3     Processing Code                400000                      │
+│  DE4     Transaction Amount             000000010000 (₹100.00)      │
+│  DE7     Transmission DateTime          0115143000                  │
+│  DE11    System Trace Audit Number      123456                      │
+│  DE12    Local Transaction Time         143000                      │
+│  DE13    Local Transaction Date         0115                        │
+│  DE32    Acquiring Institution ID       HDFC                        │
+│  DE37    Retrieval Reference Number     401512345678                │
+│  DE41    Card Acceptor Terminal ID      NETBANK01                   │
+│  DE42    Card Acceptor ID               HDFC0001234                 │
+│  DE43    Card Acceptor Name/Location    HDFC BANK MUMBAI            │
+│  DE49    Currency Code                  356 (INR)                   │
+│  DE100   Receiving Institution ID       ICIC                        │
+│  DE102   Account ID 1 (Sender)          50100123456789              │
+│  DE103   Account ID 2 (Receiver)        026291800001234             │
+│  DE123   Additional Data (IFSC)         ICIC0001234                 │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+## 6.7 NEFT Return Codes
+
+```sql
+-- NEFT Return/Rejection Codes
+CREATE TABLE neft_return_codes (
+    return_code     VARCHAR(4) PRIMARY KEY,
+    description     VARCHAR(200),
+    action          VARCHAR(100)
+);
+
+INSERT INTO neft_return_codes VALUES
+('0000', 'Transaction successful', 'None'),
+('R01', 'Account closed', 'Return to sender'),
+('R02', 'Account blocked/frozen', 'Return to sender'),
+('R03', 'No such account', 'Return to sender'),
+('R04', 'Account dormant', 'Contact beneficiary'),
+('R05', 'Invalid IFSC', 'Verify IFSC'),
+('R06', 'NRI account - NEFT not allowed', 'Use other channel'),
+('R07', 'Beneficiary name mismatch', 'Verify details'),
+('R08', 'Account under litigation', 'Return to sender'),
+('R09', 'Credit not allowed in account', 'Contact bank'),
+('R10', 'Duplicate transaction', 'Already processed'),
+('R11', 'Format error in message', 'Resubmit correctly'),
+('R12', 'Invalid currency', 'Only INR allowed'),
+('R99', 'Other reason', 'Check with bank');
+```
+
+## 6.8 NEFT Settlement Process
+
+```sql
+-- NEFT Settlement Position Calculation
+CREATE TABLE neft_settlement (
+    settlement_id       VARCHAR(30) PRIMARY KEY,
+    batch_number        INTEGER NOT NULL,
+    settlement_date     DATE NOT NULL,
+    bank_ifsc           VARCHAR(11) NOT NULL,
+
+    -- Outward (Debits - money going out)
+    outward_count       INTEGER DEFAULT 0,
+    outward_amount      DECIMAL(18,2) DEFAULT 0,
+
+    -- Inward (Credits - money coming in)
+    inward_count        INTEGER DEFAULT 0,
+    inward_amount       DECIMAL(18,2) DEFAULT 0,
+
+    -- Net Position
+    net_position        DECIMAL(18,2) GENERATED ALWAYS AS
+                        (inward_amount - outward_amount) STORED,
+
+    -- Settlement Status
+    status              VARCHAR(20) DEFAULT 'PENDING',
+    settled_at          TIMESTAMP,
+
+    UNIQUE (batch_number, settlement_date, bank_ifsc)
+);
+
+-- Example: Batch settlement calculation
+/*
+Bank A sends: ₹1,00,000 (to Bank B: ₹60,000, to Bank C: ₹40,000)
+Bank B sends: ₹80,000 (to Bank A: ₹50,000, to Bank C: ₹30,000)
+Bank C sends: ₹50,000 (to Bank A: ₹30,000, to Bank B: ₹20,000)
+
+Net Positions:
+Bank A: Receives (50,000+30,000) - Sends (100,000) = -20,000 (Net Payer)
+Bank B: Receives (60,000+20,000) - Sends (80,000) = 0 (Square)
+Bank C: Receives (40,000+30,000) - Sends (50,000) = +20,000 (Net Receiver)
+
+Settlement: RBI debits Bank A ₹20,000, credits Bank C ₹20,000
+*/
+```
+
+## 6.9 NEFT Database Schema
+
+```sql
+-- Core NEFT Transaction Table
+CREATE TABLE neft_transactions (
+    txn_id              VARCHAR(35) PRIMARY KEY,
+    utr_number          VARCHAR(22) NOT NULL UNIQUE,
+
+    -- Amount
+    amount              DECIMAL(18,2) NOT NULL,
+    currency            CHAR(3) DEFAULT 'INR',
+
+    -- Sender Details
+    sender_account      VARCHAR(20) NOT NULL,
+    sender_ifsc         VARCHAR(11) NOT NULL,
+    sender_name         VARCHAR(100) NOT NULL,
+    sender_bank_name    VARCHAR(100),
+
+    -- Receiver Details
+    receiver_account    VARCHAR(20) NOT NULL,
+    receiver_ifsc       VARCHAR(11) NOT NULL,
+    receiver_name       VARCHAR(100) NOT NULL,
+    receiver_bank_name  VARCHAR(100),
+
+    -- Transaction Details
+    purpose_code        VARCHAR(4),
+    narration           VARCHAR(100),
+
+    -- Batch Information
+    batch_number        INTEGER,
+    batch_date          DATE,
+
+    -- Status
+    status              VARCHAR(20) NOT NULL DEFAULT 'INITIATED',
+    return_code         VARCHAR(4),
+    return_reason       VARCHAR(200),
+
+    -- Timestamps
+    initiated_at        TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    submitted_at        TIMESTAMP,
+    settled_at          TIMESTAMP,
+    credited_at         TIMESTAMP,
+
+    INDEX idx_utr (utr_number),
+    INDEX idx_batch (batch_date, batch_number),
+    INDEX idx_status (status)
+);
+```
+
+---
+
+## Chapter 6 Interview Questions
+
+### Basic Level
+1. What is NEFT? When was it launched?
+2. What are NEFT timings?
+3. Is there a minimum/maximum limit for NEFT?
+4. How long does a NEFT transfer take?
+5. What is UTR number?
+
+### Intermediate Level
+6. Explain NEFT batch processing.
+7. How does NEFT settlement work?
+8. What is deferred net settlement?
+9. Explain NEFT message format.
+10. How are NEFT returns handled?
+
+### Advanced Level
+11. Design a NEFT-like batch payment system.
+12. How would you optimize NEFT batch processing?
+13. Design NEFT reconciliation system.
+14. How does multilateral netting work?
+15. How would you implement NEFT 24x7?
+
+---
+
+# Chapter 7: RTGS - Real Time Gross Settlement
+
+## 7.1 What is RTGS?
+
+RTGS (Real Time Gross Settlement) is a funds transfer system where money moves between banks in real-time on a gross (transaction-by-transaction) basis. Operated by the Reserve Bank of India since March 2004, RTGS is the backbone for high-value interbank transfers in India.
+
+Key characteristics:
+- Real-time: Settlement happens immediately
+- Gross: Each transaction settled individually (not netted)
+- High-value: Minimum ₹2,00,000 per transaction
+- Irrevocable: Once settled, cannot be reversed
+- Available 24x7x365 (since December 2020)
+
+## 7.2 Why Gross Settlement Matters
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│            NET SETTLEMENT vs GROSS SETTLEMENT                        │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  NET SETTLEMENT (NEFT):                                             │
+│  ───────────────────────                                             │
+│  Bank A → Bank B: ₹50 lakh                                          │
+│  Bank B → Bank A: ₹30 lakh                                          │
+│  Net: Bank A pays Bank B ₹20 lakh (settled at batch time)           │
+│                                                                      │
+│  Risk: If Bank A fails before batch, Bank B loses ₹50 lakh          │
+│                                                                      │
+│  GROSS SETTLEMENT (RTGS):                                            │
+│  ────────────────────────                                            │
+│  Bank A → Bank B: ₹50 lakh (settled immediately)                    │
+│  Bank B → Bank A: ₹30 lakh (settled immediately)                    │
+│  Each transaction final when processed                               │
+│                                                                      │
+│  Risk: None - settlement is immediate and irrevocable               │
+│                                                                      │
+│  Trade-off: RTGS requires more liquidity (no netting benefit)       │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+## 7.3 RTGS Architecture
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                        RTGS ARCHITECTURE                             │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  ┌────────────────────────────────────────────────────────────────┐ │
+│  │                    RBI RTGS SYSTEM                              │ │
+│  │                                                                  │ │
+│  │  ┌──────────────┐  ┌──────────────┐  ┌──────────────┐         │ │
+│  │  │   Message    │  │   Queue      │  │  Settlement  │         │ │
+│  │  │   Handler    │──│   Manager    │──│   Engine     │         │ │
+│  │  └──────────────┘  └──────────────┘  └──────────────┘         │ │
+│  │                                              │                  │ │
+│  │  ┌──────────────┐  ┌──────────────┐         │                  │ │
+│  │  │   Liquidity  │  │   Account    │◀────────┘                  │ │
+│  │  │   Manager    │──│   Manager    │                            │ │
+│  │  └──────────────┘  └──────────────┘                            │ │
+│  │                                                                  │ │
+│  └────────────────────────────────────────────────────────────────┘ │
+│                            │                                         │
+│             ┌──────────────┼──────────────┐                         │
+│             │              │              │                         │
+│             ▼              ▼              ▼                         │
+│  ┌──────────────┐ ┌──────────────┐ ┌──────────────┐                │
+│  │   Bank A     │ │   Bank B     │ │   Bank C     │                │
+│  │   RTGS       │ │   RTGS       │ │   RTGS       │                │
+│  │   Interface  │ │   Interface  │ │   Interface  │                │
+│  └──────────────┘ └──────────────┘ └──────────────┘                │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+## 7.4 RTGS Settlement Account
+
+Every RTGS member bank maintains a settlement account with RBI:
+
+```sql
+-- RBI Settlement Account for RTGS
+CREATE TABLE rtgs_settlement_accounts (
+    account_id          VARCHAR(20) PRIMARY KEY,
+    bank_code           VARCHAR(10) NOT NULL UNIQUE,
+    bank_name           VARCHAR(100) NOT NULL,
+
+    -- Balance
+    available_balance   DECIMAL(18,2) NOT NULL DEFAULT 0,
+    blocked_balance     DECIMAL(18,2) NOT NULL DEFAULT 0,
+    total_balance       DECIMAL(18,2) GENERATED ALWAYS AS
+                        (available_balance + blocked_balance) STORED,
+
+    -- Limits
+    intraday_limit      DECIMAL(18,2),  -- Borrowing limit from RBI
+    utilized_limit      DECIMAL(18,2) DEFAULT 0,
+
+    -- Status
+    status              VARCHAR(20) DEFAULT 'ACTIVE',
+    last_transaction_at TIMESTAMP,
+
+    CONSTRAINT chk_balance CHECK (available_balance >= 0)
+);
+
+-- Start of day: Banks transfer funds from their current account
+-- to settlement account based on expected RTGS volume
+```
+
+## 7.5 RTGS Transaction Flow
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                    RTGS TRANSACTION FLOW                             │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  SENDING           RBI RTGS              RECEIVING                   │
+│  BANK              SYSTEM                BANK                        │
+│    │                  │                      │                       │
+│    │ 1. Submit        │                      │                       │
+│    │    Payment       │                      │                       │
+│    │─────────────────▶│                      │                       │
+│    │                  │                      │                       │
+│    │                  │ 2. Validate          │                       │
+│    │                  │    Message           │                       │
+│    │                  │    ────────          │                       │
+│    │                  │                      │                       │
+│    │                  │ 3. Check Sender      │                       │
+│    │                  │    Balance           │                       │
+│    │                  │    ────────          │                       │
+│    │                  │                      │                       │
+│    │                  │ 4. Debit Sender      │                       │
+│    │                  │    Credit Receiver   │                       │
+│    │                  │    (ATOMIC)          │                       │
+│    │                  │    ────────          │                       │
+│    │                  │                      │                       │
+│    │ 5. Debit         │ 6. Credit            │                       │
+│    │    Confirmation  │    Advice            │                       │
+│    │◀─────────────────│─────────────────────▶│                       │
+│    │                  │                      │                       │
+│    │                  │               7. Credit Customer              │
+│    │                  │                      │────────               │
+│    │                  │                      │                       │
+│                                                                      │
+│  Total Time: < 30 seconds (typically < 10 seconds)                  │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+## 7.6 RTGS Queuing Mechanism
+
+When sender has insufficient balance, transaction enters queue:
+
+```sql
+-- RTGS Transaction Queue
+CREATE TABLE rtgs_queue (
+    queue_id            VARCHAR(35) PRIMARY KEY,
+    transaction_id      VARCHAR(35) NOT NULL,
+    sender_bank         VARCHAR(10) NOT NULL,
+    receiver_bank       VARCHAR(10) NOT NULL,
+    amount              DECIMAL(18,2) NOT NULL,
+
+    -- Priority (P1 = Highest, P5 = Lowest)
+    priority            VARCHAR(2) NOT NULL DEFAULT 'P3',
+
+    -- Queue entry time
+    queued_at           TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    -- Status
+    status              VARCHAR(20) DEFAULT 'QUEUED',
+    -- QUEUED, PROCESSING, SETTLED, CANCELLED, EXPIRED
+
+    -- Resolution
+    resolved_at         TIMESTAMP,
+    resolution_type     VARCHAR(20),
+    -- SETTLED, CANCELLED_BY_BANK, EXPIRED, REJECTED
+
+    INDEX idx_sender_priority (sender_bank, priority, queued_at),
+    INDEX idx_status (status)
+);
+
+-- Queue processing order:
+-- 1. Higher priority first (P1 before P2)
+-- 2. Within same priority, FIFO (earlier queued_at first)
+-- 3. Transactions expire at end of day if not settled
+```
+
+## 7.7 RTGS Liquidity Management
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                    RTGS LIQUIDITY MANAGEMENT                         │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  INTRADAY LIQUIDITY (IDL):                                          │
+│  ─────────────────────────                                           │
+│  - Banks can borrow from RBI during the day                         │
+│  - Collateralized by government securities                          │
+│  - Must be repaid by end of day                                     │
+│  - Interest-free if repaid same day                                 │
+│                                                                      │
+│  LIQUIDITY OPTIMIZATION:                                             │
+│  ───────────────────────                                             │
+│                                                                      │
+│  Gridlock Resolution:                                                │
+│  ┌─────┐ owes ₹100cr ┌─────┐ owes ₹100cr ┌─────┐                   │
+│  │Bank │────────────▶│Bank │────────────▶│Bank │                   │
+│  │  A  │             │  B  │             │  C  │                   │
+│  └─────┘             └─────┘             └─────┘                   │
+│     ▲                                        │                       │
+│     │         owes ₹100cr                    │                       │
+│     └────────────────────────────────────────┘                       │
+│                                                                      │
+│  Without gridlock resolution: All 3 transactions stuck              │
+│  With gridlock resolution: System detects cycle, settles all at     │
+│                            once with zero net liquidity needed      │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+## 7.8 RTGS Message Format (ISO 20022)
+
+RTGS uses ISO 20022 XML message format:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>HDFC20240115143000001</MsgId>
+      <CreDtTm>2024-01-15T14:30:00</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>CLRG</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>HDFC240115143000001</InstrId>
+        <EndToEndId>CUST-REF-123456</EndToEndId>
+        <TxId>HDFC2401151430000001</TxId>
+      </PmtId>
+      <PmtTpInf>
+        <SvcLvl>
+          <Cd>RTGS</Cd>
+        </SvcLvl>
+      </PmtTpInf>
+      <IntrBkSttlmAmt Ccy="INR">500000.00</IntrBkSttlmAmt>
+      <ChrgBr>SHAR</ChrgBr>
+      <Dbtr>
+        <Nm>RAHUL SHARMA</Nm>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <Othr>
+            <Id>50100123456789</Id>
+          </Othr>
+        </Id>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>HDFCINBB</BICFI>
+          <ClrSysMmbId>
+            <MmbId>HDFC0001234</MmbId>
+          </ClrSysMmbId>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>ABORINBB</BICFI>
+          <ClrSysMmbId>
+            <MmbId>ABOR0001234</MmbId>
+          </ClrSysMmbId>
+        </FinInstnId>
+      </CdtrAgt>
+      <Cdtr>
+        <Nm>PRIYA PATEL</Nm>
+      </Cdtr>
+      <CdtrAcct>
+        <Id>
+          <Othr>
+            <Id>026291800001234</Id>
+          </Othr>
+        </Id>
+      </CdtrAcct>
+      <RmtInf>
+        <Ustrd>Property Payment</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>
+```
+
+## 7.9 RTGS Database Schema
+
+```sql
+-- Core RTGS Transaction Table
+CREATE TABLE rtgs_transactions (
+    txn_id              VARCHAR(35) PRIMARY KEY,
+    utr_number          VARCHAR(22) NOT NULL UNIQUE,
+    message_id          VARCHAR(35) NOT NULL,
+
+    -- Amount
+    amount              DECIMAL(18,2) NOT NULL,
+    currency            CHAR(3) DEFAULT 'INR',
+
+    -- Sender
+    sender_account      VARCHAR(20) NOT NULL,
+    sender_ifsc         VARCHAR(11) NOT NULL,
+    sender_name         VARCHAR(140),
+    sender_bank_bic     VARCHAR(11) NOT NULL,
+
+    -- Receiver
+    receiver_account    VARCHAR(20) NOT NULL,
+    receiver_ifsc       VARCHAR(11) NOT NULL,
+    receiver_name       VARCHAR(140),
+    receiver_bank_bic   VARCHAR(11) NOT NULL,
+
+    -- Priority
+    priority            VARCHAR(2) DEFAULT 'P3',
+
+    -- Status
+    status              VARCHAR(20) NOT NULL DEFAULT 'INITIATED',
+    -- INITIATED, SUBMITTED, QUEUED, SETTLED, CREDITED, REJECTED
+
+    -- Timestamps
+    initiated_at        TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    submitted_at        TIMESTAMP,
+    settled_at          TIMESTAMP,
+    credited_at         TIMESTAMP,
+
+    -- Settlement details
+    settlement_ref      VARCHAR(35),
+
+    INDEX idx_utr (utr_number),
+    INDEX idx_status (status),
+    INDEX idx_settlement (settled_at)
+);
+```
+
+---
+
+## Chapter 7 Interview Questions
+
+### Basic Level
+1. What is RTGS? What does "gross settlement" mean?
+2. What is the minimum amount for RTGS?
+3. What is RTGS timing?
+4. What is the difference between RTGS and NEFT?
+5. Is RTGS reversible?
+
+### Intermediate Level
+6. Explain RTGS transaction flow.
+7. What happens if sender has insufficient balance?
+8. What is Intraday Liquidity (IDL)?
+9. Explain RTGS queue management.
+10. What is gridlock resolution?
+
+### Advanced Level
+11. Design an RTGS-like gross settlement system.
+12. How would you handle settlement account failures?
+13. Design liquidity optimization for RTGS.
+14. How does RTGS achieve sub-second settlement?
+15. Design disaster recovery for RTGS.
+
+---
+
+# Chapter 8: Card Payments
+
+## 8.1 Card Payment Ecosystem
+
+Card payments involve multiple parties working together:
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                    CARD PAYMENT ECOSYSTEM                            │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  ┌──────────────┐                          ┌──────────────┐         │
+│  │  CARDHOLDER  │                          │   MERCHANT   │         │
+│  │  (Customer)  │                          │              │         │
+│  └──────┬───────┘                          └──────┬───────┘         │
+│         │                                         │                  │
+│         │                                         │                  │
+│  ┌──────▼───────┐                          ┌──────▼───────┐         │
+│  │    ISSUER    │                          │   ACQUIRER   │         │
+│  │    BANK      │                          │    BANK      │         │
+│  │              │                          │              │         │
+│  │ Issues card  │                          │ Provides POS │         │
+│  │ to customer  │                          │ to merchant  │         │
+│  └──────┬───────┘                          └──────┬───────┘         │
+│         │                                         │                  │
+│         │         ┌──────────────────┐           │                  │
+│         └────────▶│   CARD NETWORK   │◀──────────┘                  │
+│                   │                  │                               │
+│                   │  • Visa          │                               │
+│                   │  • Mastercard    │                               │
+│                   │  • RuPay         │                               │
+│                   │  • Amex          │                               │
+│                   └──────────────────┘                               │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+**Key Players:**
+- **Cardholder**: Customer who owns the card
+- **Issuer Bank**: Bank that issued the card to customer
+- **Merchant**: Business accepting card payments
+- **Acquirer Bank**: Bank that provides POS/payment gateway to merchant
+- **Card Network**: Visa, Mastercard, RuPay - routes transactions between banks
+
+## 8.2 Card Types
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                         CARD TYPES                                   │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  DEBIT CARD                                                         │
+│  ──────────                                                          │
+│  • Linked to bank account                                           │
+│  • Money debited immediately from account                           │
+│  • Limited to account balance                                       │
+│  • Lower fraud risk for bank                                        │
+│                                                                      │
+│  CREDIT CARD                                                        │
+│  ───────────                                                         │
+│  • Credit line provided by bank                                     │
+│  • Payment due at end of billing cycle                              │
+│  • Interest charged on outstanding balance                          │
+│  • Higher fraud risk for bank                                       │
+│                                                                      │
+│  PREPAID CARD                                                       │
+│  ────────────                                                        │
+│  • Pre-loaded with fixed amount                                     │
+│  • Not linked to bank account                                       │
+│  • Gift cards, forex cards, meal cards                              │
+│  • Stored value product                                             │
+│                                                                      │
+│  CORPORATE CARD                                                      │
+│  ──────────────                                                      │
+│  • Issued to employees for business expenses                        │
+│  • Company liable for payments                                      │
+│  • Enhanced reporting and controls                                  │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+## 8.3 Card Number Structure (PAN)
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│           PRIMARY ACCOUNT NUMBER (PAN) STRUCTURE                     │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  Card Number: 4 1 2 3  5 6 7 8  9 0 1 2  3 4 5 6                   │
+│               ─ ─────  ────────────────  ─────  ─                   │
+│               │   │           │            │    │                   │
+│               │   │           │            │    └─ Check Digit      │
+│               │   │           │            │       (Luhn Algorithm) │
+│               │   │           │            │                        │
+│               │   │           │            └─ Account Number        │
+│               │   │           │               (Bank assigned)       │
+│               │   │           │                                     │
+│               │   │           └─ Issuer Identification              │
+│               │   │              (Bank identifier)                  │
+│               │   │                                                 │
+│               │   └─ Bank Identification Number (BIN)               │
+│               │      (First 6-8 digits)                             │
+│               │                                                     │
+│               └─ Major Industry Identifier (MII)                    │
+│                  1, 2 = Airlines                                    │
+│                  3 = Travel/Entertainment (Amex)                    │
+│                  4 = Visa                                           │
+│                  5 = Mastercard                                     │
+│                  6 = RuPay/Discover                                 │
+│                                                                     │
+└─────────────────────────────────────────────────────────────────────┘
+
+-- Luhn Algorithm (Check Digit Validation)
+-- From rightmost digit (check digit), double every second digit
+-- If doubling results in > 9, subtract 9
+-- Sum all digits; valid if sum mod 10 = 0
+
+Example: 4123 5678 9012 3456
+Step 1: 4 2 2 6 5 12 7 16 9 0 1 4 3 8 5 12
+Step 2: 4 2 2 6 5 3  7 7  9 0 1 4 3 8 5 3
+Step 3: Sum = 69, 69 mod 10 ≠ 0, Invalid card
+```
+
+## 8.4 Card Transaction Flow
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│               CARD TRANSACTION FLOW (POS/Online)                     │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  1. AUTHORIZATION (Real-time)                                       │
+│  ────────────────────────────                                        │
+│                                                                      │
+│  Customer ──▶ Merchant ──▶ Acquirer ──▶ Network ──▶ Issuer          │
+│  (Swipe/Tap)    (POS)       Bank                     Bank           │
+│                                                                      │
+│              ◀── Auth Response (Approve/Decline) ◀──                │
+│                                                                      │
+│  Time: 1-3 seconds                                                  │
+│  Result: Amount blocked on customer's card (not yet debited)        │
+│                                                                      │
+│  2. CLEARING (Batch - End of Day)                                   │
+│  ────────────────────────────────                                    │
+│                                                                      │
+│  Merchant ──▶ Acquirer ──▶ Network                                  │
+│  (Batch file)   Bank      (Clearing file)                           │
+│                                                                      │
+│  Network sorts transactions by issuer and sends clearing files      │
+│                                                                      │
+│  3. SETTLEMENT (T+1 or T+2)                                         │
+│  ──────────────────────────                                          │
+│                                                                      │
+│  Issuer Bank ──▶ Network ──▶ Acquirer Bank ──▶ Merchant             │
+│  (Debit customer) (Net settlement)  (Credit)    (Credit)            │
+│                                                                      │
+│  Fees Distribution:                                                  │
+│  • Interchange Fee: Issuer Bank (1.5-2%)                            │
+│  • Network Fee: Visa/MC/RuPay (0.1%)                                │
+│  • MDR: Acquirer Bank (from merchant) (1.5-2.5%)                    │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+## 8.5 ISO 8583 Message Format
+
+Card transactions use ISO 8583 message format:
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                    ISO 8583 MESSAGE STRUCTURE                        │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  ┌─────────────┬─────────────┬──────────────────────────────────┐  │
+│  │ MTI (4)     │ Bitmap (8)  │ Data Elements (Variable)         │  │
+│  └─────────────┴─────────────┴──────────────────────────────────┘  │
+│                                                                      │
+│  MTI - Message Type Indicator:                                      │
+│  • 0100 - Authorization Request                                     │
+│  • 0110 - Authorization Response                                    │
+│  • 0200 - Financial Request (Purchase)                              │
+│  • 0210 - Financial Response                                        │
+│  • 0400 - Reversal Request                                          │
+│  • 0410 - Reversal Response                                         │
+│  • 0420 - Reversal Advice                                           │
+│  • 0430 - Reversal Advice Response                                  │
+│                                                                      │
+│  Key Data Elements:                                                  │
+│  DE2  - Primary Account Number (PAN)                                │
+│  DE3  - Processing Code (Purchase/Cash/Refund)                      │
+│  DE4  - Transaction Amount                                          │
+│  DE7  - Transmission Date/Time                                      │
+│  DE11 - System Trace Audit Number (STAN)                            │
+│  DE12 - Local Transaction Time                                      │
+│  DE13 - Local Transaction Date                                      │
+│  DE14 - Card Expiration Date                                        │
+│  DE22 - POS Entry Mode (Swipe/Chip/Contactless)                     │
+│  DE23 - Card Sequence Number                                        │
+│  DE25 - POS Condition Code                                          │
+│  DE35 - Track 2 Data                                                │
+│  DE37 - Retrieval Reference Number (RRN)                            │
+│  DE38 - Authorization Code                                          │
+│  DE39 - Response Code                                               │
+│  DE41 - Terminal ID                                                 │
+│  DE42 - Merchant ID                                                 │
+│  DE43 - Merchant Name/Location                                      │
+│  DE49 - Currency Code                                               │
+│  DE52 - PIN Block (Encrypted)                                       │
+│  DE55 - EMV Chip Data                                               │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+## 8.6 Card Transaction Response Codes
+
+```sql
+-- ISO 8583 Response Codes (DE39)
+CREATE TABLE card_response_codes (
+    response_code   VARCHAR(2) PRIMARY KEY,
+    description     VARCHAR(100),
+    action          VARCHAR(100)
+);
+
+INSERT INTO card_response_codes VALUES
+('00', 'Approved', 'Transaction successful'),
+('01', 'Refer to card issuer', 'Call bank'),
+('03', 'Invalid merchant', 'Check merchant setup'),
+('04', 'Pick up card', 'Card reported lost/stolen'),
+('05', 'Do not honor', 'Generic decline'),
+('12', 'Invalid transaction', 'Check transaction type'),
+('13', 'Invalid amount', 'Check amount'),
+('14', 'Invalid card number', 'Check PAN'),
+('30', 'Format error', 'Check message format'),
+('41', 'Lost card', 'Card reported lost'),
+('43', 'Stolen card', 'Card reported stolen'),
+('51', 'Insufficient funds', 'Check balance'),
+('54', 'Expired card', 'Card validity expired'),
+('55', 'Incorrect PIN', 'Wrong PIN entered'),
+('57', 'Transaction not allowed', 'Card restriction'),
+('58', 'Transaction not permitted to terminal', 'Terminal restriction'),
+('61', 'Exceeds withdrawal limit', 'Daily limit exceeded'),
+('62', 'Restricted card', 'Card blocked'),
+('65', 'Exceeds withdrawal frequency', 'Too many transactions'),
+('75', 'PIN tries exceeded', 'Card blocked'),
+('91', 'Issuer unavailable', 'Retry later'),
+('96', 'System malfunction', 'Retry later');
+```
+
+## 8.7 EMV Chip Technology
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                    EMV CHIP TECHNOLOGY                               │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  EMV = Europay, Mastercard, Visa                                    │
+│                                                                      │
+│  WHY EMV?                                                           │
+│  • Magnetic stripe can be cloned (skimming)                         │
+│  • EMV chip generates unique code for each transaction              │
+│  • Even if intercepted, code cannot be reused                       │
+│                                                                      │
+│  EMV TRANSACTION FLOW:                                              │
+│                                                                      │
+│  1. Card Inserted → Terminal reads chip                             │
+│  2. Terminal sends transaction data to chip                         │
+│  3. Chip generates Application Cryptogram (AC)                      │
+│     using secret key stored in chip                                 │
+│  4. Cryptogram sent to issuer                                       │
+│  5. Issuer validates cryptogram with HSM                            │
+│  6. Transaction approved/declined                                   │
+│                                                                      │
+│  CRYPTOGRAM TYPES:                                                  │
+│  • ARQC (Authorization Request Cryptogram) - Online auth requested  │
+│  • TC (Transaction Certificate) - Approved offline                  │
+│  • AAC (Application Authentication Cryptogram) - Declined offline   │
+│                                                                      │
+│  CVV TYPES:                                                         │
+│  • CVV1 - Encoded in magnetic stripe                                │
+│  • CVV2 - Printed on card (for CNP transactions)                    │
+│  • iCVV - Dynamic, generated by chip for each transaction           │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+## 8.8 3D Secure (Online Card Payments)
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                    3D SECURE AUTHENTICATION                          │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  3D Secure adds authentication layer for online (CNP) transactions  │
+│                                                                      │
+│  Brand Names:                                                       │
+│  • Visa: Verified by Visa (VbV)                                     │
+│  • Mastercard: Mastercard SecureCode / Identity Check               │
+│  • RuPay: RuPay PaySecure                                           │
+│                                                                      │
+│  3DS 2.0 FLOW:                                                      │
+│                                                                      │
+│  Customer ──▶ Merchant ──▶ Payment Gateway ──▶ 3DS Server          │
+│  (Checkout)                                                         │
+│                                                                      │
+│  3DS Server ──▶ Directory Server ──▶ Issuer ACS                    │
+│                 (Visa/MC/RuPay)       (Access Control Server)       │
+│                                                                      │
+│  ACS Decision:                                                      │
+│  • Frictionless: Low risk, approve without OTP                      │
+│  • Challenge: OTP/biometric required                                │
+│                                                                      │
+│  Challenge Flow:                                                     │
+│  ACS ──▶ Customer ──▶ OTP Entry ──▶ ACS Validation ──▶ Response    │
+│                                                                      │
+│  LIABILITY SHIFT:                                                   │
+│  • Without 3DS: Merchant liable for fraud                           │
+│  • With 3DS: Issuer liable for fraud (after authentication)        │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+## 8.9 Card Database Schema
+
+```sql
+-- Card Master Table
+CREATE TABLE cards (
+    card_id             VARCHAR(30) PRIMARY KEY,
+    card_number_hash    VARCHAR(64) NOT NULL,  -- SHA-256 hash
+    card_token          VARCHAR(30) NOT NULL,  -- Network token
+    last_four_digits    CHAR(4) NOT NULL,
+
+    -- Card details
+    card_type           VARCHAR(20) NOT NULL,  -- DEBIT, CREDIT, PREPAID
+    card_network        VARCHAR(20) NOT NULL,  -- VISA, MC, RUPAY
+    card_variant        VARCHAR(20),  -- CLASSIC, GOLD, PLATINUM
+
+    -- Linked account (for debit cards)
+    account_id          VARCHAR(20),
+
+    -- Credit details (for credit cards)
+    credit_limit        DECIMAL(18,2),
+    available_limit     DECIMAL(18,2),
+    billing_cycle_day   INTEGER,
+
+    -- Validity
+    expiry_month        INTEGER NOT NULL,
+    expiry_year         INTEGER NOT NULL,
+
+    -- Status
+    status              VARCHAR(20) DEFAULT 'ACTIVE',
+    -- ACTIVE, BLOCKED, EXPIRED, CANCELLED
+
+    -- Customer
+    customer_id         VARCHAR(20) NOT NULL,
+
+    INDEX idx_token (card_token),
+    INDEX idx_customer (customer_id)
+);
+
+-- Card Transaction Table
+CREATE TABLE card_transactions (
+    txn_id              VARCHAR(35) PRIMARY KEY,
+    rrn                 VARCHAR(12) NOT NULL,
+    auth_code           VARCHAR(6),
+
+    -- Card
+    card_id             VARCHAR(30) NOT NULL,
+    card_token          VARCHAR(30) NOT NULL,
+
+    -- Amount
+    amount              DECIMAL(18,2) NOT NULL,
+    currency            CHAR(3) DEFAULT 'INR',
+    billing_amount      DECIMAL(18,2),
+    billing_currency    CHAR(3),
+
+    -- Merchant
+    merchant_id         VARCHAR(15) NOT NULL,
+    merchant_name       VARCHAR(100),
+    merchant_category   VARCHAR(4),  -- MCC code
+    terminal_id         VARCHAR(8),
+
+    -- Transaction details
+    txn_type            VARCHAR(20) NOT NULL,
+    -- PURCHASE, CASH_WITHDRAWAL, REFUND, REVERSAL
+    entry_mode          VARCHAR(20),
+    -- CHIP, CONTACTLESS, SWIPE, ECOMMERCE
+
+    -- 3D Secure
+    is_3ds              BOOLEAN DEFAULT FALSE,
+    eci_indicator       VARCHAR(2),
+
+    -- Status
+    status              VARCHAR(20) NOT NULL,
+    -- AUTHORIZED, CAPTURED, SETTLED, DECLINED, REVERSED
+    response_code       VARCHAR(2),
+
+    -- Timestamps
+    auth_at             TIMESTAMP,
+    captured_at         TIMESTAMP,
+    settled_at          TIMESTAMP,
+
+    INDEX idx_card (card_id),
+    INDEX idx_rrn (rrn),
+    INDEX idx_merchant (merchant_id)
+);
+```
+
+## 8.10 RuPay - India's Card Network
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                         RUPAY NETWORK                                │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  RuPay is India's indigenous card network operated by NPCI          │
+│  Launched: March 2012                                               │
+│                                                                      │
+│  ADVANTAGES:                                                        │
+│  • Lower transaction costs (no foreign exchange fees to Visa/MC)    │
+│  • Data stays within India                                          │
+│  • Linked with Jan Dhan accounts                                    │
+│  • Integrated with UPI (RuPay on UPI)                               │
+│                                                                      │
+│  RUPAY CARD VARIANTS:                                               │
+│  • RuPay Classic - Basic debit card                                 │
+│  • RuPay Platinum - Premium features                                │
+│  • RuPay Select - Super premium (airport lounges)                   │
+│  • RuPay Credit - Credit cards                                      │
+│  • NCMC (National Common Mobility Card) - Transit payments         │
+│                                                                      │
+│  MARKET SHARE (2024):                                               │
+│  • ~60% of all debit cards issued in India                          │
+│  • Growing credit card presence                                     │
+│  • International acceptance growing                                 │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## Chapter 8 Interview Questions
+
+### Basic Level
+1. What are the different card types?
+2. What is the difference between issuer and acquirer?
+3. What is PAN? How is check digit calculated?
+4. What is CVV? What are different types?
+5. What is EMV?
+
+### Intermediate Level
+6. Explain the card transaction flow.
+7. What is authorization vs settlement?
+8. Explain ISO 8583 message format.
+9. What is 3D Secure? How does it work?
+10. What is interchange fee?
+
+### Advanced Level
+11. Design a card payment gateway.
+12. How would you implement fraud detection for cards?
+13. Design card tokenization system.
+14. How does EMV prevent card cloning?
+15. Design a card settlement system.
+
+---
+
+# Chapter 9: NACH - National Automated Clearing House
+
+## 9.1 What is NACH?
+
+NACH (National Automated Clearing House) is a centralized clearing service for bulk/repetitive electronic transactions. Operated by NPCI, NACH consolidates multiple regional ECS (Electronic Clearing Service) systems into one national system.
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                         NACH OVERVIEW                                │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  USE CASES:                                                         │
+│                                                                      │
+│  NACH DEBIT (Pull Payments):                                        │
+│  • EMI collections (loans, mortgages)                               │
+│  • Insurance premium collection                                      │
+│  • Mutual fund SIP debits                                           │
+│  • Utility bill payments                                            │
+│  • Subscription payments                                            │
+│                                                                      │
+│  NACH CREDIT (Push Payments):                                       │
+│  • Salary disbursement                                              │
+│  • Dividend payments                                                │
+│  • Interest payments                                                │
+│  • Government subsidies (DBT - Direct Benefit Transfer)             │
+│  • Pension payments                                                 │
+│                                                                      │
+│  VOLUME: ~10 crore transactions per day                             │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+## 9.2 NACH Architecture
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                      NACH ARCHITECTURE                               │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  ┌──────────────┐    ┌──────────────┐    ┌──────────────┐          │
+│  │   SPONSOR    │    │    NPCI      │    │ DESTINATION  │          │
+│  │    BANK      │───▶│    NACH      │───▶│    BANK      │          │
+│  │              │    │   SYSTEM     │    │              │          │
+│  └──────────────┘    └──────────────┘    └──────────────┘          │
+│        ▲                                        │                   │
+│        │                                        │                   │
+│        │                                        ▼                   │
+│  ┌──────────────┐                        ┌──────────────┐          │
+│  │   CORPORATE  │                        │   CUSTOMER   │          │
+│  │  (Originator)│                        │ (Destination)│          │
+│  └──────────────┘                        └──────────────┘          │
+│                                                                      │
+│  SPONSOR BANK: Bank through which corporate submits NACH files     │
+│  DESTINATION BANK: Bank where customer's account is held           │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+## 9.3 NACH Mandate
+
+Before any NACH debit, customer must provide a mandate:
+
+```sql
+-- NACH Mandate Table
+CREATE TABLE nach_mandates (
+    mandate_id          VARCHAR(30) PRIMARY KEY,
+    umrn                VARCHAR(20) NOT NULL UNIQUE,
+    -- UMRN = Unique Mandate Reference Number
+
+    -- Customer Details
+    customer_name       VARCHAR(100) NOT NULL,
+    customer_account    VARCHAR(20) NOT NULL,
+    customer_ifsc       VARCHAR(11) NOT NULL,
+    customer_bank       VARCHAR(100),
+
+    -- Corporate Details
+    corporate_name      VARCHAR(100) NOT NULL,
+    corporate_code      VARCHAR(20) NOT NULL,
+    sponsor_bank_code   VARCHAR(11) NOT NULL,
+
+    -- Mandate Details
+    mandate_type        VARCHAR(10) NOT NULL,  -- DEBIT, CREDIT
+    frequency           VARCHAR(20) NOT NULL,
+    -- ADHOC, DAILY, WEEKLY, FORTNIGHTLY, MONTHLY, QUARTERLY, YEARLY
+
+    amount_type         VARCHAR(10) NOT NULL,  -- FIXED, MAXIMUM
+    amount              DECIMAL(18,2) NOT NULL,
+
+    -- Validity
+    start_date          DATE NOT NULL,
+    end_date            DATE,
+    until_cancelled     BOOLEAN DEFAULT FALSE,
+
+    -- Status
+    status              VARCHAR(20) DEFAULT 'PENDING',
+    -- PENDING, APPROVED, ACTIVE, SUSPENDED, CANCELLED, EXPIRED
+
+    -- Timestamps
+    created_at          TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    approved_at         TIMESTAMP,
+    last_debit_date     DATE,
+
+    INDEX idx_umrn (umrn),
+    INDEX idx_customer (customer_account, customer_ifsc),
+    INDEX idx_corporate (corporate_code)
+);
+```
+
+## 9.4 NACH Transaction Flow
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                    NACH DEBIT FLOW                                   │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  Day T-2: File Submission                                           │
+│  ────────────────────────                                            │
+│  1. Corporate prepares debit file with customer list                │
+│  2. File submitted to Sponsor Bank                                  │
+│  3. Sponsor Bank validates and uploads to NPCI                      │
+│                                                                      │
+│  Day T-1: Processing                                                │
+│  ───────────────────                                                 │
+│  4. NPCI validates all transactions                                 │
+│  5. Transactions sorted by destination bank                         │
+│  6. Files sent to destination banks                                 │
+│                                                                      │
+│  Day T: Settlement                                                  │
+│  ────────────────                                                    │
+│  7. Destination banks process debits                                │
+│  8. Success/failure response sent to NPCI                           │
+│  9. NPCI calculates net positions                                   │
+│  10. Settlement via RBI                                             │
+│                                                                      │
+│  Day T+1: Credit                                                    │
+│  ───────────────                                                     │
+│  11. Successful amount credited to corporate account                │
+│  12. Return file sent for failed transactions                       │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+## 9.5 NACH File Format
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                    NACH FILE FORMAT                                  │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  Header Record (Record Type: 01)                                    │
+│  ─────────────────────────────────                                   │
+│  Field              Position   Length   Description                 │
+│  Record Type        1-2        2        "01"                        │
+│  File Reference     3-15       13       Unique file ID              │
+│  Sponsor Bank Code  16-26      11       IFSC of sponsor bank        │
+│  User Name          27-66      40       Corporate name              │
+│  User Number        67-84      18       Corporate ID                │
+│  Transaction Count  85-93      9        Number of records           │
+│  Total Amount       94-110     17       Sum of all transactions     │
+│  Settlement Date    111-118    8        DDMMYYYY                    │
+│  Settlement Cycle   119-120    2        01-04                       │
+│                                                                      │
+│  Detail Record (Record Type: 56)                                    │
+│  ─────────────────────────────────                                   │
+│  Record Type        1-2        2        "56"                        │
+│  UMRN               3-22       20       Mandate reference           │
+│  Dest Account       23-42      20       Customer account            │
+│  Dest Bank IFSC     43-53      11       Customer bank IFSC          │
+│  Amount             54-70      17       Transaction amount          │
+│  Reference 1        71-88      18       Corporate reference         │
+│  Reference 2        89-106     18       Additional reference        │
+│  Account Name       107-146    40       Customer name               │
+│                                                                      │
+│  Trailer Record (Record Type: 99)                                   │
+│  ──────────────────────────────────                                  │
+│  Record Type        1-2        2        "99"                        │
+│  Hash Total         3-19       17       Sum of account numbers      │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+## 9.6 NACH Return Codes
+
+```sql
+-- NACH Return Reason Codes
+CREATE TABLE nach_return_codes (
+    return_code     VARCHAR(2) PRIMARY KEY,
+    description     VARCHAR(100),
+    category        VARCHAR(20)
+);
+
+INSERT INTO nach_return_codes VALUES
+('00', 'Successful', 'SUCCESS'),
+('01', 'Insufficient funds', 'FAILURE'),
+('02', 'Account closed', 'FAILURE'),
+('03', 'No such account', 'FAILURE'),
+('04', 'Account blocked', 'FAILURE'),
+('05', 'NRI account', 'FAILURE'),
+('06', 'Mandate not found', 'FAILURE'),
+('07', 'Mandate cancelled', 'FAILURE'),
+('08', 'Mandate expired', 'FAILURE'),
+('09', 'Amount exceeds mandate limit', 'FAILURE'),
+('10', 'Frequency mismatch', 'FAILURE'),
+('11', 'Invalid account number', 'FAILURE'),
+('12', 'Invalid IFSC', 'FAILURE'),
+('68', 'Customer deceased', 'FAILURE'),
+('69', 'Account under dispute', 'FAILURE'),
+('96', 'System error', 'FAILURE');
+```
+
+## 9.7 e-NACH (Electronic Mandate)
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                    e-NACH (Electronic Mandate)                       │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  Traditional NACH: Paper mandate → Physical signature → Slow        │
+│  e-NACH: Digital mandate → Aadhaar OTP/Net banking → Instant        │
+│                                                                      │
+│  e-NACH REGISTRATION FLOW:                                          │
+│                                                                      │
+│  1. Customer initiates mandate on corporate website                 │
+│  2. Redirected to NPCI e-mandate page                               │
+│  3. Customer selects authentication method:                          │
+│     • Aadhaar OTP                                                   │
+│     • Net Banking                                                   │
+│     • Debit Card                                                    │
+│  4. Authentication completed                                        │
+│  5. Mandate registered instantly                                    │
+│  6. UMRN generated and shared with corporate                        │
+│                                                                      │
+│  BENEFITS:                                                          │
+│  • Instant registration (vs 15-30 days for physical)                │
+│  • No paper handling                                                │
+│  • Lower operational cost                                           │
+│  • Better customer experience                                       │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+## 9.8 NACH Database Schema
+
+```sql
+-- NACH Transaction Table
+CREATE TABLE nach_transactions (
+    txn_id              VARCHAR(35) PRIMARY KEY,
+    file_reference      VARCHAR(13) NOT NULL,
+    record_number       INTEGER NOT NULL,
+
+    -- Mandate
+    umrn                VARCHAR(20) NOT NULL,
+    mandate_id          VARCHAR(30),
+
+    -- Transaction Type
+    txn_type            VARCHAR(10) NOT NULL,  -- DEBIT, CREDIT
+
+    -- Amount
+    amount              DECIMAL(18,2) NOT NULL,
+
+    -- Corporate (Sponsor)
+    corporate_code      VARCHAR(20) NOT NULL,
+    corporate_name      VARCHAR(100),
+    sponsor_bank_ifsc   VARCHAR(11) NOT NULL,
+
+    -- Customer (Destination)
+    customer_account    VARCHAR(20) NOT NULL,
+    customer_ifsc       VARCHAR(11) NOT NULL,
+    customer_name       VARCHAR(100),
+
+    -- References
+    corporate_ref_1     VARCHAR(18),
+    corporate_ref_2     VARCHAR(18),
+
+    -- Processing
+    settlement_date     DATE NOT NULL,
+    settlement_cycle    VARCHAR(2),
+
+    -- Status
+    status              VARCHAR(20) NOT NULL DEFAULT 'SUBMITTED',
+    -- SUBMITTED, PROCESSING, SUCCESS, RETURNED, REJECTED
+    return_code         VARCHAR(2),
+    return_reason       VARCHAR(100),
+
+    -- Timestamps
+    submitted_at        TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    processed_at        TIMESTAMP,
+    settled_at          TIMESTAMP,
+
+    INDEX idx_umrn (umrn),
+    INDEX idx_file (file_reference),
+    INDEX idx_settlement (settlement_date),
+    INDEX idx_corporate (corporate_code)
+);
+```
+
+## 9.9 APBS - Aadhaar Payment Bridge System
+
+APBS is a variant of NACH for government benefit transfers:
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                    APBS (Aadhaar Payment Bridge)                     │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  PURPOSE: Direct Benefit Transfer (DBT) using Aadhaar               │
+│                                                                      │
+│  Government ──▶ Sponsor Bank ──▶ NPCI ──▶ NPCI Mapper ──▶ Bank     │
+│  Department                              (Aadhaar→Account)          │
+│                                                                      │
+│  NPCI MAPPER:                                                       │
+│  • Database linking Aadhaar to bank account                         │
+│  • Customer can link Aadhaar to any one bank account                │
+│  • IIN (Issuer Identification Number) identifies the bank          │
+│                                                                      │
+│  USE CASES:                                                         │
+│  • MGNREGA wage payments                                            │
+│  • PM-KISAN farmer benefits                                         │
+│  • LPG subsidy                                                      │
+│  • Pension payments                                                 │
+│  • Scholarship disbursement                                         │
+│                                                                      │
+│  VOLUME: ~30 crore transactions per month                           │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## Chapter 9 Interview Questions
+
+### Basic Level
+1. What is NACH? What is it used for?
+2. What is the difference between NACH Debit and NACH Credit?
+3. What is a mandate? What is UMRN?
+4. What is e-NACH?
+5. What is APBS?
+
+### Intermediate Level
+6. Explain NACH transaction flow.
+7. How does mandate registration work?
+8. Explain NACH file format.
+9. How are NACH returns handled?
+10. What is settlement cycle in NACH?
+
+### Advanced Level
+11. Design a recurring payment system like NACH.
+12. How would you handle NACH reconciliation?
+13. Design e-NACH mandate system.
+14. How does APBS achieve Aadhaar-to-account mapping?
+15. Design a system to handle 10 million NACH transactions daily.
+
+---
+
+# Chapter 10: International Remittances
+
+## 10.1 Cross-Border Payment Landscape
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│               INTERNATIONAL REMITTANCE CHANNELS                      │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  INWARD REMITTANCES (Money coming INTO India):                      │
+│  • NRI sending money to family in India                             │
+│  • Export payments received by Indian companies                     │
+│  • Foreign investment (FDI, FPI)                                    │
+│  Volume: ~$100 billion/year (India is #1 remittance receiver)      │
+│                                                                      │
+│  OUTWARD REMITTANCES (Money going OUT of India):                    │
+│  • Imports payment by Indian companies                              │
+│  • LRS (Liberalized Remittance Scheme) - $250,000/year limit       │
+│  • Education, travel, medical expenses abroad                       │
+│  • Foreign investment by Indians                                    │
+│                                                                      │
+│  KEY REGULATIONS:                                                   │
+│  • FEMA (Foreign Exchange Management Act)                           │
+│  • RBI Master Directions on Remittances                             │
+│  • Purpose codes for each transaction type                          │
+│  • KYC requirements                                                 │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+## 10.2 SWIFT - The Global Messaging Network
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                    SWIFT NETWORK                                     │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  SWIFT = Society for Worldwide Interbank Financial Telecommunication│
+│  • Headquartered in Belgium                                         │
+│  • 11,000+ financial institutions in 200+ countries                 │
+│  • ~40 million messages per day                                     │
+│                                                                      │
+│  SWIFT CODE (BIC - Bank Identifier Code):                           │
+│  ┌─────────────────────────────────────────┐                        │
+│  │  H D F C I N B B M U M                  │                        │
+│  │  ──── ── ── ───                         │                        │
+│  │   │   │  │   │                          │                        │
+│  │   │   │  │   └── Branch Code (Optional) │                        │
+│  │   │   │  └────── Location Code          │                        │
+│  │   │   └───────── Country Code (IN=India)│                        │
+│  │   └───────────── Bank Code              │                        │
+│  └─────────────────────────────────────────┘                        │
+│                                                                      │
+│  IMPORTANT: SWIFT does NOT move money.                              │
+│  SWIFT only sends MESSAGES between banks.                           │
+│  Actual money movement happens through correspondent banking.       │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+## 10.3 Correspondent Banking
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                  CORRESPONDENT BANKING                               │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  Problem: Not all banks have accounts with each other               │
+│  Solution: Use intermediary banks (correspondents)                  │
+│                                                                      │
+│  NOSTRO / VOSTRO ACCOUNTS:                                          │
+│  ─────────────────────────                                           │
+│  Nostro = "Our account with them" (in foreign currency)             │
+│  Vostro = "Their account with us" (in local currency)               │
+│                                                                      │
+│  Example: HDFC Bank wants to send USD to a US bank                  │
+│                                                                      │
+│  HDFC Bank                        Chase Bank (US)                   │
+│  ──────────                       ───────────────                    │
+│  Maintains USD account     ◀───▶  This is HDFC's NOSTRO account    │
+│  (Nostro) at Chase                (Chase calls it VOSTRO)           │
+│                                                                      │
+│  PAYMENT FLOW:                                                      │
+│  ─────────────                                                       │
+│  1. Indian customer wants to send $1000 to US beneficiary           │
+│  2. Customer's bank (HDFC) debits INR equivalent from customer      │
+│  3. HDFC sends SWIFT message to its correspondent (Chase)           │
+│  4. Chase debits HDFC's nostro account by $1000                     │
+│  5. Chase credits beneficiary's bank (or further correspondent)     │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+## 10.4 SWIFT Message Types
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                    SWIFT MESSAGE TYPES (MT)                          │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  CATEGORY 1xx - Customer Payments                                   │
+│  MT103 - Single Customer Credit Transfer                            │
+│  MT103+ - Straight Through Processing variant                       │
+│                                                                      │
+│  CATEGORY 2xx - Financial Institution Transfers                     │
+│  MT202 - General Financial Institution Transfer                     │
+│  MT202COV - Cover Payment (with underlying customer payment info)   │
+│                                                                      │
+│  CATEGORY 9xx - Cash Management                                     │
+│  MT900 - Confirmation of Debit                                      │
+│  MT910 - Confirmation of Credit                                     │
+│  MT940 - Customer Statement Message                                 │
+│  MT950 - Statement Message                                          │
+│                                                                      │
+│  CATEGORY nxx - Others                                               │
+│  MT199 - Free Format Message                                        │
+│  MT299 - Free Format Message (Bank to Bank)                         │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+## 10.5 MT103 Message Format
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                    MT103 MESSAGE STRUCTURE                           │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  {1:F01HABORABBAXXX0000000000}                    -- Basic Header   │
+│  {2:I103CHABORAXXXXN}                             -- App Header     │
+│  {3:{108:MT103}}                                  -- User Header    │
+│  {4:                                              -- Text Block     │
+│  :20:TXN20240115001                               -- Transaction Ref│
+│  :23B:CRED                                        -- Bank Op Code   │
+│  :32A:240115USD10000,00                           -- Value Date/Amt │
+│  :33B:USD10000,00                                 -- Instructed Amt │
+│  :50K:/1234567890                                 -- Ordering Cust  │
+│  JOHN DOE                                                           │
+│  123 MAIN STREET                                                    │
+│  NEW YORK USA                                                       │
+│  :52A:CHABORABXXX                                 -- Ordering Inst  │
+│  :53A:CITIUS33                                    -- Sender Corresp │
+│  :57A:HABORABBXXX                                 -- Acct With Inst │
+│  :59:/9876543210                                  -- Beneficiary    │
+│  PRIYA PATEL                                                        │
+│  456 MG ROAD                                                        │
+│  MUMBAI INDIA                                                       │
+│  :70:FAMILY SUPPORT                               -- Remit Info     │
+│  :71A:OUR                                         -- Charges        │
+│  :72:/ACC/HABORABBXXX                             -- S2B Info       │
+│  -}                                                                  │
+│  {5:{CHK:123456789ABC}}                           -- Trailer        │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+## 10.6 Purpose Codes for Remittances
+
+```sql
+-- RBI Purpose Codes for Cross-Border Transactions
+CREATE TABLE remittance_purpose_codes (
+    purpose_code    VARCHAR(10) PRIMARY KEY,
+    category        VARCHAR(50),
+    description     VARCHAR(200)
+);
+
+INSERT INTO remittance_purpose_codes VALUES
+-- Family Maintenance
+('P0001', 'PERSONAL', 'Family maintenance'),
+('P0002', 'PERSONAL', 'Gift'),
+('P0003', 'PERSONAL', 'Donation'),
+
+-- Education
+('S0301', 'EDUCATION', 'Tuition fees'),
+('S0302', 'EDUCATION', 'Living expenses'),
+('S0303', 'EDUCATION', 'Examination fees'),
+
+-- Medical
+('S0304', 'MEDICAL', 'Medical treatment abroad'),
+
+-- Travel
+('S0305', 'TRAVEL', 'Business travel'),
+('S0306', 'TRAVEL', 'Personal travel'),
+
+-- Investment
+('S0001', 'INVESTMENT', 'Equity investment'),
+('S0002', 'INVESTMENT', 'Debt investment'),
+('S0017', 'INVESTMENT', 'Real estate purchase'),
+
+-- Trade
+('P0101', 'TRADE', 'Imports - Goods'),
+('P0102', 'TRADE', 'Imports - Services'),
+('P0103', 'TRADE', 'Exports - Goods'),
+('P0104', 'TRADE', 'Exports - Services');
+```
+
+## 10.7 Remittance Database Schema
+
+```sql
+-- International Remittance Transaction Table
+CREATE TABLE international_remittances (
+    txn_id              VARCHAR(35) PRIMARY KEY,
+    swift_ref           VARCHAR(16),
+    uetr                VARCHAR(36),  -- Unique End-to-End Txn Reference
+
+    -- Direction
+    direction           VARCHAR(10) NOT NULL,  -- INWARD, OUTWARD
+
+    -- Amount
+    send_amount         DECIMAL(18,2) NOT NULL,
+    send_currency       CHAR(3) NOT NULL,
+    receive_amount      DECIMAL(18,2),
+    receive_currency    CHAR(3),
+    exchange_rate       DECIMAL(18,8),
+
+    -- Sender
+    sender_name         VARCHAR(140) NOT NULL,
+    sender_address      VARCHAR(200),
+    sender_country      CHAR(2),
+    sender_bank_bic     VARCHAR(11),
+    sender_account      VARCHAR(34),
+
+    -- Receiver
+    receiver_name       VARCHAR(140) NOT NULL,
+    receiver_address    VARCHAR(200),
+    receiver_country    CHAR(2),
+    receiver_bank_bic   VARCHAR(11),
+    receiver_account    VARCHAR(34),
+    receiver_ifsc       VARCHAR(11),
+
+    -- Purpose
+    purpose_code        VARCHAR(10) NOT NULL,
+    purpose_description VARCHAR(200),
+
+    -- Correspondent chain
+    sender_correspondent VARCHAR(11),
+    receiver_correspondent VARCHAR(11),
+
+    -- Status
+    status              VARCHAR(20) NOT NULL DEFAULT 'INITIATED',
+    -- INITIATED, SENT, IN_TRANSIT, RECEIVED, CREDITED, REJECTED
+
+    -- Compliance
+    aml_status          VARCHAR(20) DEFAULT 'PENDING',
+    sanctions_status    VARCHAR(20) DEFAULT 'PENDING',
+
+    -- Timestamps
+    initiated_at        TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    sent_at             TIMESTAMP,
+    received_at         TIMESTAMP,
+    credited_at         TIMESTAMP,
+
+    INDEX idx_swift_ref (swift_ref),
+    INDEX idx_uetr (uetr),
+    INDEX idx_sender (sender_name, sender_country),
+    INDEX idx_receiver (receiver_name, receiver_country)
+);
+```
+
+## 10.8 UPI International
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                    UPI INTERNATIONAL                                 │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  UPI is expanding internationally through bilateral agreements:     │
+│                                                                      │
+│  LINKAGES ESTABLISHED:                                              │
+│  • Singapore (PayNow) - Live since Feb 2023                         │
+│  • UAE (IPP) - Live                                                 │
+│  • Bhutan - Live                                                    │
+│  • Nepal - Live                                                     │
+│  • France - Live (for Indian travelers)                             │
+│  • Sri Lanka - In progress                                          │
+│                                                                      │
+│  HOW IT WORKS (India-Singapore):                                    │
+│                                                                      │
+│  Indian User         NPCI           MAS           Singapore User    │
+│  (UPI App)           (India)     (Singapore)      (PayNow)          │
+│      │                 │             │                 │             │
+│      │──Send to SG────▶│────────────▶│────────────────▶│             │
+│      │                 │  Message    │   Credit SG    │             │
+│      │                 │  Exchange   │   Account      │             │
+│      │◀──Confirmation──│◀────────────│◀───────────────│             │
+│      │                 │             │                │             │
+│                                                                      │
+│  Settlement: Through central banks / correspondent banking          │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## Chapter 10 Interview Questions
+
+### Basic Level
+1. What is SWIFT? What is a SWIFT code?
+2. What is the difference between nostro and vostro accounts?
+3. What is an MT103 message?
+4. What is LRS (Liberalized Remittance Scheme)?
+5. What are inward vs outward remittances?
+
+### Intermediate Level
+6. Explain correspondent banking.
+7. How does a cross-border payment flow work?
+8. What is UETR in SWIFT?
+9. Explain purpose codes for remittances.
+10. How does UPI International work?
+
+### Advanced Level
+11. Design a cross-border payment system.
+12. How would you reduce settlement time for international payments?
+13. Design AML/sanctions screening for remittances.
+14. How do you handle currency conversion in real-time?
+15. Design a multi-currency wallet system.
+
+---
+
+# PART 5: System Design and Production Operations
+
+---
+
+# Chapter 11: Designing Payment Systems
+
+## 11.1 Key Design Principles
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│               PAYMENT SYSTEM DESIGN PRINCIPLES                       │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  1. IDEMPOTENCY                                                     │
+│  ──────────────                                                      │
+│  Every operation must be safely retryable                           │
+│  Same request executed multiple times = same result                 │
+│  Implementation: Use unique transaction IDs, check before process   │
+│                                                                      │
+│  2. EXACTLY-ONCE PROCESSING                                         │
+│  ──────────────────────────                                          │
+│  Each transaction must be processed exactly once                    │
+│  Not zero times (lost), not twice (duplicate)                       │
+│  Implementation: Idempotency keys + transaction logs                │
+│                                                                      │
+│  3. ATOMICITY                                                       │
+│  ───────────                                                         │
+│  All-or-nothing: Debit and credit must both succeed or both fail   │
+│  Implementation: Database transactions, saga pattern                │
+│                                                                      │
+│  4. AUDITABILITY                                                    │
+│  ─────────────                                                       │
+│  Every state change must be logged immutably                        │
+│  Who did what, when, and why                                        │
+│  Implementation: Append-only audit logs, event sourcing             │
+│                                                                      │
+│  5. EVENTUAL CONSISTENCY                                            │
+│  ───────────────────────                                             │
+│  Balance may be temporarily inconsistent across systems             │
+│  But must converge to correct state                                 │
+│  Implementation: Reconciliation, saga compensation                  │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+## 11.2 Transaction State Machine
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                  PAYMENT STATE MACHINE                               │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│                        ┌───────────┐                                │
+│                        │ INITIATED │                                │
+│                        └─────┬─────┘                                │
+│                              │                                       │
+│                              ▼                                       │
+│                        ┌───────────┐                                │
+│                ┌───────│ VALIDATED │───────┐                        │
+│                │       └───────────┘       │                        │
+│                │              │            │                        │
+│           (Invalid)          │      (Validation Failed)            │
+│                │             ▼             │                        │
+│                ▼       ┌───────────┐       ▼                        │
+│          ┌─────────┐   │  PENDING  │  ┌─────────┐                   │
+│          │ REJECTED│   └─────┬─────┘  │ FAILED  │                   │
+│          └─────────┘         │        └─────────┘                   │
+│                              │                                       │
+│                              ▼                                       │
+│                        ┌───────────┐                                │
+│                ┌───────│PROCESSING │───────┐                        │
+│                │       └───────────┘       │                        │
+│                │              │            │                        │
+│           (Error)            │       (Timeout)                      │
+│                │             ▼             │                        │
+│                ▼       ┌───────────┐       ▼                        │
+│          ┌─────────┐   │ COMPLETED │  ┌─────────┐                   │
+│          │ FAILED  │   └───────────┘  │ PENDING │                   │
+│          └─────────┘                  │ REVERSAL│                   │
+│                                       └─────────┘                   │
+│                                                                      │
+│  RULES:                                                             │
+│  • COMPLETED is terminal (immutable)                                │
+│  • FAILED can be retried (new transaction)                          │
+│  • PENDING_REVERSAL triggers compensation                           │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+## 11.3 Handling Double Spend
+
+```sql
+-- Double Spend Prevention with Optimistic Locking
+CREATE TABLE accounts (
+    account_id      VARCHAR(20) PRIMARY KEY,
+    balance         DECIMAL(18,2) NOT NULL,
+    version         BIGINT NOT NULL DEFAULT 0,
+    updated_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Debit with version check
+UPDATE accounts
+SET balance = balance - :amount,
+    version = version + 1,
+    updated_at = CURRENT_TIMESTAMP
+WHERE account_id = :account_id
+  AND balance >= :amount
+  AND version = :expected_version;
+
+-- If rows_affected = 0, either:
+-- 1. Insufficient balance
+-- 2. Concurrent modification (version mismatch)
+-- Retry with fresh read
+
+-- Alternative: Pessimistic Locking
+SELECT * FROM accounts
+WHERE account_id = :account_id
+FOR UPDATE;  -- Lock row until transaction commits
+
+UPDATE accounts
+SET balance = balance - :amount
+WHERE account_id = :account_id;
+```
+
+## 11.4 Distributed Transaction Patterns
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                    SAGA PATTERN                                      │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  Problem: Distributed transaction across multiple services          │
+│  Traditional 2PC doesn't scale well                                 │
+│                                                                      │
+│  SAGA: Sequence of local transactions with compensations            │
+│                                                                      │
+│  Example: UPI Payment                                               │
+│                                                                      │
+│  Step 1: Reserve funds (Payer Bank)                                 │
+│        Compensation: Release hold                                   │
+│                                                                      │
+│  Step 2: Credit beneficiary (Payee Bank)                            │
+│        Compensation: Reverse credit                                 │
+│                                                                      │
+│  Step 3: Confirm debit (Payer Bank)                                 │
+│        Compensation: N/A (final step)                               │
+│                                                                      │
+│  If Step 2 fails:                                                   │
+│  → Execute Step 1 compensation (release hold)                       │
+│  → Mark transaction as FAILED                                       │
+│                                                                      │
+│  CHOREOGRAPHY vs ORCHESTRATION:                                     │
+│  • Choreography: Each service knows next step (event-driven)        │
+│  • Orchestration: Central coordinator manages flow                  │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+## 11.5 Reconciliation System Design
+
+```sql
+-- Reconciliation Framework
+
+-- 1. Transaction Log (Source of Truth)
+CREATE TABLE transaction_log (
+    log_id          BIGSERIAL PRIMARY KEY,
+    txn_id          VARCHAR(35) NOT NULL,
+    event_type      VARCHAR(30) NOT NULL,
+    -- DEBIT, CREDIT, REVERSAL, ADJUSTMENT
+    account_id      VARCHAR(20) NOT NULL,
+    amount          DECIMAL(18,2) NOT NULL,
+    balance_before  DECIMAL(18,2) NOT NULL,
+    balance_after   DECIMAL(18,2) NOT NULL,
+    reference       VARCHAR(50),
+    created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
+    INDEX idx_account_date (account_id, created_at),
+    INDEX idx_txn (txn_id)
+);
+
+-- 2. Daily Position
+CREATE TABLE daily_positions (
+    position_date   DATE NOT NULL,
+    account_id      VARCHAR(20) NOT NULL,
+    opening_balance DECIMAL(18,2) NOT NULL,
+    total_debits    DECIMAL(18,2) NOT NULL,
+    total_credits   DECIMAL(18,2) NOT NULL,
+    closing_balance DECIMAL(18,2) NOT NULL,
+    transaction_count INTEGER NOT NULL,
+    reconciled      BOOLEAN DEFAULT FALSE,
+    PRIMARY KEY (position_date, account_id)
+);
+
+-- 3. Reconciliation Check
+SELECT
+    dp.position_date,
+    dp.account_id,
+    dp.closing_balance as expected_balance,
+    a.balance as actual_balance,
+    dp.closing_balance - a.balance as difference
+FROM daily_positions dp
+JOIN accounts a ON dp.account_id = a.account_id
+WHERE dp.position_date = CURRENT_DATE - 1
+  AND dp.closing_balance != a.balance;
+```
+
+---
+
+## Chapter 11 Interview Questions
+
+### Basic Level
+1. What is idempotency? Why is it important?
+2. What is double spend problem?
+3. What is eventual consistency?
+4. What is a transaction state machine?
+5. What is reconciliation?
+
+### Intermediate Level
+6. How do you prevent duplicate transactions?
+7. Explain optimistic vs pessimistic locking.
+8. What is the saga pattern?
+9. How do you handle transaction timeouts?
+10. Design a reconciliation system.
+
+### Advanced Level
+11. Design a payment system handling 1M TPS.
+12. How do you achieve exactly-once semantics?
+13. Design distributed transaction coordination.
+14. How do you handle split-brain scenarios?
+15. Design a multi-region payment system.
+
+---
+
+# Chapter 12: Production Operations
+
+## 12.1 Monitoring and Alerting
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│               PAYMENT SYSTEM MONITORING                              │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  KEY METRICS (The Four Golden Signals):                             │
+│                                                                      │
+│  1. LATENCY                                                         │
+│     • P50, P90, P99 response times                                  │
+│     • Alert: P99 > 3 seconds                                        │
+│                                                                      │
+│  2. TRAFFIC                                                         │
+│     • Transactions per second (TPS)                                 │
+│     • Alert: TPS < baseline - 20% (possible outage)                 │
+│     • Alert: TPS > baseline + 50% (possible attack)                 │
+│                                                                      │
+│  3. ERRORS                                                          │
+│     • Error rate by type                                            │
+│     • Alert: Error rate > 1%                                        │
+│     • Alert: Any 5xx errors                                         │
+│                                                                      │
+│  4. SATURATION                                                      │
+│     • CPU, Memory, Disk, Network utilization                        │
+│     • Database connection pool usage                                │
+│     • Message queue depth                                           │
+│     • Alert: Any > 80%                                              │
+│                                                                      │
+│  BUSINESS METRICS:                                                  │
+│  • Success rate by payment rail                                     │
+│  • Settlement pending amount                                        │
+│  • Reconciliation breaks                                            │
+│  • Fraud detection rate                                             │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+## 12.2 Incident Response
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│               INCIDENT SEVERITY LEVELS                               │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  SEV-1 (Critical):                                                  │
+│  • All payments failing                                             │
+│  • Data breach / security incident                                  │
+│  • Settlement system down                                           │
+│  Response: All hands, war room, customer communication              │
+│  SLA: Acknowledge in 5 mins, resolve in 1 hour                      │
+│                                                                      │
+│  SEV-2 (High):                                                      │
+│  • Specific payment rail down                                       │
+│  • >10% transactions failing                                        │
+│  • Latency degradation (P99 > 10s)                                  │
+│  Response: On-call + backup, stakeholder notification               │
+│  SLA: Acknowledge in 15 mins, resolve in 4 hours                    │
+│                                                                      │
+│  SEV-3 (Medium):                                                    │
+│  • Partial functionality impaired                                   │
+│  • <10% transactions affected                                       │
+│  • Non-critical service degraded                                    │
+│  Response: On-call engineer                                         │
+│  SLA: Acknowledge in 1 hour, resolve in 24 hours                    │
+│                                                                      │
+│  SEV-4 (Low):                                                       │
+│  • Minor issues, workaround available                               │
+│  • Monitoring alert (not customer-impacting)                        │
+│  Response: Business hours                                           │
+│  SLA: Resolve in 1 week                                             │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+## 12.3 Common Production Issues
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│               COMMON PAYMENT SYSTEM ISSUES                           │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  1. TIMEOUT HANDLING                                                │
+│     Problem: Transaction timed out - debited or not?                │
+│     Solution: Check transaction status before retry                 │
+│               Use idempotency keys                                  │
+│                                                                      │
+│  2. DUPLICATE TRANSACTIONS                                          │
+│     Problem: Same transaction processed twice                       │
+│     Solution: Idempotency check on transaction ID                   │
+│               Deduplication window (e.g., 24 hours)                 │
+│                                                                      │
+│  3. SETTLEMENT MISMATCH                                             │
+│     Problem: Bank settlement ≠ internal records                     │
+│     Solution: Daily reconciliation                                  │
+│               Break resolution workflow                             │
+│                                                                      │
+│  4. STUCK TRANSACTIONS                                              │
+│     Problem: Transactions in PENDING state too long                 │
+│     Solution: Status check jobs                                     │
+│               Automatic timeout and reversal                        │
+│                                                                      │
+│  5. BALANCE MISMATCH                                                │
+│     Problem: Account balance doesn't match transaction sum          │
+│     Solution: Balance audit job                                     │
+│               Transaction replay capability                         │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+## 12.4 Disaster Recovery
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│               DISASTER RECOVERY STRATEGY                             │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                      │
+│  RPO (Recovery Point Objective): Maximum data loss tolerance        │
+│  RTO (Recovery Time Objective): Maximum downtime tolerance          │
+│                                                                      │
+│  Payment Systems Typical Requirements:                              │
+│  • RPO: 0 (no data loss)                                            │
+│  • RTO: < 15 minutes                                                │
+│                                                                      │
+│  ARCHITECTURE:                                                      │
+│  ─────────────                                                       │
+│                                                                      │
+│  PRIMARY DC (Mumbai)              SECONDARY DC (Chennai)             │
+│  ┌─────────────────┐              ┌─────────────────┐               │
+│  │  App Servers    │              │  App Servers    │               │
+│  │  (Active)       │              │  (Hot Standby)  │               │
+│  └────────┬────────┘              └────────┬────────┘               │
+│           │                                │                        │
+│  ┌────────▼────────┐              ┌────────▼────────┐               │
+│  │  Database       │──Sync Repl──▶│  Database       │               │
+│  │  (Primary)      │              │  (Replica)      │               │
+│  └─────────────────┘              └─────────────────┘               │
+│                                                                      │
+│  FAILOVER PROCEDURE:                                                │
+│  1. Detect primary failure (health checks)                          │
+│  2. Verify data sync status                                         │
+│  3. Promote replica to primary                                      │
+│  4. Switch DNS / load balancer                                      │
+│  5. Verify application connectivity                                 │
+│  6. Resume operations                                               │
+│                                                                      │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+---
+
+## Chapter 12 Interview Questions
+
+### Basic Level
+1. What are the four golden signals of monitoring?
+2. What is RPO and RTO?
+3. What is an incident severity level?
+4. How do you handle transaction timeouts?
+5. What is reconciliation?
+
+### Intermediate Level
+6. How do you monitor a payment system?
+7. Explain your incident response process.
+8. How do you handle stuck transactions?
+9. What is your disaster recovery strategy?
+10. How do you debug production payment issues?
+
+### Advanced Level
+11. Design monitoring for 1M TPS payment system.
+12. How do you achieve zero-downtime deployments?
+13. Design a multi-region active-active setup.
+14. How do you handle partial outages?
+15. Design automated incident response.
+
+---
+
+# Appendix A: Quick Reference
+
+## Payment Rails Comparison
+
+| Feature | UPI | IMPS | NEFT | RTGS |
+|---------|-----|------|------|------|
+| Operator | NPCI | NPCI | RBI | RBI |
+| Settlement | Deferred | Deferred | Deferred | Real-time |
+| Timing | 24x7 | 24x7 | 24x7 | 24x7 |
+| Speed | Instant | Instant | 30min-2hr | Instant |
+| Min Amount | ₹1 | ₹1 | ₹1 | ₹2,00,000 |
+| Max Amount | ₹1,00,000 | ₹5,00,000 | No limit | No limit |
+| Identifier | VPA | Account/MMID | Account | Account |
+
+## Key Regulatory Bodies
+
+| Body | Role |
+|------|------|
+| RBI | Central bank, monetary policy, bank regulation |
+| NPCI | Retail payment systems (UPI, IMPS, NACH) |
+| SEBI | Securities market regulation |
+| IRDAI | Insurance regulation |
+| PFRDA | Pension fund regulation |
+
+## Important Codes
+
+| Code Type | Example | Purpose |
+|-----------|---------|---------|
+| IFSC | HDFC0001234 | Identify bank branch |
+| SWIFT/BIC | HABORABBXXX | International bank identifier |
+| MICR | 400240001 | Cheque processing |
+| MCC | 5411 | Merchant category |
+
+---
+
+# Appendix B: Glossary
+
+| Term | Definition |
+|------|------------|
+| AML | Anti-Money Laundering |
+| BIC | Bank Identifier Code (SWIFT Code) |
+| CBS | Core Banking System |
+| CVV | Card Verification Value |
+| EMV | Europay, Mastercard, Visa (chip standard) |
+| FDI | Foreign Direct Investment |
+| FEMA | Foreign Exchange Management Act |
+| GL | General Ledger |
+| HSM | Hardware Security Module |
+| IFSC | Indian Financial System Code |
+| KYC | Know Your Customer |
+| LRS | Liberalized Remittance Scheme |
+| MDR | Merchant Discount Rate |
+| MII | Major Industry Identifier |
+| MMID | Mobile Money Identifier |
+| NACH | National Automated Clearing House |
+| NPCI | National Payments Corporation of India |
+| NRI | Non-Resident Indian |
+| PAN | Primary Account Number (card number) |
+| PCI-DSS | Payment Card Industry Data Security Standard |
+| POS | Point of Sale |
+| PSP | Payment Service Provider |
+| RBI | Reserve Bank of India |
+| RRN | Retrieval Reference Number |
+| RTGS | Real Time Gross Settlement |
+| STP | Straight Through Processing |
+| SWIFT | Society for Worldwide Interbank Financial Telecommunication |
+| TPAP | Third Party Application Provider |
+| UETR | Unique End-to-End Transaction Reference |
+| UMRN | Unique Mandate Reference Number |
+| UPI | Unified Payments Interface |
+| UTR | Unique Transaction Reference |
+| VPA | Virtual Payment Address |
+
+---
+
+# About This Book
+
+This book was written to provide a comprehensive technical reference for engineers building banking and payment systems in India. It covers the complete landscape from fundamental banking concepts to production operations.
+
+**Topics Covered:**
+- Banking fundamentals and money movement
+- Core Banking System architecture
+- All major payment rails (UPI, IMPS, NEFT, RTGS, Cards, NACH)
+- International remittances and SWIFT
+- System design patterns for payments
+- Production operations and incident handling
+
+**Target Audience:**
+- Software engineers building payment systems
+- Technical architects designing financial platforms
+- FinTech professionals
+- Engineering managers in banking/payments
+- Interview candidates preparing for banking domain roles
