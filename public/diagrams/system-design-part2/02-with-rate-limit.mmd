@@ -1,0 +1,7 @@
+flowchart LR
+    subgraph Solution["✅ With Rate Limiting"]
+        Attacker["😈 Attacker"] -->|10K req/sec| RL{"🚦 Rate\nLimiter"}
+        RL -->|100 req/sec| Server["😊 Happy Server"]
+        RL -->|9.9K rejected| X["🚫 429 Too Many"]
+        Users["👥 Real Users"] -->|Normal| RL
+    end

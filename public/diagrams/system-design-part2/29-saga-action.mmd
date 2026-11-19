@@ -1,0 +1,24 @@
+sequenceDiagram
+    participant Saga as Saga Orchestrator
+    participant Inv as Inventory
+    participant Pay as Payment
+    participant Order as Order Service
+
+    Saga->>Inv: Reserve 2 pizzas
+    Inv-->>Saga: ✅ Reserved
+
+    Saga->>Pay: Charge ₹500
+    Pay-->>Saga: ✅ Charged
+
+    Saga->>Order: Create order
+    Order-->>Saga: ❌ SERVICE DOWN!
+
+    Note over Saga: 😱 Step 4 failed! Start compensation...
+
+    Saga->>Pay: Refund ₹500
+    Pay-->>Saga: ✅ Refunded
+
+    Saga->>Inv: Release 2 pizzas
+    Inv-->>Saga: ✅ Released
+
+    Note over Saga: System back to consistent state!

@@ -1,0 +1,12 @@
+sequenceDiagram
+    participant User
+    participant API
+    participant DB
+
+    User->>API: Refund order #123 (click 1)
+    User->>API: Refund order #123 (click 2)
+    User->>API: Refund order #123 (click 3)
+
+    Note over API: Without idempotency:\n3 refunds processed = 3x money!
+
+    Note over API: With idempotency:\nSame key = same response\nOnly 1 refund processed

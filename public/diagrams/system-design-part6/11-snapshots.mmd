@@ -1,0 +1,12 @@
+flowchart LR
+    subgraph WithSnapshot["With Snapshots"]
+        ES[(Event Store)]
+        Snap["Snapshot @1000<br/>Balance: $5000"]
+        E1001["Event 1001"]
+        E1002["Event 1002"]
+        E1003["Event 1003"]
+
+        ES --> Snap
+        Snap --> E1001 --> E1002 --> E1003
+        E1003 --> State["Final State"]
+    end

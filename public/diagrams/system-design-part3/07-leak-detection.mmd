@@ -1,0 +1,9 @@
+flowchart TD
+    A[Suspect a leak?] --> B{Check goroutine count}
+    B -->|Growing| C[Definitely leaking!]
+    B -->|Stable| D[Probably OK]
+
+    C --> E[Get goroutine dump]
+    E --> F[Find blocked goroutines]
+    F --> G[Identify the pattern]
+    G --> H[Fix it!]

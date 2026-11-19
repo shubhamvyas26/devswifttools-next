@@ -1,0 +1,27 @@
+flowchart TB
+    subgraph Layer1["🛡️ Layer 1: Rules Engine (10ms)"]
+        direction LR
+        R1["Amount > ₹50K\n+ New Device?"]
+        R2["5+ txns in\n1 minute?"]
+        R3["Impossible travel?\nMumbai → Delhi in 5min"]
+        R4["VPN detected?"]
+    end
+
+    subgraph Layer2["🧠 Layer 2: ML Scoring (50ms)"]
+        direction LR
+        Features["Extract 50+ Features"]
+        Model["XGBoost Model"]
+        Score["Fraud Score: 0.73"]
+        Features --> Model --> Score
+    end
+
+    subgraph Layer3["⚖️ Layer 3: Decision Engine"]
+        direction LR
+        Low["Score < 0.3\n✅ ALLOW"]
+        Med["Score 0.3-0.7\n🔐 OTP Challenge"]
+        High["Score > 0.7\n❌ BLOCK"]
+    end
+
+    Layer1 -->|"Pass to ML"| Layer2
+    Layer1 -->|"Definite fraud"| Block["❌ BLOCK"]
+    Layer2 --> Layer3

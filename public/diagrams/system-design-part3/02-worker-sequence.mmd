@@ -1,0 +1,22 @@
+sequenceDiagram
+    participant Main
+    participant Queue as Task Queue
+    participant W1 as Worker 1
+    participant W2 as Worker 2
+
+    Main->>Queue: Submit Task A
+    Main->>Queue: Submit Task B
+    Main->>Queue: Submit Task C
+
+    W1->>Queue: Pull task
+    Queue-->>W1: Task A
+    W2->>Queue: Pull task
+    Queue-->>W2: Task B
+
+    Note over W1: Processing A...
+    Note over W2: Processing B...
+
+    W1->>Queue: Pull task
+    Queue-->>W1: Task C
+
+    Note over W1: Processing C...

@@ -1,0 +1,13 @@
+sequenceDiagram
+    participant Client
+    participant Primary
+    participant Replica
+
+    Client->>Primary: INSERT user (id=1)
+    Primary-->>Replica: Replicate (async)
+    Note over Replica: 50-200ms lag...
+
+    Client->>Replica: SELECT user WHERE id=1
+    Replica-->>Client: NOT FOUND!
+
+    Note over Client: User just signed up<br/>but cannot see their profile!

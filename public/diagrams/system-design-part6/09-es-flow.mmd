@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant Command
+    participant Aggregate
+    participant EventStore
+    participant Projections
+
+    Command->>Aggregate: Withdraw($100)
+
+    Aggregate->>Aggregate: Validate business rules
+    Note over Aggregate: Balance >= $100?
+
+    Aggregate->>EventStore: Append: MoneyWithdrawn
+    EventStore-->>Aggregate: Stored
+
+    EventStore->>Projections: Stream new events
+    Projections->>Projections: Update read models

@@ -1,0 +1,16 @@
+flowchart LR
+    subgraph Traditional["Traditional: Store State"]
+        Balance["balance = ₹100"]
+        Update["UPDATE balance = ₹20"]
+    end
+
+    subgraph EventSourcing["Event Sourcing: Store Events"]
+        E1["Event: +₹500 deposit"]
+        E2["Event: -₹300 payment"]
+        E3["Event: -₹100 payment"]
+        E4["Event: -₹80 payment\nidem_key: abc123"]
+        E5["Event: -₹80 payment\nidem_key: abc123\n❌ REJECTED - duplicate!"]
+
+        E1 --> E2 --> E3 --> E4
+        E4 -.->|"Same key"| E5
+    end

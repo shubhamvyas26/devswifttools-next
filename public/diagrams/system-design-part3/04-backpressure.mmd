@@ -1,0 +1,10 @@
+flowchart LR
+    subgraph Without["Without Backpressure"]
+        I1[1000 req/sec] --> Q1[Queue grows forever] --> OOM[OOM Kill]
+    end
+
+    subgraph With["With Backpressure"]
+        I2[1000 req/sec] --> Q2{Queue full?}
+        Q2 -->|No| Process[Process]
+        Q2 -->|Yes| Reject[429 Too Many Requests]
+    end

@@ -1,0 +1,14 @@
+flowchart TB
+    subgraph Load["Loading an Account"]
+        ES[(Event Store)]
+        E1["Event 1: Opened"]
+        E2["Event 2: Deposited $1000"]
+        E3["Event 3: Withdrew $300"]
+        E4["Event 4: Transferred $200"]
+
+        ES --> E1 --> Apply1[Apply]
+        Apply1 --> E2 --> Apply2[Apply]
+        Apply2 --> E3 --> Apply3[Apply]
+        Apply3 --> E4 --> Apply4[Apply]
+        Apply4 --> State["Current State<br/>Balance: $500"]
+    end

@@ -1,0 +1,6 @@
+flowchart TD
+    subgraph Fallbacks["When NPCI Dies"]
+        A["Same-bank transfers"] -->|30% of volume| B["Direct bank-to-bank\nBypass NPCI"]
+        C["Cross-bank transfers"] --> D["Queue with ETA\nProcessing delayed"]
+        E["New payments"] --> F["Show UPI Unavailable\nSuggest NEFT/IMPS"]
+    end

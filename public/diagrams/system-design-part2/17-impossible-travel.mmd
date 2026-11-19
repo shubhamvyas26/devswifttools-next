@@ -1,0 +1,14 @@
+sequenceDiagram
+    participant Mumbai
+    participant System
+    participant Delhi
+
+    Mumbai->>System: Transaction at 10:00 AM Location: Mumbai
+
+    Note over System: 30 minutes later...
+
+    Delhi->>System: Transaction at 10:30 AM Location: Delhi
+
+    Note over System: 🤔 Mumbai to Delhi = 1,400 km 30 minutes = 2,800 km/h Commercial flight = 900 km/h ⚠️ IMPOSSIBLE!
+
+    System-->>Delhi: ❌ BLOCKED Reason: Impossible travel

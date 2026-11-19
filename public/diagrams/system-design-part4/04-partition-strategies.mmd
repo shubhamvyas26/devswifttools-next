@@ -1,0 +1,16 @@
+graph LR
+    subgraph Range["Range Partitioning"]
+        R1[Jan] --> R2[Feb] --> R3[Mar]
+    end
+
+    subgraph List["List Partitioning"]
+        L1[CREDIT]
+        L2[DEBIT]
+        L3[TRANSFER]
+    end
+
+    subgraph Hash["Hash Partitioning"]
+        H1["Hash 0-3"]
+        H2["Hash 4-7"]
+        H3["Hash 8-11"]
+    end

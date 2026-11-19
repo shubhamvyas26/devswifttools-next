@@ -1,0 +1,7 @@
+flowchart TB
+    subgraph Challenge["The Distributed Problem"]
+        U[User] --> LB[Load Balancer]
+        LB --> S1["Server 1\nSees 50 req"]
+        LB --> S2["Server 2\nSees 50 req"]
+        LB --> S3["Server 3\nSees 50 req"]
+    end

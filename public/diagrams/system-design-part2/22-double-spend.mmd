@@ -1,0 +1,22 @@
+sequenceDiagram
+    participant User
+    participant ServerA
+    participant ServerB
+    participant DB
+
+    Note over User: Balance: ₹100 Wants to pay ₹80
+
+    User->>ServerA: Pay ₹80 (Request 1)
+    User->>ServerB: Pay ₹80 (Request 2 - retry)
+
+    Note over ServerA,ServerB: Both check balance SIMULTANEOUSLY
+
+    ServerA->>DB: Check balance
+    ServerB->>DB: Check balance
+    DB-->>ServerA: ₹100 ✓
+    DB-->>ServerB: ₹100 ✓
+
+    ServerA->>DB: Deduct ₹80
+    ServerB->>DB: Deduct ₹80
+
+    Note over DB: 😱 Balance: -₹60 MONEY CREATED FROM NOTHING!

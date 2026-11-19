@@ -1,0 +1,10 @@
+flowchart TD
+    subgraph RetryStrategy["Retry Strategy"]
+        A1["Attempt 1: Immediate"] -->|Fail| A2["Attempt 2: +1 min"]
+        A2 -->|Fail| A3["Attempt 3: +5 min"]
+        A3 -->|Fail| A4["Attempt 4: +30 min"]
+        A4 -->|Fail| A5["Attempt 5: +2 hours"]
+        A5 -->|Fail| DLQ["Dead Letter Queue"]
+        DLQ --> Alert["🚨 Alert Ops Team"]
+        Alert --> Alt["Try alternate channel?"]
+    end

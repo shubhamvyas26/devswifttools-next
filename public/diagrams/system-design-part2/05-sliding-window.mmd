@@ -1,0 +1,10 @@
+flowchart LR
+    subgraph Timeline["Time →"]
+        P["Previous Minute\n8 requests\nWeight: 40%"]
+        C["Current Minute\n4 requests\nWeight: 60%"]
+    end
+
+    P --> Calc["Weighted Count\n= 8×0.4 + 4×0.6\n= 5.6 requests"]
+    Calc --> Decision{"< 10 limit?"}
+    Decision -->|Yes| Allow["✅ Allow"]
+    Decision -->|No| Block["❌ Block"]

@@ -1,0 +1,14 @@
+flowchart TB
+    subgraph Hybrid["Hybrid Rate Limiting"]
+        direction TB
+        L1["🏃 Layer 1: Local Cache\nEach server tracks locally\nSync to Redis every 100ms"]
+        L2["🏢 Layer 2: Redis Cluster\nSource of truth\nSharded by user_id hash"]
+
+        L1 --> |"Periodic sync"| L2
+        L2 --> |"Global view"| L1
+    end
+
+    subgraph Tradeoff["The Trade-off"]
+        Accurate["🎯 100% Accurate\nEvery request hits Redis\nHigher latency"]
+        Fast["⚡ 99% Accurate\nLocal + periodic sync\nLower latency"]
+    end

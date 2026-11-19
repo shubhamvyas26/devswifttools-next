@@ -1,0 +1,11 @@
+flowchart TD
+    A["Debit ₹100 ✅"] --> B{"Credit to Payee"}
+    B -->|Success| C["🎉 Done"]
+    B -->|Fail| D["Retry 3x"]
+    D -->|Still Failing| E["Dead Letter Queue"]
+    E --> F{"5 min passed?"}
+    F -->|No| G["Retry from DLQ"]
+    G --> B
+    F -->|Yes| H["Initiate Reversal"]
+    H --> I["Credit back to Payer"]
+    I --> J["Notify User: Payment reversed"]

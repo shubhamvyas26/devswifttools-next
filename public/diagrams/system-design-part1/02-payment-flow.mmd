@@ -1,0 +1,26 @@
+sequenceDiagram
+    participant Phone as 📱 Priya's Phone
+    participant App as 🏪 PhonePe/GPay
+    participant NPCI as 🔀 NPCI Switch
+    participant HDFC as 🏦 HDFC (Priya's Bank)
+    participant SBI as 🏛️ SBI (Chai Wala's Bank)
+
+    Phone->>App: Pay ₹100 to chaiwala@sbi
+    App->>NPCI: Route this payment
+
+    Note over NPCI: Who owns this VPA?
+    NPCI->>SBI: Hey SBI, is chaiwala@sbi real?
+    SBI-->>NPCI: ✅ Yep, it's Ramesh Kumar
+
+    Note over NPCI: Cool. Now let's move money!
+    NPCI->>HDFC: Debit ₹100 from Priya
+    HDFC-->>HDFC: Check balance... ₹5,432 ✓
+    HDFC-->>NPCI: ✅ Debited! Here's proof.
+
+    NPCI->>SBI: Credit ₹100 to Ramesh
+    SBI-->>NPCI: ✅ Credited!
+
+    NPCI-->>App: Success! 🎉
+    App-->>Phone: Payment Successful
+
+    Note over Phone,SBI: Total time: < 2 seconds

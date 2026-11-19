@@ -1,0 +1,11 @@
+flowchart LR
+    subgraph Without["Without Backpressure"]
+        P1[Producer<br/>1000/sec] --> Q1[Queue grows<br/>forever] --> C1[Consumer<br/>100/sec]
+        Q1 --> OOM[OOM]
+    end
+
+    subgraph With["With Backpressure"]
+        P2[Producer<br/>1000/sec] --> Q2{Queue full?}
+        Q2 -->|No| C2[Consumer<br/>100/sec]
+        Q2 -->|Yes| Reject[Reject/Slow down]
+    end

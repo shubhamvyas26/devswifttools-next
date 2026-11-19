@@ -1,0 +1,19 @@
+sequenceDiagram
+    participant E1 as Email 1
+    participant E2 as Email 2
+    participant E3 as Email 3
+    participant B as Batcher
+    participant SES as AWS SES
+
+    Note over B: Collecting emails... Timer: 5 minutes
+
+    E1->>B: Queue email
+    E2->>B: Queue email
+    E3->>B: Queue email
+
+    Note over B: Timer expired! Or batch full (50 emails)
+
+    B->>SES: Send bulk email (50 destinations, 1 API call)
+    SES-->>B: All delivered!
+
+    Note over B,SES: 50 emails = 1 API call vs 50 API calls = 50x cost!

@@ -1,0 +1,22 @@
+sequenceDiagram
+    participant Us
+    participant Bank
+
+    Us->>Bank: Debit ₹100 (txn_id: ABC123)
+    Note over Bank: 30 seconds pass... no response
+
+    Us->>Us: Mark as TIMEOUT_PENDING
+
+    loop Status Check (don't retry debit!)
+        Us->>Bank: What happened to ABC123?
+        alt Bank knows
+            Bank-->>Us: It succeeded! ✅
+            Us->>Us: Continue with credit
+        else Bank doesn't know
+            Bank-->>Us: Never received it
+            Us->>Us: Safe to retry debit
+        else Bank still confused
+            Bank-->>Us: Timeout again
+            Us->>Us: Wait for EOD reconciliation
+        end
+    end

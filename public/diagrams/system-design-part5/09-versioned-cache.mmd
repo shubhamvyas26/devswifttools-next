@@ -1,0 +1,20 @@
+sequenceDiagram
+    participant Client
+    participant Cache
+    participant DB
+
+    Client->>Cache: GET product:123
+    Cache-->>Client: {data, version: 5}
+
+    Client->>DB: GET version for product:123
+    DB-->>Client: version: 5
+
+    Note over Client: Versions match<br/>Use cached data
+
+    Client->>Cache: GET product:123
+    Cache-->>Client: {data, version: 5}
+
+    Client->>DB: GET version for product:123
+    DB-->>Client: version: 6
+
+    Note over Client: Version mismatch<br/>Fetch fresh data

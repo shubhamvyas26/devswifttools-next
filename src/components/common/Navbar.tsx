@@ -14,6 +14,7 @@ import {
   MessageSquare,
   Settings,
   LogIn,
+  Download,
 } from "lucide-react";
 import { ProfileDropdown } from "../auth/ProfileDropdown";
 import { LoginDialog } from "../auth/LoginDialog";
@@ -42,6 +43,7 @@ export function Navbar() {
     { href: "/generators", label: "Generator", icon: Database },
     { href: "/interview", label: "Interview", icon: MessageSquare },
     { href: "/tools/diffchecker", label: "Diff Checker", icon: FileDiff },
+    { href: "/resources", label: "Downloads", icon: Download },
   ];
 
   const isActive = (href: string) => {

@@ -1,0 +1,10 @@
+flowchart LR
+    subgraph errgroup["errgroup.WithContext"]
+        G1[Goroutine 1]
+        G2[Goroutine 2]
+        G3[Goroutine 3]
+    end
+
+    G2 -->|"Error!"| Cancel[Cancel context]
+    Cancel --> G1
+    Cancel --> G3

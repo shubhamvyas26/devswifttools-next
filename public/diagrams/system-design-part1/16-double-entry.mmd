@@ -1,0 +1,7 @@
+flowchart LR
+    subgraph Transfer["₹100: Alice → Bob"]
+        D["DEBIT Alice ₹100"]
+        C["CREDIT Bob ₹100"]
+    end
+
+    D -.-> |Sum = 0| C

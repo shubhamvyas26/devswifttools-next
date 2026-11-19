@@ -1,0 +1,11 @@
+flowchart TD
+    A{What is your<br/>read:write ratio?}
+    A -->|"~1:1"| Mutex[Use sync.Mutex]
+    A -->|"10:1 or higher"| B{How slow are reads?}
+
+    B -->|"< 100ns"| Mutex
+    B -->|"> 1µs"| RWMutex[Use sync.RWMutex]
+
+    C{Is it a single value?}
+    C -->|Yes| Atomic[Use atomic]
+    C -->|No| A

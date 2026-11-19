@@ -1,0 +1,23 @@
+sequenceDiagram
+    participant OS as Order Service
+    participant NS as Notification Service
+    participant PS as Preference Store
+    participant K as Kafka
+    participant PW as Push Worker
+    participant FCM as Firebase
+
+    OS->>NS: Order confirmed for user_123
+
+    NS->>PS: Get preferences for user_123
+    PS-->>NS: Push: ✅, Email: ✅, SMS: ❌ Quiet hours: 10PM-8AM
+
+    Note over NS: It's 11 PM... Push is HIGH priority send anyway Email can wait till morning
+
+    NS->>K: Push message → notifications.push
+    NS->>K: Email message → notifications.email (scheduled: 8 AM)
+
+    K->>PW: Consume push message
+    PW->>FCM: Send to device token
+    FCM-->>PW: ✅ Delivered
+
+    Note over PW: Track delivery for analytics

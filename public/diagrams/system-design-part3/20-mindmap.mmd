@@ -1,0 +1,27 @@
+mindmap
+  root((Go Concurrency))
+    Worker Pools
+      Bounded concurrency
+      Graceful shutdown
+      Backpressure
+      Observability
+    Goroutine Leaks
+      Always use context
+      Track all goroutines
+      Test with goleak
+    Deadlocks
+      Consistent lock order
+      Dont hold locks during IO
+      Use pprof to debug
+    Context
+      Pass as first param
+      Create child contexts
+      Check Done in loops
+    GC Optimization
+      Object pools
+      Pre-allocate slices
+      Avoid interface
+    Synchronization
+      Mutex for simple cases
+      RWMutex for read-heavy
+      Atomic for counters

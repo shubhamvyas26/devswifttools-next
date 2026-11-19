@@ -1,0 +1,7 @@
+graph TB
+    subgraph Exceptions["What Can Go Wrong?"]
+        MI["🔴 MISSING_INTERNAL\nPartner has it, we don't\n❓ Did we miss a transaction?"]
+        ME["🔵 MISSING_EXTERNAL\nWe have it, partner doesn't\n❓ Did they miss one?"]
+        AM["🟡 AMOUNT_MISMATCH\nSame txn, different amounts\n❓ Who's right?"]
+        DU["🟠 DUPLICATE\nSame txn appears twice\n❓ Double processed?"]
+    end

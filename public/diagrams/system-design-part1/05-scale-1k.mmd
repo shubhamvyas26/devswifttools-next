@@ -1,0 +1,5 @@
+flowchart LR
+    subgraph Simple["Simple Setup"]
+        API["API x3"] --> DB[("PostgreSQL\nPrimary + 2 Replicas")]
+        API --> Cache[("Redis")]
+    end

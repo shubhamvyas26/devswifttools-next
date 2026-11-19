@@ -1,0 +1,29 @@
+flowchart TB
+    subgraph Users["👥 200 Million Daily Users"]
+        U1[📱 PhonePe]
+        U2[📱 GPay]
+        U3[📱 Paytm]
+        U4[📱 Bank Apps]
+    end
+
+    subgraph NPCI["🔀 NPCI - The Traffic Cop"]
+        direction TB
+        GW["🚦 API Gateway\nRate Limiting • Auth • Routing"]
+        GW --> Router["📍 Transaction Router\nFind the right bank"]
+        Router --> Processor["⚙️ Transaction Processor\nState Machine • Idempotency"]
+        Processor --> CB["🛡️ Circuit Breakers\nPer-bank failure isolation"]
+    end
+
+    subgraph Banks["🏦 300+ Banks"]
+        B1[HDFC Core Banking]
+        B2[SBI Core Banking]
+        B3[ICICI Core Banking]
+        B4[... 297 more]
+    end
+
+    Users --> NPCI
+    NPCI --> Banks
+
+    style NPCI fill:#e1f5fe
+    style GW fill:#fff3e0
+    style Processor fill:#c8e6c9

@@ -1,0 +1,19 @@
+flowchart TD
+    Start[New Data Store Needed] --> Q1{Need ACID<br/>transactions?}
+    Q1 -->|Yes| Q2{Complex<br/>relationships?}
+    Q1 -->|No| Q3{High write<br/>throughput?}
+
+    Q2 -->|Yes| SQL["PostgreSQL"]
+    Q2 -->|No| Q4{Flexible<br/>schema?}
+
+    Q3 -->|Yes| Q5{Time-series?}
+    Q3 -->|No| Q6{Need caching?}
+
+    Q4 -->|Yes| Document["MongoDB"]
+    Q4 -->|No| SQL
+
+    Q5 -->|Yes| TS["TimescaleDB"]
+    Q5 -->|No| WC["Cassandra"]
+
+    Q6 -->|Yes| KV["Redis"]
+    Q6 -->|No| Document

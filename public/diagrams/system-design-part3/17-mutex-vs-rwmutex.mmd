@@ -1,0 +1,13 @@
+graph LR
+    subgraph Mutex["sync.Mutex"]
+        M[One at a time]
+        M --> Simple[Simple overhead]
+    end
+
+    subgraph RWMutex["sync.RWMutex"]
+        R[Multiple readers OR]
+        W[One writer]
+        R --> Track[Must track reader count]
+        W --> Track
+        Track --> Complex[More overhead]
+    end

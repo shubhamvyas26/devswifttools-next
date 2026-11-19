@@ -1,0 +1,17 @@
+flowchart TD
+    subgraph Pass1["🎯 Pass 1: Exact Match"]
+        E["Match on:\ntxn_id + amount + date"]
+        E --> ER["95% matched ✅"]
+    end
+
+    subgraph Pass2["🔍 Pass 2: Fuzzy Match"]
+        F["Match on:\namount ±₹1 + date ±1day"]
+        F --> FR["3% additional matched ✅"]
+    end
+
+    subgraph Pass3["👀 Pass 3: Manual Review"]
+        M["2% unmatched\nNeeds investigation"]
+    end
+
+    ER -->|"5% unmatched"| Pass2
+    FR -->|"2% still unmatched"| Pass3

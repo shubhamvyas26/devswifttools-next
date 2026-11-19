@@ -1,0 +1,13 @@
+sequenceDiagram
+    participant G1 as Goroutine 1
+    participant A as Mutex A
+    participant B as Mutex B
+    participant G2 as Goroutine 2
+
+    G1->>A: Lock A
+    G2->>B: Lock B
+
+    G1->>B: Lock B... waiting
+    G2->>A: Lock A... waiting
+
+    Note over G1,G2: DEADLOCK!<br/>Both waiting forever

@@ -1,0 +1,9 @@
+stateDiagram-v2
+    [*] --> INITIATED: User taps Pay
+    INITIATED --> DEBITED: Bank confirms debit
+    INITIATED --> FAILED: Insufficient balance
+    DEBITED --> CREDITED: Payee bank confirms
+    DEBITED --> REVERSAL_PENDING: Credit failed
+    CREDITED --> [*]: 🎉 Success!
+    REVERSAL_PENDING --> REVERSED: Money returned
+    REVERSED --> [*]: ↩️ Refunded

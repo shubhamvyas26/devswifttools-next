@@ -1,0 +1,13 @@
+graph TB
+    subgraph Before["Before: Single Table"]
+        BT["1 Billion Rows<br/>100GB Index<br/>5 min queries"]
+    end
+
+    subgraph After["After: Partitioned"]
+        P1["Jan: 80M rows"]
+        P2["Feb: 85M rows"]
+        P3["Mar: 90M rows"]
+        PN["...12 partitions"]
+    end
+
+    Query["Query: Last 30 days"] --> |"Scans 1 partition"| P3

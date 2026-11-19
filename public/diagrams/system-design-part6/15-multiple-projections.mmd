@@ -1,0 +1,12 @@
+flowchart TB
+    Events[Event Stream]
+
+    Events --> P1[Order Summary Projector]
+    Events --> P2[Customer Dashboard Projector]
+    Events --> P3[Analytics Projector]
+    Events --> P4[Search Indexer]
+
+    P1 --> DB1[(PostgreSQL<br/>Order queries)]
+    P2 --> DB2[(MongoDB<br/>Customer view)]
+    P3 --> DB3[(ClickHouse<br/>Analytics)]
+    P4 --> DB4[(Elasticsearch<br/>Search)]

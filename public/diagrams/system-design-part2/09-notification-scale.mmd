@@ -1,0 +1,5 @@
+graph LR
+    subgraph Scale["Notification Scale"]
+        A["📱 Push\n100K/sec possible"] --> B["✉️ Email\n10K/sec with batching"]
+        B --> C["📱 SMS\n1K/sec expensive!"]
+    end

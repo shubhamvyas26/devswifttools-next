@@ -1,0 +1,13 @@
+sequenceDiagram
+    participant Client
+    participant Primary
+    participant Replica
+
+    Client->>Primary: INSERT user (id=1)
+    Primary-->>Client: LSN: 12345
+
+    Client->>Replica: Read if LSN >= 12345
+    Replica->>Replica: My LSN: 12340 (behind!)
+    Replica-->>Client: Not ready, use Primary
+
+    Note over Client: Wait or read from Primary

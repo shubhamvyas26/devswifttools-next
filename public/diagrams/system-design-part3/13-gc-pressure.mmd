@@ -1,0 +1,5 @@
+graph LR
+    subgraph Problem["High Allocation Rate"]
+        A[Allocate] --> GC[GC Pause] --> A
+        GC -->|"Stop the world!"| Latency[Higher Latency]
+    end

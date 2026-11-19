@@ -1,0 +1,18 @@
+flowchart TB
+    subgraph Saga["Order Saga"]
+        S1["Step 1: Validate\n↩️ Undo: Nothing"]
+        S2["Step 2: Reserve Inventory\n↩️ Undo: Release inventory"]
+        S3["Step 3: Charge Payment\n↩️ Undo: Refund payment"]
+        S4["Step 4: Confirm Order\n↩️ Undo: Cancel order"]
+        S5["Step 5: Notify Customer\n↩️ Undo: (optional)"]
+
+        S1 --> S2 --> S3 --> S4 --> S5
+    end
+
+    S4 -->|"FAILS!"| Compensation
+
+    subgraph Compensation["🔄 Compensation (Reverse Order)"]
+        C3["Refund Payment"]
+        C2["Release Inventory"]
+        C3 --> C2
+    end

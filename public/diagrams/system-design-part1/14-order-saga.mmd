@@ -1,0 +1,20 @@
+flowchart TD
+    A["📱 Place Order"] --> B{"Validate Items"}
+    B -->|❌ Item unavailable| Z1["Show similar items"]
+    B -->|✅| C{"Reserve Inventory"}
+    C -->|❌| Z2["Release nothing"]
+    C -->|✅| D{"Create Order"}
+    D -->|❌| Z3["Release inventory"]
+    D -->|✅| E{"Process Payment"}
+    E -->|❌| Z4["Cancel order + Release"]
+    E -->|✅| F{"Confirm to Restaurant"}
+    F -->|❌| Z5["Refund + Cancel + Release"]
+    F -->|✅| G["🎉 Order Confirmed!"]
+    G --> H["Find Delivery Partner"]
+
+    style G fill:#c8e6c9
+    style Z1 fill:#ffcdd2
+    style Z2 fill:#ffcdd2
+    style Z3 fill:#ffcdd2
+    style Z4 fill:#ffcdd2
+    style Z5 fill:#ffcdd2

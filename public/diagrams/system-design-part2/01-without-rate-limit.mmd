@@ -1,0 +1,5 @@
+flowchart LR
+    subgraph Problem["❌ Without Rate Limiting"]
+        Attacker["😈 Attacker\n10K req/sec"] --> Server["💀 Dead Server"]
+        Users["👥 Real Users"] -.->|Timeout| Server
+    end

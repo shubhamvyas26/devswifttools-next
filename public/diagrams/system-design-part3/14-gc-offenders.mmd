@@ -1,0 +1,8 @@
+graph TB
+    subgraph Offenders["GC Pressure Sources"]
+        A["String concatenation<br/>s += item"]
+        B["Slice growth<br/>append without pre-alloc"]
+        C["Interface boxing<br/>func(interface{})"]
+        D["Closures<br/>Capturing variables"]
+        E["Temporary buffers<br/>make() in hot paths"]
+    end

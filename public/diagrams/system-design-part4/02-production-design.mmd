@@ -1,0 +1,18 @@
+flowchart TB
+    subgraph WriteFlow["Write Path"]
+        API[API Layer] --> Router{Partition Router}
+        Router --> P1["January 2024"]
+        Router --> P2["February 2024"]
+        Router --> P3["March 2024"]
+        Router --> PN["... N"]
+    end
+
+    subgraph ReadFlow["Read Path"]
+        Query[Query] --> Agg[Aggregator]
+        Agg --> P1
+        Agg --> P2
+    end
+
+    subgraph Archive["Archive Path"]
+        P1 --> Cold["Cold Storage S3"]
+    end

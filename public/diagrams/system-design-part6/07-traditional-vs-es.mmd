@@ -1,0 +1,16 @@
+flowchart LR
+    subgraph Traditional["Traditional: Store State"]
+        DB1[(Database)]
+        State["balance: $500"]
+        DB1 --> State
+    end
+
+    subgraph ES["Event Sourcing: Store Events"]
+        ES1[(Event Store)]
+        E1["1. Opened: $0"]
+        E2["2. Deposited: +$1000"]
+        E3["3. Withdrew: -$300"]
+        E4["4. Transferred: -$200"]
+        ES1 --> E1 --> E2 --> E3 --> E4
+        E4 --> Replay["Replay = $500"]
+    end

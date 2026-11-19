@@ -1,0 +1,8 @@
+flowchart LR
+    subgraph Good["Good: (account, date)"]
+        A["Find account 123"] --> B["Scan dates in range"]
+    end
+
+    subgraph Bad["Bad: (date, account)"]
+        C["Scan all dates in range"] --> D["Filter by account"]
+    end

@@ -1,0 +1,14 @@
+flowchart LR
+    subgraph Sources["Data Sources"]
+        Internal[("Our Ledger\n10M transactions")]
+        NPCI[("NPCI File\n10M transactions")]
+        Visa[("Visa File\n5M transactions")]
+    end
+
+    subgraph Questions["The Big Questions"]
+        Q1["🤔 Did NPCI see\nthe same transactions?"]
+        Q2["🤔 Do amounts\nmatch?"]
+        Q3["🤔 Any duplicates?"]
+    end
+
+    Sources --> Questions

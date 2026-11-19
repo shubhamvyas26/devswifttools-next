@@ -1,0 +1,19 @@
+graph TB
+    subgraph Actions["Forward Actions"]
+        A1["1. Create Order"]
+        A2["2. Reserve Inventory"]
+        A3["3. Charge Payment"]
+        A4["4. Schedule Shipping"]
+    end
+
+    subgraph Compensations["Compensation Actions"]
+        C1["Cancel Order"]
+        C2["Release Inventory"]
+        C3["Refund Payment"]
+        C4["Cancel Shipping"]
+    end
+
+    A1 -.-> C1
+    A2 -.-> C2
+    A3 -.-> C3
+    A4 -.-> C4

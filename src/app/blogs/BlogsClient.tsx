@@ -279,7 +279,7 @@ function TopicSection({
             {/* Posts Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {displayPosts.map((post) => (
-                <BlogCard key={post.slug} post={post} topic={topic} category={category} />
+                <BlogCard key={`${topic}/${category}/${post.slug}`} post={post} topic={topic} category={category} />
               ))}
             </div>
 
@@ -377,7 +377,7 @@ function Sidebar({
         </h3>
         <div className="space-y-0.5">
           {recentPosts.slice(0, 6).map(({ post, topic, category }) => (
-            <CompactCard key={post.slug} post={post} topic={topic} category={category} />
+            <CompactCard key={`${topic}/${category}/${post.slug}`} post={post} topic={topic} category={category} />
           ))}
         </div>
       </div>

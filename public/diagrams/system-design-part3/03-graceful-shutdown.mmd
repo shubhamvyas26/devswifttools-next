@@ -1,0 +1,8 @@
+stateDiagram-v2
+    [*] --> Running: Start()
+    Running --> Draining: Shutdown() called
+    Draining --> Stopped: All workers done
+    Running --> ForceStop: Timeout exceeded
+    Draining --> ForceStop: Timeout exceeded
+    Stopped --> [*]
+    ForceStop --> [*]

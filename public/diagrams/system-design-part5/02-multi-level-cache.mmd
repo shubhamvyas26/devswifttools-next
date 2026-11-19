@@ -1,0 +1,12 @@
+flowchart TB
+    Request["Request"] --> L1{L1 Cache?}
+
+    L1 -->|Hit| Return1[Return in 1μs]
+    L1 -->|Miss| L2{L2 Cache?}
+
+    L2 -->|Hit| PopulateL1_1["Populate L1"]
+    PopulateL1_1 --> Return2[Return in 1ms]
+
+    L2 -->|Miss| DB[(Database)]
+    DB --> PopulateBoth["Populate L1 + L2"]
+    PopulateBoth --> Return3[Return in 50ms]

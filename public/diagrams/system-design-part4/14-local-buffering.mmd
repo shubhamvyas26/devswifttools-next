@@ -1,0 +1,14 @@
+sequenceDiagram
+    participant Requests
+    participant Buffer
+    participant Redis
+
+    Requests->>Buffer: +1
+    Requests->>Buffer: +1
+    Requests->>Buffer: +1
+
+    Note over Buffer: Every 100ms or 100 increments
+
+    Buffer->>Redis: INCRBY key 100
+
+    Note over Redis: 1 Redis call instead of 100!

@@ -1,0 +1,12 @@
+sequenceDiagram
+    participant Push as Push()
+    participant Mutex
+    participant Channel
+    participant Pop as Pop()
+
+    Push->>Mutex: Lock
+    Pop->>Mutex: Lock... waiting
+
+    Push->>Channel: Send (blocks - channel full!)
+
+    Note over Push,Pop: DEADLOCK!<br/>Push holds mutex, waits for channel<br/>Pop waits for mutex, would drain channel

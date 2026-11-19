@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant Client
+    participant Cache
+    participant DB
+
+    Client->>Cache: GET product:123
+    Cache-->>Client: Cached value (set 5 min ago)
+
+    Note over Cache: TTL expires at 10 min
+
+    Client->>Cache: GET product:123
+    Cache-->>Client: MISS (expired)
+
+    Client->>DB: SELECT * FROM products
+    DB-->>Client: Fresh data
+    Client->>Cache: SET with new TTL

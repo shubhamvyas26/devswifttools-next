@@ -1,0 +1,9 @@
+flowchart TD
+    subgraph Layers["Backpressure Layers"]
+        L1["Layer 1: Rate Limiting<br/>X requests per second"]
+        L2["Layer 2: Bounded Queue<br/>Max N items waiting"]
+        L3["Layer 3: Concurrency Limit<br/>Max M workers"]
+        L4["Layer 4: Timeout<br/>Max T seconds per request"]
+    end
+
+    Request --> L1 --> L2 --> L3 --> L4 --> Response

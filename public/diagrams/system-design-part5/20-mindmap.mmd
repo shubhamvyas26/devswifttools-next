@@ -1,0 +1,27 @@
+mindmap
+  root((Caching Mastery))
+    Multi-Level
+      L1 in-memory for hot data
+      L2 Redis for shared state
+      Populate lower levels on miss
+    Invalidation
+      TTL for simplicity
+      Events for real-time
+      Write-through for consistency
+    Stampede
+      Single-flight prevents duplicate work
+      Probabilistic refresh spreads load
+      Stale-while-revalidate for UX
+    Security
+      Cache penetration defense
+      Jittered TTLs for avalanche
+      Input validation for poisoning
+      Encrypt sensitive data
+    Redis
+      Single instance up to 100K ops
+      Cluster for scale
+      Avoid big keys and hot keys
+    Metrics
+      Target 95%+ hit rate
+      Monitor p99 latency
+      Watch memory and evictions

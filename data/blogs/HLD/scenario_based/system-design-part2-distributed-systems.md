@@ -14,1801 +14,1082 @@ tags:
   - consensus
   - interview-prep
 difficulty: "Advanced"
-readtime: "30 min"
+readtime: "35 min"
 series: "System Design Mastery"
 part: 2
 ---
 
-# System Design Part 2: Distributed Systems Deep Dive
+# Distributed Systems: When One Computer Isn't Enough
 
-## A Complete Guide for Senior Engineers
+> *"A distributed system is one where the failure of a computer you didn't even know existed can render your own computer unusable."* — Leslie Lamport
+
+It's 2:37 AM. Your phone buzzes. PagerDuty alert: "Payment success rate dropped to 34%."
+
+You SSH into the dashboard. Everything looks green. All servers healthy. Database responding. Redis humming along.
+
+But payments are failing.
+
+After 45 minutes of debugging, you find it: a single Redis node in your rate limiting cluster had its clock drift by 3 seconds. This caused token bucket refills to happen at the wrong time, which triggered cascading rate limit failures across 47 API endpoints.
+
+**A 3-second clock drift. On a server you'd never heard of. Brought down your entire payment system.**
+
+Welcome to distributed systems.
 
 ---
 
-# 7. Design a Distributed Rate Limiter in Go
+## Why This is Hard
 
-## The Challenge
+When you have one computer, debugging is straightforward. Add a log, reproduce the bug, fix it.
 
-Rate limiting at scale requires:
-- **Distributed state** (limits across multiple servers)
-- **Low latency** (< 1ms decision time)
-- **Accuracy** (prevent gaming by smart attackers)
-- **Fairness** (don't punish legitimate users)
+When you have 100 computers, things get weird:
+- Events happen simultaneously (sort of)
+- Messages arrive out of order
+- Servers lie (Byzantine faults)
+- Networks partition at the worst possible time
+- Clocks disagree about what time it is
 
-## Rate Limiting Algorithms
+The challenges we'll tackle today:
+- **Rate limiting** across 100 servers without a bottleneck
+- **Notifications** to 10 million users without melting
+- **Fraud detection** in 100 milliseconds
+- **Reconciliation** when systems disagree about what happened
+- **Sagas** for undoing distributed transactions
 
-```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│                    RATE LIMITING ALGORITHMS                                     │
-├─────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                 │
-│   1. TOKEN BUCKET                                                               │
-│   ┌─────────────────────────────────────────────────────────────────────────┐  │
-│   │                                                                          │  │
-│   │   ┌─────────────────┐                                                   │  │
-│   │   │     BUCKET      │  Capacity: 100 tokens                             │  │
-│   │   │   ○ ○ ○ ○ ○     │  Refill rate: 10 tokens/sec                       │  │
-│   │   │   ○ ○ ○ ○ ○     │                                                   │  │
-│   │   │   ○ ○ ○         │  Current: 13 tokens                               │  │
-│   │   └────────┬────────┘                                                   │  │
-│   │            │                                                             │  │
-│   │            ▼                                                             │  │
-│   │   Request arrives → Take 1 token → Allow                                │  │
-│   │   No tokens? → Reject (429 Too Many Requests)                           │  │
-│   │                                                                          │  │
-│   │   PROS: Allows burst, smooth rate                                       │  │
-│   │   CONS: Needs atomic counter                                            │  │
-│   └─────────────────────────────────────────────────────────────────────────┘  │
-│                                                                                 │
-│   2. SLIDING WINDOW LOG                                                         │
-│   ┌─────────────────────────────────────────────────────────────────────────┐  │
-│   │                                                                          │  │
-│   │   Time ──────────────────────────────────────────────────▶              │  │
-│   │   │                                                       │              │  │
-│   │   │  ×  ×    ×   ×  ×   ×     ×  ×                       │              │  │
-│   │   │                                                       │              │  │
-│   │   └─────────────────── 1 minute window ───────────────────┘              │  │
-│   │                                                                          │  │
-│   │   Count requests in last minute: 8                                      │  │
-│   │   Limit: 10/min → Allow                                                  │  │
-│   │                                                                          │  │
-│   │   PROS: Accurate, no boundary issues                                    │  │
-│   │   CONS: Memory intensive (stores all timestamps)                        │  │
-│   └─────────────────────────────────────────────────────────────────────────┘  │
-│                                                                                 │
-│   3. SLIDING WINDOW COUNTER (Best for distributed)                             │
-│   ┌─────────────────────────────────────────────────────────────────────────┐  │
-│   │                                                                          │  │
-│   │   Previous window: 8 requests (40% weight)                              │  │
-│   │   Current window:  4 requests (60% weight)                              │  │
-│   │                                                                          │  │
-│   │   Weighted count = 8 × 0.4 + 4 × 0.6 = 5.6                              │  │
-│   │   Limit: 10/min → Allow                                                  │  │
-│   │                                                                          │  │
-│   │   PROS: Memory efficient, smooth rate                                   │  │
-│   │   CONS: Approximation (not exact)                                       │  │
-│   └─────────────────────────────────────────────────────────────────────────┘  │
-│                                                                                 │
-└─────────────────────────────────────────────────────────────────────────────────┘
-```
+Let's dive in.
 
-## Distributed Rate Limiter Architecture
+---
+
+## Building a Distributed Rate Limiter
+
+### The Problem
+
+You're running an API gateway for a fintech app. Traffic: 50,000 requests per second. You need to enforce limits:
+- 100 requests/minute per user
+- 10,000 requests/minute per partner app
+- 1,000,000 requests/minute total
+
+Here's the catch: you have 20 gateway servers. Each request might land on any of them.
+
+**Naive approach:** Each server tracks its own counts.
 
 ```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│                    DISTRIBUTED RATE LIMITER                                     │
-├─────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                 │
-│   ┌─────────────────────────────────────────────────────────────────────────┐  │
-│   │                         API SERVERS                                      │  │
-│   │                                                                          │  │
-│   │   ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐      │  │
-│   │   │ Server1 │  │ Server2 │  │ Server3 │  │ Server4 │  │ Server5 │      │  │
-│   │   │         │  │         │  │         │  │         │  │         │      │  │
-│   │   │ [Local  │  │ [Local  │  │ [Local  │  │ [Local  │  │ [Local  │      │  │
-│   │   │  Cache] │  │  Cache] │  │  Cache] │  │  Cache] │  │  Cache] │      │  │
-│   │   └────┬────┘  └────┬────┘  └────┬────┘  └────┬────┘  └────┬────┘      │  │
-│   │        │            │            │            │            │            │  │
-│   └────────┼────────────┼────────────┼────────────┼────────────┼────────────┘  │
-│            │            │            │            │            │                │
-│            └────────────┴────────────┼────────────┴────────────┘                │
-│                                      │                                          │
-│                                      ▼                                          │
-│   ┌─────────────────────────────────────────────────────────────────────────┐  │
-│   │                         REDIS CLUSTER                                    │  │
-│   │                                                                          │  │
-│   │   Key: rate_limit:{user_id}:{window}                                    │  │
-│   │   Value: request_count                                                   │  │
-│   │   TTL: window_size                                                       │  │
-│   │                                                                          │  │
-│   │   ┌─────────────────────────────────────────────────────────────────┐   │  │
-│   │   │  rate_limit:user123:1708300800 = 45  (TTL: 60s)                 │   │  │
-│   │   │  rate_limit:user456:1708300800 = 12  (TTL: 60s)                 │   │  │
-│   │   │  rate_limit:user789:1708300800 = 98  (TTL: 60s)                 │   │  │
-│   │   └─────────────────────────────────────────────────────────────────┘   │  │
-│   │                                                                          │  │
-│   └─────────────────────────────────────────────────────────────────────────┘  │
-│                                                                                 │
-└─────────────────────────────────────────────────────────────────────────────────┘
+Server 1: "User X made 50 requests to me. Under limit!"
+Server 2: "User X made 50 requests to me. Under limit!"
+...
+Server 20: "User X made 50 requests to me. Under limit!"
+
+Total: 1,000 requests. Limit was 100. Oops.
 ```
 
-## Go Implementation
+![Distributed Problem](/diagrams/system-design-part2/06-distributed-problem.png)
+
+### The Algorithms
+
+Before solving distribution, let's understand the rate limiting algorithms.
+
+**Token Bucket:**
+
+Imagine a bucket that holds 100 tokens. Tokens refill at 10/second. Each request takes one token. No tokens? Request rejected.
+
+![Token Bucket Algorithm](/diagrams/system-design-part2/04-token-bucket.png)
 
 ```go
-package ratelimiter
-
-import (
-    "context"
-    "fmt"
-    "time"
-
-    "github.com/go-redis/redis/v8"
-)
-
-type RateLimiter struct {
-    redis       *redis.Client
-    limit       int           // requests per window
-    window      time.Duration // window size
-    localCache  *LocalCache   // optional local cache for hot keys
+type TokenBucket struct {
+    tokens     float64
+    maxTokens  float64
+    refillRate float64  // tokens per second
+    lastRefill time.Time
+    mu         sync.Mutex
 }
 
-type RateLimitResult struct {
-    Allowed    bool
-    Remaining  int
-    ResetAt    time.Time
-    RetryAfter time.Duration
-}
+func (b *TokenBucket) Allow() bool {
+    b.mu.Lock()
+    defer b.mu.Unlock()
 
-// Sliding window counter implementation
-func (r *RateLimiter) Allow(ctx context.Context, key string) (*RateLimitResult, error) {
+    // Refill tokens based on time elapsed
     now := time.Now()
-    currentWindow := now.Truncate(r.window).Unix()
-    previousWindow := currentWindow - int64(r.window.Seconds())
+    elapsed := now.Sub(b.lastRefill).Seconds()
+    b.tokens = math.Min(b.maxTokens, b.tokens + elapsed*b.refillRate)
+    b.lastRefill = now
 
-    // Keys for current and previous windows
-    currentKey := fmt.Sprintf("rate:%s:%d", key, currentWindow)
-    previousKey := fmt.Sprintf("rate:%s:%d", key, previousWindow)
-
-    // Lua script for atomic sliding window calculation
-    script := redis.NewScript(`
-        local current_key = KEYS[1]
-        local previous_key = KEYS[2]
-        local limit = tonumber(ARGV[1])
-        local window = tonumber(ARGV[2])
-        local now = tonumber(ARGV[3])
-        local window_start = tonumber(ARGV[4])
-
-        -- Get counts
-        local current_count = tonumber(redis.call('GET', current_key) or '0')
-        local previous_count = tonumber(redis.call('GET', previous_key) or '0')
-
-        -- Calculate weight (how far into current window)
-        local elapsed = now - window_start
-        local weight = elapsed / window
-
-        -- Weighted count (sliding window approximation)
-        local weighted_count = previous_count * (1 - weight) + current_count
-
-        if weighted_count >= limit then
-            -- Rate limited
-            return {0, math.ceil(limit - weighted_count), 0}
-        end
-
-        -- Increment current window
-        redis.call('INCR', current_key)
-        redis.call('EXPIRE', current_key, window * 2)
-
-        local remaining = math.floor(limit - weighted_count - 1)
-        return {1, remaining, 1}
-    `)
-
-    result, err := script.Run(ctx, r.redis, []string{currentKey, previousKey},
-        r.limit,
-        int64(r.window.Seconds()),
-        now.Unix(),
-        currentWindow,
-    ).Slice()
-
-    if err != nil {
-        // Redis error - fail open (allow request)
-        return &RateLimitResult{Allowed: true, Remaining: 0}, nil
+    // Try to consume a token
+    if b.tokens >= 1 {
+        b.tokens--
+        return true
     }
-
-    allowed := result[0].(int64) == 1
-    remaining := int(result[1].(int64))
-
-    resetAt := time.Unix(currentWindow, 0).Add(r.window)
-    var retryAfter time.Duration
-    if !allowed {
-        retryAfter = time.Until(resetAt)
-    }
-
-    return &RateLimitResult{
-        Allowed:    allowed,
-        Remaining:  remaining,
-        ResetAt:    resetAt,
-        RetryAfter: retryAfter,
-    }, nil
-}
-
-// Token bucket implementation (alternative)
-type TokenBucketLimiter struct {
-    redis      *redis.Client
-    capacity   int           // max tokens
-    refillRate int           // tokens per second
-}
-
-func (t *TokenBucketLimiter) Allow(ctx context.Context, key string) (bool, error) {
-    script := redis.NewScript(`
-        local key = KEYS[1]
-        local capacity = tonumber(ARGV[1])
-        local refill_rate = tonumber(ARGV[2])
-        local now = tonumber(ARGV[3])
-        local requested = tonumber(ARGV[4])
-
-        local bucket = redis.call('HMGET', key, 'tokens', 'last_refill')
-        local tokens = tonumber(bucket[1]) or capacity
-        local last_refill = tonumber(bucket[2]) or now
-
-        -- Calculate tokens to add
-        local elapsed = now - last_refill
-        local refill = elapsed * refill_rate
-        tokens = math.min(capacity, tokens + refill)
-
-        if tokens >= requested then
-            tokens = tokens - requested
-            redis.call('HMSET', key, 'tokens', tokens, 'last_refill', now)
-            redis.call('EXPIRE', key, capacity / refill_rate * 2)
-            return 1
-        end
-
-        return 0
-    `)
-
-    result, err := script.Run(ctx, t.redis, []string{"bucket:" + key},
-        t.capacity,
-        t.refillRate,
-        time.Now().Unix(),
-        1, // 1 token requested
-    ).Int()
-
-    if err != nil {
-        return true, nil // Fail open
-    }
-
-    return result == 1, nil
+    return false
 }
 ```
 
-## Handling Scale
+**Why token bucket?** It allows bursts. A user who's been quiet can suddenly make 100 requests, then must wait for refill. Good for real-world traffic patterns.
+
+**Sliding Window:**
+
+Count requests in a moving time window.
+
+![Sliding Window](/diagrams/system-design-part2/05-sliding-window.png)
+
+The naive "fixed window" has a problem:
+- 11:00:59 → 100 requests (allowed, resets at 11:01:00)
+- 11:01:01 → 100 requests (allowed, new window)
+- Result: 200 requests in 2 seconds!
+
+Sliding window fixes this by weighting requests based on how far into the current window we are.
+
+```go
+func (sw *SlidingWindow) Allow() bool {
+    now := time.Now()
+    currentWindow := now.Truncate(sw.windowSize)
+    previousWindow := currentWindow.Add(-sw.windowSize)
+
+    // Get counts for current and previous window
+    currentCount := sw.getCount(currentWindow)
+    previousCount := sw.getCount(previousWindow)
+
+    // Calculate position in current window (0.0 to 1.0)
+    elapsed := now.Sub(currentWindow).Seconds()
+    windowSeconds := sw.windowSize.Seconds()
+    weight := elapsed / windowSeconds
+
+    // Weighted count: full weight for current, partial for previous
+    weightedCount := currentCount + previousCount*(1-weight)
+
+    return weightedCount < sw.limit
+}
+```
+
+### Going Distributed: The Redis Solution
+
+For distributed rate limiting, we need a shared counter. Redis is the obvious choice.
+
+![Redis Solution](/diagrams/system-design-part2/07-redis-solution.png)
+
+But there's a race condition:
 
 ```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│                    SCALING RATE LIMITER                                         │
-├─────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                 │
-│   CHALLENGE: 1 million requests/second, each needs rate limit check            │
-│                                                                                 │
-│   SOLUTION 1: LOCAL CACHE + ASYNC SYNC                                          │
-│   ┌─────────────────────────────────────────────────────────────────────────┐  │
-│   │                                                                          │  │
-│   │   Server maintains local counter:                                        │  │
-│   │   - Increment locally for each request                                  │  │
-│   │   - Sync to Redis every 100ms                                           │  │
-│   │   - Pull global count every 100ms                                       │  │
-│   │                                                                          │  │
-│   │   Trade-off: Slightly inaccurate (up to 10% over limit possible)        │  │
-│   │   Benefit: 10x less Redis calls                                          │  │
-│   │                                                                          │  │
-│   └─────────────────────────────────────────────────────────────────────────┘  │
-│                                                                                 │
-│   SOLUTION 2: SHARDED RATE LIMITING                                            │
-│   ┌─────────────────────────────────────────────────────────────────────────┐  │
-│   │                                                                          │  │
-│   │   Limit: 1000 req/min per user                                          │  │
-│   │   Servers: 10                                                            │  │
-│   │   Per-server limit: 100 req/min                                         │  │
-│   │                                                                          │  │
-│   │   Server 1: Can allow 100 local requests before Redis check             │  │
-│   │   After 100: Must check global counter                                  │  │
-│   │                                                                          │  │
-│   │   Trade-off: Uneven distribution can cause early blocking               │  │
-│   │   Benefit: Mostly local operations                                       │  │
-│   │                                                                          │  │
-│   └─────────────────────────────────────────────────────────────────────────┘  │
-│                                                                                 │
-│   SOLUTION 3: CONSISTENT HASHING                                               │
-│   ┌─────────────────────────────────────────────────────────────────────────┐  │
-│   │                                                                          │  │
-│   │   Route user to same server (sticky session)                            │  │
-│   │   Server owns that user's rate limit                                    │  │
-│   │   No distributed coordination needed!                                    │  │
-│   │                                                                          │  │
-│   │   Trade-off: Server failure requires re-routing                         │  │
-│   │   Benefit: Zero Redis calls for rate limiting                           │  │
-│   │                                                                          │  │
-│   └─────────────────────────────────────────────────────────────────────────┘  │
-│                                                                                 │
-└─────────────────────────────────────────────────────────────────────────────────┘
+Server A: GET user:123:count → 99
+Server B: GET user:123:count → 99
+Server A: SET user:123:count 100 → "Under limit, allow"
+Server B: SET user:123:count 100 → "Under limit, allow"
+Both requests allowed! But limit was 100.
+```
+
+**The fix: Lua scripts**
+
+Redis executes Lua scripts atomically. No race conditions.
+
+```lua
+-- rate_limit.lua
+local key = KEYS[1]
+local limit = tonumber(ARGV[1])
+local window = tonumber(ARGV[2])
+
+local current = redis.call('INCR', key)
+
+if current == 1 then
+    redis.call('EXPIRE', key, window)
+end
+
+if current > limit then
+    return 0  -- Rejected
+end
+
+return 1  -- Allowed
 ```
 
 ```go
-// Local cache with async sync
+func (rl *RateLimiter) Allow(ctx context.Context, userID string) bool {
+    key := fmt.Sprintf("ratelimit:%s:%d", userID, time.Now().Minute())
+
+    result, err := rl.redis.Eval(ctx, rateLimitScript, []string{key}, 100, 60).Int()
+    if err != nil {
+        // Redis down - fail open or fail closed?
+        // Fail open: allow request (risk: no rate limiting)
+        // Fail closed: reject request (risk: good users blocked)
+        return rl.failOpen  // Choose based on your risk tolerance
+    }
+
+    return result == 1
+}
+```
+
+### Scaling Beyond Redis
+
+At 1 million requests/second, even Redis becomes a bottleneck. Every request requires a network round-trip.
+
+**The solution: Hybrid rate limiting**
+
+![Hybrid Rate Limiting](/diagrams/system-design-part2/08-hybrid-rate-limit.png)
+
+```go
 type HybridRateLimiter struct {
-    redis      *redis.Client
-    localCache sync.Map // key -> *localCounter
-    limit      int
-    window     time.Duration
-    syncPeriod time.Duration
+    localBucket  *TokenBucket  // Fast path
+    redis        *RedisLimiter  // Coordination
+    localLimit   int           // 10% of total limit
+    syncInterval time.Duration
 }
 
-type localCounter struct {
-    count     int64
-    syncedAt  time.Time
-    globalCount int64
-}
-
-func (h *HybridRateLimiter) Allow(ctx context.Context, key string) bool {
-    // Get or create local counter
-    val, _ := h.localCache.LoadOrStore(key, &localCounter{})
-    counter := val.(*localCounter)
-
-    // Increment local
-    newCount := atomic.AddInt64(&counter.count, 1)
-
-    // Check if we need to sync
-    if time.Since(counter.syncedAt) > h.syncPeriod {
-        go h.syncWithRedis(ctx, key, counter)
+func (rl *HybridRateLimiter) Allow(ctx context.Context, userID string) bool {
+    // Fast path: check local bucket first
+    if rl.localBucket.Tokens() > 0 {
+        rl.localBucket.Take(1)
+        return true
     }
 
-    // Estimate global count
-    estimatedGlobal := counter.globalCount + newCount
-    return estimatedGlobal <= int64(h.limit)
-}
-
-func (h *HybridRateLimiter) syncWithRedis(ctx context.Context, key string, counter *localCounter) {
-    // Add local count to Redis
-    localCount := atomic.SwapInt64(&counter.count, 0)
-
-    globalCount, _ := h.redis.IncrBy(ctx, "rate:"+key, localCount).Result()
-
-    counter.globalCount = globalCount
-    counter.syncedAt = time.Now()
+    // Slow path: check Redis for more tokens
+    allowed := rl.redis.Allow(ctx, userID)
+    if allowed {
+        // Replenish local bucket from Redis
+        rl.localBucket.Add(rl.localLimit)
+    }
+    return allowed
 }
 ```
+
+**Trade-off:** You might allow 10-20% more requests than the limit during sync gaps. For most applications, this is acceptable. For payment systems, stick with Redis-only.
+
+### A Real Incident: The Token Bucket Overflow
+
+We had a bug in production that took us a week to find.
+
+**The symptom:** Random users getting rate limited despite being way under their limits.
+
+**The investigation:**
+
+Our token bucket implementation looked fine. Tests passed. Code review approved.
+
+But we'd made a subtle mistake:
+
+```go
+// The bug
+b.tokens = b.tokens + elapsed*b.refillRate
+// Should have been:
+b.tokens = math.Min(b.maxTokens, b.tokens + elapsed*b.refillRate)
+```
+
+When a server was idle for hours, tokens would accumulate to millions. This seemed harmless—users could make lots of requests!
+
+But our counter was a float64. After enough accumulation, we hit floating-point precision issues. Comparisons started failing randomly.
+
+**The fix:** Always cap tokens at maxTokens. And add monitoring for token values that seem too high.
+
+**The lesson:** Simple algorithms have subtle edge cases. Test with extreme values, not just normal traffic.
 
 ---
 
-# 8. Design a Notification System (Push + Email + SMS)
+## Notification System at Scale
 
-## The Challenge
+### The Challenge
 
-A notification system must:
-- Handle **millions of notifications per hour**
-- Support **multiple channels** (push, email, SMS)
-- Ensure **delivery** (retries, fallbacks)
-- Respect **user preferences** (opt-out, quiet hours)
-- Be **cost-efficient** (batch where possible)
+Your app has 50 million users. You need to send a notification to all of them about a new feature.
 
-## Architecture
+Do the math:
+- 50 million push notifications
+- FCM (Firebase Cloud Messaging) allows 500 requests/second per project
+- Time to send all: 50,000,000 / 500 = 100,000 seconds ≈ 28 hours
 
-```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│                    NOTIFICATION SYSTEM ARCHITECTURE                             │
-├─────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                 │
-│   ┌─────────────────────────────────────────────────────────────────────────┐  │
-│   │                         NOTIFICATION SOURCES                             │  │
-│   │                                                                          │  │
-│   │   ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐  ┌─────────┐      │  │
-│   │   │ Order   │  │ Payment │  │ Delivery│  │ Promo   │  │ System  │      │  │
-│   │   │ Service │  │ Service │  │ Service │  │ Engine  │  │ Alerts  │      │  │
-│   │   └────┬────┘  └────┬────┘  └────┬────┘  └────┬────┘  └────┬────┘      │  │
-│   │        │            │            │            │            │            │  │
-│   └────────┼────────────┼────────────┼────────────┼────────────┼────────────┘  │
-│            │            │            │            │            │                │
-│            └────────────┴────────────┼────────────┴────────────┘                │
-│                                      │                                          │
-│                                      ▼                                          │
-│   ┌─────────────────────────────────────────────────────────────────────────┐  │
-│   │                    NOTIFICATION SERVICE                                  │  │
-│   │                                                                          │  │
-│   │   ┌─────────────────────────────────────────────────────────────────┐   │  │
-│   │   │                    API / Event Handler                           │   │  │
-│   │   │   • Accepts notification requests                               │   │  │
-│   │   │   • Validates payload                                           │   │  │
-│   │   │   • Enriches with user preferences                              │   │  │
-│   │   └─────────────────────────────────────────────────────────────────┘   │  │
-│   │                              │                                           │  │
-│   │                              ▼                                           │  │
-│   │   ┌─────────────────────────────────────────────────────────────────┐   │  │
-│   │   │                    PREFERENCE ENGINE                             │   │  │
-│   │   │   • Check user opt-outs                                         │   │  │
-│   │   │   • Check quiet hours                                           │   │  │
-│   │   │   • Determine channels (push, email, SMS)                       │   │  │
-│   │   │   • Apply rate limits per user                                  │   │  │
-│   │   └─────────────────────────────────────────────────────────────────┘   │  │
-│   │                              │                                           │  │
-│   │                              ▼                                           │  │
-│   │   ┌─────────────────────────────────────────────────────────────────┐   │  │
-│   │   │                    TEMPLATE ENGINE                               │   │  │
-│   │   │   • Render notification content                                 │   │  │
-│   │   │   • Localize (language, currency)                               │   │  │
-│   │   │   • Personalize (name, order details)                           │   │  │
-│   │   └─────────────────────────────────────────────────────────────────┘   │  │
-│   │                              │                                           │  │
-│   │                              ▼                                           │  │
-│   │   ┌─────────────────────────────────────────────────────────────────┐   │  │
-│   │   │                    KAFKA TOPICS                                  │   │  │
-│   │   │                                                                  │   │  │
-│   │   │   ┌─────────────┐  ┌─────────────┐  ┌─────────────┐            │   │  │
-│   │   │   │notifications│  │notifications│  │notifications│            │   │  │
-│   │   │   │   .push     │  │   .email    │  │    .sms     │            │   │  │
-│   │   │   └─────────────┘  └─────────────┘  └─────────────┘            │   │  │
-│   │   │                                                                  │   │  │
-│   │   └─────────────────────────────────────────────────────────────────┘   │  │
-│   │                                                                          │  │
-│   └─────────────────────────────────────────────────────────────────────────┘  │
-│                                      │                                          │
-│          ┌───────────────────────────┼───────────────────────────┐             │
-│          │                           │                           │             │
-│          ▼                           ▼                           ▼             │
-│   ┌────────────────┐      ┌────────────────┐      ┌────────────────┐          │
-│   │  PUSH WORKER   │      │  EMAIL WORKER  │      │   SMS WORKER   │          │
-│   │                │      │                │      │                │          │
-│   │ • FCM (Android)│      │ • SES (bulk)   │      │ • Twilio       │          │
-│   │ • APNS (iOS)   │      │ • SendGrid     │      │ • MSG91        │          │
-│   │ • Web Push     │      │ • Mailgun      │      │ • Kaleyra      │          │
-│   │                │      │                │      │                │          │
-│   │ Rate: 100K/sec │      │ Rate: 10K/sec  │      │ Rate: 1K/sec   │          │
-│   └────────────────┘      └────────────────┘      └────────────────┘          │
-│          │                           │                           │             │
-│          └───────────────────────────┼───────────────────────────┘             │
-│                                      │                                          │
-│                                      ▼                                          │
-│   ┌─────────────────────────────────────────────────────────────────────────┐  │
-│   │                    DELIVERY TRACKING                                     │  │
-│   │                                                                          │  │
-│   │   • Track delivery status (sent, delivered, failed)                     │  │
-│   │   • Store in TimescaleDB for analytics                                  │  │
-│   │   • Retry failed notifications                                           │  │
-│   │   • Dead letter queue for permanent failures                            │  │
-│   │                                                                          │  │
-│   └─────────────────────────────────────────────────────────────────────────┘  │
-│                                                                                 │
-└─────────────────────────────────────────────────────────────────────────────────┘
-```
+That's too slow for a "real-time" notification.
 
-## Notification Flow
+### The Architecture
+
+![Notification Architecture](/diagrams/system-design-part2/10-notification-arch.png)
+
+**The fan-out pattern:**
+
+1. **Notification Service** receives request: "Send to all users"
+2. **Segmenter** breaks this into batches: 1000 users per batch
+3. **Queue** (Kafka) holds 50,000 batch jobs
+4. **Workers** (100 instances) each process batches in parallel
+5. **Provider Clients** (FCM, APNs, SMS) handle delivery
+
+With 100 workers, each processing 500 notifications/second, you can send 50,000/second. 50 million notifications in ~17 minutes.
+
+### The Journey of a Single Notification
+
+Let's trace one notification through the system.
+
+![Notification Journey](/diagrams/system-design-part2/11-notification-journey.png)
 
 ```go
-// Notification service
-type NotificationService struct {
-    preferenceStore PreferenceStore
-    templateEngine  TemplateEngine
-    kafkaProducer   *kafka.Producer
-    rateLimiter     RateLimiter
-}
-
-type NotificationRequest struct {
-    UserID       string
-    Type         string // ORDER_CONFIRMED, PAYMENT_RECEIVED, etc.
-    Channels     []string // PUSH, EMAIL, SMS (optional, auto-detect if empty)
-    Data         map[string]interface{}
-    Priority     string // HIGH, NORMAL, LOW
-    ScheduledAt  *time.Time
-}
-
-func (s *NotificationService) Send(ctx context.Context, req *NotificationRequest) error {
-    // 1. Get user preferences
-    prefs, err := s.preferenceStore.GetPreferences(ctx, req.UserID)
-    if err != nil {
-        return err
-    }
-
-    // 2. Check opt-out
-    if prefs.OptedOut(req.Type) {
-        return nil // Silently skip
-    }
-
-    // 3. Check quiet hours
-    if prefs.IsQuietHours() && req.Priority != "HIGH" {
-        // Schedule for later
-        req.ScheduledAt = prefs.NextActiveTime()
-    }
-
-    // 4. Determine channels
-    channels := req.Channels
-    if len(channels) == 0 {
-        channels = s.determineChannels(req.Type, prefs)
-    }
-
-    // 5. Apply rate limiting
-    for _, channel := range channels {
-        if !s.rateLimiter.Allow(ctx, req.UserID+":"+channel) {
-            channels = removeChannel(channels, channel)
-        }
-    }
-
-    // 6. Render templates and queue
-    for _, channel := range channels {
-        template := s.templateEngine.GetTemplate(req.Type, channel)
-        content := template.Render(req.Data)
-
-        message := &NotificationMessage{
-            ID:          uuid.New().String(),
-            UserID:      req.UserID,
-            Channel:     channel,
-            Content:     content,
-            Priority:    req.Priority,
-            ScheduledAt: req.ScheduledAt,
-            CreatedAt:   time.Now(),
-        }
-
-        topic := "notifications." + strings.ToLower(channel)
-        s.kafkaProducer.Produce(&kafka.Message{
-            Topic: topic,
-            Key:   []byte(req.UserID),
-            Value: message.Marshal(),
-        })
-    }
-
-    return nil
-}
-
-// Channel-specific workers
-type PushWorker struct {
-    fcmClient  *fcm.Client
-    apnsClient *apns.Client
-    db         *sql.DB
-}
-
-func (w *PushWorker) Process(ctx context.Context, msg *NotificationMessage) error {
-    // Get user's device tokens
-    tokens, err := w.getDeviceTokens(ctx, msg.UserID)
-    if err != nil {
-        return err
-    }
-
-    var lastErr error
-    for _, token := range tokens {
-        var err error
-        switch token.Platform {
-        case "android":
-            err = w.sendFCM(ctx, token.Token, msg)
-        case "ios":
-            err = w.sendAPNS(ctx, token.Token, msg)
-        case "web":
-            err = w.sendWebPush(ctx, token.Token, msg)
-        }
-
-        if err != nil {
-            lastErr = err
-            // Check if token is invalid
-            if isInvalidToken(err) {
-                w.removeToken(ctx, token)
-            }
-        } else {
-            w.recordDelivery(ctx, msg.ID, token.Platform, "DELIVERED")
-        }
-    }
-
-    return lastErr
-}
-
-type EmailWorker struct {
-    ses *ses.Client
-    batcher *Batcher
-}
-
-func (w *EmailWorker) Process(ctx context.Context, msg *NotificationMessage) error {
-    // For non-urgent emails, batch them
-    if msg.Priority != "HIGH" {
-        w.batcher.Add(msg)
-        return nil
-    }
-
-    // Send immediately for high priority
-    return w.sendSingle(ctx, msg)
-}
-
-func (w *EmailWorker) sendBatch(ctx context.Context, messages []*NotificationMessage) error {
-    // SES supports up to 50 destinations per API call
-    for i := 0; i < len(messages); i += 50 {
-        batch := messages[i:min(i+50, len(messages))]
-
-        destinations := make([]*ses.BulkEmailDestination, len(batch))
-        for j, msg := range batch {
-            destinations[j] = &ses.BulkEmailDestination{
-                Destination: &ses.Destination{
-                    ToAddresses: []*string{aws.String(msg.Content.Email)},
-                },
-                ReplacementEmailContent: msg.Content.Body,
-            }
-        }
-
-        _, err := w.ses.SendBulkEmail(ctx, &ses.SendBulkEmailInput{
-            BulkEmailEntries: destinations,
-            // ... template info
-        })
-
-        if err != nil {
-            return err
-        }
-    }
-
-    return nil
-}
-```
-
-## Handling Scale and Reliability
-
-```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│                    NOTIFICATION SCALING                                         │
-├─────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                 │
-│   CHALLENGE: 10 million notifications/hour                                      │
-│                                                                                 │
-│   PUSH (Fastest):                                                               │
-│   ┌─────────────────────────────────────────────────────────────────────────┐  │
-│   │   FCM limit: 500,000 messages/second (essentially unlimited)            │  │
-│   │   APNS limit: Depends on certificate type                               │  │
-│   │                                                                          │  │
-│   │   Strategy:                                                               │  │
-│   │   • 20 push workers                                                      │  │
-│   │   • Batch device tokens per user                                        │  │
-│   │   • Use FCM topics for broadcast notifications                          │  │
-│   │   • Maintain WebSocket pools for instant delivery                       │  │
-│   └─────────────────────────────────────────────────────────────────────────┘  │
-│                                                                                 │
-│   EMAIL (Batched):                                                               │
-│   ┌─────────────────────────────────────────────────────────────────────────┐  │
-│   │   SES limit: 14 emails/second (default), 100K/day                       │  │
-│   │   With production access: 200/second, unlimited                         │  │
-│   │                                                                          │  │
-│   │   Strategy:                                                               │  │
-│   │   • Batch non-urgent emails (collect for 5 minutes)                     │  │
-│   │   • Use SES bulk API (50 emails per call)                               │  │
-│   │   • Multiple SES accounts for higher throughput                         │  │
-│   │   • SendGrid/Mailgun as fallback                                        │  │
-│   └─────────────────────────────────────────────────────────────────────────┘  │
-│                                                                                 │
-│   SMS (Expensive, Rate-limited):                                                │
-│   ┌─────────────────────────────────────────────────────────────────────────┐  │
-│   │   Twilio limit: 1 message/second per number (can pool numbers)         │  │
-│   │   Cost: ₹0.20 - ₹0.50 per SMS                                           │  │
-│   │                                                                          │  │
-│   │   Strategy:                                                               │  │
-│   │   • Reserve SMS for critical only (OTP, delivery, payment)              │  │
-│   │   • Pool multiple phone numbers (10 numbers = 10 SMS/sec)               │  │
-│   │   • Use DLT registration for templates (India requirement)              │  │
-│   │   • Fallback between Twilio, MSG91, Kaleyra                            │  │
-│   └─────────────────────────────────────────────────────────────────────────┘  │
-│                                                                                 │
-│   RETRY STRATEGY:                                                               │
-│   ┌─────────────────────────────────────────────────────────────────────────┐  │
-│   │                                                                          │  │
-│   │   Attempt 1: Immediate                                                   │  │
-│   │   Attempt 2: After 1 minute                                             │  │
-│   │   Attempt 3: After 5 minutes                                            │  │
-│   │   Attempt 4: After 30 minutes                                           │  │
-│   │   Attempt 5: After 2 hours                                              │  │
-│   │                                                                          │  │
-│   │   After 5 failures:                                                      │  │
-│   │   • Move to dead letter queue                                           │  │
-│   │   • Alert operations                                                     │  │
-│   │   • Try alternative channel if critical                                 │  │
-│   │                                                                          │  │
-│   └─────────────────────────────────────────────────────────────────────────┘  │
-│                                                                                 │
-└─────────────────────────────────────────────────────────────────────────────────┘
-```
-
----
-
-# 9. Design a Fraud Detection Pipeline
-
-## The Challenge
-
-Fraud detection must be:
-- **Real-time** (decide in < 100ms)
-- **Accurate** (low false positives, catch real fraud)
-- **Adaptive** (learn new fraud patterns)
-- **Explainable** (why was this flagged?)
-
-## Architecture
-
-```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│                    FRAUD DETECTION PIPELINE                                     │
-├─────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                 │
-│   ┌──────────────────────────────────────────────────────────────────────────┐ │
-│   │                         TRANSACTION FLOW                                  │ │
-│   │                                                                           │ │
-│   │   Payment  ──▶  API  ──▶  FRAUD  ──▶  Decision  ──▶  Process             │ │
-│   │   Request      Gate      ENGINE      (Allow/     Payment                 │ │
-│   │                                       Block)                              │ │
-│   │                                                                           │ │
-│   │                  ▲                                                        │ │
-│   │                  │ < 100ms SLA                                           │ │
-│   │                  ▼                                                        │ │
-│   └──────────────────────────────────────────────────────────────────────────┘ │
-│                                                                                 │
-│   ┌──────────────────────────────────────────────────────────────────────────┐ │
-│   │                         FRAUD ENGINE                                      │ │
-│   │                                                                           │ │
-│   │   ┌─────────────────────────────────────────────────────────────────┐    │ │
-│   │   │                    LAYER 1: RULES ENGINE                         │    │ │
-│   │   │                    (Deterministic, <10ms)                        │    │ │
-│   │   │                                                                  │    │ │
-│   │   │   Rule 1: Block if transaction > ₹50,000 from new device       │    │ │
-│   │   │   Rule 2: Block if > 5 transactions in 1 minute                │    │ │
-│   │   │   Rule 3: Block if location != usual location                  │    │ │
-│   │   │   Rule 4: Block if card used in multiple cities same day       │    │ │
-│   │   │                                                                  │    │ │
-│   │   │   Output: BLOCK / PASS_TO_ML / ALLOW                           │    │ │
-│   │   └─────────────────────────────────────────────────────────────────┘    │ │
-│   │                              │                                            │ │
-│   │                              ▼                                            │ │
-│   │   ┌─────────────────────────────────────────────────────────────────┐    │ │
-│   │   │                    LAYER 2: ML SCORING                           │    │ │
-│   │   │                    (Probabilistic, <50ms)                        │    │ │
-│   │   │                                                                  │    │ │
-│   │   │   Features:                                                      │    │ │
-│   │   │   • Transaction amount                                          │    │ │
-│   │   │   • Time of day                                                 │    │ │
-│   │   │   • Device fingerprint                                          │    │ │
-│   │   │   • User transaction history                                    │    │ │
-│   │   │   • Merchant category                                           │    │ │
-│   │   │   • IP geolocation                                              │    │ │
-│   │   │   • Typing patterns (if available)                              │    │ │
-│   │   │                                                                  │    │ │
-│   │   │   Model: Gradient Boosted Trees (XGBoost)                       │    │ │
-│   │   │   Output: Fraud probability (0.0 - 1.0)                         │    │ │
-│   │   └─────────────────────────────────────────────────────────────────┘    │ │
-│   │                              │                                            │ │
-│   │                              ▼                                            │ │
-│   │   ┌─────────────────────────────────────────────────────────────────┐    │ │
-│   │   │                    LAYER 3: DECISION ENGINE                      │    │ │
-│   │   │                                                                  │    │ │
-│   │   │   Score < 0.3:  ALLOW                                           │    │ │
-│   │   │   Score 0.3-0.7: CHALLENGE (OTP, additional verification)       │    │ │
-│   │   │   Score > 0.7:  BLOCK                                           │    │ │
-│   │   │                                                                  │    │ │
-│   │   │   High-value transactions: Lower thresholds                     │    │ │
-│   │   │   Trusted users: Higher thresholds                              │    │ │
-│   │   └─────────────────────────────────────────────────────────────────┘    │ │
-│   │                                                                           │ │
-│   └──────────────────────────────────────────────────────────────────────────┘ │
-│                                                                                 │
-│   ┌──────────────────────────────────────────────────────────────────────────┐ │
-│   │                         ASYNC PIPELINE (Post-decision)                   │ │
-│   │                                                                           │ │
-│   │   Transaction ──▶ Kafka ──▶ Feature Store Update                        │ │
-│   │                        ──▶ Pattern Detection                             │ │
-│   │                        ──▶ Model Retraining Queue                        │ │
-│   │                        ──▶ Case Management (for manual review)           │ │
-│   │                                                                           │ │
-│   └──────────────────────────────────────────────────────────────────────────┘ │
-│                                                                                 │
-└─────────────────────────────────────────────────────────────────────────────────┘
-```
-
-## Implementation
-
-```go
-type FraudDetectionService struct {
-    rulesEngine   *RulesEngine
-    mlModel       *MLModel
-    featureStore  FeatureStore
-    kafkaProducer *kafka.Producer
-}
-
-type FraudCheckRequest struct {
-    TransactionID   string
-    UserID          string
-    Amount          decimal.Decimal
-    MerchantID      string
-    MerchantCategory string
-    DeviceID        string
-    IPAddress       string
-    Location        *Location
-    Timestamp       time.Time
-}
-
-type FraudCheckResult struct {
-    Decision      string  // ALLOW, CHALLENGE, BLOCK
-    Score         float64
-    Reasons       []string
-    RulesFired    []string
-    ResponseTime  time.Duration
-}
-
-func (s *FraudDetectionService) Check(ctx context.Context, req *FraudCheckRequest) (*FraudCheckResult, error) {
-    start := time.Now()
-
-    // Layer 1: Rules Engine (fast, deterministic)
-    rulesResult := s.rulesEngine.Evaluate(ctx, req)
-
-    if rulesResult.Decision == "BLOCK" {
-        return &FraudCheckResult{
-            Decision:     "BLOCK",
-            Score:        1.0,
-            Reasons:      rulesResult.Reasons,
-            RulesFired:   rulesResult.FiredRules,
-            ResponseTime: time.Since(start),
-        }, nil
-    }
-
-    if rulesResult.Decision == "ALLOW" && req.Amount.LessThan(decimal.NewFromInt(1000)) {
-        // Skip ML for low-value, rules-passed transactions
-        return &FraudCheckResult{
-            Decision:     "ALLOW",
-            Score:        0.0,
-            ResponseTime: time.Since(start),
-        }, nil
-    }
-
-    // Layer 2: ML Scoring
-    features := s.extractFeatures(ctx, req)
-    mlScore := s.mlModel.Predict(features)
-
-    // Layer 3: Decision
-    decision := s.makeDecision(req, mlScore, rulesResult)
-
-    result := &FraudCheckResult{
-        Decision:     decision,
-        Score:        mlScore,
-        Reasons:      s.explainScore(features, mlScore),
-        RulesFired:   rulesResult.FiredRules,
-        ResponseTime: time.Since(start),
-    }
-
-    // Async: Update feature store and log
-    go s.postProcess(req, result)
-
-    return result, nil
-}
-
-func (s *FraudDetectionService) extractFeatures(ctx context.Context, req *FraudCheckRequest) *Features {
-    // Get historical data from feature store
-    userHistory := s.featureStore.GetUserHistory(ctx, req.UserID)
-    deviceHistory := s.featureStore.GetDeviceHistory(ctx, req.DeviceID)
-
-    return &Features{
-        // Transaction features
-        Amount:              req.Amount.InexactFloat64(),
-        HourOfDay:           req.Timestamp.Hour(),
-        DayOfWeek:           int(req.Timestamp.Weekday()),
-        MerchantCategory:    req.MerchantCategory,
-
-        // User behavior features
-        AvgTransactionAmount: userHistory.AvgAmount,
-        TransactionCount24h:  userHistory.Count24h,
-        TransactionCount1h:   userHistory.Count1h,
-        DaysSinceFirstTxn:    userHistory.DaysSinceFirst,
-        UniqueDevices30d:     userHistory.UniqueDevices30d,
-        UniqueMerchants30d:   userHistory.UniqueMerchants30d,
-
-        // Device features
-        DeviceAge:            deviceHistory.AgeDays,
-        DeviceTrustScore:     deviceHistory.TrustScore,
-        TransactionsOnDevice: deviceHistory.TxnCount,
-
-        // Location features
-        DistanceFromUsual:    s.calculateDistance(req.Location, userHistory.UsualLocation),
-        IsNewCity:            !userHistory.KnownCities.Contains(req.Location.City),
-        VelocityKmh:          s.calculateVelocity(req.Location, userHistory.LastLocation, req.Timestamp, userHistory.LastTxnTime),
-
-        // IP features
-        IPCountry:            s.geoIP.GetCountry(req.IPAddress),
-        IsVPN:                s.vpnDetector.IsVPN(req.IPAddress),
-        IPRiskScore:          s.ipReputation.GetScore(req.IPAddress),
-    }
-}
-
-func (s *FraudDetectionService) makeDecision(req *FraudCheckRequest, score float64, rules *RulesResult) string {
-    // Adjust thresholds based on transaction value
-    var blockThreshold, challengeThreshold float64
-
-    switch {
-    case req.Amount.GreaterThan(decimal.NewFromInt(100000)):
-        // High value: stricter thresholds
-        blockThreshold = 0.5
-        challengeThreshold = 0.2
-    case req.Amount.GreaterThan(decimal.NewFromInt(10000)):
-        blockThreshold = 0.6
-        challengeThreshold = 0.3
-    default:
-        blockThreshold = 0.7
-        challengeThreshold = 0.4
-    }
-
-    // Adjust for user trust level
-    if rules.UserTrustLevel == "HIGH" {
-        blockThreshold += 0.1
-        challengeThreshold += 0.1
-    }
-
-    if score >= blockThreshold {
-        return "BLOCK"
-    } else if score >= challengeThreshold {
-        return "CHALLENGE"
-    }
-    return "ALLOW"
-}
-```
-
-## Rules Engine
-
-```go
-type RulesEngine struct {
-    rules []Rule
-    cache *RulesCache
-}
-
-type Rule struct {
+type Notification struct {
     ID          string
-    Name        string
-    Description string
-    Condition   func(ctx context.Context, req *FraudCheckRequest, cache *RulesCache) bool
-    Action      string // BLOCK, CHALLENGE, FLAG
-    Priority    int
+    UserID      string
+    Title       string
+    Body        string
+    Channel     string  // push, sms, email
+    Priority    int     // 0=low, 1=normal, 2=high
+    ScheduledAt time.Time
+    Attempts    int
+    LastError   string
+    Status      string  // pending, sent, delivered, failed
 }
 
-func NewRulesEngine() *RulesEngine {
-    return &RulesEngine{
-        rules: []Rule{
-            {
-                ID:   "R001",
-                Name: "High Value New Device",
-                Condition: func(ctx context.Context, req *FraudCheckRequest, cache *RulesCache) bool {
-                    deviceAge := cache.GetDeviceAge(req.DeviceID)
-                    return req.Amount.GreaterThan(decimal.NewFromInt(50000)) && deviceAge < 24*time.Hour
-                },
-                Action:   "BLOCK",
-                Priority: 1,
-            },
-            {
-                ID:   "R002",
-                Name: "Velocity Check",
-                Condition: func(ctx context.Context, req *FraudCheckRequest, cache *RulesCache) bool {
-                    count1min := cache.GetTransactionCount(req.UserID, 1*time.Minute)
-                    return count1min > 5
-                },
-                Action:   "BLOCK",
-                Priority: 1,
-            },
-            {
-                ID:   "R003",
-                Name: "Impossible Travel",
-                Condition: func(ctx context.Context, req *FraudCheckRequest, cache *RulesCache) bool {
-                    lastTxn := cache.GetLastTransaction(req.UserID)
-                    if lastTxn == nil {
-                        return false
-                    }
-                    distance := haversine(req.Location, lastTxn.Location)
-                    timeDiff := req.Timestamp.Sub(lastTxn.Timestamp)
-                    speedKmh := distance / timeDiff.Hours()
-                    return speedKmh > 1000 // Faster than commercial flight
-                },
-                Action:   "BLOCK",
-                Priority: 1,
-            },
-            {
-                ID:   "R004",
-                Name: "Unusual Location",
-                Condition: func(ctx context.Context, req *FraudCheckRequest, cache *RulesCache) bool {
-                    usualLocations := cache.GetUsualLocations(req.UserID)
-                    return !usualLocations.Contains(req.Location.City)
-                },
-                Action:   "CHALLENGE",
-                Priority: 2,
-            },
-            {
-                ID:   "R005",
-                Name: "VPN Detected",
-                Condition: func(ctx context.Context, req *FraudCheckRequest, cache *RulesCache) bool {
-                    return cache.IsVPN(req.IPAddress)
-                },
-                Action:   "CHALLENGE",
-                Priority: 3,
-            },
-        },
-    }
-}
-
-func (e *RulesEngine) Evaluate(ctx context.Context, req *FraudCheckRequest) *RulesResult {
-    result := &RulesResult{
-        Decision:   "PASS_TO_ML",
-        FiredRules: []string{},
-        Reasons:    []string{},
+func (s *NotificationService) Send(ctx context.Context, n *Notification) error {
+    // 1. Validate
+    if err := n.Validate(); err != nil {
+        return err
     }
 
-    // Sort rules by priority
-    sort.Slice(e.rules, func(i, j int) bool {
-        return e.rules[i].Priority < e.rules[j].Priority
-    })
-
-    for _, rule := range e.rules {
-        if rule.Condition(ctx, req, e.cache) {
-            result.FiredRules = append(result.FiredRules, rule.ID)
-            result.Reasons = append(result.Reasons, rule.Description)
-
-            if rule.Action == "BLOCK" {
-                result.Decision = "BLOCK"
-                return result // Stop on first BLOCK
-            }
-        }
+    // 2. Enrich with user preferences
+    prefs, _ := s.userService.GetPreferences(ctx, n.UserID)
+    if !prefs.Allows(n.Channel) {
+        return ErrUserOptedOut
     }
 
-    return result
+    // 3. Queue for delivery
+    n.Status = "pending"
+    if err := s.queue.Enqueue(ctx, n); err != nil {
+        return err
+    }
+
+    // 4. Track
+    s.metrics.NotificationsQueued.Inc()
+
+    return nil
 }
 ```
 
----
+### Handling Failures
 
-# 10. Design a Transaction Reconciliation System
+FCM goes down. APNs is slow. SMS provider is rate limiting you.
 
-## The Challenge
+![Retry Strategy](/diagrams/system-design-part2/12-retry-strategy.png)
 
-Banks must reconcile millions of transactions daily:
-- Match internal records with external partners (payment networks, other banks)
-- Identify discrepancies (missing, duplicate, amount mismatch)
-- Generate reports for auditing
-- Process by end of day (T+0 or T+1)
-
-## Architecture
-
-```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│                    RECONCILIATION SYSTEM ARCHITECTURE                           │
-├─────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                 │
-│   ┌──────────────────────────────────────────────────────────────────────────┐ │
-│   │                         DATA SOURCES                                      │ │
-│   │                                                                           │ │
-│   │   ┌─────────────┐  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐    │ │
-│   │   │  Internal   │  │   NPCI      │  │   VISA      │  │ Partner     │    │ │
-│   │   │  Ledger     │  │   File      │  │   File      │  │  Bank       │    │ │
-│   │   │  (Real-time)│  │  (Daily)    │  │  (Daily)    │  │  (Daily)    │    │ │
-│   │   └──────┬──────┘  └──────┬──────┘  └──────┬──────┘  └──────┬──────┘    │ │
-│   │          │                │                │                │            │ │
-│   └──────────┼────────────────┼────────────────┼────────────────┼────────────┘ │
-│              │                │                │                │              │
-│              ▼                ▼                ▼                ▼              │
-│   ┌──────────────────────────────────────────────────────────────────────────┐ │
-│   │                         INGESTION LAYER                                   │ │
-│   │                                                                           │ │
-│   │   • Parse different file formats (CSV, XML, ISO20022)                    │ │
-│   │   • Validate checksums                                                    │ │
-│   │   • Normalize to common schema                                           │ │
-│   │   • Load into staging tables                                              │ │
-│   │                                                                           │ │
-│   └──────────────────────────────────────────────────────────────────────────┘ │
-│              │                                                                  │
-│              ▼                                                                  │
-│   ┌──────────────────────────────────────────────────────────────────────────┐ │
-│   │                         MATCHING ENGINE                                   │ │
-│   │                                                                           │ │
-│   │   ┌─────────────────────────────────────────────────────────────────┐    │ │
-│   │   │                    EXACT MATCH (First Pass)                      │    │ │
-│   │   │                                                                  │    │ │
-│   │   │   Match on: transaction_id, amount, date                        │    │ │
-│   │   │   Result: ~95% matched                                           │    │ │
-│   │   └─────────────────────────────────────────────────────────────────┘    │ │
-│   │                              │                                            │ │
-│   │                    Unmatched ▼                                            │ │
-│   │   ┌─────────────────────────────────────────────────────────────────┐    │ │
-│   │   │                    FUZZY MATCH (Second Pass)                     │    │ │
-│   │   │                                                                  │    │ │
-│   │   │   Match on: amount ± tolerance, date ± 1 day, partial txn_id    │    │ │
-│   │   │   Result: ~3% additional matched                                │    │ │
-│   │   └─────────────────────────────────────────────────────────────────┘    │ │
-│   │                              │                                            │ │
-│   │                    Unmatched ▼                                            │ │
-│   │   ┌─────────────────────────────────────────────────────────────────┐    │ │
-│   │   │                    MANUAL REVIEW QUEUE                           │    │ │
-│   │   │                                                                  │    │ │
-│   │   │   ~2% require manual investigation                              │    │ │
-│   │   │   Assign to operations team                                      │    │ │
-│   │   └─────────────────────────────────────────────────────────────────┘    │ │
-│   │                                                                           │ │
-│   └──────────────────────────────────────────────────────────────────────────┘ │
-│              │                                                                  │
-│              ▼                                                                  │
-│   ┌──────────────────────────────────────────────────────────────────────────┐ │
-│   │                         EXCEPTION HANDLING                                │ │
-│   │                                                                           │ │
-│   │   EXCEPTION TYPES:                                                        │ │
-│   │   ┌─────────────────────────────────────────────────────────────────┐    │ │
-│   │   │   MISSING_INTERNAL  : In partner file, not in our records       │    │ │
-│   │   │   MISSING_EXTERNAL  : In our records, not in partner file       │    │ │
-│   │   │   AMOUNT_MISMATCH   : Same txn, different amounts               │    │ │
-│   │   │   DUPLICATE         : Same txn appears multiple times           │    │ │
-│   │   │   STATUS_MISMATCH   : Different status (success vs failed)      │    │ │
-│   │   └─────────────────────────────────────────────────────────────────┘    │ │
-│   │                                                                           │ │
-│   │   RESOLUTION:                                                             │ │
-│   │   ┌─────────────────────────────────────────────────────────────────┐    │ │
-│   │   │   Auto-resolve: Timing differences (retry tomorrow)             │    │ │
-│   │   │   Manual resolve: Amount mismatches (needs investigation)       │    │ │
-│   │   │   Escalate: Large value discrepancies (> ₹1 lakh)              │    │ │
-│   │   └─────────────────────────────────────────────────────────────────┘    │ │
-│   │                                                                           │ │
-│   └──────────────────────────────────────────────────────────────────────────┘ │
-│              │                                                                  │
-│              ▼                                                                  │
-│   ┌──────────────────────────────────────────────────────────────────────────┐ │
-│   │                         REPORTING                                         │ │
-│   │                                                                           │ │
-│   │   • Daily reconciliation summary                                         │ │
-│   │   • Exception report                                                      │ │
-│   │   • Aging report (how long exceptions pending)                           │ │
-│   │   • Regulatory reports                                                    │ │
-│   │                                                                           │ │
-│   └──────────────────────────────────────────────────────────────────────────┘ │
-│                                                                                 │
-└─────────────────────────────────────────────────────────────────────────────────┘
-```
-
-## Implementation
+**Exponential backoff with jitter:**
 
 ```go
-type ReconciliationService struct {
-    db             *sql.DB
-    fileParser     FileParser
-    matchingEngine *MatchingEngine
-    notifier       Notifier
-}
+func (w *Worker) processWithRetry(ctx context.Context, n *Notification) error {
+    maxAttempts := 5
+    baseDelay := 1 * time.Second
 
-type ReconciliationJob struct {
-    ID            string
-    PartnerID     string
-    ReconcileDate time.Time
-    Status        string
-    StartedAt     time.Time
-    CompletedAt   *time.Time
-    Stats         *ReconciliationStats
-}
+    for attempt := 1; attempt <= maxAttempts; attempt++ {
+        err := w.deliver(ctx, n)
+        if err == nil {
+            return nil
+        }
 
-type ReconciliationStats struct {
-    TotalInternal    int
-    TotalExternal    int
-    ExactMatched     int
-    FuzzyMatched     int
-    MissingInternal  int
-    MissingExternal  int
-    AmountMismatch   int
-    Duplicates       int
-}
+        // Permanent failure - don't retry
+        if isPermanentError(err) {
+            n.Status = "failed"
+            n.LastError = err.Error()
+            return w.markFailed(ctx, n)
+        }
 
-func (s *ReconciliationService) Reconcile(ctx context.Context, partnerID string, date time.Time) (*ReconciliationJob, error) {
-    job := &ReconciliationJob{
-        ID:            uuid.New().String(),
-        PartnerID:     partnerID,
-        ReconcileDate: date,
-        Status:        "RUNNING",
-        StartedAt:     time.Now(),
-    }
+        // Transient failure - retry with backoff
+        n.Attempts = attempt
+        n.LastError = err.Error()
 
-    // 1. Ingest external file
-    externalRecords, err := s.ingestExternalFile(ctx, partnerID, date)
-    if err != nil {
-        return nil, fmt.Errorf("failed to ingest external file: %w", err)
-    }
+        // Exponential backoff: 1s, 2s, 4s, 8s, 16s
+        delay := baseDelay * time.Duration(1<<(attempt-1))
 
-    // 2. Fetch internal records for the same date
-    internalRecords, err := s.fetchInternalRecords(ctx, partnerID, date)
-    if err != nil {
-        return nil, fmt.Errorf("failed to fetch internal records: %w", err)
-    }
+        // Add jitter (±25%) to prevent thundering herd
+        jitter := time.Duration(rand.Float64()*0.5-0.25) * delay
+        delay += jitter
 
-    // 3. Run matching
-    matchResult := s.matchingEngine.Match(ctx, internalRecords, externalRecords)
-
-    // 4. Store results
-    err = s.storeResults(ctx, job.ID, matchResult)
-    if err != nil {
-        return nil, err
-    }
-
-    // 5. Handle exceptions
-    s.handleExceptions(ctx, job.ID, matchResult.Exceptions)
-
-    // 6. Update job stats
-    job.Stats = &ReconciliationStats{
-        TotalInternal:   len(internalRecords),
-        TotalExternal:   len(externalRecords),
-        ExactMatched:    matchResult.ExactMatched,
-        FuzzyMatched:    matchResult.FuzzyMatched,
-        MissingInternal: len(matchResult.MissingInternal),
-        MissingExternal: len(matchResult.MissingExternal),
-        AmountMismatch:  len(matchResult.AmountMismatches),
-        Duplicates:      len(matchResult.Duplicates),
-    }
-
-    completedAt := time.Now()
-    job.CompletedAt = &completedAt
-    job.Status = "COMPLETED"
-
-    // 7. Send notifications
-    s.notifyStakeholders(ctx, job)
-
-    return job, nil
-}
-
-type MatchingEngine struct {
-    tolerance decimal.Decimal // Amount tolerance for fuzzy matching
-}
-
-type MatchResult struct {
-    ExactMatched      int
-    FuzzyMatched      int
-    MissingInternal   []*Exception // In external, not in internal
-    MissingExternal   []*Exception // In internal, not in external
-    AmountMismatches  []*Exception
-    Duplicates        []*Exception
-    Exceptions        []*Exception
-}
-
-func (m *MatchingEngine) Match(ctx context.Context, internal, external []*Transaction) *MatchResult {
-    result := &MatchResult{}
-
-    // Build indexes for O(1) lookup
-    internalIndex := make(map[string]*Transaction)
-    internalMatched := make(map[string]bool)
-
-    for _, txn := range internal {
-        key := txn.ExternalRefID // The ID that should match partner's record
-        internalIndex[key] = txn
-    }
-
-    externalMatched := make(map[string]bool)
-
-    // First pass: Exact matching
-    for _, extTxn := range external {
-        if intTxn, exists := internalIndex[extTxn.TransactionID]; exists {
-            // Check amount match
-            if intTxn.Amount.Equal(extTxn.Amount) {
-                result.ExactMatched++
-                internalMatched[intTxn.ID] = true
-                externalMatched[extTxn.TransactionID] = true
-            } else {
-                // Amount mismatch
-                result.AmountMismatches = append(result.AmountMismatches, &Exception{
-                    Type:            "AMOUNT_MISMATCH",
-                    InternalTxnID:   intTxn.ID,
-                    ExternalTxnID:   extTxn.TransactionID,
-                    InternalAmount:  intTxn.Amount,
-                    ExternalAmount:  extTxn.Amount,
-                    Difference:      intTxn.Amount.Sub(extTxn.Amount),
-                })
-                internalMatched[intTxn.ID] = true
-                externalMatched[extTxn.TransactionID] = true
-            }
+        select {
+        case <-ctx.Done():
+            return ctx.Err()
+        case <-time.After(delay):
+            continue
         }
     }
 
-    // Second pass: Fuzzy matching for unmatched
-    for _, extTxn := range external {
-        if externalMatched[extTxn.TransactionID] {
+    // Move to dead letter queue for manual review
+    return w.moveToDLQ(ctx, n)
+}
+
+func isPermanentError(err error) bool {
+    // Invalid device token - user uninstalled app
+    // Invalid phone number - can't send SMS
+    // User blocked notifications
+    return errors.Is(err, ErrInvalidToken) ||
+           errors.Is(err, ErrInvalidPhone) ||
+           errors.Is(err, ErrUserBlocked)
+}
+```
+
+**The dead letter queue (DLQ):**
+
+After max retries, notifications go to DLQ for manual review. Common reasons:
+- Provider outage lasting longer than retry window
+- Bug in notification payload
+- Rate limit exceeded
+
+Monitor DLQ size. If it's growing, something's wrong.
+
+### Priority Queues
+
+Not all notifications are equal.
+
+- **High priority:** Payment alerts, security warnings
+- **Normal priority:** Order updates, delivery status
+- **Low priority:** Marketing, feature announcements
+
+```go
+// Use separate Kafka topics per priority
+highPriorityTopic := "notifications.high"
+normalPriorityTopic := "notifications.normal"
+lowPriorityTopic := "notifications.low"
+
+// Workers consume high priority first
+func (w *Worker) Run(ctx context.Context) {
+    for {
+        // Try high priority first
+        msg, err := w.consumer.Poll(ctx, highPriorityTopic, 10*time.Millisecond)
+        if err == nil {
+            w.process(msg)
             continue
         }
 
-        // Try fuzzy match
-        for _, intTxn := range internal {
-            if internalMatched[intTxn.ID] {
-                continue
-            }
+        // Then normal
+        msg, err = w.consumer.Poll(ctx, normalPriorityTopic, 10*time.Millisecond)
+        if err == nil {
+            w.process(msg)
+            continue
+        }
 
-            // Fuzzy criteria: similar amount, same date, similar merchant
-            amountDiff := intTxn.Amount.Sub(extTxn.Amount).Abs()
-            if amountDiff.LessThanOrEqual(m.tolerance) &&
-               intTxn.TransactionDate.Equal(extTxn.TransactionDate) {
-                result.FuzzyMatched++
-                internalMatched[intTxn.ID] = true
-                externalMatched[extTxn.TransactionID] = true
-
-                // Still record for review if amounts differ
-                if !amountDiff.IsZero() {
-                    result.AmountMismatches = append(result.AmountMismatches, &Exception{
-                        Type:           "FUZZY_AMOUNT_DIFF",
-                        InternalTxnID:  intTxn.ID,
-                        ExternalTxnID:  extTxn.TransactionID,
-                        InternalAmount: intTxn.Amount,
-                        ExternalAmount: extTxn.Amount,
-                        Difference:     amountDiff,
-                    })
-                }
-                break
-            }
+        // Then low (only if others empty)
+        msg, err = w.consumer.Poll(ctx, lowPriorityTopic, 100*time.Millisecond)
+        if err == nil {
+            w.process(msg)
         }
     }
-
-    // Identify missing records
-    for _, extTxn := range external {
-        if !externalMatched[extTxn.TransactionID] {
-            result.MissingInternal = append(result.MissingInternal, &Exception{
-                Type:           "MISSING_INTERNAL",
-                ExternalTxnID:  extTxn.TransactionID,
-                ExternalAmount: extTxn.Amount,
-            })
-        }
-    }
-
-    for _, intTxn := range internal {
-        if !internalMatched[intTxn.ID] {
-            result.MissingExternal = append(result.MissingExternal, &Exception{
-                Type:           "MISSING_EXTERNAL",
-                InternalTxnID:  intTxn.ID,
-                InternalAmount: intTxn.Amount,
-            })
-        }
-    }
-
-    // Combine all exceptions
-    result.Exceptions = append(result.Exceptions, result.MissingInternal...)
-    result.Exceptions = append(result.Exceptions, result.MissingExternal...)
-    result.Exceptions = append(result.Exceptions, result.AmountMismatches...)
-    result.Exceptions = append(result.Exceptions, result.Duplicates...)
-
-    return result
 }
-```
-
-## Handling Large Scale Reconciliation
-
-```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│                    SCALING RECONCILIATION                                       │
-├─────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                 │
-│   CHALLENGE: 10 million transactions/day per partner                           │
-│                                                                                 │
-│   SOLUTION 1: PARTITIONED MATCHING                                              │
-│   ┌─────────────────────────────────────────────────────────────────────────┐  │
-│   │                                                                          │  │
-│   │   Split by hour:                                                         │  │
-│   │   00:00-01:00 → Worker 1                                                │  │
-│   │   01:00-02:00 → Worker 2                                                │  │
-│   │   ...                                                                    │  │
-│   │   23:00-24:00 → Worker 24                                               │  │
-│   │                                                                          │  │
-│   │   Each worker handles ~400K transactions                                │  │
-│   │   Parallel processing: 24 workers                                       │  │
-│   │   Total time: 10-15 minutes instead of hours                            │  │
-│   │                                                                          │  │
-│   └─────────────────────────────────────────────────────────────────────────┘  │
-│                                                                                 │
-│   SOLUTION 2: DATABASE OPTIMIZATION                                            │
-│   ┌─────────────────────────────────────────────────────────────────────────┐  │
-│   │                                                                          │  │
-│   │   Index strategy:                                                        │  │
-│   │   CREATE INDEX idx_recon_lookup ON transactions                         │  │
-│   │       (partner_id, external_ref_id, transaction_date);                  │  │
-│   │                                                                          │  │
-│   │   Partition by date:                                                     │  │
-│   │   Each day's data in separate partition                                 │  │
-│   │   Old partitions archived/dropped                                       │  │
-│   │                                                                          │  │
-│   └─────────────────────────────────────────────────────────────────────────┘  │
-│                                                                                 │
-│   SOLUTION 3: BLOOM FILTER PRE-CHECK                                           │
-│   ┌─────────────────────────────────────────────────────────────────────────┐  │
-│   │                                                                          │  │
-│   │   Step 1: Build Bloom filter of internal transaction IDs               │  │
-│   │   Step 2: Check external IDs against filter                            │  │
-│   │   Step 3: Only do DB lookup for "probably exists"                       │  │
-│   │                                                                          │  │
-│   │   Benefit: 95% of "not found" cases avoided DB lookup                   │  │
-│   │                                                                          │  │
-│   └─────────────────────────────────────────────────────────────────────────┘  │
-│                                                                                 │
-└─────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-# 11. How Do You Prevent Double Spending in Distributed Systems?
+## Fraud Detection in 100ms
 
-This is the most critical question for any payment system.
+### The Challenge
 
-## The Problem
+A payment request comes in. You have 100 milliseconds to decide: legitimate or fraud?
 
-```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│                    DOUBLE SPENDING SCENARIO                                     │
-├─────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                 │
-│   User balance: ₹100                                                            │
-│                                                                                 │
-│   Time 0ms: Request 1 arrives at Server A                                       │
-│   Time 1ms: Request 2 arrives at Server B (same payment, network retry)        │
-│                                                                                 │
-│   Server A:                           Server B:                                 │
-│   ┌─────────────────────────────┐    ┌─────────────────────────────┐           │
-│   │ 1. Check balance: ₹100 ✓   │    │ 1. Check balance: ₹100 ✓   │           │
-│   │ 2. Deduct ₹80              │    │ 2. Deduct ₹80              │           │
-│   │ 3. Update: ₹20             │    │ 3. Update: ₹20             │           │
-│   └─────────────────────────────┘    └─────────────────────────────┘           │
-│                                                                                 │
-│   RESULT: User paid ₹160 but only had ₹100!                                    │
-│   Money was "created" out of thin air.                                         │
-│                                                                                 │
-└─────────────────────────────────────────────────────────────────────────────────┘
-```
+For context:
+- Human blink: 300ms
+- Your fraud check: 100ms
+- User patience: ~3 seconds total
 
-## Solutions
+If fraud detection is slow, either users get frustrated or you skip the check and lose money.
 
-### Solution 1: Idempotency Keys
+![Fraud Detection Timeline](/diagrams/system-design-part2/14-fraud-timeline.png)
+
+### The Three-Layer Defense
+
+![Fraud Detection Layers](/diagrams/system-design-part2/15-fraud-layers.png)
+
+**Layer 1: Rules Engine (5-10ms)**
+
+Fast, deterministic checks. No ML, just logic.
 
 ```go
-func (s *PaymentService) ProcessPayment(ctx context.Context, req *PaymentRequest) (*PaymentResponse, error) {
-    // Idempotency key from client
-    idempotencyKey := req.IdempotencyKey
-    if idempotencyKey == "" {
-        // Generate deterministic key if not provided
-        idempotencyKey = sha256(req.UserID + req.Amount + req.MerchantID + req.ClientTxnID)
-    }
-
-    // Check if already processed
-    existing, err := s.idempotencyStore.Get(ctx, idempotencyKey)
-    if err == nil && existing != nil {
-        return existing, nil // Return same response
-    }
-
-    // Process payment (with database-level protection)
-    result, err := s.processWithLock(ctx, idempotencyKey, req)
-    if err != nil {
-        return nil, err
-    }
-
-    // Store result for future duplicate requests
-    s.idempotencyStore.Set(ctx, idempotencyKey, result, 24*time.Hour)
-
-    return result, nil
+type Rule interface {
+    Evaluate(txn *Transaction) *RuleResult
 }
-```
 
-### Solution 2: Database-Level Uniqueness
-
-```sql
--- Create payment with unique constraint
-CREATE TABLE payments (
-    id              UUID PRIMARY KEY,
-    idempotency_key VARCHAR(64) UNIQUE,  -- Prevents duplicates
-    user_id         UUID NOT NULL,
-    amount          DECIMAL(15,2) NOT NULL,
-    status          VARCHAR(20) NOT NULL,
-    created_at      TIMESTAMP DEFAULT NOW()
-);
-
--- Insert with conflict handling
-INSERT INTO payments (id, idempotency_key, user_id, amount, status)
-VALUES ($1, $2, $3, $4, 'PENDING')
-ON CONFLICT (idempotency_key) DO NOTHING
-RETURNING id;
-
--- If no row returned, it was a duplicate
-```
-
-### Solution 3: Distributed Locking
-
-```go
-func (s *PaymentService) processWithLock(ctx context.Context, idempotencyKey string, req *PaymentRequest) (*PaymentResponse, error) {
-    // Acquire distributed lock on user's account
-    lockKey := fmt.Sprintf("payment:lock:%s", req.UserID)
-
-    lock, err := s.redlock.Lock(ctx, lockKey, 30*time.Second)
-    if err != nil {
-        return nil, ErrPaymentInProgress
-    }
-    defer lock.Unlock()
-
-    // Double-check idempotency after acquiring lock
-    if existing := s.checkIdempotency(ctx, idempotencyKey); existing != nil {
-        return existing, nil
-    }
-
-    // Now safe to process - we hold exclusive lock
-    return s.executePayment(ctx, req)
+type VelocityRule struct {
+    MaxTransactions int
+    TimeWindow      time.Duration
 }
-```
 
-### Solution 4: Optimistic Locking with Version
-
-```sql
--- Add version column
-ALTER TABLE accounts ADD COLUMN version INTEGER DEFAULT 0;
-
--- Update with version check
-UPDATE accounts
-SET balance = balance - $1,
-    version = version + 1
-WHERE id = $2
-  AND balance >= $1
-  AND version = $3
-RETURNING version;
-
--- If no rows updated:
--- - Either insufficient balance
--- - Or version mismatch (concurrent update)
--- Retry with fresh version
-```
-
-```go
-func (s *AccountService) DebitWithOptimisticLock(ctx context.Context, accountID string, amount decimal.Decimal) error {
-    for retries := 0; retries < 3; retries++ {
-        // Get current version
-        account, err := s.getAccount(ctx, accountID)
-        if err != nil {
-            return err
+func (r *VelocityRule) Evaluate(txn *Transaction) *RuleResult {
+    count := r.cache.GetTransactionCount(txn.UserID, r.TimeWindow)
+    if count > r.MaxTransactions {
+        return &RuleResult{
+            RuleName: "velocity_check",
+            Blocked:  true,
+            Reason:   fmt.Sprintf("%d transactions in %v exceeds limit", count, r.TimeWindow),
         }
+    }
+    return &RuleResult{Blocked: false}
+}
 
-        // Try update with version check
-        result, err := s.db.ExecContext(ctx, `
-            UPDATE accounts
-            SET balance = balance - $1, version = version + 1
-            WHERE id = $2 AND balance >= $1 AND version = $3
-        `, amount, accountID, account.Version)
+// Rules evaluated in parallel
+func (e *RulesEngine) Evaluate(ctx context.Context, txn *Transaction) []*RuleResult {
+    results := make([]*RuleResult, len(e.rules))
+    var wg sync.WaitGroup
 
-        rowsAffected, _ := result.RowsAffected()
-        if rowsAffected == 1 {
-            return nil // Success
-        }
-
-        // Retry with backoff
-        time.Sleep(time.Duration(retries*10) * time.Millisecond)
+    for i, rule := range e.rules {
+        wg.Add(1)
+        go func(idx int, r Rule) {
+            defer wg.Done()
+            results[idx] = r.Evaluate(txn)
+        }(i, rule)
     }
 
-    return ErrConcurrentModification
+    wg.Wait()
+    return results
 }
 ```
 
-### Solution 5: Event Sourcing with Deduplication
+Common rules:
+- **Velocity:** >10 transactions in 1 minute
+- **Amount:** Transaction >5x user's average
+- **Time:** Transaction at 3 AM in user's timezone
+- **Location:** Transaction from new country
+
+**Layer 2: ML Model (20-40ms)**
+
+For patterns too complex for rules.
 
 ```go
-// Instead of storing balance, store events
-type AccountEvent struct {
-    EventID     string
-    AccountID   string
-    EventType   string // CREDIT, DEBIT
-    Amount      decimal.Decimal
-    Timestamp   time.Time
-    IdempotencyKey string
+type FraudMLModel struct {
+    endpoint string  // ML model serving endpoint
+    client   *http.Client
 }
 
-func (s *EventStore) AppendEvent(ctx context.Context, event *AccountEvent) error {
-    // Insert with idempotency check
-    _, err := s.db.ExecContext(ctx, `
-        INSERT INTO account_events (event_id, account_id, event_type, amount, idempotency_key)
-        VALUES ($1, $2, $3, $4, $5)
-        ON CONFLICT (idempotency_key) DO NOTHING
-    `, event.EventID, event.AccountID, event.EventType, event.Amount, event.IdempotencyKey)
+func (m *FraudMLModel) Score(ctx context.Context, features *Features) (float64, error) {
+    // Prepare feature vector
+    payload := features.ToVector()
 
-    return err
+    // Call model endpoint (usually TensorFlow Serving or similar)
+    resp, err := m.client.Post(ctx, m.endpoint, payload)
+    if err != nil {
+        // Model unavailable - fall back to rules-only
+        return 0.5, nil  // Neutral score
+    }
+
+    return resp.FraudProbability, nil
 }
 
-// Balance is computed from events
-func (s *EventStore) GetBalance(ctx context.Context, accountID string) (decimal.Decimal, error) {
-    var balance decimal.Decimal
-    err := s.db.QueryRowContext(ctx, `
-        SELECT COALESCE(
-            SUM(CASE WHEN event_type = 'CREDIT' THEN amount ELSE -amount END),
-            0
-        )
-        FROM account_events
-        WHERE account_id = $1
-    `, accountID).Scan(&balance)
-
-    return balance, err
+type Features struct {
+    UserAge             int     // Days since account creation
+    TransactionAmount   float64
+    AvgTransactionAmount float64
+    TransactionCount24h int
+    NewDevice          bool
+    NewLocation        bool
+    DistanceFromUsual  float64 // km
+    TimeSinceLastTxn   float64 // minutes
+    // ... 50+ features
 }
 ```
 
-## Comparison of Approaches
+**Layer 3: Graph Analysis (50-80ms)**
 
-| Approach | Pros | Cons | Best For |
-|----------|------|------|----------|
-| Idempotency Keys | Simple, works with any DB | Requires client coordination | APIs with retries |
-| DB Uniqueness | Database guarantees | Single DB only | Single-region systems |
-| Distributed Lock | Works across services | Performance overhead | Cross-service operations |
-| Optimistic Lock | High concurrency | Retries needed | High-read, low-write |
-| Event Sourcing | Full audit trail | Complex queries | Audit-heavy systems |
+Fraud rings involve multiple accounts. Graph analysis catches them.
+
+```
+User A → paid → User B → paid → User C → paid → User A
+                    ↑
+              Circular flow! Suspicious.
+```
+
+Graph databases like Neo4j or Amazon Neptune help here, but they're too slow for real-time. Solution: pre-compute risk scores nightly, cache them for real-time lookup.
+
+### The Impossible Travel Rule
+
+This rule deserves special attention because it's elegant and effective.
+
+![Impossible Travel Detection](/diagrams/system-design-part2/17-impossible-travel.png)
+
+```go
+func (r *ImpossibleTravelRule) Evaluate(txn *Transaction) *RuleResult {
+    lastTxn := r.cache.GetLastTransaction(txn.UserID)
+    if lastTxn == nil {
+        return &RuleResult{Blocked: false}
+    }
+
+    // Calculate distance and time
+    distance := haversineDistance(lastTxn.Location, txn.Location)  // km
+    timeDelta := txn.Time.Sub(lastTxn.Time).Hours()
+
+    // Calculate required speed
+    // 900 km/h is max commercial flight speed
+    requiredSpeed := distance / timeDelta
+
+    if requiredSpeed > 900 {
+        return &RuleResult{
+            Blocked: true,
+            Reason: fmt.Sprintf(
+                "Impossible travel: %d km in %.1f hours (%.0f km/h required)",
+                int(distance), timeDelta, requiredSpeed,
+            ),
+        }
+    }
+
+    return &RuleResult{Blocked: false}
+}
+
+func haversineDistance(a, b Location) float64 {
+    // Earth radius in km
+    const R = 6371
+
+    lat1 := a.Lat * math.Pi / 180
+    lat2 := b.Lat * math.Pi / 180
+    dLat := (b.Lat - a.Lat) * math.Pi / 180
+    dLon := (b.Lng - a.Lng) * math.Pi / 180
+
+    h := math.Sin(dLat/2)*math.Sin(dLat/2) +
+         math.Cos(lat1)*math.Cos(lat2)*
+         math.Sin(dLon/2)*math.Sin(dLon/2)
+
+    c := 2 * math.Atan2(math.Sqrt(h), math.Sqrt(1-h))
+
+    return R * c
+}
+```
+
+**Real example:** User made a purchase in Mumbai at 10:00 AM. At 10:30 AM, same card used in London. Mumbai to London is 7,200 km. Required speed: 14,400 km/h. Commercial jets max out at 900 km/h.
+
+Blocked.
 
 ---
 
-# 12. How Would You Handle Partial Failure in Payment Processing?
+## Transaction Reconciliation
 
-## The Scenario
+### Why Reconciliation Exists
+
+In a perfect world, every system agrees on what happened. In the real world:
+
+- Your database says you debited the user
+- The bank says they never received the request
+- NPCI says the transaction timed out
+- The user says they were charged twice
+
+Every night, financial systems run reconciliation to answer: "What actually happened?"
+
+![Reconciliation Sources](/diagrams/system-design-part2/18-reconciliation-sources.png)
+
+### The Three-Way Match
 
 ```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│                    PARTIAL FAILURE SCENARIO                                     │
-├─────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                 │
-│   Payment flow:                                                                 │
-│   1. Validate request ✓                                                         │
-│   2. Reserve inventory ✓                                                        │
-│   3. Charge payment ✓                                                           │
-│   4. Confirm order ✗ (SERVICE DOWN!)                                           │
-│   5. Notify customer (never reached)                                            │
-│                                                                                 │
-│   STATE:                                                                        │
-│   - Customer charged ✓                                                          │
-│   - Inventory reserved ✓                                                        │
-│   - Order NOT confirmed                                                         │
-│   - Customer NOT notified                                                       │
-│                                                                                 │
-│   QUESTION: What do we do now?                                                 │
-│                                                                                 │
-└─────────────────────────────────────────────────────────────────────────────────┘
+Your Records     Bank Records      NPCI Records
+    ↓                 ↓                 ↓
+         ┌────────────────────────┐
+         │   Reconciliation Job   │
+         └────────────────────────┘
+                   ↓
+         ┌────────────────────────┐
+         │   Matched    │ Mismatched │
+         │    98.5%     │    1.5%    │
+         └────────────────────────┘
 ```
 
-## Solution: Saga Pattern with Compensation
+### Exception Types
+
+![Exception Types](/diagrams/system-design-part2/20-exceptions.png)
+
+**1. Missing at bank:**
+- You debited, bank has no record
+- Usually: network failure during transmission
+- Resolution: Refund the user
+
+**2. Missing at you:**
+- Bank debited, you have no record
+- Usually: your system crashed before logging
+- Resolution: Investigate, possibly refund
+
+**3. Amount mismatch:**
+- You say ₹100, bank says ₹1000
+- Usually: data corruption or bug
+- Resolution: Manual investigation
+
+**4. Status mismatch:**
+- You say success, bank says failed
+- Usually: timeout handling bug
+- Resolution: Trust the bank, refund if needed
+
+### The Reconciliation Flow
+
+```go
+type ReconciliationJob struct {
+    date     time.Time
+    ourTxns  map[string]*Transaction
+    bankTxns map[string]*BankTransaction
+    npciTxns map[string]*NPCITransaction
+}
+
+func (j *ReconciliationJob) Run(ctx context.Context) (*ReconciliationReport, error) {
+    report := &ReconciliationReport{}
+
+    // Load all transactions for the date
+    j.ourTxns = j.loadOurTransactions(ctx, j.date)
+    j.bankTxns = j.loadBankTransactions(ctx, j.date)
+    j.npciTxns = j.loadNPCITransactions(ctx, j.date)
+
+    // Match transactions
+    for txnID, ourTxn := range j.ourTxns {
+        bankTxn := j.bankTxns[txnID]
+        npciTxn := j.npciTxns[txnID]
+
+        result := j.matchTransaction(ourTxn, bankTxn, npciTxn)
+        report.Add(result)
+    }
+
+    // Find transactions bank has but we don't
+    for txnID, bankTxn := range j.bankTxns {
+        if _, exists := j.ourTxns[txnID]; !exists {
+            report.Add(&MatchResult{
+                Type:   ExceptionMissingAtUs,
+                BankTxn: bankTxn,
+            })
+        }
+    }
+
+    return report, nil
+}
+
+func (j *ReconciliationJob) matchTransaction(
+    our *Transaction,
+    bank *BankTransaction,
+    npci *NPCITransaction,
+) *MatchResult {
+    if bank == nil {
+        return &MatchResult{Type: ExceptionMissingAtBank, OurTxn: our}
+    }
+
+    if our.Amount != bank.Amount {
+        return &MatchResult{
+            Type:    ExceptionAmountMismatch,
+            OurTxn:  our,
+            BankTxn: bank,
+        }
+    }
+
+    if our.Status != bank.Status {
+        return &MatchResult{
+            Type:    ExceptionStatusMismatch,
+            OurTxn:  our,
+            BankTxn: bank,
+        }
+    }
+
+    return &MatchResult{Type: Matched, OurTxn: our, BankTxn: bank}
+}
+```
+
+### Resolution Workflows
+
+![Resolution Flow](/diagrams/system-design-part2/21-resolution-flow.png)
+
+Not all exceptions need manual review. Many can be auto-resolved:
+
+```go
+func (r *Resolver) AutoResolve(ctx context.Context, exception *Exception) (bool, error) {
+    switch exception.Type {
+    case ExceptionMissingAtBank:
+        // If we debited but bank didn't receive, auto-refund
+        if exception.OurTxn.Status == StatusDebited {
+            return true, r.initiateRefund(ctx, exception.OurTxn)
+        }
+
+    case ExceptionStatusMismatch:
+        // If we say success but bank says failed, trust the bank
+        if exception.OurTxn.Status == StatusSuccess &&
+           exception.BankTxn.Status == StatusFailed {
+            return true, r.markAsFailedAndRefund(ctx, exception.OurTxn)
+        }
+    }
+
+    // Cannot auto-resolve - needs manual review
+    return false, nil
+}
+```
+
+---
+
+## The Saga Pattern: Undoing Distributed Transactions
+
+### The Problem
+
+You're processing an e-commerce order:
+
+1. Reserve inventory ✅
+2. Charge payment ✅
+3. Create order ❌ (database crashed)
+4. Send confirmation ❌
+
+Now you have:
+- Inventory reserved (but no order)
+- Money charged (but no order)
+- Customer confused
+
+**Traditional solution:** Distributed transactions (2PC).
+
+**Problem with 2PC:** It's slow, it doesn't scale, and if the coordinator crashes mid-transaction, everything locks up.
+
+**Better solution:** Sagas.
+
+### What's a Saga?
+
+A saga is a sequence of local transactions. Each transaction has a compensating action that can undo it.
+
+![Saga Pattern](/diagrams/system-design-part2/28-saga-pattern.png)
+
+```
+Forward actions:          Compensating actions:
+1. Reserve inventory  →   1. Release inventory
+2. Charge payment     →   2. Refund payment
+3. Create order       →   3. Cancel order
+4. Send confirmation  →   4. (no compensation needed)
+```
+
+### Saga in Action
+
+![Saga in Action](/diagrams/system-design-part2/29-saga-action.png)
 
 ```go
 type OrderSaga struct {
     steps []SagaStep
+    state *SagaState
 }
 
 type SagaStep struct {
-    Name        string
-    Execute     func(ctx context.Context, data *OrderData) error
-    Compensate  func(ctx context.Context, data *OrderData) error
+    Name       string
+    Execute    func(ctx context.Context, state *SagaState) error
+    Compensate func(ctx context.Context, state *SagaState) error
 }
 
 func NewOrderSaga() *OrderSaga {
     return &OrderSaga{
         steps: []SagaStep{
             {
-                Name: "validate",
-                Execute: func(ctx context.Context, data *OrderData) error {
-                    return validateOrder(ctx, data)
-                },
-                Compensate: nil, // Nothing to compensate
-            },
-            {
                 Name: "reserve_inventory",
-                Execute: func(ctx context.Context, data *OrderData) error {
-                    return reserveInventory(ctx, data)
+                Execute: func(ctx context.Context, s *SagaState) error {
+                    return inventoryService.Reserve(ctx, s.OrderID, s.Items)
                 },
-                Compensate: func(ctx context.Context, data *OrderData) error {
-                    return releaseInventory(ctx, data)
+                Compensate: func(ctx context.Context, s *SagaState) error {
+                    return inventoryService.Release(ctx, s.OrderID)
                 },
             },
             {
                 Name: "charge_payment",
-                Execute: func(ctx context.Context, data *OrderData) error {
-                    return chargePayment(ctx, data)
+                Execute: func(ctx context.Context, s *SagaState) error {
+                    return paymentService.Charge(ctx, s.OrderID, s.Amount)
                 },
-                Compensate: func(ctx context.Context, data *OrderData) error {
-                    return refundPayment(ctx, data)
-                },
-            },
-            {
-                Name: "confirm_order",
-                Execute: func(ctx context.Context, data *OrderData) error {
-                    return confirmOrder(ctx, data)
-                },
-                Compensate: func(ctx context.Context, data *OrderData) error {
-                    return cancelOrder(ctx, data)
+                Compensate: func(ctx context.Context, s *SagaState) error {
+                    return paymentService.Refund(ctx, s.OrderID)
                 },
             },
             {
-                Name: "notify_customer",
-                Execute: func(ctx context.Context, data *OrderData) error {
-                    return notifyCustomer(ctx, data)
+                Name: "create_order",
+                Execute: func(ctx context.Context, s *SagaState) error {
+                    return orderService.Create(ctx, s.OrderID, s.Items)
                 },
-                Compensate: nil, // Optional, can skip
+                Compensate: func(ctx context.Context, s *SagaState) error {
+                    return orderService.Cancel(ctx, s.OrderID)
+                },
+            },
+            {
+                Name: "send_confirmation",
+                Execute: func(ctx context.Context, s *SagaState) error {
+                    return notificationService.SendOrderConfirmation(ctx, s.OrderID)
+                },
+                Compensate: nil,  // Can't unsend an email
             },
         },
     }
 }
 
-func (s *OrderSaga) Execute(ctx context.Context, data *OrderData) error {
+func (s *OrderSaga) Run(ctx context.Context) error {
     completedSteps := []int{}
 
     for i, step := range s.steps {
-        err := step.Execute(ctx, data)
+        s.state.CurrentStep = step.Name
+        s.state.Status = "running"
+        s.persist()
+
+        err := step.Execute(ctx, s.state)
         if err != nil {
-            // Step failed - compensate all completed steps in reverse
-            log.Printf("Step %s failed: %v. Starting compensation.", step.Name, err)
+            // Step failed - start compensation
+            s.state.Status = "compensating"
+            s.state.FailedAt = step.Name
+            s.persist()
 
+            // Compensate in reverse order
             for j := len(completedSteps) - 1; j >= 0; j-- {
-                stepIndex := completedSteps[j]
-                compStep := s.steps[stepIndex]
-
-                if compStep.Compensate != nil {
-                    compErr := compStep.Compensate(ctx, data)
-                    if compErr != nil {
-                        // Compensation failed - this is serious
-                        log.Printf("CRITICAL: Compensation for %s failed: %v", compStep.Name, compErr)
-                        s.escalateToManualIntervention(ctx, data, stepIndex, compErr)
-                    }
+                stepIdx := completedSteps[j]
+                if s.steps[stepIdx].Compensate != nil {
+                    s.steps[stepIdx].Compensate(ctx, s.state)
                 }
             }
 
-            return fmt.Errorf("saga failed at step %s: %w", step.Name, err)
+            s.state.Status = "compensated"
+            s.persist()
+            return err
         }
 
         completedSteps = append(completedSteps, i)
     }
 
+    s.state.Status = "completed"
+    s.persist()
     return nil
 }
 ```
 
-## Persisted Saga for Crash Recovery
+### Persisted Saga: Surviving Crashes
+
+What if your saga orchestrator crashes mid-execution?
+
+![Persisted Saga](/diagrams/system-design-part2/30-persisted-saga.png)
+
+```sql
+CREATE TABLE saga_states (
+    saga_id      UUID PRIMARY KEY,
+    saga_type    VARCHAR(50) NOT NULL,
+    status       VARCHAR(20) NOT NULL,  -- running, compensating, completed, failed
+    current_step VARCHAR(50),
+    failed_at    VARCHAR(50),
+    state_data   JSONB,
+    created_at   TIMESTAMP DEFAULT NOW(),
+    updated_at   TIMESTAMP DEFAULT NOW()
+);
+
+-- Index for recovery queries
+CREATE INDEX idx_stuck_sagas ON saga_states(status, updated_at)
+WHERE status IN ('running', 'compensating');
+```
+
+Recovery worker:
 
 ```go
-type SagaState struct {
-    SagaID         string
-    OrderID        string
-    CurrentStep    int
-    Status         string // RUNNING, COMPENSATING, COMPLETED, FAILED
-    CompletedSteps []string
-    FailedAt       *string
-    CreatedAt      time.Time
-    UpdatedAt      time.Time
+func (w *SagaRecoveryWorker) Run(ctx context.Context) {
+    ticker := time.NewTicker(1 * time.Minute)
+    for range ticker.C {
+        // Find stuck sagas (no update in 5 minutes)
+        stuckSagas, _ := w.db.Query(ctx, `
+            SELECT * FROM saga_states
+            WHERE status IN ('running', 'compensating')
+            AND updated_at < NOW() - INTERVAL '5 minutes'
+            FOR UPDATE SKIP LOCKED
+        `)
+
+        for _, saga := range stuckSagas {
+            w.recover(ctx, saga)
+        }
+    }
 }
 
-func (s *SagaOrchestrator) ExecuteWithPersistence(ctx context.Context, sagaID string, data *OrderData) error {
-    // Load or create saga state
-    state, err := s.loadOrCreateState(ctx, sagaID, data)
-    if err != nil {
-        return err
-    }
-
-    // Resume from where we left off
-    for i := state.CurrentStep; i < len(s.saga.steps); i++ {
-        step := s.saga.steps[i]
-
-        // Update state before executing
-        state.CurrentStep = i
-        state.Status = "RUNNING"
-        s.saveState(ctx, state)
-
-        // Execute step with timeout
-        stepCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
-        err := step.Execute(stepCtx, data)
-        cancel()
-
-        if err != nil {
-            state.FailedAt = &step.Name
-            state.Status = "COMPENSATING"
-            s.saveState(ctx, state)
-
-            // Start compensation
-            s.compensate(ctx, state, data)
-            return err
+func (w *SagaRecoveryWorker) recover(ctx context.Context, saga *SagaState) {
+    switch saga.Status {
+    case "running":
+        // Was executing forward - need to check if step completed
+        completed := w.checkStepCompletion(ctx, saga)
+        if completed {
+            // Continue to next step
+            w.continueForward(ctx, saga)
+        } else {
+            // Step didn't complete - start compensation
+            w.startCompensation(ctx, saga)
         }
 
-        state.CompletedSteps = append(state.CompletedSteps, step.Name)
-        s.saveState(ctx, state)
-    }
-
-    state.Status = "COMPLETED"
-    s.saveState(ctx, state)
-    return nil
-}
-
-// Background job picks up incomplete sagas after service restart
-func (s *SagaOrchestrator) RecoverIncompleteSagas(ctx context.Context) {
-    incompleteSagas, _ := s.db.Query(`
-        SELECT * FROM saga_states
-        WHERE status IN ('RUNNING', 'COMPENSATING')
-        AND updated_at < NOW() - INTERVAL '5 minutes'
-    `)
-
-    for _, saga := range incompleteSagas {
-        go s.resumeSaga(ctx, saga)
+    case "compensating":
+        // Was compensating - continue compensation
+        w.continueCompensation(ctx, saga)
     }
 }
 ```
 
 ---
 
-This completes Part 2 covering distributed systems patterns. The document continues with more topics in subsequent parts.
+## Security Considerations
+
+Distributed systems have unique security challenges.
+
+### Clock Skew Attacks
+
+If servers' clocks disagree, attackers can exploit this:
+
+```
+Server A clock: 10:00:00
+Server B clock: 10:00:05 (5 seconds ahead)
+
+Attacker:
+1. Gets rate limit token from Server A (valid 10:00:00 - 10:01:00)
+2. Token expires on Server A
+3. Server B still thinks token is valid for 5 more seconds
+4. Attacker uses expired token on Server B
+```
+
+**Defense:** Use NTP on all servers. Monitor clock drift. Design systems to tolerate small drift.
+
+### Replay Attacks on Messages
+
+In distributed systems, attackers can capture and replay messages.
+
+**Defense:**
+- Include timestamp in messages, reject if too old
+- Include nonce (one-time random value), track seen nonces
+- Sign messages with HMAC
+
+### Distributed Denial of Service
+
+With 20 servers, an attacker needs to overwhelm all 20 to succeed. But if all 20 share a Redis instance for rate limiting, attacking Redis takes down all 20.
+
+**Defense:**
+- Local rate limiting as first line
+- Multiple Redis clusters for redundancy
+- Geographic distribution
+
+---
+
+## Interview Tips
+
+When distributed systems come up:
+
+### 1. Identify the Hard Problems
+
+> "The main challenges here are: consistency across nodes, handling partial failures, and dealing with network partitions."
+
+### 2. Start with the Happy Path
+
+> "Let me first walk through what happens when everything works, then we'll discuss failure modes."
+
+### 3. Discuss Trade-offs
+
+> "We could use strong consistency with 2PC, but that's slow and doesn't scale. Saga pattern gives us eventual consistency with better fault tolerance."
+
+### 4. Mention Specific Technologies
+
+> "For distributed rate limiting, Redis with Lua scripts gives us atomic operations. At higher scale, we'd add local token buckets to reduce Redis traffic."
+
+### 5. Address Monitoring
+
+> "We'd need metrics on: request latency per service, error rates, saga completion times, and reconciliation exception rates."
+
+---
+
+## Key Takeaways
+
+![Distributed Systems Mindmap](/diagrams/system-design-part2/31-mindmap.png)
+
+**Rate limiting:**
+1. Token bucket for bursty traffic, sliding window for strict limits
+2. Redis + Lua for distributed atomicity
+3. Hybrid (local + Redis) for extreme scale
+
+**Notifications:**
+4. Fan-out pattern with parallel workers
+5. Priority queues for different urgency levels
+6. Exponential backoff with jitter for retries
+
+**Fraud detection:**
+7. Three layers: rules, ML, graph analysis
+8. Parallel evaluation to meet 100ms budget
+9. Impossible travel is elegant and effective
+
+**Reconciliation:**
+10. Three-way match: your records, bank, NPCI
+11. Auto-resolve common exceptions
+12. Manual review for ambiguous cases
+
+**Sagas:**
+13. Local transactions with compensating actions
+14. Persist state for crash recovery
+15. Recovery workers find and resume stuck sagas
+
+---
+
+## What's Next?
+
+In **Part 3: Go Concurrency Patterns**, we'll explore:
+- Worker pools that actually work
+- Context cancellation done right
+- Finding and fixing race conditions
+- Performance optimization with profiling
+
+---
+
+*Found this helpful? Share it with someone preparing for distributed systems interviews.*

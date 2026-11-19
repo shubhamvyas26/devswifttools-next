@@ -1,0 +1,10 @@
+flowchart TB
+    TX[Transactions Table] --> Range{Range by Date}
+    Range --> Jan[January 2024]
+    Range --> Feb[February 2024]
+
+    Jan --> Hash1{Hash by Account}
+    Hash1 --> J1[Partition 0]
+    Hash1 --> J2[Partition 1]
+    Hash1 --> J3[Partition 2]
+    Hash1 --> J4[Partition 3]

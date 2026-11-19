@@ -1,0 +1,10 @@
+flowchart TD
+    subgraph TokenBucket["Token Bucket Algorithm"]
+        B["🪣 Bucket\nCapacity: 100 tokens\nCurrent: 73 tokens"]
+        R["⏱️ Refill\n+10 tokens/sec"]
+        R -->|Drip drip| B
+
+        Req1[Request] -->|Take 1 token| B
+        Req2[Request] -->|Take 1 token| B
+        Req3[Request] -->|Bucket empty?| X["❌ Rejected"]
+    end

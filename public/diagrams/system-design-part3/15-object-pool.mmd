@@ -1,0 +1,14 @@
+flowchart LR
+    subgraph Without["Without Pool"]
+        R1[Request] --> A1[Allocate buffer]
+        A1 --> P1[Process]
+        P1 --> G1[Garbage]
+        G1 --> GC1[GC collects]
+    end
+
+    subgraph With["With Pool"]
+        R2[Request] --> Get[Get from pool]
+        Get --> P2[Process]
+        P2 --> Put[Return to pool]
+        Put --> Get
+    end

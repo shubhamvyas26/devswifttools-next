@@ -1,0 +1,11 @@
+graph LR
+    subgraph Normal["Normal"]
+        G1[Goroutine] --> Work[Do work] --> Done[Exit]
+    end
+
+    subgraph Leak["Leak"]
+        G2[Goroutine] --> Wait[Wait forever...]
+        G3[Goroutine] --> Wait
+        G4[Goroutine] --> Wait
+        Wait --> Memory["Memory grows forever"]
+    end

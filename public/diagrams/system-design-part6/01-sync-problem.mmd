@@ -1,0 +1,23 @@
+sequenceDiagram
+    participant User
+    participant Order
+    participant Inventory
+    participant Payment
+    participant Notification
+
+    User->>Order: Place order
+
+    Order->>Inventory: Check stock
+    Inventory-->>Order: OK
+
+    Order->>Payment: Charge card
+    Note over Payment: 3 seconds...
+    Payment-->>Order: OK
+
+    Order->>Notification: Send email
+    Note over Notification: 2 seconds...
+    Notification-->>Order: OK
+
+    Order-->>User: Order confirmed
+
+    Note over User,Notification: Total: 5+ seconds<br/>User waiting the whole time!

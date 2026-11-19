@@ -1,0 +1,18 @@
+sequenceDiagram
+    participant Req1 as Request 1
+    participant Req2 as Request 2
+    participant Redis
+    participant DB
+
+    Req1->>Redis: SETNX lock:user_123
+    Redis-->>Req1: ✅ Lock acquired!
+
+    Req2->>Redis: SETNX lock:user_123
+    Redis-->>Req2: ❌ Already locked!
+
+    Req2-->>Req2: Return Payment in progress
+
+    Req1->>DB: Process payment safely
+    DB-->>Req1: Done!
+
+    Req1->>Redis: DEL lock:user_123

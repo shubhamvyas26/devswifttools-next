@@ -1,0 +1,7 @@
+flowchart LR
+    subgraph Session["Session Store"]
+        Login["User Login"] --> Create["Create Session"]
+        Create --> Redis[(Redis<br/>TTL: 24h)]
+        Request["API Request"] --> Check["Check Session"]
+        Check --> Redis
+    end

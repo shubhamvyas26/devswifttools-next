@@ -1,0 +1,5 @@
+graph TB
+    subgraph Event["Event Envelope"]
+        Meta["Metadata<br/>id: uuid<br/>type: order.created<br/>source: order-service<br/>time: 2024-01-15T10:30:00Z<br/>correlation_id: abc-123"]
+        Data["Payload<br/>order_id: 456<br/>customer_id: 789<br/>items: [...]<br/>total: $99.99"]
+    end

@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant Client
+    participant Cache
+    participant Background
+    participant DB
+
+    Client->>Cache: GET product (expired)
+    Cache-->>Client: Return stale data immediately
+
+    Note over Client: User sees data instantly!
+
+    Cache->>Background: Trigger refresh
+    Background->>DB: SELECT * FROM products
+    DB-->>Background: Fresh data
+    Background->>Cache: SET product
+
+    Note over Cache: Cache updated for next request

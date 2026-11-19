@@ -1,0 +1,10 @@
+flowchart LR
+    subgraph Bad["Big Key"]
+        BigKey["user:123:feed<br/>10MB of data"]
+    end
+
+    subgraph Good["Small Keys"]
+        K1["user:123:feed:page:1<br/>100KB"]
+        K2["user:123:feed:page:2<br/>100KB"]
+        K3["user:123:feed:page:N<br/>100KB"]
+    end

@@ -1,0 +1,13 @@
+sequenceDiagram
+    participant Order
+    participant Inventory
+    participant Payment
+    participant Shipping
+
+    Order->>Inventory: Reserve items
+    Inventory-->>Order: Reserved
+
+    Order->>Payment: Charge card
+    Payment-->>Order: FAILED!
+
+    Note over Order,Shipping: Inventory reserved<br/>but payment failed!<br/>Need to rollback!

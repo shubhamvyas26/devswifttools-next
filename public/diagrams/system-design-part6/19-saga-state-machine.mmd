@@ -1,0 +1,20 @@
+stateDiagram-v2
+    [*] --> OrderCreated: Create Order
+
+    OrderCreated --> InventoryReserved: Reserve Inventory
+    OrderCreated --> OrderCancelled: Reserve Failed
+
+    InventoryReserved --> PaymentProcessed: Process Payment
+    InventoryReserved --> InventoryReleased: Payment Failed
+
+    InventoryReleased --> OrderCancelled: Compensation
+
+    PaymentProcessed --> ShippingScheduled: Schedule Shipping
+    PaymentProcessed --> PaymentRefunded: Shipping Failed
+
+    PaymentRefunded --> InventoryReleased: Refund Done
+
+    ShippingScheduled --> OrderCompleted: Ship Order
+
+    OrderCompleted --> [*]
+    OrderCancelled --> [*]

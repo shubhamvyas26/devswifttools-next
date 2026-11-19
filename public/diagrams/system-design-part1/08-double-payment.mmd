@@ -1,0 +1,25 @@
+sequenceDiagram
+    participant User
+    participant API
+    participant Redis
+    participant DB
+    participant Bank
+
+    User->>API: Pay ₹100 (request #1)
+    API->>Redis: Lock account:priya (30s)
+    Redis-->>API: ✅ Locked
+
+    Note over API: Network hiccup!
+    User->>API: Pay ₹100 (request #2, retry)
+    API->>Redis: Lock account:priya
+    Redis-->>API: ❌ Already locked!
+    API-->>User: Transaction in progress
+
+    API->>DB: INSERT with idempotency_key
+    DB-->>API: ✅ Inserted
+
+    API->>Bank: Debit ₹100
+    Bank-->>API: ✅ Done
+
+    API->>Redis: Unlock + Cache result
+    API-->>User: ✅ Success

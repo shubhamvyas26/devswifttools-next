@@ -1,0 +1,27 @@
+mindmap
+  root((Database Design))
+    Schema
+      Partition early
+      UUID over BIGSERIAL
+      Date in composite PK
+    Partitioning
+      Range for time-series
+      Hash for distribution
+      Composite for both
+    SQL vs NoSQL
+      ACID to SQL
+      Flexible schema to Document
+      High writes to Wide-column
+      Caching to Key-value
+    Hotspots
+      Shard hot keys
+      Buffer writes locally
+      Consistent hashing
+    Replication
+      Read-your-writes
+      LSN tracking
+      Sync for critical
+    Indexes
+      Equality before range
+      Partial for subsets
+      Covering for speed

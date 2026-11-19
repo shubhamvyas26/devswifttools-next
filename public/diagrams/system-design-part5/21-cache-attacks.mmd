@@ -1,0 +1,22 @@
+flowchart TB
+    subgraph Attacks["Cache Attack Vectors"]
+        A1["Penetration<br/>Request non-existent data"]
+        A2["Avalanche<br/>Mass expiration"]
+        A3["Poisoning<br/>Inject malicious data"]
+        A4["Hot Key DDoS<br/>Overwhelm single key"]
+        A5["Data Exposure<br/>Access cached secrets"]
+    end
+
+    subgraph Defenses["Defenses"]
+        D1["Cache negative results<br/>Bloom filters"]
+        D2["Jittered TTLs<br/>Circuit breakers"]
+        D3["Input validation<br/>Signed data"]
+        D4["Rate limiting<br/>Local hot cache"]
+        D5["Encryption<br/>Network isolation"]
+    end
+
+    A1 --> D1
+    A2 --> D2
+    A3 --> D3
+    A4 --> D4
+    A5 --> D5

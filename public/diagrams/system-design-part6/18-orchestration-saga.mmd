@@ -1,0 +1,27 @@
+sequenceDiagram
+    participant Orchestrator
+    participant Order
+    participant Inventory
+    participant Payment
+    participant Shipping
+
+    Note over Orchestrator: Saga Orchestrator<br/>knows the full flow
+
+    Orchestrator->>Order: Create order
+    Order-->>Orchestrator: Created
+
+    Orchestrator->>Inventory: Reserve stock
+    Inventory-->>Orchestrator: Reserved
+
+    Orchestrator->>Payment: Charge card
+    Payment-->>Orchestrator: Failed!
+
+    Note over Orchestrator: Trigger compensation!
+
+    Orchestrator->>Inventory: Release stock
+    Inventory-->>Orchestrator: Released
+
+    Orchestrator->>Order: Cancel order
+    Order-->>Orchestrator: Cancelled
+
+    Note over Orchestrator: Saga completed

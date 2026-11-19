@@ -1,0 +1,20 @@
+flowchart TB
+    subgraph Commands["Command Side (Write)"]
+        Cmd[Command] --> Handler[Command Handler]
+        Handler --> Aggregate[Domain Aggregate]
+        Aggregate --> EventStore[(Event Store)]
+    end
+
+    subgraph Events["Event Bus"]
+        EventStore --> Kafka[Kafka]
+    end
+
+    subgraph Queries["Query Side (Read)"]
+        Kafka --> Projector[Projector]
+        Projector --> ReadDB[(Read Database<br/>Denormalized)]
+        ReadDB --> Query[Query Handler]
+        Query --> Response[Response]
+    end
+
+    User -->|"Create Order"| Commands
+    User -->|"Get Order Details"| Queries

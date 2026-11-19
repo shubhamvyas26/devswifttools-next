@@ -1,0 +1,7 @@
+flowchart LR
+    subgraph Timeline["The 100ms Budget"]
+        R["Request arrives\nt=0ms"] --> Rules["Rules Engine\nt=10ms"]
+        Rules --> ML["ML Scoring\nt=50ms"]
+        ML --> Decision["Decision\nt=80ms"]
+        Decision --> Response["Response sent\nt=100ms"]
+    end

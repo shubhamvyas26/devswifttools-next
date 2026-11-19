@@ -1,0 +1,14 @@
+flowchart TB
+    subgraph Beast["Peak Architecture"]
+        LB[Load Balancer] --> API["API Gateway x100"]
+        API --> Queue[Request Queue]
+        Queue --> Processors["Processors x200"]
+
+        Processors --> Kafka[Kafka]
+        Kafka --> Settlement[Settlement Workers]
+
+        Processors --> CB{"Circuit\nBreakers"}
+        CB --> HDFC[("HDFC Shard")]
+        CB --> SBI[("SBI Shard")]
+        CB --> Others[("Other Shards")]
+    end

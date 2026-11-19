@@ -1,0 +1,6 @@
+flowchart LR
+    subgraph Traditional["Traditional: Single Model"]
+        Write["Write: Update order"]
+        Read["Read: Order history<br/>+ Customer info<br/>+ Shipping status<br/>+ Payment details"]
+        Both --> DB[(Same Database)]
+    end

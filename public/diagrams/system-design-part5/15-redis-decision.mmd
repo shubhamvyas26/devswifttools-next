@@ -1,0 +1,11 @@
+flowchart TD
+    Start[Redis Decision] --> Q1{Data size?}
+    Q1 -->|"< 25GB"| Q2{Need HA?}
+    Q1 -->|"> 25GB"| Cluster[Use Cluster]
+
+    Q2 -->|No| Single[Single Instance]
+    Q2 -->|Yes| Sentinel[Redis Sentinel]
+
+    Q3{Ops/sec?}
+    Q3 -->|"< 100K"| Single
+    Q3 -->|"> 100K"| Cluster

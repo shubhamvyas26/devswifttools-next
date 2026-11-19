@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant Server
+    participant DB
+
+    Server->>DB: SELECT balance, version FROM accounts WHERE id=123
+    DB-->>Server: balance=100, version=5
+
+    Note over Server: Calculate new balance...
+
+    Server->>DB: UPDATE accounts SET balance=20, version=6 WHERE id=123 AND version=5
+
+    alt Version matches
+        DB-->>Server: 1 row updated ✅
+    else Version changed (concurrent update)
+        DB-->>Server: 0 rows updated ❌
+        Note over Server: Retry with fresh version
+    end

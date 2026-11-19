@@ -1,0 +1,19 @@
+sequenceDiagram
+    participant User
+    participant Order
+    participant Kafka
+    participant Inventory
+    participant Payment
+    participant Notification
+
+    User->>Order: Place order
+    Order->>Kafka: Publish: OrderCreated
+    Order-->>User: Order received!
+
+    Note over User: User is FREE<br/>after 100ms!
+
+    Kafka->>Inventory: OrderCreated
+    Kafka->>Payment: OrderCreated
+    Kafka->>Notification: OrderCreated
+
+    Note over Inventory,Notification: Services process<br/>independently

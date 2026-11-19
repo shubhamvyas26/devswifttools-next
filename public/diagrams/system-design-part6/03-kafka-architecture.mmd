@@ -1,0 +1,28 @@
+flowchart TB
+    subgraph Producers["Event Producers"]
+        OS[Order Service]
+        PS[Payment Service]
+        IS[Inventory Service]
+    end
+
+    subgraph Kafka["Kafka Cluster"]
+        T1[orders.events<br/>12 partitions]
+        T2[payments.events<br/>12 partitions]
+        T3[inventory.events<br/>12 partitions]
+    end
+
+    subgraph Consumers["Event Consumers"]
+        C1[Inventory Service]
+        C2[Notification Service]
+        C3[Analytics Service]
+        C4[Fraud Detection]
+    end
+
+    OS --> T1
+    PS --> T2
+    IS --> T3
+
+    T1 --> C1
+    T1 --> C2
+    T1 --> C3
+    T2 --> C4

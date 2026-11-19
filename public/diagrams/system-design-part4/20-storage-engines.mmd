@@ -1,0 +1,16 @@
+flowchart LR
+    subgraph BTree["B-Tree (PostgreSQL, MySQL)"]
+        direction TB
+        Root[Root] --> I1[Internal]
+        Root --> I2[Internal]
+        I1 --> L1[Leaf: Data]
+        I1 --> L2[Leaf: Data]
+        I2 --> L3[Leaf: Data]
+    end
+
+    subgraph LSM["LSM-Tree (Cassandra, RocksDB)"]
+        direction TB
+        Mem[MemTable] --> L0[Level 0 SST]
+        L0 --> L1L[Level 1 SST]
+        L1L --> L2L[Level 2 SST]
+    end

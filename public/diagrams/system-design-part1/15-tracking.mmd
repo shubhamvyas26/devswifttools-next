@@ -1,0 +1,22 @@
+flowchart LR
+    subgraph Riders["🛵 Delivery Partners"]
+        R1["GPS every 5s"]
+        R2["GPS every 5s"]
+        R3["GPS every 5s"]
+    end
+
+    subgraph Infra["Backend"]
+        Kafka["📨 Kafka\nBuffer"] --> Process["⚙️ Processor\n100 instances"]
+        Process --> Redis[("📍 Redis\nLatest location")]
+        Redis --> PubSub["📢 Pub/Sub"]
+        PubSub --> WS["🔌 WebSocket\n500 servers"]
+    end
+
+    subgraph Users["👥 Users"]
+        U1["Live Map"]
+        U2["Live Map"]
+        U3["Live Map"]
+    end
+
+    Riders --> Kafka
+    WS --> Users

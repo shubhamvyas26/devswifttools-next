@@ -1,0 +1,15 @@
+flowchart TD
+    Q1{Need complete<br/>audit trail?}
+    Q1 -->|Yes| Good["Good candidate"]
+    Q1 -->|No| Q2{Need time-travel?}
+
+    Q2 -->|Yes| Good
+    Q2 -->|No| Q3{Complex domain<br/>with many states?}
+
+    Q3 -->|Yes| Good
+    Q3 -->|No| Q4{CQRS already?}
+
+    Q4 -->|Yes| Good
+    Q4 -->|No| Skip["Maybe overkill"]
+
+    Good --> Examples["Examples:<br/>Banking<br/>Medical records<br/>Inventory tracking<br/>Order management"]

@@ -1,0 +1,14 @@
+sequenceDiagram
+    participant Handler
+    participant Context
+    participant External as External API
+
+    Handler->>Context: WithTimeout(5s)
+    Handler->>External: Call API
+
+    alt Response in time
+        External-->>Handler: Response
+    else Timeout
+        Context-->>Handler: ctx.Done()
+        Handler->>Handler: Return error
+    end

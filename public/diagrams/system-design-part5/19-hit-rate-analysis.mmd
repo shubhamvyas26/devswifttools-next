@@ -1,0 +1,11 @@
+flowchart TD
+    HR{Hit Rate?}
+    HR -->|"> 95%"| Good["Healthy"]
+    HR -->|"80-95%"| Check["Check TTL settings"]
+    HR -->|"< 80%"| Problem["Problem!"]
+
+    Problem --> Causes{Possible causes}
+    Causes --> TTL["TTL too short"]
+    Causes --> Size["Cache too small"]
+    Causes --> Pattern["Access pattern changed"]
+    Causes --> Invalidation["Over-invalidation"]

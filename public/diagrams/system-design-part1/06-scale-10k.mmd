@@ -1,0 +1,7 @@
+flowchart LR
+    subgraph Medium["Growing Pains"]
+        API["API x20"] --> Kafka[Kafka]
+        Kafka --> Workers["Workers x50"]
+        Workers --> Shards[("DB Shards\nby Bank")]
+        API --> Cache[("Redis Cluster")]
+    end

@@ -1,0 +1,9 @@
+flowchart LR
+    subgraph OrderFlow["Order Flow"]
+        V["✅ Validate"] --> R["✅ Reserve\nInventory"]
+        R --> P["✅ Charge\nPayment"]
+        P --> C["❌ Confirm\nOrder\n(SERVICE DOWN!)"]
+        C -.-> N["Never\nreached"]
+    end
+
+    style C fill:#ffcdd2

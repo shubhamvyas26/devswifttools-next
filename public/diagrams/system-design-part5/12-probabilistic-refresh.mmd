@@ -1,0 +1,7 @@
+flowchart TD
+    Get[Get from cache] --> Check{Time remaining?}
+    Check -->|"> 20%"| Return[Return cached value]
+    Check -->|"< 20%"| Prob{Random chance?}
+    Prob -->|"10% chance"| Refresh[Background refresh]
+    Prob -->|"90% chance"| Return
+    Refresh --> Return

@@ -1,0 +1,10 @@
+flowchart LR
+    subgraph IoT["IoT Sensors"]
+        S1["Sensor 1<br/>100 reads/sec"]
+        S2["Sensor 2<br/>100 reads/sec"]
+        S3["Sensor 10,000<br/>..."]
+    end
+
+    S1 --> Cassandra[(Cassandra<br/>1M writes/sec)]
+    S2 --> Cassandra
+    S3 --> Cassandra

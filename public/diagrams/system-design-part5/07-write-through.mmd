@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant Client
+    participant Service
+    participant Cache
+    participant DB
+
+    Client->>Service: Update product
+
+    Service->>DB: UPDATE products SET...
+    DB-->>Service: Success
+
+    Service->>Cache: SET product:123
+    Cache-->>Service: Success
+
+    Service-->>Client: Updated
+
+    Note over Cache,DB: Cache always matches DB

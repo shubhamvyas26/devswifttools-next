@@ -1,0 +1,10 @@
+flowchart LR
+    subgraph Queries["Common Queries"]
+        Q1["Last 30 days"]
+        Q2["This month"]
+        Q3["YTD"]
+    end
+
+    Q1 --> P3["Scans: 1 partition"]
+    Q2 --> P3
+    Q3 --> All["Scans: 3 partitions"]

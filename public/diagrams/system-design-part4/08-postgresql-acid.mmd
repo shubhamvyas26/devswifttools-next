@@ -1,0 +1,8 @@
+flowchart LR
+    subgraph Banking["Banking"]
+        Transfer["Money Transfer"]
+        Transfer --> Debit["Debit 100"]
+        Transfer --> Credit["Credit 100"]
+        Debit --> |"ACID"| Both["Both or Neither"]
+        Credit --> Both
+    end

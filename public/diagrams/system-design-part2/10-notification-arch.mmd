@@ -1,0 +1,32 @@
+flowchart TB
+    subgraph Sources["Event Sources"]
+        O[Order Service]
+        P[Payment Service]
+        D[Delivery Service]
+    end
+
+    subgraph NotificationService["📬 Notification Service"]
+        API[API Handler]
+        Pref["🔇 Preference Engine\n- Opt-outs\n- Quiet hours\n- Channel preferences"]
+        Template["📝 Template Engine\n- Localization\n- Personalization"]
+
+        API --> Pref --> Template
+    end
+
+    subgraph Channels["Channel Workers"]
+        Push["📱 Push Worker\nFCM + APNS"]
+        Email["✉️ Email Worker\nSES batching"]
+        SMS["📱 SMS Worker\nTwilio fallback"]
+    end
+
+    subgraph Kafka["Kafka Topics"]
+        KPush[notifications.push]
+        KEmail[notifications.email]
+        KSMS[notifications.sms]
+    end
+
+    Sources --> API
+    Template --> Kafka
+    KPush --> Push
+    KEmail --> Email
+    KSMS --> SMS

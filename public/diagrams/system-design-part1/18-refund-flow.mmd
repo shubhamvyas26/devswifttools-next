@@ -1,0 +1,10 @@
+flowchart TD
+    A["Refund Request"] --> B{"Check Cache"}
+    B -->|Found| C["Return cached response"]
+    B -->|Not found| D{"Insert with\nidempotency_key"}
+    D -->|Conflict| E["Fetch existing refund"]
+    E --> C
+    D -->|Success| F["Process refund"]
+    F --> G["Call payment gateway"]
+    G --> H["Cache result"]
+    H --> I["Return response"]

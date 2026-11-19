@@ -1,0 +1,9 @@
+flowchart LR
+    subgraph Latency["Request Latency"]
+        L1["L1: In-Memory<br/>~1μs"]
+        L2["L2: Redis<br/>~1ms"]
+        CDN["CDN<br/>~10ms"]
+        DB["Database<br/>~50ms"]
+    end
+
+    L1 --> L2 --> CDN --> DB

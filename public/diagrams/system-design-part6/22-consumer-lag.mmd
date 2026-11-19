@@ -1,0 +1,18 @@
+flowchart LR
+    subgraph Healthy["Healthy"]
+        H1["Produce: 1000/sec"]
+        H2["Consume: 1000/sec"]
+        H3["Lag: ~0"]
+    end
+
+    subgraph Warning["Warning"]
+        W1["Produce: 1000/sec"]
+        W2["Consume: 800/sec"]
+        W3["Lag: Growing!"]
+    end
+
+    subgraph Critical["Critical"]
+        C1["Produce: 1000/sec"]
+        C2["Consume: 500/sec"]
+        C3["Lag: 100,000+"]
+    end

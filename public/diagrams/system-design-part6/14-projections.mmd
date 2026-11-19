@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant EventStore
+    participant Projector
+    participant ReadDB
+
+    EventStore->>Projector: OrderCreated
+    Projector->>ReadDB: INSERT INTO order_summary
+
+    EventStore->>Projector: PaymentReceived
+    Projector->>ReadDB: UPDATE order_summary<br/>SET payment_status = paid
+
+    EventStore->>Projector: ItemShipped
+    Projector->>ReadDB: UPDATE order_summary<br/>SET shipping_status = shipped
+
+    Note over ReadDB: Read model always<br/>ready for queries!

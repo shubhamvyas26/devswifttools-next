@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant Client
+    participant WAL
+    participant Memory
+    participant Disk
+
+    Client->>WAL: 1. Write to WAL (sequential)
+    WAL-->>Client: Acknowledged
+
+    Note over Memory: Transaction committed
+
+    Memory->>Memory: 2. Update in memory
+
+    Note over Memory,Disk: Later (checkpoint)
+
+    Memory->>Disk: 3. Flush to data files

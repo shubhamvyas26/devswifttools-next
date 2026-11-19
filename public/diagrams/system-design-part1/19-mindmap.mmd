@@ -1,0 +1,17 @@
+mindmap
+  root(("Payment\nSystem Design"))
+    Idempotency
+      Always use idempotency keys
+      Three layers: Redis lock + DB constraint + cache
+    Scale
+      Shard by natural key
+      Async what you can
+      Pre-scale for known events
+    Failures
+      Design for partial failure
+      Every step needs a rollback
+      Status checks over blind retries
+    Consistency
+      Double-entry bookkeeping
+      Append-only ledgers
+      Serializable isolation for money

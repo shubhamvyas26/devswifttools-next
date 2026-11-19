@@ -1,0 +1,6 @@
+flowchart TD
+    Write["Write user_123"] --> Track["Track: user_123 written at T"]
+
+    Read["Read user_123"] --> Check{Written in<br/>last 5 sec?}
+    Check -->|Yes| Primary["Read from Primary"]
+    Check -->|No| Replica["Read from Replica"]

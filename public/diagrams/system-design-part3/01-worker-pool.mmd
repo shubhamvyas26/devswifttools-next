@@ -1,0 +1,21 @@
+flowchart LR
+    subgraph Input["Task Queue (Bounded)"]
+        T1[Task 1]
+        T2[Task 2]
+        T3[Task 3]
+        T4[...]
+        T5[Task N]
+    end
+
+    subgraph Workers["Worker Pool (Fixed)"]
+        W1[Worker 1]
+        W2[Worker 2]
+        W3[Worker 3]
+        W4[Worker 4]
+    end
+
+    subgraph Output["Results"]
+        R[Completed Tasks]
+    end
+
+    Input --> Workers --> Output

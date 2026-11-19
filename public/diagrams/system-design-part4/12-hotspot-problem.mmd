@@ -1,0 +1,8 @@
+flowchart TD
+    subgraph Hotspot["Hotspot Problem"]
+        C1[Client 1] --> Key["Popular Key<br/>(viral product)"]
+        C2[Client 2] --> Key
+        C3[Client 3] --> Key
+        CN[Client N] --> Key
+        Key --> Node["Single Node<br/>Overloaded!"]
+    end

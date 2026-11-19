@@ -14,1804 +14,822 @@ tags:
   - high-scale
   - interview-prep
 difficulty: "Intermediate"
-readtime: "25 min"
+readtime: "35 min"
 series: "System Design Mastery"
 part: 1
 ---
 
-# System Design: Banking & High-Scale Systems
+# How Money Actually Moves: Building Payment Systems at Scale
 
-## A Complete Guide for Senior Engineers
+It's 8:47 PM on a Sunday. You're at a dhaba on NH-44, somewhere between Hyderabad and Bangalore. The biryani was excellent. You pull out your phone, open PhonePe, scan the QR code, and tap "Pay ₹180."
+
+Two seconds later: "Payment Successful."
+
+What just happened in those two seconds?
+
+Your phone talked to PhonePe's servers in Bangalore. PhonePe talked to NPCI in Mumbai. NPCI talked to your bank (maybe HDFC in Chennai). Your bank talked to the dhaba owner's bank (maybe SBI in Delhi). Money moved. Confirmations flowed back. Your phone buzzed.
+
+**Nine network hops. Four organizations. Two seconds. Zero room for error.**
+
+That's what we're building today.
 
 ---
 
-# 1. Design a UPI-like Transaction Processing System
+## The Scale That Keeps Engineers Awake
 
-## The Challenge
+Before we dive into architecture, let's appreciate what we're dealing with.
 
-UPI (Unified Payments Interface) processes **10+ billion transactions monthly** in India. During peak hours (salary days, festivals, IPL matches), it handles **50,000+ transactions per second**.
+UPI in 2024:
+- **14 billion transactions per month** (and growing 50% year-over-year)
+- **Peak load: 50,000+ transactions per second** (during IPL matches, Diwali sales)
+- **99.95% success rate required** (regulators are watching)
+- **2-second end-to-end latency** (users expect instant)
 
-Let's design a system that can handle this scale while ensuring:
-- Zero duplicate payments
-- Sub-second response times
-- 99.99% availability
-- Strict consistency for money movement
+![UPI Scale 2024](/diagrams/system-design-part1/01-upi-scale.png)
 
-## High-Level Architecture
+To put this in perspective: UPI processes more real-time transactions than Visa and Mastercard combined. And it does it in a country where internet connectivity is... let's say "variable."
 
-```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│                         UPI TRANSACTION SYSTEM                                  │
-├─────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                 │
-│   ┌──────────┐    ┌──────────┐    ┌──────────┐                                 │
-│   │  Payer   │    │ PhonePe/ │    │  Payee   │                                 │
-│   │  (User)  │───▶│  GPay    │◀───│  (User)  │                                 │
-│   └──────────┘    └────┬─────┘    └──────────┘                                 │
-│                        │                                                        │
-│                        ▼                                                        │
-│   ┌─────────────────────────────────────────────────────────────────────────┐  │
-│   │                         NPCI (Switch)                                    │  │
-│   │   ┌───────────────────────────────────────────────────────────────┐     │  │
-│   │   │                    API Gateway                                 │     │  │
-│   │   │   • Rate Limiting (per VPA)                                   │     │  │
-│   │   │   • Request Validation                                         │     │  │
-│   │   │   • TLS Termination                                           │     │  │
-│   │   └───────────────────────────────────────────────────────────────┘     │  │
-│   │                              │                                           │  │
-│   │   ┌───────────────────────────────────────────────────────────────┐     │  │
-│   │   │               Transaction Router                              │     │  │
-│   │   │   • Route to correct bank                                     │     │  │
-│   │   │   • Load balancing                                            │     │  │
-│   │   │   • Circuit breaker per bank                                  │     │  │
-│   │   └───────────────────────────────────────────────────────────────┘     │  │
-│   │                              │                                           │  │
-│   │   ┌───────────────────────────────────────────────────────────────┐     │  │
-│   │   │               Transaction Processor                           │     │  │
-│   │   │   • Idempotency check                                         │     │  │
-│   │   │   • Transaction state machine                                 │     │  │
-│   │   │   • Timeout handling                                          │     │  │
-│   │   └───────────────────────────────────────────────────────────────┘     │  │
-│   └─────────────────────────────────────────────────────────────────────────┘  │
-│                              │                                                  │
-│          ┌───────────────────┼───────────────────┐                             │
-│          ▼                   ▼                   ▼                             │
-│   ┌────────────┐      ┌────────────┐      ┌────────────┐                       │
-│   │   HDFC     │      │    SBI     │      │    ICICI   │                       │
-│   │   Bank     │      │    Bank    │      │    Bank    │                       │
-│   │            │      │            │      │            │                       │
-│   │ ┌────────┐ │      │ ┌────────┐ │      │ ┌────────┐ │                       │
-│   │ │ Core   │ │      │ │ Core   │ │      │ │ Core   │ │                       │
-│   │ │Banking │ │      │ │Banking │ │      │ │Banking │ │                       │
-│   │ └────────┘ │      │ └────────┘ │      │ └────────┘ │                       │
-│   └────────────┘      └────────────┘      └────────────┘                       │
-│                                                                                 │
-└─────────────────────────────────────────────────────────────────────────────────┘
+This isn't a theoretical exercise. This is nation-scale infrastructure that handles more money in a day than most countries' GDP.
+
+---
+
+## The Anatomy of a Single Payment
+
+Let's follow your ₹180 biryani payment through the system. Understanding one transaction deeply will help us understand how to handle 50,000 per second.
+
+### The Players
+
+**You (Payer):** priya@okicici (your UPI ID linked to ICICI Bank)
+
+**Dhaba Owner (Payee):** dhaba.nh44@sbi (their UPI ID linked to SBI)
+
+**PhonePe:** The app you're using (PSP - Payment Service Provider)
+
+**NPCI:** The central switch that routes all UPI transactions
+
+**ICICI Bank:** Your bank (will debit your account)
+
+**SBI:** Dhaba's bank (will credit their account)
+
+### The Flow
+
+![Payment Flow Sequence](/diagrams/system-design-part1/02-payment-flow.png)
+
+Let's walk through this step by step:
+
+**Step 1: You tap "Pay"**
+
+Your PhonePe app creates a payment request:
+```json
+{
+  "payer_vpa": "priya@okicici",
+  "payee_vpa": "dhaba.nh44@sbi",
+  "amount": 180.00,
+  "client_txn_id": "PP-2024-01-15-XYZ123",
+  "device_fingerprint": "abc123...",
+  "location": {"lat": 15.4, "lng": 78.2}
+}
 ```
 
-## Transaction Flow (The Happy Path)
+The app signs this request cryptographically. This signature proves the request came from your phone, not an attacker.
+
+**Step 2: PhonePe validates**
+
+Before forwarding to NPCI, PhonePe checks:
+- Is this a valid UPI ID format?
+- Is the amount within limits?
+- Is this user's account active?
+- Is this device registered?
+- Does this look like fraud? (more on this later)
+
+If everything checks out, PhonePe adds its own signature and forwards to NPCI.
+
+**Step 3: NPCI routes**
+
+NPCI is the brain of UPI. It:
+1. Parses the payee VPA: `dhaba.nh44@sbi` → SBI's handle
+2. Looks up SBI's endpoint in its registry
+3. Checks: Is SBI's system responding? (health checks run constantly)
+4. Forwards the request to SBI
+
+**Step 4: Payee's bank validates**
+
+SBI checks:
+- Does `dhaba.nh44` exist?
+- Is this account active?
+- Are there any blocks or holds?
+
+SBI responds: "Yes, this payee is valid. Proceed."
+
+**Step 5: NPCI routes to payer's bank**
+
+Now NPCI knows the payee is valid. It routes to ICICI (your bank) with: "Please debit ₹180 from priya@okicici."
+
+**Step 6: Your bank debits**
+
+ICICI:
+1. Checks your balance (₹15,432.50 - plenty)
+2. Places a hold on ₹180
+3. Debits the amount
+4. Returns: "Debit successful, reference: ICICI-REF-789"
+
+**Step 7: Credit the payee**
+
+NPCI tells SBI: "Credit ₹180 to dhaba.nh44, reference: ICICI-REF-789"
+
+SBI credits the dhaba owner's account.
+
+**Step 8: Confirmations flow back**
+
+SBI → NPCI → PhonePe → Your phone: "Payment Successful! ₹180 paid to dhaba.nh44@sbi"
+
+The dhaba owner's phone buzzes too: "₹180 received from priya@okicici"
+
+**Total time: 1.8 seconds.**
+
+---
+
+## The Architecture That Makes This Possible
+
+Now that we understand a single transaction, let's see how we handle 50,000 of them simultaneously.
+
+![UPI Architecture](/diagrams/system-design-part1/03-architecture.png)
+
+### Layer 1: API Gateway
+
+The API Gateway is the front door. Every request hits this layer first.
+
+**What it does:**
+- **Authentication:** Is this really PhonePe? (verify digital signatures)
+- **Rate Limiting:** PhonePe gets 10,000 req/sec quota. Google Pay gets their quota. Nobody gets unlimited.
+- **Request Validation:** Is the JSON well-formed? Are required fields present?
+- **Logging:** Every request is logged. Regulators audit these logs.
+- **Routing:** Forward to the appropriate internal service.
+
+**Why it matters:**
+
+During demonetization in 2016, NPCI saw traffic spike 10x overnight. Without rate limiting, rogue apps could have brought down the entire system. The API Gateway is your first line of defense.
+
+### Layer 2: Transaction Router
+
+The router's job seems simple: look at the VPA handle (@sbi, @okicici, @ybl) and route to the right bank. But at 50,000 TPS, "simple" becomes complex.
+
+**The routing table:**
 
 ```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│                    UPI TRANSACTION FLOW                                         │
-├─────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                 │
-│   User A (Payer)                          User B (Payee)                       │
-│   VPA: usera@hdfc                         VPA: userb@sbi                       │
-│   Bank: HDFC                              Bank: SBI                             │
-│                                                                                 │
-│   ┌─────┐  1. Pay ₹100   ┌─────┐  2. Route   ┌─────┐                           │
-│   │ App │───────────────▶│NPCI │────────────▶│ SBI │                           │
-│   │     │                │     │             │     │                           │
-│   └─────┘                └─────┘             └──┬──┘                           │
-│      │                      │                   │                               │
-│      │                      │   3. Validate     │                               │
-│      │                      │      VPA exists   │                               │
-│      │                      │◀──────────────────┘                               │
-│      │                      │                                                   │
-│      │                      │  4. Debit Request                                │
-│      │   ┌─────┐◀───────────┤                                                  │
-│      │   │HDFC │            │                                                   │
-│      │   └──┬──┘            │                                                   │
-│      │      │               │                                                   │
-│      │      │  5. Check balance, debit                                         │
-│      │      │  6. Return debit confirmation                                    │
-│      │      │────────────────▶                                                 │
-│      │                      │                                                   │
-│      │                      │  7. Credit Request                               │
-│      │                      │─────────────────▶┌─────┐                         │
-│      │                      │                  │ SBI │                         │
-│      │                      │  8. Credit done  │     │                         │
-│      │                      │◀─────────────────└─────┘                         │
-│      │                      │                                                   │
-│      │  9. Success          │                                                   │
-│      │◀─────────────────────┤                                                   │
-│                                                                                 │
-│   TOTAL TIME: < 2 seconds                                                       │
-│                                                                                 │
-└─────────────────────────────────────────────────────────────────────────────────┘
+@sbi      → sbi.npci.internal:8443
+@okicici  → icici.npci.internal:8443
+@ybl      → yesbank.npci.internal:8443
+@okaxis   → axis.npci.internal:8443
+... (200+ banks)
 ```
 
-## Database Schema
+**The challenges:**
+
+1. **Handle updates:** Banks sometimes change their handles. @paytm used to route to Paytm Payments Bank, now routes to Axis Bank. Updates must be atomic—no transactions should route to the wrong bank during an update.
+
+2. **Health checks:** If SBI's system is down, don't send traffic there. Route to their backup endpoint. If both are down, fail fast with a clear error.
+
+3. **Load balancing:** Large banks have multiple endpoints. Distribute traffic evenly. If one endpoint is slow, send less traffic there.
+
+### Layer 3: Transaction Processor
+
+This is the brain. It maintains a state machine for every active transaction.
+
+![Transaction State Machine](/diagrams/system-design-part1/04-state-machine.png)
+
+**The states:**
+
+- **INITIATED:** Request received, validated
+- **PAYEE_VALIDATED:** Payee's bank confirmed the account exists
+- **DEBIT_PENDING:** Waiting for payer's bank to debit
+- **DEBITED:** Money left payer's account
+- **CREDIT_PENDING:** Waiting for payee's bank to credit
+- **COMPLETED:** Money arrived, everyone happy
+- **FAILED:** Something went wrong (with reason code)
+- **REFUND_PENDING:** Debit succeeded but credit failed, initiating refund
+
+**Why state machines matter:**
+
+Imagine the credit step fails. Without a state machine, you'd have to figure out: did the debit happen? Is the money stuck somewhere? With a state machine, you know exactly where you are and what to do next.
+
+The state machine also handles timeouts. If a bank doesn't respond in 30 seconds, the transaction moves to a timeout state, and recovery procedures kick in.
+
+---
+
+## The Database Design
+
+We're storing 14 billion transactions per month. Let's do the math:
+
+- 14B transactions/month × 500 bytes/transaction = **7 TB/month**
+- Query requirements: Find any transaction in <100ms
+- Compliance: Store for 10 years (RBI mandate)
+
+### The Schema
 
 ```sql
--- Transaction table (partitioned by date)
 CREATE TABLE transactions (
     txn_id              UUID PRIMARY KEY,
+    idempotency_key     VARCHAR(100) UNIQUE NOT NULL,
+
+    -- Parties
     payer_vpa           VARCHAR(50) NOT NULL,
     payee_vpa           VARCHAR(50) NOT NULL,
     payer_bank_code     VARCHAR(10) NOT NULL,
     payee_bank_code     VARCHAR(10) NOT NULL,
+
+    -- Money
     amount              DECIMAL(15,2) NOT NULL,
-    currency            VARCHAR(3) DEFAULT 'INR',
-    status              VARCHAR(20) NOT NULL,  -- INITIATED, DEBITED, CREDITED, FAILED, REVERSED
-    failure_reason      VARCHAR(100),
+    currency            CHAR(3) DEFAULT 'INR',
+
+    -- Status
+    status              VARCHAR(20) NOT NULL,
+    failure_code        VARCHAR(20),
+    failure_reason      VARCHAR(200),
+
+    -- Timestamps
     initiated_at        TIMESTAMP NOT NULL,
     completed_at        TIMESTAMP,
-    idempotency_key     VARCHAR(100) UNIQUE,
 
-    -- Audit fields
+    -- References
+    payer_ref           VARCHAR(50),
+    payee_ref           VARCHAR(50),
+    npci_ref            VARCHAR(50),
+
+    -- Audit
     created_at          TIMESTAMP DEFAULT NOW(),
     updated_at          TIMESTAMP DEFAULT NOW()
+
 ) PARTITION BY RANGE (initiated_at);
 
--- Create monthly partitions
+-- Monthly partitions
 CREATE TABLE transactions_2024_01 PARTITION OF transactions
     FOR VALUES FROM ('2024-01-01') TO ('2024-02-01');
+
+CREATE TABLE transactions_2024_02 PARTITION OF transactions
+    FOR VALUES FROM ('2024-02-01') TO ('2024-03-01');
+-- ... and so on
 
 -- Indexes
 CREATE INDEX idx_txn_payer ON transactions(payer_vpa, initiated_at DESC);
 CREATE INDEX idx_txn_payee ON transactions(payee_vpa, initiated_at DESC);
-CREATE INDEX idx_txn_status ON transactions(status) WHERE status IN ('INITIATED', 'DEBITED');
+CREATE INDEX idx_txn_status ON transactions(status) WHERE status NOT IN ('COMPLETED', 'FAILED');
 ```
 
-## Handling Scale: What Happens at Different Loads
+### Why This Design?
 
-### Low Load (1,000 TPS)
+**Partitioning by month:**
+- Queries like "show my last 10 transactions" only scan recent partitions
+- Archiving old data is simple: detach and move the partition
+- Each partition has its own indexes—smaller, faster
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                    LOW LOAD ARCHITECTURE                        │
-├─────────────────────────────────────────────────────────────────┤
-│                                                                 │
-│   SETUP:                                                        │
-│   • 3 API Gateway instances                                     │
-│   • 5 Transaction Processor instances                          │
-│   • 1 PostgreSQL primary + 2 replicas                          │
-│   • Single Redis cluster (3 nodes)                             │
-│                                                                 │
-│   BEHAVIOR:                                                     │
-│   • Synchronous processing                                      │
-│   • Direct DB writes                                            │
-│   • Simple round-robin load balancing                          │
-│   • p99 latency: 200ms                                          │
-│                                                                 │
-└─────────────────────────────────────────────────────────────────┘
-```
+**UUID primary key:**
+- No sequential bottleneck (BIGSERIAL would create contention)
+- Can be generated on any server without coordination
+- Globally unique across all instances
 
-### Medium Load (10,000 TPS)
+**Idempotency key:**
+- The UNIQUE constraint on this column is your last line of defense against double payments
+- If someone tries to insert a duplicate, the database rejects it
 
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                   MEDIUM LOAD ARCHITECTURE                      │
-├─────────────────────────────────────────────────────────────────┤
-│                                                                 │
-│   CHANGES FROM LOW LOAD:                                        │
-│                                                                 │
-│   1. ADD KAFKA FOR ASYNC PROCESSING                             │
-│      ┌─────────────────────────────────────────────────┐       │
-│      │  Transaction Processor (sync)                    │       │
-│      │         │                                        │       │
-│      │         ▼                                        │       │
-│      │  ┌────────────┐    ┌────────────────────┐       │       │
-│      │  │   Kafka    │───▶│ Async Settlement   │       │       │
-│      │  │  (Buffer)  │    │    Workers         │       │       │
-│      │  └────────────┘    └────────────────────┘       │       │
-│      └─────────────────────────────────────────────────┘       │
-│                                                                 │
-│   2. DATABASE SHARDING                                          │
-│      • Shard by payer_bank_code (distributes load)             │
-│      • Each bank's transactions on separate shard              │
-│                                                                 │
-│   3. CACHING                                                    │
-│      • VPA validation results cached (5 min TTL)               │
-│      • Bank routing rules cached                               │
-│                                                                 │
-│   BEHAVIOR:                                                     │
-│   • Debit is sync, credit is async                             │
-│   • User gets "Success" after debit confirms                   │
-│   • Credit settles in background                               │
-│   • p99 latency: 500ms                                          │
-│                                                                 │
-└─────────────────────────────────────────────────────────────────┘
-```
-
-### High Load (50,000+ TPS) - IPL Final Scenario
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                    HIGH LOAD ARCHITECTURE                       │
-├─────────────────────────────────────────────────────────────────┤
-│                                                                 │
-│   SPIKE HANDLING:                                               │
-│                                                                 │
-│   1. PRE-PROVISIONING                                           │
-│      • Know IPL schedule in advance                            │
-│      • Scale up 2 hours before match                           │
-│      • 100 API Gateway instances                               │
-│      • 200 Transaction Processor instances                     │
-│                                                                 │
-│   2. REQUEST QUEUING                                            │
-│      ┌─────────────────────────────────────────────────┐       │
-│      │                                                  │       │
-│      │   Incoming ──▶ Queue ──▶ Rate-limited ──▶ Process│       │
-│      │   50K TPS      Buffer     30K TPS        Workers │       │
-│      │                                                  │       │
-│      │   Queue absorbs 20K TPS spike                   │       │
-│      │   User sees "Processing..." for extra 2-3 sec   │       │
-│      │                                                  │       │
-│      └─────────────────────────────────────────────────┘       │
-│                                                                 │
-│   3. CIRCUIT BREAKERS PER BANK                                  │
-│      ┌─────────────────────────────────────────────────┐       │
-│      │  if hdfc_failure_rate > 50%:                    │       │
-│      │      open_circuit(hdfc)                         │       │
-│      │      return "Bank temporarily unavailable"      │       │
-│      │      # Prevents cascade failure                 │       │
-│      └─────────────────────────────────────────────────┘       │
-│                                                                 │
-│   4. GRACEFUL DEGRADATION                                       │
-│      • Disable non-critical features (balance check)           │
-│      • Increase timeouts for slower banks                      │
-│      • Queue low-value transactions                            │
-│                                                                 │
-│   BEHAVIOR:                                                     │
-│   • Some transactions queued (user waits 5-10 sec)             │
-│   • Critical path prioritized                                   │
-│   • p99 latency: 2-5 seconds (acceptable during spike)         │
-│                                                                 │
-└─────────────────────────────────────────────────────────────────┘
-```
-
-## Preventing Double Spending
-
-This is the MOST critical requirement. Here's how we prevent it:
-
-```go
-// Idempotency implementation
-type TransactionService struct {
-    db           *sql.DB
-    redis        *redis.Client
-    kafkaProducer *kafka.Producer
-}
-
-func (s *TransactionService) ProcessPayment(ctx context.Context, req *PaymentRequest) (*PaymentResponse, error) {
-    // STEP 1: Generate idempotency key from request
-    idempotencyKey := generateIdempotencyKey(req)
-    // Key = SHA256(payer_vpa + payee_vpa + amount + client_txn_id)
-
-    // STEP 2: Check if already processed (Redis first, then DB)
-    if existing := s.checkIdempotency(ctx, idempotencyKey); existing != nil {
-        return existing, nil // Return same response
-    }
-
-    // STEP 3: Acquire distributed lock on payer account
-    lockKey := fmt.Sprintf("lock:account:%s", req.PayerVPA)
-    lock, err := s.redis.SetNX(ctx, lockKey, req.TxnID, 30*time.Second).Result()
-    if !lock {
-        return nil, ErrAccountBusy // Another transaction in progress
-    }
-    defer s.redis.Del(ctx, lockKey)
-
-    // STEP 4: Create transaction record with INITIATED status
-    txn := &Transaction{
-        ID:             uuid.New(),
-        IdempotencyKey: idempotencyKey,
-        Status:         "INITIATED",
-        // ... other fields
-    }
-
-    // Use database transaction for atomicity
-    dbTx, _ := s.db.BeginTx(ctx, &sql.TxOptions{Isolation: sql.LevelSerializable})
-    defer dbTx.Rollback()
-
-    // STEP 5: Insert with conflict handling
-    _, err = dbTx.ExecContext(ctx, `
-        INSERT INTO transactions (id, idempotency_key, status, ...)
-        VALUES ($1, $2, $3, ...)
-        ON CONFLICT (idempotency_key) DO NOTHING
-    `, txn.ID, idempotencyKey, txn.Status)
-
-    if err != nil {
-        return nil, err
-    }
-
-    // Check if insert happened (returns 0 rows if duplicate)
-    var insertedID string
-    err = dbTx.QueryRowContext(ctx, `
-        SELECT id FROM transactions WHERE idempotency_key = $1
-    `, idempotencyKey).Scan(&insertedID)
-
-    if insertedID != txn.ID.String() {
-        // Duplicate request - return existing transaction
-        return s.getExistingTransaction(ctx, idempotencyKey)
-    }
-
-    // STEP 6: Proceed with debit
-    debitResult, err := s.debitAccount(ctx, req.PayerVPA, req.Amount)
-    if err != nil {
-        s.updateTransactionStatus(ctx, dbTx, txn.ID, "FAILED", err.Error())
-        dbTx.Commit()
-        return nil, err
-    }
-
-    // STEP 7: Update to DEBITED and commit
-    s.updateTransactionStatus(ctx, dbTx, txn.ID, "DEBITED", "")
-    dbTx.Commit()
-
-    // STEP 8: Queue credit (async)
-    s.kafkaProducer.Produce(&kafka.Message{
-        Topic: "credit-requests",
-        Key:   []byte(req.PayeeVPA),
-        Value: serializeCredit(txn),
-    })
-
-    // STEP 9: Cache idempotency result
-    s.redis.Set(ctx, "idem:"+idempotencyKey, txn.ID.String(), 24*time.Hour)
-
-    return &PaymentResponse{
-        TxnID:  txn.ID,
-        Status: "SUCCESS", // From user's perspective
-    }, nil
-}
-```
-
-## Counter Questions & Answers
-
-### Q: "What if the credit fails after debit succeeds?"
-
-**Answer:**
-```
-SCENARIO: User A debited ₹100, but SBI is down, credit fails.
-
-HANDLING:
-
-1. IMMEDIATE (within 30 seconds):
-   - Retry credit 3 times with exponential backoff
-   - If SBI responds with "account not found", mark as FAILED
-
-2. SHORT-TERM (30 sec - 5 min):
-   - Move to dead letter queue
-   - Dedicated worker retries every minute
-   - Alert on-call if still failing
-
-3. REVERSAL (after 5 min):
-   - Initiate automatic reversal
-   - Credit back to payer's account
-   - Update status to REVERSED
-   - Notify user: "Payment reversed due to technical issue"
-
-4. MANUAL INTERVENTION (if reversal fails):
-   - Create support ticket
-   - Ops team manually reconciles
-   - User notified within 24 hours
-
-STATE MACHINE:
-INITIATED → DEBITED → CREDITED (success)
-                   → CREDIT_FAILED → REVERSAL_INITIATED → REVERSED
-                                  → MANUAL_REVIEW (if reversal fails)
-```
-
-### Q: "How do you handle timeout from bank?"
-
-**Answer:**
-```
-TIMEOUT SCENARIO: We sent debit request to HDFC, no response in 30 seconds.
-
-THE PROBLEM:
-- Did debit happen or not?
-- We don't know the state
-
-SOLUTION: Transaction Status Check API
-
-1. IMMEDIATE:
-   - Mark transaction as TIMEOUT_PENDING
-   - Do NOT retry (could cause duplicate debit!)
-
-2. VERIFICATION:
-   - Call bank's "Transaction Status API" with our txn_id
-   - Bank responds: SUCCESS / FAILED / NOT_FOUND
-
-3. BASED ON RESPONSE:
-   SUCCESS → Continue with credit
-   FAILED → Mark as failed, notify user
-   NOT_FOUND → Retry the debit (it never reached bank)
-
-4. IF STATUS API ALSO TIMES OUT:
-   - Wait for bank's end-of-day reconciliation file
-   - Settle in T+1 batch
-   - User sees "Pending" status
-
-CODE:
-```
-
-```go
-func (s *TransactionService) handleTimeout(ctx context.Context, txn *Transaction) {
-    // Set timeout status
-    s.updateStatus(txn.ID, "TIMEOUT_PENDING")
-
-    // Check with bank
-    for attempt := 0; attempt < 5; attempt++ {
-        status, err := s.bankClient.CheckTransactionStatus(ctx, txn.BankRefID)
-        if err != nil {
-            time.Sleep(time.Duration(attempt*2) * time.Second)
-            continue
-        }
-
-        switch status {
-        case "SUCCESS":
-            s.updateStatus(txn.ID, "DEBITED")
-            s.proceedWithCredit(ctx, txn)
-            return
-        case "FAILED":
-            s.updateStatus(txn.ID, "FAILED")
-            return
-        case "NOT_FOUND":
-            // Safe to retry
-            s.retryDebit(ctx, txn)
-            return
-        }
-    }
-
-    // All status checks failed - manual intervention
-    s.createSupportTicket(txn)
-    s.updateStatus(txn.ID, "MANUAL_REVIEW")
-}
-```
-
-### Q: "What if NPCI itself goes down?"
-
-**Answer:**
-```
-NPCI FAILURE = NATIONAL PAYMENT OUTAGE
-
-MITIGATION LAYERS:
-
-1. MULTI-REGION DEPLOYMENT:
-   - NPCI runs in Mumbai, Chennai, Hyderabad
-   - Active-active setup
-   - DNS failover between regions
-
-2. BANK-TO-BANK FALLBACK:
-   - For same-bank transfers (HDFC to HDFC)
-   - Route directly to bank, bypass NPCI
-   - Covers 30% of transactions
-
-3. QUEUING:
-   - If NPCI is slow but not down
-   - Queue requests, process when available
-   - User sees "Processing may take longer"
-
-4. GRACEFUL DEGRADATION:
-   - Disable new payment initiation
-   - Allow checking existing transaction status
-   - Show "UPI temporarily unavailable"
-
-5. COMMUNICATION:
-   - Real-time status page
-   - Push notification to users
-   - Estimated recovery time
-
-REALITY:
-- NPCI has 99.99% uptime (< 1 hour downtime/year)
-- Most "UPI down" issues are individual bank issues
-```
+**Partial index on status:**
+- 99% of transactions are COMPLETED or FAILED
+- This index only covers active transactions—much smaller and faster
 
 ---
 
-# 2. Design Swiggy's Order Placement System (1M Orders/Hour)
+## The Hard Problem: Preventing Double Payments
 
-## The Challenge
+This is the most important problem in payment systems. Get this wrong, and you'll either:
+- Charge customers twice (they'll sue)
+- Give merchants free money (you'll go bankrupt)
 
-1 million orders per hour = **~278 orders per second** sustained, with peaks of **1000+ orders/second** during lunch/dinner.
+### How Double Payments Happen
 
-Each order involves:
-- User authentication
-- Restaurant availability check
-- Menu validation
-- Price calculation
-- Coupon application
-- Payment processing
-- Order confirmation
-- Kitchen notification
-- Delivery partner assignment
+**Scenario 1: Network timeout**
+1. User taps "Pay"
+2. Request reaches your server
+3. You debit the user's account
+4. Network drops before response reaches user's phone
+5. User sees "Payment Failed" (but it actually succeeded!)
+6. User taps "Pay" again
+7. You debit again → Double charge
 
-## High-Level Architecture
+**Scenario 2: Retry storm**
+1. User taps "Pay"
+2. App doesn't get response in 2 seconds
+3. App automatically retries
+4. Meanwhile, original request is still processing
+5. Both requests succeed → Double charge
 
-```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│                    SWIGGY ORDER SYSTEM ARCHITECTURE                             │
-├─────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                 │
-│   ┌──────────────┐                                                              │
-│   │   Mobile     │                                                              │
-│   │     App      │                                                              │
-│   └──────┬───────┘                                                              │
-│          │                                                                      │
-│          ▼                                                                      │
-│   ┌──────────────────────────────────────────────────────────────────────────┐ │
-│   │                         CDN (Static Assets)                               │ │
-│   └──────────────────────────────────────────────────────────────────────────┘ │
-│          │                                                                      │
-│          ▼                                                                      │
-│   ┌──────────────────────────────────────────────────────────────────────────┐ │
-│   │                         API Gateway                                       │ │
-│   │   • Rate limiting (100 req/min per user)                                 │ │
-│   │   • JWT validation                                                        │ │
-│   │   • Request routing                                                       │ │
-│   └──────────────────────────────────────────────────────────────────────────┘ │
-│          │                                                                      │
-│          ├──────────────┬──────────────┬──────────────┬──────────────┐         │
-│          ▼              ▼              ▼              ▼              ▼         │
-│   ┌────────────┐ ┌────────────┐ ┌────────────┐ ┌────────────┐ ┌────────────┐  │
-│   │   User     │ │ Restaurant │ │   Order    │ │  Payment   │ │  Delivery  │  │
-│   │  Service   │ │  Service   │ │  Service   │ │  Service   │ │  Service   │  │
-│   └────────────┘ └────────────┘ └────────────┘ └────────────┘ └────────────┘  │
-│          │              │              │              │              │         │
-│          ▼              ▼              ▼              ▼              ▼         │
-│   ┌────────────┐ ┌────────────┐ ┌────────────┐ ┌────────────┐ ┌────────────┐  │
-│   │  User DB   │ │Restaurant  │ │  Order DB  │ │ Payment DB │ │Delivery DB │  │
-│   │ (Postgres) │ │ DB (Mongo) │ │ (Postgres) │ │ (Postgres) │ │  (Redis)   │  │
-│   └────────────┘ └────────────┘ └────────────┘ └────────────┘ └────────────┘  │
-│                                                                                 │
-│   ┌──────────────────────────────────────────────────────────────────────────┐ │
-│   │                         Kafka (Event Bus)                                 │ │
-│   │   Topics: order-created, order-confirmed, payment-completed,             │ │
-│   │           delivery-assigned, order-delivered                              │ │
-│   └──────────────────────────────────────────────────────────────────────────┘ │
-│                                                                                 │
-│   ┌──────────────────────────────────────────────────────────────────────────┐ │
-│   │                         Redis Cluster                                     │ │
-│   │   • Session cache                                                         │ │
-│   │   • Restaurant availability cache                                         │ │
-│   │   • Cart storage                                                          │ │
-│   │   • Rate limiting counters                                                │ │
-│   └──────────────────────────────────────────────────────────────────────────┘ │
-│                                                                                 │
-└─────────────────────────────────────────────────────────────────────────────────┘
-```
+**Scenario 3: Malicious replay**
+1. Attacker captures a valid payment request
+2. Replays it 100 times
+3. Each replay triggers a new payment
 
-## Order Placement Flow
+### The Defense: Idempotency
 
-```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│                         ORDER PLACEMENT SAGA                                    │
-├─────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                 │
-│   USER CLICKS "PLACE ORDER"                                                     │
-│          │                                                                      │
-│          ▼                                                                      │
-│   ┌─────────────────────────────────────────────────────────────────┐          │
-│   │ STEP 1: VALIDATE ORDER                                          │          │
-│   │   • Check restaurant is open                                    │          │
-│   │   • Check items are available                                   │          │
-│   │   • Validate prices haven't changed                             │          │
-│   │   • Apply coupons, calculate final amount                       │          │
-│   │                                                                 │          │
-│   │   TIME: 50ms | ROLLBACK: None needed                           │          │
-│   └─────────────────────────────────────────────────────────────────┘          │
-│          │                                                                      │
-│          ▼                                                                      │
-│   ┌─────────────────────────────────────────────────────────────────┐          │
-│   │ STEP 2: RESERVE INVENTORY                                       │          │
-│   │   • Mark items as "reserved" in restaurant inventory            │          │
-│   │   • Prevent overselling during concurrent orders                │          │
-│   │   • Reservation expires in 10 minutes if not confirmed          │          │
-│   │                                                                 │          │
-│   │   TIME: 30ms | ROLLBACK: Release reservation                   │          │
-│   └─────────────────────────────────────────────────────────────────┘          │
-│          │                                                                      │
-│          ▼                                                                      │
-│   ┌─────────────────────────────────────────────────────────────────┐          │
-│   │ STEP 3: CREATE ORDER (PENDING)                                  │          │
-│   │   • Generate order ID                                           │          │
-│   │   • Store order details                                         │          │
-│   │   • Status: PENDING_PAYMENT                                     │          │
-│   │                                                                 │          │
-│   │   TIME: 20ms | ROLLBACK: Cancel order                          │          │
-│   └─────────────────────────────────────────────────────────────────┘          │
-│          │                                                                      │
-│          ▼                                                                      │
-│   ┌─────────────────────────────────────────────────────────────────┐          │
-│   │ STEP 4: PROCESS PAYMENT                                         │          │
-│   │   • Call payment gateway (Razorpay/Juspay)                      │          │
-│   │   • Handle 3DS authentication if needed                         │          │
-│   │   • Wait for payment confirmation                               │          │
-│   │                                                                 │          │
-│   │   TIME: 2-30 sec | ROLLBACK: Refund payment                    │          │
-│   └─────────────────────────────────────────────────────────────────┘          │
-│          │                                                                      │
-│          ▼                                                                      │
-│   ┌─────────────────────────────────────────────────────────────────┐          │
-│   │ STEP 5: CONFIRM ORDER                                           │          │
-│   │   • Update order status: CONFIRMED                              │          │
-│   │   • Convert reservation to actual sale                          │          │
-│   │   • Notify restaurant (push notification + tablet)              │          │
-│   │   • Start delivery partner search                               │          │
-│   │                                                                 │          │
-│   │   TIME: 100ms | ROLLBACK: Cancel + Refund                      │          │
-│   └─────────────────────────────────────────────────────────────────┘          │
-│          │                                                                      │
-│          ▼                                                                      │
-│   ┌─────────────────────────────────────────────────────────────────┐          │
-│   │ STEP 6: ASSIGN DELIVERY PARTNER (Async)                         │          │
-│   │   • Find nearby available partners                              │          │
-│   │   • Send assignment request                                     │          │
-│   │   • If rejected, try next partner                              │          │
-│   │   • Timeout: 5 minutes                                          │          │
-│   │                                                                 │          │
-│   │   TIME: 1-5 min | ROLLBACK: Self-pickup or cancel              │          │
-│   └─────────────────────────────────────────────────────────────────┘          │
-│                                                                                 │
-│   TOTAL ORDER CONFIRMATION TIME: 3-35 seconds                                  │
-│   USER SEES: "Order Confirmed!" after Step 5                                   │
-│                                                                                 │
-└─────────────────────────────────────────────────────────────────────────────────┘
-```
+The word "idempotent" means "same result no matter how many times you do it." For payments, this means: no matter how many times a user clicks "Pay," exactly one payment happens.
 
-## Handling 1M Orders/Hour
+![Preventing Double Payments](/diagrams/system-design-part1/08-double-payment.png)
 
-### The Math
-
-```
-1,000,000 orders / hour
-= 16,667 orders / minute
-= 278 orders / second (average)
-
-Peak (lunch 12-1 PM, dinner 8-9 PM):
-= 500-1000 orders / second
-
-Each order = ~10 service calls
-= 2,780 - 10,000 internal requests / second
-```
-
-### Scaling Strategy
-
-```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│                    SCALING FOR 1M ORDERS/HOUR                                   │
-├─────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                 │
-│   LAYER 1: API GATEWAY                                                          │
-│   ┌─────────────────────────────────────────────────────────────┐              │
-│   │   • 50 instances behind ALB                                  │              │
-│   │   • Each handles 200 req/sec                                 │              │
-│   │   • Total: 10,000 req/sec capacity                          │              │
-│   │   • Auto-scale trigger: CPU > 60%                           │              │
-│   └─────────────────────────────────────────────────────────────┘              │
-│                                                                                 │
-│   LAYER 2: ORDER SERVICE (Critical Path)                                        │
-│   ┌─────────────────────────────────────────────────────────────┐              │
-│   │   • 100 instances                                            │              │
-│   │   • Each handles 10 orders/sec                              │              │
-│   │   • Total: 1,000 orders/sec capacity                        │              │
-│   │   • Pre-scaled before peak hours                            │              │
-│   └─────────────────────────────────────────────────────────────┘              │
-│                                                                                 │
-│   LAYER 3: DATABASE                                                             │
-│   ┌─────────────────────────────────────────────────────────────┐              │
-│   │   ORDER DB:                                                  │              │
-│   │   • Primary: Writes (orders, status updates)                │              │
-│   │   • 5 Read Replicas: Reads (order history, tracking)        │              │
-│   │   • Connection pool: 500 connections                        │              │
-│   │                                                              │              │
-│   │   SHARDING (for 100M+ orders):                              │              │
-│   │   • Shard by city_id (10 shards)                            │              │
-│   │   • Each shard handles 100 orders/sec                       │              │
-│   └─────────────────────────────────────────────────────────────┘              │
-│                                                                                 │
-│   LAYER 4: CACHE (Redis Cluster)                                               │
-│   ┌─────────────────────────────────────────────────────────────┐              │
-│   │   • Restaurant data: 100K restaurants cached                │              │
-│   │   • Menu prices: Updated every 5 min                        │              │
-│   │   • User cart: Stored in Redis (not DB)                     │              │
-│   │   • Availability: Real-time from restaurant                 │              │
-│   │                                                              │              │
-│   │   Cache hit ratio target: 95%                               │              │
-│   │   DB calls reduced: 10x                                      │              │
-│   └─────────────────────────────────────────────────────────────┘              │
-│                                                                                 │
-│   LAYER 5: ASYNC PROCESSING (Kafka)                                            │
-│   ┌─────────────────────────────────────────────────────────────┐              │
-│   │   NON-BLOCKING OPERATIONS (moved out of order flow):        │              │
-│   │   • Analytics event publishing                              │              │
-│   │   • Email/SMS notifications                                 │              │
-│   │   • Loyalty points calculation                              │              │
-│   │   • Fraud scoring                                            │              │
-│   │   • Search index updates                                    │              │
-│   │                                                              │              │
-│   │   RESULT: Order confirmation 3x faster                       │              │
-│   └─────────────────────────────────────────────────────────────┘              │
-│                                                                                 │
-└─────────────────────────────────────────────────────────────────────────────────┘
-```
-
-### What Happens When Load Increases
-
-```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│                    LOAD INCREASE SCENARIO: IPL FINAL                            │
-├─────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                 │
-│   NORMAL (6 PM): 300 orders/sec                                                 │
-│   IPL FINAL (8 PM): 3,000 orders/sec (10x spike!)                              │
-│                                                                                 │
-│   T-2 HOURS (6 PM): PRE-SCALING                                                 │
-│   ┌─────────────────────────────────────────────────────────────┐              │
-│   │   • Scale Order Service: 100 → 500 instances               │              │
-│   │   • Scale Payment Service: 50 → 200 instances              │              │
-│   │   • Warm up Redis cache with popular restaurants           │              │
-│   │   • Pre-allocate database connections                       │              │
-│   │   • Alert delivery partners in advance                      │              │
-│   └─────────────────────────────────────────────────────────────┘              │
-│                                                                                 │
-│   T-0 (8 PM): SPIKE BEGINS                                                      │
-│   ┌─────────────────────────────────────────────────────────────┐              │
-│   │   FIRST 5 MINUTES:                                          │              │
-│   │   • Auto-scaling kicks in (but takes 2-3 min)              │              │
-│   │   • Queue builds up in Kafka                                │              │
-│   │   • Some users see "High demand, please wait"              │              │
-│   │                                                              │              │
-│   │   GRACEFUL DEGRADATION ACTIVATED:                           │              │
-│   │   • Disable coupon validation (use cached)                  │              │
-│   │   • Skip fraud check for trusted users                     │              │
-│   │   • Reduce order history fetch                              │              │
-│   └─────────────────────────────────────────────────────────────┘              │
-│                                                                                 │
-│   T+5 MINUTES: STABLE AT HIGH LOAD                                              │
-│   ┌─────────────────────────────────────────────────────────────┐              │
-│   │   • All instances warmed up                                 │              │
-│   │   • Queue draining at 3,000/sec                            │              │
-│   │   • p99 latency: 2 sec (acceptable)                        │              │
-│   │   • Error rate: < 0.1%                                      │              │
-│   └─────────────────────────────────────────────────────────────┘              │
-│                                                                                 │
-│   T+2 HOURS (10 PM): LOAD DECREASES                                             │
-│   ┌─────────────────────────────────────────────────────────────┐              │
-│   │   • Traffic drops to 500 orders/sec                        │              │
-│   │   • Scale-in begins (gradual, over 30 min)                 │              │
-│   │   • Re-enable all features                                  │              │
-│   │   • Process deferred fraud checks                          │              │
-│   └─────────────────────────────────────────────────────────────┘              │
-│                                                                                 │
-└─────────────────────────────────────────────────────────────────────────────────┘
-```
-
-## Counter Questions & Answers
-
-### Q: "Restaurant goes offline mid-order. What happens?"
-
-**Answer:**
-```
-SCENARIO: User places order, restaurant marks itself offline before confirming.
-
-DETECTION:
-- Restaurant tablet sends "going offline" event
-- OR restaurant doesn't accept order within 2 minutes
-
-HANDLING:
-
-1. ORDER NOT YET CONFIRMED:
-   ┌─────────────────────────────────────────────────┐
-   │ • Cancel order immediately                      │
-   │ • Refund payment (instant for wallet, 3-5 days │
-   │   for cards)                                    │
-   │ • Show user: "Restaurant closed. Here are      │
-   │   similar options nearby"                       │
-   │ • Offer 10% discount code for inconvenience    │
-   └─────────────────────────────────────────────────┘
-
-2. ORDER ALREADY CONFIRMED, FOOD NOT STARTED:
-   ┌─────────────────────────────────────────────────┐
-   │ • Cancel and full refund                        │
-   │ • Apologize with compensation                   │
-   │ • Log incident for restaurant quality score    │
-   └─────────────────────────────────────────────────┘
-
-3. ORDER CONFIRMED, FOOD BEING PREPARED:
-   ┌─────────────────────────────────────────────────┐
-   │ • Try to reach restaurant (call)               │
-   │ • If reachable: Complete the order             │
-   │ • If not: Cancel + full refund + extra credit  │
-   └─────────────────────────────────────────────────┘
-
-PREVENTION:
-- Restaurants can't go offline if they have orders in preparation
-- Force them to complete or cancel explicitly
-- Penalty for repeated offline-during-order incidents
-```
-
-### Q: "How do you prevent overselling a popular item?"
-
-**Answer:**
-```
-SCENARIO: Biryani shop has 50 biryanis. 100 people order simultaneously.
-
-NAIVE APPROACH (WRONG):
-   check_inventory() → 50 available
-   place_order()     → OK
-
-   Problem: 100 concurrent checks all see 50, all place orders!
-
-CORRECT APPROACH: Distributed Lock + Atomic Decrement
-
-SOLUTION 1: Redis Atomic Counter
-```
+**The implementation:**
 
 ```go
-func (s *OrderService) ReserveItem(ctx context.Context, itemID string, quantity int) error {
-    key := fmt.Sprintf("inventory:%s", itemID)
+func (s *PaymentService) ProcessPayment(ctx context.Context, req *PaymentRequest) (*PaymentResponse, error) {
+    // Step 1: Generate idempotency key
+    // This is deterministic based on request content
+    idemKey := generateIdempotencyKey(req)
 
-    // DECRBY is atomic
-    newCount, err := s.redis.DecrBy(ctx, key, int64(quantity)).Result()
+    // Step 2: Check if already processed
+    if cachedResponse := s.redis.Get(ctx, "idem:"+idemKey); cachedResponse != nil {
+        // Return the same response as before
+        return cachedResponse, nil
+    }
+
+    // Step 3: Acquire distributed lock
+    // Prevents concurrent processing of same payment
+    lock, err := s.acquireLock(ctx, "lock:"+req.PayerVPA, 30*time.Second)
     if err != nil {
-        return err
+        return nil, errors.New("another transaction in progress")
+    }
+    defer lock.Release()
+
+    // Step 4: Double-check after acquiring lock
+    if cachedResponse := s.redis.Get(ctx, "idem:"+idemKey); cachedResponse != nil {
+        return cachedResponse, nil
     }
 
-    if newCount < 0 {
-        // Oversold! Rollback
-        s.redis.IncrBy(ctx, key, int64(quantity))
-        return ErrOutOfStock
-    }
-
-    return nil
-}
-```
-
-```
-SOLUTION 2: Database WITH SELECT FOR UPDATE
-```
-
-```sql
-BEGIN;
-
--- Lock the row
-SELECT quantity FROM inventory
-WHERE item_id = 'biryani'
-FOR UPDATE;
-
--- Check and update atomically
-UPDATE inventory
-SET quantity = quantity - 1
-WHERE item_id = 'biryani' AND quantity >= 1;
-
--- If no rows updated, out of stock
-COMMIT;
-```
-
-```
-SOLUTION 3: Pre-allocated Buckets (for extreme scale)
-
-Instead of 1 counter, split into 10:
-   inventory:biryani:bucket:0 = 5
-   inventory:biryani:bucket:1 = 5
-   ...
-   inventory:biryani:bucket:9 = 5
-
-Each server uses a different bucket.
-No contention between servers!
-```
-
----
-
-# 3. Design a Real-Time Order Tracking System
-
-## The Challenge
-
-Users want to see:
-- Order status changes (confirmed, preparing, picked up, on the way)
-- Live delivery partner location (updating every 5 seconds)
-- ETA updates
-
-For 1M active orders, that's potentially **1M WebSocket connections** with **200K location updates per second**.
-
-## Architecture
-
-```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│                    REAL-TIME TRACKING ARCHITECTURE                              │
-├─────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                 │
-│   DELIVERY PARTNER APP                         USER APP                         │
-│   ┌─────────────────┐                         ┌─────────────────┐              │
-│   │   GPS Updates   │                         │   WebSocket     │              │
-│   │   every 5 sec   │                         │   Connection    │              │
-│   └────────┬────────┘                         └────────┬────────┘              │
-│            │                                           │                        │
-│            ▼                                           │                        │
-│   ┌─────────────────────────────────────────────────────────────────────────┐  │
-│   │                         LOCATION INGESTION LAYER                         │  │
-│   │                                                                          │  │
-│   │   ┌─────────────┐    ┌─────────────┐    ┌─────────────┐                 │  │
-│   │   │   Kafka     │───▶│  Location   │───▶│   Redis     │                 │  │
-│   │   │  (buffer)   │    │  Processor  │    │  (latest)   │                 │  │
-│   │   │             │    │  100 inst   │    │             │                 │  │
-│   │   └─────────────┘    └─────────────┘    └──────┬──────┘                 │  │
-│   │                                                 │                        │  │
-│   └─────────────────────────────────────────────────┼────────────────────────┘  │
-│                                                     │                           │
-│   ┌─────────────────────────────────────────────────┼────────────────────────┐  │
-│   │                    WEBSOCKET LAYER              │                         │  │
-│   │                                                 │                         │  │
-│   │   ┌─────────────┐    ┌─────────────┐    ┌──────▼──────┐                 │  │
-│   │   │  WebSocket  │◀───│   Redis     │◀───│   Pub/Sub   │                 │  │
-│   │   │   Servers   │    │   Pub/Sub   │    │  Publisher  │                 │  │
-│   │   │   (500)     │    │             │    │             │                 │  │
-│   │   └──────┬──────┘    └─────────────┘    └─────────────┘                 │  │
-│   │          │                                                               │  │
-│   └──────────┼───────────────────────────────────────────────────────────────┘  │
-│              │                                                                   │
-│              ▼                                                                   │
-│   ┌─────────────────┐                                                           │
-│   │   USER DEVICE   │                                                           │
-│   │   (Live Map)    │                                                           │
-│   └─────────────────┘                                                           │
-│                                                                                 │
-└─────────────────────────────────────────────────────────────────────────────────┘
-```
-
-## Location Update Flow
-
-```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│                    LOCATION UPDATE FLOW                                         │
-├─────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                 │
-│   1. DELIVERY PARTNER sends GPS coordinates                                     │
-│      POST /location                                                             │
-│      {                                                                          │
-│        "partner_id": "dp123",                                                   │
-│        "lat": 12.9716,                                                          │
-│        "lng": 77.5946,                                                          │
-│        "timestamp": 1708300000,                                                 │
-│        "accuracy": 10,                                                          │
-│        "speed": 25,                                                             │
-│        "bearing": 180                                                           │
-│      }                                                                          │
-│                                                                                 │
-│   2. KAFKA buffers incoming locations                                           │
-│      Topic: partner-locations                                                   │
-│      Partition key: partner_id (ensures ordering per partner)                  │
-│      Retention: 1 hour                                                          │
-│                                                                                 │
-│   3. LOCATION PROCESSOR consumes and processes                                  │
-│      - Filter noisy readings (GPS jump detection)                              │
-│      - Calculate ETA based on route                                            │
-│      - Store latest location in Redis                                          │
-│      - Publish to Redis Pub/Sub                                                │
-│                                                                                 │
-│   4. REDIS stores latest location                                               │
-│      Key: location:dp123                                                        │
-│      Value: {lat, lng, eta, updated_at}                                        │
-│      TTL: 5 minutes                                                             │
-│                                                                                 │
-│   5. REDIS PUB/SUB broadcasts to WebSocket servers                             │
-│      Channel: order:12345:location                                              │
-│      Subscribers: WebSocket servers with connected users                       │
-│                                                                                 │
-│   6. WEBSOCKET SERVER pushes to user                                           │
-│      ws.send({type: "location", lat: 12.9716, lng: 77.5946, eta: "5 min"})    │
-│                                                                                 │
-│   LATENCY: Partner sends → User sees: < 500ms                                  │
-│                                                                                 │
-└─────────────────────────────────────────────────────────────────────────────────┘
-```
-
-## Scaling WebSocket Connections
-
-```go
-// WebSocket server with Redis Pub/Sub
-type TrackingServer struct {
-    redis       *redis.Client
-    connections sync.Map // orderID -> []*websocket.Conn
-}
-
-func (s *TrackingServer) HandleConnection(w http.ResponseWriter, r *http.Request) {
-    orderID := r.URL.Query().Get("order_id")
-
-    // Upgrade to WebSocket
-    conn, _ := upgrader.Upgrade(w, r, nil)
-    defer conn.Close()
-
-    // Register connection
-    s.registerConnection(orderID, conn)
-    defer s.unregisterConnection(orderID, conn)
-
-    // Subscribe to order updates
-    pubsub := s.redis.Subscribe(ctx, "order:"+orderID+":location")
-    defer pubsub.Close()
-
-    // Forward updates to WebSocket
-    ch := pubsub.Channel()
-    for msg := range ch {
-        var location LocationUpdate
-        json.Unmarshal([]byte(msg.Payload), &location)
-
-        err := conn.WriteJSON(location)
-        if err != nil {
-            return // Connection closed
-        }
-    }
-}
-
-// Location processor publishes updates
-func (p *LocationProcessor) ProcessLocation(ctx context.Context, loc *PartnerLocation) {
-    // Get active orders for this partner
-    orders := p.getActiveOrders(loc.PartnerID)
-
-    for _, orderID := range orders {
-        // Calculate ETA
-        eta := p.calculateETA(loc, orderID)
-
-        // Store latest
-        p.redis.Set(ctx, "location:"+loc.PartnerID, loc, 5*time.Minute)
-
-        // Publish to subscribers
-        update := LocationUpdate{
-            Lat: loc.Lat,
-            Lng: loc.Lng,
-            ETA: eta,
-        }
-        p.redis.Publish(ctx, "order:"+orderID+":location", update)
-    }
-}
-```
-
-## Handling 1M Concurrent WebSocket Connections
-
-```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│                    WEBSOCKET SCALING STRATEGY                                   │
-├─────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                 │
-│   CHALLENGE: 1M concurrent connections                                          │
-│                                                                                 │
-│   SOLUTION: Horizontal scaling with sticky sessions                            │
-│                                                                                 │
-│   ┌─────────────────────────────────────────────────────────────┐              │
-│   │   500 WebSocket Servers                                      │              │
-│   │   • Each handles 2,000 connections                          │              │
-│   │   • 8 GB RAM per server                                     │              │
-│   │   • Connection = ~4KB memory                                │              │
-│   │                                                              │              │
-│   │   2,000 connections × 4KB = 8MB per server (negligible)    │              │
-│   │   Actual bottleneck: CPU for message processing            │              │
-│   └─────────────────────────────────────────────────────────────┘              │
-│                                                                                 │
-│   CONNECTION ROUTING:                                                           │
-│   ┌─────────────────────────────────────────────────────────────┐              │
-│   │   • Use consistent hashing on order_id                      │              │
-│   │   • All connections for same order → same server           │              │
-│   │   • If server dies → reconnect to new server               │              │
-│   │   • Client handles reconnection with exponential backoff   │              │
-│   └─────────────────────────────────────────────────────────────┘              │
-│                                                                                 │
-│   MESSAGE BROADCAST (200K location updates/sec):                               │
-│   ┌─────────────────────────────────────────────────────────────┐              │
-│   │   • Redis Pub/Sub fans out to subscribed servers           │              │
-│   │   • Each server only subscribes to relevant orders         │              │
-│   │   • Dynamic subscription: subscribe when user connects,    │              │
-│   │     unsubscribe when disconnects                           │              │
-│   └─────────────────────────────────────────────────────────────┘              │
-│                                                                                 │
-│   FALLBACK FOR SCALE ISSUES:                                                    │
-│   ┌─────────────────────────────────────────────────────────────┐              │
-│   │   • Reduce update frequency: 5 sec → 10 sec                │              │
-│   │   • Batch updates: Send 3 locations in 1 message           │              │
-│   │   • Polling fallback: If WS fails, poll every 15 sec       │              │
-│   └─────────────────────────────────────────────────────────────┘              │
-│                                                                                 │
-└─────────────────────────────────────────────────────────────────────────────────┘
-```
-
----
-
-# 4. Design a Bank Ledger System with Strict Consistency
-
-## The Challenge
-
-A bank ledger must:
-- **Never lose money** (durability)
-- **Never create money** (consistency)
-- **Always balance** (debit = credit)
-- **Support auditing** (immutability)
-- Handle **100K transactions/second**
-
-## Double-Entry Bookkeeping
-
-```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│                    DOUBLE-ENTRY BOOKKEEPING                                     │
-├─────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                 │
-│   RULE: Every transaction has equal debits and credits                         │
-│                                                                                 │
-│   EXAMPLE: User A transfers ₹100 to User B                                     │
-│                                                                                 │
-│   ┌─────────────────────────────────────────────────────────────┐              │
-│   │   LEDGER ENTRIES:                                            │              │
-│   │                                                              │              │
-│   │   Entry 1: DEBIT  User A's account    ₹100                  │              │
-│   │   Entry 2: CREDIT User B's account    ₹100                  │              │
-│   │                                                              │              │
-│   │   Sum of debits = Sum of credits = ₹100 ✓                   │              │
-│   └─────────────────────────────────────────────────────────────┘              │
-│                                                                                 │
-│   WHY DOUBLE-ENTRY:                                                             │
-│   • Self-balancing: Can detect errors by checking totals                       │
-│   • Audit trail: Know where money came from and went                           │
-│   • Immutable: Never update, only append                                       │
-│                                                                                 │
-└─────────────────────────────────────────────────────────────────────────────────┘
-```
-
-## Ledger Schema
-
-```sql
--- Accounts table
-CREATE TABLE accounts (
-    account_id      UUID PRIMARY KEY,
-    account_type    VARCHAR(20) NOT NULL,  -- ASSET, LIABILITY, EQUITY, REVENUE, EXPENSE
-    account_name    VARCHAR(100) NOT NULL,
-    currency        VARCHAR(3) DEFAULT 'INR',
-    created_at      TIMESTAMP DEFAULT NOW(),
-    is_active       BOOLEAN DEFAULT TRUE
-);
-
--- Ledger entries (append-only, immutable)
-CREATE TABLE ledger_entries (
-    entry_id        BIGSERIAL PRIMARY KEY,
-    transaction_id  UUID NOT NULL,
-    account_id      UUID NOT NULL REFERENCES accounts(account_id),
-    entry_type      VARCHAR(10) NOT NULL,  -- DEBIT or CREDIT
-    amount          DECIMAL(18,2) NOT NULL CHECK (amount > 0),
-    balance_after   DECIMAL(18,2) NOT NULL,  -- Running balance
-    currency        VARCHAR(3) DEFAULT 'INR',
-    description     TEXT,
-    created_at      TIMESTAMP DEFAULT NOW(),
-
-    -- Immutability: No updates allowed
-    CONSTRAINT no_negative_balance CHECK (balance_after >= 0)
-);
-
--- Transactions table (groups ledger entries)
-CREATE TABLE transactions (
-    transaction_id  UUID PRIMARY KEY,
-    transaction_type VARCHAR(50) NOT NULL,
-    status          VARCHAR(20) NOT NULL,  -- PENDING, COMPLETED, FAILED
-    idempotency_key VARCHAR(100) UNIQUE,
-    created_at      TIMESTAMP DEFAULT NOW(),
-    completed_at    TIMESTAMP,
-
-    -- Ensure balanced transaction
-    CONSTRAINT balanced_transaction CHECK (
-        (SELECT SUM(CASE WHEN entry_type = 'DEBIT' THEN amount ELSE 0 END) -
-                SUM(CASE WHEN entry_type = 'CREDIT' THEN amount ELSE 0 END)
-         FROM ledger_entries WHERE ledger_entries.transaction_id = transactions.transaction_id) = 0
-    )
-);
-
--- Indexes for performance
-CREATE INDEX idx_ledger_account ON ledger_entries(account_id, created_at DESC);
-CREATE INDEX idx_ledger_txn ON ledger_entries(transaction_id);
-```
-
-## Transaction Processing with Strict Consistency
-
-```go
-// Ledger service with serializable transactions
-type LedgerService struct {
-    db *sql.DB
-}
-
-func (s *LedgerService) Transfer(ctx context.Context, req *TransferRequest) (*TransferResult, error) {
-    // SERIALIZABLE isolation ensures no concurrent modifications
-    tx, err := s.db.BeginTx(ctx, &sql.TxOptions{
-        Isolation: sql.LevelSerializable,
-    })
-    if err != nil {
-        return nil, err
-    }
-    defer tx.Rollback()
-
-    // Generate transaction ID
+    // Step 5: Insert with conflict detection
     txnID := uuid.New()
-
-    // 1. Check idempotency
-    var existingTxn string
-    err = tx.QueryRowContext(ctx, `
-        SELECT transaction_id FROM transactions
-        WHERE idempotency_key = $1
-    `, req.IdempotencyKey).Scan(&existingTxn)
-
-    if err == nil {
-        // Already processed
-        return s.getExistingResult(ctx, existingTxn)
-    }
-
-    // 2. Get current balances with row lock
-    var fromBalance, toBalance decimal.Decimal
-
-    err = tx.QueryRowContext(ctx, `
-        SELECT COALESCE(
-            (SELECT balance_after FROM ledger_entries
-             WHERE account_id = $1 ORDER BY entry_id DESC LIMIT 1),
-            0
-        ) FOR UPDATE
-    `, req.FromAccount).Scan(&fromBalance)
-    if err != nil {
-        return nil, err
-    }
-
-    // Check sufficient balance
-    if fromBalance.LessThan(req.Amount) {
-        return nil, ErrInsufficientBalance
-    }
-
-    err = tx.QueryRowContext(ctx, `
-        SELECT COALESCE(
-            (SELECT balance_after FROM ledger_entries
-             WHERE account_id = $1 ORDER BY entry_id DESC LIMIT 1),
-            0
-        ) FOR UPDATE
-    `, req.ToAccount).Scan(&toBalance)
-    if err != nil {
-        return nil, err
-    }
-
-    // 3. Create transaction record
-    _, err = tx.ExecContext(ctx, `
-        INSERT INTO transactions (transaction_id, transaction_type, status, idempotency_key)
-        VALUES ($1, 'TRANSFER', 'COMPLETED', $2)
-    `, txnID, req.IdempotencyKey)
-    if err != nil {
-        return nil, err
-    }
-
-    // 4. Create ledger entries (debit and credit)
-    newFromBalance := fromBalance.Sub(req.Amount)
-    newToBalance := toBalance.Add(req.Amount)
-
-    // Debit entry
-    _, err = tx.ExecContext(ctx, `
-        INSERT INTO ledger_entries
-        (transaction_id, account_id, entry_type, amount, balance_after, description)
-        VALUES ($1, $2, 'DEBIT', $3, $4, $5)
-    `, txnID, req.FromAccount, req.Amount, newFromBalance, req.Description)
-    if err != nil {
-        return nil, err
-    }
-
-    // Credit entry
-    _, err = tx.ExecContext(ctx, `
-        INSERT INTO ledger_entries
-        (transaction_id, account_id, entry_type, amount, balance_after, description)
-        VALUES ($1, $2, 'CREDIT', $3, $4, $5)
-    `, txnID, req.ToAccount, req.Amount, newToBalance, req.Description)
-    if err != nil {
-        return nil, err
-    }
-
-    // 5. Commit atomically
-    if err = tx.Commit(); err != nil {
-        return nil, err
-    }
-
-    return &TransferResult{
-        TransactionID: txnID,
-        Status:        "COMPLETED",
-    }, nil
-}
-```
-
-## Scaling the Ledger
-
-```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│                    LEDGER SCALING STRATEGY                                      │
-├─────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                 │
-│   CHALLENGE: 100K transactions/second with SERIALIZABLE isolation              │
-│                                                                                 │
-│   SOLUTION: Shard by account                                                    │
-│                                                                                 │
-│   ┌─────────────────────────────────────────────────────────────┐              │
-│   │                    SHARDING STRATEGY                         │              │
-│   │                                                              │              │
-│   │   Shard key: account_id                                     │              │
-│   │   Number of shards: 100                                     │              │
-│   │   Distribution: hash(account_id) % 100                      │              │
-│   │                                                              │              │
-│   │   Shard 0:  Accounts 0-999999                               │              │
-│   │   Shard 1:  Accounts 1000000-1999999                        │              │
-│   │   ...                                                        │              │
-│   │                                                              │              │
-│   │   Each shard handles: 1,000 TPS                             │              │
-│   │   Total capacity: 100,000 TPS                               │              │
-│   └─────────────────────────────────────────────────────────────┘              │
-│                                                                                 │
-│   CROSS-SHARD TRANSACTIONS:                                                     │
-│   ┌─────────────────────────────────────────────────────────────┐              │
-│   │   Problem: Account A (Shard 1) → Account B (Shard 5)        │              │
-│   │                                                              │              │
-│   │   Solution: Two-Phase Commit (2PC) with Saga fallback       │              │
-│   │                                                              │              │
-│   │   Phase 1: PREPARE                                          │              │
-│   │     • Shard 1: Reserve ₹100 from A (PENDING_DEBIT)         │              │
-│   │     • Shard 5: Prepare to receive (PENDING_CREDIT)         │              │
-│   │                                                              │              │
-│   │   Phase 2: COMMIT                                           │              │
-│   │     • Coordinator: Both prepared? → COMMIT                  │              │
-│   │     • Shard 1: Finalize debit                               │              │
-│   │     • Shard 5: Finalize credit                              │              │
-│   │                                                              │              │
-│   │   Failure handling:                                          │              │
-│   │     • If any PREPARE fails → ABORT all                      │              │
-│   │     • If COMMIT fails → Retry with idempotency              │              │
-│   │     • If coordinator dies → Timeout + recovery              │              │
-│   └─────────────────────────────────────────────────────────────┘              │
-│                                                                                 │
-└─────────────────────────────────────────────────────────────────────────────────┘
-```
-
----
-
-# 5. Design a Refund System with Idempotency Guarantees
-
-## The Challenge
-
-Refunds are dangerous because:
-- Users spam the refund button
-- Network retries duplicate requests
-- Partial failures can cause double refunds
-- Must handle original payment method no longer valid
-
-## Idempotent Refund Architecture
-
-```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│                    IDEMPOTENT REFUND SYSTEM                                     │
-├─────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                 │
-│   ┌──────────┐                                                                  │
-│   │   User   │                                                                  │
-│   │  Clicks  │                                                                  │
-│   │ "Refund" │                                                                  │
-│   └────┬─────┘                                                                  │
-│        │                                                                        │
-│        ▼                                                                        │
-│   ┌─────────────────────────────────────────────────────────────────────────┐  │
-│   │                         REFUND SERVICE                                   │  │
-│   │                                                                          │  │
-│   │   STEP 1: IDEMPOTENCY CHECK                                              │  │
-│   │   ┌─────────────────────────────────────────────────────────────────┐   │  │
-│   │   │  idempotency_key = hash(order_id + refund_type + amount)        │   │  │
-│   │   │                                                                  │   │  │
-│   │   │  Check Redis: GET refund:{idempotency_key}                      │   │  │
-│   │   │  If exists → Return cached response (no new refund)             │   │  │
-│   │   │  If not → Continue processing                                   │   │  │
-│   │   └─────────────────────────────────────────────────────────────────┘   │  │
-│   │                                                                          │  │
-│   │   STEP 2: VALIDATE REFUND                                               │  │
-│   │   ┌─────────────────────────────────────────────────────────────────┐   │  │
-│   │   │  • Order exists and is delivered?                               │   │  │
-│   │   │  • Refund amount ≤ order amount?                                │   │  │
-│   │   │  • Within refund window (7 days)?                               │   │  │
-│   │   │  • Not already fully refunded?                                  │   │  │
-│   │   └─────────────────────────────────────────────────────────────────┘   │  │
-│   │                                                                          │  │
-│   │   STEP 3: CREATE REFUND RECORD                                          │  │
-│   │   ┌─────────────────────────────────────────────────────────────────┐   │  │
-│   │   │  INSERT INTO refunds (id, order_id, amount, status, idem_key)   │   │  │
-│   │   │  ON CONFLICT (idem_key) DO NOTHING                              │   │  │
-│   │   │                                                                  │   │  │
-│   │   │  If insert returns 0 rows → Duplicate, fetch existing           │   │  │
-│   │   └─────────────────────────────────────────────────────────────────┘   │  │
-│   │                                                                          │  │
-│   │   STEP 4: PROCESS REFUND                                                │  │
-│   │   ┌─────────────────────────────────────────────────────────────────┐   │  │
-│   │   │  Call payment gateway with OUR refund_id                        │   │  │
-│   │   │  Gateway is also idempotent on our refund_id                    │   │  │
-│   │   │  Update status: PROCESSING → COMPLETED / FAILED                 │   │  │
-│   │   └─────────────────────────────────────────────────────────────────┘   │  │
-│   │                                                                          │  │
-│   │   STEP 5: CACHE RESULT                                                   │  │
-│   │   ┌─────────────────────────────────────────────────────────────────┐   │  │
-│   │   │  SET refund:{idempotency_key} = response                        │   │  │
-│   │   │  EXPIRE 24 hours                                                 │   │  │
-│   │   └─────────────────────────────────────────────────────────────────┘   │  │
-│   │                                                                          │  │
-│   └─────────────────────────────────────────────────────────────────────────┘  │
-│                                                                                 │
-└─────────────────────────────────────────────────────────────────────────────────┘
-```
-
-## Implementation
-
-```go
-type RefundService struct {
-    db             *sql.DB
-    redis          *redis.Client
-    paymentGateway PaymentGateway
-}
-
-func (s *RefundService) ProcessRefund(ctx context.Context, req *RefundRequest) (*RefundResponse, error) {
-    // Generate idempotency key
-    idempotencyKey := s.generateIdempotencyKey(req.OrderID, req.RefundType, req.Amount)
-
-    // STEP 1: Check cache first (fast path)
-    if cached := s.checkCache(ctx, idempotencyKey); cached != nil {
-        return cached, nil
-    }
-
-    // STEP 2: Validate refund eligibility
-    order, err := s.getOrder(ctx, req.OrderID)
-    if err != nil {
-        return nil, ErrOrderNotFound
-    }
-
-    if err := s.validateRefund(order, req); err != nil {
-        return nil, err
-    }
-
-    // STEP 3: Create refund record with idempotency
-    refund := &Refund{
-        ID:             uuid.New(),
-        OrderID:        req.OrderID,
-        Amount:         req.Amount,
-        Status:         "INITIATED",
-        IdempotencyKey: idempotencyKey,
-    }
-
-    // Use INSERT ... ON CONFLICT for atomicity
-    result, err := s.db.ExecContext(ctx, `
-        INSERT INTO refunds (id, order_id, amount, status, idempotency_key)
-        VALUES ($1, $2, $3, $4, $5)
+    result, err := s.db.Exec(ctx, `
+        INSERT INTO transactions (txn_id, idempotency_key, status, ...)
+        VALUES ($1, $2, 'INITIATED', ...)
         ON CONFLICT (idempotency_key) DO NOTHING
-    `, refund.ID, refund.OrderID, refund.Amount, refund.Status, refund.IdempotencyKey)
+        RETURNING txn_id
+    `, txnID, idemKey)
 
-    if err != nil {
-        return nil, err
+    if result.RowsAffected() == 0 {
+        // Duplicate! Fetch the existing transaction's result
+        return s.getExistingResult(ctx, idemKey)
     }
 
-    rowsAffected, _ := result.RowsAffected()
-    if rowsAffected == 0 {
-        // Duplicate request - fetch existing refund
-        return s.getExistingRefund(ctx, idempotencyKey)
-    }
+    // Step 6: Process the payment
+    response, err := s.executePayment(ctx, txnID, req)
 
-    // STEP 4: Process with payment gateway
-    gatewayResp, err := s.paymentGateway.Refund(ctx, &GatewayRefundRequest{
-        RefundID:          refund.ID.String(), // Our ID for their idempotency
-        OriginalPaymentID: order.PaymentID,
-        Amount:            req.Amount,
-    })
+    // Step 7: Cache the response for future retries
+    s.redis.Set(ctx, "idem:"+idemKey, response, 24*time.Hour)
 
-    // Update status based on response
-    var status string
-    var failureReason string
-
-    if err != nil || !gatewayResp.Success {
-        status = "FAILED"
-        if err != nil {
-            failureReason = err.Error()
-        } else {
-            failureReason = gatewayResp.FailureReason
-        }
-    } else {
-        status = "COMPLETED"
-    }
-
-    s.db.ExecContext(ctx, `
-        UPDATE refunds SET status = $1, failure_reason = $2, completed_at = NOW()
-        WHERE id = $3
-    `, status, failureReason, refund.ID)
-
-    // STEP 5: Cache result
-    response := &RefundResponse{
-        RefundID: refund.ID,
-        Status:   status,
-        Amount:   req.Amount,
-    }
-    s.cacheResult(ctx, idempotencyKey, response)
-
-    return response, nil
+    return response, err
 }
 
-func (s *RefundService) generateIdempotencyKey(orderID string, refundType string, amount decimal.Decimal) string {
-    data := fmt.Sprintf("%s:%s:%s", orderID, refundType, amount.String())
+func generateIdempotencyKey(req *PaymentRequest) string {
+    // Combine fields that uniquely identify this payment intent
+    data := req.PayerVPA + "|" + req.PayeeVPA + "|" +
+            req.Amount.String() + "|" + req.ClientTxnID
     hash := sha256.Sum256([]byte(data))
     return hex.EncodeToString(hash[:])
 }
 ```
 
-## Handling Edge Cases
+**Three layers of protection:**
 
-```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│                    REFUND EDGE CASES                                            │
-├─────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                 │
-│   CASE 1: Card expired / cancelled                                              │
-│   ┌─────────────────────────────────────────────────────────────────────────┐  │
-│   │   Gateway returns: CARD_NOT_VALID                                        │  │
-│   │                                                                          │  │
-│   │   Solution:                                                               │  │
-│   │   1. Try original payment method first                                  │  │
-│   │   2. If fails, check for backup payment method                          │  │
-│   │   3. If no backup, credit to wallet                                     │  │
-│   │   4. If no wallet, create wallet and credit                             │  │
-│   │   5. Notify user: "Refund credited to wallet"                           │  │
-│   └─────────────────────────────────────────────────────────────────────────┘  │
-│                                                                                 │
-│   CASE 2: Partial refund already done                                           │
-│   ┌─────────────────────────────────────────────────────────────────────────┐  │
-│   │   Order: ₹500                                                            │  │
-│   │   Previous refund: ₹200                                                  │  │
-│   │   New refund request: ₹400                                               │  │
-│   │                                                                          │  │
-│   │   Solution:                                                               │  │
-│   │   1. Calculate remaining refundable: 500 - 200 = ₹300                   │  │
-│   │   2. Return error: "Max refundable amount is ₹300"                      │  │
-│   │   3. OR auto-adjust: Refund ₹300 instead of ₹400                        │  │
-│   └─────────────────────────────────────────────────────────────────────────┘  │
-│                                                                                 │
-│   CASE 3: Gateway timeout                                                       │
-│   ┌─────────────────────────────────────────────────────────────────────────┐  │
-│   │   We sent refund request, gateway didn't respond                        │  │
-│   │                                                                          │  │
-│   │   Solution:                                                               │  │
-│   │   1. Mark as PENDING_VERIFICATION                                       │  │
-│   │   2. Background job checks gateway status every minute                  │  │
-│   │   3. Gateway API: GET /refunds/{our_refund_id}/status                   │  │
-│   │   4. Update our status based on gateway response                        │  │
-│   │   5. If gateway says "not found" → safe to retry                        │  │
-│   └─────────────────────────────────────────────────────────────────────────┘  │
-│                                                                                 │
-│   CASE 4: User requests refund during refund processing                        │
-│   ┌─────────────────────────────────────────────────────────────────────────┐  │
-│   │   Refund 1: PROCESSING (takes 30 sec)                                   │  │
-│   │   User clicks again → Refund 2 request                                  │  │
-│   │                                                                          │  │
-│   │   Solution:                                                               │  │
-│   │   Same idempotency key → Returns "Refund in progress"                   │  │
-│   │   Different key (different amount) → Waits for first to complete        │  │
-│   │   Use distributed lock on order_id during refund                        │  │
-│   └─────────────────────────────────────────────────────────────────────────┘  │
-│                                                                                 │
-└─────────────────────────────────────────────────────────────────────────────────┘
-```
+1. **Redis cache:** Fast path. If we've seen this key, return cached response immediately.
+
+2. **Distributed lock:** Prevents concurrent processing. Only one thread can process a payment for a given payer at a time.
+
+3. **Database constraint:** Last line of defense. Even if Redis fails, the UNIQUE constraint prevents duplicates.
 
 ---
 
-# 6. Design a Wallet System with Eventual Consistency
+## When Things Go Wrong: Failure Handling
 
-## The Challenge
+In distributed systems, failure isn't exceptional—it's expected. Networks drop. Databases slow down. Banks go offline. Your system must handle all of this gracefully.
 
-Unlike bank ledgers, wallets can tolerate eventual consistency for:
-- Balance display (can be slightly stale)
-- Transaction history (can lag by seconds)
+### Scenario 1: Debit Succeeds, Credit Fails
 
-But must be strongly consistent for:
-- Actual balance deduction (no overdraft)
-- Single transaction processing
+This is the nightmare scenario. Money left the payer's account but never arrived at the payee's account. Where is the money?
 
-## Architecture
+![Credit Failure Flow](/diagrams/system-design-part1/09-credit-failure.png)
 
-```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│                    WALLET SYSTEM ARCHITECTURE                                   │
-├─────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                 │
-│   ┌─────────────────────────────────────────────────────────────────────────┐  │
-│   │                         WRITE PATH (Strong Consistency)                  │  │
-│   │                                                                          │  │
-│   │   User Action ──▶ API Gateway ──▶ Wallet Service ──▶ Primary DB         │  │
-│   │   (Add/Deduct)                                                           │  │
-│   │                                                                          │  │
-│   │   • Serializable transaction                                             │  │
-│   │   • Balance check + update atomic                                       │  │
-│   │   • Event published to Kafka                                            │  │
-│   └─────────────────────────────────────────────────────────────────────────┘  │
-│                                                                                 │
-│   ┌─────────────────────────────────────────────────────────────────────────┐  │
-│   │                         READ PATH (Eventual Consistency)                 │  │
-│   │                                                                          │  │
-│   │   User Action ──▶ API Gateway ──▶ Cache (Redis) ──▶ Read Replica        │  │
-│   │   (View Balance)                  (if miss)                              │  │
-│   │                                                                          │  │
-│   │   • Cache TTL: 30 seconds                                                │  │
-│   │   • Replica lag: < 1 second                                              │  │
-│   │   • User sees balance updated within 1-30 seconds                       │  │
-│   └─────────────────────────────────────────────────────────────────────────┘  │
-│                                                                                 │
-│   ┌─────────────────────────────────────────────────────────────────────────┐  │
-│   │                         ASYNC PROCESSING                                 │  │
-│   │                                                                          │  │
-│   │   Kafka ──▶ Transaction History Service ──▶ History DB                  │  │
-│   │         ──▶ Analytics Service ──▶ Data Warehouse                        │  │
-│   │         ──▶ Notification Service ──▶ Push/Email                         │  │
-│   │                                                                          │  │
-│   │   • Transaction history updated async                                    │  │
-│   │   • Notifications sent async                                            │  │
-│   │   • Analytics processed in near-real-time                               │  │
-│   └─────────────────────────────────────────────────────────────────────────┘  │
-│                                                                                 │
-└─────────────────────────────────────────────────────────────────────────────────┘
-```
-
-## Eventual Consistency Implementation
+**The solution: Automatic refund**
 
 ```go
-type WalletService struct {
-    primaryDB      *sql.DB        // For writes
-    replicaDB      *sql.DB        // For reads
-    redis          *redis.Client
-    kafkaProducer  *kafka.Producer
+func (s *PaymentService) handleCreditFailure(ctx context.Context, txn *Transaction) error {
+    // Update transaction status
+    s.db.Exec(ctx, `
+        UPDATE transactions
+        SET status = 'REFUND_PENDING', failure_code = $1
+        WHERE txn_id = $2
+    `, "CREDIT_FAILED", txn.ID)
+
+    // Initiate refund to payer's bank
+    refundReq := &RefundRequest{
+        OriginalTxnID: txn.ID,
+        Amount:        txn.Amount,
+        PayerBank:     txn.PayerBank,
+        Reason:        "CREDIT_FAILED",
+    }
+
+    // This goes through the same idempotent flow
+    return s.initiateRefund(ctx, refundReq)
+}
+```
+
+**Important:** The refund is also idempotent. If the refund request fails and retries, it won't refund twice.
+
+### Scenario 2: Bank Timeout
+
+You asked ICICI to debit. They didn't respond. Did the debit happen or not?
+
+**The wrong approach:** Assume failure and retry.
+
+If the debit actually happened, you've now debited twice.
+
+**The right approach:** Check status before doing anything.
+
+![Bank Timeout Handling](/diagrams/system-design-part1/10-bank-timeout.png)
+
+```go
+func (s *PaymentService) handleDebitTimeout(ctx context.Context, txn *Transaction) error {
+    // Don't retry! Check status first.
+    status, err := s.checkDebitStatus(ctx, txn.PayerBank, txn.NPCIRef)
+
+    switch status {
+    case "SUCCESS":
+        // Debit happened. Continue to credit step.
+        return s.initiateCredit(ctx, txn)
+    case "FAILED":
+        // Debit didn't happen. Safe to mark transaction as failed.
+        return s.markFailed(ctx, txn, "DEBIT_FAILED")
+    case "PENDING":
+        // Bank is still processing. Wait and retry status check.
+        return s.scheduleStatusCheck(ctx, txn, 30*time.Second)
+    case "UNKNOWN":
+        // Bank doesn't know either. Escalate to manual review.
+        return s.escalateToManualReview(ctx, txn)
+    }
+}
+```
+
+**Golden rule:** When in doubt, check status. Never retry blindly.
+
+### Scenario 3: Your Own System Crashes
+
+Midway through processing, your server dies. The transaction is in DEBIT_PENDING state. What happens?
+
+**The solution: Recovery workers**
+
+```go
+func (s *RecoveryWorker) Run(ctx context.Context) {
+    ticker := time.NewTicker(1 * time.Minute)
+    for range ticker.C {
+        // Find stuck transactions
+        stuckTxns, _ := s.db.Query(ctx, `
+            SELECT * FROM transactions
+            WHERE status IN ('DEBIT_PENDING', 'CREDIT_PENDING')
+            AND updated_at < NOW() - INTERVAL '5 minutes'
+            FOR UPDATE SKIP LOCKED
+        `)
+
+        for _, txn := range stuckTxns {
+            s.recoverTransaction(ctx, txn)
+        }
+    }
 }
 
-// WRITE: Strong consistency
-func (s *WalletService) Deduct(ctx context.Context, userID string, amount decimal.Decimal, txnID string) error {
-    tx, err := s.primaryDB.BeginTx(ctx, &sql.TxOptions{
-        Isolation: sql.LevelSerializable,
-    })
-    if err != nil {
-        return err
+func (s *RecoveryWorker) recoverTransaction(ctx context.Context, txn *Transaction) {
+    switch txn.Status {
+    case "DEBIT_PENDING":
+        // Check if debit happened
+        s.handleDebitTimeout(ctx, txn)
+    case "CREDIT_PENDING":
+        // Check if credit happened, or initiate refund
+        s.handleCreditTimeout(ctx, txn)
     }
-    defer tx.Rollback()
+}
+```
 
-    // Lock and check balance
-    var balance decimal.Decimal
-    err = tx.QueryRowContext(ctx, `
-        SELECT balance FROM wallets WHERE user_id = $1 FOR UPDATE
-    `, userID).Scan(&balance)
-    if err != nil {
-        return err
+**The key insight:** Transactions should never be "stuck." Every state has a timeout. Every timeout triggers a recovery action.
+
+---
+
+## Scaling: From Startup to Nation-Scale
+
+Let's see how the architecture evolves as traffic grows.
+
+### Stage 1: 1,000 TPS (Seed Stage)
+
+![Scale 1K TPS](/diagrams/system-design-part1/05-scale-1k.png)
+
+**Architecture:**
+- 3 application servers behind a load balancer
+- Single PostgreSQL database (with read replicas)
+- Single Redis cluster
+- Synchronous processing end-to-end
+
+**What works:**
+- Simple to operate and debug
+- All transactions are consistent
+- Easy to reason about
+
+**Numbers:**
+- p99 latency: 200ms
+- Infra cost: ~₹5 lakh/month
+
+### Stage 2: 10,000 TPS (Growth Stage)
+
+![Scale 10K TPS](/diagrams/system-design-part1/06-scale-10k.png)
+
+**What changes:**
+
+1. **Async credit processing:**
+   - User doesn't need to wait for credit to complete
+   - Debit is synchronous, credit goes to a queue
+   - User sees "Success" the moment debit confirms
+
+2. **Database sharding:**
+   - Transactions sharded by payer bank
+   - Each bank's transactions are isolated
+   - No cross-shard queries needed
+
+3. **Caching:**
+   - VPA validation results cached (10-minute TTL)
+   - Bank routing table cached (1-minute TTL)
+   - Reduces database load by 80%
+
+**Numbers:**
+- p99 latency: 150ms (faster due to async credit)
+- Infra cost: ~₹25 lakh/month
+
+### Stage 3: 50,000+ TPS (IPL Final Night)
+
+![Scale 50K TPS](/diagrams/system-design-part1/07-scale-50k.png)
+
+**Emergency measures:**
+
+1. **Request queuing:**
+   - Absorb traffic spikes in Kafka
+   - Process at a sustainable rate
+   - Users wait slightly longer but system doesn't crash
+
+2. **Circuit breakers:**
+   - If HDFC is slow, stop sending traffic there
+   - Transactions to HDFC fail fast instead of timing out
+   - Other banks continue working
+
+3. **Graceful degradation:**
+   ```
+   Normal mode:   All features enabled
+   Spike mode:
+     ├── ❌ Real-time balance (use cached balance)
+     ├── ❌ Transaction history
+     ├── ✅ Core payments only
+     └── ⏳ Queue transactions < ₹100
+   ```
+
+**The key insight:** During extreme load, it's better to provide degraded service to everyone than perfect service to some and errors to others.
+
+---
+
+## A Real Incident: The NPCI Timeout Storm
+
+Let me tell you about a production incident that taught us an expensive lesson.
+
+**The symptom:** At 6:30 PM on a Friday (of course), our success rate dropped from 99.5% to 73%. Alerts were firing everywhere.
+
+**The investigation:**
+
+Looking at metrics, we saw:
+- NPCI response times spiking from 200ms to 15 seconds
+- Our timeout was 10 seconds
+- Every request was timing out
+
+But here's the weird part: NPCI's status page showed "All Systems Operational."
+
+**What happened:**
+
+We dug into the logs and found:
+```
+6:15 PM - NPCI deployed a new version
+6:20 PM - NPCI's connection pool started leaking
+6:25 PM - NPCI's available connections dropped to 0
+6:30 PM - All new requests queued behind dead connections
+```
+
+NPCI had a bug in their deployment. Their servers were "up" but couldn't accept new connections.
+
+**Our mistake:**
+
+Our health checks were pinging NPCI's `/health` endpoint, which was responding. But actual payment requests were stuck in a queue.
+
+We were sending traffic to a system that looked healthy but couldn't actually process requests.
+
+**The fix:**
+
+1. **Implemented "deep health checks"** — Don't just ping `/health`. Send a dummy transaction and verify end-to-end response.
+
+2. **Added latency-based circuit breakers** — If p50 latency exceeds 5 seconds, trip the circuit breaker. Don't wait for timeouts.
+
+3. **Built a manual override** — On-call engineer can force-disconnect from NPCI and route all transactions to "pending" state.
+
+**The lesson:** A system isn't healthy just because it responds to pings. Health is about whether it can do its job.
+
+---
+
+## Security: Protecting the Money Pipeline
+
+Payment systems are prime targets for attackers. Let's cover the major threats and defenses.
+
+### Attack 1: Replay Attacks
+
+**The attack:** Attacker captures a valid payment request and replays it.
+
+**The defense:** We already covered this—idempotency keys. But there's more:
+
+```go
+func validateRequest(req *PaymentRequest) error {
+    // 1. Check timestamp
+    reqTime := req.Timestamp
+    if time.Since(reqTime) > 5*time.Minute {
+        return errors.New("request expired")
     }
 
-    if balance.LessThan(amount) {
-        return ErrInsufficientBalance
+    // 2. Check nonce (one-time random value)
+    if s.nonceCache.Exists(req.Nonce) {
+        return errors.New("nonce already used")
     }
+    s.nonceCache.Set(req.Nonce, true, 10*time.Minute)
 
-    // Deduct
-    newBalance := balance.Sub(amount)
-    _, err = tx.ExecContext(ctx, `
-        UPDATE wallets SET balance = $1, updated_at = NOW() WHERE user_id = $2
-    `, newBalance, userID)
-    if err != nil {
-        return err
+    // 3. Verify signature
+    if !verifySignature(req, req.Signature) {
+        return errors.New("invalid signature")
     }
-
-    // Record transaction
-    _, err = tx.ExecContext(ctx, `
-        INSERT INTO wallet_transactions (id, user_id, type, amount, balance_after)
-        VALUES ($1, $2, 'DEBIT', $3, $4)
-    `, txnID, userID, amount, newBalance)
-    if err != nil {
-        return err
-    }
-
-    // Commit
-    if err = tx.Commit(); err != nil {
-        return err
-    }
-
-    // ASYNC: Invalidate cache (eventual)
-    go s.redis.Del(context.Background(), "wallet:"+userID)
-
-    // ASYNC: Publish event (eventual)
-    go s.publishEvent(WalletDebitedEvent{
-        UserID:    userID,
-        Amount:    amount,
-        Balance:   newBalance,
-        Timestamp: time.Now(),
-    })
 
     return nil
 }
+```
 
-// READ: Eventual consistency (cache + replica)
-func (s *WalletService) GetBalance(ctx context.Context, userID string) (decimal.Decimal, error) {
-    // Try cache first
-    cacheKey := "wallet:" + userID
-    cached, err := s.redis.Get(ctx, cacheKey).Result()
-    if err == nil {
-        balance, _ := decimal.NewFromString(cached)
-        return balance, nil
+### Attack 2: Account Takeover
+
+**The attack:** Attacker gains access to someone's UPI PIN or device.
+
+**The defense: Multi-layer verification**
+
+1. **Device binding:** UPI PIN only works from registered device
+2. **SIM binding:** App verifies phone number via silent SMS
+3. **Velocity checks:** Flag unusual patterns (new device, new location, sudden large transactions)
+4. **Step-up authentication:** High-risk transactions require additional verification
+
+```go
+func assessRisk(txn *Transaction, user *User) RiskLevel {
+    score := 0
+
+    // New device?
+    if !user.Devices.Contains(txn.DeviceID) {
+        score += 30
     }
 
-    // Cache miss - read from replica
-    var balance decimal.Decimal
-    err = s.replicaDB.QueryRowContext(ctx, `
-        SELECT balance FROM wallets WHERE user_id = $1
-    `, userID).Scan(&balance)
-    if err != nil {
-        return decimal.Zero, err
+    // New location? (>50km from usual)
+    if distance(txn.Location, user.UsualLocation) > 50 {
+        score += 20
     }
 
-    // Cache for 30 seconds
-    s.redis.Set(ctx, cacheKey, balance.String(), 30*time.Second)
+    // Large amount?
+    if txn.Amount > user.AverageTransaction * 5 {
+        score += 25
+    }
 
-    return balance, nil
+    // Unusual time?
+    if txn.Time.Hour() >= 0 && txn.Time.Hour() <= 5 {
+        score += 15
+    }
+
+    // First transaction to this payee?
+    if !user.PreviousPayees.Contains(txn.PayeeVPA) {
+        score += 10
+    }
+
+    switch {
+    case score >= 60:
+        return RiskHigh  // Block and verify
+    case score >= 30:
+        return RiskMedium  // Allow but monitor
+    default:
+        return RiskLow  // Allow
+    }
 }
-
-// CRITICAL READ: When user is about to pay, get fresh balance
-func (s *WalletService) GetBalanceForPayment(ctx context.Context, userID string) (decimal.Decimal, error) {
-    // Read from PRIMARY for critical operations
-    var balance decimal.Decimal
-    err := s.primaryDB.QueryRowContext(ctx, `
-        SELECT balance FROM wallets WHERE user_id = $1
-    `, userID).Scan(&balance)
-
-    return balance, err
-}
 ```
 
-## Handling Consistency Trade-offs
+### Attack 3: Man-in-the-Middle
 
+**The attack:** Attacker intercepts traffic between app and server, modifies payment details.
+
+**The defense:**
+
+1. **TLS 1.3 everywhere:** All communication encrypted
+2. **Certificate pinning:** App only trusts specific certificates (not just any CA-signed cert)
+3. **Request signing:** Every request signed with device-specific key
+4. **Amount verification:** Display amount on device, user confirms
+
+### Attack 4: Insider Threat
+
+**The attack:** Employee with database access modifies transaction amounts.
+
+**The defense:**
+
+1. **Append-only ledger:** No UPDATE operations allowed on financial data
+2. **Multi-party signatures:** Large transactions require multiple approvals
+3. **Audit logging:** Every query logged with employee ID
+4. **Segregation of duties:** The person who writes code can't deploy it
+
+```sql
+-- Trigger to prevent updates on ledger
+CREATE OR REPLACE FUNCTION prevent_ledger_update()
+RETURNS TRIGGER AS $$
+BEGIN
+    RAISE EXCEPTION 'Updates are not allowed on ledger_entries';
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER no_update_ledger
+BEFORE UPDATE ON ledger_entries
+FOR EACH ROW
+EXECUTE FUNCTION prevent_ledger_update();
 ```
-┌─────────────────────────────────────────────────────────────────────────────────┐
-│                    CONSISTENCY TRADE-OFF DECISIONS                              │
-├─────────────────────────────────────────────────────────────────────────────────┤
-│                                                                                 │
-│   SCENARIO 1: User sees old balance, tries to pay                              │
-│   ┌─────────────────────────────────────────────────────────────────────────┐  │
-│   │   Actual balance: ₹50                                                    │  │
-│   │   Displayed (cached): ₹100                                               │  │
-│   │   User tries to pay: ₹80                                                 │  │
-│   │                                                                          │  │
-│   │   Handling:                                                               │  │
-│   │   1. Payment service reads FRESH balance from primary                   │  │
-│   │   2. ₹50 < ₹80 → Reject with "Insufficient balance"                     │  │
-│   │   3. Refresh displayed balance                                           │  │
-│   │   4. User sees updated ₹50                                               │  │
-│   │                                                                          │  │
-│   │   UX: Slightly confusing but safe (no overdraft)                        │  │
-│   └─────────────────────────────────────────────────────────────────────────┘  │
-│                                                                                 │
-│   SCENARIO 2: User adds money, sees old balance                                │
-│   ┌─────────────────────────────────────────────────────────────────────────┐  │
-│   │   User adds ₹100                                                         │  │
-│   │   Primary updated: ₹150                                                  │  │
-│   │   Cache still shows: ₹50                                                 │  │
-│   │                                                                          │  │
-│   │   Handling:                                                               │  │
-│   │   1. On successful add, invalidate cache immediately                    │  │
-│   │   2. Next read fetches from replica                                      │  │
-│   │   3. If replica lagging, show "Balance updating..."                     │  │
-│   │   4. After 5 sec, force read from primary                               │  │
-│   │                                                                          │  │
-│   │   UX: Brief delay but eventually correct                                │  │
-│   └─────────────────────────────────────────────────────────────────────────┘  │
-│                                                                                 │
-│   SCENARIO 3: Concurrent deductions                                             │
-│   ┌─────────────────────────────────────────────────────────────────────────┐  │
-│   │   Balance: ₹100                                                          │  │
-│   │   Request 1: Deduct ₹60                                                  │  │
-│   │   Request 2: Deduct ₹50 (arrives 10ms later)                            │  │
-│   │                                                                          │  │
-│   │   Handling (Serializable isolation):                                     │  │
-│   │   1. Request 1 acquires row lock                                        │  │
-│   │   2. Request 2 waits                                                     │  │
-│   │   3. Request 1 commits (balance = ₹40)                                   │  │
-│   │   4. Request 2 checks ₹40 < ₹50 → Fails                                 │  │
-│   │                                                                          │  │
-│   │   Result: Exactly one succeeds, no overdraft                            │  │
-│   └─────────────────────────────────────────────────────────────────────────┘  │
-│                                                                                 │
-└─────────────────────────────────────────────────────────────────────────────────┘
-```
+
+### Security Checklist
+
+Before going live:
+
+- [ ] All API endpoints require authentication
+- [ ] Request signatures validated on every call
+- [ ] Idempotency keys prevent replay attacks
+- [ ] Rate limiting per user, per app, per IP
+- [ ] TLS 1.3 with certificate pinning
+- [ ] All sensitive data encrypted at rest
+- [ ] Audit logs for every database operation
+- [ ] Fraud detection on every transaction
+- [ ] PCI-DSS compliance verified
+- [ ] Penetration testing completed
 
 ---
 
-This completes Part 1 covering banking and high-scale system designs. The document continues with more system design topics in subsequent parts.
+## Interview Tips: What to Say
+
+When payment systems come up in interviews, structure your answer like this:
+
+### 1. Start with Scale
+
+> "UPI processes 50,000+ TPS at peak. Our design needs to handle this while maintaining 99.95% success rate and <2 second latency."
+
+### 2. Walk Through a Transaction
+
+> "Let me trace a single payment through the system: app to PSP to NPCI to banks. This helps us identify all the moving parts."
+
+### 3. Focus on Idempotency
+
+> "The critical challenge in payments is preventing double-charging. We use a three-layer defense: request signing, idempotency keys, and database constraints."
+
+### 4. Discuss Failure Modes
+
+> "What happens when the credit fails after debit succeeds? We need automatic refund mechanisms with their own idempotency guarantees."
+
+### 5. Address Security
+
+> "Payment systems are high-value targets. We implement defense in depth: encryption, signing, fraud detection, and audit logging."
+
+---
+
+## Key Takeaways
+
+![Key Takeaways Mindmap](/diagrams/system-design-part1/19-mindmap.png)
+
+**The fundamentals:**
+1. Payment systems are state machines. Every transaction has a clear state and defined transitions.
+2. Idempotency is non-negotiable. Three layers: cache, lock, database constraint.
+3. Failure is expected. Design for recovery, not just success.
+
+**The architecture:**
+4. Partition data by time. Most queries are recent; old data can be archived.
+5. Async where possible. Users don't need to wait for credit confirmation.
+6. Circuit breakers protect the system. One bank's failure shouldn't cascade.
+
+**The hard parts:**
+7. Timeouts are the hardest failure mode. Always check status; never retry blindly.
+8. Reconciliation is your safety net. Compare your records with banks daily.
+9. Security is multi-layered. Assume every layer can be breached.
+
+---
+
+## What's Next?
+
+In **Part 2: Distributed Systems Deep Dive**, we'll explore:
+- Building distributed rate limiters for API protection
+- Notification systems that handle 10M messages/hour
+- Fraud detection pipelines with 100ms budgets
+- Transaction reconciliation across multiple systems
+
+---
+
+*Found this helpful? Share it with someone preparing for fintech interviews.*

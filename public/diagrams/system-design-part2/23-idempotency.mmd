@@ -1,0 +1,20 @@
+sequenceDiagram
+    participant Client
+    participant API
+    participant Cache
+
+    Client->>API: Pay ₹80 idem_key: abc123
+
+    API->>Cache: Seen abc123 before?
+    Cache-->>API: ❌ No
+
+    Note over API: Process payment...
+
+    API->>Cache: Store abc123 → Success
+
+    Client->>API: Pay ₹80 (retry) idem_key: abc123
+
+    API->>Cache: Seen abc123 before?
+    Cache-->>API: ✅ Yes! Result: Success
+
+    API-->>Client: Return cached result (No new payment!)

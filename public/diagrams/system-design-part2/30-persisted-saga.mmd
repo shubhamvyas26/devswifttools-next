@@ -1,0 +1,13 @@
+flowchart TD
+    subgraph PersistedSaga["Persisted Saga State"]
+        DB[("Database")]
+        State["saga_id: xyz\nstatus: COMPENSATING\ncompleted: [1,2,3]\nfailed_at: step 4"]
+    end
+
+    subgraph Recovery["On Restart"]
+        Check["Load incomplete sagas"]
+        Resume["Resume from failed step"]
+        Complete["Complete compensation"]
+    end
+
+    DB --> Check --> Resume --> Complete

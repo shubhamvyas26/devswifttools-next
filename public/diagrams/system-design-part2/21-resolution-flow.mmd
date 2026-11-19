@@ -1,0 +1,10 @@
+flowchart TD
+    Exception[Exception Found] --> Type{"Type?"}
+
+    Type -->|Timing| Auto["⏰ Auto-resolve\nRetry tomorrow\n(Partner file might\nbe delayed)"]
+
+    Type -->|"Amount ≤ ₹100"| Small["🔧 Auto-adjust\nLog for review\nDon't escalate"]
+
+    Type -->|"Amount > ₹1 Lakh"| Large["🚨 ESCALATE\nAlert senior ops\nBegin investigation\nFreeze if needed"]
+
+    Type -->|Duplicate| Dup["🔍 Investigate\nWhich one is real?\nReverse the other"]

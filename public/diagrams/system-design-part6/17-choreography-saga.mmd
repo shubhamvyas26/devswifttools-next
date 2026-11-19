@@ -1,0 +1,24 @@
+sequenceDiagram
+    participant Order
+    participant Inventory
+    participant Payment
+    participant Shipping
+
+    Note over Order: Start Saga
+
+    Order->>Order: Create order (PENDING)
+    Order->>Inventory: OrderCreated
+
+    Inventory->>Inventory: Reserve stock
+    Inventory->>Payment: InventoryReserved
+
+    Payment->>Payment: Charge card
+    Payment-->>Payment: Failed!
+    Payment->>Inventory: PaymentFailed
+
+    Inventory->>Inventory: Release stock
+    Inventory->>Order: InventoryReleased
+
+    Order->>Order: Cancel order
+
+    Note over Order: Saga completed<br/>with compensation

@@ -1,0 +1,19 @@
+sequenceDiagram
+    participant Client
+    participant Service
+    participant Cache
+    participant Queue
+    participant DB
+
+    Client->>Service: Update product
+    Service->>Cache: SET product:123
+    Cache-->>Service: Success
+    Service-->>Client: Updated (fast!)
+
+    Note over Cache,Queue: Later...
+
+    Cache->>Queue: Buffer writes
+    Queue->>DB: Batch UPDATE
+    DB-->>Queue: Success
+
+    Note over Queue,DB: Multiple writes = 1 batch
