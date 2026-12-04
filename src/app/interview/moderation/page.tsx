@@ -1,10 +1,8 @@
 import { db } from '@/lib/db/turso'
 import { requireAdmin } from '@/lib/auth-helpers'
 import Link from 'next/link'
-import { Shield, CheckCircle, XCircle, Clock, Sparkles } from 'lucide-react'
+import { PageHead, PageFrame } from '@/components/common/PageHead'
 import { formatDistanceToNow } from 'date-fns'
-import DifficultyBadge from '@/components/interview/shared/DifficultyBadge'
-import TopicBadge from '@/components/interview/shared/TopicBadge'
 import ModerationActions from '@/components/interview/moderation/ModerationActions'
 
 export const revalidate = 60 // Revalidate every minute for moderation
@@ -125,223 +123,75 @@ export default async function ModerationPage({
     }
   })
 
+  const views = [
+    { id: 'pending', label: 'Awaiting review', count: stats.pending },
+    { id: 'approved', label: 'Approved', count: stats.approved },
+    { id: 'rejected', label: 'Rejected', count: stats.rejected },
+    { id: 'all', label: 'All', count: stats.pending + stats.approved + stats.rejected },
+  ]
+  const tone = (st: string) => (st === 'approved' ? 'ok' : st === 'rejected' ? 'err' : 'warn')
+
   return (
-    <div className="relative z-10">
-      {/* Background Pattern */}
-      <div className="absolute inset-0 z-0 h-full w-full bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] pointer-events-none"></div>
+    <PageFrame>
+      <PageHead
+        crumbs={[{ href: '/interview', label: 'Interview board' }, { href: '/interview/moderation', label: 'Moderation' }]}
+        title="Moderation"
+        claim={`Review what the community submits before it goes live. Signed in as ${user.name || 'an admin'}.`}
+      />
 
-      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {/* Header */}
-        <div className="mb-8">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 text-purple-600 dark:text-purple-400 text-xs font-semibold tracking-wide uppercase mb-3">
-            <Shield className="w-3.5 h-3.5" />
-            <span>Admin Moderation</span>
-          </div>
-          <h1 className="text-4xl font-extrabold text-slate-900 dark:text-gray-100 mb-2">
-            Moderation Dashboard
-          </h1>
-          <p className="text-slate-600 dark:text-slate-400">
-            Review and manage community question submissions
-          </p>
-        </div>
-
-        {/* Stats Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-          <Link
-            href="/interview/moderation?status=pending"
-            className="p-5 bg-white dark:bg-slate-900 rounded-lg border border-slate-200/60 dark:border-white/15 hover:border-orange-500/50 transition-all"
-          >
-            <div className="flex items-center gap-3">
-              <div className="p-2.5 bg-orange-50 dark:bg-orange-900/20 rounded-lg">
-                <Clock className="w-5 h-5 text-orange-600 dark:text-orange-400" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-slate-900 dark:text-gray-100">
-                  {stats.pending}
-                </p>
-                <p className="text-xs text-slate-600 dark:text-slate-400">Pending Review</p>
-              </div>
-            </div>
+      <nav className="seg" aria-label="Filter by status" style={{ marginTop: 40 }}>
+        {views.map((v) => (
+          <Link key={v.id} href={`/interview/moderation?status=${v.id}`} aria-current={status === v.id ? 'page' : undefined}>
+            {v.label} <small style={{ fontFamily: 'var(--mono)', fontWeight: 500, color: 'var(--dim)' }}>{v.count}</small>
           </Link>
+        ))}
+      </nav>
 
-          <Link
-            href="/interview/moderation?status=approved"
-            className="p-5 bg-white dark:bg-slate-900 rounded-lg border border-slate-200/60 dark:border-white/15 hover:border-green-500/50 transition-all"
-          >
-            <div className="flex items-center gap-3">
-              <div className="p-2.5 bg-green-50 dark:bg-green-900/20 rounded-lg">
-                <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-slate-900 dark:text-gray-100">
-                  {stats.approved}
-                </p>
-                <p className="text-xs text-slate-600 dark:text-slate-400">Approved</p>
-              </div>
-            </div>
-          </Link>
-
-          <Link
-            href="/interview/moderation?status=rejected"
-            className="p-5 bg-white dark:bg-slate-900 rounded-lg border border-slate-200/60 dark:border-white/15 hover:border-red-500/50 transition-all"
-          >
-            <div className="flex items-center gap-3">
-              <div className="p-2.5 bg-red-50 dark:bg-red-900/20 rounded-lg">
-                <XCircle className="w-5 h-5 text-red-600 dark:text-red-400" />
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-slate-900 dark:text-gray-100">
-                  {stats.rejected}
-                </p>
-                <p className="text-xs text-slate-600 dark:text-slate-400">Rejected</p>
-              </div>
-            </div>
-          </Link>
-        </div>
-
-        {/* Filters */}
-        <div className="flex items-center gap-2 mb-6 overflow-x-auto">
-          {['pending', 'approved', 'rejected', 'all'].map((s) => (
-            <Link
-              key={s}
-              href={`/interview/moderation?status=${s}`}
-              className={`px-4 py-2 text-sm font-medium rounded-lg transition-all whitespace-nowrap ${
-                status === s
-                  ? 'bg-indigo-600 text-white'
-                  : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200/60 dark:border-white/15 hover:border-indigo-500/50'
-              }`}
-            >
-              {s.charAt(0).toUpperCase() + s.slice(1)}
-            </Link>
-          ))}
-        </div>
-
-        {/* Questions List */}
-        {questions && questions.length > 0 ? (
-          <div className="space-y-4 mb-8">
-            {questions.map((question: Question) => (
-              <div
-                key={question.id}
-                className="p-6 bg-white dark:bg-slate-900 rounded-lg border border-slate-200/60 dark:border-white/15"
-              >
-                <div className="flex items-start justify-between gap-4 mb-3">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-3">
-                      <span
-                        className={`px-2 py-1 text-xs font-semibold rounded ${
-                          question.status === 'pending'
-                            ? 'bg-orange-50 dark:bg-orange-900/20 text-orange-600 dark:text-orange-400'
-                            : question.status === 'approved'
-                            ? 'bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400'
-                            : 'bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400'
-                        }`}
-                      >
-                        {question.status.toUpperCase()}
-                      </span>
-                      <TopicBadge
-                        topic={question.topic_slug}
-                        subTopic={question.subtopic_slug}
-                      />
-                      {question.difficulty && (
-                        <DifficultyBadge difficulty={question.difficulty} />
-                      )}
-                    </div>
-
-                    <h3 className="text-lg font-bold text-slate-900 dark:text-gray-100 mb-2">
-                      {question.title}
-                    </h3>
-
-                    <div className="prose dark:prose-invert max-w-none text-sm mb-3">
-                      <p className="text-slate-600 dark:text-slate-400 line-clamp-3">
-                        {question.question_content}
-                      </p>
-                    </div>
-
-                    {question.answer_content && (
-                      <div className="mt-3 p-3 bg-green-50 dark:bg-green-900/10 rounded-lg border border-green-200 dark:border-green-800">
-                        <p className="text-xs font-medium text-green-700 dark:text-green-300 mb-1">
-                          ✓ Has Answer
-                        </p>
-                        <p className="text-sm text-slate-600 dark:text-slate-400 line-clamp-2">
-                          {question.answer_content.substring(0, 150)}...
-                        </p>
-                      </div>
-                    )}
-
-                    {JSON.parse(question.company_ids || '[]').length > 0 && (
-                      <div className="flex flex-wrap gap-1 mt-2">
-                        {JSON.parse(question.company_ids || '[]').map((companyId: string, idx: number) => (
-                          <span
-                            key={idx}
-                            className="px-2 py-1 text-xs bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded"
-                          >
-                            {companyId}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between pt-3 border-t border-slate-200/60 dark:border-white/15">
-                  <div className="text-xs text-slate-600 dark:text-slate-400">
-                    Submitted by{' '}
-                    <span className="font-medium">
-                      {question.author_name || question.author_email || 'Anonymous'}
+      {questions && questions.length > 0 ? (
+        <ul className="list" style={{ marginTop: 24 }}>
+          {questions.map((q: Question) => {
+            const companies: string[] = JSON.parse(q.company_ids || '[]')
+            return (
+              <li key={q.id}>
+                <div className="item">
+                  <span className="meta-line" style={{ marginTop: 0, marginBottom: 8 }}>
+                    <span className={`pill ${tone(q.status)}`}>{q.status === 'pending' ? 'Awaiting review' : q.status}</span>
+                    {q.difficulty && <span className="pill">{q.difficulty}</span>}
+                    <span>{q.topic_name} / {q.subtopic_name}</span>
+                    {companies.map((c) => <span key={c}>{c}</span>)}
+                  </span>
+                  <h3>{q.title}</h3>
+                  <p style={{ display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{q.question_content}</p>
+                  {q.answer_content && (
+                    <p style={{ fontSize: 14, color: 'var(--dim)' }}>Includes an answer: {q.answer_content.substring(0, 150)}…</p>
+                  )}
+                  <div className="mod-foot">
+                    <span className="meta-line" style={{ marginTop: 0 }}>
+                      {q.author_name || 'Anonymous'} · {formatDistanceToNow(new Date(q.created_at * 1000), { addSuffix: true })}
                     </span>
-                    {' · '}
-                    {formatDistanceToNow(new Date(question.created_at * 1000), { addSuffix: true })}
-                  </div>
-                  <div className="flex gap-2">
-                    <Link
-                      href={`/interview/community/question/${question.id}`}
-                      className="px-3 py-1.5 bg-slate-600 hover:bg-slate-700 text-white text-xs font-medium rounded transition-colors"
-                    >
-                      View Details
-                    </Link>
-                    {question.status === 'pending' && (
-                      <ModerationActions questionId={question.id} />
-                    )}
+                    <span className="wb-group">
+                      <Link className="wb-btn" href={`/interview/community/question/${q.id}`}>Open</Link>
+                      {q.status === 'pending' && <ModerationActions questionId={q.id} />}
+                    </span>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="text-center py-16 bg-white dark:bg-slate-900 rounded-lg border border-slate-200/60 dark:border-white/15">
-            <p className="text-lg font-semibold text-slate-900 dark:text-gray-100 mb-2">
-              No questions found
-            </p>
-            <p className="text-sm text-slate-600 dark:text-slate-400">
-              {status === 'pending'
-                ? 'All caught up! No pending questions to review.'
-                : `No ${status} questions at the moment.`}
-            </p>
-          </div>
-        )}
+              </li>
+            )
+          })}
+        </ul>
+      ) : (
+        <div className="box empty" style={{ marginTop: 24 }}>
+          <p style={{ color: 'var(--ink)', fontWeight: 700 }}>{status === 'pending' ? 'Nothing is waiting for review.' : `No ${status} questions.`}</p>
+        </div>
+      )}
 
-        {/* Pagination */}
-        {totalPages > 1 && (
-          <div className="flex justify-center gap-2">
-            {Array.from({ length: Math.min(totalPages, 10) }, (_, i) => {
-              const p = i + 1
-              return (
-                <Link
-                  key={p}
-                  href={`/interview/moderation?status=${status}&page=${p}`}
-                  className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
-                    p === page
-                      ? 'bg-indigo-600 text-white'
-                      : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200/60 dark:border-white/15 hover:border-indigo-500/50'
-                  }`}
-                >
-                  {p}
-                </Link>
-              )
-            })}
-          </div>
-        )}
-      </div>
-    </div>
+      {totalPages > 1 && (
+        <nav className="wb-group" aria-label="Pages" style={{ marginTop: 40, flexWrap: 'wrap' }}>
+          {Array.from({ length: Math.min(totalPages, 10) }, (_, i) => i + 1).map((p) => (
+            <Link key={p} href={`/interview/moderation?status=${status}&page=${p}`} className="chip" aria-current={p === page ? 'page' : undefined} aria-pressed={p === page}>{p}</Link>
+          ))}
+        </nav>
+      )}
+    </PageFrame>
   )
 }

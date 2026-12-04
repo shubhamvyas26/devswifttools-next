@@ -70,21 +70,13 @@ export default function ModerationActions({ questionId }: ModerationActionsProps
   }
 
   return (
-    <div className="flex gap-2">
-      <button
-        onClick={handleApprove}
-        disabled={isApproving}
-        className="px-3 py-1.5 bg-green-600 hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-medium rounded transition-colors"
-      >
-        {isApproving ? 'Approving...' : 'Approve'}
+    <>
+      <button type="button" onClick={handleApprove} disabled={isApproving} className="wb-btn primary">
+        {isApproving ? 'Approving…' : 'Approve'}
       </button>
-      <button
-        onClick={handleReject}
-        disabled={isRejecting}
-        className="px-3 py-1.5 bg-red-600 hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-medium rounded transition-colors"
-      >
-        {isRejecting ? 'Rejecting...' : 'Reject'}
+      <button type="button" onClick={handleReject} disabled={isRejecting} className="wb-btn ghost">
+        {isRejecting ? 'Rejecting…' : 'Reject'}
       </button>
-    </div>
+    </>
   )
 }

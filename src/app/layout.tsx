@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Audiowide } from "next/font/google";
 import "./globals.css";
+import "./site.css";
 import { Providers } from "./providers";
 import { Navbar } from "@/components/common/Navbar";
 import { StructuredData } from "@/components/seo/StructuredData";
@@ -35,6 +36,7 @@ export const metadata: Metadata = {
   category: "Developer Tools",
   icons: {
     icon: [
+      { url: "/images/dst-mark.svg", type: "image/svg+xml" },
       { url: "/images/favicon-32x32.png", sizes: "32x32", type: "image/png" },
       { url: "/images/favicon-16x16.png", sizes: "16x16", type: "image/png" },
       { url: "/images/favicon.ico", sizes: "any" },
@@ -205,7 +207,7 @@ export default function RootLayout({
       >
         <Providers>
           <Navbar />
-          <main className="mt-12">{children}</main>
+          <main>{children}</main>
           <Analytics />
           <SpeedInsights />
           <ToastContainer />

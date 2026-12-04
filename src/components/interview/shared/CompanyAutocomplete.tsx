@@ -103,7 +103,7 @@ export default function CompanyAutocomplete({
   return (
     <div ref={wrapperRef} className={`relative ${className}`}>
       <div className="relative">
-        <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+        <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: "var(--dim)" }} />
         <input
           ref={inputRef}
           type="text"
@@ -112,13 +112,13 @@ export default function CompanyAutocomplete({
           onFocus={() => setIsOpen(true)}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
-          className="w-full pl-10 pr-10 py-2 border border-slate-200/60 dark:border-white/15 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          className="ctl" style={{ paddingLeft: 36, paddingRight: 36 }}
         />
         {searchQuery && (
           <button
             type="button"
             onClick={handleClear}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+            className="absolute right-3 top-1/2 -translate-y-1/2" style={{ color: "var(--dim)" }} aria-label="Clear company"
           >
             <X className="w-4 h-4" />
           </button>
@@ -127,18 +127,18 @@ export default function CompanyAutocomplete({
 
       {/* Dropdown */}
       {isOpen && filteredCompanies.length > 0 && (
-        <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-64 overflow-y-auto">
+        <div className="absolute z-50 w-full mt-1 max-h-64 overflow-y-auto menu-pop" role="listbox" aria-label="Companies">
           {filteredCompanies.map((company, index) => (
             <button
               key={company.name}
               type="button"
               onClick={() => handleSelectCompany(company)}
-              className={`w-full px-4 py-3 flex items-center gap-3 hover:bg-gray-50 transition-colors ${
-                index === selectedIndex ? 'bg-blue-50' : ''
-              }`}
+              role="option"
+              aria-selected={index === selectedIndex}
+              className="w-full px-4 py-3 flex items-center gap-3 menu-item transition-colors"
             >
               {/* Company Logo */}
-              <div className="flex-shrink-0 w-8 h-8 rounded-lg border border-gray-200 overflow-hidden bg-white flex items-center justify-center">
+              <div className="flex-shrink-0 w-8 h-8 rounded-lg overflow-hidden bg-white flex items-center justify-center">
                 {/* {
                   company.logo && <Image
                   src={company.logo}
@@ -154,17 +154,17 @@ export default function CompanyAutocomplete({
                   }}
                 />
                 } */}
-                <span className="hidden text-xs font-semibold text-gray-600">
+                <span className="hidden text-xs font-semibold" style={{ color: "#333" }}>
                   {company.name.substring(0, 2).toUpperCase()}
                 </span>
               </div>
 
               {/* Company Name */}
               <div className="flex-1 text-left">
-                <p className="text-sm font-medium text-gray-900">
+                <p className="text-sm font-semibold">
                   {company.name}
                 </p>
-                <p className="text-xs text-gray-500 capitalize">
+                <p className="text-xs capitalize" style={{ color: "var(--dim)" }}>
                   {company.category}
                 </p>
               </div>
@@ -175,11 +175,11 @@ export default function CompanyAutocomplete({
 
       {/* No results */}
       {isOpen && searchQuery && filteredCompanies.length === 0 && (
-        <div className="absolute z-50 w-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg p-4">
-          <p className="text-sm text-gray-600 text-center">
+        <div className="absolute z-50 w-full mt-1 p-4 menu-pop">
+          <p className="text-sm text-center" style={{ color: "var(--mute)" }}>
             No companies found for "{searchQuery}"
           </p>
-          <p className="text-xs text-gray-500 text-center mt-1">
+          <p className="text-xs text-center mt-1" style={{ color: "var(--dim)" }}>
             You can still type and use this company name
           </p>
         </div>

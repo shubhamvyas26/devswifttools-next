@@ -1,0 +1,795 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T17:26:29.069348+00:00",
+  "title": "Design System: DevSwiftTools",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Ground",
+        "canonical": "#0a0b0d",
+        "tonalRamp": [
+          "#1c1e21",
+          "#33363d",
+          "#4b515d",
+          "#656e81",
+          "#848d9e",
+          "#a8adb8",
+          "#cbcdd3",
+          "#ecedee"
+        ]
+      },
+      "raise": {
+        "role": "neutral",
+        "displayName": "Raise",
+        "canonical": "#111318",
+        "tonalRamp": [
+          "#1c1d21",
+          "#32353e",
+          "#494f60",
+          "#606b85",
+          "#808aa2",
+          "#a6abba",
+          "#c9ccd4",
+          "#ecedef"
+        ]
+      },
+      "raise-2": {
+        "role": "neutral",
+        "displayName": "Raise 2",
+        "canonical": "#16191f",
+        "tonalRamp": [
+          "#1c1e21",
+          "#32363e",
+          "#495060",
+          "#606d85",
+          "#808ca2",
+          "#a6acba",
+          "#c9cdd4",
+          "#ecedef"
+        ]
+      },
+      "well": {
+        "role": "neutral",
+        "displayName": "Input Well",
+        "canonical": "#0d0f13",
+        "tonalRamp": [
+          "#1b1e22",
+          "#31363f",
+          "#485061",
+          "#5f6c87",
+          "#7f8ba4",
+          "#a5acbb",
+          "#c9cdd4",
+          "#ecedef"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#23262d",
+        "tonalRamp": [
+          "#1d1e21",
+          "#33363d",
+          "#4c515d",
+          "#656d80",
+          "#858c9e",
+          "#a8adb8",
+          "#cbcdd2",
+          "#ecedee"
+        ]
+      },
+      "line-2": {
+        "role": "neutral",
+        "displayName": "Strong Hairline",
+        "canonical": "#30343c",
+        "tonalRamp": [
+          "#1d1e20",
+          "#34373c",
+          "#4d525c",
+          "#676f7f",
+          "#868e9d",
+          "#a9aeb7",
+          "#cbcdd2",
+          "#ecedee"
+        ]
+      },
+      "line-hover": {
+        "role": "neutral",
+        "displayName": "Hover Hairline",
+        "canonical": "#454a54",
+        "tonalRamp": [
+          "#1d1e20",
+          "#34373c",
+          "#4e525b",
+          "#686f7d",
+          "#888e9b",
+          "#aaaeb6",
+          "#ccced2",
+          "#ecedee"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#eceef1",
+        "tonalRamp": [
+          "#1c1e21",
+          "#32373e",
+          "#4a525e",
+          "#626f83",
+          "#828ea1",
+          "#a7aeb9",
+          "#caced3",
+          "#ecedee"
+        ]
+      },
+      "mute": {
+        "role": "neutral",
+        "displayName": "Mute",
+        "canonical": "#a0a7b1",
+        "tonalRamp": [
+          "#1d1e20",
+          "#34373c",
+          "#4e535b",
+          "#68717d",
+          "#87909b",
+          "#aaafb6",
+          "#ccced2",
+          "#ecedee"
+        ]
+      },
+      "dim": {
+        "role": "neutral",
+        "displayName": "Dim",
+        "canonical": "#8a919b",
+        "tonalRamp": [
+          "#1d1e20",
+          "#35383b",
+          "#4f5359",
+          "#6a717b",
+          "#899099",
+          "#abafb5",
+          "#ccced1",
+          "#ecedee"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Terracotta",
+        "canonical": "#cc7c5e",
+        "tonalRamp": [
+          "#271b16",
+          "#4b2f25",
+          "#774431",
+          "#ab593b",
+          "#c57a5d",
+          "#d0a290",
+          "#dec7bf",
+          "#f2ebe9"
+        ]
+      },
+      "accent-edge": {
+        "role": "primary",
+        "displayName": "Cold Edge",
+        "canonical": "#4e3329",
+        "tonalRamp": [
+          "#241c19",
+          "#44332d",
+          "#694b3f",
+          "#946351",
+          "#b18372",
+          "#c3a79d",
+          "#d8cac5",
+          "#f0ecea"
+        ]
+      },
+      "accent-wash": {
+        "role": "primary",
+        "displayName": "Cold Wash",
+        "canonical": "#1b1615",
+        "tonalRamp": [
+          "#211d1d",
+          "#3d3533",
+          "#5d4f4c",
+          "#806a65",
+          "#9e8985",
+          "#b8aba8",
+          "#d2cccb",
+          "#eeecec"
+        ]
+      },
+      "glow": {
+        "role": "primary",
+        "displayName": "Hero Glow",
+        "canonical": "#31221d",
+        "tonalRamp": [
+          "#231c1a",
+          "#42332f",
+          "#654c43",
+          "#8e6557",
+          "#ab8478",
+          "#c0a8a0",
+          "#d6cbc7",
+          "#efeceb"
+        ]
+      },
+      "ok": {
+        "role": "state",
+        "displayName": "OK Green",
+        "canonical": "#6fe3b0",
+        "tonalRamp": [
+          "#132a20",
+          "#1f513b",
+          "#27815a",
+          "#2abb7c",
+          "#4ed59a",
+          "#87d9b5",
+          "#bae3d1",
+          "#e7f3ee"
+        ]
+      },
+      "warn": {
+        "role": "state",
+        "displayName": "Warn Amber",
+        "canonical": "#e8c268",
+        "tonalRamp": [
+          "#2b2412",
+          "#54431d",
+          "#856823",
+          "#c29323",
+          "#dbaf47",
+          "#ddc283",
+          "#e5d8b8",
+          "#f4f0e7"
+        ]
+      },
+      "err": {
+        "role": "state",
+        "displayName": "Error Coral",
+        "canonical": "#ff8a8a",
+        "tonalRamp": [
+          "#2f0e0e",
+          "#5d1313",
+          "#971111",
+          "#df0707",
+          "#f62d2d",
+          "#ed7373",
+          "#edb0b0",
+          "#f6e5e5"
+        ]
+      },
+      "syntax-string": {
+        "role": "state",
+        "displayName": "Syntax String",
+        "canonical": "#a5e8a0",
+        "tonalRamp": [
+          "#162914",
+          "#254f21",
+          "#317d2b",
+          "#3ab531",
+          "#5dcf54",
+          "#90d58b",
+          "#bfe1bc",
+          "#e9f2e8"
+        ]
+      },
+      "light-ground": {
+        "role": "neutral",
+        "displayName": "Ground (light)",
+        "canonical": "#f6f7f9",
+        "tonalRamp": [
+          "#1b1d22",
+          "#313640",
+          "#475062",
+          "#5d6c88",
+          "#7d8ba5",
+          "#a4acbc",
+          "#c8cdd5",
+          "#ebedef"
+        ]
+      },
+      "light-raise": {
+        "role": "neutral",
+        "displayName": "Raise (light)",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#1f1f1f",
+          "#383838",
+          "#545454",
+          "#737373",
+          "#919191",
+          "#b0b0b0",
+          "#cfcfcf",
+          "#ededed"
+        ]
+      },
+      "light-raise-2": {
+        "role": "neutral",
+        "displayName": "Raise 2 (light)",
+        "canonical": "#eef0f3",
+        "tonalRamp": [
+          "#1c1e21",
+          "#32373f",
+          "#495260",
+          "#606f85",
+          "#808ea3",
+          "#a5aeba",
+          "#c9ced4",
+          "#ecedef"
+        ]
+      },
+      "light-well": {
+        "role": "neutral",
+        "displayName": "Input Well (light)",
+        "canonical": "#f1f3f5",
+        "tonalRamp": [
+          "#1c1f21",
+          "#32383e",
+          "#49545f",
+          "#617385",
+          "#8191a2",
+          "#a6b0ba",
+          "#c9cfd4",
+          "#ecedef"
+        ]
+      },
+      "light-line": {
+        "role": "neutral",
+        "displayName": "Hairline (light)",
+        "canonical": "#e2e5e9",
+        "tonalRamp": [
+          "#1c1e21",
+          "#33373d",
+          "#4b535d",
+          "#647182",
+          "#848f9f",
+          "#a8afb8",
+          "#caced3",
+          "#ecedee"
+        ]
+      },
+      "light-line-2": {
+        "role": "neutral",
+        "displayName": "Strong Hairline (light)",
+        "canonical": "#d1d5db",
+        "tonalRamp": [
+          "#1d1e21",
+          "#34373d",
+          "#4c535c",
+          "#667080",
+          "#858f9e",
+          "#a9aeb7",
+          "#cbced2",
+          "#ecedee"
+        ]
+      },
+      "light-ink": {
+        "role": "neutral",
+        "displayName": "Ink (light)",
+        "canonical": "#14171c",
+        "tonalRamp": [
+          "#1c1e21",
+          "#32373e",
+          "#49515f",
+          "#616e85",
+          "#818da2",
+          "#a6adba",
+          "#c9cdd4",
+          "#ecedef"
+        ]
+      },
+      "light-mute": {
+        "role": "neutral",
+        "displayName": "Mute (light)",
+        "canonical": "#4b535e",
+        "tonalRamp": [
+          "#1d1e20",
+          "#34373c",
+          "#4d535c",
+          "#67717f",
+          "#86909d",
+          "#a9afb7",
+          "#cbced2",
+          "#ecedee"
+        ]
+      },
+      "light-dim": {
+        "role": "neutral",
+        "displayName": "Dim (light)",
+        "canonical": "#616a76",
+        "tonalRamp": [
+          "#1d1e20",
+          "#34383c",
+          "#4e535b",
+          "#68717d",
+          "#88909b",
+          "#aaafb6",
+          "#ccced2",
+          "#ecedee"
+        ]
+      },
+      "light-accent": {
+        "role": "primary",
+        "displayName": "Terracotta (light)",
+        "canonical": "#a8532f",
+        "tonalRamp": [
+          "#281b15",
+          "#4d3023",
+          "#7a452e",
+          "#af5a36",
+          "#ca7a59",
+          "#d2a28e",
+          "#e0c8bd",
+          "#f2ebe8"
+        ]
+      },
+      "light-accent-edge": {
+        "role": "primary",
+        "displayName": "Cold Edge (light)",
+        "canonical": "#dcbaac",
+        "tonalRamp": [
+          "#251c18",
+          "#473229",
+          "#6f4939",
+          "#9f6047",
+          "#ba8068",
+          "#c9a697",
+          "#dbc9c2",
+          "#f1ecea"
+        ]
+      },
+      "light-accent-wash": {
+        "role": "primary",
+        "displayName": "Cold Wash (light)",
+        "canonical": "#f9f3f0",
+        "tonalRamp": [
+          "#261c17",
+          "#483328",
+          "#714b37",
+          "#a16345",
+          "#bc8366",
+          "#caa796",
+          "#dccac2",
+          "#f1ece9"
+        ]
+      },
+      "light-ok": {
+        "role": "state",
+        "displayName": "OK Green (light)",
+        "canonical": "#0b7a4c",
+        "tonalRamp": [
+          "#112c21",
+          "#19573d",
+          "#1c8c5e",
+          "#19cd82",
+          "#3ee5a0",
+          "#7de3b9",
+          "#b5e8d3",
+          "#e6f4ee"
+        ]
+      },
+      "light-warn": {
+        "role": "state",
+        "displayName": "Warn Amber (light)",
+        "canonical": "#7a6200",
+        "tonalRamp": [
+          "#2f290e",
+          "#5d4f13",
+          "#977d11",
+          "#dfb407",
+          "#f6ce2d",
+          "#edd573",
+          "#ede1b0",
+          "#f6f2e5"
+        ]
+      },
+      "light-err": {
+        "role": "state",
+        "displayName": "Error Coral (light)",
+        "canonical": "#bf3328",
+        "tonalRamp": [
+          "#291514",
+          "#502320",
+          "#802f28",
+          "#b9372c",
+          "#d35950",
+          "#d88e88",
+          "#e2bebb",
+          "#f3e8e8"
+        ]
+      },
+      "light-syntax-string": {
+        "role": "state",
+        "displayName": "Syntax String (light)",
+        "canonical": "#1c7536",
+        "tonalRamp": [
+          "#14291a",
+          "#214f2f",
+          "#2b7d43",
+          "#31b557",
+          "#54cf78",
+          "#8ad5a0",
+          "#bce1c7",
+          "#e8f2eb"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Home hero headline only."
+      },
+      "tool-title": {
+        "displayName": "Tool Title",
+        "purpose": "Each tool page name, 34px in a compact band so the panel stays above the fold."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Home section titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Row, note and empty-state heads."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Prose in mute."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Chips, panel buttons, pane and group heads."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Input and output panes."
+      },
+      "status": {
+        "displayName": "Status",
+        "purpose": "Status strips, meta and counts."
+      },
+      "prose-heading": {
+        "displayName": "Prose Heading",
+        "purpose": "H2 in docs, articles and legal pages."
+      },
+      "prose": {
+        "displayName": "Prose",
+        "purpose": "Reading body text in a 72ch column."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "Lowercase Audiowide \"devswifttools\" in the header and footer only: \"devswift\" in ink, \"tools\" in terracotta."
+      }
+    },
+    "shadows": [
+      {
+        "name": "panel-lift",
+        "value": "0 1px 0 #ffffff0d inset, 0 40px 80px -20px #000c, 0 12px 24px -8px #0009",
+        "purpose": "The paste panel on home and every tool page."
+      },
+      {
+        "name": "palette-lift",
+        "value": "0 40px 100px #000e",
+        "purpose": "Command palette dialog."
+      },
+      {
+        "name": "menu-lift",
+        "value": "0 20px 40px #000a",
+        "purpose": "Mobile menu popover."
+      },
+      {
+        "name": "focus-halo",
+        "value": "0 0 0 3px #cc7c5e1f",
+        "purpose": "Focused fields and catalogue filter."
+      },
+      {
+        "name": "focus-outline",
+        "value": "2px solid #cc7c5e, offset 2px",
+        "purpose": "Global :focus-visible."
+      },
+      {
+        "name": "sign-in-lift",
+        "value": "0 40px 100px #000a",
+        "purpose": "The sign-in panel, that page's one floating object."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(.16,1,.3,1)",
+        "purpose": "Output reveal, palette open, row chevrons."
+      },
+      {
+        "name": "output-reveal",
+        "value": "0.5s; from opacity 0, translateY(6px), blur(3px)",
+        "purpose": "Fresh output only."
+      },
+      {
+        "name": "palette-pop",
+        "value": "0.22s; from opacity 0, translateY(-6px) scale(.985)",
+        "purpose": "Command palette open."
+      },
+      {
+        "name": "hover",
+        "value": "0.15–0.2s color/border/background",
+        "purpose": "Control hovers. All motion off under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "tablet",
+        "value": "1060px"
+      },
+      {
+        "name": "mobile",
+        "value": "760px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Page-level primary action; ink fill, one per band.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Browse all 21 tools</button>",
+      "css": ":host,.ds{--bg:#0a0b0d;--raise:#111318;--raise-2:#16191f;--line:#23262d;--line-2:#30343c;--ink:#eceef1;--mute:#a0a7b1;--dim:#8a919b;--acc:#cc7c5e;--ok:#6fe3b0;--err:#ff8a8a;--sans:Manrope,ui-sans-serif,system-ui,sans-serif;--mono:\"JetBrains Mono\",ui-monospace,Menlo,monospace} .ds-btn{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;border-radius:9px;font:700 15px var(--sans);border:1px solid transparent;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}.ds-btn:active{transform:translateY(1px)}.ds-btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}.ds-btn-primary{background:var(--ink);color:var(--bg)}.ds-btn-primary:hover{background:#fff}"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Secondary page action such as Docs or Load sample.",
+      "html": "<button class=\"ds-btn-quiet\">Docs</button>",
+      "css": ":host,.ds{--bg:#0a0b0d;--raise:#111318;--raise-2:#16191f;--line:#23262d;--line-2:#30343c;--ink:#eceef1;--mute:#a0a7b1;--dim:#8a919b;--acc:#cc7c5e;--ok:#6fe3b0;--err:#ff8a8a;--sans:Manrope,ui-sans-serif,system-ui,sans-serif;--mono:\"JetBrains Mono\",ui-monospace,Menlo,monospace} .ds-btn-quiet{display:inline-flex;align-items:center;height:44px;padding:0 18px;border-radius:9px;font:700 15px var(--sans);background:transparent;color:var(--ink);border:1px solid var(--line-2);cursor:pointer;transition:background .15s,border-color .15s}.ds-btn-quiet:hover{border-color:#454a54;background:var(--raise)}.ds-btn-quiet:focus-visible{outline:2px solid var(--acc);outline-offset:2px}"
+    },
+    {
+      "name": "Option Chips",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Panel options: default, pressed (ink on raise-2) and ready format chip (terracotta).",
+      "html": "<div class=\"ds-row\"><button class=\"ds-chip\"><i></i>Sort keys</button><button class=\"ds-chip\" aria-pressed=\"true\"><i></i>2 spaces</button><span class=\"ds-chip ds-ready\"><i></i>Valid JSON</span></div>",
+      "css": ":host,.ds{--bg:#0a0b0d;--raise:#111318;--raise-2:#16191f;--line:#23262d;--line-2:#30343c;--ink:#eceef1;--mute:#a0a7b1;--dim:#8a919b;--acc:#cc7c5e;--ok:#6fe3b0;--err:#ff8a8a;--sans:Manrope,ui-sans-serif,system-ui,sans-serif;--mono:\"JetBrains Mono\",ui-monospace,Menlo,monospace} .ds-row{display:flex;gap:8px;flex-wrap:wrap;padding:12px;background:var(--raise)}.ds-chip{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 12px;border-radius:99px;border:1px solid var(--line-2);background:var(--raise-2);font:700 13px var(--sans);color:var(--mute);cursor:pointer;transition:border-color .2s,color .2s}.ds-chip i{width:8px;height:8px;border-radius:50%;background:var(--line-2)}.ds-chip:hover{border-color:#454a54;color:var(--ink)}.ds-chip:focus-visible{outline:2px solid var(--acc);outline-offset:2px}.ds-chip[aria-pressed=true]{color:var(--ink)}.ds-chip[aria-pressed=true] i{background:var(--ink)}.ds-ready{color:var(--acc);border-color:#4e3329;background:#1b1615}.ds-ready i{background:var(--acc)}"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "Form control inside the panel; well fill, cold focus halo.",
+      "html": "<input class=\"ds-ctl\" placeholder=\"Count\" value=\"10\">",
+      "css": ":host,.ds{--bg:#0a0b0d;--raise:#111318;--raise-2:#16191f;--line:#23262d;--line-2:#30343c;--ink:#eceef1;--mute:#a0a7b1;--dim:#8a919b;--acc:#cc7c5e;--ok:#6fe3b0;--err:#ff8a8a;--sans:Manrope,ui-sans-serif,system-ui,sans-serif;--mono:\"JetBrains Mono\",ui-monospace,Menlo,monospace} .ds-ctl{height:40px;width:240px;padding:0 12px;border:1px solid var(--line-2);border-radius:9px;background:#0d0f13;font:400 14px var(--mono);color:var(--ink);outline:none;caret-color:var(--acc);transition:border-color .15s,box-shadow .15s}.ds-ctl:hover{border-color:#454a54}.ds-ctl:focus{border-color:#4e3329;box-shadow:0 0 0 3px #cc7c5e1f}"
+    },
+    {
+      "name": "Panel",
+      "kind": "custom",
+      "refersTo": "panel",
+      "description": "The signature paste panel: chips bar with one Runs in this tab badge, two panes, measured status strip.",
+      "html": "<div class=\"ds-wb\"><div class=\"ds-bar\"><button class=\"ds-pb ds-pp\">Format</button><button class=\"ds-pb\">Copy</button><span class=\"ds-local\">Runs in this tab</span></div><div class=\"ds-panes\"><pre class=\"ds-in\">{\"a\":1}</pre><pre class=\"ds-out\">{\n  \"a\": 1\n}</pre></div><div class=\"ds-status\"><span>Ready</span><span>0 network requests since your last edit</span></div></div>",
+      "css": ":host,.ds{--bg:#0a0b0d;--raise:#111318;--raise-2:#16191f;--line:#23262d;--line-2:#30343c;--ink:#eceef1;--mute:#a0a7b1;--dim:#8a919b;--acc:#cc7c5e;--ok:#6fe3b0;--err:#ff8a8a;--sans:Manrope,ui-sans-serif,system-ui,sans-serif;--mono:\"JetBrains Mono\",ui-monospace,Menlo,monospace} .ds-wb{background:var(--raise);border:1px solid var(--line-2);border-radius:16px;overflow:hidden;box-shadow:0 1px 0 #ffffff0d inset,0 40px 80px -20px #000c,0 12px 24px -8px #0009;color:var(--ink);font-family:var(--sans)}.ds-bar{display:flex;align-items:center;gap:8px;min-height:52px;padding:10px 12px 10px 14px;border-bottom:1px solid var(--line)}.ds-pb{height:30px;padding:0 12px;border-radius:7px;border:1px solid var(--line-2);background:var(--raise-2);font:700 13px var(--sans);color:var(--ink);cursor:pointer}.ds-pb:hover{border-color:#454a54}.ds-pb:focus-visible{outline:2px solid var(--acc);outline-offset:2px}.ds-pp{background:var(--ink);border-color:var(--ink);color:var(--bg)}.ds-pp:hover{background:#fff}.ds-local{margin-left:auto;font:600 13px var(--sans);color:var(--ok)}.ds-panes{display:grid;grid-template-columns:1fr 1fr;height:160px}.ds-panes pre{margin:0;padding:18px 20px;font:400 14px/1.7 var(--mono)}.ds-in{background:#0d0f13}.ds-out{border-left:1px solid var(--line)}.ds-status{display:flex;justify-content:space-between;height:36px;align-items:center;padding:0 14px;border-top:1px solid var(--line);font:400 12px var(--mono);color:var(--dim);font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Header",
+      "kind": "nav",
+      "refersTo": "navigation",
+      "description": "Sticky 64px header: mark and Audiowide wordmark, mute links, search with kbd hint, 36px theme switch.",
+      "html": "<header class=\"ds-top\"><a class=\"ds-brand\" href=\"#\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect x=\".75\" y=\".75\" width=\"30.5\" height=\"30.5\" rx=\"8\" fill=\"#111318\" stroke=\"#30343c\" stroke-width=\"1.5\"/><path d=\"M8.5 10 14.5 16 8.5 22\" fill=\"none\" stroke=\"#ECEEF1\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"17\" y=\"19.6\" width=\"8\" height=\"3.2\" rx=\"1.6\" fill=\"#CC7C5E\"/></svg><b class=\"ds-wm\">devswift<span>tools</span></b></a><nav><a href=\"#\">Tools</a><a href=\"#\">Docs</a><a href=\"#\">Knowledge Hub</a></nav><button class=\"ds-search\">Search tools <kbd>⌘K</kbd></button></header>",
+      "css": ":host,.ds{--bg:#0a0b0d;--raise:#111318;--raise-2:#16191f;--line:#23262d;--line-2:#30343c;--ink:#eceef1;--mute:#a0a7b1;--dim:#8a919b;--acc:#cc7c5e;--ok:#6fe3b0;--err:#ff8a8a;--sans:Manrope,ui-sans-serif,system-ui,sans-serif;--mono:\"JetBrains Mono\",ui-monospace,Menlo,monospace} .ds-top{display:flex;align-items:center;gap:28px;height:64px;padding:0 24px;background:var(--bg);border-bottom:1px solid var(--line);font-family:var(--sans);color:var(--ink)}.ds-top b{font-weight:800;font-size:18px;letter-spacing:-.02em}.ds-top nav{display:flex;gap:4px}.ds-top a{padding:6px 10px;border-radius:7px;color:var(--mute);font-size:15px;font-weight:500;text-decoration:none;transition:color .15s,background .15s}.ds-top a:hover{color:var(--ink);background:var(--raise)}.ds-top a:focus-visible,.ds-search:focus-visible{outline:2px solid var(--acc);outline-offset:2px}.ds-search{margin-left:auto;display:flex;align-items:center;gap:10px;height:36px;min-width:220px;padding:0 8px 0 12px;border:1px solid var(--line);background:var(--raise);border-radius:8px;color:var(--dim);font:400 14px var(--sans);cursor:pointer}.ds-search:hover{border-color:var(--line-2);color:var(--mute)}.ds-search kbd{margin-left:auto;font:500 12px/1 var(--mono);border:1px solid var(--line-2);border-bottom-width:2px;border-radius:5px;padding:3px 6px} .ds-brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none}.ds-brand b span{color:var(--mute);font-weight:700} .ds-wm{font-family:Audiowide,var(--sans);font-weight:400;font-size:22px;letter-spacing:-.01em;color:var(--ink);text-transform:lowercase} .ds-wm span{color:var(--acc)}"
+    },
+    {
+      "name": "Hairline List",
+      "kind": "custom",
+      "refersTo": "hairline-list",
+      "description": "Tool catalogue and sibling rows: text only, 1px dividers, chevron on hover.",
+      "html": "<div class=\"ds-group\"><h3>Converters <small>8</small></h3><a href=\"#\"><b>JSON → YAML</b><span>Convert JSON to YAML.</span></a><a href=\"#\"><b>CSV → JSON</b><span>Turn CSV rows into JSON objects.</span></a></div>",
+      "css": ":host,.ds{--bg:#0a0b0d;--raise:#111318;--raise-2:#16191f;--line:#23262d;--line-2:#30343c;--ink:#eceef1;--mute:#a0a7b1;--dim:#8a919b;--acc:#cc7c5e;--ok:#6fe3b0;--err:#ff8a8a;--sans:Manrope,ui-sans-serif,system-ui,sans-serif;--mono:\"JetBrains Mono\",ui-monospace,Menlo,monospace} .ds-group{font-family:var(--sans);color:var(--ink);max-width:320px}.ds-group h3{font-size:13px;font-weight:700;color:var(--mute);padding-bottom:12px;border-bottom:1px solid var(--line-2);margin:0}.ds-group small{font:500 12px var(--mono);color:var(--dim)}.ds-group a{display:block;padding:12px 0 13px;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}.ds-group a b{display:block;font-size:15px;font-weight:700;letter-spacing:-.01em}.ds-group a span{display:block;font-size:13.5px;color:var(--dim);margin-top:2px}.ds-group a:hover span{color:var(--mute)}.ds-group a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}"
+    },
+    {
+      "name": "Brand Mark",
+      "kind": "custom",
+      "refersTo": "brand-mark",
+      "description": "Prompt chevron and ready cursor on a dark tile (same in both themes), with the lowercase Audiowide wordmark.",
+      "html": "<a class=\"ds-brand\" href=\"#\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 32 32\" aria-hidden=\"true\"><rect x=\".75\" y=\".75\" width=\"30.5\" height=\"30.5\" rx=\"8\" fill=\"#111318\" stroke=\"#30343c\" stroke-width=\"1.5\"/><path d=\"M8.5 10 14.5 16 8.5 22\" fill=\"none\" stroke=\"#ECEEF1\" stroke-width=\"3.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><rect x=\"17\" y=\"19.6\" width=\"8\" height=\"3.2\" rx=\"1.6\" fill=\"#CC7C5E\"/></svg><b class=\"ds-wm\">devswift<span>tools</span></b></a>",
+      "css": ":host,.ds{--bg:#0a0b0d;--raise:#111318;--raise-2:#16191f;--line:#23262d;--line-2:#30343c;--ink:#eceef1;--mute:#a0a7b1;--dim:#8a919b;--acc:#cc7c5e;--ok:#6fe3b0;--warn:#e8c268;--err:#ff8a8a;--sans:Manrope,ui-sans-serif,system-ui,sans-serif;--mono:\"JetBrains Mono\",ui-monospace,Menlo,monospace} .ds-brand{display:inline-flex;align-items:center;gap:10px;font:800 18px var(--sans);letter-spacing:-.02em;color:var(--ink);text-decoration:none;padding:12px;background:var(--bg)}.ds-brand span{color:var(--mute);font-weight:700}.ds-brand:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:4px} .ds-wm{font-family:Audiowide,var(--sans);font-weight:400;font-size:22px;letter-spacing:-.01em;color:var(--ink);text-transform:lowercase} .ds-wm span{color:var(--acc)}"
+    },
+    {
+      "name": "Page Head",
+      "kind": "custom",
+      "refersTo": "page-head",
+      "description": "Breadcrumb, title, claim and quiet actions at the top of every non-tool page.",
+      "html": "<div class=\"ds-ph\"><div><nav><a href=\"#\">Knowledge Hub</a> / <b>System Design</b></nav><h1>Documentation</h1><p>What each tool accepts, what it gives back, and the options in between. <b>Every tool runs in your browser.</b></p></div><a class=\"ds-q\" href=\"#\">All tools</a></div>",
+      "css": ":host,.ds{--bg:#0a0b0d;--raise:#111318;--raise-2:#16191f;--line:#23262d;--line-2:#30343c;--ink:#eceef1;--mute:#a0a7b1;--dim:#8a919b;--acc:#cc7c5e;--ok:#6fe3b0;--warn:#e8c268;--err:#ff8a8a;--sans:Manrope,ui-sans-serif,system-ui,sans-serif;--mono:\"JetBrains Mono\",ui-monospace,Menlo,monospace} .ds-ph{display:flex;align-items:flex-end;justify-content:space-between;gap:48px;padding:32px;background:var(--bg);font-family:var(--sans);color:var(--ink)}.ds-ph nav{font-size:13px;color:var(--dim);margin-bottom:14px}.ds-ph nav a{color:inherit;text-decoration:none}.ds-ph nav a:hover{color:var(--ink)}.ds-ph nav b{color:var(--mute);font-weight:600}.ds-ph h1{margin:0;font-size:52px;font-weight:800;line-height:1.05;letter-spacing:-.035em}.ds-ph p{margin:12px 0 0;max-width:44em;font-size:17px;color:var(--mute)}.ds-ph p b{color:var(--ink);font-weight:600}.ds-q{display:inline-flex;align-items:center;height:44px;padding:0 18px;border:1px solid var(--line-2);border-radius:9px;color:var(--ink);font-weight:700;text-decoration:none;white-space:nowrap;transition:background .15s,border-color .15s}.ds-q:hover{background:var(--raise);border-color:#454a54}.ds-q:focus-visible{outline:2px solid var(--acc);outline-offset:2px}"
+    },
+    {
+      "name": "Code Pane",
+      "kind": "custom",
+      "refersTo": "code-pane",
+      "description": "Language header with Copy, then wrapped mono code; used in docs and articles.",
+      "html": "<div class=\"ds-ex\"><header>go<button>Copy</button></header><pre>for job := range jobs {\n    results &lt;- process(job)\n}</pre></div>",
+      "css": ":host,.ds{--bg:#0a0b0d;--raise:#111318;--raise-2:#16191f;--line:#23262d;--line-2:#30343c;--ink:#eceef1;--mute:#a0a7b1;--dim:#8a919b;--acc:#cc7c5e;--ok:#6fe3b0;--warn:#e8c268;--err:#ff8a8a;--sans:Manrope,ui-sans-serif,system-ui,sans-serif;--mono:\"JetBrains Mono\",ui-monospace,Menlo,monospace} .ds-ex{max-width:520px;border:1px solid var(--line-2);border-radius:12px;overflow:hidden;background:var(--raise);font-family:var(--sans)}.ds-ex header{display:flex;justify-content:space-between;align-items:center;height:40px;padding:0 8px 0 14px;border-bottom:1px solid var(--line);font-size:13px;font-weight:700;color:var(--mute)}.ds-ex button{height:28px;padding:0 10px;border:1px solid var(--line-2);border-radius:7px;background:var(--raise-2);color:var(--ink);font:700 12.5px var(--sans);cursor:pointer}.ds-ex button:hover{border-color:#454a54}.ds-ex button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}.ds-ex pre{margin:0;padding:14px;font:400 12.5px/1.7 var(--mono);color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}"
+    },
+    {
+      "name": "Pills",
+      "kind": "chip",
+      "refersTo": "pill",
+      "description": "Outline status and difficulty pills; state color only where the state is true.",
+      "html": "<div class=\"ds-pills\"><span class=\"ds-pill\">medium</span><span class=\"ds-pill ok\">Approved</span><span class=\"ds-pill warn\">Awaiting review</span><span class=\"ds-pill err\">Not approved</span></div>",
+      "css": ":host,.ds{--bg:#0a0b0d;--raise:#111318;--raise-2:#16191f;--line:#23262d;--line-2:#30343c;--ink:#eceef1;--mute:#a0a7b1;--dim:#8a919b;--acc:#cc7c5e;--ok:#6fe3b0;--warn:#e8c268;--err:#ff8a8a;--sans:Manrope,ui-sans-serif,system-ui,sans-serif;--mono:\"JetBrains Mono\",ui-monospace,Menlo,monospace} .ds-pills{display:flex;gap:8px;padding:16px;background:var(--bg)}.ds-pill{display:inline-flex;align-items:center;height:24px;padding:0 9px;border:1px solid var(--line-2);border-radius:99px;font:600 12.5px var(--sans);color:var(--mute)}.ds-pill.ok{color:var(--ok);border-color:#2d5a47}.ds-pill.warn{color:var(--warn);border-color:#5e4a2f}.ds-pill.err{color:var(--err);border-color:#5e3333}"
+    },
+    {
+      "name": "Tool Header",
+      "kind": "custom",
+      "refersTo": "tool-head",
+      "description": "Compact band above the panel: breadcrumb, 34px title, 15px claim, 36px quiet buttons.",
+      "html": "<div class=\"ds-th\"><div><nav><a href=\"#\">Tools</a> / <b>Formatters</b></nav><h1>JSON Formatter &amp; Validator</h1><p>Pretty-print, validate and minify JSON. <b>Nothing leaves this tab.</b></p></div><div class=\"ds-cta\"><button class=\"ds-q\">Load sample</button><a class=\"ds-q\" href=\"#\">Docs</a></div></div>",
+      "css": ":host,.ds{--bg:#0a0b0d;--raise:#111318;--raise-2:#16191f;--line:#23262d;--line-2:#30343c;--ink:#eceef1;--mute:#a0a7b1;--dim:#8a919b;--acc:#cc7c5e;--sans:Manrope,ui-sans-serif,system-ui,sans-serif} .ds-th{display:flex;align-items:flex-end;justify-content:space-between;gap:32px;padding:20px 24px;background:var(--bg);font-family:var(--sans);color:var(--ink)} .ds-th nav{font-size:13px;color:var(--dim);margin-bottom:8px} .ds-th nav a{color:inherit;text-decoration:none} .ds-th nav b{color:var(--mute);font-weight:600} .ds-th h1{margin:0;font-size:34px;font-weight:800;line-height:1.1;letter-spacing:-.03em} .ds-th p{margin:6px 0 0;font-size:15px;color:var(--mute)} .ds-th p b{color:var(--ink);font-weight:600} .ds-cta{display:flex;gap:10px} .ds-q{display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:9px;border:1px solid var(--line-2);background:none;color:var(--ink);font:700 14px var(--sans);text-decoration:none;cursor:pointer;transition:border-color .15s} .ds-q:hover{border-color:#454a54} .ds-q:focus-visible{outline:2px solid var(--acc);outline-offset:2px}"
+    },
+    {
+      "name": "Theme Switch",
+      "kind": "button",
+      "refersTo": "theme-switch",
+      "description": "36px square header button: sun in dark, moon in light; label names the theme it switches to.",
+      "html": "<button class=\"ds-theme\" aria-label=\"Switch to light theme\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4.2\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><path d=\"M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg></button>",
+      "css": ":host,.ds{--bg:#0a0b0d;--raise:#111318;--raise-2:#16191f;--line:#23262d;--line-2:#30343c;--ink:#eceef1;--mute:#a0a7b1;--dim:#8a919b;--acc:#cc7c5e;--sans:Manrope,ui-sans-serif,system-ui,sans-serif} .ds-theme{display:inline-grid;place-items:center;width:36px;height:36px;border:1px solid var(--line-2);border-radius:9px;background:var(--raise);color:var(--mute);cursor:pointer;transition:color .15s,border-color .15s} .ds-theme:hover{color:var(--ink);border-color:#454a54} .ds-theme:focus-visible{outline:2px solid var(--acc);outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Paste Box",
+    "overview": "One quiet room with one working object in it, dark by default with a light twin. The home page and every tool page share the same panel: a raised near-black surface with a hairline border and a 16px corner, a top bar of option chips, input on the left, result on the right, and a mono status strip along the bottom. A tool page is that home paste box given one job. Everything around the panel is typography and 1px hairlines; there are no cards, tiles or illustrations competing with it. Pages without a tool (docs, the Knowledge Hub, legal pages, settings, sign-in) are the same room with the panel taken away: a page head, a reading column, and hairline rows.\n\nDensity is that of a working instrument: 13px bold labels, 30px controls, mono data at 14px/1.7. Persuasion comes from the panel working, not from decoration. The only atmosphere is a soft warm radial glow behind the first viewport. Motion is limited to a short exponential ease-out reveal of fresh output and small hover transitions.",
+    "keyCharacteristics": [
+      "Near-black ground (or, in the light theme, a cool off-white one) with two tonal raise steps and a darker input well; depth by tone and hairline, one heavy shadow under the panel.",
+      "One terracotta (#CC7C5E) reserved for valid, ready and focus.",
+      "Manrope 800 with tight negative tracking for headlines; JetBrains Mono for every piece of data and every measured number.",
+      "Pill chips for options, a white primary button, quiet outline buttons.",
+      "Lists are hairline rows, never card grids.",
+      "Editors and text boxes wrap long lines and scroll only vertically."
+    ],
+    "rules": [
+      {
+        "name": "The Terracotta Rule",
+        "body": "#CC7C5E means valid, ready or focus, and nothing else. It never fills a button, never marks a pressed option and never decorates a heading. A pressed option chip is ink text on raise-2.",
+        "section": "colors"
+      },
+      {
+        "name": "The Earned Tint Rule",
+        "body": "State color appears only where the state lives: an error tints the chip and the problem text, a diff addition tints only the cell holding the added line.",
+        "section": "colors"
+      },
+      {
+        "name": "The Measured Mono Rule",
+        "body": "Every number the product measures (bytes, lines, request counts, diff stats) is set in JetBrains Mono with tabular figures.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Object Rule",
+        "body": "Only the panel floats. Lists, notes, rows and sections sit flat on the ground, divided by hairlines. On a page with no tool panel, at most one object may float (the sign-in panel); docs and articles float nothing.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do build every tool surface as the panel: chips bar, input left, output right, status strip.",
+      "Do reserve #CC7C5E for valid, ready and focus states.",
+      "Do show pressed options as ink on raise-2.",
+      "Do prove privacy with the measured request count in the status strip, in mono.",
+      "Do put exactly one \"Runs in this tab\" badge on a page, in the panel bar.",
+      "Do tint only the diff cell that holds the changed content.",
+      "Do list tools, notes and articles as hairline rows with text only.",
+      "Do give every non-tool page the page head, and the reading outline when it has more than two sections.",
+      "Do wrap long lines in every editor, text box and output pane; they scroll vertically only.",
+      "Do set human-language fields (titles, descriptions, search) in Manrope and keep mono for code and measured numbers.",
+      "Do keep the only animation to the output reveal and short hover transitions, all disabled under reduced motion.",
+      "Do read every color from a theme token, so the light and dark themes both hold; tints are `color-mix()` of a token."
+    ],
+    "donts": [
+      "Don't use terracotta for pressed chips, buttons, decoration or headings.",
+      "Don't turn the privacy proof into a slogan, banner or repeated badge.",
+      "Don't add stat cards, metric tiles or invented numbers.",
+      "Don't put icons or icon tiles in feature notes or fact rows.",
+      "Don't lay out tools or features as card grids.",
+      "Don't add shadows to anything but the panel and overlays.",
+      "Don't make an editor or text box scroll sideways.",
+      "Don't mark a blockquote or note with a colored side bar; box it fully or leave it plain.",
+      "Don't hard-code a hex color in a component or style rule; the white behind diagram images is the one exception.",
+      "Don't let a tool page's header push the panel below the fold; the input and output are the page."
+    ]
+  }
+}

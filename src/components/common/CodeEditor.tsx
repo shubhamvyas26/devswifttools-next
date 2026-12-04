@@ -2,14 +2,14 @@
 
 import { useEffect, useRef } from "react";
 import { EditorState, Compartment } from "@codemirror/state";
-import { EditorView, highlightActiveLine } from "@codemirror/view";
+import { EditorView, highlightActiveLine, placeholder as cmPlaceholder } from "@codemirror/view";
+import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
+import { tags as t } from "@lezer/highlight";
 import { json, jsonParseLinter } from "@codemirror/lang-json";
 import { xml } from "@codemirror/lang-xml";
 import { yaml } from "@codemirror/lang-yaml";
 import { linter, lintGutter } from "@codemirror/lint";
 import { advancedSetup } from "@/lib/utils/editorSetup";
-import { lightTheme, darkTheme } from "@/styles/codemirror-theme";
-import { useTheme } from "next-themes";
 import { sql } from "@codemirror/lang-sql";
 import { markdown } from "@codemirror/lang-markdown";
 import { html } from "@codemirror/lang-html";
@@ -38,6 +38,30 @@ const languageMap = {
 
 const jsonLinter = linter(jsonParseLinter());
 
+// Colors come from the site tokens, so the editor follows the light and dark themes: keys, strings, literals, punctuation.
+const worldTheme = [
+  EditorView.theme({
+    "&": { backgroundColor: "transparent", color: "var(--ink)", height: "100%" },
+    ".cm-content": { caretColor: "var(--acc)", padding: "16px 0" },
+    ".cm-cursor": { borderLeftColor: "var(--acc)", borderLeftWidth: "2px" },
+    ".cm-gutters": { backgroundColor: "transparent", border: "none", color: "var(--faint)" },
+    ".cm-activeLine, .cm-activeLineGutter": { backgroundColor: "color-mix(in srgb, var(--ink) 3%, transparent)" },
+    "&.cm-focused": { outline: "none" },
+    "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, ::selection": { backgroundColor: "var(--sel) !important" },
+    ".cm-placeholder": { color: "var(--ph)" },
+    ".cm-foldPlaceholder": { backgroundColor: "var(--raise-2)", border: "1px solid var(--line-2)", color: "var(--mute)" },
+  }),
+  syntaxHighlighting(HighlightStyle.define([
+    { tag: [t.propertyName, t.keyword, t.tagName, t.heading], color: "var(--k)" },
+    { tag: [t.string, t.attributeValue], color: "var(--s)" },
+    { tag: [t.number, t.bool, t.null, t.atom], color: "var(--n)" },
+    { tag: [t.punctuation, t.bracket, t.brace, t.squareBracket, t.angleBracket, t.comment], color: "var(--dim)" },
+    { tag: t.attributeName, color: "var(--mute)" },
+    { tag: t.strong, fontWeight: "700" },
+    { tag: t.emphasis, fontStyle: "italic" },
+  ])),
+];
+
 export default function CodeEditor({
   value,
   onChange,
@@ -50,10 +74,7 @@ export default function CodeEditor({
   const editorRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const languageCompartmentRef = useRef(new Compartment());
-  const themeCompartmentRef = useRef(new Compartment());
   const readOnlyCompartmentRef = useRef(new Compartment());
-  const { resolvedTheme } = useTheme();
-  const isDarkMode = resolvedTheme === "dark";
   function putEditorOnFocus() {
     viewRef.current?.focus();
   }
@@ -64,7 +85,8 @@ export default function CodeEditor({
     const extensions = [
       advancedSetup,
       languageCompartmentRef.current.of(languageMap[language]),
-      themeCompartmentRef.current.of(isDarkMode ? darkTheme : lightTheme),
+      worldTheme,
+      ...(placeholder ? [cmPlaceholder(placeholder)] : []),
       readOnlyCompartmentRef.current.of(EditorState.readOnly.of(readOnly)),
       EditorView.lineWrapping,
     ];
@@ -118,17 +140,6 @@ export default function CodeEditor({
     }
   }, [value]);
 
-  // Update theme
-  useEffect(() => {
-    if (viewRef.current) {
-      viewRef.current.dispatch({
-        effects: themeCompartmentRef.current.reconfigure(
-          isDarkMode ? darkTheme : lightTheme,
-        ),
-      });
-    }
-  }, [isDarkMode]);
-
   // Update language
   useEffect(() => {
     if (viewRef.current) {
@@ -154,7 +165,7 @@ export default function CodeEditor({
   return (
     <div className="w-full h-full" style={{ display: hide ? "none" : "block" }}>
       <div
-        className="w-full text-sm h-full min-h-[505px] font-mono px-2 cursor-text"
+        className="cm-host cursor-text"
         onClick={putEditorOnFocus}
         ref={editorRef}
       />

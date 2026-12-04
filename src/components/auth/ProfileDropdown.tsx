@@ -8,7 +8,6 @@ import {
   Settings,
   Moon,
   Sun,
-  MessageSquare,
   Info,
 } from 'lucide-react'
 import { useTheme } from 'next-themes'
@@ -102,9 +101,6 @@ export function ProfileDropdown({ onSettingsClick, onAboutClick }: ProfileDropdo
 
           {/* Menu Items */}
           <div className="p-1.5">
-            <Link href="/interview/contribute" onClick={() => setIsOpen(false)}>
-              <MenuItem icon={<MessageSquare size={16} />} label="My Questions" />
-            </Link>
 
             <Link
               href={"/about"}

@@ -22,13 +22,13 @@ export const jsonAdditionalInfo: AdditionalInfoItem[] = [
     },
     {
         title: "Strict Validation",
-        description: "Real-time syntax checking with pinpoint accuracy on line errors and structural schema issues.",
+        description: "Syntax is checked as you type, and the parser's error message tells you what broke.",
         icon: ShieldCheck,
         iconColor: "text-cyan-600 dark:text-cyan-400"
     },
     {
-        title: "Zero Latency",
-        description: "Native performance for large files. All transformations happen locally in your browser.",
+        title: "Stays in this tab",
+        description: "Formatting runs as JavaScript in your browser. Nothing is uploaded, so private payloads stay on your machine.",
         icon: Zap,
         iconColor: "text-amber-600 dark:text-amber-400"
     },

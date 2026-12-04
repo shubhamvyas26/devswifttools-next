@@ -1,128 +1,125 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
-import {
-  FileText,
-  Code2,
-  Shuffle,
-  Database,
-  Info,
-  FileDiff,
-  MessageSquare,
-  Settings,
-  LogIn,
-  Download,
-} from "lucide-react";
 import { ProfileDropdown } from "../auth/ProfileDropdown";
-import { LoginDialog } from "../auth/LoginDialog";
-import { SettingsDialog } from "./SettingsDialog";
-import { AboutDialog } from "./AboutDialog";
-import Image from "next/image";
+import { SITE_TOOLS, matchTool } from "@/data/site-tools";
+import { useTheme } from "next-themes";
+import { BrandMark, SearchIcon, SunIcon, MoonIcon } from "./SiteIcons";
 
-/**
- * Navbar Component
- *
- * Compact, professional navigation bar with primary links
- * If logged in: Shows profile dropdown with all options
- * If NOT logged in: Shows About and Settings buttons + Sign In
- */
+/** Light/dark switch. Renders an empty slot until mounted, since the server cannot know the stored theme. */
+function ThemeSwitch() {
+  const { resolvedTheme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const dark = resolvedTheme !== "light";
+  return (
+    <button type="button" className="theme-btn" onClick={() => setTheme(dark ? "light" : "dark")} aria-label={mounted ? `Switch to ${dark ? "light" : "dark"} theme` : "Switch theme"}>
+      {mounted && (dark ? <SunIcon size={16} /> : <MoonIcon size={16} />)}
+    </button>
+  );
+}
+
+/** Site header from the impeccable redesign, with the ⌘K / "/" tool palette. */
 export function Navbar() {
-  const pathname = usePathname();
-  const { data: session, status } = useSession();
-  const [showLoginDialog, setShowLoginDialog] = useState(false);
-  const [showSettingsDialog, setShowSettingsDialog] = useState(false);
-  const [showAboutDialog, setShowAboutDialog] = useState(false);
+  const router = useRouter();
+  const { data: session } = useSession();
+  const pal = useRef<HTMLDialogElement>(null);
+  const searchBtn = useRef<HTMLButtonElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const [q, setQ] = useState("");
+  const [sel, setSel] = useState(0);
+  const [modK, setModK] = useState("⌘K");
 
-  const navLinks = [
-    { href: "/docs", label: "Docs", icon: FileText },
-    { href: "/formatters", label: "Formatters", icon: Code2 },
-    { href: "/converters", label: "Converters", icon: Shuffle },
-    { href: "/generators", label: "Generator", icon: Database },
-    { href: "/interview", label: "Interview", icon: MessageSquare },
-    { href: "/tools/diffchecker", label: "Diff Checker", icon: FileDiff },
-    { href: "/resources", label: "Downloads", icon: Download },
-  ];
+  const hits = SITE_TOOLS.filter(t => !q.trim() || matchTool(t, q));
+  const cur = Math.min(sel, Math.max(0, hits.length - 1));
 
-  const isActive = (href: string) => {
-    if (href === "/docs") return pathname === "/docs";
-    if (href === "/formatters") return pathname?.startsWith("/tools/") && (pathname?.includes("formatter") || pathname?.includes("diff"));
-    if (href === "/converters") return pathname?.startsWith("/tools/") && (pathname?.includes("convert") || pathname?.includes("to-"));
-    if (href === "/interview") return pathname?.startsWith("/interview");
-    return pathname === href;
-  };
+  const openPal = () => { const d = pal.current; if (d && !d.open) { setQ(""); setSel(0); d.showModal(); } };
+  const go = (href: string) => { pal.current?.close(); router.push(href); };
 
-  const isLoggedIn = !!session?.user;
+  useEffect(() => {
+    // shortcut hints follow the platform
+    if (!/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) setModK("Ctrl K");
+    const onKey = (e: KeyboardEvent) => {
+      const typing = (e.target as HTMLElement).closest?.("input,textarea,select,[contenteditable]");
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openPal(); }
+      else if (e.key === "/" && !typing) { e.preventDefault(); openPal(); }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+
+  useEffect(() => {
+    listRef.current?.querySelector(`#po-${cur}`)?.scrollIntoView({ block: "nearest" });
+  }, [cur, q]);
 
   return (
-    <nav className="h-12 fixed top-0 w-full bg-slate-50 dark:bg-[#0B1120] backdrop-blur-xl border-b border-slate-200/60 dark:border-white/15 z-50">
-        <div className="h-full max-w-360 mx-auto px-4 sm:px-6 flex items-center justify-between">
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="relative flex items-center justify-center w-7 h-7 group-hover:scale-105 transition-transform">
-              <Image src="/images/android-chrome-512x512.png" alt="DevSwiftTools" width={24} height={24} className="w-6 h-6 rounded" />
-            </div>
-            <span className="text-[16px] font-black font-audiowide tracking-tight text-slate-700 dark:text-gray-100">
-              devswift<span className="text-indigo-600">tools</span>
-            </span>
+    <div className="dst dst-contents">
+      <header className="top">
+        <div className="wrap">
+          <Link className="brand" href="/" aria-label="DevSwiftTools home">
+            <BrandMark size={28} />
+            <span className="wordmark">devswift<span>tools</span></span>
           </Link>
-
-          {/* Navigation Links */}
-          <div className="hidden md:flex items-center gap-1">
-            {navLinks.map((link) => {
-              const active = isActive(link.href);
-              const Icon = link.icon;
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className={`
-                    flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium transition-all
-                    ${
-                      active
-                        ? "bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400"
-                        : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5"
-                    }
-                  `}
-                >
-                  <Icon size={16} className="shrink-0" />
-                  <span>{link.label}</span>
-                </Link>
-              );
-            })}
-          </div>
-
-          <div className="flex items-center gap-1">
-            {isLoggedIn ? (
-              /* LOGGED IN: Show only Profile Dropdown */
-              <ProfileDropdown
-                onSettingsClick={() => setShowSettingsDialog(true)}
-                onAboutClick={() => setShowAboutDialog(true)}
-              />
-            ) : (
-              /* NOT LOGGED IN: Show About, Settings, and Sign In buttons */
-              <>
-                <Link
-                  href={"/about"}
-                  className="p-1.5 rounded-xl transition-colors duration-200 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800"
-                  title="About"
-                >
-                  <Info size={18} />
-                </Link>
-
-                <Link
-                  href={"/settings"}
-                  className="p-1.5 rounded-xl transition-colors duration-200 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800"
-                  title="Settings"
-                >
-                  <Settings size={18} />
-                </Link>
-              </>
+          <nav className="nav" aria-label="Primary">
+            <Link href="/#tools">Tools</Link><Link href="/docs">Docs</Link><Link href="/blogs">Knowledge Hub</Link>
+          </nav>
+          <div className="end">
+            <button ref={searchBtn} className="search-btn" type="button" aria-label="Search tools" onClick={openPal}>
+              <SearchIcon size={15} />
+              <span>Search tools</span><kbd>{modK}</kbd>
+            </button>
+            <ThemeSwitch />
+            <Link className="fb" href="/#feedback">Feedback</Link>
+            {session?.user && (
+              <ProfileDropdown onSettingsClick={() => router.push("/settings")} onAboutClick={() => router.push("/about")} />
             )}
+            <details className="menu">
+              <summary>Menu</summary>
+              <nav aria-label="Mobile">
+                <Link href="/#tools">All tools</Link><Link href="/docs">Docs</Link><Link href="/blogs">Knowledge Hub</Link><Link href="/#feedback">Feedback</Link>
+              </nav>
+            </details>
           </div>
         </div>
-      </nav>
+      </header>
+
+      <dialog
+        className="pal"
+        ref={pal}
+        aria-label="Search tools"
+        onClick={e => { if (e.target === pal.current) pal.current?.close(); }}
+        onClose={() => searchBtn.current?.focus()}
+      >
+        <div className="pal-in">
+          <SearchIcon size={17} />
+          <input
+            type="text" placeholder="Jump to a tool…" aria-label="Jump to a tool" aria-controls="pal-list" autoComplete="off" autoFocus
+            value={q}
+            aria-activedescendant={hits.length ? `po-${cur}` : ""}
+            onChange={e => { setQ(e.target.value); setSel(0); }}
+            onKeyDown={e => {
+              if (e.key === "ArrowDown") { setSel(Math.min(cur + 1, hits.length - 1)); e.preventDefault(); }
+              if (e.key === "ArrowUp") { setSel(Math.max(cur - 1, 0)); e.preventDefault(); }
+              if (e.key === "Enter" && hits[cur]) go(hits[cur].href);
+            }}
+          />
+          <kbd>esc</kbd>
+        </div>
+        <ul id="pal-list" role="listbox" aria-label="Tools" ref={listRef}>
+          {hits.length ? hits.map((t, i) => (
+            <li key={t.href}>
+              <a role="option" id={`po-${i}`} href={t.href} aria-selected={i === cur} onClick={e => { e.preventDefault(); go(t.href); }}>
+                {t.name}<small>{t.group}</small>
+              </a>
+            </li>
+          )) : (
+            <li className="none">No tool matches. <Link href="/#feedback" onClick={() => pal.current?.close()}>Suggest one</Link></li>
+          )}
+        </ul>
+      </dialog>
+    </div>
   );
 }

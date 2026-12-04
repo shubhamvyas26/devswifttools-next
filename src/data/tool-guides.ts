@@ -1,0 +1,219 @@
+/**
+ * Visible, crawlable copy for each tool page: what it does, how to use it, and real questions.
+ * Every sentence describes what the tool's code actually does; check the tool before editing a claim.
+ */
+
+export interface ToolGuide {
+  intro: string;
+  steps: string[];
+  goodFor: string[];
+  faqs: { q: string; a: string }[];
+}
+
+const LOCAL = 'Yes. It runs as JavaScript in this browser tab, so nothing you paste is sent to a server. You can check: the status strip under the tool counts network requests since your last edit.';
+
+export const TOOL_GUIDES: Record<string, ToolGuide> = {
+  '/tools/json-formatter': {
+    intro: 'Paste JSON to validate it and print it with clean indentation. The parser reports the exact error when the JSON is broken, and the same input can be minified or have its keys sorted alphabetically.',
+    steps: ['Paste or type JSON in the input pane, or press Load sample.', 'Read the result on the right: Formatted, Minified, or with keys sorted A→Z or Z→A.', 'Set the indent (0 to 8 spaces), then copy the output or download it.'],
+    goodFor: ['Reading a minified API response', 'Finding the comma or quote that breaks a payload', 'Making config diffs readable by sorting keys'],
+    faqs: [
+      { q: 'What does the Smart option do?', a: 'Smart formatting finds string values that themselves contain JSON (common in logs and message queues) and expands them into real objects, so nested payloads are readable too.' },
+      { q: 'Why is my JSON invalid?', a: 'The usual causes are trailing commas, single quotes instead of double quotes, unquoted keys and comments. Standard JSON allows none of these; if your file uses them, try the JSON5 formatter.' },
+      { q: 'Is my data private?', a: LOCAL },
+    ],
+  },
+  '/tools/xml-formatter': {
+    intro: 'Indent and validate XML documents in the browser. Broken markup is reported instead of silently reformatted, and the same input can be minified or have its elements sorted.',
+    steps: ['Paste an XML document, or press Load sample.', 'Choose Formatted, Minified, or a sorted view.', 'Adjust the indent, then copy or download the result.'],
+    goodFor: ['Reading SOAP responses and RSS feeds', 'Cleaning up Android layouts, Maven POMs and SVG files', 'Checking that a document is well-formed before shipping it'],
+    faqs: [
+      { q: 'Does it validate against a schema (XSD)?', a: 'No. It checks that the XML is well-formed (matching tags, proper nesting and quoting); it does not validate against an XSD or DTD.' },
+      { q: 'Can I minify XML here?', a: 'Yes. The Minified view removes indentation and whitespace between tags.' },
+      { q: 'Is my data private?', a: LOCAL },
+    ],
+  },
+  '/tools/yaml-formatter': {
+    intro: 'Clean up YAML indentation and catch syntax errors before they reach a deploy. The formatter parses the document, so a bad indent or a tab character is reported rather than reformatted into something wrong.',
+    steps: ['Paste YAML such as a Kubernetes manifest or a CI file.', 'Read the formatted result, or switch to a minified or key-sorted view.', 'Set the indent, then copy or download it.'],
+    goodFor: ['Kubernetes, Docker Compose and GitHub Actions files', 'Normalising indentation across a team', 'Spotting the line that breaks a config'],
+    faqs: [
+      { q: 'Why does YAML reject tabs?', a: 'The YAML spec only allows spaces for indentation. Replace tabs with spaces and the document will parse.' },
+      { q: 'Will formatting keep my comments?', a: 'No. Formatting re-serialises the parsed data, and YAML comments are not part of the data, so they are dropped. Keep a copy if the comments matter.' },
+      { q: 'Is my data private?', a: LOCAL },
+    ],
+  },
+  '/tools/sql-formatter': {
+    intro: 'Turn a one-line SQL query into readable, consistently indented SQL with upper-case keywords. It also minifies a query back to a single line.',
+    steps: ['Paste a query, or press Load sample.', 'Read the formatted query, or switch to Minified.', 'Set the indent, then copy or download it.'],
+    goodFor: ['Reading queries copied from logs or an ORM', 'Reviewing SQL in pull requests', 'Making long joins and subqueries scannable'],
+    faqs: [
+      { q: 'Which SQL dialects does it handle?', a: 'It formats standard SQL, which covers the common syntax of MySQL, PostgreSQL, SQLite and SQL Server. Vendor-specific extensions may be laid out less neatly.' },
+      { q: 'Does it run or check my query against a database?', a: 'No. It only changes the layout; it never connects to a database.' },
+      { q: 'Is my data private?', a: LOCAL },
+    ],
+  },
+  '/tools/html-formatter': {
+    intro: 'Indent HTML so nesting is visible, or minify it to a single line. Useful for markup copied from a browser, an email template or a CMS.',
+    steps: ['Paste HTML, or press Load sample.', 'Read the formatted markup, or switch to Minified.', 'Adjust the indent, then copy or download it.'],
+    goodFor: ['Reading markup copied from DevTools', 'Cleaning up email templates', 'Reviewing generated HTML in diffs'],
+    faqs: [
+      { q: 'Does it fix broken HTML?', a: 'It reformats what it is given. Unclosed or misnested tags are laid out as written, so check the structure if the result looks off.' },
+      { q: 'Is my data private?', a: LOCAL },
+    ],
+  },
+  '/tools/json5-formatter': {
+    intro: 'Format JSON5: the relaxed JSON used by many config files, with comments, trailing commas, single quotes and unquoted keys. The output can be sorted or minified like plain JSON.',
+    steps: ['Paste JSON5, or press Load sample.', 'Choose Formatted, Minified, or a key-sorted view.', 'Set the indent, then copy or download it.'],
+    goodFor: ['Config files that use comments and trailing commas', 'Converting relaxed config into strict JSON', 'Tidying hand-written settings files'],
+    faqs: [
+      { q: 'What is the difference between JSON and JSON5?', a: 'JSON5 is a superset of JSON that allows comments, trailing commas, single-quoted strings, unquoted keys, hexadecimal numbers and Infinity or NaN. Standard JSON allows none of these.' },
+      { q: 'Is my data private?', a: LOCAL },
+    ],
+  },
+  '/tools/json-to-sql': {
+    intro: 'Generate SQL INSERT statements from JSON. An array of objects becomes one INSERT per object; the object keys become the column names, and values are quoted and escaped for SQL.',
+    steps: ['Paste a JSON object or an array of objects.', 'Set the table name (my_table by default).', 'Press Convert, then copy the INSERT statements.'],
+    goodFor: ['Seeding a development database from API data', 'Turning fixtures into SQL', 'Quick one-off imports'],
+    faqs: [
+      { q: 'How are values converted?', a: 'Strings are single-quoted with embedded quotes doubled, null becomes NULL, true and false become 1 and 0, numbers are left as they are, and nested objects or arrays are stored as a JSON string.' },
+      { q: 'Does it create the table too?', a: 'No. It writes INSERT statements only; create the table with matching column names first.' },
+      { q: 'Is my data private?', a: LOCAL },
+    ],
+  },
+  '/tools/json-to-csv': {
+    intro: 'Flatten a JSON array of objects into CSV that opens in Excel, Google Sheets or Numbers. The header row is built from every key found across all objects.',
+    steps: ['Paste a JSON array of objects.', 'Press Convert.', 'Copy the CSV or save it to a file.'],
+    goodFor: ['Exporting API results to a spreadsheet', 'Sharing data with non-developers', 'Quick reports from JSON logs'],
+    faqs: [
+      { q: 'What happens to nested objects?', a: 'A nested object or array is written into its cell as a JSON string. Missing keys and null values become empty cells.' },
+      { q: 'How are commas and quotes handled?', a: 'Any value containing a comma, a double quote or a line break is wrapped in double quotes, with inner quotes doubled, as the CSV standard requires.' },
+      { q: 'Is my data private?', a: LOCAL },
+    ],
+  },
+  '/tools/json-to-yaml': {
+    intro: 'Convert JSON to YAML with two-space indentation, ready for Kubernetes manifests, Docker Compose files and CI configs.',
+    steps: ['Paste valid JSON.', 'Press Convert.', 'Copy the YAML.'],
+    goodFor: ['Writing Kubernetes and Helm values from JSON', 'Converting API examples into config', 'Moving settings between tools'],
+    faqs: [
+      { q: 'Are data types preserved?', a: 'Yes. Numbers, booleans, null, strings, arrays and objects map directly to their YAML equivalents, and strings that would be misread are quoted.' },
+      { q: 'Is my data private?', a: LOCAL },
+    ],
+  },
+  '/tools/yaml-to-json': {
+    intro: 'Convert YAML to pretty-printed JSON. The YAML is parsed first, so syntax errors are reported with the reason instead of producing broken output.',
+    steps: ['Paste YAML.', 'Press Convert.', 'Copy the JSON.'],
+    goodFor: ['Feeding config into tools that only read JSON', 'Checking how a YAML file is actually parsed', 'Debugging indentation mistakes'],
+    faqs: [
+      { q: 'What happens to YAML comments and anchors?', a: 'Comments are dropped because JSON has no comments. Anchors and aliases are resolved, so the JSON contains the full repeated values.' },
+      { q: 'Is my data private?', a: LOCAL },
+    ],
+  },
+  '/tools/csv-to-json': {
+    intro: 'Turn CSV rows into a JSON array of objects. The first row is used as the keys, quoted fields are respected, and numbers, true, false and null are converted to real JSON types.',
+    steps: ['Paste CSV with a header row.', 'Press Convert.', 'Copy the JSON array.'],
+    goodFor: ['Using spreadsheet exports in code', 'Building fixtures from a sheet', 'Quick data migrations'],
+    faqs: [
+      { q: 'Which delimiter does it use?', a: 'Commas. Fields wrapped in double quotes may contain commas, and a doubled quote inside a quoted field becomes a single quote.' },
+      { q: 'Can a field span several lines?', a: 'No. Each line is read as one row, so line breaks inside quoted fields are not supported.' },
+      { q: 'Is my data private?', a: LOCAL },
+    ],
+  },
+  '/tools/md-to-html': {
+    intro: 'Convert basic Markdown to HTML: headings, bold and italic text, links, images, inline and fenced code, and bulleted lists.',
+    steps: ['Paste Markdown.', 'Press Convert.', 'Copy the HTML.'],
+    goodFor: ['Short snippets for a CMS or email', 'Turning notes into simple HTML', 'Checking what Markdown syntax produces'],
+    faqs: [
+      { q: 'Does it support tables and task lists?', a: 'No. It handles the core syntax only: headings, emphasis, links, images, code and bulleted lists. GitHub tables, task lists and numbered lists are left as text.' },
+      { q: 'Is my data private?', a: LOCAL },
+    ],
+  },
+  '/tools/base64-to-image': {
+    intro: 'Preview and save an image from a Base64 string or a data URL. Paste the string to see the image, then download it.',
+    steps: ['Paste a Base64 string or a full data:image/… URL.', 'Press Convert to preview the image.', 'Press Download to save it.'],
+    goodFor: ['Inspecting images embedded in HTML, CSS or JSON', 'Checking what an API returned', 'Recovering an image from a data URL'],
+    faqs: [
+      { q: 'Which formats work?', a: 'Any format your browser can display. A full data URL keeps its own type (PNG, JPEG, GIF, WebP, SVG); a bare Base64 string is treated as PNG.' },
+      { q: 'What file name and type does the download use?', a: 'The download is named image-<timestamp>.png. If the image is not a PNG, rename the extension to match.' },
+      { q: 'Is my data private?', a: LOCAL },
+    ],
+  },
+  '/tools/unit-converter': {
+    intro: 'Convert between common units of length, weight, temperature and time: metres to feet, kilograms to pounds, Celsius to Fahrenheit, hours to seconds and more.',
+    steps: ['Choose a category.', 'Enter a value and pick the from and to units.', 'Read the result, or press Swap to reverse the conversion.'],
+    goodFor: ['Metric and imperial conversions', 'Temperature conversions', 'Quick checks while writing specs'],
+    faqs: [
+      { q: 'How precise are the results?', a: 'Conversions use standard factors and full floating-point precision; round the result to the precision you need.' },
+      { q: 'Is my data private?', a: LOCAL },
+    ],
+  },
+  '/tools/schema-generator': {
+    intro: 'Fill a JSON shape with realistic placeholder data. Write the structure you want with placeholders such as {{first_name}}, {{email}} or {{uuid}}, choose how many records, and get matching fake data.',
+    steps: ['Write or paste a JSON template with {{placeholders}}.', 'Choose the number of records (1 to 50).', 'Press Generate, then copy or download the JSON.'],
+    goodFor: ['Mocking an API response that matches your contract', 'Seeding UI prototypes', 'Test fixtures with realistic values'],
+    faqs: [
+      { q: 'Which placeholders are available?', a: 'The placeholder list beside the editor shows them all, including names, usernames, emails, phone numbers, street addresses, cities and countries, companies, departments and job titles, avatar URLs, UUIDs and ISO timestamps.' },
+      { q: 'Is the data real?', a: 'No. Every value is generated, so it is safe to use in demos and tests.' },
+      { q: 'Is my data private?', a: LOCAL },
+    ],
+  },
+  '/tools/mock-data-generator': {
+    intro: 'Generate fake records for tests and demos from ready-made templates grouped by industry: business and commerce, finance and banking, healthcare, content and media, education, real estate, logistics and more.',
+    steps: ['Search or browse the templates by category.', 'Choose how many records to generate.', 'Press Generate, then copy or download the JSON.'],
+    goodFor: ['Seeding a development database', 'Mocking API responses', 'Filling UI prototypes with realistic content'],
+    faqs: [
+      { q: 'Can I control the exact fields?', a: 'Templates have fixed fields. To define your own structure, use the Schema Generator, which fills any JSON shape you write.' },
+      { q: 'Is the data real?', a: 'No. Every value is generated, so it is safe to use in demos and tests.' },
+      { q: 'Is my data private?', a: LOCAL },
+    ],
+  },
+  '/tools/uuid-generator': {
+    intro: "Generate version 4 UUIDs (also called GUIDs), one or many at a time, from your browser's cryptographic random source.",
+    steps: ['Choose how many UUIDs you need.', 'Press Generate.', 'Copy them, or press Regenerate for a new set.'],
+    goodFor: ['Database primary keys', 'Request and correlation IDs', 'Test fixtures and file names'],
+    faqs: [
+      { q: 'Is a UUID the same as a GUID?', a: 'Yes. GUID is Microsoft’s name for the same 128-bit identifier format.' },
+      { q: 'Can two generated UUIDs collide?', a: 'In practice, no. A version 4 UUID has 122 random bits; you would need to generate billions per second for many years before a collision became likely.' },
+      { q: 'Which UUID version does it make?', a: 'Version 4 (random), the most widely used version. It does not generate time-based (v1, v7) or name-based (v3, v5) UUIDs.' },
+    ],
+  },
+  '/tools/password-generator': {
+    intro: "Create strong random passwords. Choose the length and which character sets to include (upper case, lower case, digits, symbols); every character comes from your browser's cryptographic random generator.",
+    steps: ['Set the length.', 'Choose the character sets to include.', 'Press Generate, then copy the password.'],
+    goodFor: ['Account and Wi-Fi passwords', 'Database and service credentials', 'One-off secrets for development'],
+    faqs: [
+      { q: 'How random are the passwords?', a: 'Each character is picked with crypto.getRandomValues, the browser’s cryptographically secure generator, using rejection sampling so every allowed character is equally likely.' },
+      { q: 'How long should a password be?', a: 'At least 16 characters with all four character sets gives over 100 bits of entropy, which is far beyond brute-force reach.' },
+      { q: 'Is the password stored or sent anywhere?', a: 'No. It is generated in this tab and is never sent to a server or saved.' },
+    ],
+  },
+  '/tools/base64-generator': {
+    intro: 'Encode text to Base64 or decode Base64 back to text. Text is converted to UTF-8 first, so accents, non-Latin scripts and emoji round-trip correctly.',
+    steps: ['Choose Encode or Decode.', 'Paste the text or the Base64 string.', 'Copy the result.'],
+    goodFor: ['HTTP Basic Auth headers', 'Reading Base64 fields in JWTs, configs and APIs', 'Embedding small text payloads'],
+    faqs: [
+      { q: 'Is Base64 encryption?', a: 'No. Base64 is an encoding that anyone can reverse. Never use it to hide secrets.' },
+      { q: 'Why does decoding fail?', a: 'The input contains characters outside the Base64 alphabet, or its length is wrong. URL-safe Base64 (with - and _) needs those characters replaced by + and / first.' },
+      { q: 'Is my data private?', a: LOCAL },
+    ],
+  },
+  '/tools/hash-generator': {
+    intro: 'Hash text with SHA-256 using the browser’s Web Crypto API, add an optional salt, or verify that a text matches an expected hash.',
+    steps: ['Choose Hash or Verify.', 'Enter the text, and a salt if you use one.', 'Read the 64-character hex hash, or the match result.'],
+    goodFor: ['Checksums and integrity checks', 'Comparing a value against a stored hash', 'Learning how hashing behaves'],
+    faqs: [
+      { q: 'Can I use this to store passwords?', a: 'Not on its own. Plain SHA-256 is fast, which makes it weak for passwords; use a slow password hash such as Argon2, bcrypt or scrypt for that.' },
+      { q: 'How is the salt applied?', a: 'The salt is appended to the end of the text before hashing, so the hash is SHA-256(text + salt).' },
+      { q: 'Is my data private?', a: LOCAL },
+    ],
+  },
+  '/tools/diffchecker': {
+    intro: 'Compare two texts side by side and see exactly what changed: added, removed and modified lines, with the changed words marked inside each line.',
+    steps: ['Paste the original text on the left and the changed text on the right.', 'Press Compare.', 'Step through the changes with Previous and Next, or swap the sides.'],
+    goodFor: ['Comparing config files and API responses', 'Checking edits between document versions', 'Reviewing generated output'],
+    faqs: [
+      { q: 'Can it ignore whitespace or case?', a: 'Yes. Turn on Ignore extra spaces, Ignore case or Ignore punctuation to hide changes you do not care about.' },
+      { q: 'Is my data private?', a: LOCAL },
+    ],
+  },
+};

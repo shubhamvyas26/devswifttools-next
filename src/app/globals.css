@@ -255,42 +255,42 @@
 }
 
 /* Apply font size to text elements only, not layout containers */
-.font-size-small button,
-.font-size-small a,
-.font-size-small input,
-.font-size-small select,
-.font-size-small textarea,
-.font-size-small label,
-.font-size-small p,
-.font-size-small li,
-.font-size-small td,
-.font-size-small th {
+.font-size-small button:not(.dst *),
+.font-size-small a:not(.dst *),
+.font-size-small input:not(.dst *),
+.font-size-small select:not(.dst *),
+.font-size-small textarea:not(.dst *),
+.font-size-small label:not(.dst *),
+.font-size-small p:not(.dst *),
+.font-size-small li:not(.dst *),
+.font-size-small td:not(.dst *),
+.font-size-small th:not(.dst *) {
   font-size: 12px !important;
 }
 
-.font-size-medium button,
-.font-size-medium a,
-.font-size-medium input,
-.font-size-medium select,
-.font-size-medium textarea,
-.font-size-medium label,
-.font-size-medium p,
-.font-size-medium li,
-.font-size-medium td,
-.font-size-medium th {
+.font-size-medium button:not(.dst *),
+.font-size-medium a:not(.dst *),
+.font-size-medium input:not(.dst *),
+.font-size-medium select:not(.dst *),
+.font-size-medium textarea:not(.dst *),
+.font-size-medium label:not(.dst *),
+.font-size-medium p:not(.dst *),
+.font-size-medium li:not(.dst *),
+.font-size-medium td:not(.dst *),
+.font-size-medium th:not(.dst *) {
   font-size: 16px !important;
 }
 
-.font-size-large button,
-.font-size-large a,
-.font-size-large input,
-.font-size-large select,
-.font-size-large textarea,
-.font-size-large label,
-.font-size-large p,
-.font-size-large li,
-.font-size-large td,
-.font-size-large th {
+.font-size-large button:not(.dst *),
+.font-size-large a:not(.dst *),
+.font-size-large input:not(.dst *),
+.font-size-large select:not(.dst *),
+.font-size-large textarea:not(.dst *),
+.font-size-large label:not(.dst *),
+.font-size-large p:not(.dst *),
+.font-size-large li:not(.dst *),
+.font-size-large td:not(.dst *),
+.font-size-large th:not(.dst *) {
   font-size: 18px !important;
 }
 

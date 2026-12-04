@@ -2,15 +2,7 @@
 
 import { useState, useMemo, useEffect } from 'react'
 import Link from 'next/link'
-import {
-  Plus,
-  ArrowUpCircle,
-  MessageCircle,
-  Search,
-  Eye,
-  ArrowRight,
-  Clock,
-} from 'lucide-react'
+import { PageHead, PageFrame } from '@/components/common/PageHead'
 
 interface Question {
   id: string
@@ -121,201 +113,73 @@ export default function ContributorClient({ user }: ContributorClientProps) {
     return list
   }, [questions, activeTab, searchQuery])
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-slate-50 dark:bg-[#0B1120] flex items-center justify-center">
-        <div className="text-center">
-          <div className="w-8 h-8 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-slate-600 dark:text-slate-400">Loading your contributions...</p>
-        </div>
-      </div>
-    )
-  }
+  const tabs = [
+    { id: 'all', label: 'All', count: questions.length },
+    { id: 'latest', label: 'Latest activity', count: questions.length },
+    { id: 'top', label: 'Voted', count: questions.filter((q) => q.upvotes > 0).length },
+    { id: 'unanswered', label: 'Unanswered', count: questions.filter((q) => !q.has_answer).length },
+  ]
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#0B1120] text-slate-900 dark:text-slate-200 transition-colors duration-300">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {/* Header Section - More Compact */}
-        <div className="mb-4">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h1 className="text-2xl font-bold text-slate-900 dark:text-gray-100 mb-2">
-                My Contributions
-              </h1>
-              <p className="text-sm text-slate-600 dark:text-slate-400">
-                Track and manage your interview questions
-              </p>
-            </div>
-            <Link
-              href="/interview/community/question/new"
-              className="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-medium text-sm transition-colors shadow-sm"
-            >
-              <Plus size={16} />
-              Ask Question
-            </Link>
-          </div>
+    <PageFrame>
+      <PageHead
+        crumbs={[{ href: '/interview', label: 'Interview board' }, { href: '/interview/contribute', label: 'My contributions' }]}
+        title="My contributions"
+        claim={user.name ? `Questions you have posted, ${user.name.split(' ')[0]}, and where each one stands.` : 'Questions you have posted, and where each one stands.'}
+        actions={<Link className="btn btn-primary" href="/interview/community/question/new">Post a question</Link>}
+      />
 
-          {/* Search Bar - Compact */}
-          <div className="relative">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search your questions..."
-              className="w-full bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-white/15 rounded-lg py-2 pl-10 pr-4 text-sm focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all outline-none text-slate-900 dark:text-slate-200"
-            />
-          </div>
-        </div>
-
-        {/* Stats Summary - Compact */}
-        {questions.length > 0 && (
-          <div className="mb-4 grid grid-cols-3 gap-4">
-            <div className="bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-white/15 rounded-lg p-4 text-center">
-              <p className="text-2xl font-bold text-slate-900 dark:text-gray-100">
-                {questions.length}
-              </p>
-              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">Total Questions</p>
-            </div>
-            <div className="bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-white/15 rounded-lg p-4 text-center">
-              <p className="text-2xl font-bold text-slate-900 dark:text-gray-100">
-                {questions.filter((q) => q.has_answer).length}
-              </p>
-              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">Answered</p>
-            </div>
-            <div className="bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-white/15 rounded-lg p-4 text-center">
-              <p className="text-2xl font-bold text-slate-900 dark:text-gray-100">
-                {questions.reduce((sum, q) => sum + q.upvotes, 0)}
-              </p>
-              <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">Total Upvotes</p>
-            </div>
-          </div>
-        )}
-
-        {/* Tabs - Compact */}
-        <div className="flex items-center gap-1 mb-6 border-b border-slate-200 dark:border-white/15">
-          {[
-            { id: 'all', label: 'All', count: questions.length },
-            { id: 'latest', label: 'Latest', count: questions.length },
-            { id: 'top', label: 'Top', count: questions.filter((q) => q.upvotes > 0).length },
-            { id: 'unanswered', label: 'Unanswered', count: questions.filter((q) => !q.has_answer).length },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
-                activeTab === tab.id
-                  ? 'border-indigo-500 text-indigo-600 dark:text-indigo-400'
-                  : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-              }`}
-            >
-              {tab.label}
-              <span className="ml-1.5 text-xs opacity-60">({tab.count})</span>
+      <div className="q-search">
+        <div className="seg" role="tablist" aria-label="Filter your questions">
+          {tabs.map((t) => (
+            <button key={t.id} type="button" role="tab" aria-selected={activeTab === t.id} onClick={() => setActiveTab(t.id)}>
+              {t.label} <small style={{ fontFamily: 'var(--mono)', fontWeight: 500, color: 'var(--dim)' }}>{t.count}</small>
             </button>
           ))}
         </div>
-
-        {/* Questions List - Compact Row Style */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200/60 dark:border-white/15 rounded-xl overflow-hidden shadow-sm">
-          {filteredQuestions.length > 0 ? (
-            <div className="divide-y divide-slate-100 dark:divide-white/[0.05]">
-              {filteredQuestions.map((q) => (
-                <Link
-                  key={q.id}
-                  href={`/interview/community/question/${q.id}`}
-                  className="group relative flex items-center gap-4 py-3.5 px-4 hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-all cursor-pointer"
-                >
-                  {/* Upvotes */}
-                  <div className="flex flex-col items-center gap-1 min-w-[40px]">
-                    <ArrowUpCircle className="w-5 h-5 text-slate-300 group-hover:text-indigo-500 transition-colors" />
-                    <span className="text-[11px] font-bold text-slate-500 tabular-nums">{q.upvotes}</span>
-                  </div>
-
-                  {/* Content */}
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
-                      <h3 className="text-[13px] font-semibold text-slate-900 dark:text-slate-100 truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-                        {q.title}
-                      </h3>
-                      {q.tags?.slice(0, 2).map((tag) => (
-                        <span
-                          key={tag}
-                          className="px-1.5 py-0.5 rounded text-[10px] bg-slate-100 dark:bg-white/5 text-slate-500 font-medium border border-transparent dark:border-white/5"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                      {q.status === 'pending' && (
-                        <span className="px-2 py-0.5 rounded-full text-[10px] bg-amber-100 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 font-bold">
-                          Pending
-                        </span>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-3 text-[11px] text-slate-400">
-                      <span
-                        className={`font-bold uppercase tracking-tighter ${
-                          q.difficulty === 'hard'
-                            ? 'text-rose-500'
-                            : q.difficulty === 'medium'
-                            ? 'text-amber-500'
-                            : 'text-emerald-500'
-                        }`}
-                      >
-                        {q.difficulty}
-                      </span>
-                      <span className="opacity-30">•</span>
-                      <span className="flex items-center gap-1">
-                        <Clock className="w-3 h-3" /> {formatTimeAgo(q.created_at)}
-                      </span>
-                      <span className="opacity-30">•</span>
-                      <span className="font-medium text-indigo-600 dark:text-indigo-400">
-                        {q.subtopic_name}
-                      </span>
-                      {!q.has_answer && (
-                        <>
-                          <span className="opacity-30">•</span>
-                          <span className="text-rose-500 font-medium">No answers</span>
-                        </>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Stats */}
-                  <div className="hidden md:flex items-center gap-5 text-slate-400">
-                    <div className="flex items-center gap-1.5 opacity-60 group-hover:opacity-100 transition-opacity">
-                      <MessageCircle className="w-3.5 h-3.5" />
-                      <span className="text-[11px] font-mono">{q.comment_count}</span>
-                    </div>
-                    <div className="flex items-center gap-1.5 opacity-60 group-hover:opacity-100 transition-opacity">
-                      <Eye className="w-3.5 h-3.5" />
-                      <span className="text-[11px] font-mono">{q.view_count}</span>
-                    </div>
-                    <div className="h-4 w-[1px] bg-slate-200 dark:bg-white/10" />
-                    <div className="p-1.5 hover:bg-slate-200 dark:hover:bg-white/10 rounded-md transition-colors">
-                      <ArrowRight className="w-4 h-4" />
-                    </div>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          ) : (
-            <div className="py-16 text-center">
-              <p className="text-slate-500 dark:text-slate-400 mb-3">
-                {searchQuery ? 'No questions match your search' : `No ${activeTab} questions found`}
-              </p>
-              <button
-                onClick={() => {
-                  setActiveTab('all')
-                  setSearchQuery('')
-                }}
-                className="text-indigo-600 dark:text-indigo-400 text-sm font-medium hover:underline"
-              >
-                Clear filters
-              </button>
-            </div>
-          )}
-        </div>
+        <label className="sr" htmlFor="mine-q">Search your questions</label>
+        <input id="mine-q" type="search" className="ctl" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search your questions" />
       </div>
-    </div>
+
+      {loading ? (
+        <p className="box empty" style={{ marginTop: 32 }} role="status">Loading your questions…</p>
+      ) : filteredQuestions.length > 0 ? (
+        <ul className="list" style={{ marginTop: 32 }}>
+          {filteredQuestions.map((q) => (
+            <li key={q.id}>
+              <Link href={`/interview/community/question/${q.id}`} className="qrow">
+                <span>
+                  <h3>{q.title}</h3>
+                  <span className="meta-line">
+                    {q.status === 'pending' && <span className="pill warn">Awaiting review</span>}
+                    {q.status === 'rejected' && <span className="pill err">Not approved</span>}
+                    <span className="pill">{q.difficulty}</span>
+                    <span>{q.subtopic_name}</span>
+                    <span>{formatTimeAgo(q.created_at)}</span>
+                    {!q.has_answer && <span>No answer yet</span>}
+                  </span>
+                </span>
+                <span className="counts">
+                  <span><b>{q.upvotes}</b> votes</span>
+                  <span><b>{q.comment_count}</b> comments</span>
+                  <span><b>{q.view_count}</b> views</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div className="box empty" style={{ marginTop: 32 }}>
+          <p style={{ color: 'var(--ink)', fontWeight: 700 }}>
+            {questions.length === 0 ? "You haven't posted a question yet." : searchQuery ? 'Nothing matches that search.' : 'Nothing in this view.'}
+          </p>
+          <p style={{ marginTop: 16 }}>
+            {questions.length === 0
+              ? <Link className="btn btn-primary" href="/interview/community/question/new">Post your first question</Link>
+              : <button type="button" className="btn btn-quiet" onClick={() => { setActiveTab('all'); setSearchQuery('') }}>Show all</button>}
+          </p>
+        </div>
+      )}
+    </PageFrame>
   )
 }

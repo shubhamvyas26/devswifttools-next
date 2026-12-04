@@ -1,0 +1,62 @@
+import type { Metadata } from 'next';
+import { SITE_TOOLS } from '@/data/site-tools';
+import { SITE_CONFIG, generateToolMetadata, generateToolSchema, generateFAQSchema } from './metadata';
+import { TOOL_GUIDES } from '@/data/tool-guides';
+
+/** Per-route SEO for a tool page, derived from the catalogue so every tool gets its own title, description and canonical. */
+function tool(href: string) {
+  const t = SITE_TOOLS.find((x) => x.href === href);
+  if (!t) throw new Error(`No catalogue entry for ${href}`);
+  return t;
+}
+
+const plain = (name: string) => name.replace(/→/g, 'to').replace(/\s+/g, ' ');
+
+export function toolPageMetadata(href: string): Metadata {
+  const t = tool(href);
+  const meta = generateToolMetadata({
+    title: `${plain(t.name)}: Free Online Tool`,
+    description: `${t.desc} Free, no sign-up, and it runs in your browser, so nothing you paste is uploaded.`,
+    keywords: t.hay.split(' '),
+    path: href,
+  });
+  // The helper already appends the site name; absolute stops the root layout's template adding it twice.
+  return { ...meta, title: { absolute: meta.title as string } };
+}
+
+export function ToolJsonLd({ href }: { href: string }) {
+  const t = tool(href);
+  const schema = generateToolSchema({
+    name: plain(t.name),
+    description: t.desc,
+    url: `${SITE_CONFIG.url}${href}`,
+    category: 'DeveloperApplication',
+  });
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />;
+}
+
+/** Visible guide under the tool: what it does, how to use it, and FAQs (with matching FAQPage JSON-LD). */
+export function ToolGuide({ href }: { href: string }) {
+  const t = tool(href);
+  const g = TOOL_GUIDES[href];
+  if (!g) return null;
+  const faq = generateFAQSchema(g.faqs.map((f) => ({ question: f.q, answer: f.a })));
+  return (
+    <section className="prose tool-guide" aria-labelledby="guide-h">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faq) }} />
+      <h2 id="guide-h">About the {plain(t.name)}</h2>
+      <p className="lede">{g.intro}</p>
+      <h3>How to use it</h3>
+      <ol>{g.steps.map((x) => <li key={x}>{x}</li>)}</ol>
+      <h3>Good for</h3>
+      <ul>{g.goodFor.map((x) => <li key={x}>{x}</li>)}</ul>
+      <h3>Questions</h3>
+      {g.faqs.map((f) => (
+        <div key={f.q}>
+          <h4>{f.q}</h4>
+          <p>{f.a}</p>
+        </div>
+      ))}
+    </section>
+  );
+}

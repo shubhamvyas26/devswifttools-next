@@ -1,6 +1,6 @@
 import { db } from '@/lib/db/turso'
 import Link from 'next/link'
-import { ArrowRight, Plus, Sparkles } from 'lucide-react'
+import { PageHead, PageFrame } from '@/components/common/PageHead'
 import CommunityClient from '@/components/interview/CommunityClient'
 
 export const revalidate = 300 // Revalidate every 5 minutes
@@ -179,107 +179,55 @@ export default async function CommunityPage({
     groupedQuestions[key].push(q)
   })
 
+  const filtered = !!(searchQuery || params.topic || params.difficulty || params.subtopic)
+  const pageHref = (p: number) => {
+    const u = new URLSearchParams()
+    u.set('page', String(p))
+    if (params.q) u.set('q', params.q)
+    if (params.topic) u.set('topic', params.topic)
+    if (params.difficulty) u.set('difficulty', params.difficulty)
+    if (params.subtopic) u.set('subtopic', params.subtopic)
+    return `/interview/community?${u.toString()}`
+  }
+
   return (
-    <div className="">
-      <div className="relative z-10 max-w-360 mx-auto px-4">
-        <div className="max-w-360 mx-auto px-4 py-8">
-          <header className="mb-6 flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <div className="space-y-3">
-              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-400 text-[10px] font-bold tracking-[0.15em] uppercase">
-                <Sparkles className="w-3 h-3" /> Community Hub
-              </div>
-              <h1 className="text-4xl font-extrabold tracking-tight dark:text-white">
-                Recent <span className="text-slate-400 font-light">Threads</span>
-              </h1>
-            </div>
+    <PageFrame>
+      <PageHead
+        crumbs={[{ href: '/interview', label: 'Interview board' }, { href: '/interview/community', label: 'Community questions' }]}
+        title="Community questions"
+        claim="Questions developers were asked in real interviews, grouped by topic and answered together."
+        actions={<Link className="btn btn-primary" href="/interview/community/question/new">Post a question</Link>}
+      />
 
-            <Link
-              href="/interview/community/question/new"
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-[12px] font-bold hover:bg-indigo-700 shadow-lg shadow-indigo-500/25 transition-all active:scale-95"
-            >
-              <Plus className="w-4 h-4" /> New Question
-            </Link>
-          </header>
+      <form action="/interview/community" role="search" className="q-search">
+        <label className="sr" htmlFor="q">Search questions</label>
+        <input id="q" name="q" type="search" className="ctl" defaultValue={searchQuery || ''} placeholder="Search questions: LRU cache, sharding, React hooks…" />
+        <button type="submit" className="btn btn-quiet">Search</button>
+        <span className="meta-line" style={{ marginTop: 0 }}>{count} question{count === 1 ? '' : 's'}{filtered ? ' match' : ''}</span>
+      </form>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-            <div className="lg:col-span-8 space-y-4">
-              {Object.keys(groupedQuestions).length > 0 ? (
-                <CommunityClient groupedQuestions={groupedQuestions} />
-              ) : (
-                <div className="text-center py-16 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/60 dark:border-white/15">
-                  <div className="max-w-md mx-auto">
-                    <p className="text-lg font-semibold text-slate-900 dark:text-gray-100 mb-2">
-                      No questions found
-                    </p>
-                    <p className="text-sm text-slate-600 dark:text-slate-400 mb-6">
-                      {searchQuery || params.topic || params.difficulty || params.subtopic
-                        ? 'Try adjusting your search or filters'
-                        : 'Be the first to share an interview question'}
-                    </p>
-                    <Link
-                      href="/interview/community/question/new"
-                      className="inline-flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg shadow-sm transition-colors"
-                    >
-                      <Plus className="w-4 h-4" />
-                      <span>Ask First Question</span>
-                    </Link>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <aside className="lg:col-span-4 space-y-6">
-              <div className="p-6 rounded-2xl bg-white dark:bg-[#0B0F1A] border border-slate-200/60 dark:border-white/[0.08] shadow-sm">
-                <h4 className="text-[11px] font-bold text-slate-400 uppercase tracking-widest mb-4">Quick Stats</h4>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="p-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/5">
-                    <span className="block text-lg font-bold text-indigo-500">{Object.keys(groupedQuestions).length}</span>
-                    <span className="text-[10px] text-slate-400 font-bold uppercase">Sub Topics</span>
-                  </div>
-                  <div className="p-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-100 dark:border-white/5">
-                    <span className="block text-lg font-bold text-emerald-500">{count}</span>
-                    <span className="text-[10px] text-slate-400 font-bold uppercase">Questions</span>
-                  </div>
-                </div>
-              </div>
-            </aside>
-          </div>
+      {Object.keys(groupedQuestions).length > 0 ? (
+        <CommunityClient groupedQuestions={groupedQuestions} />
+      ) : (
+        <div className="box empty" style={{ marginTop: 32 }}>
+          <p style={{ color: 'var(--ink)', fontWeight: 700, fontSize: 17 }}>{filtered ? 'Nothing matches that search.' : 'No questions yet.'}</p>
+          <p style={{ marginTop: 4 }}>{filtered ? 'Try fewer words, or clear the filters.' : 'Be the first to share a question you were asked.'}</p>
+          <p style={{ marginTop: 20 }}>
+            {filtered
+              ? <Link className="btn btn-quiet" href="/interview/community">Clear search</Link>
+              : <Link className="btn btn-primary" href="/interview/community/question/new">Post a question</Link>}
+          </p>
         </div>
+      )}
 
-        {/* Pagination */}
-        {totalPages > 1 && (
-          <div className="flex justify-center gap-2 mt-8">
-            {Array.from({ length: Math.min(totalPages, 10) }, (_, i) => {
-              const p = i + 1
-              const urlParams = new URLSearchParams()
-              urlParams.set('page', p.toString())
-              if (params.q) urlParams.set('q', params.q)
-              if (params.topic) urlParams.set('topic', params.topic)
-              if (params.difficulty) urlParams.set('difficulty', params.difficulty)
-              if (params.subtopic) urlParams.set('subtopic', params.subtopic)
-
-              return (
-                <Link
-                  key={p}
-                  href={`/interview/community?${urlParams.toString()}`}
-                  className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
-                    p === page
-                      ? 'bg-indigo-600 text-white'
-                      : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200/60 dark:border-white/15 hover:border-indigo-500/50 dark:hover:border-indigo-500/50'
-                  }`}
-                >
-                  {p}
-                </Link>
-              )
-            })}
-            {totalPages > 10 && (
-              <span className="px-4 py-2 text-sm text-slate-500 dark:text-slate-400">
-                ...
-              </span>
-            )}
-          </div>
-        )}
-      </div>
-    </div>
+      {totalPages > 1 && (
+        <nav className="wb-group" aria-label="Pages" style={{ marginTop: 40, flexWrap: 'wrap' }}>
+          {Array.from({ length: Math.min(totalPages, 10) }, (_, i) => i + 1).map((p) => (
+            <Link key={p} href={pageHref(p)} className="chip" aria-current={p === page ? 'page' : undefined} aria-pressed={p === page}>{p}</Link>
+          ))}
+          {totalPages > 10 && <span className="meta-line" style={{ marginTop: 0 }}>of {totalPages}</span>}
+        </nav>
+      )}
+    </PageFrame>
   )
 }

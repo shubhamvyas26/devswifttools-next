@@ -1,12 +1,11 @@
 'use client';
 
 /**
- * ToolInput Component
- * Textarea or input for tool data entry
+ * ToolInput: an input pane with a plain monospace textarea.
  */
 
-import { useEffect, useRef } from 'react';
 import { EditorPanel } from '../formatters/EditorLayout';
+import { bytes } from './Workbench';
 
 interface ToolInputProps {
   value: string;
@@ -18,45 +17,22 @@ interface ToolInputProps {
   className?: string;
 }
 
-export function ToolInput({
-  value,
-  onChange,
-  placeholder = 'Enter your input here...',
-  label,
-  rows = 10,
-  autoResize = true,
-  className = '',
-}: ToolInputProps) {
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
-
-  // Auto-resize textarea based on content
-  useEffect(() => {
-    if (autoResize && textareaRef.current) {
-      textareaRef.current.style.height = 'auto';
-      textareaRef.current.style.height = `${textareaRef.current.scrollHeight}px`;
-    }
-  }, [value, autoResize]);
-
+export function ToolInput({ value, onChange, placeholder = 'Paste or type here…', label }: ToolInputProps) {
   return (
     <EditorPanel
-      title={label || ""}
+      title={label || 'Input'}
+      showButtons={!!value}
+      buttonsDiv={<span>{bytes(value)}</span>}
       codeSnippet={
         <textarea
-        ref={textareaRef}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        rows={rows}
-        className="w-full px-4 py-3 font-mono text-sm 
-          bg-white/70 dark:bg-[#0B1120]
-          backdrop-blur-xl 
-          text-gray-900 dark:text-gray-100 
-          placeholder-gray-400 dark:placeholder-gray-500
-          focus:outline-none
-          resize-none
-          transition-all duration-200"
-        style={autoResize ? { overflow: 'hidden' } : undefined}
-      />
+          value={value}
+          onChange={e => onChange(e.target.value)}
+          placeholder={placeholder}
+          aria-label={label || 'Input'}
+          spellCheck={false}
+          autoComplete="off"
+          autoCapitalize="off"
+        />
       }
     />
   );

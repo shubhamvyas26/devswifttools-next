@@ -1,9 +1,8 @@
 "use client";
-import { useTheme } from 'next-themes';
 import React, { ReactNode } from 'react';
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter'
 import { oneDark, oneLight } from 'react-syntax-highlighter/dist/cjs/styles/prism'
-import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism'
+import { useTheme } from 'next-themes';
 
 interface CustomSyntaxHighlighterProps {
     children: string;
@@ -36,6 +35,7 @@ const transparentOneLight = {
 }
 
 
+
 export const CustomSyntaxHighlighter: React.FC<CustomSyntaxHighlighterProps> = ({
     children,
     language = 'typescript',
@@ -44,13 +44,9 @@ export const CustomSyntaxHighlighter: React.FC<CustomSyntaxHighlighterProps> = (
 
     const { resolvedTheme } = useTheme();
     const [mounted, setMounted] = React.useState(false);
-
-    React.useEffect(() => {
-        setMounted(true);
-    }, []);
-
-    // Use light theme as default for SSR to match initial render
-    const style = mounted && resolvedTheme === 'dark' ? transparentOneDark : transparentOneLight;
+    React.useEffect(() => setMounted(true), []);
+    // Dark until mounted so server and first client render match; then follow the site theme.
+    const style = mounted && resolvedTheme === 'light' ? transparentOneLight : transparentOneDark;
 
     return (
         <SyntaxHighlighter
@@ -58,10 +54,13 @@ export const CustomSyntaxHighlighter: React.FC<CustomSyntaxHighlighterProps> = (
           style={style}
           customStyle={{
             background: 'transparent',
-            fontSize: '0.75rem', // 15px - more compact than text-lg
-            lineHeight: '1.5', // More compact line height
+            fontSize: '12.5px',
+            lineHeight: '1.7',
             margin: 0,
-            padding: '1.5rem', // Reduced padding
+            padding: '14px',
+            maxHeight: 520,
+            overflow: 'auto',
+            fontFamily: 'var(--mono)',
           }}
           PreTag="div"
         >

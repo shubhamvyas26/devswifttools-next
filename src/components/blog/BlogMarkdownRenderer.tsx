@@ -5,7 +5,7 @@ import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import rehypeSlug from 'rehype-slug'
 import Image from 'next/image'
-import { Hash, AlertTriangle } from 'lucide-react'
+import { CopyButton } from '@/components/docs/CopyButton'
 import CodeTabs from './CodeTabs'
 import { CustomSyntaxHighlighter } from './SyntaxHighliger'
 
@@ -33,128 +33,20 @@ export default function BlogMarkdownRenderer({
   }, [content])
 
   return (
-    <div className="blog-content">
+    <div className="prose blog-content">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         rehypePlugins={[rehypeSlug]}
         components={{
-          h1: ({ node, children, ...props }) => {
-            const id = props.id as string
-            return (
-              <h1
-                id={id}
-                className="group flex items-center gap-3 text-5xl font-bold text-slate-900 dark:text-slate-300 mt-12 mb-8 tracking-tight scroll-mt-24"
-                {...props}
-              >
-                {children}
-                {id && (
-                  <a
-                    href={`#${id}`}
-                    className="opacity-0 group-hover:opacity-100 text-indigo-400 dark:text-indigo-500 transition-opacity"
-                  >
-                    <Hash size={24} />
-                  </a>
-                )}
-              </h1>
-            )
+          // The page title is the article's H1, so body H1s step down a level.
+          h1: ({ node, ...props }) => <h2 {...props} />,
+          p: ({ node, ...props }) => <div className="para" {...props} />,
+          // Highlighted blocks bring their own pane; plain fences keep the prose <pre>.
+          pre: ({ node, children }) => {
+            const c = React.isValidElement(children) ? (children.props as { className?: string; children?: unknown }) : null
+            const pane = !!c?.className?.startsWith('language-') && String(c.children).replace(/\n$/, '').length >= 30
+            return pane ? <>{children}</> : <pre>{children}</pre>
           },
-
-          h2: ({ node, children, ...props }) => {
-            const id = props.id as string
-            return (
-              <h2
-                id={id}
-                className="group flex items-center gap-3 text-3xl font-semibold text-slate-900 dark:text-slate-300 mt-10 mb-6 tracking-tight scroll-mt-24"
-                {...props}
-              >
-                {children}
-                {id && (
-                  <a
-                    href={`#${id}`}
-                    className="opacity-0 group-hover:opacity-100 text-indigo-400 dark:text-indigo-500 transition-opacity"
-                  >
-                    <Hash size={20} />
-                  </a>
-                )}
-              </h2>
-            )
-          },
-
-          h3: ({ node, children, ...props }) => {
-            const id = props.id as string
-            return (
-              <h3
-                id={id}
-                className="group flex items-center gap-2 text-2xl font-semibold text-slate-900 dark:text-slate-300 my-4 scroll-mt-24"
-                {...props}
-              >
-                {children}
-                {id && (
-                  <a
-                    href={`#${id}`}
-                    className="opacity-0 group-hover:opacity-100 text-indigo-400 dark:text-indigo-500 transition-opacity"
-                  >
-                    <Hash size={18} />
-                  </a>
-                )}
-              </h3>
-            )
-          },
-
-          h4: ({ node, children, ...props }) => (
-            <h4
-              className="text-xl font-semibold text-slate-900 dark:text-slate-300 my-4 scroll-mt-24"
-              {...props}
-            >
-              {children}
-            </h4>
-          ),
-
-          p: ({ node, children, ...props }) => {
-            // Check for other block elements
-            // const hasBlockElement = React.Children.toArray(children).some(
-            //   (child: any) =>
-            //     React.isValidElement(child) &&
-            //     ((child.props as { className?: string })?.className?.includes('my-8') ||
-            //       child.type === 'img')
-            // )
-
-            // if (hasBlockElement) {
-            //   return <>{children}</>
-            // }
-
-            return (
-              <div
-                className="text-lg text-slate-700 dark:text-slate-300 leading-relaxed mb-2"
-                {...props}
-              >
-                {children}
-              </div>
-            )
-          },
-
-          ul: ({ node, ...props }) => (
-            <ul className="space-y-2 mb-6 ml-6 list-disc marker:text-indigo-500" {...props} />
-          ),
-
-          ol: ({ node, ...props }) => (
-            <ol className="space-y-2 mb-6 ml-6 list-decimal marker:text-indigo-500" {...props} />
-          ),
-
-          li: ({ node, children, ...props }) => (
-            <li className="text-lg text-slate-700 dark:text-slate-300 leading-relaxed" {...props}>
-              {children}
-            </li>
-          ),
-
-          blockquote: ({ node, children, ...props }) => (
-            <blockquote
-              className="my-8 pl-6 pr-5 py-5 bg-linear-to-r from-indigo-50/50 to-transparent dark:from-indigo-950/20 dark:to-transparent rounded-r-xl border-l-4 border-indigo-500 dark:border-indigo-400 italic text-slate-700 dark:text-slate-300 text-lg"
-              {...props}
-            >
-              {children}
-            </blockquote>
-          ),
 
           code: ({ node, inline, className, children, ...props }: any) => {
             // Check for code tabs marker (special processing)
@@ -171,47 +63,19 @@ export default function BlogMarkdownRenderer({
               }
             }
 
-            // Inline code
-            if (inline) {
-              return (
-                <code
-                  className="px-2 py-0.5 bg-slate-100 dark:bg-slate-800/60 text-indigo-600 dark:text-indigo-400 font-mono text-lg rounded-md border border-slate-200/50 dark:border-slate-700/50 max-w-[75%] md:w-auto"
-                  {...props}
-                >
-                  {children}
-                </code>
-              )
-            }
-
-            // Check if it's a single-line code block
             const codeContent = String(children).replace(/\n$/, '')
-            const isSingleLine = codeContent.length < 30
-            const language = className?.replace('language-', '') || 'text'
+            const language = className?.replace('language-', '') || ''
 
-            if (isSingleLine) {
-              return (
-                <code className="text-indigo-600 dark:text-indigo-400 font-mono text-base">
-                    {codeContent}
-                  </code>
-              )
-            }
+            // Inline code, and short fenced snippets, read as inline code.
+            if (inline || !className || codeContent.length < 30) return <code {...props}>{codeContent}</code>
 
-            // Regular multi-line code block (not in tabs)
             return (
-              <div className="my-6 max-h-150 overflow-y-auto md:max-w-[80%] rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800/50 bg-white dark:bg-[#030712]/70">
-                {
-                  language !== 'text' && <div className="px-4 py-1 border-b border-slate-200 dark:border-slate-800/50">
-                  <span className="text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wide">
-                    {language}
-                  </span>
-                </div>
-                }
-                <div className="relative syntax-highlighter-wrapper">
-                  <CustomSyntaxHighlighter language={language}>
-                    {codeContent}
-                  </CustomSyntaxHighlighter>
-                </div>
-              </div>
+              <span className="ex one" style={{ display: 'grid' }}>
+                <span>
+                  <header>{language}<CopyButton text={codeContent} /></header>
+                  <CustomSyntaxHighlighter language={language}>{codeContent}</CustomSyntaxHighlighter>
+                </span>
+              </span>
             )
           },
 
@@ -226,8 +90,8 @@ export default function BlogMarkdownRenderer({
             const isApiRoute = resolvedSrc.startsWith('/api/') || resolvedSrc.startsWith('/diagrams/')
 
             return (
-              <div className="my-8">
-                <div className="relative w-max max-w-full rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900">
+              <span className="figure">
+                <span className="figure-img">
                   {isExternal || isApiRoute ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -265,54 +129,16 @@ export default function BlogMarkdownRenderer({
                       {...props}
                     />
                   )}
-                </div>
-                {alt && (
-                  <p className="text-left text-sm text-slate-500 dark:text-slate-500 mt-3 italic">
-                    {alt}
-                  </p>
-                )}
-              </div>
+                </span>
+                {alt && <span className="figcap">{alt}</span>}
+              </span>
             )
           },
 
           a: ({ node, ...props }) => (
             <a
-              className="text-indigo-600 dark:text-indigo-400 font-medium underline underline-offset-4 decoration-indigo-500/30 hover:decoration-indigo-500 dark:hover:decoration-indigo-400 transition-all"
               target={props.href?.startsWith('http') ? '_blank' : undefined}
               rel={props.href?.startsWith('http') ? 'noopener noreferrer' : undefined}
-              {...props}
-            />
-          ),
-
-          hr: ({ node, ...props }) => (
-            <hr className="my-6 border-none" {...props} />
-          ),
-
-          table: ({ node, ...props }) => (
-            <div className="my-8 bg-white dark:bg-[#030712]/70 overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
-              <table className="w-full" {...props} />
-            </div>
-          ),
-
-          thead: ({ node, ...props }) => (
-            <thead className="bg-slate-100 dark:bg-slate-900" {...props} />
-          ),
-
-          th: ({ node, ...props }) => (
-            <th
-              className="px-4 py-3 text-left text-sm font-semibold text-slate-900 dark:text-slate-300 border-b border-slate-200 dark:border-slate-800"
-              {...props}
-            />
-          ),
-          tr: ({ node, ...props }) => (
-            <tr
-              className="even:bg-slate-50 dark:even:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800 "
-              {...props}
-            />
-          ),
-          td: ({ node, ...props }) => (
-            <td
-              className="px-4 py-3 text-base text-slate-700 dark:text-slate-300"
               {...props}
             />
           ),

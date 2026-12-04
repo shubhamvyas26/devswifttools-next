@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "arial",
+        "createdAt": "2026-12-04T16:03:45.796Z",
+        "reason": "Claude triage: Arial appears only inside the HTML formatter's sample input string (HTMLFormatter.tsx handleSample), which is demo data, not the site's typography"
+      }
+    ]
+  }
+}

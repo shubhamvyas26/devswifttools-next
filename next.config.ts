@@ -99,6 +99,16 @@ const nextConfig: NextConfig = {
     },
   },
 
+  // The interview board is retired; its routes are kept in the repo but send visitors home.
+  async redirects() {
+    return [
+      { source: '/interview', destination: '/', permanent: false },
+      { source: '/interview/:path*', destination: '/', permanent: false },
+      // The old downloads page now lives in the Knowledge Hub.
+      { source: '/resources', destination: '/blogs#downloads', permanent: false },
+    ];
+  },
+
   // Rewrite rules for diagram images
   async rewrites() {
     return [

@@ -1,6 +1,5 @@
 import QuestionForm from '@/components/interview/question/QuestionForm'
-import { ArrowLeft } from 'lucide-react'
-import Link from 'next/link'
+import { PageHead, PageFrame } from '@/components/common/PageHead'
 
 export const metadata = {
   title: 'Ask a Question - Interview Prep | DevSwiftTools',
@@ -9,40 +8,25 @@ export const metadata = {
 
 export default function NewQuestionPage() {
   return (
-    <div className="max-w-360 mx-auto px-4 py-8">
-      {/* Header */}
-      <div className="mb-4">
-        <Link
-          href="/interview/community"
-          className="inline-flex items-center gap-2 text-sm text-gray-600 hover:text-indigo-700 mb-4"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Back to Community</span>
-        </Link>
-        <h1 className="text-3xl font-bold ">Ask a Question</h1>
-        <p className="text-gray-600 mt-2">
-          Share an interview question with the community. Your question will be reviewed by moderators before being published.
-        </p>
-      </div>
-
-      {/* Form */}
-      <div className="">
-        <QuestionForm />
-      </div>
-
-      {/* Guidelines */}
-      <div className="mt-8 bg-blue-50 border border-blue-200 rounded-lg p-6">
-        <h2 className="text-lg font-semibold text-blue-900 mb-2">
-          Guidelines
-        </h2>
-        <ul className="space-y-2 text-sm text-blue-800">
-          <li>• Write a clear and concise question title</li>
-          <li>• Provide context and details in the description</li>
-          <li>• Use markdown formatting for code examples</li>
-          <li>• Add relevant tags to help others find your question</li>
-          <li>• Be respectful and professional</li>
-        </ul>
-      </div>
-    </div>
+    <PageFrame>
+      <PageHead
+        crumbs={[
+          { href: '/interview', label: 'Interview board' },
+          { href: '/interview/community', label: 'Community questions' },
+          { href: '/interview/community/question/new', label: 'Post a question' },
+        ]}
+        title="Post a question"
+        claim="Share a question you were asked. An answer is optional; Markdown and code blocks work."
+      />
+      <QuestionForm />
+      <section className="tool-notes" aria-label="Guidelines">
+        <h2>Before you submit</h2>
+        <div className="notes">
+          <div><h3>A clear title</h3><p>Write it the way the interviewer asked it, in one line.</p></div>
+          <div><h3>Context helps</h3><p>Say what the interviewer was probing for, and use Markdown for code.</p></div>
+          <div><h3>Tags find readers</h3><p>Add a few precise tags so people preparing for the same topic find it.</p></div>
+        </div>
+      </section>
+    </PageFrame>
   )
 }

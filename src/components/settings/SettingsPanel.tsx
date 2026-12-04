@@ -13,6 +13,9 @@ import { useAppStore } from '@/lib/store/appStore';
 import { useTheme } from 'next-themes';
 import { useEffect, useState } from 'react';
 import { useToastStore } from '@/lib/store/toastStore';
+import Checkbox from '@/components/common/Checkbox';
+import { Footer } from '@/components/common/Footer';
+import { PageHead, PageFrame } from '@/components/common/PageHead';
 
 export function SettingsPanel() {
   const { settings, updateSettings, clearAllData } = useAppStore();
@@ -29,247 +32,90 @@ export function SettingsPanel() {
     return null;
   }
 
+  const Row = ({ id, title, desc, children }: { id: string; title: string; desc: string; children: React.ReactNode }) => (
+    <li className="set-row" aria-labelledby={id}>
+      <span><b id={id}>{title}</b><small>{desc}</small></span>
+      <span>{children}</span>
+    </li>
+  );
+  const Seg = <T extends string>({ label, value, options, onPick }: { label: string; value: T; options: [T, string][]; onPick: (v: T) => void }) => (
+    <span className="seg" role="radiogroup" aria-label={label}>
+      {options.map(([v, text]) => (
+        <button key={v} type="button" role="radio" aria-checked={value === v} onClick={() => onPick(v)}>{text}</button>
+      ))}
+    </span>
+  );
+
   return (
-    <div className="max-w-2xl mx-auto p-6">
-      <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100 mb-2">
-        Settings
-      </h1>
-      <p className="text-gray-600 dark:text-gray-400 mb-8">
-        Customize your DevSwiftTools experience
-      </p>
+    <div className="dst">
+      <PageFrame>
+        <PageHead title="Settings" claim="Stored in this browser only. Nothing here is sent to a server." />
 
-      {/* Privacy Settings */}
-      <section className="mb-8 p-6 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
-        <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-4">
-          Privacy Settings
-        </h2>
-
-        <div className="space-y-4">
-          {/* localStorage Toggle */}
-          <div className="flex items-start justify-between">
-            <div className="flex-1">
-              <label
-                htmlFor="localStorage"
-                className="block font-medium text-gray-900 dark:text-gray-100 mb-1"
-              >
-                Enable localStorage
-              </label>
-              <p className="text-sm text-gray-600 dark:text-gray-400">
-                Save your tool inputs and preferences in your browser. When disabled,
-                nothing is stored and all data is cleared on page refresh.
-              </p>
-            </div>
-            <input
-              id="localStorage"
-              type="checkbox"
-              checked={settings.useLocalStorage}
-              onChange={(e) => {
-                updateSettings({ useLocalStorage: e.target.checked });
-                addToast(
-                  `localStorage ${e.target.checked ? 'enabled' : 'disabled'}`,
-                  'info'
-                );
-              }}
-              className="ml-4 mt-1 h-5 w-5 rounded border-gray-300 text-brand-600 focus:ring-brand-500"
-            />
-          </div>
-
-          {/* Clear Data Button */}
-          {settings.useLocalStorage && (
-            <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
-              <button
-                onClick={() => {
-                  if (
-                    window.confirm(
-                      'Are you sure? This will clear all saved data including recent items and preferences.'
-                    )
-                  ) {
-                    clearAllData();
-                    addToast('All data cleared successfully', 'success');
-                  }
+        <section aria-labelledby="set-privacy">
+          <div className="section-h"><h2 id="set-privacy">Privacy</h2></div>
+          <ul className="set">
+            <Row id="set-ls" title="Remember inputs and preferences" desc="Saves tool inputs and preferences in localStorage. Off means nothing is stored and everything clears on refresh.">
+              <Checkbox
+                label={settings.useLocalStorage ? 'On' : 'Off'}
+                checked={settings.useLocalStorage}
+                onChange={(on) => {
+                  updateSettings({ useLocalStorage: on });
+                  addToast(`localStorage ${on ? 'enabled' : 'disabled'}`, 'info');
                 }}
-                className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors text-sm font-medium"
-              >
-                Clear All Data
-              </button>
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* Appearance Settings */}
-      <section className="mb-8 p-6 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
-        <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-4">
-          Appearance
-        </h2>
-
-        <div className="space-y-4">
-          {/* Theme Selection */}
-          <div>
-            <label className="block font-medium text-gray-900 dark:text-gray-100 mb-2">
-              Theme
-            </label>
-            <div className="grid grid-cols-3 gap-3">
-              {(['light', 'dark', 'system'] as const).map((themeOption) => (
+              />
+            </Row>
+            {settings.useLocalStorage && (
+              <Row id="set-clear" title="Clear saved data" desc="Removes recent items, saved inputs and preferences from this browser.">
                 <button
-                  key={themeOption}
+                  type="button"
+                  className="btn btn-quiet danger"
                   onClick={() => {
-                    setTheme(themeOption);
-                    addToast(`Theme changed to ${themeOption}`, 'success');
+                    if (window.confirm('Clear all saved data, including recent items and preferences?')) {
+                      clearAllData();
+                      addToast('All data cleared successfully', 'success');
+                    }
                   }}
-                  className={`px-4 py-2 rounded-lg border-2 transition-all ${
-                    theme === themeOption
-                      ? 'border-brand-600 bg-brand-50 dark:bg-brand-950 text-brand-700 dark:text-brand-300'
-                      : 'border-gray-200 dark:border-gray-700 hover:border-brand-300 dark:hover:border-brand-700'
-                  }`}
                 >
-                  <span className="capitalize">{themeOption}</span>
+                  Clear all data
                 </button>
-              ))}
-            </div>
-          </div>
+              </Row>
+            )}
+          </ul>
+        </section>
 
-          {/* Font Size */}
-          <div>
-            <label className="block font-medium text-gray-900 dark:text-gray-100 mb-2">
-              Global Font Size
-            </label>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
-              Changes font size across the entire application
-            </p>
-            <div className="grid grid-cols-3 gap-3">
-              {(['small', 'medium', 'large'] as const).map((size) => (
-                <button
-                  key={size}
-                  onClick={() => {
-                    updateSettings({ fontSize: size });
-                    addToast(`Font size changed to ${size}`, 'success');
-                  }}
-                  className={`px-4 py-2 rounded-lg border-2 transition-all ${
-                    settings.fontSize === size
-                      ? 'border-brand-600 bg-brand-50 dark:bg-brand-950 text-brand-700 dark:text-brand-300'
-                      : 'border-gray-200 dark:border-gray-700 hover:border-brand-300 dark:hover:border-brand-700'
-                  }`}
-                >
-                  <span className="capitalize">{size}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
+        <section aria-labelledby="set-look">
+          <div className="section-h"><h2 id="set-look">Appearance</h2></div>
+          <ul className="set">
+            <Row id="set-theme" title="Theme" desc="Light, dark, or follow your system setting.">
+              <Seg label="Theme" value={(theme ?? 'dark') as 'light' | 'dark' | 'system'} options={[['light', 'Light'], ['dark', 'Dark'], ['system', 'System']]}
+                onPick={(t) => { setTheme(t); addToast(`Theme changed to ${t}`, 'success'); }} />
+            </Row>
+            <Row id="set-font" title="Font size" desc="Changes the text size across the app.">
+              <Seg label="Font size" value={settings.fontSize} options={[['small', 'Small'], ['medium', 'Medium'], ['large', 'Large']]}
+                onPick={(size) => { updateSettings({ fontSize: size }); addToast(`Font size changed to ${size}`, 'success'); }} />
+            </Row>
+          </ul>
+        </section>
 
-      {/* Editor Settings */}
-      <section className="mb-8 p-6 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
-        <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100 mb-4">
-          Editor Settings
-        </h2>
-
-        <div className="space-y-4">
-          {/* Auto Format */}
-          <div className="flex items-start justify-between">
-            <div className="flex-1">
-              <label
-                htmlFor="autoFormat"
-                className="block font-medium text-gray-900 dark:text-gray-100 mb-1"
-              >
-                Auto Format
-              </label>
-              <p className="text-sm text-gray-600 dark:text-gray-400">
-                Automatically format code when pasting
-              </p>
-            </div>
-            <input
-              id="autoFormat"
-              type="checkbox"
-              checked={settings.autoFormat}
-              onChange={(e) => {
-                updateSettings({ autoFormat: e.target.checked });
-                addToast(
-                  `Auto format ${e.target.checked ? 'enabled' : 'disabled'}`,
-                  'success'
-                );
-              }}
-              className="ml-4 mt-1 h-5 w-5 rounded border-gray-300 text-brand-600 focus:ring-brand-500"
-            />
-          </div>
-
-          {/* Show Line Numbers */}
-          <div className="flex items-start justify-between">
-            <div className="flex-1">
-              <label
-                htmlFor="lineNumbers"
-                className="block font-medium text-gray-900 dark:text-gray-100 mb-1"
-              >
-                Show Line Numbers
-              </label>
-              <p className="text-sm text-gray-600 dark:text-gray-400">
-                Display line numbers in code editors
-              </p>
-            </div>
-            <input
-              id="lineNumbers"
-              type="checkbox"
-              checked={settings.showLineNumbers}
-              onChange={(e) => {
-                updateSettings({ showLineNumbers: e.target.checked });
-                addToast(
-                  `Line numbers ${e.target.checked ? 'shown' : 'hidden'}`,
-                  'success'
-                );
-              }}
-              className="ml-4 mt-1 h-5 w-5 rounded border-gray-300 text-brand-600 focus:ring-brand-500"
-            />
-          </div>
-
-          {/* Download File Type */}
-          <div>
-            <label className="block font-medium text-gray-900 dark:text-gray-100 mb-2">
-              Download File Type
-            </label>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
-              Choose how formatted data should be downloaded
-            </p>
-            <div className="grid grid-cols-2 gap-3">
-              {(['txt', 'inherit'] as const).map((type) => (
-                <button
-                  key={type}
-                  onClick={() => {
-                    updateSettings({ downloadFileType: type });
-                    addToast(
-                      `Download file type set to ${type === 'txt' ? 'always .txt' : 'match type'}`,
-                      'success'
-                    );
-                  }}
-                  className={`px-4 py-2 rounded-lg border-2 transition-all ${
-                    settings.downloadFileType === type
-                      ? 'border-brand-600 bg-brand-50 dark:bg-brand-950 text-brand-700 dark:text-brand-300'
-                      : 'border-gray-200 dark:border-gray-700 hover:border-brand-300 dark:hover:border-brand-700'
-                  }`}
-                >
-                  <span className="font-medium">
-                    {type === 'txt' ? 'Always .txt' : 'Match Type'}
-                  </span>
-                  <p className="text-xs mt-1 text-gray-600 dark:text-gray-400">
-                    {type === 'txt'
-                      ? 'Download as .txt file'
-                      : 'JSON→.json, XML→.xml'}
-                  </p>
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Info */}
-      <div className="p-4 bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 rounded-lg">
-        <p className="text-sm text-blue-800 dark:text-blue-200">
-          <strong>Privacy Note:</strong> All settings and data are stored locally in
-          your browser when localStorage is enabled. We never send your data to any
-          server.
-        </p>
-      </div>
+        <section aria-labelledby="set-editor">
+          <div className="section-h"><h2 id="set-editor">Editor</h2></div>
+          <ul className="set">
+            <Row id="set-auto" title="Format on paste" desc="Formats code automatically when you paste it.">
+              <Checkbox label={settings.autoFormat ? 'On' : 'Off'} checked={settings.autoFormat}
+                onChange={(on) => { updateSettings({ autoFormat: on }); addToast(`Auto format ${on ? 'enabled' : 'disabled'}`, 'success'); }} />
+            </Row>
+            <Row id="set-lines" title="Line numbers" desc="Shows line numbers in code editors.">
+              <Checkbox label={settings.showLineNumbers ? 'On' : 'Off'} checked={settings.showLineNumbers}
+                onChange={(on) => { updateSettings({ showLineNumbers: on }); addToast(`Line numbers ${on ? 'shown' : 'hidden'}`, 'success'); }} />
+            </Row>
+            <Row id="set-dl" title="Download file type" desc="Always .txt, or match the data: JSON downloads as .json, XML as .xml.">
+              <Seg label="Download file type" value={settings.downloadFileType} options={[['inherit', 'Match type'], ['txt', 'Always .txt']]}
+                onPick={(type) => { updateSettings({ downloadFileType: type }); addToast(`Download file type set to ${type === 'txt' ? 'always .txt' : 'match type'}`, 'success'); }} />
+            </Row>
+          </ul>
+        </section>
+      </PageFrame>
+      <Footer />
     </div>
   );
 }
