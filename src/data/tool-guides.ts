@@ -216,4 +216,93 @@ export const TOOL_GUIDES: Record<string, ToolGuide> = {
       { q: 'Is my data private?', a: LOCAL },
     ],
   },
+  '/tools/jwt-decoder': {
+    intro: 'Decode a JSON Web Token to read its header and payload, with the issued, not-before and expiry times shown as dates. A leading "Bearer " is stripped for you.',
+    steps: ['Paste the token, or press Load sample.', 'Read the header and payload as formatted JSON.', 'Check the Times section to see when it was issued and when it expires.'],
+    goodFor: ['Checking which claims and scopes a token carries', 'Finding out why a request is rejected as expired', 'Debugging an OAuth or OpenID Connect login'],
+    faqs: [
+      { q: 'Does it verify the signature?', a: 'No. It decodes the header and payload only. Verifying needs the secret or public key, and a token that decodes cleanly can still be forged or tampered with.' },
+      { q: 'Is it safe to paste a real token?', a: 'The token is decoded in this tab and never sent anywhere. Still, a live token grants access, so prefer expired or test tokens when you can.' },
+      { q: 'Why does it say the payload is not valid?', a: 'Each part of a JWT is Base64URL-encoded JSON. Check that the token was copied whole and has exactly two dots.' },
+    ],
+  },
+  '/tools/timestamp-converter': {
+    intro: 'Convert Unix timestamps to readable dates and dates back to timestamps. Each line becomes UTC, your local time, seconds, milliseconds and a relative time such as "3 days ago".',
+    steps: ['Type or paste timestamps or dates, one per line.', 'Read every representation on the right.', 'Use Insert now to add the current time in seconds or milliseconds.'],
+    goodFor: ['Reading timestamps in logs and databases', 'Checking token and cache expiry times', 'Converting between seconds and milliseconds'],
+    faqs: [
+      { q: 'How does it tell seconds from milliseconds?', a: 'A number with 11 or more digits is read as milliseconds, anything shorter as seconds. That is right for every date between 1973 and the year 5138.' },
+      { q: 'Which date formats can I type?', a: 'Any format your browser can parse, including ISO 8601 such as 2024-02-29T12:00:00Z. A date without a time zone is read as your local time.' },
+      { q: 'Is my data private?', a: LOCAL },
+    ],
+  },
+  '/tools/url-encoder': {
+    intro: 'Percent-encode text so it is safe in a URL, or decode it back. Decoding a full URL also lists its query parameters, one per line.',
+    steps: ['Choose Encode or Decode.', 'Paste the text or URL.', 'Copy the result.'],
+    goodFor: ['Building query strings by hand', 'Reading encoded URLs from logs and redirects', 'Debugging OAuth redirect URIs'],
+    faqs: [
+      { q: 'Which characters are encoded?', a: 'Everything except letters, digits and - _ . ! ~ * \' ( ), the same set as JavaScript’s encodeURIComponent. Non-ASCII text is encoded as UTF-8.' },
+      { q: 'Why is + decoded as a space?', a: 'HTML forms encode spaces as +, so the decoder treats + as a space. Encoding always writes spaces as %20.' },
+      { q: 'Is my data private?', a: LOCAL },
+    ],
+  },
+  '/tools/regex-tester': {
+    intro: 'Test a JavaScript regular expression against your text and see every match as you type, with its position, numbered capture groups and named groups.',
+    steps: ['Type the pattern without slashes, and any flags.', 'Paste the text to search.', 'Read each match and its groups on the right.'],
+    goodFor: ['Building a pattern before putting it in code', 'Checking what a capture group actually captures', 'Debugging validation and parsing rules'],
+    faqs: [
+      { q: 'Which regex flavour is this?', a: 'JavaScript (ECMAScript), as run by your browser. Most syntax matches PCRE, but lookbehind support, Unicode classes and some flags differ from Python, Go or Java.' },
+      { q: 'Why does it always find every match?', a: 'The g flag is added automatically so all matches are listed. The other flags you type (i, m, s, u, y, d, v) are applied as given.' },
+      { q: 'Is my data private?', a: LOCAL },
+    ],
+  },
+  '/tools/cron-expression': {
+    intro: 'Paste a cron expression to read it in plain English and see its next five run times in your time zone. Shortcuts such as @daily and @hourly are understood too.',
+    steps: ['Type a five-field expression, or pick one of the examples.', 'Read what it means.', 'Check the next run times before you deploy it.'],
+    goodFor: ['Checking a crontab or CI schedule before shipping it', 'Reading schedules in Kubernetes CronJobs and GitHub Actions', 'Learning cron syntax'],
+    faqs: [
+      { q: 'What do the five fields mean?', a: 'Minute (0–59), hour (0–23), day of month (1–31), month (1–12 or jan–dec) and day of week (0–7 or sun–sat, where 0 and 7 are both Sunday). Each accepts *, lists (1,15), ranges (1-5) and steps (*/10).' },
+      { q: 'What if both day fields are set?', a: 'Standard cron runs when either one matches: 0 0 1 * 1 runs on the 1st of every month and on every Monday.' },
+      { q: 'Which time zone are the run times in?', a: 'Your browser’s time zone, shown above the list. Servers often run cron in UTC, so convert if yours does.' },
+    ],
+  },
+  '/tools/color-converter': {
+    intro: 'Convert a color between HEX, RGB and HSL, and check its WCAG contrast as text on white and on black.',
+    steps: ['Type a color in HEX, rgb() or hsl().', 'Copy the format you need.', 'Check the contrast ratings before using it for text.'],
+    goodFor: ['Moving colors between design tools and CSS', 'Checking text colors for accessibility', 'Converting brand colors to HSL for theming'],
+    faqs: [
+      { q: 'What do AA and AAA mean?', a: 'They are WCAG contrast levels. Body text needs at least 4.5:1 for AA and 7:1 for AAA; large text (24px, or 19px bold) needs 3:1 for AA.' },
+      { q: 'Are transparent colors supported?', a: 'Yes, in all three formats (#rrggbbaa, rgb(… / 0.5), hsl(… / 50%)). The contrast check ignores alpha, so judge transparent text on its real background.' },
+      { q: 'Is my data private?', a: LOCAL },
+    ],
+  },
+  '/tools/json-to-typescript': {
+    intro: 'Paste a JSON sample, such as an API response, and get TypeScript interfaces for it. Nested objects become their own interfaces, and keys missing from some array items are marked optional.',
+    steps: ['Paste a JSON sample, or press Load sample.', 'Set the root type name if you want something other than Root.', 'Copy the interfaces into your code.'],
+    goodFor: ['Typing API responses', 'Starting types for config files', 'Documenting a payload shape'],
+    faqs: [
+      { q: 'How accurate are the types?', a: 'They describe the sample you paste. A field that is a string in your sample but sometimes a number in real data will be typed as string, so review the result against your API’s documentation.' },
+      { q: 'How are null and empty arrays typed?', a: 'null becomes null and an empty array becomes unknown[], because the sample does not show what they hold. Widen them by hand, for example to string | null.' },
+      { q: 'Is my data private?', a: LOCAL },
+    ],
+  },
+  '/tools/case-converter': {
+    intro: 'Convert names and phrases between naming conventions: camelCase, PascalCase, snake_case, CONSTANT_CASE, kebab-case, Title Case, Sentence case, dot.case, lower and UPPER case.',
+    steps: ['Type or paste names, one per line.', 'Every case appears on the right.', 'Copy the one you need.'],
+    goodFor: ['Renaming variables across languages', 'Turning column names into JSON keys', 'Writing CSS classes, env vars and URL slugs'],
+    faqs: [
+      { q: 'How are words split?', a: 'At spaces, punctuation, underscores and hyphens, and at case changes, so parseHTTPResponse becomes parse, HTTP and response.' },
+      { q: 'Is my data private?', a: LOCAL },
+    ],
+  },
+  '/tools/timezone-converter': {
+    intro: 'Convert a time from UTC to any time zone, from any time zone to UTC, or between two zones. Daylight saving is applied for the date you enter, and the UTC offset is shown next to every result.',
+    steps: ['Pick the From and To zones, or press Swap to reverse them.', 'Type times one per line: a date and time, a time alone for today, or now.', 'Read the converted time, the UTC time and each offset.'],
+    goodFor: ['Scheduling meetings across time zones', 'Reading UTC times in logs and alerts as local time', 'Setting cron jobs and deploy windows that run in UTC'],
+    faqs: [
+      { q: 'How is daylight saving handled?', a: 'The offset is looked up for the date you enter, using your browser’s time zone database. A time skipped when clocks spring forward, or repeated when they fall back, is flagged with a note.' },
+      { q: 'What if my input already has an offset?', a: 'A time ending in Z or an offset such as +05:30 is already a fixed instant, so the From zone is ignored for that line.' },
+      { q: 'Is my data private?', a: LOCAL },
+    ],
+  },
 };

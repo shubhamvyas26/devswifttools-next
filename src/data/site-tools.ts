@@ -18,16 +18,25 @@ export const TOOL_GROUPS: [id: string, label: string, tools: Row[]][] = [
     ['CSV → JSON', 'Turn CSV rows into JSON objects.', '/tools/csv-to-json', 'csv json convert'],
     ['Markdown → HTML', 'Render Markdown to HTML.', '/tools/md-to-html', 'markdown md html'],
     ['Base64 → Image', 'Preview and save images from Base64.', '/tools/base64-to-image', 'base64 image png decode'],
-    ['Unit Converter', 'Convert between common units.', '/tools/unit-converter', 'units convert bytes']]],
+    ['Unit Converter', 'Convert between common units.', '/tools/unit-converter', 'units convert bytes'],
+    ['JSON → TypeScript', 'Generate TypeScript interfaces from JSON.', '/tools/json-to-typescript', 'json typescript ts interface types'],
+    ['Color Converter', 'HEX, RGB and HSL, with a contrast check.', '/tools/color-converter', 'color colour hex rgb hsl contrast wcag']]],
   ['data', 'Data & security', [
     ['Schema Generator', 'Fill a JSON shape with realistic data.', '/tools/schema-generator', 'json schema mock placeholder'],
     ['Mock Data Generator', 'Fake records for tests and demos.', '/tools/mock-data-generator', 'mock fake data test'],
     ['UUID / GUID Generator', 'Generate UUIDs and GUIDs.', '/tools/uuid-generator', 'uuid guid id'],
     ['Password Generator', 'Strong random passwords.', '/tools/password-generator', 'password random secret'],
     ['Base64 Encoder', 'Encode and decode Base64 text.', '/tools/base64-generator', 'base64 encode decode'],
-    ['SHA-256 Hash', 'Hash text with SHA-256.', '/tools/hash-generator', 'sha256 sha hash checksum']]],
+    ['SHA-256 Hash', 'Hash text with SHA-256.', '/tools/hash-generator', 'sha256 sha hash checksum'],
+    ['JWT Decoder', 'Read a token\'s header, payload and expiry.', '/tools/jwt-decoder', 'jwt token decode bearer auth claims'],
+    ['URL Encoder', 'Percent-encode and decode text and URLs.', '/tools/url-encoder', 'url encode decode percent uri query']]],
   ['development', 'Development', [
-    ['Diff Checker', 'Compare two texts and see what changed.', '/tools/diffchecker', 'diff compare text']]],
+    ['Diff Checker', 'Compare two texts and see what changed.', '/tools/diffchecker', 'diff compare text'],
+    ['Regex Tester', 'Live matches and capture groups.', '/tools/regex-tester', 'regex regexp regular expression match test'],
+    ['Timestamp Converter', 'Unix epoch to dates and back.', '/tools/timestamp-converter', 'timestamp unix epoch date time convert'],
+    ['Time Zone Converter', 'UTC to any time zone and back.', '/tools/timezone-converter', 'timezone time zone utc gmt ist pst est convert dst'],
+    ['Cron Expression Builder', 'Read cron schedules in plain English.', '/tools/cron-expression', 'cron crontab schedule expression'],
+    ['Case Converter', 'camelCase, snake_case, kebab-case and more.', '/tools/case-converter', 'case camel snake kebab pascal convert']]],
 ];
 
 export const SITE_TOOLS: SiteTool[] = TOOL_GROUPS.flatMap(([, group, list]) =>

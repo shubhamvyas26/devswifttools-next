@@ -3,7 +3,7 @@ import { Footer } from '@/components/common/Footer';
 import { ArrowRight, ArrowUpRight } from '@/components/common/SiteIcons';
 import { PasteBox } from '@/components/home/PasteBox';
 import { CatalogueFilter } from '@/components/home/CatalogueFilter';
-import { TOOL_GROUPS, ISSUES_URL } from '@/data/site-tools';
+import { TOOL_GROUPS, ISSUES_URL, SITE_TOOLS } from '@/data/site-tools';
 
 import type { Metadata } from 'next';
 
@@ -104,7 +104,7 @@ export default function Home() {
               <p className="hero-sub">Paste JSON, YAML, SQL, CSV, XML, Markdown or Base64 below and it&apos;s detected and formatted on the spot. <b>Free, no account, nothing uploaded.</b></p>
             </div>
             <div className="cta">
-              <a className="btn btn-primary" href="#tools">Browse all 21 tools <ArrowRight /></a>
+              <a className="btn btn-primary" href="#tools">Browse all {SITE_TOOLS.length} tools <ArrowRight /></a>
               <Link className="btn btn-quiet" href="/docs">Docs</Link>
             </div>
           </div>
@@ -116,7 +116,7 @@ export default function Home() {
         <div className="wrap">
           <div className="sec-head">
             <div>
-              <h2 className="title" id="tools-title">All 21 tools, each one link away.</h2>
+              <h2 className="title" id="tools-title">All {SITE_TOOLS.length} tools, each one link away.</h2>
               <p>Grouped the way you&apos;d look for them. Every tool runs in your browser, the same as the box above.</p>
             </div>
             <CatalogueFilter />
@@ -182,19 +182,6 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="band" id="roadmap" aria-labelledby="roadmap-title">
-        <div className="wrap">
-          <div className="sec-head"><div>
-            <h2 className="title" id="roadmap-title">On the workbench.</h2>
-            <p>Being built now. They aren&apos;t ready to use yet, and they&apos;ll appear in the catalogue when they ship.</p>
-          </div></div>
-          <ul className="road">
-            <li><b>Resume Builder</b><p>Write and format a developer resume in the browser.</p><span className="meter" style={{ '--v': '65%' } as React.CSSProperties}><i></i>65% built</span></li>
-            <li><b>Crontab Generator</b><p>Build cron expressions and read them back in plain English.</p><span className="tag">In development</span></li>
-            <li><b>Color Palette Tool</b><p>Create and export color palettes for UI work.</p><span className="tag">In development</span></li>
-          </ul>
-        </div>
-      </section>
 
       <section className="close" id="feedback" aria-labelledby="feedback-title">
         <div className="wrap">

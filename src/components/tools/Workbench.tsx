@@ -75,3 +75,8 @@ export const bytes = (s: string) => {
   const n = new Blob([s]).size;
   return n > 1024 ? `${(n / 1024).toFixed(1)} KB` : `${n} B`;
 };
+
+/** The status chip at the start of a panel bar: empty, ready or error, announced to screen readers. */
+export function StateChip({ state, label }: { state: "empty" | "ready" | "error"; label: string }) {
+  return <span className="chip" data-state={state === "empty" ? undefined : state} role="status"><i className="dot" aria-hidden="true" />{label}</span>;
+}

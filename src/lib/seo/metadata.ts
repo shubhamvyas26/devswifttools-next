@@ -19,7 +19,7 @@ export const SITE_CONFIG = {
   name: 'DevSwiftTools',
   url: 'https://devswifttools.com',
   description:
-    'Privacy-first developer utilities: JSON/XML/YAML formatter, ATS-optimized resume builder, diff checker, base64 encoder/decoder, mock data generator, JSON to SQL converter. All processing in your browser.',
+    'Privacy-first developer utilities: JSON/XML/YAML formatters, JWT decoder, regex tester, diff checker, Base64, timestamp and cron tools, JSON to TypeScript and SQL converters, mock data generator. All processing in your browser.',
   keywords: [
     // Core brand
     'developer tools',
@@ -81,17 +81,6 @@ export const SITE_CONFIG = {
     'json sql converter',
     'json to sql converter online',
 
-    // Resume builder
-    'resume builder',
-    'cv builder',
-    'ats resume',
-    'ats-optimized resume',
-    'online resume builder',
-    'free resume builder',
-    'resume maker',
-    'cv maker',
-    'ats resume builder',
-    'best resume builder',
 
     // Features
     'offline tools',
@@ -378,28 +367,6 @@ export const TOOL_METADATA = {
     path: '/json-to-sql',
   },
 
-  resumeBuilder: {
-    title: 'ATS Resume Builder',
-    description:
-      'Build ATS-optimized resumes and CVs with AI-powered suggestions. Professional templates, real-time ATS analysis, keyword optimization. Free, privacy-first resume maker that helps you get hired.',
-    keywords: [
-      'resume builder',
-      'cv builder',
-      'ats resume',
-      'ats-optimized resume',
-      'resume maker',
-      'cv maker',
-      'online resume builder',
-      'free resume builder',
-      'resume template',
-      'cv template',
-      'professional resume',
-      'resume analyzer',
-      'ats resume builder',
-      'best resume builder',
-    ],
-    path: '/tools/resume',
-  },
 } as const;
 
 /* ============================================

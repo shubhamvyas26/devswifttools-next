@@ -645,3 +645,9 @@ html.light .dst{
 /* Visible per-tool guide, under the workbench */
 .dst .tool-guide{margin-top:96px}
 .dst .tool-guide h2{margin-top:0}
+
+/* Small inline fields inside a panel bar (regex pattern and flags) */
+.dst input.ctl.bar-field{height:30px;width:auto;border-radius:7px;font:400 13px var(--mono)}
+.dst .swatch{width:30px;height:30px;border-radius:7px;border:1px solid var(--line-2);flex:none}
+.dst select.ctl.bar-field{height:30px;width:auto;max-width:220px;border-radius:7px;font-size:13px}
+.dst .wb-label{font-size:12px;font-weight:600;color:var(--mute)}

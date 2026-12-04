@@ -197,44 +197,11 @@ export const JSON_TO_SQL_FAQS: FAQItem[] = [
   },
 ];
 
-export const RESUME_BUILDER_FAQS: FAQItem[] = [
-  {
-    question: 'What is an ATS-optimized resume?',
-    answer:
-      'An ATS-optimized resume is formatted to be easily read by Applicant Tracking Systems (ATS) that companies use to screen resumes. It uses proper formatting, keywords, and structure to pass ATS scans.',
-  },
-  {
-    question: 'Is this resume builder free?',
-    answer:
-      'Yes, DevSwiftTools resume builder is completely free. Create unlimited resumes with all features at no cost.',
-  },
-  {
-    question: 'Does the resume builder provide AI suggestions?',
-    answer:
-      'Yes, the builder includes AI-powered suggestions for improving your resume content, identifying weak phrases, missing metrics, and providing keyword optimization.',
-  },
-  {
-    question: 'Can I export my resume as PDF?',
-    answer:
-      'Yes, you can export your resume as PDF or HTML. Both formats are ATS-friendly and professionally formatted.',
-  },
-  {
-    question: 'Is my resume data private?',
-    answer:
-      'Yes, all resume data is stored locally in your browser. Nothing is sent to any server unless you explicitly export or share your resume.',
-  },
-  {
-    question: 'What makes this the best resume builder?',
-    answer:
-      'Our resume builder combines ATS optimization, AI-powered suggestions, real-time analysis, professional templates, and complete privacy - all for free. It\'s designed specifically for developers and tech professionals.',
-  },
-];
-
 export const HOME_PAGE_FAQS: FAQItem[] = [
   {
     question: 'What is DevSwiftTools?',
     answer:
-      'DevSwiftTools is a privacy-first platform offering free developer utilities including JSON/XML/YAML formatters, diff checker, base64 encoder, data generator, JSON to SQL converter, and ATS resume builder. All tools work client-side in your browser.',
+      'DevSwiftTools is a privacy-first platform offering free developer utilities including JSON/XML/YAML formatters, JWT decoder, regex tester, diff checker, Base64 encoder, timestamp and cron tools, data generator, and JSON to SQL and TypeScript converters. All tools work client-side in your browser.',
   },
   {
     question: 'Are all tools free to use?',
