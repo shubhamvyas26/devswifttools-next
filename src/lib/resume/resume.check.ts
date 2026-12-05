@@ -46,7 +46,7 @@ assert.ok(!JSON.stringify(toDoc(emptyResume('A4'))).includes('·'));
 const hb: Resume = {
   ...emptyResume('A4'),
   template: 'tech', enabled: ['projects', 'certifications'],
-  contact: { name: ' Sam ', headline: '', email: 'a@b.co', phone: '', location: 'Oslo', links: [{ label: 'x', url: '' }, { label: 'gh', url: 'https://github.com/sam/' }] },
+  contact: { name: ' Sam ', headline: '', email: 'a@b.co', phone: '555-0100', location: 'Oslo', links: [{ label: 'x', url: '' }, { label: 'gh', url: 'https://github.com/sam/' }] },
   data: {
     summary: 'One​ line.\n\n  \nSecond para.',
     experience: [
@@ -64,8 +64,9 @@ const hb: Resume = {
   },
 };
 const hd = toDoc(hb);
-assert.deepEqual(hd.contact, [{ text: 'a@b.co' }, { text: 'Oslo' }, { text: 'github.com/sam', url: 'https://github.com/sam/' }]);
+assert.deepEqual(hd.contact, [{ text: 'a@b.co' }, { text: '555-0100' }, { text: 'Oslo' }, { text: 'github.com/sam', url: 'https://github.com/sam/' }]);
 assert.equal(hd.name, 'Sam');
+assert.deepEqual(toDoc({ ...hb, contact: { ...hb.contact, email: ' ', phone: '', links: [] } }).contact, [{ text: 'Oslo' }]);
 const sec = (id: string) => hd.sections.find((s) => s.id === id)!.items;
 assert.deepEqual(sec('summary'), [{ k: 'para', text: 'One line.' }, { k: 'para', text: 'Second para.' }]);
 assert.deepEqual(sec('experience'), [
