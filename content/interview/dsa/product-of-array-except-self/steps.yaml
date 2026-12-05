@@ -3,31 +3,36 @@ brute:
     "2": Count the numbers. n is how many there are.
     "3": Start an empty answer list. It will get one product for each position.
     "4": Move i to the next position. Its number is the one we leave out this time.
-    "5": Start product at 1 for position {i}. Multiplying by 1 changes nothing, the way adding 0 changes nothing.
+    "5": Start before at 1. It will be the product of every number before position {i}. Multiplying by 1 changes nothing, the way adding 0 changes nothing.
     "6": Move j to the next position.
-    "7": j is {j} and i is {i}. Are they different positions?
-    "8": They are different, so multiply product, {product}, by {nums[j]}, the number at position {j}.
-    "9": "Add {product} to the end of answer. It is every number multiplied together except {nums[i]}."
-    "10": Return answer.
+    "7": Multiply before, {before}, by {nums[j]}, the number at position {j}.
+    "8": Start after at 1. It will be the product of every number after position {i}.
+    "9": Move j one position to the left, toward i.
+    "10": Multiply after, {after}, by {nums[j]}, the number at position {j}.
+    "11": "Multiply before, {before}, by after, {after}. That is every number except {nums[i]}, so add it to the end of answer."
+    "12": Return answer.
   moments:
     "3": Put i on the first position, 0. For each position, we will multiply every number except the one there.
-    "5": Put j on the first position, 0. j will visit every position, one by one.
-    "6": j and i are both {i}, the same position. This is the number we leave out, {nums[i]}, so skip it.
-    "16": "j has passed the last position. product is {product}: every number except {nums[i]} at position {i}."
-    "20": Put j back on the first position, 0, and go along the whole list again.
-    "24": j and i are both {i}, the same position. This is the number we leave out, {nums[i]}, so skip it.
-    "31": "j has passed the last position. product is {product}: every number except {nums[i]} at position {i}."
-    "35": Put j back on the first position, 0, and go along the whole list again.
-    "42": j and i are both {i}, the same position. This is the number we leave out, {nums[i]}, so skip it.
-    "46": "j has passed the last position. product is {product}: every number except {nums[i]} at position {i}."
-    "50": Put j back on the first position, 0, and go along the whole list again.
-    "60": j and i are both {i}, the same position. This is the number we leave out, {nums[i]}, so skip it.
-    "61": "j has passed the last position. product is {product}: every number except {nums[i]} at position {i}."
-    "63": i has passed the last position. Every position has its product in answer.
-    "65": The function returns {ret}. It walked the whole list once for every position, {n} × {n} visits of j.
+    "5": Nothing is before position 0, so there is nothing to multiply and before stays 1.
+    "7": Put j on the last position, {n - 1}. We multiply from the far end of the list back toward position {i}.
+    "13": The next position is {i}, the one we leave out, so stop. after is {after}, the product of every number after it.
+    "17": Put j on the first position, 0. We multiply from the start of the list up to position {i}.
+    "19": The next position is {i}, the one we leave out, so stop. before is {before}, the product of every number before it.
+    "21": Put j on the last position, {n - 1}. We multiply from the far end of the list back toward position {i}.
+    "25": The next position is {i}, the one we leave out, so stop. after is {after}, the product of every number after it.
+    "29": Put j on the first position, 0. We multiply from the start of the list up to position {i}.
+    "33": The next position is {i}, the one we leave out, so stop. before is {before}, the product of every number before it.
+    "35": Put j on the last position, {n - 1}. We multiply from the far end of the list back toward position {i}.
+    "37": The next position is {i}, the one we leave out, so stop. after is {after}, the product of every number after it.
+    "41": Put j on the first position, 0. We multiply from the start of the list up to position {i}.
+    "47": The next position is {i}, the one we leave out, so stop. before is {before}, the product of every number before it.
+    "49": Nothing is after the last position, so there is nothing to multiply and after stays 1.
+    "51": i has passed the last position. Every position has its product in answer.
+    "53": The function returns {ret}. For each of the {n} positions, it multiplied the other numbers from scratch.
   view:
     - { kind: array, var: nums, pointers: [i, j], label: numbers }
-    - { kind: value, var: product }
+    - { kind: value, var: before }
+    - { kind: value, var: after }
     - { kind: array, var: answer, label: answer }
 prefix:
   lines:

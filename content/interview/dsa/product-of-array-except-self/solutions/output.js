@@ -21,6 +21,7 @@ const cases = [
   [[-2, 3, -4], [-12, 8, -6]],
   [[-1, 1, 0, -3, 3], [0, 0, 9, 0, 0]],
   [[2, 2, 2], [4, 4, 4]],
+  [[0, ...Array(209).fill(30), 0], Array(211).fill(0)],
 ];
 for (const [nums, want] of cases) {
   const before = [...nums];

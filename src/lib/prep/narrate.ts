@@ -24,7 +24,10 @@ const SUM = /^(\w+)\s*([+-])\s*(\w+)$/;
 const num = (vars: Record<string, unknown>, s: string): number => {
   const m = SUM.exec(s.trim());
   if (m) return m[2] === '+' ? num(vars, m[1]) + num(vars, m[3]) : num(vars, m[1]) - num(vars, m[3]);
-  return /^-?\d+$/.test(s) ? Number(s) : (get(vars, s, s) as number);
+  if (/^-?\d+$/.test(s)) return Number(s);
+  const v = get(vars, s, s);
+  if (typeof v !== 'number') throw new Error(`${s} is not a number`);
+  return v;
 };
 
 function evalExpr(expr: string, vars: Record<string, unknown>): string {

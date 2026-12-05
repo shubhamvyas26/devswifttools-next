@@ -25,13 +25,13 @@ Each number is between −30 and 30. Zero is allowed, and so are negative number
 
 The problem also promises that the product of any prefix or suffix of `nums` fits in a 32-bit integer. A prefix is a run of numbers taken from the start of the list, like `[2, 3]`. A suffix is a run taken from the end, like `[4, 5]`. A 32-bit integer holds whole numbers from −2,147,483,648 to 2,147,483,647, about 2 billion either way. Every answer fits too, since the problem asks for the answers as 32-bit integers.
 
-This promise matters because the five languages behave differently when a number gets too big. Python's whole numbers grow as large as they need to, so they never overflow. Java's `int` is 32 bits and silently wraps around: one more than the largest `int` becomes the most negative one. In C++, overflowing an `int` is undefined behaviour, which means the language makes no promise at all about what the program does next. JavaScript stores every number as a 64-bit floating-point value, which holds whole numbers exactly up to about 9 × 10¹⁵. Go's `int` is 64 bits on today's 64-bit machines. With the promise, none of this can go wrong in the code below. Every product it builds is a prefix product, a suffix product, an answer, or, in the first approach, a prefix product with one number left out. Multiplying by a whole number other than 0 never makes a product smaller in size, so none of those partial products can be bigger than a product the promise already covers.
+This promise matters because the five languages behave differently when a number gets too big. Python's whole numbers grow as large as they need to, so they never overflow. Java's `int` is 32 bits and silently wraps around: one more than the largest `int` becomes the most negative one. In C++, overflowing an `int` is undefined behaviour, which means the language makes no promise at all about what the program does next. JavaScript stores every number as a 64-bit floating-point value, which holds whole numbers exactly up to about 9 × 10¹⁵. Go's `int` is 64 bits on today's 64-bit machines. The promise only covers prefix products, suffix products and the answers, so the code below is written so that every product it builds is one of those three. Then none of the problems above can happen. This rules out some code that looks just as natural, as the first approach shows.
 
 Finally, 100,000 numbers is a lot. An approach that does about n × n steps would make 10 billion multiplications here, so we need something that goes along the list only a few times.
 
 ### Why division is not allowed, and why it breaks anyway
 
-The first idea most people have is to multiply everything once and then divide. For `[2, 3, 4, 5]` the total is 120, and 120 ÷ 2 = 60, 120 ÷ 3 = 40, 120 ÷ 4 = 30, 120 ÷ 5 = 24. That is the right answer, in one pass over the list. The problem forbids division to make you find the idea in the approaches below, the one that splits each answer into a left part and a right part. That idea comes back in many other problems, so the rule is there to make you learn it.
+The first idea most people have is to multiply everything once and then divide. For `[2, 3, 4, 5]` the total is 120, and 120 ÷ 2 = 60, 120 ÷ 3 = 40, 120 ÷ 4 = 30, 120 ÷ 5 = 24. That is the right answer, in one pass over the list. The problem forbids division to make you find the idea in the approaches below, the one that splits each answer into a left part and a right part. The same idea comes back in other problems. Trapping Rain Water needs the tallest bar to the left and to the right of each position, and range sum queries add up any stretch of a list using running totals from the start. So the rule is there to make you learn it.
 
 Division also has a real flaw: zeros. Take `[1, 2, 0, 4]`. The total is 0. For positions 0, 1 and 3, dividing gives 0, which happens to be right, because the zero is among the other numbers. For position 2, the zero's own position, you would compute 0 ÷ 0. The true answer there is 1 × 2 × 4 = 8, but 0 ÷ 0 has no answer at all. Python raises a `ZeroDivisionError`, Java throws an `ArithmeticException`, Go stops the program with a panic, C++ is undefined behaviour again, and JavaScript quietly gives `NaN`, which means "not a number".
 
@@ -41,16 +41,18 @@ With two zeros, like `[0, 4, 0]`, every answer contains at least one zero, so ev
 
 ### Intuition
 
-Imagine four friends standing in a line, each holding a card: 2, 3, 4 and 5. To find the answer for the friend holding the 2, ask her to step out of the line, then multiply the cards of everyone still standing: 3 × 4 × 5 = 60. She steps back in, the friend holding the 3 steps out, and you multiply the cards of everyone still standing again. Do that once for each friend.
+Imagine four friends standing in a line, each holding a card: 2, 3, 4 and 5. To find the answer for the friend holding the 3, ask her to step forward out of the line. Multiply the cards of everyone to her left, starting from the front of the line: that is just 2. Then multiply the cards of everyone to her right, starting from the back of the line and walking toward her: 5, then 5 × 4 = 20. Her answer is 2 × 20 = 40. She steps back in, and you do the same for the next friend, from scratch.
 
-That is all this approach does. For each position, go along the whole list and multiply every number except the one at that position.
+That is all this approach does. For each position, multiply everything before it, then everything after it, and multiply the two results.
+
+The order of the walking matters, even though multiplication doesn't care about order. Walking from the front up to her, every product you hold is the product of a prefix, and walking from the back toward her, every product is the product of a suffix. The problem promises both of those fit in 32 bits. The more obvious way, one walk from the front to the back that skips her card, can break that promise. Take a valid list with a zero at each end and 209 thirties in between, `[0, 30, 30, …, 30, 0]`. Every prefix and suffix product is 0 and every answer is 0, so the input is allowed. But for position 0 that single walk skips the first zero and multiplies 30 × 30 × 30 and so on before it ever meets the second zero. Seven thirties already pass the 32-bit limit. Java and Go would wrap around and still end with 0 by luck, C++ would hit undefined behaviour, and JavaScript would reach infinity, and infinity × 0 is `NaN`. Stopping once the product hits 0 doesn't help, because the damage happens before the second zero is reached.
 
 ### Algorithm
 
 1. Start with an empty answer list.
-2. For each position `i`, start a product at 1.
-3. Go along every position `j` of the list. If `j` is not `i`, multiply the product by the number at `j`.
-4. Add the product to the end of the answer.
+2. For each position `i`, start `before` at 1 and multiply in every number from position 0 up to, but not including, `i`.
+3. Start `after` at 1 and multiply in every number from the last position down to, but not including, `i`.
+4. Add `before × after` to the end of the answer.
 5. When every position has its product, return the answer.
 
 ::trace{approach=brute}
@@ -59,18 +61,18 @@ That is all this approach does. For each position, go along the whole list and m
 
 ### Walkthrough on the example
 
-For position 0 we leave out the 2. The product starts at 1. j = 0 is the left-out position, so it is skipped. j = 1 multiplies in the 3, making 3. j = 2 multiplies in the 4, making 12. j = 3 multiplies in the 5, making 60. So `answer[0]` is 60.
+For position 0 we leave out the 2. Nothing is before it, so `before` stays 1. `after` starts at 1 and walks in from the end: 5, then 5 × 4 = 20, then 20 × 3 = 60. So `answer[0]` is 1 × 60 = 60.
 
-For position 1 we leave out the 3. The product goes 1, then 2 after the 2, skips the 3, then 8 after the 4 and 40 after the 5. `answer[1]` is 40.
+For position 1 we leave out the 3. `before` is 2. `after` goes 5, then 20, and stops at position 1. `answer[1]` is 2 × 20 = 40.
 
-Positions 2 and 3 work the same way and give 2 × 3 × 5 = 30 and 2 × 3 × 4 = 24. The answer is `[60, 40, 30, 24]`.
+For position 2, `before` goes 2, then 6, and `after` is 5, so `answer[2]` is 30. For position 3, `before` goes 2, 6, then 24, and nothing is after it, so `after` stays 1 and `answer[3]` is 24. The answer is `[60, 40, 30, 24]`.
 
-| Position i | Left out | Numbers multiplied | answer[i] |
-|---|---|---|---|
-| 0 | 2 | 3 × 4 × 5 | 60 |
-| 1 | 3 | 2 × 4 × 5 | 40 |
-| 2 | 4 | 2 × 3 × 5 | 30 |
-| 3 | 5 | 2 × 3 × 4 | 24 |
+| Position i | Left out | before | after | answer[i] |
+|---|---|---|---|---|
+| 0 | 2 | 1 | 3 × 4 × 5 = 60 | 60 |
+| 1 | 3 | 2 | 4 × 5 = 20 | 40 |
+| 2 | 4 | 2 × 3 = 6 | 5 | 30 |
+| 3 | 5 | 2 × 3 × 4 = 24 | 1 | 24 |
 
 ### How the code works
 
@@ -78,21 +80,23 @@ Line numbers are from the Python tab.
 
 Line 2 stores the length of the list in `n`, and line 3 starts `answer` as an empty list.
 
-Line 4 moves `i` through every position. Line 5 starts `product` at 1, not 0. Multiplying by 1 changes nothing, so the first number multiplied in goes through unchanged. Starting at 0 would be a bug: 0 times anything is 0, so every answer would come out as 0.
+Line 4 moves `i` through every position. Line 5 starts `before` at 1, not 0. Multiplying by 1 changes nothing, so the first number multiplied in goes through unchanged. Starting at 0 would be a bug: 0 times anything is 0, so every answer would come out as 0.
 
-Line 6 moves `j` through every position again, from the start, for each `i`. Line 7 checks that `j` is a different position from `i`, and only then does line 8 multiply the number at `j` into `product`. `product *= nums[j]` is short for `product = product * nums[j]`.
+Lines 6 and 7 multiply in the numbers before `i`. `range(i)` gives the positions 0 up to `i - 1`, so for `i = 0` it gives nothing and `before` stays 1. `before *= nums[j]` is short for `before = before * nums[j]`.
 
-Line 9 adds the finished product to the end of `answer`, and line 10 returns it once every position has had its turn.
+Lines 8 to 10 do the same for the numbers after `i`, walking from the end. `range(n - 1, i, -1)` counts down from the last position, `n - 1`, and stops before reaching `i`. The last −1 means "go down by one each time". Walking from the end is what keeps every value of `after` a suffix product, which the problem promises will fit.
 
-The other languages follow the same steps. Java makes `answer` as an array of `n` places up front and writes `answer[i] = product`, because Java arrays can't grow. C++ adds to a `vector` with `push_back`, JavaScript with `push`, and Go with `append`.
+Line 11 multiplies the two parts and adds the result to the end of `answer`. Line 12 returns it once every position has had its turn.
+
+The other languages follow the same steps. Java makes `answer` as an array of `n` places up front and writes `answer[i] = before * after`, because Java arrays can't grow. C++ adds to a `vector` with `push_back`, JavaScript with `push`, and Go with `append`.
 
 ### Why it's correct
 
-For each position `i`, the inner loop visits every position exactly once. It multiplies in every number except the one at `i`, which line 7 skips. That is word for word what `answer[i]` is supposed to be.
+For each position `i`, `before` multiplies every number at positions 0 to `i − 1`, and `after` every number at positions `i + 1` to `n − 1`. Together that is every position except `i`, each exactly once, which is word for word what `answer[i]` is supposed to be.
 
 ### Edge cases
 
-Zeros need no special handling here. For `[1, 2, 0, 4]`, when `i` is 2 the zero is the skipped number, so the product is 1 × 2 × 4 = 8. For every other position the zero gets multiplied in, so those answers are 0. The result is `[0, 0, 8, 0]`. With two zeros, like `[0, 4, 0]`, every product includes at least one zero, so the answer is `[0, 0, 0]`.
+Zeros need no special handling here. For `[1, 2, 0, 4]`, when `i` is 2 the zero is the left-out number, so `before` is 1 × 2 = 2, `after` is 4, and the answer is 8. For every other position the zero is in `before` or `after`, so those answers are 0. The result is `[0, 0, 8, 0]`. With two zeros, like `[0, 4, 0]`, every product includes at least one zero, so the answer is `[0, 0, 0]`.
 
 With only two numbers, like `[3, 7]`, each answer is just the other number: `[7, 3]`.
 
@@ -102,11 +106,11 @@ One JavaScript detail: −1 × 0 in JavaScript is −0, a zero with a minus sign
 
 ### Complexity
 
-Let `n` be the length of `nums`. For each of the `n` positions, the inner loop visits all `n` positions, so the time is O(n²), n × n. For 100,000 numbers that is 10 billion visits, which takes many seconds even in a fast language.
+Let `n` be the length of `nums`. For each of the `n` positions, the two inner loops together visit the other `n − 1` positions, so the time is O(n²), about n × n. For 100,000 numbers that is 10 billion visits, which takes many seconds even in a fast language.
 
-Apart from the answer list, the only memory used is `product`, `i` and `j`, a fixed amount however long the list is. That is O(1) extra space.
+Apart from the answer list, the only memory used is `before`, `after`, `i` and `j`, a fixed amount however long the list is. That is O(1) extra space.
 
-This approach repeats almost all its work. `answer[0]` multiplies 4 × 5, and `answer[1]` multiplies 4 × 5 all over again. The next approach works out each such piece once and shares it.
+This approach repeats almost all its work. `answer[0]` multiplies 5 × 4 into `after`, and `answer[1]` multiplies 5 × 4 all over again. The next approach works out each `before` and `after` once and keeps it.
 
 ## Approach 2: Products from the left and from the right
 
@@ -148,7 +152,7 @@ Multiplying them position by position gives 1 × 60 = 60, 2 × 20 = 40, 6 × 5 =
 
 Line numbers are from the Python tab.
 
-Line 3 makes `left` as a list of `n` ones. `[1] * n` repeats the one-item list `[1]` n times, which is safe here because each item is just a number.
+Line 3 makes `left` as a list of `n` ones. `[1] * n` repeats the one-item list `[1]` n times. That is safe for numbers, but `[[]] * n` would put the same inner list in every slot, so changing one would change them all.
 
 Line 4 starts `i` at 1, not 0, because `left[0]` must stay 1. Line 5 is the running product: the product of everything before position `i - 1`, times the number at `i - 1`, is the product of everything before position `i`. Each step does one multiplication and reuses the step before it.
 

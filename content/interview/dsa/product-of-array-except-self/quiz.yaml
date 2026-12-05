@@ -1,10 +1,10 @@
 - q: "In the first approach, what is answer[2] for nums = [1, 2, 0, 4]?"
   options:
     - 0, because the list has a zero in it and anything times 0 is 0
-    - 8, because j skips position 2, so the zero is never multiplied in
+    - 8, because neither loop reaches position 2, where the zero is
     - Nothing, because the code crashes when it divides by the zero
   answer: 1
-  why: "The zero sits at position 2, which is exactly the position the inner loop skips when i is 2. So product only ever sees 1, 2 and 4, and 1 × 2 × 4 = 8. The zero does make every other answer 0, but not this one. And there is no division anywhere in the code, so nothing can crash: the crash belongs to the divide-the-total idea, which the problem rules out."
+  why: "The zero sits at position 2, the one position both inner loops stop short of when i is 2. So before is 1 × 2 and after is 4, and 2 × 4 = 8. The zero does make every other answer 0, but not this one. And there is no division anywhere in the code, so nothing can crash: the crash belongs to the divide-the-total idea, which the problem rules out."
 - q: For nums = [2, 3, 4, 5], what does left[2] hold in the second approach?
   options:
     - 24, the product of 2, 3 and 4
@@ -14,8 +14,8 @@
   why: "left[i] is the product of the numbers before position i, not up to and including it, so left[2] covers positions 0 and 1: 2 × 3 = 6. 24 would include the 4 at position 2 itself, which is the one number answer[2] must leave out. And 4 is nums[2], which left never stores."
 - q: The last approach still makes a list of n numbers. Why do we say it uses O(1) extra space?
   options:
-    - Every solution has to hand back n numbers, so that list is the output, not extra memory
-    - It writes its results into nums, so the list it returns is not new memory
-    - Lists of whole numbers take so little room that they are treated as free
+    - Every solution must return those n numbers anyway
+    - It writes its results into nums, so no new list is made
+    - A list of whole numbers takes so little room that it is free
   answer: 0
   why: "The answer list is what the problem asks us to return, and any solution, fast or slow, needs it. Counting it would make every approach O(n) and hide the real difference: the second approach adds two more lists of n numbers, the last adds only suffix and i. The code never writes into nums, and the tests check that nums is unchanged. A list of 100,000 numbers is not free either: it takes at least 400 KB, 4 bytes for each 32-bit integer."

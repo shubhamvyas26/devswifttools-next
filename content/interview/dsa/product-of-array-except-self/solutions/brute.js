@@ -2,13 +2,15 @@ function productExceptSelf(nums) {
   const n = nums.length;
   const answer = [];
   for (let i = 0; i < n; i++) {
-    let product = 1;
-    for (let j = 0; j < n; j++) {
-      if (j !== i) {
-        product *= nums[j];
-      }
+    let before = 1;
+    for (let j = 0; j < i; j++) {
+      before *= nums[j];
     }
-    answer.push(product);
+    let after = 1;
+    for (let j = n - 1; j > i; j--) {
+      after *= nums[j];
+    }
+    answer.push(before * after);
   }
   return answer;
 }
@@ -22,6 +24,7 @@ const cases = [
   [[-2, 3, -4], [-12, 8, -6]],
   [[-1, 1, 0, -3, 3], [0, 0, 9, 0, 0]],
   [[2, 2, 2], [4, 4, 4]],
+  [[0, ...Array(209).fill(30), 0], Array(211).fill(0)],
 ];
 for (const [nums, want] of cases) {
   const before = [...nums];

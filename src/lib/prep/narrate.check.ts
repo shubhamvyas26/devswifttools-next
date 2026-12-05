@@ -13,4 +13,6 @@ assert.equal(fill('{len(seen)} {len(m)}', { seen: { $set: [1, 2, 3] }, m: { a: 1
 assert.throws(() => fill('{toString}', {}), /unknown name toString/);
 assert.equal(fill('{s[i - 1]} {strs[i - 1]} {i + 1} {i - i} {strs[i - 2:i - 1]}', v), '"l" "flow" 3 0 ["flower"]');
 assert.throws(() => fill('{i + nope}', v), /unknown name nope/);
+assert.throws(() => fill('{i + s}', v), /s is not a number/);
+assert.throws(() => fill('{strs[s]}', v), /s is not a number/);
 console.log('prep: narrate ok');

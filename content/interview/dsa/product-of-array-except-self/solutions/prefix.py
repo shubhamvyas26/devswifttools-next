@@ -20,6 +20,8 @@ CASES = [
     ([-2, 3, -4], [-12, 8, -6]),
     ([-1, 1, 0, -3, 3], [0, 0, 9, 0, 0]),
     ([2, 2, 2], [4, 4, 4]),
+    # Valid input (every prefix and suffix product is 0) whose middle product is far past 32 bits.
+    ([0] + [30] * 209 + [0], [0] * 211),
 ]
 for nums, want in CASES:
     before = list(nums)

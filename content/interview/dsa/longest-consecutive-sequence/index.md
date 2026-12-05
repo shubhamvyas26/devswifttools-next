@@ -96,7 +96,7 @@ Negative numbers need nothing special. Sorting puts −3 before −2 before −1
 
 Let `n` be the length of `nums`. Sorting takes O(n log n) time, where log n is roughly how many times you can halve `n` before reaching 1. The walk afterwards takes O(n). So the time is O(n log n). For 100,000 numbers, log₂ 100,000 is about 17, so the sort makes roughly 1.7 million comparisons.
 
-The sorted copy takes O(n) space in all five languages. The sort itself needs some working memory on top of that, from O(log n) to O(n) depending on the language. Sorting `nums` itself instead of a copy would save the O(n) copy, but it would change the caller's list.
+The sorted copy takes O(n) space in all five languages. The sort itself needs some working memory on top of that. Python's `sorted` and JavaScript's `sort` both use a method called TimSort, which can need up to O(n) more. Java's `Arrays.sort` on an `int[]`, C++'s `sort` and Go's `sort.Ints` usually need only O(log n). Sorting `nums` itself instead of a copy would save the O(n) copy, but it would change the caller's list.
 
 Sorting puts every number in order, but we never need the whole order. For each number we only need to know whether its neighbour, the number one more or one less, is in the list. That is a question a hash set answers in one step, which is what the next approach uses.
 
@@ -184,7 +184,7 @@ Negative numbers need nothing special. For −1, the start check asks about −2
 
 ### Complexity
 
-Let `n` be the length of `nums`. Building the set takes O(n) time on average. As shown above, the loop then asks at most 3n questions of the set, and each question takes a fixed number of steps on average, so the time is O(n). For 100,000 numbers that is at most about 300,000 questions. The "on average" comes from the hash set: if many numbers landed in the same spot inside it, a question could take longer, and [Hash maps and sets](/interview/dsa/hash-maps-and-sets) explains when that happens.
+Let `n` be the length of `nums`. Building the set takes O(n) time on average. As shown above, the loop then asks at most 3u questions of the set, where `u`, the number of different values, is at most `n`. Each question takes a fixed number of steps on average, so the time is O(n). For 100,000 numbers that is at most about 300,000 questions. The "on average" comes from the hash set: if many numbers landed in the same spot inside it, a question could take longer, and [Hash maps and sets](/interview/dsa/hash-maps-and-sets) explains when that happens.
 
 The extra space is O(n), for the set.
 
