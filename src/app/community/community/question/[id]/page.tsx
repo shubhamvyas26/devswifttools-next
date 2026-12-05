@@ -206,8 +206,8 @@ export default async function QuestionDetailPage({
     <QuestionDetailClient
       question={transformedQuestion}
       relatedTopics={relatedTopics}
-      nextQuestionUrl={nextQuestion ? `/interview/community/question/${nextQuestion.id}` : undefined}
-      prevQuestionUrl={prevQuestion ? `/interview/community/question/${prevQuestion.id}` : undefined}
+      nextQuestionUrl={nextQuestion ? `/community/community/question/${nextQuestion.id}` : undefined}
+      prevQuestionUrl={prevQuestion ? `/community/community/question/${prevQuestion.id}` : undefined}
       currentProgress={progress}
     />
   )

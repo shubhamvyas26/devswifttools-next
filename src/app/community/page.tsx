@@ -68,8 +68,8 @@ export default function InterviewHomePage() {
         claim="Real interviews, round by round, and the concepts behind each question."
         actions={
           <>
-            <Link className="btn btn-quiet" href="/interview/community/question/new">Post a question</Link>
-            <Link className="btn btn-primary" href="/interview/community">Browse questions</Link>
+            <Link className="btn btn-quiet" href="/community/community/question/new">Post a question</Link>
+            <Link className="btn btn-primary" href="/community/community">Browse questions</Link>
           </>
         }
       />

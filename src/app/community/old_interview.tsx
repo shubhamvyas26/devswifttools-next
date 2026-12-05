@@ -119,14 +119,14 @@ export default async function InterviewHomePage() {
           </p>
           <div className="flex flex-wrap justify-center gap-4">
             <Link
-              href="/interview/community"
+              href="/community/community"
               className="inline-flex items-center gap-2 px-6 py-3 bg-white text-indigo-600 font-semibold rounded-lg hover:bg-gray-100 transition-colors shadow-lg"
             >
               Browse Questions
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
-              href="/interview/community/question/new"
+              href="/community/community/question/new"
               className="inline-flex items-center gap-2 px-6 py-3 bg-transparent border-2 border-white text-white font-semibold rounded-lg hover:bg-white/10 transition-colors"
             >
               Share a Question

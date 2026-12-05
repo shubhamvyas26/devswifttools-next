@@ -134,14 +134,14 @@ export default async function ModerationPage({
   return (
     <PageFrame>
       <PageHead
-        crumbs={[{ href: '/interview', label: 'Interview board' }, { href: '/interview/moderation', label: 'Moderation' }]}
+        crumbs={[{ href: '/community', label: 'Interview board' }, { href: '/community/moderation', label: 'Moderation' }]}
         title="Moderation"
         claim={`Review what the community submits before it goes live. Signed in as ${user.name || 'an admin'}.`}
       />
 
       <nav className="seg" aria-label="Filter by status" style={{ marginTop: 40 }}>
         {views.map((v) => (
-          <Link key={v.id} href={`/interview/moderation?status=${v.id}`} aria-current={status === v.id ? 'page' : undefined}>
+          <Link key={v.id} href={`/community/moderation?status=${v.id}`} aria-current={status === v.id ? 'page' : undefined}>
             {v.label} <small style={{ fontFamily: 'var(--mono)', fontWeight: 500, color: 'var(--dim)' }}>{v.count}</small>
           </Link>
         ))}
@@ -170,7 +170,7 @@ export default async function ModerationPage({
                       {q.author_name || 'Anonymous'} · {formatDistanceToNow(new Date(q.created_at * 1000), { addSuffix: true })}
                     </span>
                     <span className="wb-group">
-                      <Link className="wb-btn" href={`/interview/community/question/${q.id}`}>Open</Link>
+                      <Link className="wb-btn" href={`/community/community/question/${q.id}`}>Open</Link>
                       {q.status === 'pending' && <ModerationActions questionId={q.id} />}
                     </span>
                   </div>
@@ -188,7 +188,7 @@ export default async function ModerationPage({
       {totalPages > 1 && (
         <nav className="wb-group" aria-label="Pages" style={{ marginTop: 40, flexWrap: 'wrap' }}>
           {Array.from({ length: Math.min(totalPages, 10) }, (_, i) => i + 1).map((p) => (
-            <Link key={p} href={`/interview/moderation?status=${status}&page=${p}`} className="chip" aria-current={p === page ? 'page' : undefined} aria-pressed={p === page}>{p}</Link>
+            <Link key={p} href={`/community/moderation?status=${status}&page=${p}`} className="chip" aria-current={p === page ? 'page' : undefined} aria-pressed={p === page}>{p}</Link>
           ))}
         </nav>
       )}

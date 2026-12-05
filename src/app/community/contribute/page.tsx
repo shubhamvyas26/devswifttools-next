@@ -11,7 +11,7 @@ export default async function ContributePage() {
   const user = await getCurrentUser()
 
   if (!user) {
-    redirect('/interview/community')
+    redirect('/community/community')
   }
 
   return <ContributorClient user={user} />

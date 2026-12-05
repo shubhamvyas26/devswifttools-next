@@ -35,7 +35,7 @@ export default function CommunityClient({ groupedQuestions }: CommunityClientPro
           <ul className="list">
             {questions.map((q) => (
               <li key={q.id}>
-                <Link href={`/interview/community/question/${q.id}`} className="qrow">
+                <Link href={`/community/community/question/${q.id}`} className="qrow">
                   <span>
                     <h3>{q.title}</h3>
                     <span className="meta-line">

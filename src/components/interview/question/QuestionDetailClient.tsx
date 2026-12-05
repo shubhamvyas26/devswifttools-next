@@ -41,9 +41,9 @@ export default function QuestionDetailClient({ question, relatedTopics, nextQues
     <PageFrame>
       <PageHead
         crumbs={[
-          { href: '/interview', label: 'Interview board' },
-          { href: '/interview/community', label: 'Community questions' },
-          { href: `/interview/community/question/${question.id}`, label: question.subtopic_name },
+          { href: '/community', label: 'Interview board' },
+          { href: '/community/community', label: 'Community questions' },
+          { href: `/community/community/question/${question.id}`, label: question.subtopic_name },
         ]}
         title={question.title}
         actions={<CopyButton className="btn btn-quiet" label="Copy link" text={`https://devswifttools.com/interview/community/question/${question.id}`} />}

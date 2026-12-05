@@ -123,10 +123,10 @@ export default function ContributorClient({ user }: ContributorClientProps) {
   return (
     <PageFrame>
       <PageHead
-        crumbs={[{ href: '/interview', label: 'Interview board' }, { href: '/interview/contribute', label: 'My contributions' }]}
+        crumbs={[{ href: '/community', label: 'Interview board' }, { href: '/community/contribute', label: 'My contributions' }]}
         title="My contributions"
         claim={user.name ? `Questions you have posted, ${user.name.split(' ')[0]}, and where each one stands.` : 'Questions you have posted, and where each one stands.'}
-        actions={<Link className="btn btn-primary" href="/interview/community/question/new">Post a question</Link>}
+        actions={<Link className="btn btn-primary" href="/community/community/question/new">Post a question</Link>}
       />
 
       <div className="q-search">
@@ -147,7 +147,7 @@ export default function ContributorClient({ user }: ContributorClientProps) {
         <ul className="list" style={{ marginTop: 32 }}>
           {filteredQuestions.map((q) => (
             <li key={q.id}>
-              <Link href={`/interview/community/question/${q.id}`} className="qrow">
+              <Link href={`/community/community/question/${q.id}`} className="qrow">
                 <span>
                   <h3>{q.title}</h3>
                   <span className="meta-line">
@@ -175,7 +175,7 @@ export default function ContributorClient({ user }: ContributorClientProps) {
           </p>
           <p style={{ marginTop: 16 }}>
             {questions.length === 0
-              ? <Link className="btn btn-primary" href="/interview/community/question/new">Post your first question</Link>
+              ? <Link className="btn btn-primary" href="/community/community/question/new">Post your first question</Link>
               : <button type="button" className="btn btn-quiet" onClick={() => { setActiveTab('all'); setSearchQuery('') }}>Show all</button>}
           </p>
         </div>

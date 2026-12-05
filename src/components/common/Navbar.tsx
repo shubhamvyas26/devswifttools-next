@@ -32,7 +32,7 @@ type Block = { label: string; hits: Hit[] };
 const PAGES: Hit[] = [
   { name: "All tools", href: "/#tools", sub: "Every tool, by category" },
   { name: "Knowledge Hub", href: "/blogs", sub: "Engineering articles" },
-  { name: "Interview", href: "/interview", sub: "Community interview questions" },
+  { name: "Interview prep", href: "/interview", sub: "DSA, LLD, HLD and more" },
   { name: "Resume builder", href: "/tools/resume-builder", sub: "ATS-friendly resumes, PDF and Word" },
   { name: "Diffchecker", href: "/tools/diffchecker", sub: "Compare two texts side by side" },
   { name: "Docs", href: "/docs", sub: "How the tools work" },

@@ -11,9 +11,9 @@ export default function NewQuestionPage() {
     <PageFrame>
       <PageHead
         crumbs={[
-          { href: '/interview', label: 'Interview board' },
-          { href: '/interview/community', label: 'Community questions' },
-          { href: '/interview/community/question/new', label: 'Post a question' },
+          { href: '/community', label: 'Interview board' },
+          { href: '/community/community', label: 'Community questions' },
+          { href: '/community/community/question/new', label: 'Post a question' },
         ]}
         title="Post a question"
         claim="Share a question you were asked. An answer is optional; Markdown and code blocks work."

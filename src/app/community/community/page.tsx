@@ -187,19 +187,19 @@ export default async function CommunityPage({
     if (params.topic) u.set('topic', params.topic)
     if (params.difficulty) u.set('difficulty', params.difficulty)
     if (params.subtopic) u.set('subtopic', params.subtopic)
-    return `/interview/community?${u.toString()}`
+    return `/community/community?${u.toString()}`
   }
 
   return (
     <PageFrame>
       <PageHead
-        crumbs={[{ href: '/interview', label: 'Interview board' }, { href: '/interview/community', label: 'Community questions' }]}
+        crumbs={[{ href: '/community', label: 'Interview board' }, { href: '/community/community', label: 'Community questions' }]}
         title="Community questions"
         claim="Questions developers were asked in real interviews, grouped by topic and answered together."
-        actions={<Link className="btn btn-primary" href="/interview/community/question/new">Post a question</Link>}
+        actions={<Link className="btn btn-primary" href="/community/community/question/new">Post a question</Link>}
       />
 
-      <form action="/interview/community" role="search" className="q-search">
+      <form action="/community/community" role="search" className="q-search">
         <label className="sr" htmlFor="q">Search questions</label>
         <input id="q" name="q" type="search" className="ctl" defaultValue={searchQuery || ''} placeholder="Search questions: LRU cache, sharding, React hooks…" />
         <button type="submit" className="btn btn-quiet">Search</button>
@@ -214,8 +214,8 @@ export default async function CommunityPage({
           <p style={{ marginTop: 4 }}>{filtered ? 'Try fewer words, or clear the filters.' : 'Be the first to share a question you were asked.'}</p>
           <p style={{ marginTop: 20 }}>
             {filtered
-              ? <Link className="btn btn-quiet" href="/interview/community">Clear search</Link>
-              : <Link className="btn btn-primary" href="/interview/community/question/new">Post a question</Link>}
+              ? <Link className="btn btn-quiet" href="/community/community">Clear search</Link>
+              : <Link className="btn btn-primary" href="/community/community/question/new">Post a question</Link>}
           </p>
         </div>
       )}
