@@ -8,9 +8,10 @@ import { Workbench, StateChip } from '@/components/tools/Workbench';
 import { Tabs } from '@/components/tools/Tabs';
 import { urlEncode, urlDecode } from '@/lib/tools/devtools';
 
-export default function UrlEncoderTool() {
+/** `start` and `title` let an alias page (url-decoder) open in the other direction under its own name. */
+export default function UrlEncoderTool({ start = 'encode', title = 'URL Encoder / Decoder' }: { start?: 'encode' | 'decode'; title?: string }) {
   const [input, setInput] = useState('');
-  const [mode, setMode] = useState<'encode' | 'decode'>('encode');
+  const [mode, setMode] = useState<'encode' | 'decode'>(start);
   const r = useMemo(() => {
     if (!input) return null;
     try { return { ok: true, text: mode === 'encode' ? urlEncode(input) : urlDecode(input) }; }
@@ -19,7 +20,7 @@ export default function UrlEncoderTool() {
 
   return (
     <>
-      <ToolHeader title="URL Encoder / Decoder" description="Percent-encode and decode text" onSample={() => { setMode('decode'); setInput('https://example.com/search?q=caf%C3%A9%20au%20lait&lang=en&page=2'); }} />
+      <ToolHeader title={title} description="Percent-encode and decode text" onSample={() => { setMode('decode'); setInput('https://example.com/search?q=caf%C3%A9%20au%20lait&lang=en&page=2'); }} />
       <Workbench
         bar={
           <>

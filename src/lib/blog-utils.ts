@@ -51,7 +51,6 @@ export function getAllBlogs(): BlogStructure {
   const topics = fs.readdirSync(blogsDirectory)
 
   topics.forEach((topic) => {
-    console.log('Processing topic:', topic)
 
     const topicPath = path.join(blogsDirectory, topic)
     const stat = fs.statSync(topicPath)
@@ -138,7 +137,6 @@ export function getAllBlogs(): BlogStructure {
         })
       }
     })
-    console.log('Structure after topic', topic, ':', structure)
   })
 
   return structure
@@ -203,7 +201,6 @@ export function getAllBlogPaths() {
   const topics = fs.readdirSync(blogsDirectory)
 
   topics.forEach((topic) => {
-    console.log('Processing topic:', topic)
     const topicPath = path.join(blogsDirectory, topic)
     const stat = fs.statSync(topicPath)
 
@@ -322,4 +319,15 @@ export function extractHeadings(content: string) {
   }
 
   return headings
+}
+
+let articleIndex: [title: string, href: string, topic: string][] | null = null;
+/** Every article as [title, href, topic], for site search. Built once per server process. */
+export function getArticleIndex() {
+  if (articleIndex) return articleIndex;
+  const all = getAllBlogs(), out: [string, string, string][] = [];
+  for (const [topic, cats] of Object.entries(all))
+    for (const [category, posts] of Object.entries(cats))
+      for (const p of posts) out.push([p.title, `/blogs/${topic}/${category}/${p.slug}`, formatName(topic)]);
+  return (articleIndex = out);
 }

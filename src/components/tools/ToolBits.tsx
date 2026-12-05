@@ -1,0 +1,251 @@
+"use client";
+/* eslint-disable @next/next/no-img-element -- results are blob: URLs, which next/image cannot optimise */
+
+/** Building blocks for registry tools: typed option fields, the output pane (code / preview / download), file drop and results. */
+
+import { useEffect, useMemo, useState } from "react";
+import type { Arg, FileOut } from "@/lib/tools/types";
+import { takeHandoff } from "@/lib/tools/handoff";
+import { CopyButton } from "../formatters/EditorLayout";
+
+export function saveBlob(blob: Blob, name: string) {
+  const url = URL.createObjectURL(blob);
+  const a = Object.assign(document.createElement("a"), { href: url, download: name });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+export const fmtBytes = (n: number) => (n >= 1048576 ? `${(n / 1048576).toFixed(2)} MB` : n >= 1024 ? `${(n / 1024).toFixed(1)} KB` : `${n} B`);
+
+/** One option control. Values are always strings so every tool reads its options the same way. */
+export function ArgField({ arg: [label, , kind = "text"], value, onChange, id, inBar }: { arg: Arg; value: string; onChange: (v: string) => void; id: string; inBar?: boolean }) {
+  const cls = `ctl${inBar ? " bar-field" : ""}`;
+  let control: React.ReactNode;
+  if (kind.startsWith("select:")) {
+    control = (
+      <select id={id} className={cls} value={value} onChange={(e) => onChange(e.target.value)}>
+        {kind.slice(7).split("|").map((o) => <option key={o} value={o}>{o}</option>)}
+      </select>
+    );
+  } else if (kind.startsWith("range:")) {
+    const [min, max, step = "1"] = kind.slice(6).split(":");
+    control = (
+      <span className="range">
+        <input id={id} type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(e.target.value)} />
+        <output htmlFor={id}>{value}</output>
+      </span>
+    );
+  } else if (kind === "check") {
+    control = <input id={id} type="checkbox" className="chk" checked={value === "1"} onChange={(e) => onChange(e.target.checked ? "1" : "")} />;
+  } else if (kind === "color") {
+    control = (
+      <span className="color-field">
+        <input id={id} type="color" value={/^#[\da-f]{6}$/i.test(value) ? value : "#000000"} onChange={(e) => onChange(e.target.value)} aria-label={label} />
+        <input className={cls} value={value} spellCheck={false} onChange={(e) => onChange(e.target.value)} aria-label={`${label} (hex)`} size={8} />
+      </span>
+    );
+  } else if (kind === "textarea") {
+    control = <textarea id={id} className="ctl area" rows={4} value={value} spellCheck={false} onChange={(e) => onChange(e.target.value)} />;
+  } else {
+    control = (
+      <input
+        id={id}
+        className={cls}
+        type={kind === "number" ? "number" : "text"}
+        inputMode={kind === "number" ? "decimal" : undefined}
+        value={value}
+        spellCheck={false}
+        autoComplete="off"
+        size={inBar ? Math.max(4, Math.min(28, value.length + 2)) : undefined}
+        onChange={(e) => onChange(e.target.value)}
+      />
+    );
+  }
+  if (inBar) return <span className="bar-arg"><label htmlFor={id} className="wb-label">{label}</label>{control}</span>;
+  return <label className="field" htmlFor={id}><span>{label}</span>{control}</label>;
+}
+
+/** All options as one form pane (calculators, generators with many settings). */
+export function FormPane({ args, values, set, title = "Options", children }: { args: Arg[]; values: string[]; set: (i: number, v: string) => void; title?: string; children?: React.ReactNode }) {
+  return (
+    <div className="pane">
+      <div className="pane-head"><b>{title}</b></div>
+      <div className="pane-body"><div className="fields form-pad">
+        {args.map((a, i) => <ArgField key={a[0]} arg={a} id={`arg-${i}`} value={values[i]} onChange={(v) => set(i, v)} />)}
+        {children}
+      </div></div>
+    </div>
+  );
+}
+
+/** Rasterise an SVG string to PNG at the given width (height follows the SVG's aspect ratio); a negative width means the SVG's own size. */
+export async function svgToPng(svg: string, w: number): Promise<Blob> {
+  const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const ratio = img.naturalHeight && img.naturalWidth ? img.naturalHeight / img.naturalWidth : 1;
+    const width = w < 0 ? img.naturalWidth || 1024 : w;
+    const c = Object.assign(document.createElement("canvas"), { width, height: Math.round(width * ratio) });
+    c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
+    return await new Promise<Blob>((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error("PNG export failed"))), "image/png"));
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+/** Output with an optional preview frame and file download. Preview frames are sandboxed: no same-origin access, scripts only when asked. */
+export function OutputPane({ value, label, placeholder, preview, scripts, download, png }: { value: string; label: string; placeholder: string; preview?: string; scripts?: boolean; download?: [string, string]; png?: number }) {
+  const [view, setView] = useState<"preview" | "code">("preview");
+  const showPreview = preview !== undefined && view === "preview";
+  return (
+    <div className="pane">
+      <div className="pane-head">
+        {preview !== undefined ? (
+          <span role="tablist" aria-label="Output view" style={{ display: "contents" }}>
+            <button type="button" role="tab" className="v" aria-selected={view === "preview"} onClick={() => setView("preview")}>Preview</button>
+            <button type="button" role="tab" className="v" aria-selected={view === "code"} onClick={() => setView("code")}>{label}</button>
+          </span>
+        ) : <b>{label}</b>}
+        <span className="meta">
+          {png && <button type="button" className="wb-btn" disabled={!value.trim().startsWith("<svg")} onClick={async () => saveBlob(await svgToPng(value, png), (download?.[0] ?? "image.svg").replace(/\.\w+$/, "") + ".png")}>PNG</button>}
+          {download && <button type="button" className="wb-btn" disabled={!value} onClick={() => saveBlob(new Blob([value], { type: download[1] }), download[0])}>{png ? "SVG" : "Download"}</button>}
+          <CopyButton text={value} />
+        </span>
+      </div>
+      <div className="pane-body">
+        {showPreview && value ? (
+          <iframe className="preview-frame" title={`${label} preview`} sandbox={scripts ? "allow-scripts allow-modals" : ""} srcDoc={preview} />
+        ) : value ? (
+          <textarea key="out" className="fresh" value={value} readOnly aria-label={label} spellCheck={false} />
+        ) : (
+          <div className="pane-empty">{placeholder}</div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Files inside dropped folders, with their folder path kept in webkitRelativePath (as the folder picker does). */
+async function walk(items: DataTransferItemList): Promise<File[]> {
+  const out: File[] = [];
+  const visit = async (e: FileSystemEntry): Promise<void> => {
+    if (e.isFile) {
+      const f = await new Promise<File>((ok, no) => (e as FileSystemFileEntry).file(ok, no));
+      out.push(Object.defineProperty(f, "webkitRelativePath", { value: e.fullPath.replace(/^\//, "") }));
+    } else if (e.isDirectory) {
+      const r = (e as FileSystemDirectoryEntry).createReader();
+      // readEntries returns at most ~100 entries per call
+      for (let batch = await new Promise<FileSystemEntry[]>((ok, no) => r.readEntries(ok, no)); batch.length; batch = await new Promise<FileSystemEntry[]>((ok, no) => r.readEntries(ok, no))) {
+        for (const c of batch) await visit(c);
+      }
+    }
+  };
+  for (const e of Array.from(items).map((i) => i.webkitGetAsEntry()).filter((e): e is FileSystemEntry => !!e)) await visit(e);
+  return out;
+}
+
+/** Drop zone + file list. directory: also take folders (picker and drop). */
+export function FileDrop({ files, setFiles, accept, multiple, hint, directory }: { files: File[]; setFiles: (f: File[]) => void; accept: string; multiple?: boolean; hint?: string; directory?: boolean }) {
+  const [over, setOver] = useState(false);
+  // files dropped on the landing page arrive here; empty (and a no-op) on a normal visit
+  useEffect(() => { const got = takeHandoff(accept, multiple); if (got.length) setFiles(got); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const add = (list: FileList | File[] | null) => {
+    if (!list?.length) return;
+    const picked = Array.from(list);
+    setFiles(multiple ? [...files, ...picked] : picked.slice(0, 1));
+  };
+  const input = <input type="file" accept={accept} multiple={multiple} onChange={(e) => { add(e.target.files); e.target.value = ""; }} />;
+  const folder = directory && <label className="wb-btn">Choose a folder<input type="file" {...{ webkitdirectory: "" }} onChange={(e) => { add(e.target.files); e.target.value = ""; }} /></label>;
+  return (
+    <div
+      className={`drop${over ? " over" : ""}${files.length ? " has" : ""}`}
+      onDragOver={(e) => { e.preventDefault(); setOver(true); }}
+      onDragLeave={() => setOver(false)}
+      onDrop={(e) => { e.preventDefault(); setOver(false); if (directory) walk(e.dataTransfer.items).then(add); else add(e.dataTransfer.files); }}
+    >
+      {files.length ? (
+        <>
+          <ul className="file-list">
+            {files.map((f, i) => (
+              <li key={`${f.name}-${i}`}>
+                <b title={f.name}>{f.name}</b><span>{fmtBytes(f.size)}</span>
+                {multiple && i > 0 && <button type="button" className="wb-btn ghost" aria-label={`Move ${f.name} up`} onClick={() => { const n = [...files]; [n[i - 1], n[i]] = [n[i], n[i - 1]]; setFiles(n); }}>↑</button>}
+                <button type="button" className="wb-btn ghost" aria-label={`Remove ${f.name}`} onClick={() => setFiles(files.filter((_, j) => j !== i))}>✕</button>
+              </li>
+            ))}
+          </ul>
+          <div className="drop-actions">
+            <label className="wb-btn">{multiple ? "Add files" : "Replace file"}{input}</label>
+            {folder}
+            <button type="button" className="wb-btn ghost" onClick={() => setFiles([])}>Clear</button>
+          </div>
+        </>
+      ) : (
+        <label className="drop-empty">
+          <b>Drop {multiple ? "files" : "a file"} here, or click to choose</b>
+          <span>{hint ?? accept.replace(/,/g, ", ")} · opened in this tab, never uploaded</span>
+          {input}
+        </label>
+      )}
+      {!files.length && folder && <div className="drop-actions">{folder}</div>}
+    </div>
+  );
+}
+
+/** Results of a file tool: previews by type, per-file download, and a ZIP of everything. */
+export function FileResults({ files, text, busy, err }: { files: FileOut[]; text?: string; busy: boolean; err?: string }) {
+  const urls = useMemo(() => files.map((f) => URL.createObjectURL(f.blob)), [files]);
+  useEffect(() => () => urls.forEach((u) => URL.revokeObjectURL(u)), [urls]);
+  const zip = async () => {
+    const { zipSync } = await import("fflate");
+    const used = new Map<string, number>();
+    const entries: Record<string, Uint8Array> = {};
+    for (const f of files) {
+      const n = used.get(f.name) ?? 0;
+      used.set(f.name, n + 1);
+      entries[n ? f.name.replace(/(\.[^.]+)?$/, `-${n}$1`) : f.name] = new Uint8Array(await f.blob.arrayBuffer());
+    }
+    saveBlob(new Blob([zipSync(entries, { level: 0 }) as BlobPart], { type: "application/zip" }), "devswifttools-files.zip");
+  };
+  return (
+    <div className="pane">
+      <div className="pane-head">
+        <b>Result</b>
+        <span className="meta">
+          {text && <CopyButton text={text} />}
+          {files.length > 1 && <button type="button" className="wb-btn primary" onClick={zip}>Download all (.zip)</button>}
+        </span>
+      </div>
+      <div className="pane-body">
+        {err ? <div className="pane-empty problem"><p>{err}</p></div>
+          : busy && !files.length && !text ? <div className="pane-empty">Working…</div>
+          : !files.length && !text ? <div className="pane-empty">Results appear here. Everything runs in this tab.</div>
+          : (
+            <div className="results">
+              {text && <pre className="result-text">{text}</pre>}
+              {files.map((f, i) => {
+                const t = f.blob.type;
+                return (
+                  <figure key={i} className="result">
+                    {t.startsWith("image/") ? <img src={urls[i]} alt={f.name} />
+                      : t.startsWith("audio/") ? <audio controls src={urls[i]} />
+                      : t.startsWith("video/") ? <video controls src={urls[i]} />
+                      : t === "application/pdf" ? <iframe title={f.name} src={urls[i]} />
+                      : null}
+                    <figcaption>
+                      <span><b title={f.name}>{f.name}</b><small>{fmtBytes(f.blob.size)}{f.note ? ` · ${f.note}` : ""}</small></span>
+                      <button type="button" className="wb-btn" onClick={() => saveBlob(f.blob, f.name)}>Download</button>
+                    </figcaption>
+                  </figure>
+                );
+              })}
+            </div>
+          )}
+      </div>
+    </div>
+  );
+}

@@ -1,5 +1,5 @@
 import { MetadataRoute } from 'next';
-import { SITE_TOOLS } from '@/data/site-tools';
+import { SITE_TOOLS, TOOL_GROUPS, categoryHref } from '@/data/site-tools';
 
 // Canonical pages only: the catalogue (SITE_TOOLS) is the source of truth for tool URLs.
 // /settings is excluded because robots.txt blocks it.
@@ -20,6 +20,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page('/about', 0.5, 'monthly'),
     page('/privacy', 0.3, 'yearly'),
     page('/terms', 0.3, 'yearly'),
-    ...SITE_TOOLS.map((t) => page(t.href, 0.9, 'monthly')),
+    ...TOOL_GROUPS.map((g) => page(categoryHref(g.id), 0.7, 'weekly')),
+    ...SITE_TOOLS.map((t) => page(t.href, t.alias ? 0.6 : 0.9, 'monthly')),
   ];
 }

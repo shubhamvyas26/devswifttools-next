@@ -4,6 +4,7 @@ import "./globals.css";
 import "./site.css";
 import { Providers } from "./providers";
 import { Navbar } from "@/components/common/Navbar";
+import { getArticleIndex } from "@/lib/blog-utils";
 import { StructuredData } from "@/components/seo/StructuredData";
 import { ToastContainer } from "@/components/common/ToastContainer";
 import { Analytics } from "@vercel/analytics/next";
@@ -206,7 +207,7 @@ export default function RootLayout({
         className={`${inter.variable} ${audiowide.variable} antialiased selection:bg-indigo-500/40 bg-slate-50 dark:bg-[#0B1120] text-slate-900 dark:text-slate-100 transition-all duration-500`}
       >
         <Providers>
-          <Navbar />
+          <Navbar articles={getArticleIndex()} />
           <main>{children}</main>
           <Analytics />
           <SpeedInsights />

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { SITE_TOOLS } from '@/data/site-tools';
 import { SITE_CONFIG, generateToolMetadata, generateToolSchema, generateFAQSchema } from './metadata';
-import { TOOL_GUIDES } from '@/data/tool-guides';
+import { TOOL_GUIDES, LOCAL } from '@/data/tool-guides';
 
 /** Per-route SEO for a tool page, derived from the catalogue so every tool gets its own title, description and canonical. */
 function tool(href: string) {
@@ -38,8 +38,10 @@ export function ToolJsonLd({ href }: { href: string }) {
 /** Visible guide under the tool: what it does, how to use it, and FAQs (with matching FAQPage JSON-LD). */
 export function ToolGuide({ href }: { href: string }) {
   const t = tool(href);
-  const g = TOOL_GUIDES[href];
-  if (!g) return null;
+  const found = TOOL_GUIDES[href];
+  if (!found) return null;
+  // every tool runs locally, so every guide answers the privacy question; modules don't repeat it
+  const g = found.faqs.some((f) => /private|server|upload/i.test(f.q)) ? found : { ...found, faqs: [...found.faqs, { q: 'Is my data private?', a: LOCAL }] };
   const faq = generateFAQSchema(g.faqs.map((f) => ({ question: f.q, answer: f.a })));
   return (
     <section className="prose tool-guide" aria-labelledby="guide-h">

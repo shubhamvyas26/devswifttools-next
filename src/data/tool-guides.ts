@@ -3,6 +3,8 @@
  * Every sentence describes what the tool's code actually does; check the tool before editing a claim.
  */
 
+import { MODULE_GUIDES } from './guides/index.ts';
+
 export interface ToolGuide {
   intro: string;
   steps: string[];
@@ -10,7 +12,7 @@ export interface ToolGuide {
   faqs: { q: string; a: string }[];
 }
 
-const LOCAL = 'Yes. It runs as JavaScript in this browser tab, so nothing you paste is sent to a server. You can check: the status strip under the tool counts network requests since your last edit.';
+export const LOCAL = 'Yes. It runs as JavaScript in this browser tab, so nothing you paste is sent to a server. You can check: the status strip under the tool counts network requests since your last edit.';
 
 export const TOOL_GUIDES: Record<string, ToolGuide> = {
   '/tools/json-formatter': {
@@ -168,13 +170,14 @@ export const TOOL_GUIDES: Record<string, ToolGuide> = {
     ],
   },
   '/tools/uuid-generator': {
-    intro: "Generate version 4 UUIDs (also called GUIDs), one or many at a time, from your browser's cryptographic random source.",
-    steps: ['Choose how many UUIDs you need.', 'Press Generate.', 'Copy them, or press Regenerate for a new set.'],
+    intro: "Generate UUIDs (also called GUIDs), one or many at a time: random version 4, or time-ordered version 7, from your browser's cryptographic random source.",
+    steps: ['Pick v4 or v7, and how many UUIDs you need.', 'Press Generate.', 'Copy them, or press Regenerate for a new set.'],
     goodFor: ['Database primary keys', 'Request and correlation IDs', 'Test fixtures and file names'],
     faqs: [
       { q: 'Is a UUID the same as a GUID?', a: 'Yes. GUID is Microsoft’s name for the same 128-bit identifier format.' },
       { q: 'Can two generated UUIDs collide?', a: 'In practice, no. A version 4 UUID has 122 random bits; you would need to generate billions per second for many years before a collision became likely.' },
-      { q: 'Which UUID version does it make?', a: 'Version 4 (random), the most widely used version. It does not generate time-based (v1, v7) or name-based (v3, v5) UUIDs.' },
+      { q: 'Should I use v4 or v7?', a: 'v4 is fully random and the most widely supported. v7 (RFC 9562) starts with the creation time in milliseconds, so new IDs sort after old ones; as a database primary key it keeps B-tree indexes compact and inserts fast. It does reveal when the ID was made.' },
+      { q: 'Which other versions are there?', a: 'v1 (time and MAC address) and v3/v5 (hashes of a name) are not generated here. v7 replaces v1 for time-ordered IDs.' },
     ],
   },
   '/tools/password-generator': {
@@ -305,4 +308,5 @@ export const TOOL_GUIDES: Record<string, ToolGuide> = {
       { q: 'Is my data private?', a: LOCAL },
     ],
   },
+  ...MODULE_GUIDES,
 };

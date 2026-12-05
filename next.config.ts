@@ -105,6 +105,9 @@ const nextConfig: NextConfig = {
       { source: '/interview', destination: '/', permanent: false },
       { source: '/interview/:path*', destination: '/', permanent: false },
       // The old downloads page now lives in the Knowledge Hub.
+      { source: '/resume-builder', destination: '/tools/resume-builder', permanent: true },
+      { source: '/resume-builder/:path*', destination: '/tools/resume-builder', permanent: true },
+      { source: '/resume-builder-console', destination: '/tools/resume-builder', permanent: true },
       { source: '/resources', destination: '/blogs#downloads', permanent: false },
     ];
   },

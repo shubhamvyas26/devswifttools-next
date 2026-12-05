@@ -10,11 +10,12 @@ import { Workbench } from '@/components/tools/Workbench';
 import { Lock, Unlock, RotateCcw } from 'lucide-react';
 import { useAppStore } from '@/lib/store/appStore';
 
-export default function Base64GeneratorPage() {
+/** `start` and `title` let an alias page (base64-decode) open in the other direction under its own name. */
+export default function Base64GeneratorPage({ start = 'encode', title = 'Base64 Encoder/Decoder' }: { start?: 'encode' | 'decode'; title?: string }) {
   const { settings } = useAppStore();
   const [input, setInput] = useState('');
   const [output, setOutput] = useState('');
-  const [mode, setMode] = useState<'encode' | 'decode'>('encode');
+  const [mode, setMode] = useState<'encode' | 'decode'>(start);
 
   const handleEncode = () => {
     try {
@@ -95,7 +96,7 @@ export default function Base64GeneratorPage() {
   return (
     <>
       <ToolHeader
-        title="Base64 Encoder/Decoder"
+        title={title}
         description="Encode text to Base64 or decode Base64 strings"
       />
 

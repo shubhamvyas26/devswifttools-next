@@ -1,14 +1,18 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import DST, { type View } from "@/lib/paste-detect";
+import { SITE_TOOLS } from "@/data/site-tools";
+import { ROUTES, KIND_LABEL, fileKind, isTextFile, textKind, type Kind } from "@/data/paste-routes";
+import { handoff } from "@/lib/tools/handoff";
 
 // Ported from impeccable/site/index.html. The result pane is driven imperatively (innerHTML), exactly as designed;
 // React only owns the static frame, so it never re-renders over the injected markup.
 
 const EMPTY_HTML = `<div class="empty">
-  <h2>Nothing pasted yet</h2>
-  <p>Drop in your own data, or load a sample to see detection work. Each format opens the matching tool's output right here.</p>
+  <h2>Paste text or drop a file</h2>
+  <p>Text is detected and formatted right here. A PDF, image, audio or video file brings up the tools that open it, and goes with you to the one you pick.</p>
   <div class="samples">
     <button type="button" data-sample="json">JSON</button><button type="button" data-sample="yaml">YAML</button>
     <button type="button" data-sample="sql">SQL</button><button type="button" data-sample="csv">CSV</button>
@@ -27,6 +31,11 @@ const SAMPLES: Record<string, string> = {
   md: '# Release 2.4\n\nShips the **billing-api** rewrite.\n\n- Faster invoice generation\n- New `retries` option\n- See the [migration notes](#docs)',
   b64: 'eyJ0ZWFtIjoicGxhdGZvcm0iLCJvbmNhbGwiOiJhZGFAZXhhbXBsZS5jb20ifQ==',
 };
+
+const fmtKind = (f: string): Kind => (f === 'json5' ? 'json' : f in ROUTES ? f as Kind : 'text');
+const toolsFor = (k: Kind) => ROUTES[k].map((slug) => SITE_TOOLS.find((t) => t.href === `/tools/${slug}`)).filter((t) => !!t);
+const bytes = (n: number) => n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(1)} KB` : `${(n / 1048576).toFixed(1)} MB`;
+const TEXT_MAX = 2 * 1048576; // bigger text files are handed to a tool instead of the box
 
 const ARROW = '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
@@ -49,11 +58,41 @@ const net = (since: number) => {
 
 export function PasteBox() {
   const root = useRef<HTMLDivElement>(null);
+  const router = useRouter();
 
   useEffect(() => {
     const q = <T extends HTMLElement>(sel: string) => root.current!.querySelector<T>(sel)!;
     const paste = root.current!, src = q<HTMLTextAreaElement>('#src'), out = q('#out'), views = q('#views'),
-      fmtSel = q<HTMLSelectElement>('#fmt'), status = q('#status'), clearBtn = q<HTMLButtonElement>('#clear');
+      fmtSel = q<HTMLSelectElement>('#fmt'), status = q('#status'), clearBtn = q<HTMLButtonElement>('#clear'),
+      tools = q('#ptools'), picker = q<HTMLInputElement>('#pick');
+    let files: File[] = [];
+
+    // the row of tools that fit what is in the box; links hand any dropped files to the tool they open
+    function renderTools(k: Kind, title = k === 'popular' ? 'Most used' : `Tools for ${KIND_LABEL[k]}`) {
+      tools.innerHTML = `<span class="pt-h">${DST.esc(title)}</span>` + toolsFor(k).map((t) => `<a href="${t.href}">${DST.esc(t.name)}</a>`).join('');
+      tools.querySelectorAll<HTMLAnchorElement>('a').forEach((a) => a.onclick = (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; // new tab: a fresh page cannot receive the files
+        e.preventDefault(); if (files.length) handoff(files); router.push(a.getAttribute('href')!);
+      });
+    }
+
+    function showFiles(list: File[], t0: number) {
+      files = list; const k = fileKind(list[0]);
+      paste.dataset.state = 'ready'; views.hidden = true; clearBtn.hidden = false; src.value = '';
+      fmtSel.options[0].textContent = `${KIND_LABEL[k] === 'any file' ? 'File' : KIND_LABEL[k].toUpperCase().replace(/S$/, '')} · detected`; fmtSel.value = 'auto';
+      const total = list.reduce((n, f) => n + f.size, 0);
+      out.innerHTML = `<div class="filed fresh"><ul>${list.slice(0, 6).map((f) => `<li><b>${DST.esc(f.name)}</b><span>${bytes(f.size)}</span></li>`).join('')}${list.length > 6 ? `<li><span>and ${list.length - 6} more</span></li>` : ''}</ul>
+        <p>Pick a tool below. ${list.length > 1 ? 'The files go' : 'The file goes'} with you, still only in this tab.</p></div>`;
+      renderTools(k, `Open ${list.length > 1 ? 'them' : 'it'} with`);
+      setStatus(`${list.length} file${list.length > 1 ? 's' : ''} · ${bytes(total)} · read locally`, net(t0));
+    }
+
+    async function takeFiles(list: File[]) {
+      if (!list.length) return;
+      const one = list[0], t0 = performance.now();
+      if (list.length === 1 && isTextFile(one) && one.size <= TEXT_MAX) { files = []; forced = 'auto'; src.value = await one.text(); run(true); return; }
+      showFiles(list, t0);
+    }
     const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
     let forced = 'auto', active: { res: { views: View[] }; i: number } | null = null, seq = 0, timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -79,12 +118,13 @@ export function PasteBox() {
 
     async function run(fresh: boolean) {
       const raw = src.value, my = ++seq;
+      if (raw) files = [];
       clearBtn.hidden = !raw;
       const fmt = forced !== 'auto' ? forced : DST.detect(raw);
       if (fmt === 'empty') {
         paste.dataset.state = 'empty'; views.hidden = true; out.innerHTML = EMPTY_HTML; bindSamples();
         fmtSel.options[0].textContent = 'Auto-detect'; fmtSel.value = 'auto'; active = null;
-        setStatus('Waiting for input', ''); return;
+        renderTools('popular'); setStatus('Waiting for input', ''); return;
       }
       const info = DST.FORMATS[fmt];
       if (forced === 'auto') { fmtSel.options[0].textContent = info.label + (fmt === 'text' ? '' : ' · detected'); fmtSel.value = 'auto'; }
@@ -99,7 +139,7 @@ export function PasteBox() {
           <p style="font-family:var(--sans)">Fix the input, or tell us what it is:</p>
           <div class="samples">${['json', 'yaml', 'xml', 'csv', 'sql', 'text'].filter(f => f !== fmt).map(f => `<button type="button" data-force="${f}">${DST.FORMATS[f].label}</button>`).join('')}</div></div>`;
         out.querySelectorAll<HTMLElement>('[data-force]').forEach(b => b.onclick = () => { forced = b.dataset.force!; fmtSel.value = forced; run(true); });
-        setStatus(`${kb} in · not valid ${info.label}`, net(t0)); return;
+        renderTools(fmtKind(fmt)); setStatus(`${kb} in · not valid ${info.label}`, net(t0)); return;
       }
       paste.dataset.state = 'ready'; views.hidden = false;
       views.innerHTML = res.views.map((v, k) => `<button class="v" role="tab" type="button" aria-selected="${k === 0}">${DST.esc(v.label)}</button>`).join('') +
@@ -113,17 +153,22 @@ export function PasteBox() {
       const cp = views.querySelector<HTMLButtonElement>('.copy');
       if (cp) cp.onclick = () => { const v = active!.res.views[active!.i]; navigator.clipboard.writeText(v.text ?? v.html ?? '').then(() => { cp.textContent = 'Copied'; setTimeout(() => cp.textContent = 'Copy', 1400); }); };
       renderView(fmt, res, 0, fresh);
+      renderTools(textKind(raw) ?? fmtKind(fmt));
       setStatus(`${kb} in · ${info.label} · done in ${ms} ms`, net(t0));
     }
 
-    bindSamples();
+    bindSamples(); renderTools('popular');
+    const onDrag = (e: DragEvent) => { if (!e.dataTransfer?.types.includes('Files')) return; e.preventDefault(); paste.dataset.drop = e.type === 'dragleave' ? '' : 'over'; };
+    const onDrop = (e: DragEvent) => { if (!e.dataTransfer?.files.length) return; e.preventDefault(); paste.dataset.drop = ''; takeFiles(Array.from(e.dataTransfer.files)); };
+    const onPick = () => { takeFiles(Array.from(picker.files ?? [])); picker.value = ''; };
     const onInput = () => { clearTimeout(timer); timer = setTimeout(() => run(false), src.value.length > 200000 ? 250 : 90); };
     const onSrcPaste = () => { forced = 'auto'; setTimeout(() => run(true)); };
     const onFmt = () => { forced = fmtSel.value; run(true); };
-    const onClear = () => { src.value = ''; forced = 'auto'; run(false); src.focus(); };
+    const onClear = () => { src.value = ''; files = []; forced = 'auto'; run(false); src.focus(); };
     // paste anywhere on the page lands in the hero, unless you're typing in another field
     const onDocPaste = (e: ClipboardEvent) => {
       const t = e.target as HTMLElement;
+      if (e.clipboardData?.files.length && !t.closest?.('[contenteditable]')) { e.preventDefault(); takeFiles(Array.from(e.clipboardData.files)); return; }
       if (t.closest?.('input,textarea,[contenteditable]')) return;
       const text = e.clipboardData?.getData('text');
       if (!text) return;
@@ -135,7 +180,13 @@ export function PasteBox() {
     fmtSel.addEventListener('change', onFmt);
     clearBtn.addEventListener('click', onClear);
     document.addEventListener('paste', onDocPaste);
+    (['dragenter', 'dragover', 'dragleave'] as const).forEach((t) => paste.addEventListener(t, onDrag));
+    paste.addEventListener('drop', onDrop);
+    picker.addEventListener('change', onPick);
     return () => {
+      (['dragenter', 'dragover', 'dragleave'] as const).forEach((t) => paste.removeEventListener(t, onDrag));
+      paste.removeEventListener('drop', onDrop);
+      picker.removeEventListener('change', onPick);
       clearTimeout(timer); seq++;
       src.removeEventListener('input', onInput);
       src.removeEventListener('paste', onSrcPaste);
@@ -143,7 +194,7 @@ export function PasteBox() {
       clearBtn.removeEventListener('click', onClear);
       document.removeEventListener('paste', onDocPaste);
     };
-  }, []);
+  }, [router]);
 
   return (
     <div className="paste" id="paste" data-state="empty" ref={root}>
@@ -157,23 +208,25 @@ export function PasteBox() {
             <option value="b64img">Base64 image</option><option value="text">Plain text</option>
           </select>
         </label>
-        <span className="fmt-note" id="fmt-note">Paste anywhere on this page</span>
+        <span className="fmt-note" id="fmt-note">Paste anywhere on this page, or drop a file</span>
         <span className="local" title="Everything below is processed by JavaScript in this tab">
           <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
           <span>Runs in this tab</span>
         </span>
+        <label className="icon-btn pick">Open a file<input id="pick" type="file" multiple className="sr" /></label>
         <button className="icon-btn" id="clear" type="button" hidden>Clear</button>
       </div>
       <div className="panes">
         <div className="input">
           <label htmlFor="src" className="sr">Paste anything</label>
-          <textarea id="src" spellCheck={false} autoComplete="off" autoCapitalize="off" placeholder="Paste anything — a JSON payload, a YAML config, a SQL query, a CSV export…" />
+          <textarea id="src" spellCheck={false} autoComplete="off" autoCapitalize="off" placeholder="Paste anything: a JSON payload, a SQL query, a CSV export, a JWT… or drop a PDF, image or video" />
         </div>
         <div className="result" aria-live="polite">
           <div className="views" role="tablist" aria-label="Output view" id="views" hidden suppressHydrationWarning dangerouslySetInnerHTML={{ __html: '' }} />
           <div className="out" id="out" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: EMPTY_HTML }} />
         </div>
       </div>
+      <nav className="paste-tools" id="ptools" aria-label="Matching tools" suppressHydrationWarning />
       <div className="status" id="status" suppressHydrationWarning dangerouslySetInnerHTML={{ __html: '<span>Waiting for input</span><span></span>' }} />
     </div>
   );

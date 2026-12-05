@@ -3,7 +3,8 @@ import { Footer } from '@/components/common/Footer';
 import { ArrowRight, ArrowUpRight } from '@/components/common/SiteIcons';
 import { PasteBox } from '@/components/home/PasteBox';
 import { CatalogueFilter } from '@/components/home/CatalogueFilter';
-import { TOOL_GROUPS, ISSUES_URL, SITE_TOOLS } from '@/data/site-tools';
+import { HeroFlow } from '@/components/home/HeroFlow';
+import { TOOL_GROUPS, SECTIONS, ISSUES_URL, SITE_TOOLS, listed, categoryHref } from '@/data/site-tools';
 
 import type { Metadata } from 'next';
 
@@ -73,39 +74,63 @@ export const metadata: Metadata = {
   },
 };
 
-const ToolsCatalogue = () => {
-  const group = ([id, label, list]: (typeof TOOL_GROUPS)[number]) => (
-    <div className="group" id={id} key={id}>
-      <h3>{label} <small>{list.length}</small></h3>
-      <ul>{list.map(([name, desc, href]) => (
-        <li key={href} data-href={href}><Link href={href}><b>{name}</b><span>{desc}</span></Link></li>
-      ))}</ul>
-    </div>
-  );
-  // three balanced columns: Development (1 tool) sits under Data & security
-  return (
+// Each group shows its first few tools and links to its category page; the rest stay in the markup (crawlable,
+// and found by the filter) but hidden until someone filters. Groups sit on a subgrid, so headings, rows and the
+// "All N" links line up across each row however long a group is.
+const SHOWN = 5;
+const TOOL_COUNT = SITE_TOOLS.filter((t) => !t.alias).length;
+
+const ToolsCatalogue = () => (
+  <>
+    <nav className="cat-nav" aria-label="Tool sections">
+      {SECTIONS.map((s) => {
+        const n = TOOL_GROUPS.filter((g) => g.section === s.id).reduce((k, g) => k + listed(g).length, 0);
+        return <a key={s.id} href={`#sec-${s.id}`}>{s.label}<small>{n}</small></a>;
+      })}
+    </nav>
     <div className="cat" id="cat">
-      <div className="col">{group(TOOL_GROUPS[0])}</div>
-      <div className="col">{group(TOOL_GROUPS[1])}</div>
-      <div className="col">{group(TOOL_GROUPS[2])}{group(TOOL_GROUPS[3])}</div>
+      {SECTIONS.map((s) => {
+        const groups = TOOL_GROUPS.filter((g) => g.section === s.id);
+        return (
+          <section className="cat-block" key={s.id} id={`sec-${s.id}`} data-sec={s.id} aria-labelledby={`sec-${s.id}-h`}>
+            <header className="cat-sec">
+              <h3 id={`sec-${s.id}-h`}>{s.label} <small>{groups.reduce((n, g) => n + listed(g).length, 0)} tools</small></h3>
+              <p>{s.blurb}</p>
+            </header>
+            <div className="cat-grid">
+              {groups.map((g) => {
+                const list = listed(g);
+                return (
+                  <div className="group" id={g.id} key={g.id} data-sec={s.id}>
+                    <h4><Link href={categoryHref(g.id)}>{g.label}</Link> <small>{list.length}</small></h4>
+                    <ul>{list.map(([name, desc, href], i) => (
+                      <li key={href} data-href={href} data-more={i >= SHOWN ? '' : undefined}><Link href={href}><b>{name}</b><span>{desc}</span></Link></li>
+                    ))}</ul>
+                    <div className="more-row">{list.length > SHOWN && <Link className="more" href={categoryHref(g.id)}>All {list.length} tools<span className="sr"> in {g.label}</span></Link>}</div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        );
+      })}
       <p className="nomatch" id="nomatch" hidden />
     </div>
-  );
-};
+  </>
+);
 
 export default function Home() {
   return (
     <div className="dst">
       <section className="hero" aria-labelledby="hero-title">
+        <HeroFlow />
         <div className="wrap">
           <div className="hero-head">
-            <div>
-              <h1 id="hero-title">Developer tools that never leave <span>your browser.</span></h1>
-              <p className="hero-sub">Paste JSON, YAML, SQL, CSV, XML, Markdown or Base64 below and it&apos;s detected and formatted on the spot. <b>Free, no account, nothing uploaded.</b></p>
-            </div>
+            <h1 id="hero-title"><span className="slot"><s className="was" aria-hidden="true" /><span className="now">Everyday</span></span> tools that never leave <em>your browser.</em></h1>
+            <p className="hero-sub">Paste text or drop a file. JSON, CSV, SQL, a PDF, a photo: it&apos;s recognized on the spot and you get the tools that fit. <b>{TOOL_COUNT} tools, free, no account, nothing uploaded.</b></p>
             <div className="cta">
-              <a className="btn btn-primary" href="#tools">Browse all {SITE_TOOLS.length} tools <ArrowRight /></a>
-              <Link className="btn btn-quiet" href="/docs">Docs</Link>
+              <a className="btn btn-primary" href="#tools">Browse all tools <ArrowRight /></a>
+              <Link className="btn btn-quiet" href="/blogs">Read the Knowledge Hub</Link>
             </div>
           </div>
           <PasteBox />
@@ -116,7 +141,7 @@ export default function Home() {
         <div className="wrap">
           <div className="sec-head">
             <div>
-              <h2 className="title" id="tools-title">All {SITE_TOOLS.length} tools, each one link away.</h2>
+              <h2 className="title" id="tools-title">All {TOOL_COUNT} tools, each one link away.</h2>
               <p>Grouped the way you&apos;d look for them. Every tool runs in your browser, the same as the box above.</p>
             </div>
             <CatalogueFilter />

@@ -7,7 +7,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { SITE_TOOLS } from "@/data/site-tools";
+import { SITE_TOOLS, categoryHref } from "@/data/site-tools";
 
 interface ToolHeaderProps {
   title: string;
@@ -16,12 +16,9 @@ interface ToolHeaderProps {
   actions?: React.ReactNode;
 }
 
-const GROUP_ANCHOR: Record<string, string> = { Formatters: "formatters", Converters: "converters", "Data & security": "data", Development: "development" };
-
 export function ToolHeader({ title, description, onSample, actions }: ToolHeaderProps) {
   const pathname = usePathname();
   const tool = SITE_TOOLS.find(t => t.href === pathname);
-  const group = tool?.group;
   // The catalogue's one-line description beats long SEO copy in the claim.
   const claim = tool?.desc ?? description;
   return (
@@ -29,7 +26,7 @@ export function ToolHeader({ title, description, onSample, actions }: ToolHeader
       <div>
         <nav className="crumb" aria-label="Breadcrumb">
           <Link href="/#tools">Tools</Link>
-          {group && <>/<Link href={`/#${GROUP_ANCHOR[group]}`}><b>{group}</b></Link></>}
+          {tool && <>/<Link href={categoryHref(tool.groupId)}><b>{tool.group}</b></Link></>}
         </nav>
         <h1>{title}</h1>
         <p className="claim">{claim.replace(/\.?$/, ".")} <b>Nothing leaves this tab.</b></p>
