@@ -28,15 +28,17 @@ sorting:
 hashset:
   lines:
     "2": Start with an empty set called seen. It will hold every number we have read so far.
-    "3": Take the next number from the list.
-    "4": Is {x} already in seen?
-    "5": Yes, {x} is already in seen. We met it earlier, so the list has a duplicate. Return True.
-    "6": No, {x} is new. Add it to seen so we can recognise it later.
-    "7": We read the whole list and never met a number twice. Return False.
+    "3": Move i to the next position in the list.
+    "4": Read the number at position {i}. It is {nums[i]}.
+    "5": Is {x} already in seen?
+    "6": Yes, {x} is already in seen. We met it earlier, so the list has a duplicate. Return True.
+    "7": No, {x} is new. Add it to seen so we can recognise it later.
+    "8": We read the whole list and never met a number twice. Return False.
   moments:
-    "13": Yes, {x} is already in seen. We met it earlier in the list, and this second {x} is the duplicate. Return True.
-    "14": The function returns {ret}. We stopped at the fourth number and never had to read the last one.
+    "2": Put i on the first position, 0.
+    "17": Yes, {x} is already in seen. We met it earlier in the list, and this second {x}, at position {i}, is the duplicate. Return True.
+    "18": The function returns {ret}. We stopped at position {i} and never had to read the last number.
   view:
-    - { kind: array, var: nums, label: numbers }
+    - { kind: array, var: nums, pointers: [i], label: numbers }
     - { kind: value, var: x }
     - { kind: set, var: seen }

@@ -6,11 +6,13 @@ func isAnagram(s, t string) bool {
 	if len(s) != len(t) {
 		return false
 	}
-	count := map[rune]int{}
-	for _, c := range s {
+	count := map[byte]int{}
+	for i := 0; i < len(s); i++ {
+		c := s[i]
 		count[c]++
 	}
-	for _, c := range t {
+	for j := 0; j < len(t); j++ {
+		c := t[j]
 		if count[c] == 0 {
 			return false
 		}

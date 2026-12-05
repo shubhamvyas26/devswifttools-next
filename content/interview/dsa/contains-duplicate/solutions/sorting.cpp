@@ -18,7 +18,8 @@ int main() {
     vector<vector<int>> in = {{5, 3, 8, 3, 1}, {1, 2, 3, 4}, {7}, {1, 1, 1, 3, 3, 4, 3, 2, 4, 2}, {-4, 0, 9, -4}, {10, 9, 1, 100}};
     vector<bool> want = {true, false, false, true, true, false};
     for (size_t k = 0; k < in.size(); k++) {
-        if (containsDuplicate(in[k]) != want[k]) {
+        vector<int> before = in[k];
+        if (containsDuplicate(in[k]) != want[k] || in[k] != before) {
             cerr << "case " << k << " failed" << endl;
             return 1;
         }

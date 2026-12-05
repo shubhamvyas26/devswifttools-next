@@ -4,7 +4,8 @@ import "fmt"
 
 func containsDuplicate(nums []int) bool {
 	seen := map[int]bool{}
-	for _, x := range nums {
+	for i := 0; i < len(nums); i++ {
+		x := nums[i]
 		if seen[x] {
 			return true
 		}

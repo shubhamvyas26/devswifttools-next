@@ -1,21 +1,21 @@
 - q: Why does sorting the letters of both words let us compare them directly?
   options:
     - Sorting removes repeated letters, so only the different letters are compared
-    - Sorting removes the order of the letters, the one thing anagrams may differ in, and keeps which letters there are and how many
-    - Sorting makes the two words the same length
+    - Two anagrams sort into the same row of letters
+    - Sorting puts the letters in alphabetical order, so the two words always come out the same
   answer: 1
-  why: Sorting keeps every letter, repeats included, so "aacc" and "ccac" sort to different rows. It can't change a word's length either. What it does is put both words' letters in one fixed order, so two anagrams end up as identical rows.
+  why: "Sorting keeps repeats, which is why \"aacc\" and \"ccac\" sort to different rows, a a c c and a c c c. And words that are not anagrams do not come out the same: \"rat\" sorts to a r t and \"car\" to a c r. Sorting only throws away the order of the letters, the one thing anagrams are allowed to differ in."
 - q: "In the counting approach, s = \"aacc\" and t = \"ccac\". What happens when the code reaches the last c of t?"
   options:
-    - The count for c is already 0, so the code returns False
     - The count for c goes down to -1 and the code carries on
     - The code returns True, because both words contain only a and c
-  answer: 0
-  why: "Counting \"aacc\" gives a: 2 and c: 2. The first two c's of t and the a use up their copies, so when the third c arrives, the count for c is 0. The check on that line catches it before any count can go below zero. Having the same set of letters is not enough, the counts must match too."
+    - The count for c is already 0, so the code returns False
+  answer: 2
+  why: "Counting \"aacc\" gives a: 2 and c: 2. The first two c's of t use up both copies of c, so the third c finds a count of 0, and the check before the subtraction returns False. That check is why the count can never go below zero. Returning True would be wrong too: the words share the letters a and c, but in different numbers."
 - q: In the counting approach, why is the length check needed for a correct answer, not just for speed?
   options:
-    - Without it, the map could grow past 26 entries
+    - Without it, s = "ab" and t = "a" would return True
     - Without it, words with the same letters in a different order would be rejected
-    - Without it, s = "ab" and t = "a" would return True, because the loop only checks that every letter of t is matched
-  answer: 2
-  why: The second loop never looks at letters of s that t didn't ask for, so a leftover b in s goes unnoticed. When the lengths are equal, matching every letter of t uses up exactly as many letters as s has, so nothing can be left over. The map size depends on which letters appear, not on the lengths.
+    - Without it, a letter in t that never appears in s would not be caught
+  answer: 0
+  why: "The second loop only checks that every letter of t can be matched, so the unused b in \"ab\" goes unnoticed and the code returns True. Order never matters to the counts, so rearranged words still pass. A letter of t missing from s is caught anyway, because its count reads as 0. The length check is what rules out leftover letters in s."

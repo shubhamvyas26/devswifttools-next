@@ -5,7 +5,8 @@ using namespace std;
 
 bool containsDuplicate(const vector<int>& nums) {
     unordered_set<int> seen;
-    for (int x : nums) {
+    for (size_t i = 0; i < nums.size(); i++) {
+        int x = nums[i];
         if (seen.count(x)) {
             return true;
         }

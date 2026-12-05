@@ -19,7 +19,7 @@ Take `[5, 3, 8, 3, 1]`. The number 3 is at position 1 and again at position 3, s
 
 The list holds between 1 and 100,000 numbers. A list with one number can't have a duplicate, and the code has to handle that without trying to compare the number with a second one that isn't there.
 
-Each number is between -1,000,000,000 and 1,000,000,000. Negative numbers are allowed, so we can't use a trick like "use the number as a position in another list". The range is also far too wide for that: such a list would need two billion slots.
+Each number is between -1,000,000,000 and 1,000,000,000. If the numbers were small and never negative, say 0 to 100, we could keep a list of 101 true-or-false boxes and tick box `v` when we meet the number `v`, so a box already ticked would mean a repeat. Here that list would need two billion boxes, and negative numbers have no box at all, so that trick is out.
 
 The size limit matters most. Comparing every number with every other number in a list of 100,000 numbers takes about 5 billion comparisons, which takes several seconds even in a fast language. So we want a method whose work grows in step with the length of the list, not with its square.
 
@@ -153,7 +153,7 @@ Negative numbers sort before positive ones as you'd expect, so `[-4, 0, 9, -4]` 
 
 Let `n` be the length of the list. Sorting takes O(n log n) time, where log n is about the number of times you can halve `n` before you reach 1. The walk along the sorted list adds at most `n - 1` comparisons, which is small next to the sort. So the time is O(n log n). For 100,000 numbers, log₂ 100,000 is about 17, so the sort makes roughly 1.7 million comparisons, against 5 billion for comparing every pair.
 
-The extra space is O(n), because every version shown here makes a sorted copy of the list. If you are allowed to reorder the caller's list, you can sort it in place and skip the copy. Then only the sort's own working memory is left, which depends on the language: Java's sort for `int` arrays needs only O(log n), while Python's sort can need up to n/2 extra slots.
+The extra space is O(n), because every version shown here makes a sorted copy of the list. If you are allowed to reorder the caller's list, you can sort it in place and skip the copy. Then only the sort's own working memory is left, which depends on the language: Java's sort for `int` arrays usually needs only O(log n), while Python's sort can need up to n/2 extra slots.
 
 This is much faster than comparing every pair, but it still does more than the question needs. Sorting puts every number in its exact place, when all we wanted to know was whether two of them are equal. The next approach answers only that question, and that makes it faster.
 
@@ -185,12 +185,12 @@ The first number is 5. It isn't in `seen`, so we add it. The set is now {5}. The
 
 The fourth number is 3. This time it is in `seen`, because we added it two steps ago. So 3 has appeared before, and we return `True`. The last number, 1, is never read.
 
-| Number | In `seen`? | `seen` after |
-|---|---|---|
-| 5 | no | {5} |
-| 3 | no | {3, 5} |
-| 8 | no | {3, 5, 8} |
-| 3 | yes, return `True` | {3, 5, 8} |
+| `i` | Number | In `seen`? | `seen` after |
+|---|---|---|---|
+| 0 | 5 | no | {5} |
+| 1 | 3 | no | {3, 5} |
+| 2 | 8 | no | {3, 5, 8} |
+| 3 | 3 | yes, return `True` | {3, 5, 8} |
 
 The set is shown in increasing order to make it easy to read. A real set keeps no particular order.
 
@@ -200,19 +200,19 @@ Line numbers are from the Python tab.
 
 Line 2 creates the empty set. Java uses a `HashSet`, C++ an `unordered_set` and JavaScript a `Set`. Go has no set type of its own, so the Go version uses a map from each number to `true`. Reading a key that isn't in a Go map gives back `false`, so `seen[x]` answers "have we seen `x`?" directly.
 
-Line 3 reads the numbers one at a time into `x`. This version doesn't need positions, only the numbers themselves.
+Line 3 moves `i` along the positions of the list, and line 4 reads the number at position `i` into `x`. The answer doesn't need the position, but keeping it lets the player show which copy of a number is being read.
 
-Line 4 checks whether `x` is already in the set. On a set this check is a lookup, not a search through every number, which is the whole point of using one.
+Line 5 checks whether `x` is already in the set. On a set this check is a lookup, not a search through every number, which is the whole point of using one.
 
-Line 5 returns `True` as soon as a number is found in the set.
+Line 6 returns `True` as soon as a number is found in the set.
 
-Line 6 adds `x` to the set. The order of lines 4 and 6 matters. If we added `x` first and then checked, every number would find itself in the set and the function would return `True` for every list.
+Line 7 adds `x` to the set. The order of lines 5 and 7 matters. If we added `x` first and then checked, every number would find itself in the set and the function would return `True` for every list.
 
-Line 7 runs only if the loop reads every number without finding one in the set, so every number was different.
+Line 8 runs only if the loop reads every number without finding one in the set, so every number was different.
 
 ### Why it's correct
 
-When the code reads a number, `seen` holds exactly the numbers that came before it in the list. So the check on line 4 asks "did this number appear earlier?" If the list has a duplicate, the second copy of it finds the first copy in the set, and the code returns `True`, unless an even earlier duplicate stopped it first. If every number is different, no check ever succeeds, and the code reads to the end and returns `False`.
+When the code reads a number, `seen` holds exactly the numbers that came before it in the list. So the check on line 5 asks "did this number appear earlier?" If the list has a duplicate, the second copy of it finds the first copy in the set, and the code returns `True`, unless an even earlier duplicate stopped it first. If every number is different, no check ever succeeds, and the code reads to the end and returns `False`.
 
 ### Edge cases
 

@@ -3,10 +3,12 @@ function isAnagram(s, t) {
     return false;
   }
   const count = new Map();
-  for (const c of s) {
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
     count.set(c, (count.get(c) ?? 0) + 1);
   }
-  for (const c of t) {
+  for (let j = 0; j < t.length; j++) {
+    const c = t[j];
     if ((count.get(c) ?? 0) === 0) {
       return false;
     }

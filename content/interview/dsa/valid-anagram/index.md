@@ -112,15 +112,15 @@ Counting the letters of "anagram" gives a: 3, n: 1, g: 1, r: 1, m: 1. The three 
 
 Now we read "nagaram". The first letter is n. Its count is 1, so it is matched and drops to 0. Next is a, whose count drops from 3 to 2. Then g drops from 1 to 0, a from 2 to 1, r from 1 to 0, a from 1 to 0 and m from 1 to 0. No count was ever 0 when we needed it, so we return `True`.
 
-| Letter of `t` | Count before | Count after |
-|---|---|---|
-| n | 1 | 0 |
-| a | 3 | 2 |
-| g | 1 | 0 |
-| a | 2 | 1 |
-| r | 1 | 0 |
-| a | 1 | 0 |
-| m | 1 | 0 |
+| `j` | Letter of `t` | Count before | Count after |
+|---|---|---|---|
+| 0 | n | 1 | 0 |
+| 1 | a | 3 | 2 |
+| 2 | g | 1 | 0 |
+| 3 | a | 2 | 1 |
+| 4 | r | 1 | 0 |
+| 5 | a | 1 | 0 |
+| 6 | m | 1 | 0 |
 
 For "rat" and "car", the counts after reading "rat" would be r: 1, a: 1, t: 1. The first letter of "car" is c, which has no count at all, so the code would return `False` right there.
 
@@ -132,13 +132,13 @@ Lines 2 and 3 check the lengths. In this approach the check is not only a shortc
 
 Line 4 creates the empty map.
 
-Lines 5 and 6 count the letters of `s`. `count.get(c, 0)` reads the count for `c`, or 0 if `c` isn't in the map yet, and line 6 stores that number plus 1.
+Lines 5 to 7 count the letters of `s`. Line 5 moves `i` along the positions of `s`, and line 6 reads the letter there into `c`. On line 7, `count.get(c, 0)` reads the count for `c`, or 0 if `c` isn't in the map yet, and the line stores that number plus 1.
 
-Line 7 reads the letters of `t`. Line 8 asks whether `s` still has an unused copy of this letter. A count of 0, or a letter that was never counted, means it doesn't, so line 9 returns `False`.
+Lines 8 and 9 do the same walk over `t`, with `j` as the position. Line 10 asks whether `s` still has an unused copy of this letter. A count of 0, or a letter that was never counted, means it doesn't, so line 11 returns `False`.
 
-Line 10 uses up one copy by taking 1 away from the count.
+Line 12 uses up one copy by taking 1 away from the count.
 
-Line 11 is reached only if every letter of `t` found a copy, so the words are anagrams.
+Line 13 is reached only if every letter of `t` found a copy, so the words are anagrams.
 
 The other languages follow the same steps. Java uses `getOrDefault(c, 0)` and JavaScript `count.get(c) ?? 0` for "the count, or 0 if there isn't one". In C++ and Go, `count[c]++` creates a count of 0 the first time it meets a new letter and then adds 1. For the check on `t`, the C++ version uses `find`, because `count[c]` on a missing letter would quietly add it to the map. In Go, reading a missing key gives 0, so `count[c] == 0` covers both cases.
 
@@ -146,7 +146,7 @@ The other languages follow the same steps. Java uses `getOrDefault(c, 0)` and Ja
 
 After the first loop, the map holds exactly how many times each letter appears in `s`. In the second loop, each letter of `t` uses up one copy from `s`, and the code returns `False` the moment `t` needs a copy that isn't there. So if the loop finishes, every letter of `t` was matched with its own letter of `s`, and no letter of `s` was used twice. That pairs all `n` letters of `t` with `n` different letters of `s`. Since `s` has exactly `n` letters, all of them were used, so the two words have the same letters with the same counts.
 
-If the words are anagrams, every letter of `t` always finds a copy, because `s` has as many of that letter as `t` does. So the code never returns `False` and reaches line 11.
+If the words are anagrams, every letter of `t` always finds a copy, because `s` has as many of that letter as `t` does. So the code never returns `False` and reaches line 13.
 
 ### Edge cases
 
@@ -162,7 +162,7 @@ The extra space is O(1), meaning it doesn't grow with the length of the words. T
 
 This is as fast as the problem allows. Any method has to read every letter of both words, because changing even one letter can turn an anagram into a non-anagram. So O(n) time can't be beaten.
 
-Since there are only 26 letters, you could also use a list of 26 counters instead of a map, with a in slot 0, b in slot 1 and so on. It does the same job a little faster in practice, because finding a slot needs no hashing. The map has a different strength: it works for any characters, not only a to z, which matters if an interviewer asks about text in other languages or with emoji. Python's `for c in s`, JavaScript's `for...of` and Go's `range` each hand the loop whole characters. In Java and C++, one `char` can hold only part of some characters, such as many emoji, so those versions would have to read whole characters instead.
+Since there are only 26 letters, you could also use a list of 26 counters instead of a map, with a in slot 0, b in slot 1 and so on. It does the same job a little faster in practice, because finding a slot needs no hashing. The map has a different strength: it works for any characters, not only a to z, which matters if an interviewer asks about text in other languages or with emoji. Then reading by position needs care. In Python, `s[i]` is a whole Unicode code point, the number Unicode gives each character. In Java and JavaScript, `s.charAt(i)` and `s[i]` give one 16-bit piece of the text. In C++ and Go, `s[i]` gives one byte. Some code points, including many emoji, take two or more of those pieces. Those versions would have to read code points instead, for example with Go's `range` or JavaScript's `for...of`. Even then, one emoji you see on screen can be several code points joined together, so "same letters" needs a clear definition before you start.
 
 ## Which one to use
 

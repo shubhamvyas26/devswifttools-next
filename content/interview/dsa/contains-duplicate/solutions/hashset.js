@@ -1,6 +1,7 @@
 function containsDuplicate(nums) {
   const seen = new Set();
-  for (const x of nums) {
+  for (let i = 0; i < nums.length; i++) {
+    const x = nums[i];
     if (seen.has(x)) {
       return true;
     }

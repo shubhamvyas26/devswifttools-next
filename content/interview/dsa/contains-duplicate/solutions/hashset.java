@@ -4,7 +4,8 @@ import java.util.Set;
 class Solution {
     boolean containsDuplicate(int[] nums) {
         Set<Integer> seen = new HashSet<>();
-        for (int x : nums) {
+        for (int i = 0; i < nums.length; i++) {
+            int x = nums[i];
             if (seen.contains(x)) {
                 return true;
             }

@@ -1,21 +1,21 @@
 - q: When comparing every pair, why does the inner loop start j at i + 1 instead of 0?
   options:
-    - Starting at 0 would compare each number with itself and pairs already checked, and the self-comparison would make every list look like it has a duplicate
-    - Starting at 0 would give the same answer, just more slowly
+    - Starting at 0 gives the same answer, it only repeats pairs already compared and runs more slowly
+    - With j at 0, the pair i = j compares a number with itself, so every list would look like it has a duplicate
     - The first number never needs to be compared with anything
-  answer: 0
-  why: "With j starting at 0, the pair i = j compares a number with itself, which is always equal, so the function would return True on its first comparison for every list. Starting at i + 1 skips that and also skips pairs that were already compared when the left number had its turn."
+  answer: 1
+  why: "When j equals i, the code compares a number with itself, which is always equal, so the function would return True on its first comparison for every list. That is a wrong answer, not just a slow one. The first number does need comparing: it is checked against every number to its right when i is 0."
 - q: After sorting the list, why is it enough to compare each number only with the one just before it?
   options:
     - Sorting removes the duplicates, so only neighbours are left to check
-    - Equal numbers end up side by side, because any number between two copies of v would have to be v as well
-    - The duplicate is always the smallest number, so it is at the front
+    - Equal numbers end up side by side
+    - A duplicate is always the smallest number, so it sits at the front of the sorted list
   answer: 1
-  why: Sorting keeps every number, including repeats, and a duplicate can be any value. What sorting guarantees is that nothing different can sit between two equal numbers, so if a number repeats, two of its copies are neighbours.
+  why: "Sorting keeps every number, repeats included. If it removed them, there would be nothing left to find. A duplicate can also be any value: in [5, 3, 8, 3, 1] it is 3, which is not the smallest. What sorting guarantees is that nothing different can sit between two equal numbers, so two copies of a repeated number are always neighbours."
 - q: In the set approach, what goes wrong if the code adds x to seen before checking whether x is in seen?
   options:
     - Nothing, the order of the two lines doesn't matter
-    - The code gets slower, because adding to a set is slow
     - Every number finds itself in the set, so the function returns True for every list
-  answer: 2
-  why: The check is meant to ask whether x appeared earlier in the list. If x was just added, the check always succeeds, even for a list where every number is different. Adding and checking both take O(1) time on average, so speed is not the issue.
+    - It only goes wrong when the list has negative numbers, because a set stores those differently
+  answer: 1
+  why: "The check is meant to ask whether x appeared earlier in the list. If x was just added, the check always succeeds, even when every number is different, so the order does matter. The sign of the number makes no difference: a set stores -4 the same way it stores 4."

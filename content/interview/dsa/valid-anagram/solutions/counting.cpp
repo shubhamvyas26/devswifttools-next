@@ -9,10 +9,12 @@ bool isAnagram(const string& s, const string& t) {
         return false;
     }
     unordered_map<char, int> count;
-    for (char c : s) {
+    for (size_t i = 0; i < s.size(); i++) {
+        char c = s[i];
         count[c]++;
     }
-    for (char c : t) {
+    for (size_t j = 0; j < t.size(); j++) {
+        char c = t[j];
         auto it = count.find(c);
         if (it == count.end() || it->second == 0) {
             return false;

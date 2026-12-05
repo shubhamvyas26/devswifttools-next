@@ -18,7 +18,9 @@ const cases = [
   [[10, 9, 1, 100], false],
 ];
 for (const [nums, want] of cases) {
+  const before = JSON.stringify(nums);
   const got = containsDuplicate(nums);
+  if (JSON.stringify(nums) !== before) throw new Error(`${before}: input changed`);
   if (got !== want) throw new Error(`${JSON.stringify(nums)}: got ${got}`);
 }
 console.log('ok');

@@ -1,21 +1,21 @@
 - q: Trying every pair, how many sums does the code work out in the worst case for a list of 10,000 numbers?
   options:
-    - About 50 million
-    - About 100 million
     - 10,000
-  answer: 0
-  why: "j only runs over positions to the right of i, so each pair is tried once: 10,000 × 9,999 / 2 = 49,995,000. 100 million is what you get if every pair is tried in both orders, or a number is added to itself, which the loops avoid. 10,000 is one pass over the list, which is what the hash map approach needs."
+    - About 100 million
+    - About 50 million
+  answer: 2
+  why: "j only runs over positions to the right of i, so each pair is tried once: 10,000 × 9,999 / 2 = 49,995,000. 100 million is what you get by trying every pair in both orders, which the loops avoid. 10,000 is a single pass over the list, which is what the hash map approach needs."
 - q: "In the two-pointer walk, the numbers at lo and hi add up to less than the target. Why is it safe to move lo to the right?"
   options:
+    - The number at lo can't reach the target even with the largest number left
     - Because the answer's positions in the original list must be to the right of lo
-    - Because the number at lo is too small even with the largest number still in play, so it can't be in the answer
-    - Because lo always moves before hi does
-  answer: 1
-  why: The pointers move through the sorted pairs, not the original list, so original positions say nothing about where to go. The number at hi is the largest one left, and even it isn't enough to reach the target with the number at lo, so every other partner would fall short too. Which pointer moves depends only on whether the sum is too small or too big.
+    - Moving hi left would also work, since either move brings the pointers closer
+  answer: 0
+  why: "The number at hi is the largest one left, and even it can't reach the target with the number at lo, so every other partner would fall short too. Moving hi left would make the sum smaller still and could skip past the answer. The pointers move through the sorted pairs, so the original positions say nothing about which way to go."
 - q: "In the hash map approach, what goes wrong on [3, 2, 4] with target 6 if the code stores nums[i] in seen before checking for need?"
   options:
-    - The 3 at position 0 needs a 3, finds itself in seen, and the code returns [0, 0]
     - Nothing, it still returns [1, 2]
-    - The map runs out of room
-  answer: 0
-  why: "Storing first puts the current number in the map before its own check, so a number that is exactly half the target pairs with itself. The problem forbids using one item twice. Checking first means seen only holds numbers from earlier positions, so the code goes on to find 2 and 4 at [1, 2]."
+    - The 3 at position 0 needs a 3, finds itself in seen, and the code returns [0, 0]
+    - It returns [0, 2], because the 3 is stored before the 4 is read and the two get paired
+  answer: 1
+  why: "Storing first puts the 3 in the map before its own check, so it pairs with itself and the code returns [0, 0] at the very first number, never reaching [1, 2]. [0, 2] can't come out either: 3 + 4 is 7, not 6. Checking first means seen only holds numbers from earlier positions, so a number can never pair with itself."

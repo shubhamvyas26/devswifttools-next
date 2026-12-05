@@ -7,7 +7,7 @@ pattern: Arrays & Hashing
 updated: "2026-12-06"
 hints:
   - Pick any one number in the list. If it is part of the answer, do you already know what the other number has to be?
-  - Searching the whole list for that other number each time is slow. Is there a way to ask "have I met this number before, and where?" without searching?
+  - Searching the whole list for that other number every time is slow. What could you write down as you read, so that later numbers can check it instantly?
 ---
 ## Understanding the problem
 
@@ -21,7 +21,7 @@ You can't use the same number twice. In `[3, 2, 4]` with `target = 6`, the 3 at 
 
 The list holds between 2 and 10,000 numbers, so there are always at least two to pair up.
 
-Each number and the target are between -1,000,000,000 and 1,000,000,000. Negative numbers mean we can't stop early just because a sum got large: adding a negative number can bring it back down. The largest possible sum is 2,000,000,000, which still fits in the 32-bit `int` that Java and C++ use, whose largest value is 2,147,483,647. Go's `int` is 64 bits on today's computers, so it has even more room. So the sums in the code below can't overflow, meaning they never grow past what the variable can hold and wrap around to a wrong value.
+Each number and the target are between -1,000,000,000 and 1,000,000,000, so numbers and the target can be negative or zero. None of the approaches below cares about the sign. The largest possible sum is 2,000,000,000, which still fits in the 32-bit `int` that Java and C++ use, whose largest value is 2,147,483,647. Go's `int` is 64 bits on today's computers, so it has even more room. So the sums in the code below can't overflow, meaning they never grow past what the variable can hold and wrap around to a wrong value.
 
 The problem promises exactly one answer. We never have to choose between two valid pairs, and we never have to handle "no answer", although the code returns an empty list in that case anyway so that every path through it returns something.
 

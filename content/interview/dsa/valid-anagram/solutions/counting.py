@@ -2,9 +2,11 @@ def is_anagram(s, t):
     if len(s) != len(t):
         return False
     count = {}
-    for c in s:
+    for i in range(len(s)):
+        c = s[i]
         count[c] = count.get(c, 0) + 1
-    for c in t:
+    for j in range(len(t)):
+        c = t[j]
         if count.get(c, 0) == 0:
             return False
         count[c] -= 1

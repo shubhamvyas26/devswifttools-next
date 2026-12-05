@@ -7,10 +7,12 @@ class Solution {
             return false;
         }
         Map<Character, Integer> count = new HashMap<>();
-        for (char c : s.toCharArray()) {
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
             count.put(c, count.getOrDefault(c, 0) + 1);
         }
-        for (char c : t.toCharArray()) {
+        for (int j = 0; j < t.length(); j++) {
+            char c = t.charAt(j);
             if (count.getOrDefault(c, 0) == 0) {
                 return false;
             }
