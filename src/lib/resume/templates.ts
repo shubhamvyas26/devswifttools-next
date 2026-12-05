@@ -76,11 +76,9 @@ export function emptyResume(paper: Style['paper']): Resume {
   return { v: 1, template: 'experienced', style: { font: 'sans', size: 'normal', paper }, enabled: [], contact, data: {} };
 }
 
-const LETTER = new Set(['US', 'CA', 'MX', 'PH', 'CL', 'CO', 'VE', 'CR', 'GT', 'PR']);
-export const defaultPaper = (lang: string): Style['paper'] => {
-  const region = lang.split(/[-_]/)[1]?.toUpperCase();
-  return region && LETTER.has(region) ? 'Letter' : 'A4';
-};
+const LETTER = new Set(['en-us', 'en-ca', 'fr-ca']);
+export const defaultPaper = (lang: string): Style['paper'] =>
+  LETTER.has(lang.replace(/_/g, '-').toLowerCase()) ? 'Letter' : 'A4';
 
 const cred = (name: string, issuer: string, y: number, m: number, id = '', expiry: { y: number; m: number } | null = null) =>
   ({ name, issuer, date: { y, m }, id, expiry });

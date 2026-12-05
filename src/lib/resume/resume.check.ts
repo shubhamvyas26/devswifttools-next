@@ -16,4 +16,5 @@ assert.ok(sectionOrder(s1).includes('certifications') && sectionOrder(s1).includ
 assert.deepEqual(switchTemplate(switchTemplate(SAMPLE, 'medical'), SAMPLE.template).data, SAMPLE.data);
 assert.ok(optionalOf(templateById('medical')).includes('residency'));
 assert.equal(defaultPaper('en-US'), 'Letter'); assert.equal(defaultPaper('en-GB'), 'A4'); assert.equal(defaultPaper('fr-CA'), 'Letter');
+assert.equal(defaultPaper('es-MX'), 'A4'); assert.equal(defaultPaper('en_us'), 'Letter'); assert.equal(defaultPaper('es-CA'), 'A4'); assert.equal(defaultPaper('en-PH'), 'A4');
 console.log('resume: ok');
