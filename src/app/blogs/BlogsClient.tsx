@@ -4,7 +4,6 @@ import { useState, useMemo } from "react";
 import Link from "next/link";
 import { Footer } from "@/components/common/Footer";
 import { PageHead, PageFrame } from "@/components/common/PageHead";
-import { RESOURCE_COLLECTIONS } from "@/data/resources.registry";
 
 interface BlogPost {
   slug: string;
@@ -58,44 +57,6 @@ function Category({ topic, category, posts }: { topic: string; category: string;
   );
 }
 
-const fileName = (path: string) => path.split("/").pop() ?? path;
-const downloadCount = RESOURCE_COLLECTIONS.reduce((n, c) => n + c.resources.length, 0);
-
-/** Free PDFs and notes, as hairline rows: what it is, format and size, then View (PDFs) and Download. */
-function Downloads() {
-  return (
-    <section aria-labelledby="downloads">
-      <div className="section-h">
-        <h2 id="downloads">Free downloads</h2>
-        <small>{downloadCount} files</small>
-      </div>
-      <p className="hub-lede">Study material on system design and Go. Free to download, no sign-in.</p>
-      {RESOURCE_COLLECTIONS.map((c) => (
-        <div key={c.id} className="hub-cat">
-          <h3>{c.title} <small>{c.resources.length}</small></h3>
-          <ul className="list cols">
-            {c.resources.map((r) => (
-              <li key={r.id}>
-                <div className="item">
-                  <h3>{r.title}</h3>
-                  <p className="clamp2">{r.description}</p>
-                  <span className="meta-line">
-                    {r.format} · {r.size}
-                    <span className="dl">
-                      {r.format === "PDF" && <a href={r.file} target="_blank" rel="noopener noreferrer" aria-label={`View ${r.title} (opens in a new tab)`}>View</a>}
-                      <a href={r.file} download={fileName(r.file)} aria-label={`Download ${r.title}, ${r.format}, ${r.size}`}>Download</a>
-                    </span>
-                  </span>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </section>
-  );
-}
-
 export default function BlogsClient({ initialBlogs }: { initialBlogs: BlogStructure }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTopic, setSelectedTopic] = useState<string | null>(null);
@@ -128,7 +89,7 @@ export default function BlogsClient({ initialBlogs }: { initialBlogs: BlogStruct
         <PageHead
           title="Knowledge Hub"
           claim="Engineering articles on Go, Node.js, distributed systems, databases and system design, written to be read end to end."
-          actions={<a className="btn btn-quiet" href="#downloads">Free downloads</a>}
+          actions={<Link className="btn btn-quiet" href="/interview#downloads">Free downloads</Link>}
         />
 
         <div className="q-search">
@@ -168,7 +129,7 @@ export default function BlogsClient({ initialBlogs }: { initialBlogs: BlogStruct
           ))
         )}
 
-        <Downloads />
+        <p className="hub-lede" style={{ marginTop: 72 }}><Link href="/interview#downloads">Free downloads have moved to Interview prep</Link></p>
       </PageFrame>
       <Footer />
     </div>
