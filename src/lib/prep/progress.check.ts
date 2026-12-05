@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { EMPTY, parse, stopStates, canMarkDone, read, write } from './progress.ts';
+import { EMPTY, parse, stopStates, canMarkDone, read, write, reset } from './progress.ts';
 
 assert.deepEqual(parse('not json'), EMPTY);
 assert.deepEqual(parse('{"game":"yes","done":{"dsa/a":5,"dsa/b":"x"},"quiz":[]}').done, { 'dsa/a': 5 });
@@ -15,4 +15,11 @@ globalThis.localStorage = { getItem() { throw new Error('denied'); }, setItem() 
 globalThis.window = { dispatchEvent() { return true; } } as any;
 assert.equal(write((x) => ({ ...x, game: true })).game, true);
 assert.equal(read().game, true);
+// only setItem throws
+globalThis.localStorage = { getItem() { return null; }, setItem() { throw new Error('quota'); }, removeItem() {} } as any;
+reset();
+write((x) => ({ ...x, game: true }));
+write((x) => ({ ...x, done: { ...x.done, 'dsa/a': 1 } }));
+assert.equal(read().game, true);
+assert.equal(read().done['dsa/a'], 1);
 console.log('prep: progress ok');

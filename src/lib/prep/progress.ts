@@ -36,14 +36,15 @@ export function canMarkDone(kind: Kind, key: string, p: Progress): boolean {
 }
 
 let mem: Progress | null = null; // fallback when localStorage throws
+let failed = false; // set when setItem fails: storage is stale, trust mem
 
 export function read(): Progress {
-  try { return parse(localStorage.getItem(KEY)); } catch { return mem ?? structuredClone(EMPTY); }
+  try { if (failed && mem) return mem; return parse(localStorage.getItem(KEY)); } catch { return mem ?? structuredClone(EMPTY); }
 }
 
 function save(p: Progress) {
   mem = p;
-  try { localStorage.setItem(KEY, JSON.stringify(p)); } catch { /* kept in mem */ }
+  try { localStorage.setItem(KEY, JSON.stringify(p)); failed = false; } catch { failed = true; }
 }
 
 export function write(update: (p: Progress) => Progress): Progress {
@@ -54,7 +55,7 @@ export function write(update: (p: Progress) => Progress): Progress {
 }
 
 export function reset(): void {
-  mem = null;
+  mem = null; failed = false;
   try { localStorage.removeItem(KEY); } catch { /* ignore */ }
   if (typeof window !== 'undefined') window.dispatchEvent(new Event('prep:progress'));
 }
