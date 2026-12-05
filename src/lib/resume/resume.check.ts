@@ -96,4 +96,43 @@ import { issues, hiddenData } from './validate.ts';
   const bad = { ...SAMPLE, contact: { ...SAMPLE.contact, email: 'nope' }, data: { ...SAMPLE.data, experience: [{ ...SAMPLE.data.experience![0], start: null, end: null }] } };
   assert.deepEqual(issues(bad, all).map((i) => i.text), ["This email address doesn't look right.", '"Senior Software Engineer" has no dates.']);
 }
+// Task 4: fonts + layout
+assert.deepEqual(toDoc({ ...SAMPLE, data: { ...SAMPLE.data, summary: 'a\nb\t c\n\n d  e' } }).sections.find((s) => s.id === 'summary')!.items,
+  [{ k: 'para', text: 'a b c' }, { k: 'para', text: 'd e' }], 'para whitespace collapses');
+import { readFileSync } from 'node:fs';
+import { metricsOf, FONT_FILES, type FontBytes } from './fonts.ts';
+import { layout, PAPER } from './layout.ts';
+{
+  const nodeFonts = (f: 'sans' | 'serif'): FontBytes => Object.fromEntries(Object.entries(FONT_FILES[f]).map(([k, p]) => [k, new Uint8Array(readFileSync(`public${p}`))])) as FontBytes;
+  const m = await metricsOf(nodeFonts('sans'));
+  const style = { font: 'sans', size: 'normal', paper: 'A4' } as const;
+  const right = PAPER.A4[0] - 54;
+  const fits = (pp: ReturnType<typeof layout>) => pp.every((p) => p.runs.every((r) => r.x + m.width(r.face, r.text, r.size, r.spacing) <= right + 0.01));
+  const pages = layout(toDoc(SAMPLE), style, m);
+  assert.deepEqual(layout(toDoc(SAMPLE), style, m), pages, 'deterministic');
+  const x0 = SAMPLE.data.experience![0];
+  const long = { ...SAMPLE, data: { ...SAMPLE.data, experience: Array.from({ length: 20 }, (_, i) => ({ ...x0, title: `Role ${i}` })) } };
+  const lp = layout(toDoc(long), style, m);
+  assert.ok(lp.length >= 3 && fits(lp));
+  for (const p of lp) {
+    assert.ok(p.runs.length > 0, 'no empty page');
+    const lastY = Math.max(...p.runs.map((r) => r.y));
+    assert.ok(!p.runs.some((r) => r.y === lastY && (r.role === 'heading' || r.role === 'title')), 'page ends on a heading or entry title');
+  }
+  const giant = { ...SAMPLE, data: { ...SAMPLE.data, experience: [{ ...x0, bullets: Array(40).fill('A bullet long enough to wrap onto a second line of the resume page, really quite long.') }] } };
+  assert.ok(layout(toDoc(giant), style, m).length >= 2);
+  const url = { ...SAMPLE, data: { ...SAMPLE.data, summary: 'https://example.com/' + 'ab/'.repeat(40) + ' Rindfleischetikettierungsüberwachungsaufgabenübertragungsgesetzrindfleisch' } };
+  assert.ok(fits(layout(toDoc(url), style, m)), 'long strings wrap inside the margin');
+  // A 6-line bullet straddling a page break leaves ≥ 2 lines on each page; an entry with no bullets ends its chain.
+  let straddled = false;
+  for (let k = 30; k < 70; k++) {
+    const six = { ...SAMPLE, data: { ...SAMPLE.data, experience: [{ ...x0, bullets: [...Array(k).fill('Short.'), 'zeta '.repeat(128).trim()] }] } };
+    const per = layout(toDoc(six), style, m).map((p) => p.runs.filter((r) => r.text.includes('zeta')).length);
+    assert.equal(per.reduce((a, b) => a + b, 0), 6, 'fixture bullet is 6 lines');
+    assert.ok(per.every((c) => c === 0 || c >= 2), `bullet split ${per}`);
+    if (per.filter((c) => c > 0).length > 1) straddled = true;
+  }
+  assert.ok(straddled, 'some 6-line bullet split across pages');
+  const t = performance.now(); layout(toDoc(long), style, m); console.log(`layout ${(performance.now() - t).toFixed(1)} ms; ₹ in font: ${m.hasGlyph(0x20b9)}`);
+}
 console.log('resume: ok');

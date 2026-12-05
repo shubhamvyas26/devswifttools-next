@@ -60,7 +60,7 @@ export function toDoc(r: Resume): Doc {
     let items: Item[] = [];
     switch (SECTION_KIND[id]) {
       case 'paragraph':
-        items = ((d as string | undefined) ?? '').split(/\n\s*\n/).map((p) => p.replace(HIDDEN, '').trim()).filter(Boolean).map((text) => ({ k: 'para', text }));
+        items = ((d as string | undefined) ?? '').split(/\n\s*\n/).map((p) => p.replace(HIDDEN, '').replace(/\s+/g, ' ').trim()).filter(Boolean).map((text) => ({ k: 'para', text }));
         break;
       case 'timeline': items = ((d as Timeline[] | undefined) ?? []).map(timeline).filter((x) => x !== null); break;
       case 'education': items = ((d as Education[] | undefined) ?? []).map(education).filter((x) => x !== null); break;

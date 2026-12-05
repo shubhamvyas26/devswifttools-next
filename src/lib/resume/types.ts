@@ -29,3 +29,9 @@ export type Item =
   | { k: 'line'; text: string };
 export type DocSection = { id: SectionId; heading: string; items: Item[] };
 export type Doc = { name: string; headline: string; contact: { text: string; url?: string }[]; sections: DocSection[] };
+
+// Layout output: what the preview and the PDF both draw. Units are pt; y is the baseline from the page top.
+export type Face = 'regular' | 'semibold' | 'bold';
+export type Run = { x: number; y: number; text: string; face: Face; size: number; spacing?: number; link?: string; sec?: SectionId; role?: 'heading' | 'title' };
+export type Rule = { x1: number; x2: number; y: number };
+export type Page = { w: number; h: number; runs: Run[]; rules: Rule[] };
