@@ -17,7 +17,7 @@ import { ToolHeader } from '@/components/tools/ToolHeader';
 import { saveBlob } from '@/components/tools/ToolBits';
 import { LocalBadge, NetCount } from '@/components/tools/Workbench';
 import Preview, { type Fit } from './Preview';
-import TemplateStep from './TemplateStep';
+import TemplateStep, { samplePages } from './TemplateStep';
 import SectionForm from './SectionForm';
 import ReviewStep, { type Step } from './ReviewStep';
 
@@ -173,7 +173,10 @@ export default function ResumeBuilder() {
     clearDraft(store()); setR(fresh()); setNotice(''); setStale(false); go('template');
   };
 
-  const preview = (onJump: (s: Step) => void) => <Preview pages={pages} font={r.style.font} fit={laid?.fit ?? null} onJump={onJump} error={fontErr} retry={() => setTries((n) => n + 1)} />;
+  // until something is typed, the template step previews the sample resume in the chosen template, so templates can be compared
+  const sample = cur === 'template' && blank(r.contact) && blank(r.data) && m && pages ? samplePages(m, r.template, r.style) : null;
+  const preview = (onJump: (s: Step) => void) => <Preview pages={sample ?? pages} font={r.style.font} fit={laid?.fit ?? null} onJump={onJump} error={fontErr} retry={() => setTries((n) => n + 1)}
+    note={sample ? `Sample content in the ${tpl.name} template. Your details replace it as you fill in the steps.` : undefined} />;
   const n = pages?.length ?? 0;
 
   return (

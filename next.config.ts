@@ -99,11 +99,11 @@ const nextConfig: NextConfig = {
     },
   },
 
-  // The interview board is retired; its routes are kept in the repo but send visitors home.
+  // The interview board is paused: its routes stay in the repo, and visitors go to the Knowledge Hub for now.
   async redirects() {
     return [
-      { source: '/interview', destination: '/', permanent: false },
-      { source: '/interview/:path*', destination: '/', permanent: false },
+      { source: '/interview', destination: '/blogs', permanent: false },
+      { source: '/interview/:path*', destination: '/blogs', permanent: false },
       // The old resume builder pages now point at the tool.
       { source: '/resume-builder', destination: '/tools/resume-builder', permanent: true },
       { source: '/resume-builder/:path*', destination: '/tools/resume-builder', permanent: true },

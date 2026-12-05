@@ -27,6 +27,16 @@
         "rule": "design-system-font",
         "value": "helvetica",
         "createdAt": "2026-12-05T08:15:29.611Z"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "rb sans",
+        "createdAt": "2026-12-05T13:25:22.904Z"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "rb serif",
+        "createdAt": "2026-12-05T13:25:22.917Z"
       }
     ]
   }

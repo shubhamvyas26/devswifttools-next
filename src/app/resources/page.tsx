@@ -78,7 +78,7 @@ function ResourceCard({ resource }: { resource: Resource }) {
 
 export default function ResourcesPage() {
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#0B1120]">
+    <div className="min-h-screen bg-slate-50 dark:bg-[#0a0b0d]">
       <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-20 pb-16">
         <header className="mb-10">
           <h1 className="text-3xl sm:text-4xl font-bold text-slate-900 dark:text-slate-100">

@@ -5,10 +5,12 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { ProfileDropdown } from "../auth/ProfileDropdown";
-import { SITE_TOOLS, SECTIONS, TOOL_GROUPS, listed, categoryHref, matchTool } from "@/data/site-tools";
+import { SITE_TOOLS, SECTIONS, TOOL_GROUPS, listed, categoryHref, matchTool, COFFEE_URL } from "@/data/site-tools";
 import { ROUTES } from "@/data/paste-routes";
+import { recordUse, mostUsed } from "@/lib/usage";
+import { deliverText } from "@/lib/tools/handoff";
 import { useTheme } from "next-themes";
-import { BrandMark, SearchIcon, SunIcon, MoonIcon } from "./SiteIcons";
+import { BrandMark, SearchIcon, SunIcon, MoonIcon, DocsIcon, CoffeeCup } from "./SiteIcons";
 
 /** Light/dark switch. Renders an empty slot until mounted, since the server cannot know the stored theme. */
 function ThemeSwitch() {
@@ -30,21 +32,26 @@ type Block = { label: string; hits: Hit[] };
 const PAGES: Hit[] = [
   { name: "All tools", href: "/#tools", sub: "Every tool, by category" },
   { name: "Knowledge Hub", href: "/blogs", sub: "Engineering articles" },
-  { name: "Interview prep", href: "/interview", sub: "Community interview questions" },
+  { name: "Interview", href: "/interview", sub: "Community interview questions" },
+  { name: "Resume builder", href: "/tools/resume-builder", sub: "ATS-friendly resumes, PDF and Word" },
+  { name: "Diffchecker", href: "/tools/diffchecker", sub: "Compare two texts side by side" },
   { name: "Docs", href: "/docs", sub: "How the tools work" },
   { name: "Privacy", href: "/privacy", sub: "What the site collects" },
-  { name: "Suggest a tool", href: "/#feedback", sub: "Or report a bug" },
+  { name: "Feedback", href: "/feedback", sub: "Suggest a tool or report a bug" },
+  { name: "Buy me a coffee", href: COFFEE_URL, sub: "Support the site" },
 ];
 const CATS: (Hit & { hay: string })[] = TOOL_GROUPS.map((g) => ({
   name: g.label, href: categoryHref(g.id), sub: `${listed(g).length} tools · ${SECTIONS.find((s) => s.id === g.section)?.label}`,
   hay: `${g.label} ${g.blurb}`.toLowerCase(),
 }));
-const POPULAR: Hit[] = ROUTES.popular.map((s) => SITE_TOOLS.find((t) => t.href === `/tools/${s}`)).filter((t) => !!t).map((t) => ({ name: t.name, href: t.href, sub: t.group }));
+const toHit = (href: string): Hit | null => { const t = SITE_TOOLS.find((x) => x.href === href); return t ? { name: t.name, href: t.href, sub: t.group } : null; };
+const isTool = (href: string) => SITE_TOOLS.some((t) => t.href === href);
+const POPULAR: Hit[] = ROUTES.popular.map((s) => toHit(`/tools/${s}`)).filter((t) => !!t);
 const has = (hay: string, q: string) => q.toLowerCase().split(/\s+/).filter(Boolean).every((w) => hay.includes(w));
 
 /** Search across the whole site: tools first, then categories, articles and pages. */
-function search(q: string, articles: Article[]): Block[] {
-  if (!q.trim()) return [{ label: "Popular tools", hits: POPULAR }, { label: "Pages", hits: PAGES.slice(0, 4) }];
+function search(q: string, articles: Article[], popular: Hit[]): Block[] {
+  if (!q.trim()) return [{ label: "Most used", hits: popular }, { label: "Pages", hits: PAGES.slice(0, 5) }];
   const tools = SITE_TOOLS.filter((t) => matchTool(t, q)).sort((a, b) => Number(a.alias) - Number(b.alias)).slice(0, 8).map((t) => ({ name: t.name, href: t.href, sub: t.group }));
   return [
     { label: "Tools", hits: tools },
@@ -100,13 +107,22 @@ export function Navbar({ articles = [] }: { articles?: Article[] }) {
   const [q, setQ] = useState("");
   const [sel, setSel] = useState(0);
   const [modK, setModK] = useState("⌘K");
+  const [popular, setPopular] = useState(POPULAR);
+  const path = usePathname();
 
-  const blocks = useMemo(() => search(q, articles), [q, articles]);
+  // count tool visits on this device, and hand text pasted on the landing page to the tool just opened
+  useEffect(() => {
+    if (isTool(path)) recordUse(path);
+    setPopular(mostUsed(POPULAR.map((h) => h.href), 8, isTool).map(toHit).filter((h) => !!h));
+    return deliverText();
+  }, [path]);
+
+  const blocks = useMemo(() => search(q, articles, popular), [q, articles, popular]);
   const flat = blocks.flatMap((b) => b.hits);
   const cur = Math.min(sel, Math.max(0, flat.length - 1));
 
   const openPal = () => { const d = pal.current; if (d && !d.open) { setQ(""); setSel(0); d.showModal(); } };
-  const go = (href: string) => { pal.current?.close(); router.push(href); };
+  const go = (href: string) => { pal.current?.close(); if (/^https?:/.test(href)) window.open(href, "_blank", "noopener"); else router.push(href); };
 
   useEffect(() => {
     // shortcut hints follow the platform
@@ -135,22 +151,24 @@ export function Navbar({ articles = [] }: { articles?: Article[] }) {
           </Link>
           <nav className="nav" aria-label="Primary">
             <ToolsMenu />
-            <Link href="/blogs">Knowledge Hub</Link><Link href="/interview">Interview prep</Link><Link href="/docs">Docs</Link>
+            <Link href="/interview">Interview</Link><Link href="/tools/resume-builder">Resume builder</Link><Link href="/tools/diffchecker">Diffchecker</Link>
           </nav>
           <div className="end">
             <button ref={searchBtn} className="search-btn" type="button" aria-label="Search tools, articles and pages" onClick={openPal}>
               <SearchIcon size={15} />
               <span>Search tools, articles…</span><kbd>{modK}</kbd>
             </button>
+            <Link className="fb" href="/feedback">Feedback</Link>
+            <a className="coffee" href={COFFEE_URL} target="_blank" rel="noopener noreferrer" aria-label="Buy me a coffee" title="Buy me a coffee"><CoffeeCup size={17} /></a>
             <ThemeSwitch />
-            <Link className="fb" href="/#feedback">Feedback</Link>
+            <Link className="theme-btn" href="/docs" aria-label="Docs" title="Docs"><DocsIcon size={16} /></Link>
             {session?.user && (
               <ProfileDropdown onSettingsClick={() => router.push("/settings")} onAboutClick={() => router.push("/about")} />
             )}
             <details className="menu">
               <summary>Menu</summary>
               <nav aria-label="Mobile">
-                <Link href="/#tools">All tools</Link><Link href="/blogs">Knowledge Hub</Link><Link href="/interview">Interview prep</Link><Link href="/docs">Docs</Link><Link href="/#feedback">Feedback</Link>
+                <Link href="/#tools">All tools</Link><Link href="/interview">Interview</Link><Link href="/tools/resume-builder">Resume builder</Link><Link href="/tools/diffchecker">Diffchecker</Link><Link href="/docs">Docs</Link><Link href="/feedback">Feedback</Link><a href={COFFEE_URL} target="_blank" rel="noopener noreferrer">Buy me a coffee</a>
               </nav>
             </details>
           </div>
@@ -193,7 +211,7 @@ export function Navbar({ articles = [] }: { articles?: Article[] }) {
               })}
             </div>
           )) : (
-            <p className="none">Nothing matches “{q.trim()}”. <Link href="/#feedback" onClick={() => pal.current?.close()}>Suggest a tool</Link></p>
+            <p className="none">Nothing matches “{q.trim()}”. <Link href="/feedback" onClick={() => pal.current?.close()}>Suggest a tool</Link></p>
           )}
         </div>
       </dialog>

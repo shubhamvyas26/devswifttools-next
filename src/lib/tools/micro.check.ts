@@ -829,3 +829,17 @@ console.log('everyday.ts: exact checks passed');
   assert.deepEqual(takeHandoff('', true), [], 'a hand-off is used up once taken');
   console.log('paste routes: all suggestions resolve, file routing ok');
 }
+
+// "Most used": the visitor's tools first (by count, then recency), then the fallback, no repeats, unknown hrefs dropped
+{
+  const { recordUse, mostUsed } = await import('../usage.ts');
+  const mem: Record<string, string> = {};
+  (globalThis as { localStorage?: unknown }).localStorage = { getItem: (k: string) => mem[k] ?? null, setItem: (k: string, v: string) => { mem[k] = v; } };
+  const known = (h: string) => h !== '/tools/gone';
+  assert.deepEqual(mostUsed(['/a', '/b'], 5, known), ['/a', '/b'], 'no history: the fallback');
+  recordUse('/c'); recordUse('/b'); recordUse('/b'); recordUse('/tools/gone');
+  assert.deepEqual(mostUsed(['/a', '/b'], 3, known), ['/b', '/c', '/a']);
+  mem['dst.usage.v1'] = 'not json';
+  assert.deepEqual(mostUsed(['/a'], 3, known), ['/a'], 'a broken record falls back');
+  console.log('usage: most used ok');
+}

@@ -33,7 +33,7 @@ export function PageBox({ page, width, font, fit, onJump }: { page: Page; width:
 }
 
 /** Every page, scaled to the column width. */
-export default function Preview({ pages, font, fit, onJump, error, retry }: { pages: Page[] | null; font: Style['font']; fit: Fit | null; onJump: (s: SectionId) => void; error?: string; retry?: () => void }) {
+export default function Preview({ pages, font, fit, onJump, error, retry, note }: { pages: Page[] | null; font: Style['font']; fit: Fit | null; onJump: (s: SectionId) => void; error?: string; retry?: () => void; note?: string }) {
   const box = useRef<HTMLDivElement>(null);
   const [w, setW] = useState(0);
   useEffect(() => {
@@ -44,6 +44,7 @@ export default function Preview({ pages, font, fit, onJump, error, retry }: { pa
   }, []);
   return (
     <div className="rb-preview" ref={box}>
+      {note && <p className="rb-sample">{note}</p>}
       {error ? <div className="rb-wait"><p>{error}</p>{retry && <button type="button" className="wb-btn" onClick={retry}>Retry</button>}</div>
         : !pages || !fit || !w ? <p className="rb-wait">Loading fonts…</p>
         : pages.map((p, i) => <PageBox key={i} page={p} width={w} font={font} fit={fit} onJump={onJump} />)}

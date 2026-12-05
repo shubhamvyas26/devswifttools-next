@@ -41,7 +41,7 @@ interface BlogCardProps {
 const BlogCard: React.FC<BlogCardProps> = ({ category, title, readTime, level, description, slug, topic, categorySlug }) => (
   <Link
     href={`/blogs/${topic}/${categorySlug}/${slug}`}
-    className="group relative bg-white dark:bg-[#0F172A] p-6 rounded-3xl border border-slate-200 dark:border-slate-800 hover:border-sky-500/50 transition-all duration-300 block"
+    className="group relative bg-white dark:bg-[#111318] p-6 rounded-3xl border border-slate-200 dark:border-slate-800 hover:border-sky-500/50 transition-all duration-300 block"
   >
     <div className="flex items-center justify-between mb-4">
       <span className="px-2.5 py-1 rounded-lg bg-sky-50 dark:bg-sky-500/10 text-sky-600 dark:text-sky-400 text-[10px] font-bold uppercase tracking-wider">
@@ -119,7 +119,7 @@ const InterviewExperienceCard: React.FC<InterviewExperienceCardProps> = ({ exper
                           experience.difficulty === 'Medium' ? 'amber' : 'green';
 
   return (
-    <div className="bg-white dark:bg-[#0F172A] p-8 rounded-[2.5rem] border border-slate-200 dark:border-slate-800 hover:shadow-xl transition-all group">
+    <div className="bg-white dark:bg-[#111318] p-8 rounded-[2.5rem] border border-slate-200 dark:border-slate-800 hover:shadow-xl transition-all group">
       <div className="flex items-center gap-4 mb-6">
         <div className="w-12 h-12 bg-sky-500 dark:bg-sky-600 rounded-2xl flex items-center justify-center text-white font-black text-xl">
           {companyInitial}
@@ -210,7 +210,7 @@ export const InterviewPrepSection = () => {
 
           <div className="lg:col-span-5 relative">
             <div className="relative bg-slate-50 dark:bg-slate-900/50 rounded-[3rem] p-4 border border-slate-200 dark:border-slate-800 rotate-2 shadow-2xl">
-              <div className="bg-white dark:bg-[#0F172A] rounded-[2.5rem] p-8 -rotate-2 border border-slate-200 dark:border-slate-800">
+              <div className="bg-white dark:bg-[#111318] rounded-[2.5rem] p-8 -rotate-2 border border-slate-200 dark:border-slate-800">
                 <div className="flex items-center gap-3 mb-8">
                   <div className="w-10 h-10 bg-indigo-500 rounded-xl flex items-center justify-center text-white">
                     <Command size={20} />
@@ -242,7 +242,7 @@ export const InterviewPrepSection = () => {
       </section>
 
       {/* --- INTEGRATED CONTENT SECTION --- */}
-      <section className="py-24 bg-slate-50 dark:bg-[#0B1120]/50 border-y border-slate-100 dark:border-slate-900">
+      <section className="py-24 bg-slate-50 dark:bg-[#0a0b0d]/50 border-y border-slate-100 dark:border-slate-900">
         <div className="max-w-7xl mx-auto px-6">
 
           {/* Navigation Tabs */}

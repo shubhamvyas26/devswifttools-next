@@ -499,7 +499,7 @@ export const TOOLS: Record<string, AnyTool> = {
   },
   'css-shadow': {
     noInput: true, outLabel: 'CSS', form: true,
-    args: [['Offset X', '0', 'range:-60:60'], ['Offset Y', '12', 'range:-60:60'], ['Blur', '32', 'range:0:120'], ['Spread', '-4', 'range:-60:60'], ['Color', '#0f172a', 'color'], ['Opacity %', '25', 'range:0:100'], ['Inset', '', 'check'], ['Layers', '3', 'range:1:5']],
+    args: [['Offset X', '0', 'range:-60:60'], ['Offset Y', '12', 'range:-60:60'], ['Blur', '32', 'range:0:120'], ['Spread', '-4', 'range:-60:60'], ['Color', '#111318', 'color'], ['Opacity %', '25', 'range:0:100'], ['Inset', '', 'check'], ['Layers', '3', 'range:1:5']],
     run: (_, o) => `.card {\n  box-shadow: ${boxShadow(o)};\n}`,
     preview: (out) => page(`${out}.card{width:240px;height:160px;border-radius:16px;background:#fff}`, '<div class="card"></div>', '#eef0f4'),
   },
@@ -568,7 +568,7 @@ export const TOOLS: Record<string, AnyTool> = {
   'css-pattern-generator': PATTERN,
   'background-generator': {
     noInput: true, outLabel: 'CSS',
-    args: [['Style', 'Aurora', 'select:Aurora|Radial glow|Spotlight|Diagonal split|Vignette'], ['Color 1', '#6366f1', 'color'], ['Color 2', '#22d3ee', 'color'], ['Base', '#0f172a', 'color']],
+    args: [['Style', 'Aurora', 'select:Aurora|Radial glow|Spotlight|Diagonal split|Vignette'], ['Color 1', '#6366f1', 'color'], ['Color 2', '#22d3ee', 'color'], ['Base', '#111318', 'color']],
     run: (_, o) => {
       const [style, a, b, base] = o.args;
       const bg = ({
@@ -598,7 +598,7 @@ export const TOOLS: Record<string, AnyTool> = {
   // images and SVG
   'og-image-maker': {
     noInput: true, outLabel: 'SVG', form: true, png: 1200, download: ['og-image.svg', 'image/svg+xml'],
-    args: [['Title', 'How we cut our build time in half'], ['Subtitle', 'Caching, parallel jobs and fewer dependencies'], ['Brand', 'example.com'], ['Background', '#0f172a', 'color'], ['Accent', '#38bdf8', 'color'], ['Text color', '#ffffff', 'color'], ['Layout', 'Left', 'select:Left|Center'], ['Title size', '68', 'range:40:96']],
+    args: [['Title', 'How we cut our build time in half'], ['Subtitle', 'Caching, parallel jobs and fewer dependencies'], ['Brand', 'example.com'], ['Background', '#111318', 'color'], ['Accent', '#38bdf8', 'color'], ['Text color', '#ffffff', 'color'], ['Layout', 'Left', 'select:Left|Center'], ['Title size', '68', 'range:40:96']],
     run: (_, o) => ogImage(o), preview: (out) => svgPage(out),
   },
   'svg-tools': SVG_VIEW,

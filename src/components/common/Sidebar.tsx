@@ -183,7 +183,7 @@ export default function Sidebar({ isMobileOpen = false, onMobileClose }: Sidebar
                     className={cn(
                       isActive(item.href)
                         ? 'bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400'
-                        : 'text-gray-700 hover:bg-gray-50 hover:text-indigo-600 dark:text-gray-400 dark:hover:bg-[#1e293b] dark:hover:text-white',
+                        : 'text-gray-700 hover:bg-gray-50 hover:text-indigo-600 dark:text-gray-400 dark:hover:bg-[#16191f] dark:hover:text-white',
                       'group flex gap-x-3 items-center rounded-md p-2 text-sm font-semibold leading-6 transition-colors duration-200'
                     )}
                   >
@@ -206,7 +206,7 @@ export default function Sidebar({ isMobileOpen = false, onMobileClose }: Sidebar
                     <button
                       onClick={() => toggleSection(item.name)}
                       className={cn(
-                        'flex w-full items-center gap-x-3 rounded-md p-2 text-left text-sm font-semibold leading-6 hover:bg-gray-50 dark:hover:bg-[#1e293b] transition-colors duration-200',
+                        'flex w-full items-center gap-x-3 rounded-md p-2 text-left text-sm font-semibold leading-6 hover:bg-gray-50 dark:hover:bg-[#16191f] transition-colors duration-200',
                         'text-gray-700 dark:text-gray-400 dark:hover:text-white'
                       )}
                     >
@@ -236,7 +236,7 @@ export default function Sidebar({ isMobileOpen = false, onMobileClose }: Sidebar
                                 'block rounded-md py-2 pl-9 pr-2 text-sm leading-6 transition-colors duration-200',
                                 isActive(subItem.href)
                                   ? 'bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400 font-medium'
-                                  : 'text-gray-700 hover:bg-gray-50 hover:text-indigo-600 dark:text-gray-400 dark:hover:bg-[#1e293b] dark:hover:text-white'
+                                  : 'text-gray-700 hover:bg-gray-50 hover:text-indigo-600 dark:text-gray-400 dark:hover:bg-[#16191f] dark:hover:text-white'
                               )}
                             >
                               {subItem.name}
@@ -268,7 +268,7 @@ export default function Sidebar({ isMobileOpen = false, onMobileClose }: Sidebar
         />
 
         {/* Drawer */}
-        <div className="fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-[#0B1120] border-r border-slate-200/60 dark:border-white/15 lg:hidden transform transition-transform duration-300 ease-out">
+        <div className="fixed inset-y-0 left-0 z-50 w-64 bg-white dark:bg-[#0a0b0d] border-r border-slate-200/60 dark:border-white/15 lg:hidden transform transition-transform duration-300 ease-out">
           {/* Header */}
           <div className="flex items-center justify-between h-14 px-4 border-b border-slate-200/60 dark:border-white/15">
             <span className="text-sm font-semibold text-slate-900 dark:text-gray-100">

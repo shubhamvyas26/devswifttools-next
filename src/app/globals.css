@@ -5,9 +5,18 @@
 
 /* Tailwind v4 Custom Colors */
 @theme {
-  --color-primary: #3b82f6;
-  --color-primary-light: #60a5fa;
-  --color-primary-dark: #2563eb;
+  /* The site palette (site.css tokens). Older pages built on Tailwind's slate/gray/indigo pick it up from here. */
+  --color-slate-50:#f6f7f9; --color-slate-100:#eef0f3; --color-slate-200:#e2e5e9; --color-slate-300:#d1d5db; --color-slate-400:#a0a7b1;
+  --color-slate-500:#8a919b; --color-slate-600:#616a76; --color-slate-700:#30343c; --color-slate-800:#23262d; --color-slate-900:#111318; --color-slate-950:#0a0b0d;
+  --color-gray-50:#f6f7f9; --color-gray-100:#eef0f3; --color-gray-200:#e2e5e9; --color-gray-300:#d1d5db; --color-gray-400:#a0a7b1;
+  --color-gray-500:#8a919b; --color-gray-600:#616a76; --color-gray-700:#30343c; --color-gray-800:#23262d; --color-gray-900:#111318; --color-gray-950:#0a0b0d;
+  --color-indigo-50:#fbf3ef; --color-indigo-100:#f6e4db; --color-indigo-200:#ecc6b5; --color-indigo-300:#dfa189; --color-indigo-400:#cc7c5e;
+  --color-indigo-500:#b8643f; --color-indigo-600:#a8532f; --color-indigo-700:#8a4226; --color-indigo-800:#6b3420; --color-indigo-900:#4e2619; --color-indigo-950:#2b150e;
+  /* purple and violet on older pages follow the accent too */
+  --color-purple-50:#fbf3ef;  --color-purple-100:#f6e4db;  --color-purple-200:#ecc6b5;  --color-purple-300:#dfa189;  --color-purple-400:#cc7c5e;  --color-purple-500:#b8643f;  --color-purple-600:#a8532f;  --color-purple-700:#8a4226;  --color-purple-800:#6b3420;  --color-purple-900:#4e2619;  --color-purple-950:#2b150e;  --color-violet-50:#fbf3ef;  --color-violet-100:#f6e4db;  --color-violet-200:#ecc6b5;  --color-violet-300:#dfa189;  --color-violet-400:#cc7c5e;  --color-violet-500:#b8643f;  --color-violet-600:#a8532f;  --color-violet-700:#8a4226;  --color-violet-800:#6b3420;  --color-violet-900:#4e2619;  --color-violet-950:#2b150e;
+  --color-primary: #a8532f;
+  --color-primary-light: #cc7c5e;
+  --color-primary-dark: #8a4226;
 
   --color-success: #10b981;
   --color-success-light: #34d399;
@@ -26,13 +35,13 @@
   --color-light-input: #ffffff;
   --color-light-hover: #f9fafb;
 
-  --color-dark-primary: #0f172a;
-  --color-dark-secondary: #1e293b;
-  --color-dark-tertiary: #334155;
-  --color-dark-border: #374151;
-  --color-dark-button: #334155;
-  --color-dark-input: #1e293b;
-  --color-dark-hover: #1e293b;
+  --color-dark-primary: #0a0b0d;
+  --color-dark-secondary: #111318;
+  --color-dark-tertiary: #23262d;
+  --color-dark-border: #30343c;
+  --color-dark-button: #23262d;
+  --color-dark-input: #111318;
+  --color-dark-hover: #16191f;
 
   --shadow-light-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   --shadow-dark-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
@@ -40,18 +49,19 @@
 
 /* Base dark mode styles */
 @layer base {
+  html.dark body { background:#0a0b0d; color:#eceef1; }
   html {
     @apply scroll-smooth;
   }
 
   body {
-    @apply bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors;
-    font-family: var(--font-inter), sans-serif;
+    background:#f6f7f9; color:#14171c;
+    font-family: Manrope, ui-sans-serif, system-ui, sans-serif;
   }
 
   /* Font family utilities */
   .font-inter {
-    font-family: var(--font-inter), sans-serif;
+    font-family: Manrope, ui-sans-serif, system-ui, sans-serif;
   }
 
   .font-audiowide {
@@ -70,11 +80,11 @@
 /* Firefox scrollbar styling */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgb(203 213 225) rgb(248 250 252); /* slate-300 on slate-50 */
+  scrollbar-color: var(--color-slate-300) var(--color-slate-50); /* slate-300 on slate-50 */
 }
 
 .dark * {
-  scrollbar-color: rgb(51 65 85) rgb(3 7 18); /* slate-700 on dark-bg */
+  scrollbar-color: var(--color-slate-700) var(--color-slate-950); /* slate-700 on dark-bg */
 }
 
 /* WebKit browsers (Chrome, Safari, Edge) */
@@ -85,48 +95,48 @@
 
 /* Scrollbar track (background) */
 ::-webkit-scrollbar-track {
-  background-color: rgb(248 250 252); /* slate-50 - matches light bg */
+  background-color: var(--color-slate-50); /* slate-50 - matches light bg */
   border-radius: 8px;
 }
 
 ::-webkit-scrollbar-track:is(.dark *) {
-  background-color: rgb(3 7 18); /* matches dark bg #030712 */
+  background-color: var(--color-slate-950); /* matches dark bg #030712 */
 }
 
 /* Scrollbar thumb (draggable part) */
 ::-webkit-scrollbar-thumb {
-  background-color: rgb(203 213 225); /* slate-300 */
+  background-color: var(--color-slate-300); /* slate-300 */
   border-radius: 8px;
-  border: 2px solid rgb(248 250 252); /* Creates padding effect */
+  border: 2px solid var(--color-slate-50); /* Creates padding effect */
   transition: background-color 0.2s ease;
 }
 
 ::-webkit-scrollbar-thumb:is(.dark *) {
-  background-color: rgb(51 65 85); /* slate-700 */
-  border-color: rgb(3 7 18); /* dark bg */
+  background-color: var(--color-slate-700); /* slate-700 */
+  border-color: var(--color-slate-950); /* dark bg */
 }
 
 /* Hover states */
 ::-webkit-scrollbar-thumb:hover {
-  background-color: rgb(148 163 184); /* slate-400 */
+  background-color: var(--color-slate-400); /* slate-400 */
 }
 
 ::-webkit-scrollbar-thumb:hover:is(.dark *) {
-  background-color: rgb(71 85 105); /* slate-600 */
+  background-color: var(--color-slate-600); /* slate-600 */
 }
 
 /* Active (being dragged) states */
 ::-webkit-scrollbar-thumb:active {
-  background-color: rgb(100 116 139); /* slate-500 */
+  background-color: var(--color-slate-500); /* slate-500 */
 }
 
 ::-webkit-scrollbar-thumb:active:is(.dark *) {
-  background-color: rgb(100 116 139); /* slate-500 */
+  background-color: var(--color-slate-500); /* slate-500 */
 }
 
 /* Selection */
 ::selection {
-  background-color: rgb(2 132 199); /* brand-600 */
+  background-color: var(--color-indigo-600); /* brand-600 */
   color: white;
 }
 
@@ -134,7 +144,7 @@
 *:focus-visible {
   outline-width: 2px;
   outline-offset: 2px;
-  outline-color: rgb(2 132 199); /* brand-600 */
+  outline-color: var(--color-indigo-600); /* brand-600 */
 }
 
 /* Prevent layout shift */
@@ -145,7 +155,7 @@
 
 /* CodeMirror Styles */
 .cm-editor {
-  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Consolas', 'source-code-pro', monospace;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 14px;
   line-height: 1.6;
   height: 100%;
@@ -157,7 +167,7 @@
 
 .cm-content {
   padding: 12px 0;
-  caret-color: #4f46e5; /* indigo-600 */
+  caret-color: var(--color-indigo-600); /* indigo-600 */
 }
 
 .cm-line {
@@ -170,22 +180,22 @@
 }
 
 .cm-cursor {
-  border-left-color: #4f46e5; /* indigo-600 */
+  border-left-color: var(--color-indigo-600); /* indigo-600 */
 }
 
 .cm-selectionBackground {
-  background-color: #c7d2fe !important; /* indigo-200 */
+  background-color: var(--color-indigo-200) !important; /* indigo-200 */
 }
 
 
 /* CodeMirror Scrollbar - Matches Global Theme */
 .cm-scroller {
   scrollbar-width: thin;
-  scrollbar-color: rgb(203 213 225) rgb(248 250 252); /* slate-300 on slate-50 */
+  scrollbar-color: var(--color-slate-300) var(--color-slate-50); /* slate-300 on slate-50 */
 }
 
 .dark .cm-scroller {
-  scrollbar-color: rgb(51 65 85) rgb(15 23 42); /* slate-700 on slate-900 */
+  scrollbar-color: var(--color-slate-700) var(--color-slate-900); /* slate-700 on slate-900 */
 }
 
 .cm-scroller::-webkit-scrollbar {
@@ -194,40 +204,40 @@
 }
 
 .cm-scroller::-webkit-scrollbar-track {
-  background-color: rgb(248 250 252); /* slate-50 */
+  background-color: var(--color-slate-50); /* slate-50 */
   border-radius: 8px;
 }
 
 .cm-scroller::-webkit-scrollbar-thumb {
-  background-color: rgb(203 213 225); /* slate-300 */
+  background-color: var(--color-slate-300); /* slate-300 */
   border-radius: 8px;
-  border: 2px solid rgb(248 250 252);
+  border: 2px solid var(--color-slate-50);
   transition: background-color 0.2s ease;
 }
 
 .cm-scroller::-webkit-scrollbar-thumb:hover {
-  background-color: rgb(148 163 184); /* slate-400 */
+  background-color: var(--color-slate-400); /* slate-400 */
 }
 
 .cm-scroller::-webkit-scrollbar-thumb:active {
-  background-color: rgb(100 116 139); /* slate-500 */
+  background-color: var(--color-slate-500); /* slate-500 */
 }
 
 .dark .cm-scroller::-webkit-scrollbar-track {
-  background-color: rgb(15 23 42); /* slate-900 */
+  background-color: var(--color-slate-900); /* slate-900 */
 }
 
 .dark .cm-scroller::-webkit-scrollbar-thumb {
-  background-color: rgb(51 65 85); /* slate-700 */
-  border-color: rgb(15 23 42);
+  background-color: var(--color-slate-700); /* slate-700 */
+  border-color: var(--color-slate-900);
 }
 
 .dark .cm-scroller::-webkit-scrollbar-thumb:hover {
-  background-color: rgb(71 85 105); /* slate-600 */
+  background-color: var(--color-slate-600); /* slate-600 */
 }
 
 .dark .cm-scroller::-webkit-scrollbar-thumb:active {
-  background-color: rgb(100 116 139); /* slate-500 */
+  background-color: var(--color-slate-500); /* slate-500 */
 }
 
 /* Lint markers */
@@ -375,20 +385,20 @@
 }
 
 .cm-activeLineGutter {
-  background-color: #eef2ff; /* indigo-50 */
+  background-color: var(--color-indigo-50);
 }
 
 /* Dark mode gutter styles */
 .dark .cm-gutters {
-  border-right: 1px solid #292d31; /* gray-600 - more visible */
+  border-right: 1px solid var(--color-slate-700);
 }
 
 .dark .cm-activeLineGutter {
-  background-color: #312e81; /* indigo-950 */
+  background-color: var(--color-indigo-950);
 }
 
 .dark .cm-editor.cm-focused .cm-selectionBackground {
-  background-color: #4f46e5 !important; /* indigo-600 */
+  background-color: var(--color-indigo-600) !important; /* indigo-600 */
 }
 
 /* ============================================
