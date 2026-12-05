@@ -68,7 +68,7 @@ export function toDoc(r: Resume): Doc {
       case 'credential': items = ((d as Credential[] | undefined) ?? []).map(credential).filter((x) => x !== null); break;
       case 'skills':
         items = ((d as { label: string; items: string }[] | undefined) ?? [])
-          .map((g) => ({ k: 'skill' as const, label: cleanLine(g.label), text: cleanLine(g.items) })).filter((g) => g.text || g.label);
+          .map((g) => ({ k: 'skill' as const, label: cleanLine(g.label), text: cleanLine(g.items) })).filter((g) => g.text);
         break;
       case 'list': items = bullets((d as string[] | undefined) ?? []).map((text) => ({ k: 'line', text })); break;
     }

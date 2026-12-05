@@ -1,5 +1,6 @@
 // Self-check for the resume builder core. Run: node --experimental-strip-types src/lib/resume/resume.check.ts
 import assert from 'node:assert/strict';
+import type { Resume } from './types.ts';
 import { TEMPLATES, SECTION_KIND, DEFAULT_HEADING, sectionOrder, switchTemplate, emptyResume, SAMPLE, optionalOf, templateById, defaultPaper } from './templates.ts';
 assert.equal(TEMPLATES.length, 7);
 for (const t of TEMPLATES) {
@@ -40,4 +41,42 @@ const dx = toDoc({ ...SAMPLE, template: 'executive' });
 assert.deepEqual(dx.sections.map((s) => s.heading).slice(0, 3), ['Executive Summary', 'Core Competencies', 'Leadership Experience']);
 assert.equal(toDoc(emptyResume('A4')).sections.length, 0);
 assert.ok(!JSON.stringify(toDoc(emptyResume('A4'))).includes('·'));
+
+// toDoc mapping on a hand-built resume
+const hb: Resume = {
+  ...emptyResume('A4'),
+  template: 'tech', enabled: ['projects', 'certifications'],
+  contact: { name: ' Sam ', headline: '', email: 'a@b.co', phone: '', location: 'Oslo', links: [{ label: 'x', url: '' }, { label: 'gh', url: 'https://github.com/sam/' }] },
+  data: {
+    summary: 'One​ line.\n\n  \nSecond para.',
+    experience: [
+      { title: 'Dev', org: 'Acme', location: '', start: null, end: { y: 2020, m: 5 }, bullets: ['• Did x', '  ', ''] },
+      { title: 'Ops', org: '', location: '', start: null, end: 'present', bullets: [] },
+      { title: '', org: '', location: '', start: null, end: null, bullets: ['', ' '] },
+    ],
+    education: [
+      { degree: '', field: 'Physics', school: 'MIT', location: '', start: { y: 2015, m: 9 }, end: { y: 2019, m: 6 }, expected: false, grade: '3.9', bullets: ['Thesis'] },
+      { degree: 'BSc', field: 'Math', school: 'U', location: '', start: null, end: null, expected: false, grade: '', bullets: [] },
+    ],
+    projects: [{ name: 'P', subtitle: 'Tool', link: 'example.com/p/', date: { y: 2022, m: 2 }, bullets: [] }],
+    certifications: [{ name: 'AWS', issuer: 'Amazon', date: null, id: 'X1', expiry: { y: 2027, m: 1 } }, { name: ' ', issuer: '', date: null, id: '', expiry: null }],
+    skills: [{ label: 'Langs', items: 'TS, Go' }, { label: 'Empty', items: ' ' }],
+  },
+};
+const hd = toDoc(hb);
+assert.deepEqual(hd.contact, [{ text: 'a@b.co' }, { text: 'Oslo' }, { text: 'github.com/sam', url: 'https://github.com/sam/' }]);
+assert.equal(hd.name, 'Sam');
+const sec = (id: string) => hd.sections.find((s) => s.id === id)!.items;
+assert.deepEqual(sec('summary'), [{ k: 'para', text: 'One line.' }, { k: 'para', text: 'Second para.' }]);
+assert.deepEqual(sec('experience'), [
+  { k: 'entry', title: 'Dev', org: 'Acme', right: 'May 2020', sub: '', bullets: ['Did x'] },
+  { k: 'entry', title: 'Ops', org: '', right: 'Present', sub: '', bullets: [] },
+]);
+assert.deepEqual(sec('education'), [
+  { k: 'entry', title: 'Physics', org: 'MIT', right: 'Sep 2015 – Jun 2019', sub: '', bullets: ['Grade: 3.9', 'Thesis'] },
+  { k: 'entry', title: 'BSc, Math', org: 'U', right: '', sub: '', bullets: [] },
+]);
+assert.deepEqual(sec('projects'), [{ k: 'entry', title: 'P', org: '', right: 'Feb 2022', sub: 'Tool · example.com/p', bullets: [], link: 'https://example.com/p/' }]);
+assert.deepEqual(sec('certifications'), [{ k: 'entry', title: 'AWS', org: 'Amazon', right: '', sub: 'ID X1 · Expires Jan 2027', bullets: [] }]);
+assert.deepEqual(sec('skills'), [{ k: 'skill', label: 'Langs', text: 'TS, Go' }]);
 console.log('resume: ok');
