@@ -1073,3 +1073,60 @@ html.paste-full .dst .hero{z-index:30}
   @media (max-width:760px){.support{grid-template-columns:1fr;justify-items:start;padding:24px}}
 }
 .dst .rb-sample{margin-bottom:10px;padding:8px 12px;border-radius:8px;background:var(--acc-wash);border:1px solid var(--acc-edge);color:var(--acc);font-size:12.5px;font-weight:600}
+
+/* interview article: head extras, diagrams, step player (Task 6) */
+.dst{
+  .prep-pos{font:500 12.5px var(--mono);color:var(--dim);white-space:nowrap}
+  .prep-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .prep-chips .chip[data-d="Easy"]{color:var(--ok);border-color:var(--ok-edge)}
+  .prep-chips .chip[data-d="Medium"]{color:var(--warn);border-color:var(--warn-edge)}
+  .prep-chips .chip[data-d="Hard"]{color:var(--err);border-color:var(--err-edge)}
+
+  .prep-diagram{display:block;margin:28px 0;padding:20px;border:1px solid var(--line);border-radius:12px;background:var(--raise)}
+  .prep-diagram img{display:block;max-width:100%;height:auto;margin:0 auto;border:0;border-radius:0}
+  .prep-diagram .pd-light{display:none}
+
+  .sp{margin:12px 0 28px;border:1px solid var(--line-2);border-radius:12px;overflow:hidden;background:var(--raise)}
+  .sp:focus-visible{outline-offset:3px}
+  .sp .sp-top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+  .sp .sp-code{margin:0;padding:12px 0;border:0;border-right:1px solid var(--line);border-radius:0;background:var(--well);font:400 12.5px/1.75 var(--mono);color:var(--mute);white-space:pre;overflow-x:auto}
+  .sp .sp-line{display:block;padding:0 14px 0 0}
+  .sp .sp-line[data-on]{background:var(--acc-wash);color:var(--ink);box-shadow:inset 3px 0 var(--acc)}
+  .sp .sp-ln{display:inline-block;width:3.2em;padding-right:1.2em;text-align:right;color:var(--faint);user-select:none}
+  .sp .sp-state{display:grid;align-content:start;gap:14px;padding:12px 14px;min-width:0;font:400 12.5px/1.7 var(--mono)}
+  .sp .sp-vars div{display:flex;flex-wrap:wrap;gap:0 6px;color:var(--mute)}
+  .sp .sp-vars dt{color:var(--ink)}
+  .sp .sp-vars dd{margin:0;overflow-wrap:anywhere}
+  .sp .sp-vars div[data-ch],.sp .sp-vars div[data-ch] dt{color:var(--acc)}
+  .sp .sp-tag{font:600 11px/1.9 var(--sans);color:var(--acc)}
+  .sp .sp-tag::before{content:"← "}
+  .sp .sp-say{margin:0;padding:12px 14px;border-top:1px solid var(--line);background:var(--raise-2);font-size:14.5px;line-height:1.55;color:var(--ink)}
+  .sp .sp-say small{display:block;margin-bottom:2px;font:500 11.5px var(--mono);color:var(--dim)}
+  .sp .sp-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 14px;border-top:1px solid var(--line)}
+  .sp .sp-ctl .wb-btn:disabled{opacity:.4;cursor:default}
+  .sp .sp-play{min-width:64px;justify-content:center}
+  .sp .sp-ctl input[type=range]{flex:1;min-width:120px;accent-color:var(--acc)}
+  .sp .sp-count{font:500 12.5px var(--mono);color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+  .sp .dv{display:grid;gap:6px}
+  .sp .dv-k{color:var(--dim)}
+  .sp .dv b{color:var(--ink);font-weight:500}
+  .sp .dv-cells{display:flex;flex-wrap:wrap;gap:3px;list-style:none;padding:0;margin:0}
+  .sp .dv-cells li{display:grid;justify-items:center;gap:2px;margin:0}
+  .sp .dv-cell{display:grid;place-items:center;min-width:26px;height:26px;padding:0 5px;border:1px solid var(--line-2);border-radius:5px;color:var(--ink)}
+  .sp .dv-cells li[data-hi] .dv-cell{background:var(--acc-wash);border-color:var(--acc-edge)}
+  .sp .dv-cells li[data-col] .dv-cell{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+  .sp .dv-ptr{min-height:1.4em;font-size:11px;line-height:1.4;color:var(--acc)}
+  .sp .dv-ptr:not(:empty)::before{content:"↑ "}
+  .sp .dv-chips{display:flex;flex-wrap:wrap;gap:4px;list-style:none;padding:0;margin:0}
+  .sp .dv-chips li{margin:0;padding:1px 9px;border:1px solid var(--line-2);border-radius:99px;color:var(--ink)}
+  .sp .dv-chips li[data-hi]{background:var(--acc-wash);border-color:var(--acc)}
+  .sp .dv-chips .dv-empty{border-style:dashed;color:var(--dim)}
+
+  @media (max-width:720px){
+    .sp .sp-top{grid-template-columns:minmax(0,1fr)}
+    .sp .sp-code{border-right:0;border-bottom:1px solid var(--line)}
+  }
+}
+html.light .dst .prep-diagram .pd-light{display:block}
+html.light .dst .prep-diagram .pd-dark{display:none}

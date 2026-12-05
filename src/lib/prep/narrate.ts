@@ -1,6 +1,6 @@
 import type { Step, StepsSpec } from './types.ts';
 
-const py = (v: unknown): string => {
+export const py = (v: unknown): string => {
   if (v === null || v === undefined) return 'None';
   if (v === true) return 'True';
   if (v === false) return 'False';
