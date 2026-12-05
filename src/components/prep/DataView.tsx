@@ -14,7 +14,8 @@ export default function DataView({ spec, vars }: { spec: ViewSpec; vars: Record<
   const upto = at(spec.upto);
   const label = <span className="dv-k">{spec.label ?? spec.var}</span>;
 
-  if (spec.kind === 'value') return <div className="dv">{label} = <b>{py(v)}</b></div>;
+  // One span, so the .dv grid keeps "name = value" on one line.
+  if (spec.kind === 'value') return <div className="dv"><span>{label} = <b>{py(v)}</b></span></div>;
 
   if (spec.kind === 'array') {
     const ptrs = spec.pointers ?? [];

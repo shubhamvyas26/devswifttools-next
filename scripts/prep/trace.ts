@@ -27,7 +27,8 @@ for (const f of fs.readdirSync(path.join(dir, 'solutions')).filter((n) => n.ends
   const { steps } = JSON.parse(r.stdout);
   fs.writeFileSync(path.join(out, `${approach}.json`), JSON.stringify({ approach, call: tests.call, args: tests.trace.args, steps }) + '\n');
   tests.cases.forEach((c: { args: unknown[]; expect: unknown }, i: number) => {
-    if (run(file, c.args, { expect: c.expect }, ['--check']).status !== 0) { console.error(`${f}: case ${i} mismatch`); bad++; }
+    const k = run(file, c.args, { expect: c.expect }, ['--check']);
+    if (k.status !== 0) { console.error(`${f}: case ${i} mismatch\n${k.stderr}`); bad++; }
   });
   console.log(`${f}: ${steps.length} steps, ${tests.cases.length} cases`);
 }

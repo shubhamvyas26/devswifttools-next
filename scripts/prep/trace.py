@@ -36,7 +36,8 @@ def main():
     exec(compile(src, path, "exec"), ns)
     fn = ns[req["call"]]
     if "--check" in sys.argv:
-        sys.exit(0 if fn(*req["args"]) == req["expect"] else 1)
+        # JSON round-trip so tuples compare equal to the expected lists
+        sys.exit(0 if json.loads(json.dumps(fn(*req["args"]))) == req["expect"] else 1)
 
     steps, stack, prev = [], [], {}
 

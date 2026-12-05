@@ -11,7 +11,7 @@ function* solutions(d: string): Generator<string> {
   for (const e of fs.readdirSync(d, { withFileTypes: true })) {
     const p = path.join(d, e.name);
     if (e.isDirectory()) yield* solutions(p);
-    else if (path.basename(d) === 'solutions') yield p;
+    else if (path.basename(d) === 'solutions' && !e.name.startsWith('.')) yield p;
   }
 }
 
@@ -47,7 +47,7 @@ for (const f of solutions(target)) {
   const ok = r.status === 0 && String(r.stdout).trim() === 'ok';
   total++;
   if (!ok) fail++;
-  console.log(`${ok ? 'ok  ' : 'FAIL'} ${path.relative(process.cwd(), f)}${ok ? '' : '\n' + (r.stderr || r.stdout)}`);
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${path.relative(process.cwd(), f)}${ok ? '' : '\n' + (r.stderr || r.stdout || ('error' in r ? r.error?.message : ''))}`);
 }
 console.log(`${total - fail}/${total} passed`);
 process.exit(fail ? 1 : 0);
