@@ -1,0 +1,59 @@
+sorting:
+  lines:
+    "2": Start an empty map called groups. Each key will be a word's letters in sorted order, and its value the list of words that sort to those letters.
+    "3": Move i to the next word.
+    "4": Read the word at position {i}. It is {strs[i]}.
+    "5": Sort the letters of {word} into alphabetical order and join them back into one string.
+    "6": "{word} sorts to {key}. Is {key} already a key in groups?"
+    "7": "{key} is new, so no earlier word has these letters. Start an empty group for it."
+    "8": Add {word} to the group for {key}.
+    "9": Every word is in a group. Return the groups as a list.
+  moments:
+    "2": Put i on the first word, position 0.
+    "12": "{key} is already a key, because {strs[0]} sorted to the same letters. So {word} is an anagram of {strs[0]}. Add it to that group."
+    "23": "{key} is already a key. {word} joins {strs[0]} and {strs[1]}."
+    "28": "{key} is already a key, made by {strs[2]}. Add {word} to that group."
+    "35": No words are left, so the loop ends.
+    "37": The function returns {ret}. Words with the same sorted letters landed in the same group.
+  view:
+    - { kind: array, var: strs, pointers: [i], label: words }
+    - { kind: value, var: word }
+    - { kind: value, var: key }
+    - { kind: map, var: groups, focus: key }
+counting:
+  lines:
+    "2": Start an empty map called groups. Each key will be a word's 26 letter counts, and its value the list of words with exactly those counts.
+    "3": Move i to the next word.
+    "4": Read the word at position {i}. It is {strs[i]}.
+    "5": Start a fresh tally for {word}, 26 zeros, one slot for each letter from a (slot 0) to z (slot 25).
+    "6": Move j to the next letter of {word}.
+    "7": The letter at position {j} is {word[j]}. Add one to its slot in the tally.
+    "8": The tally for {word} is done. Copy it into a tuple, which can't be changed, so that it can be used as a map key.
+    "9": Is this tally already a key in groups?
+    "10": No earlier word has this tally. Start an empty group for it.
+    "11": Add {word} to the group for this tally.
+    "12": Every word is in a group. Return the groups as a list.
+  moments:
+    "2": Put i on the first word, position 0.
+    "5": Put j on the first letter of {word}, position 0.
+    "11": No letters of {word} are left, so its tally is complete.
+    "19": Put j on the first letter of {word}, position 0.
+    "25": No letters of {word} are left, so its tally is complete.
+    "28": "Yes. {strs[0]} had exactly the same counts, one a, one e and one t. Add {word} to its group."
+    "32": Put j on the first letter of {word}, position 0.
+    "38": No letters of {word} are left, so its tally is complete.
+    "46": Put j on the first letter of {word}, position 0.
+    "52": No letters of {word} are left, so its tally is complete.
+    "55": "Yes, the same counts as {strs[0]} and {strs[1]}. Add {word} to their group."
+    "59": Put j on the first letter of {word}, position 0.
+    "65": No letters of {word} are left, so its tally is complete.
+    "68": "Yes, the same counts as {strs[2]}: one a, one n and one t. Add {word} to its group."
+    "72": Put j on the first letter of {word}, position 0.
+    "78": No letters of {word} are left, so its tally is complete.
+    "83": No words are left, so the loop ends.
+    "85": The function returns {ret}. Words with the same letter counts landed in the same group.
+  view:
+    - { kind: array, var: strs, pointers: [i], label: words }
+    - { kind: array, var: word, pointers: [j], label: word }
+    - { kind: array, var: count, label: "count (slots a to z)" }
+    - { kind: map, var: groups }

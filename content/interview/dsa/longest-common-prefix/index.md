@@ -181,7 +181,7 @@ Let `n` be the number of words and `L` the length of the longest word. Sorting n
 
 The extra space is O(n) for the sorted copy of the list. In Python, Java, JavaScript and Go that copy holds references, small pointers that say where each word lives in memory, not copies of the letters. The C++ version receives the list by value, so it copies every word and needs O(S) extra space, where S is the total number of letters.
 
-So this approach is slower than the vertical scan and uses more memory. Its value is the idea. Once words are sorted, words with the same beginning sit next to each other, and the two ends of the list tell you about everything in between. The same trick shows up in Group Anagrams, later in this chapter, where sorting the letters of each word makes words like "eat" and "tea" look the same.
+So this approach is slower than the vertical scan and uses more memory. Its value is the idea. Once words are sorted, words with the same beginning sit next to each other, and the two ends of the list tell you about everything in between. The same trick shows up in [Group Anagrams](/interview/dsa/group-anagrams), later in this chapter, where sorting the letters of each word makes words like "eat" and "tea" look the same.
 
 ## Approach 3: Divide and conquer
 
