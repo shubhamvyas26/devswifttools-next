@@ -11,4 +11,6 @@ assert.equal(fillStep({ lines: { '3': 'got {ret}' }, view: [] }, { line: 3, dept
 assert.throws(() => fillStep({ lines: {}, view: [] }, { line: 9, depth: 0, vars: v, changed: [] }, 0), /no line pattern for line 9/);
 assert.equal(fill('{len(seen)} {len(m)}', { seen: { $set: [1, 2, 3] }, m: { a: 1, b: 2 } }), '3 2');
 assert.throws(() => fill('{toString}', {}), /unknown name toString/);
+assert.equal(fill('{s[i - 1]} {strs[i - 1]} {i + 1} {i - i} {strs[i - 2:i - 1]}', v), '"l" "flow" 3 0 ["flower"]');
+assert.throws(() => fill('{i + nope}', v), /unknown name nope/);
 console.log('prep: narrate ok');

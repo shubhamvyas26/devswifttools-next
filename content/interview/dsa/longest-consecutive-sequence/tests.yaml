@@ -1,0 +1,12 @@
+call: longest_consecutive
+trace:
+  args: [[0, -1, 5, 1, 6, 1, 2, 8]]
+cases:
+  - { args: [[0, -1, 5, 1, 6, 1, 2, 8]], expect: 4 }
+  - { args: [[]], expect: 0 }
+  - { args: [[7]], expect: 1 }
+  - { args: [[3, 3, 3]], expect: 1 }
+  - { args: [[10, 30, 20]], expect: 1 }
+  - { args: [[9, 1, 4, 7, 3, -1, 0, 5, 8, -1, 6]], expect: 7 }
+  - { args: [[1, 2, 0, 1]], expect: 3 }
+  - { args: [[-3, -2, -1, 5]], expect: 3 }

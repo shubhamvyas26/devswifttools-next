@@ -19,8 +19,13 @@ const get = (vars: Record<string, unknown>, name: string, expr: string): unknown
   return vars[name];
 };
 
-// An index/slice bound: an int literal or the name of a var holding an int.
-const num = (vars: Record<string, unknown>, s: string): number => (/^-?\d+$/.test(s) ? Number(s) : (get(vars, s, s) as number));
+// A number: an int literal, the name of a var holding an int, or one of those plus or minus another (i - 1, x + length).
+const SUM = /^(\w+)\s*([+-])\s*(\w+)$/;
+const num = (vars: Record<string, unknown>, s: string): number => {
+  const m = SUM.exec(s.trim());
+  if (m) return m[2] === '+' ? num(vars, m[1]) + num(vars, m[3]) : num(vars, m[1]) - num(vars, m[3]);
+  return /^-?\d+$/.test(s) ? Number(s) : (get(vars, s, s) as number);
+};
 
 function evalExpr(expr: string, vars: Record<string, unknown>): string {
   const e = expr.trim();
@@ -29,6 +34,7 @@ function evalExpr(expr: string, vars: Record<string, unknown>): string {
     const v = get(vars, m[1], m[1]) as { length?: number; $set?: unknown[] };
     return String(Array.isArray(v.$set) ? v.$set.length : (v.length ?? Object.keys(v).length));
   }
+  if (SUM.test(e)) return String(num(vars, e));
   m = /^(\w+)\[([^\]]*)\]$/.exec(e);
   if (!m) return py(get(vars, e, e));
   const base = get(vars, m[1], m[1]) as string | unknown[];

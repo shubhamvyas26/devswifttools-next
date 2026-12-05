@@ -1,0 +1,78 @@
+brute:
+  lines:
+    "2": Count the numbers. n is how many there are.
+    "3": Start an empty answer list. It will get one product for each position.
+    "4": Move i to the next position. Its number is the one we leave out this time.
+    "5": Start product at 1 for position {i}. Multiplying by 1 changes nothing, the way adding 0 changes nothing.
+    "6": Move j to the next position.
+    "7": j is {j} and i is {i}. Are they different positions?
+    "8": They are different, so multiply product, {product}, by {nums[j]}, the number at position {j}.
+    "9": "Add {product} to the end of answer. It is every number multiplied together except {nums[i]}."
+    "10": Return answer.
+  moments:
+    "3": Put i on the first position, 0. For each position, we will multiply every number except the one there.
+    "5": Put j on the first position, 0. j will visit every position, one by one.
+    "6": j and i are both {i}, the same position. This is the number we leave out, {nums[i]}, so skip it.
+    "16": "j has passed the last position. product is {product}: every number except {nums[i]} at position {i}."
+    "20": Put j back on the first position, 0, and go along the whole list again.
+    "24": j and i are both {i}, the same position. This is the number we leave out, {nums[i]}, so skip it.
+    "31": "j has passed the last position. product is {product}: every number except {nums[i]} at position {i}."
+    "35": Put j back on the first position, 0, and go along the whole list again.
+    "42": j and i are both {i}, the same position. This is the number we leave out, {nums[i]}, so skip it.
+    "46": "j has passed the last position. product is {product}: every number except {nums[i]} at position {i}."
+    "50": Put j back on the first position, 0, and go along the whole list again.
+    "60": j and i are both {i}, the same position. This is the number we leave out, {nums[i]}, so skip it.
+    "61": "j has passed the last position. product is {product}: every number except {nums[i]} at position {i}."
+    "63": i has passed the last position. Every position has its product in answer.
+    "65": The function returns {ret}. It walked the whole list once for every position, {n} × {n} visits of j.
+  view:
+    - { kind: array, var: nums, pointers: [i, j], label: numbers }
+    - { kind: value, var: product }
+    - { kind: array, var: answer, label: answer }
+prefix:
+  lines:
+    "2": Count the numbers. n is how many there are.
+    "3": Make left, a list of {n} ones. left[i] will hold the product of every number to the left of position i.
+    "4": Move i one position to the right.
+    "5": Multiply left[{i - 1}], {left[i - 1]}, by nums[{i - 1}], {nums[i - 1]}, and store it in left[{i}]. The result is the product of every number to the left of position {i}.
+    "6": Make right, a list of {n} ones. right[i] will hold the product of every number to the right of position i.
+    "7": Move i one position to the left.
+    "8": Multiply right[{i + 1}], {right[i + 1]}, by nums[{i + 1}], {nums[i + 1]}, and store it in right[{i}]. The result is the product of every number to the right of position {i}.
+    "9": Make the answer list with {n} places.
+    "10": Move i to the next position.
+    "11": Multiply left[{i}], {left[i]}, by right[{i}], {right[i]}. Everything to the left of position {i} times everything to its right goes in answer[{i}].
+    "12": Return answer.
+  moments:
+    "3": Put i on position 1. left[0] stays 1, because nothing is to the left of the first number.
+    "9": "i has passed the last position. left is {left}: for each position, the product of the numbers before it."
+    "11": Put i on position {n - 2}. right[{n - 1}] stays 1, because nothing is to the right of the last number.
+    "17": "i has passed position 0. right is {right}: for each position, the product of the numbers after it."
+    "19": Put i on the first position, 0.
+    "27": i has passed the last position. Every place in answer is filled.
+    "29": The function returns {ret}. It went along the list three times and never divided.
+  view:
+    - { kind: array, var: nums, pointers: [i], label: numbers }
+    - { kind: array, var: left, pointers: [i], label: "left (product before i)" }
+    - { kind: array, var: right, pointers: [i], label: "right (product after i)" }
+    - { kind: array, var: answer, pointers: [i], label: answer }
+output:
+  lines:
+    "2": Count the numbers. n is how many there are.
+    "3": Make answer, a list of {n} ones. For now it will hold the left products, the same numbers the left list held in the last approach.
+    "4": Move i one position to the right.
+    "5": Multiply answer[{i - 1}], {answer[i - 1]}, by nums[{i - 1}], {nums[i - 1]}, and store it in answer[{i}]. The result is the product of every number to the left of position {i}.
+    "6": Start suffix at 1. It will be the product of every number to the right of i, kept in one number instead of a list.
+    "7": Move i one position to the left.
+    "8": Multiply answer[{i}], {answer[i]}, by suffix, {suffix}. answer[{i}] holds everything to the left of position {i} and suffix everything to its right, so this finishes answer[{i}].
+    "9": Multiply suffix by nums[{i}], {nums[i]}, so it covers position {i} too when we move left.
+    "10": Return answer.
+  moments:
+    "3": Put i on position 1. answer[0] stays 1, because nothing is to the left of the first number.
+    "9": "i has passed the last position. answer is {answer}: for each position, the product of the numbers before it."
+    "11": Put i on the last position, {n - 1}. Nothing is to the right of it, and suffix is 1.
+    "23": i has passed position 0, so every place in answer is finished. suffix ends as the product of the whole list, which nobody needs.
+    "25": The function returns {ret}. The only extra memory was suffix, i and n.
+  view:
+    - { kind: array, var: nums, pointers: [i], label: numbers }
+    - { kind: value, var: suffix }
+    - { kind: array, var: answer, pointers: [i], label: answer }
