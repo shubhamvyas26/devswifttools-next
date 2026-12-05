@@ -33,7 +33,7 @@ export default function Quiz({ pkey, questions }: { pkey: string; questions: Que
         ))}
       </div>
       <div className="pq-fb" role="status" aria-live="polite">
-        {wrong !== null && <p>Not quite. {q.why} Try another option.</p>}
+        {wrong !== null && <p>Not quite: “{q.options[wrong]}” is not it. {q.why} Try another option.</p>}
         {right && <p>Right. {q.why}</p>}
       </div>
       {right && !last && <button type="button" className="wb-btn" onClick={next}>Next question</button>}

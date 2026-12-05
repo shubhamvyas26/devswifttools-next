@@ -46,9 +46,9 @@ export default function Article({ section, article: a }: { section: Section; art
   const widget = (m: Marker) => {
     const ap = a.approaches[m.attrs.approach ?? ''];
     if (m.marker === 'trace' && ap?.trace)
-      return <Gate><StepPlayer code={shownCode(ap.code.py, 'py')} steps={ap.trace.steps} say={ap.trace.say} view={ap.view ?? []} /></Gate>;
+      return <Gate label="step player"><StepPlayer code={shownCode(ap.code.py, 'py')} steps={ap.trace.steps} say={ap.trace.say} view={ap.view ?? []} /></Gate>;
     if (m.marker === 'solution' && ap)
-      return <Gate><CodeTabs blocks={LANGS.map((l) => ({ language: l, code: shownCode(ap.code[l], l) }))} /></Gate>;
+      return <Gate label="code"><CodeTabs blocks={LANGS.map((l) => ({ language: l, code: shownCode(ap.code[l], l) }))} /></Gate>;
     const d = m.marker === 'diagram' ? a.diagrams[m.attrs.name] : undefined;
     if (d) {
       const alt = m.attrs.name.replace(/[-_]+/g, ' ');

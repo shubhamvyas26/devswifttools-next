@@ -19,7 +19,7 @@ export default function DoneBar({ kind, pkey, next, back }: { kind: Kind; pkey: 
 
   return (
     <div className="prep-done">
-      {kind === 'problem' && (
+      {kind === 'problem' && !done && (
         <button type="button" className="wb-btn" aria-pressed={!!p.solved[pkey]} onClick={solve}>
           {p.solved[pkey] ? 'I solved it ✓' : 'I solved it'}
         </button>
