@@ -20,3 +20,12 @@ export type Resume = {
     affiliations?: string[]; interests?: string[] };
 };
 export type Template = { id: TemplateId; name: string; for: string; order: SectionId[]; required: SectionId[]; headings: Partial<Record<SectionId, string>> };
+
+// Print model shared by the PDF layout engine and the Word exporter.
+export type Item =
+  | { k: 'entry'; title: string; org: string; right: string; sub: string; bullets: string[]; link?: string }
+  | { k: 'para'; text: string }
+  | { k: 'skill'; label: string; text: string }
+  | { k: 'line'; text: string };
+export type DocSection = { id: SectionId; heading: string; items: Item[] };
+export type Doc = { name: string; headline: string; contact: { text: string; url?: string }[]; sections: DocSection[] };
