@@ -1,5 +1,6 @@
 // Self-check for the resume builder core. Run: node --experimental-strip-types src/lib/resume/resume.check.ts
 import assert from 'node:assert/strict';
+import { KEY, parseResume, loadDraft, saveDraft, clearDraft } from './store.ts';
 import type { Resume } from './types.ts';
 import { TEMPLATES, SECTION_KIND, DEFAULT_HEADING, sectionOrder, switchTemplate, emptyResume, SAMPLE, optionalOf, templateById, defaultPaper } from './templates.ts';
 assert.equal(TEMPLATES.length, 7);
@@ -164,5 +165,25 @@ import { layout, PAPER } from './layout.ts';
   const out = process.env.RESUME_OUT;
   if (out) { writeFileSync(`${out}/Alex-Morgan-Resume.pdf`, pdf); writeFileSync(`${out}/Alex-Morgan-Resume.docx`, dx); }
   const t = performance.now(); layout(toDoc(long), style, m); console.log(`layout ${(performance.now() - t).toFixed(1)} ms; ₹ in font: ${m.hasGlyph(0x20b9)}`);
+}
+{
+  const mem = new Map<string, string>();
+  const st = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => void mem.set(k, v), removeItem: (k: string) => void mem.delete(k) };
+  saveDraft(st, SAMPLE); assert.deepEqual(loadDraft(st).resume, SAMPLE);
+  assert.deepEqual(loadDraft({ getItem: () => null }), { resume: null });
+  mem.set(KEY, '{not json'); assert.equal(loadDraft(st).resume, null); assert.ok(loadDraft(st).error);
+  clearDraft(st); assert.equal(mem.has(KEY), false);
+  assert.equal(parseResume({ v: 2 }), null);
+  assert.equal(parseResume({ ...SAMPLE, template: 'nope' }), null);
+  const pr = parseResume({ v: 1, template: 'tech', contact: { name: 'A', links: [1, { label: 'a', url: 'b' }, { label: 'c' }] }, enabled: ['awards', 'bogus'], data: { experience: [{ title: 'X', start: { y: 3000, m: 1 }, end: 'present', bullets: ['a', 2] }, 7], bogus: [1], skills: 'x', education: [{ expected: 'yes' }] } })!;
+  assert.equal(pr.data.experience!.length, 1); assert.equal(pr.data.experience![0].start, null);
+  assert.equal(pr.data.experience![0].end, 'present'); assert.deepEqual(pr.data.experience![0].bullets, ['a']);
+  assert.equal(pr.contact.email, ''); assert.equal(pr.contact.links.length, 2); assert.equal(pr.contact.links[1].url, '');
+  assert.deepEqual(pr.enabled, ['awards']); assert.ok(!('bogus' in pr.data)); assert.ok(!('skills' in pr.data));
+  assert.equal(pr.data.education![0].expected, false);
+  for (const bad of [null, 42, [], 'x', { v: 1, template: 'tech', data: null, contact: 5, style: 'x', enabled: 'x' }]) assert.doesNotThrow(() => parseResume(bad));
+  const pp = parseResume(JSON.parse('{"__proto__":{"x":1},"v":1,"template":"tech","contact":{"__proto__":{"y":1},"name":"Z"},"data":{"__proto__":[1],"experience":[{"__proto__":{"title":"p"}}]}}'))!;
+  assert.equal(pp.contact.name, 'Z'); assert.equal(pp.data.experience![0].title, ''); assert.equal(({} as Record<string, unknown>).x, undefined);
+  assert.equal(saveDraft({ setItem: () => { throw new Error('quota'); } }, SAMPLE), 'Your browser is not saving drafts. Save it as a file to keep it.');
 }
 console.log('resume: ok');
