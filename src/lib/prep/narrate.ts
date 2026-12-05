@@ -15,7 +15,7 @@ const py = (v: unknown): string => {
 };
 
 const get = (vars: Record<string, unknown>, name: string, expr: string): unknown => {
-  if (!(name in vars)) throw new Error(`unknown name ${expr}`);
+  if (!Object.hasOwn(vars, name)) throw new Error(`unknown name ${expr}`);
   return vars[name];
 };
 
@@ -25,7 +25,10 @@ const num = (vars: Record<string, unknown>, s: string): number => (/^-?\d+$/.tes
 function evalExpr(expr: string, vars: Record<string, unknown>): string {
   const e = expr.trim();
   let m = /^len\((\w+)\)$/.exec(e);
-  if (m) return String((get(vars, m[1], m[1]) as { length: number }).length);
+  if (m) {
+    const v = get(vars, m[1], m[1]) as { length?: number; $set?: unknown[] };
+    return String(Array.isArray(v.$set) ? v.$set.length : (v.length ?? Object.keys(v).length));
+  }
   m = /^(\w+)\[([^\]]*)\]$/.exec(e);
   if (!m) return py(get(vars, e, e));
   const base = get(vars, m[1], m[1]) as string | unknown[];

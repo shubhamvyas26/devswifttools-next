@@ -1,0 +1,6 @@
+- id: all
+  title: All
+  articles: [a-marker, b-quizorder, c-solution, d-trace, f-diagram, g-image, h-claim, i-claim, j-link, k-quiz, l-frontmatter, ghost]
+- id: again
+  title: Again
+  articles: [a-marker]
