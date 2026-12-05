@@ -50,12 +50,13 @@ export const templateById = (id: TemplateId): Template => TEMPLATES.find((t) => 
 export const heading = (t: Template, s: SectionId): string => t.headings[s] ?? DEFAULT_HEADING[s];
 export const optionalOf = (t: Template): SectionId[] => t.order.filter((s) => !t.required.includes(s));
 
-const blank = (v: unknown): boolean => {
-  if (v == null) return true;
+// A blank entry the editor creates (expected: false, end: 'present') is still blank: only text and dates count.
+export const blank = (v: unknown): boolean => {
+  if (v == null || typeof v === 'boolean') return true;
   if (typeof v === 'string') return !v.trim();
   if (Array.isArray(v)) return v.every(blank);
-  if (typeof v === 'object') return Object.values(v).every(blank);
-  return false; // numbers, booleans, 'present' count as content
+  if (typeof v === 'object') return Object.entries(v).every(([k, x]) => (k === 'end' && x === 'present') || blank(x));
+  return false; // numbers (dates) count as content
 };
 
 export const hasData = (r: Resume, s: SectionId): boolean =>

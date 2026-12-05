@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { KEY, parseResume, loadDraft, saveDraft, clearDraft } from './store.ts';
 import type { Resume } from './types.ts';
-import { TEMPLATES, SECTION_KIND, DEFAULT_HEADING, sectionOrder, switchTemplate, emptyResume, SAMPLE, optionalOf, templateById, defaultPaper } from './templates.ts';
+import { TEMPLATES, SECTION_KIND, DEFAULT_HEADING, sectionOrder, switchTemplate, emptyResume, SAMPLE, optionalOf, templateById, defaultPaper, hasData } from './templates.ts';
 assert.equal(TEMPLATES.length, 7);
 for (const t of TEMPLATES) {
   assert.equal(new Set(t.order).size, t.order.length, `${t.id} duplicates`);
@@ -185,5 +185,9 @@ import { layout, PAPER } from './layout.ts';
   const pp = parseResume(JSON.parse('{"__proto__":{"x":1},"v":1,"template":"tech","contact":{"__proto__":{"y":1},"name":"Z"},"data":{"__proto__":[1],"experience":[{"__proto__":{"title":"p"}}]}}'))!;
   assert.equal(pp.contact.name, 'Z'); assert.equal(pp.data.experience![0].title, ''); assert.equal(({} as Record<string, unknown>).x, undefined);
   assert.equal(saveDraft({ setItem: () => { throw new Error('quota'); } }, SAMPLE), 'Your browser is not saving drafts. Save it as a file to keep it.');
+}
+{
+  const e = { ...emptyResume('A4'), data: { education: [{ degree: '', field: '', school: '', location: '', start: null, end: 'present' as const, expected: true, grade: '', bullets: [] }] } };
+  assert.equal(hasData(e, 'education'), false, 'booleans and end "present" alone are not data');
 }
 console.log('resume: ok');
