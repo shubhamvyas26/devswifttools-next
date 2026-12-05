@@ -15,6 +15,11 @@ function* solutions(d: string): Generator<string> {
   }
 }
 
+// Java tools: $JAVA_HOME/bin, then keg-only Homebrew openjdk, then PATH.
+const jbin = [process.env.JAVA_HOME && path.join(process.env.JAVA_HOME, 'bin'), '/opt/homebrew/opt/openjdk/bin']
+  .find((d) => d && fs.existsSync(path.join(d, 'javac')));
+const jtool = (n: string) => (jbin ? path.join(jbin, n) : n);
+
 const sh = (cmd: string, args: string[]) => spawnSync(cmd, args, { encoding: 'utf8', timeout: 120000 });
 
 function runFile(f: string, tmp: string) {
@@ -27,8 +32,8 @@ function runFile(f: string, tmp: string) {
       return c.status === 0 ? sh(path.join(tmp, 'a.out'), []) : c;
     }
     case '.java': {
-      const c = sh('javac', ['-d', tmp, f]);
-      return c.status === 0 ? sh('java', ['-cp', tmp, 'Main']) : c;
+      const c = sh(jtool('javac'), ['-d', tmp, f]);
+      return c.status === 0 ? sh(jtool('java'), ['-cp', tmp, 'Main']) : c;
     }
     default: return { status: 1, stdout: '', stderr: 'unknown extension' };
   }
