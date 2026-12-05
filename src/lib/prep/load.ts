@@ -131,7 +131,7 @@ export function loadPrep(root: string, blogsRoot: string): Prep {
     const s = sections.find((x) => x.id === sec);
     if (sec && (!s || rest.length || (slug && !s.articles[slug]))) errors.push(`${from}: unknown link ${link}`);
   }
-  for (const [p, hrefs] of claims) if (hrefs.length > 1) errors.push(`${hrefs.join(', ')}: ${p} claimed twice`);
+  for (const [p, hrefs] of claims) if (hrefs.length > 1) errors.push(`${hrefs[1].slice('/interview/'.length)}: ${p} claimed twice (also by ${hrefs[0]})`);
   const redirects = [...claims].map(([source, [destination]]) => ({ source, destination, permanent: true as const })).sort((a, b) => (a.source < b.source ? -1 : 1));
   return { sections, redirects, errors };
 }
