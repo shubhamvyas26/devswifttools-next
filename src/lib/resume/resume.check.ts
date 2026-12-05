@@ -80,4 +80,20 @@ assert.deepEqual(sec('education'), [
 assert.deepEqual(sec('projects'), [{ k: 'entry', title: 'P', org: '', right: 'Feb 2022', sub: 'Tool · example.com/p', bullets: [], link: 'https://example.com/p/' }]);
 assert.deepEqual(sec('certifications'), [{ k: 'entry', title: 'AWS', org: 'Amazon', right: '', sub: 'ID X1 · Expires Jan 2027', bullets: [] }]);
 assert.deepEqual(sec('skills'), [{ k: 'skill', label: 'Langs', text: 'TS, Go' }]);
+import { issues, hiddenData } from './validate.ts';
+{
+  const all = () => true;
+  const e0 = issues(emptyResume('A4'), all);
+  assert.deepEqual(e0.filter((i) => i.level === 'error').map((i) => i.text), ['Add your name.']);
+  assert.equal(e0.filter((i) => i.text.endsWith("is empty and won't be printed.")).length, 4);
+  assert.equal(issues(SAMPLE, all).filter((i) => i.level === 'error').length, 0);
+  const dev = issues({ ...SAMPLE, contact: { ...SAMPLE.contact, name: 'अजय' } }, (cp) => cp < 0x0900);
+  assert.equal(dev.filter((i) => i.level === 'error').length, 3);
+  assert.ok(dev[0].text.startsWith('"अ" in Contact: name'), dev[0].text);
+  const back = { ...SAMPLE, data: { ...SAMPLE.data, experience: [{ ...SAMPLE.data.experience![0], start: { y: 2022, m: 5 }, end: { y: 2021, m: 1 } as { y: number; m: number } }] } };
+  assert.ok(issues(back, all).some((i) => i.text.endsWith('ends before it starts.')));
+  assert.ok(hiddenData(switchTemplate({ ...SAMPLE, template: 'medical' }, 'sales')).some((h) => h.section === 'residency'));
+  const bad = { ...SAMPLE, contact: { ...SAMPLE.contact, email: 'nope' }, data: { ...SAMPLE.data, experience: [{ ...SAMPLE.data.experience![0], start: null, end: null }] } };
+  assert.deepEqual(issues(bad, all).map((i) => i.text), ["This email address doesn't look right.", '"Senior Software Engineer" has no dates.']);
+}
 console.log('resume: ok');
