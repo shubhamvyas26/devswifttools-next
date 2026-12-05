@@ -1130,3 +1130,29 @@ html.paste-full .dst .hero{z-index:30}
 }
 html.light .dst .prep-diagram .pd-light{display:block}
 html.light .dst .prep-diagram .pd-dark{display:none}
+
+/* interview article: hints, check and done (Task 7) */
+.dst{
+  .prep-try{margin:32px 0;padding:18px 20px;border:1px solid var(--acc-edge);border-radius:12px;background:var(--acc-wash)}
+  .prep-try h2{margin:0 0 10px;font-size:19px}
+  .pt-switch{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:14.5px;cursor:pointer}
+  .pt-switch input{accent-color:var(--acc)}
+  .pt-hint{margin-top:8px}
+  .pt-hint p{margin:0;font-size:15px}
+  .pt-reveal{margin:12px 0 28px}
+  .prep-quiz{margin:24px 0 16px;padding:18px 20px;border:1px solid var(--line-2);border-radius:12px;background:var(--raise)}
+  .pq-count,.pq-pass{margin:0 0 6px;font:500 12.5px var(--mono);color:var(--dim)}
+  .pq-pass{color:var(--ok)}
+  .pq-q{margin:0 0 12px;font-weight:700;font-size:16px}
+  .pq-opts{display:grid;gap:8px}
+  .pq-opt{justify-content:flex-start;text-align:left;height:auto;min-height:40px;padding:8px 14px;white-space:normal}
+  .pq-opt[data-state="right"]{border-color:var(--ok-edge);color:var(--ok)}
+  .pq-opt[data-state="wrong"]{border-color:var(--err-edge);color:var(--err)}
+  .pq-opt:disabled{opacity:.5;cursor:default}
+  .pq-fb{min-height:1.5em;margin:10px 0;font-size:14.5px}
+  .pq-fb p{margin:0}
+  .prep-done{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:16px 0 0}
+  .prep-done .wb-btn:disabled{opacity:.45;cursor:not-allowed}
+  .pd-ok{font-weight:700;color:var(--ok)}
+  .pd-why{font-size:13.5px;color:var(--dim)}
+}

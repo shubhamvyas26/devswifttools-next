@@ -12,6 +12,9 @@ import { splitBody, type Segment } from '@/lib/prep/markers.ts';
 import { shownCode } from '@/lib/prep/code.ts';
 import { LANGS, type Article as A, type Section } from '@/lib/prep/types.ts';
 import StepPlayer from './StepPlayer';
+import Quiz from './Quiz';
+import DoneBar from './DoneBar';
+import TryFirst, { Gate } from './TryFirst';
 
 type Marker = Extract<Segment, { marker: string }>;
 type Hast = { type: string; tagName?: string; value?: string; properties?: { id?: string }; children?: Hast[] };
@@ -29,14 +32,23 @@ export default function Article({ section, article: a }: { section: Section; art
   // One markdown pass for the whole body, so rehype-slug numbers repeated headings (Intuition, Intuition-1…) once across approaches.
   // Each marker becomes a ```prep fence holding its index; the code override swaps it for the widget.
   const segs = splitBody(a.body);
+  // Hints of a problem sit just before its first approach.
+  const at = a.hints.length ? segs.findIndex((s) => 'md' in s && /^## Approach/m.test(s.md)) : -1;
+  if (at >= 0) {
+    const s = segs[at] as { md: string };
+    const cut = s.md.search(/^## Approach/m);
+    const all: Segment[] = [{ md: s.md.slice(0, cut) }, { marker: 'tryfirst', attrs: {}, line: 0 }, { md: s.md.slice(cut) }];
+    const rest = all.filter((x) => !('md' in x) || x.md.trim());
+    segs.splice(at, 1, ...rest);
+  }
   const md = segs.map((s, i) => ('md' in s ? s.md : '```prep\n' + i + '\n```')).join('\n\n');
 
   const widget = (m: Marker) => {
     const ap = a.approaches[m.attrs.approach ?? ''];
     if (m.marker === 'trace' && ap?.trace)
-      return <StepPlayer code={shownCode(ap.code.py, 'py')} steps={ap.trace.steps} say={ap.trace.say} view={ap.view ?? []} />;
+      return <Gate><StepPlayer code={shownCode(ap.code.py, 'py')} steps={ap.trace.steps} say={ap.trace.say} view={ap.view ?? []} /></Gate>;
     if (m.marker === 'solution' && ap)
-      return <CodeTabs blocks={LANGS.map((l) => ({ language: l, code: shownCode(ap.code[l], l) }))} />;
+      return <Gate><CodeTabs blocks={LANGS.map((l) => ({ language: l, code: shownCode(ap.code[l], l) }))} /></Gate>;
     const d = m.marker === 'diagram' ? a.diagrams[m.attrs.name] : undefined;
     if (d) {
       const alt = m.attrs.name.replace(/[-_]+/g, ' ');
@@ -49,7 +61,15 @@ export default function Article({ section, article: a }: { section: Section; art
         </span>
       );
     }
-    return null; // ::quiz: the DoneBar (Task 7) goes here
+    if (m.marker === 'tryfirst') return <TryFirst hints={a.hints} />;
+    if (m.marker !== 'quiz') return null;
+    const pkey = `${a.section}/${a.slug}`;
+    return (
+      <>
+        <Quiz pkey={pkey} questions={a.quiz} />
+        <DoneBar kind={a.kind} pkey={pkey} back={`/interview/${section.id}`} next={next ? { title: next.title, href: next.href } : undefined} />
+      </>
+    );
   };
 
   const toc: { level: number; text: string; id: string }[] = [];
