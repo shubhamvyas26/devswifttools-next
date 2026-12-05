@@ -54,11 +54,12 @@ export function parseResume(json: unknown): Resume | null {
   } catch { return null; }
 }
 
-export function loadDraft(s: Pick<Storage, 'getItem'>): { resume: Resume | null; error?: string } {
+export function loadDraft(s: Pick<Storage, 'getItem' | 'setItem'>): { resume: Resume | null; error?: string } {
   let raw: string | null = null;
   try { raw = s.getItem(KEY); } catch { /* unreadable storage is treated like a bad draft */ }
   if (raw == null) return { resume: null };
   try { const r = parseResume(JSON.parse(raw)); if (r) return { resume: r }; } catch { /* fall through */ }
+  try { s.setItem(`${KEY}.unreadable`, raw); } catch { /* keep going: the notice still shows */ } // kept, so autosave can't destroy it
   return { resume: null, error: 'Your saved draft could not be read, so a new one was started.' };
 }
 

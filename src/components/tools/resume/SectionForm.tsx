@@ -2,7 +2,7 @@
 
 /** The form for one section, chosen by its kind: contact, paragraph, a list of lines, or a list of entries. */
 
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { Contact, Credential, Education, End, Project, Resume, SectionId, SkillGroup, Timeline, YM } from '@/lib/resume/types';
 import { SECTION_KIND, blank, heading, templateById } from '@/lib/resume/templates';
 import { splitBullets } from '@/lib/resume/format';
@@ -78,34 +78,54 @@ function EndDate({ value, onChange, children }: { value: End; onChange: (v: End)
   );
 }
 
+let seq = 0; // UI-only keys, so per-entry state (a half-picked date) follows its entry when entries move or go
+
 /** A reorderable list of entries. An empty section shows one blank entry to fill. */
 function Entries<T extends object>({ items, set, fresh, name, add = 'Add entry', render }: {
   items: T[]; set: (v: T[]) => void; fresh: () => T; name: (t: T) => string; add?: string; render: (t: T, up: (p: Partial<T>) => void) => React.ReactNode;
 }) {
   const list = items.length ? items : [fresh()];
+  const [ids, setIds] = useState<number[]>(() => list.map(() => ++seq));
+  let keys = ids;
+  if (keys.length !== list.length) { keys = list.map((_, i) => ids[i] ?? ++seq); setIds(keys); } // replaced from outside (opened file)
+  const box = useRef<HTMLDivElement>(null);
+  const focusAt = useRef(-1);
+  useEffect(() => {
+    if (focusAt.current < 0) return;
+    const el = box.current?.querySelectorAll('.rb-entry')[focusAt.current]?.querySelector<HTMLElement>('input,select,textarea') ?? box.current?.querySelector<HTMLElement>('.rb-add');
+    focusAt.current = -1;
+    el?.focus();
+  });
   const at = (i: number, t: T) => set(list.map((x, j) => (j === i ? t : x)));
-  const move = (i: number, d: number) => { const n = [...list]; [n[i], n[i + d]] = [n[i + d], n[i]]; set(n); };
+  const swap = <X,>(a: X[], i: number, d: number) => { const n = [...a]; [n[i], n[i + d]] = [n[i + d], n[i]]; return n; };
+  const move = (i: number, d: number) => { setIds(swap(keys, i, d)); set(swap(list, i, d)); };
+  const remove = (i: number) => {
+    const rest = keys.filter((_, j) => j !== i);
+    setIds(rest.length ? rest : [++seq]); // the last one gone: a fresh blank entry shows in its place
+    focusAt.current = i < rest.length ? i : Infinity; // the entry that moved up into its place, else Add
+    set(list.filter((_, j) => j !== i));
+  };
   return (
-    <>
+    <div className="rb-entries" ref={box}>
       {list.map((t, i) => {
         const title = name(t).trim(), what = title ? `"${title}"` : `entry ${i + 1}`;
         return (
-          <section key={i} className="rb-entry">
+          <section key={keys[i]} className="rb-entry">
             <header>
               <h3>{title || `Entry ${i + 1}`}</h3>
               {items.length > 0 && <>
                 <button type="button" className="wb-btn ghost" aria-label={`Move ${what} up`} disabled={i === 0} onClick={() => move(i, -1)}>↑</button>
                 <button type="button" className="wb-btn ghost" aria-label={`Move ${what} down`} disabled={i === list.length - 1} onClick={() => move(i, 1)}>↓</button>
                 <button type="button" className="wb-btn ghost" aria-label={`Remove ${what}`}
-                  onClick={() => { if (blank(t) || confirm(`Remove ${what}? What you typed in it will be lost.`)) set(list.filter((_, j) => j !== i)); }}>Remove</button>
+                  onClick={() => { if (blank(t) || confirm(`Remove ${what}? What you typed in it will be lost.`)) remove(i); }}>Remove</button>
               </>}
             </header>
             <div className="fields">{render(t, (p) => at(i, { ...t, ...p }))}</div>
           </section>
         );
       })}
-      <button type="button" className="wb-btn rb-add" onClick={() => set([...list, fresh()])}>{add}</button>
-    </>
+      <button type="button" className="wb-btn rb-add" onClick={() => { setIds([...keys, ++seq]); set([...list, fresh()]); }}>{add}</button>
+    </div>
   );
 }
 

@@ -693,6 +693,7 @@ dialog.pal[open]{animation:dst-pop .22s var(--ease)}
   .rb-entry h3{flex:1;min-width:0;overflow:hidden;font-size:14px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
   .rb-entry header .wb-btn{padding:0 9px}
   .rb-add{justify-self:start}
+  .rb-entries{display:contents}
   .rb-link{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) auto;gap:12px;align-items:end}
   .rb-link .wb-btn{height:40px}
   .rb-nav{display:flex;gap:12px;padding-top:20px;border-top:1px solid var(--line)}

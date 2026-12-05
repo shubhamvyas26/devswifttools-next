@@ -43,6 +43,7 @@ export default function ResumeBuilder() {
   const [laid, setLaid] = useState<{ pages: Page[]; font: Style['font']; fit: Fit } | null>(null);
   const [busy, setBusy] = useState<'' | 'pdf' | 'docx'>('');
   const [sheet, setSheet] = useState(false);
+  const [tries, setTries] = useState(0);
   const dlg = useRef<HTMLDialogElement>(null);
   const fileIn = useRef<HTMLInputElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -73,12 +74,13 @@ export default function ResumeBuilder() {
   useEffect(() => {
     if (!font) return;
     let dead = false;
+    setFontErr('');
     metricsFor(font).then(
       (m) => { if (!dead) { setFonts({ font, m }); setFontErr(''); } },
-      () => { if (!dead) setFontErr("The resume fonts couldn't load. Check your connection, then reload the page."); },
+      () => { if (!dead) setFontErr("The resume fonts couldn't load. Check your connection, then try again."); },
     );
     return () => { dead = true; };
-  }, [font]);
+  }, [font, tries]);
   const m = fonts && fonts.font === font ? fonts.m : null;
   const fit = useMemo(() => (m ? { ascent: m.ascent, descent: m.descent } : null), [m]);
 
@@ -119,7 +121,8 @@ export default function ResumeBuilder() {
   const labelOf = (s: Step) => (s === 'template' ? 'Template' : s === 'review' ? 'Review & download' : heading(tpl, s));
   const go = (s: Step) => { moved.current = true; setStep(s); };
   const flagged = new Map<Step, Issue['level']>();
-  for (const i of list) if (flagged.get(i.section) !== 'error') flagged.set(i.section, i.level);
+  // "{Heading} is empty and won't be printed" lists on Review but doesn't flag the rail, so a new resume isn't all "!"
+  for (const i of list) if (i.level === 'error' || !/ is empty and won't be printed\.$/.test(i.text)) if (flagged.get(i.section) !== 'error') flagged.set(i.section, i.level);
   const done = (s: Step) => (s === 'contact' ? !!r.contact.name.trim() : s !== 'template' && s !== 'review' && hasData(r, s));
   const pages = laid && laid.font === r.style.font ? laid.pages : null;
 
@@ -160,7 +163,7 @@ export default function ResumeBuilder() {
     clearDraft(store()); setR(fresh()); setNotice(''); go('template');
   };
 
-  const preview = (onJump: (s: Step) => void) => <Preview pages={pages} font={r.style.font} fit={laid?.fit ?? null} onJump={onJump} error={fontErr} />;
+  const preview = (onJump: (s: Step) => void) => <Preview pages={pages} font={r.style.font} fit={laid?.fit ?? null} onJump={onJump} error={fontErr} retry={() => setTries((n) => n + 1)} />;
   const n = pages?.length ?? 0;
 
   return (
@@ -205,7 +208,7 @@ export default function ResumeBuilder() {
           <div className="rb-form">
             <h2 ref={head} tabIndex={-1}>{labelOf(cur)}</h2>
             {cur === 'template' ? <TemplateStep r={r} set={set} m={m} fit={fit} />
-              : cur === 'review' ? <ReviewStep r={r} set={set} list={list} pages={pages} labelOf={labelOf} go={go} ready={!!m && !!pages} busy={busy} download={download} preview={preview(go)} />
+              : cur === 'review' ? <ReviewStep r={r} set={set} list={list} pages={pages} labelOf={labelOf} go={go} ready={!!m && !!pages} busy={busy} fontErr={fontErr} retry={() => setTries((n) => n + 1)} download={download} preview={preview(go)} />
               : <SectionForm key={cur} r={r} id={cur} set={set} />}
             <div className="rb-nav">
               {at > 0 && <button type="button" className="wb-btn" onClick={() => go(steps[at - 1])}>Back</button>}

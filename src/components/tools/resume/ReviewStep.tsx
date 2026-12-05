@@ -9,9 +9,9 @@ import { SectionsPanel } from './TemplateStep';
 
 export type Step = SectionId | 'template' | 'review';
 
-export default function ReviewStep({ r, set, list, pages, labelOf, go, ready, busy, download, preview }: {
+export default function ReviewStep({ r, set, list, pages, labelOf, go, ready, busy, fontErr, retry, download, preview }: {
   r: Resume; set: (fn: (r: Resume) => Resume) => void; list: Issue[]; pages: Page[] | null;
-  labelOf: (s: Step) => string; go: (s: Step) => void; ready: boolean; busy: '' | 'pdf' | 'docx';
+  labelOf: (s: Step) => string; go: (s: Step) => void; ready: boolean; busy: '' | 'pdf' | 'docx'; fontErr: string; retry: () => void;
   download: (kind: 'pdf' | 'docx') => void; preview: React.ReactNode;
 }) {
   const hidden = hiddenData(r);
@@ -34,12 +34,12 @@ export default function ReviewStep({ r, set, list, pages, labelOf, go, ready, bu
             {long && (
               <li data-level="warn">
                 <b>Warning</b>
-                <span>Your resume runs to {pages.length} pages. Most employers expect one or two; the Compact size fits more on a page.</span>
+                <span>Your resume is {pages.length} pages. Most recruiters prefer one or two. The Compact size fits more on a page.</span>
                 <button type="button" className="wb-btn ghost" onClick={() => go('template')}>Go to {labelOf('template')}</button>
               </li>
             )}
           </ul>
-        ) : <p className="rb-help">{ready ? 'Nothing to fix. Your resume is ready to download.' : 'Checking…'}</p>}
+        ) : <p className="rb-help">{ready ? 'Nothing to fix. Your resume is ready to download.' : fontErr ? 'The check for unprintable characters needs the fonts.' : 'Checking…'}</p>}
       </section>
       {hidden.length > 0 && (
         <section className="rb-group" aria-labelledby="rb-hidden-h">
@@ -58,8 +58,9 @@ export default function ReviewStep({ r, set, list, pages, labelOf, go, ready, bu
           <button type="button" className="btn btn-quiet" disabled={blocked} aria-describedby="rb-dl-why" onClick={() => download('docx')}>{busy === 'docx' ? 'Making Word file…' : 'Download Word'}</button>
         </div>
         <p className="rb-help" id="rb-dl-why">
-          {errors ? 'Fix the errors above to download.' : !ready ? 'Loading fonts…' : 'PDF keeps the exact layout. Word (.docx) lets you edit it later; Word may break pages differently.'}
+          {errors ? 'Fix the errors above to download.' : fontErr && !ready ? fontErr : !ready ? 'Loading fonts…' : 'PDF keeps the exact layout. Word (.docx) lets you edit it later; Word may break pages differently.'}
         </p>
+        {fontErr && !ready && <button type="button" className="wb-btn rb-add" onClick={retry}>Retry</button>}
       </section>
       <div className="rb-narrow">{preview}</div>
     </>
