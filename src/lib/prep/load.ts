@@ -153,7 +153,8 @@ export function loadPrep(root: string, blogsRoot: string): Prep {
 
 let cached: Prep | undefined;
 export function getPrep(): Prep {
-  if (!cached) {
+  // Dev re-reads content on every request so new or edited articles show without a restart.
+  if (!cached || process.env.NODE_ENV === 'development') {
     const p = loadPrep(path.join(process.cwd(), 'content/interview'), path.join(process.cwd(), 'data/blogs'));
     if (p.errors.length) throw new Error(p.errors.join('\n'));
     cached = p;
