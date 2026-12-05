@@ -113,7 +113,7 @@ export const SAMPLE: Resume = {
       { title: 'Research Fellow', org: 'Open Systems Lab', location: 'Boston, MA', start: { y: 2015, m: 9 }, end: { y: 2016, m: 5 }, bullets: ['Prototyped a distributed cache evaluated on 10 million requests.'] },
     ],
     education: [
-      { degree: 'B.S.', field: 'Computer Science', school: 'University of Texas at Austin', location: 'Austin, TX', start: { y: 2013, m: 8 }, end: { y: 2017, m: 5 }, expected: false, grade: 'GPA 3.8', bullets: ['Graduated with honors.'] },
+      { degree: 'B.S.', field: 'Computer Science', school: 'University of Texas at Austin', location: 'Austin, TX', start: { y: 2013, m: 8 }, end: { y: 2017, m: 5 }, expected: false, grade: '3.8/4.0', bullets: ['Graduated with honors.'] },
     ],
     projects: [
       { name: 'Queuely', subtitle: 'Open-source job queue in TypeScript', link: 'github.com/alexmorgan/queuely', date: { y: 2022, m: 10 }, bullets: ['Reached 1,200 GitHub stars and 25 contributors.', 'Processes 5,000 jobs per second on a single node.'] },

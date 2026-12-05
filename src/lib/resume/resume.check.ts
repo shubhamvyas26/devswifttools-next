@@ -145,6 +145,16 @@ import { layout, PAPER } from './layout.ts';
   for (const s of toDoc(SAMPLE).sections) { const i = text.indexOf(s.heading.toUpperCase()); assert.ok(i > at, `PDF order: ${s.heading}`); at = i; }
   assert.ok(text.indexOf(x0.title) < text.indexOf('Present', text.indexOf(x0.title) - 1), 'title read before its dates');
   assert.equal(((await pd.getMetadata()).info as any).Title, 'Alex Morgan – Resume');
+  { // measure == draw: layout widths must equal what pdf-lib draws
+    const { PDFDocument } = await import('@cantoo/pdf-lib'); const fk = await import('@pdf-lib/fontkit');
+    const d = await PDFDocument.create(); d.registerFontkit((fk as any).default ?? fk);
+    const bytes = nodeFonts('sans'); const F: any = {};
+    for (const k of ['regular', 'semibold', 'bold'] as const) F[k] = await d.embedFont(bytes[k]);
+    for (const p of pages) for (const r of p.runs) {
+      const dw = F[r.face].widthOfTextAtSize(r.text, r.size) + (r.spacing ?? 0) * Math.max(0, [...r.text].length - 1);
+      assert.ok(Math.abs(dw - m.width(r.face, r.text, r.size, r.spacing)) < 0.01, `measure==draw: ${r.text}`);
+    }
+  }
   const dx = await toDocx(toDoc(SAMPLE), style);
   const xml = strFromU8(unzipSync(dx)['word/document.xml']);
   at = -1;

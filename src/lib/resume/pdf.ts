@@ -1,5 +1,5 @@
 import type { Face, Page } from './types.ts';
-import type { FontBytes } from './fonts.ts';
+import { metricsOf, type FontBytes } from './fonts.ts';
 
 export async function toPdf(pages: Page[], bytes: FontBytes, meta: { name: string; lang: string }): Promise<Uint8Array> {
   const [{ PDFDocument, PDFString, rgb }, fontkitMod] = await Promise.all([import('@cantoo/pdf-lib'), import('@pdf-lib/fontkit')]);
@@ -23,6 +23,7 @@ export async function toPdf(pages: Page[], bytes: FontBytes, meta: { name: strin
   } as typeof fk);
   const font = {} as Record<Face, Awaited<ReturnType<typeof doc.embedFont>>>;
   for (const k of ['regular', 'semibold', 'bold'] as Face[]) font[k] = await doc.embedFont(bytes[k], { subset: true });
+  const m = await metricsOf(bytes);
   const name = meta.name.trim();
   doc.setTitle(name ? `${name} – Resume` : 'Resume', { showInWindowTitleBar: true });
   if (name) doc.setAuthor(name);
@@ -35,7 +36,7 @@ export async function toPdf(pages: Page[], bytes: FontBytes, meta: { name: strin
       const f = font[r.face];
       page.drawText(r.text, { x: r.x, y: p.h - r.y, size: r.size, font: f, characterSpacing: r.spacing });
       if (r.link) {
-        const w = f.widthOfTextAtSize(r.text, r.size) + (r.spacing ?? 0) * Math.max(0, [...r.text].length - 1);
+        const w = m.width(r.face, r.text, r.size, r.spacing);
         const y = p.h - r.y;
         const ref = doc.context.register(doc.context.obj({
           Type: 'Annot', Subtype: 'Link', Rect: [r.x, y - r.size * 0.25, r.x + w, y + r.size * 0.8], Border: [0, 0, 0],

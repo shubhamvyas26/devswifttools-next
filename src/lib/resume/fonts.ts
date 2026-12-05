@@ -30,7 +30,7 @@ export async function metricsOf(bytes: FontBytes): Promise<Metrics> {
   const fk = mod.default ?? mod;
   const fonts = Object.fromEntries((Object.keys(bytes) as Face[]).map((k) => [k, fk.create(bytes[k])])) as Record<Face, ReturnType<FK['create']>>;
   const reg = fonts.regular;
-  const memo = new Map<string, number>(); // wrapping re-measures line prefixes: ~785 ms uncached vs ~3 ms cached
+  const memo = new Map<string, number>(); // unkerned glyph advances: exactly what pdf-lib draws // wrapping re-measures line prefixes: ~785 ms uncached vs ~3 ms cached
   return {
     ascent: reg.ascent / reg.unitsPerEm,
     descent: Math.abs(reg.descent) / reg.unitsPerEm,
@@ -38,7 +38,7 @@ export async function metricsOf(bytes: FontBytes): Promise<Metrics> {
     width(face, text, size, spacing = 0) {
       const key = `${face}\u0000${text}`;
       let w = memo.get(key);
-      if (w === undefined) { w = text ? fonts[face].layout(text).advanceWidth / fonts[face].unitsPerEm : 0; if (memo.size > 50000) memo.clear(); memo.set(key, w); }
+      if (w === undefined) { w = text ? fonts[face].layout(text).glyphs.reduce((a, g) => a + g.advanceWidth, 0) / fonts[face].unitsPerEm : 0; if (memo.size > 50000) memo.clear(); memo.set(key, w); }
       return w * size + spacing * Math.max(0, [...text].length - 1);
     },
   };
