@@ -70,7 +70,7 @@ Line 6 sorts. Looping over a Python map gives its keys, so `sorted(count, ...)` 
 
 Line 7 returns the first `k` numbers. `order[:k]` is a slice, a new list holding positions 0 up to, but not including, `k`.
 
-The other languages follow the same steps. Each one first copies the map's keys into a list and then sorts that list with a rule that compares counts: Java with `order.sort(...)` and a comparator, C++ with `sort` and a small function called a lambda, JavaScript with `sort((a, b) => count.get(b) - count.get(a))` and Go with `sort.Slice`. The map's keys come out in no fixed order in Java, C++ and Go, so numbers with equal counts can end up in a different order from one run to the next. That never changes the answer, because the problem guarantees there is no tie at the cut-off.
+The other languages follow the same steps. Each one first copies the map's keys into a list and then sorts that list with a rule that compares counts: Java with `order.sort(...)` and a comparator, C++ with `sort` and a small function called a lambda, JavaScript with `sort((a, b) => count.get(b) - count.get(a))` and Go with `sort.Slice`. The map's keys come out in no promised order in Java, C++ and Go (Go even shuffles it on every run), so numbers with equal counts can come out in any order. That never changes the answer, because the problem guarantees there is no tie at the cut-off.
 
 ### Why it's correct
 
@@ -108,7 +108,7 @@ Imagine a talent show with only two chairs on the stage. Acts come up one at a t
 
 To run this quickly, you need to find the lowest score on stage instantly. A min-heap does exactly that, with the lowest score always on top. It may seem odd to use a heap that keeps the smallest on top when we want the biggest counts, but the smallest is the one we keep throwing out.
 
-Here the acts are the different numbers, the scores are their counts, and the stage holds `k` seats. The heap never holds more than `k + 1` pairs, so each step costs O(log k), not O(log n).
+Here the acts are the different numbers, the scores are their counts, and the stage holds `k` seats. The heap never holds more than `k + 1` pairs, so each step costs O(log k), not O(log u).
 
 ### Algorithm
 
@@ -146,7 +146,7 @@ Line 1 imports `heapq`, Python's heap tools. `heapq` doesn't have a heap type of
 
 Lines 4 to 7 count, as in the first approach.
 
-Line 9 goes through the different numbers in the map. Line 10 pushes the pair `(count[x], x)`. Python compares pairs by their first item, and only looks at the second when the first items are equal, so the heap is ordered by count. When two counts are equal, the smaller number is treated as smaller, which is harmless.
+Line 9 goes through the different numbers in the map. Line 10 pushes the pair `(count[x], x)`. The player draws each pair in square brackets, like `[3, 1]`, because the recording stores pairs as lists. Python compares pairs by their first item, and only looks at the second when the first items are equal, so the heap is ordered by count. When two counts are equal, the smaller number is treated as smaller, which is harmless.
 
 Lines 11 and 12 keep the heap to `k` pairs. As soon as a push makes it `k + 1`, `heapq.heappop` removes the pair with the smallest count. Pushing first and popping second means a new number with a small count can come in and leave again at once, which is what happened to 2 and 4.
 
@@ -156,7 +156,7 @@ The other languages follow the same steps, but each has its own way of getting a
 
 ### Why it's correct
 
-Take any number that ends up popped while the loop is running. It was popped because the heap held `k + 1` pairs and it had the smallest count among them, so at least `k` other numbers have a count at least as big. Since the problem guarantees no tie at the cut-off, a popped number can't be one of the `k` most frequent. Now take one of the `k` most frequent numbers. Whenever it is in a heap of `k + 1` pairs, at most `k − 1` of the other `k` pairs can belong to the top `k`, so at least one comes from outside it, and by the no-tie promise that one has a strictly smaller count. So the pair popped is never ours. So the `k` most frequent numbers are never popped during the loop, and the `k` pairs left at the end are exactly them.
+Take any number that ends up popped while the loop is running. It was popped because the heap held `k + 1` pairs and it had the smallest count among them, so at least `k` other numbers have a count at least as big. Since the problem guarantees no tie at the cut-off, a popped number can't be one of the `k` most frequent. Now take one of the `k` most frequent numbers. Whenever it is in a heap of `k + 1` pairs, at most `k − 1` of the other `k` pairs can belong to the top `k`, so at least one comes from outside it, and by the no-tie promise that one has a strictly smaller count. The pair popped is never ours, so the `k` most frequent numbers are never popped during the loop, and the `k` pairs left at the end are exactly them.
 
 ### Edge cases
 
@@ -172,7 +172,7 @@ Let `n` be the length of `nums`, `u` the number of different values and `k` as g
 
 The extra space is O(u + k): O(u) for the map and O(k) for the heap.
 
-There is another way to use a heap here. You can put all `u` pairs into a list and turn the whole list into a max-heap in one go, which takes only O(u) time because most items sit near the bottom and move only a short way. Then you pop `k` times, at O(log u) each, for O(n + u + k log u) in total. Python's `heapq.heapify` does that conversion for a min-heap, so the usual trick is to store negative counts to get the biggest on top. Python 3.14 also added `heapq.heapify_max` for max-heaps. The size-`k` heap shown above has one extra strength: it never holds more than `k + 1` pairs, so it still works when the numbers arrive one at a time and you can't keep them all.
+There is another way to use a heap here. You can put all `u` pairs into a list and turn the whole list into a max-heap in one go, which takes only O(u) time because most items sit near the bottom and move only a short way. Then you pop `k` times, at O(log u) each, for O(n + u + k log u) in total. Python's `heapq.heapify` does that conversion for a min-heap, so the usual trick is to store negative counts to get the biggest on top. Python 3.14 also added `heapq.heapify_max` for max-heaps. Java does the same O(u) build when you pass a whole collection to `new PriorityQueue<>(collection)`, and C++ when you build a `priority_queue` from a range of items or call `make_heap` on a vector. The size-`k` heap shown above has one extra strength: it never holds more than `k + 1` pairs, so it still works when the numbers arrive one at a time and you can't keep them all.
 
 Both heap versions still pay a log for every number. The last approach gets rid of it by using a fact about the counts themselves.
 
@@ -247,7 +247,7 @@ Bucket sort is the answer to give when asked for something faster than O(n log n
 
 | Approach | Time | Extra space | Good for |
 |---|---|---|---|
-| Count, then sort | O(n log n) | O(u) | a short first answer |
+| Count, then sort | O(n + u log u) | O(u) | a short first answer |
 | Heap of the k best | O(n + u log k) | O(u + k) | small k, or numbers arriving one at a time |
 | Buckets by count | O(n) | O(n) | the answer to give |
 

@@ -94,7 +94,7 @@ A list with no anagrams at all, like `["abc", "def"]`, gives one group per word.
 
 ### Complexity
 
-Let `n` be the number of words and `m` the length of the longest word. Each word is sorted once, which takes O(m log m) time, where log m is roughly how many times you can halve `m` before reaching 1 (see [Big O in plain words](/interview/dsa/big-o-in-plain-words)). The map lookup and the append take O(m) on average, because the map has to read the whole key to hash it and to compare it. So the time is O(n · m log m). With 10,000 words of 100 letters, log₂ 100 is about 7, so that is roughly 10,000 × 700 = 7 million letter comparisons.
+Let `n` be the number of words and `m` the length of the longest word. Each word is sorted once, which takes O(m log m) time, where log m is roughly how many times you can halve `m` before reaching 1 (see [Big O in plain words](/interview/dsa/big-o-in-plain-words)). The map lookup takes O(m) on average, because the map has to read the whole key to hash it and to compare it, and the append takes O(1). So the time is O(n · m log m). With 10,000 words of 100 letters, log₂ 100 is about 7, so that is roughly 10,000 × 700 = 7 million letter comparisons.
 
 The extra space is O(n · m). The map holds one key per group, up to `m` letters each, and the groups together hold all `n` words. That space is also the size of the answer, so no method can return the groups with less.
 
@@ -141,6 +141,8 @@ We start with the same six words. For "eat", the tally starts as 26 zeros. Readi
 ### How the code works
 
 Line numbers are from the Python tab.
+
+Lines 2 to 4 are as in the first approach.
 
 Line 5 makes a fresh tally of 26 zeros for each word. It has to be fresh every time. If we reused one list, the counts from earlier words would pile up.
 
