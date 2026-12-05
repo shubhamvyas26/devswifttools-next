@@ -12,6 +12,8 @@
 import { useAppStore } from '@/lib/store/appStore';
 import { useTheme } from 'next-themes';
 import { useEffect, useState } from 'react';
+import { useProgress } from '@/components/prep/useProgress';
+import { reset as resetPrep } from '@/lib/prep/progress';
 import { useToastStore } from '@/lib/store/toastStore';
 import Checkbox from '@/components/common/Checkbox';
 import { Footer } from '@/components/common/Footer';
@@ -22,6 +24,7 @@ export function SettingsPanel() {
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const { addToast } = useToastStore();
+  const [prep, writePrep] = useProgress();
 
   // Prevent hydration mismatch
   useEffect(() => {
@@ -80,6 +83,22 @@ export function SettingsPanel() {
                 </button>
               </Row>
             )}
+          </ul>
+        </section>
+
+        <section aria-labelledby="set-prep">
+          <div className="section-h"><h2 id="set-prep">Interview prep</h2></div>
+          <ul className="set">
+            <Row id="set-game" title="Interview prep game" desc="Guide me chapter by chapter. Progress stays in this browser.">
+              <Seg label="Interview prep game" value={prep.game ? 'on' : 'off'} options={[['on', 'On'], ['off', 'Off']]}
+                onPick={(v) => { writePrep((p) => ({ ...p, game: v === 'on' })); addToast(`Interview prep game ${v === 'on' ? 'on' : 'off'}`, 'success'); }} />
+            </Row>
+            <Row id="set-prep-reset" title="Interview progress" desc="Forget which articles you have finished.">
+              <button type="button" className="btn btn-quiet danger"
+                onClick={() => { if (window.confirm('Clear all interview progress in this browser?')) { resetPrep(); addToast('Interview progress cleared', 'success'); } }}>
+                Reset
+              </button>
+            </Row>
           </ul>
         </section>
 

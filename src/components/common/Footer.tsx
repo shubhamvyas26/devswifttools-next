@@ -11,7 +11,7 @@ export const Footer = () => (
           <p>Free developer tools that run entirely in your browser. Built and maintained by Shubham Vyas.</p>
         </div>
         <div><h4>Tools</h4><ul><li><Link href="/#formatters">Formatters</Link></li><li><Link href="/#converters">Converters</Link></li><li><Link href="/#data">Data &amp; security</Link></li><li><Link href="/#development">Development</Link></li></ul></div>
-        <div><h4>Read</h4><ul><li><Link href="/blogs">Knowledge Hub</Link></li><li><Link href="/blogs#downloads">Free downloads</Link></li></ul></div>
+        <div><h4>Read</h4><ul><li><Link href="/interview">Interview prep</Link></li><li><Link href="/interview#downloads">Free downloads</Link></li></ul></div>
         <div><h4>Project</h4><ul><li><Link href="/docs">Docs</Link></li><li><Link href="/feedback">Feedback &amp; suggestions</Link></li><li><a href="https://buymeacoffee.com/shubhamvyas26" target="_blank" rel="noopener noreferrer">Buy me a coffee</a></li></ul></div>
       </div>
     </footer>

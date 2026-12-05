@@ -1,6 +1,7 @@
 import { MetadataRoute } from 'next';
 import { SITE_TOOLS, TOOL_GROUPS, categoryHref } from '@/data/site-tools';
 import { getArticleIndex } from '@/lib/blog-utils';
+import { getPrep } from '@/lib/prep/load';
 
 // Canonical pages only: the catalogue (SITE_TOOLS) is the source of truth for tool URLs.
 // /settings is excluded because robots.txt blocks it.
@@ -18,6 +19,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page('', 1, 'weekly'),
     page('/docs', 0.8, 'weekly'),
     page('/blogs', 0.8, 'weekly'),
+    page('/interview', 0.8, 'weekly'),
+    ...getPrep().sections.flatMap((s) => [
+      page(`/interview/${s.id}`, 0.8, 'weekly'),
+      ...Object.values(s.articles).map((a) => page(a.href, 0.7, 'monthly')),
+    ]),
     page('/feedback', 0.5, 'weekly'),
     page('/about', 0.5, 'monthly'),
     page('/privacy', 0.3, 'yearly'),

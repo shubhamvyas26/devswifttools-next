@@ -1,4 +1,8 @@
 import type { NextConfig } from 'next';
+import { existsSync, readFileSync } from 'node:fs';
+
+// Written by `npm run prep:check`: old blog URLs -> new prep articles.
+const prepRedirects = existsSync('content/interview/redirects.json') ? JSON.parse(readFileSync('content/interview/redirects.json', 'utf8')) : [];
 
 const nextConfig: NextConfig = {
   // React strict mode for better development experience
@@ -110,6 +114,7 @@ const nextConfig: NextConfig = {
       { source: '/resume-builder-console', destination: '/tools/resume-builder', permanent: true },
       // The old downloads page now lives in the Knowledge Hub.
       { source: '/resources', destination: '/interview#downloads', permanent: false },
+      ...prepRedirects,
     ];
   },
 
