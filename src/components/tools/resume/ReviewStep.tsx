@@ -45,7 +45,7 @@ export default function ReviewStep({ r, set, list, pages, labelOf, go, ready, bu
         <section className="rb-group" aria-labelledby="rb-hidden-h">
           <h3 id="rb-hidden-h">Kept but not printed</h3>
           <ul className="rb-hidden">
-            {hidden.map((h) => <li key={h.section}>Not in this template: {h.heading} ({h.count} {h.count === 1 ? 'entry' : 'entries'})</li>)}
+            {hidden.map((h) => <li key={h.section}>{h.off ? 'Switched off' : 'Not in this template'}: {h.heading} ({h.count} {h.count === 1 ? 'entry' : 'entries'})</li>)}
           </ul>
           <p className="rb-help">Turn a section on below, or pick another template, to print it.</p>
         </section>

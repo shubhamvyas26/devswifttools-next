@@ -1,5 +1,5 @@
 import type { Resume, SectionId, Timeline, Education, Project, Credential, YM } from './types.ts';
-import { SECTION_KIND, sectionOrder, templateById, heading, hasData } from './templates.ts';
+import { SECTION_KIND, sectionOrder, templateById, heading, hasData, blank } from './templates.ts';
 import { cleanLine, toDoc } from './format.ts';
 
 export type Issue = { level: 'error' | 'warn'; section: SectionId; text: string };
@@ -37,9 +37,9 @@ export function issues(r: Resume, hasGlyph: (cp: number) => boolean): Issue[] {
   const scan = (section: SectionId, where: string, text: string) => {
     for (const ch of cleanLine(text)) {
       const cp = ch.codePointAt(0)!;
-      if (/\s/.test(ch) || seen.has(ch) || hasGlyph(cp)) continue;
+      if (ch === ' ' || seen.has(ch) || hasGlyph(cp)) continue;
       seen.add(ch);
-      errors.push({ level: 'error', section, text: `"${ch}" in ${where} can't be printed in this font. Remove or replace it.` });
+      errors.push({ level: 'error', section, text: `"${ch}" (U+${cp.toString(16).toUpperCase().padStart(4, '0')}) in ${where} can't be printed in this font. Remove or replace it.` });
     }
   };
 
@@ -65,17 +65,19 @@ export function issues(r: Resume, hasGlyph: (cp: number) => boolean): Issue[] {
       const title = 'degree' in e ? [e.degree, e.field].map(cleanLine).filter(Boolean).join(', ') : cleanLine(e.title);
       if (!title) continue;
       if (!e.start && !e.end) warns.push({ level: 'warn', section: id, text: `"${title}" has no dates.` });
+      else if (!e.start && kind === 'timeline') warns.push({ level: 'warn', section: id, text: `"${title}" has no start date.` });
       else if (e.start && e.end && e.end !== 'present' && ym(e.end) < ym(e.start)) warns.push({ level: 'warn', section: id, text: `"${title}" ends before it starts.` });
     }
   }
   return [...errors, ...warns];
 }
 
-export function hiddenData(r: Resume): { section: SectionId; heading: string; count: number }[] {
+// Filled sections that won't print; off: in the template but switched off (else the template has no such section).
+export function hiddenData(r: Resume): { section: SectionId; heading: string; count: number; off: boolean }[] {
   const tpl = templateById(r.template);
   const shown = new Set(sectionOrder(r));
   return (Object.keys(r.data) as SectionId[]).filter((s) => !shown.has(s) && hasData(r, s)).map((section) => {
-    const d = r.data[section];
-    return { section, heading: heading(tpl, section), count: Array.isArray(d) ? d.length : 1 };
+    const d: unknown = r.data[section];
+    return { section, heading: heading(tpl, section), count: Array.isArray(d) ? d.filter((x) => !blank(x)).length : 1, off: tpl.order.includes(section) };
   });
 }

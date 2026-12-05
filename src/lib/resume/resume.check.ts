@@ -81,6 +81,12 @@ assert.deepEqual(sec('education'), [
 assert.deepEqual(sec('projects'), [{ k: 'entry', title: 'P', org: '', right: 'Feb 2022', sub: 'Tool · example.com/p', bullets: [], link: 'https://example.com/p/' }]);
 assert.deepEqual(sec('certifications'), [{ k: 'entry', title: 'AWS', org: 'Amazon', right: '', sub: 'ID X1 · Expires Jan 2027', bullets: [] }]);
 assert.deepEqual(sec('skills'), [{ k: 'skill', label: 'Langs', text: 'TS, Go' }]);
+{ // final #3: a zero-width space pasted into a link is gone from both the text and the href
+  const z = toDoc({ ...hb, contact: { ...hb.contact, links: [{ label: 'gh', url: ' github.com/\u200Bsam ' }] }, data: { ...hb.data, projects: [{ name: 'P', subtitle: '', link: 'example.com/\u200Bp', date: null, bullets: [] }] } });
+  assert.deepEqual(z.contact.at(-1), { text: 'github.com/sam', url: 'https://github.com/sam' });
+  const zp = z.sections.find((x) => x.id === 'projects')!.items[0];
+  assert.ok(zp.k === 'entry' && zp.link === 'https://example.com/p' && zp.sub === 'example.com/p', JSON.stringify(zp));
+}
 import { issues, hiddenData } from './validate.ts';
 {
   const all = () => true;
@@ -90,7 +96,19 @@ import { issues, hiddenData } from './validate.ts';
   assert.equal(issues(SAMPLE, all).filter((i) => i.level === 'error').length, 0);
   const dev = issues({ ...SAMPLE, contact: { ...SAMPLE.contact, name: 'अजय' } }, (cp) => cp < 0x0900);
   assert.equal(dev.filter((i) => i.level === 'error').length, 3);
-  assert.ok(dev[0].text.startsWith('"अ" in Contact: name'), dev[0].text);
+  assert.ok(dev[0].text.startsWith('"अ" (U+0905) in Contact: name'), dev[0].text); // final #2: code point shown
+  // final #2: non-space whitespace prints as a space, invisible marks are stripped, neither is flagged
+  assert.equal(cleanLine('a\u2002b\u3000c\u2028d\ve\u00A0f'), 'a b c d e f');
+  assert.equal(cleanLine('\u200Ea\u200F\u2060b\u202A\u202Ec'), 'abc');
+  assert.deepEqual(toDoc({ ...SAMPLE, data: { ...SAMPLE.data, summary: 'x\u2002y\u200Ez' } }).sections.find((s) => s.id === 'summary')!.items, [{ k: 'para', text: 'x yz' }]);
+  const ascii = (cp: number) => cp < 0x80;
+  assert.deepEqual(issues({ ...SAMPLE, contact: { ...SAMPLE.contact, name: 'Al\u2002ex\u200E M\u3000organ' } }, ascii).filter((i) => i.level === 'error'), []);
+  // final #9: a dated-but-unstarted job is flagged; education with only an end date is not
+  const nostart = { ...SAMPLE, data: { ...SAMPLE.data, experience: [{ ...SAMPLE.data.experience![0], start: null }], education: [{ ...SAMPLE.data.education![0], start: null }] } };
+  assert.deepEqual(issues(nostart, all).filter((i) => i.text.includes('start date')).map((i) => i.text), ['"Senior Software Engineer" has no start date.']);
+  // final #10: switched-off sections are told apart from ones the template lacks; blank entries aren't counted
+  const offd = hiddenData({ ...emptyResume('A4'), data: { languages: ['English', ' ', ''], residency: [{ title: 'R', org: '', location: '', start: null, end: null, bullets: [] }] } });
+  assert.deepEqual(offd, [{ section: 'languages', heading: 'Languages', count: 1, off: true }, { section: 'residency', heading: DEFAULT_HEADING.residency, count: 1, off: false }]);
   const back = { ...SAMPLE, data: { ...SAMPLE.data, experience: [{ ...SAMPLE.data.experience![0], start: { y: 2022, m: 5 }, end: { y: 2021, m: 1 } as { y: number; m: number } }] } };
   assert.ok(issues(back, all).some((i) => i.text.endsWith('ends before it starts.')));
   assert.ok(hiddenData(switchTemplate({ ...SAMPLE, template: 'medical' }, 'sales')).some((h) => h.section === 'residency'));
@@ -102,7 +120,7 @@ assert.deepEqual(toDoc({ ...SAMPLE, data: { ...SAMPLE.data, summary: 'a\nb\t c\n
   [{ k: 'para', text: 'a b c' }, { k: 'para', text: 'd e' }], 'para whitespace collapses');
 import { readFileSync } from 'node:fs';
 import { metricsOf, FONT_FILES, type FontBytes } from './fonts.ts';
-import { layout, PAPER } from './layout.ts';
+import { layout, wrap, PAPER } from './layout.ts';
 {
   const nodeFonts = (f: 'sans' | 'serif'): FontBytes => Object.fromEntries(Object.entries(FONT_FILES[f]).map(([k, p]) => [k, new Uint8Array(readFileSync(`public${p}`))])) as FontBytes;
   const m = await metricsOf(nodeFonts('sans'));
@@ -120,6 +138,9 @@ import { layout, PAPER } from './layout.ts';
     const lastY = Math.max(...p.runs.map((r) => r.y));
     assert.ok(!p.runs.some((r) => r.y === lastY && (r.role === 'heading' || r.role === 'title')), 'page ends on a heading or entry title');
   }
+  // final #11: a width narrower than one character still wraps every word, with no empty lines
+  const narrow = wrap(m, [{ face: 'regular', text: 'Wm a' }], 1, 10);
+  assert.ok(narrow.length >= 3 && narrow.every((l) => l.length > 0 && l.every((q) => q.text)), JSON.stringify(narrow));
   const giant = { ...SAMPLE, data: { ...SAMPLE.data, experience: [{ ...x0, bullets: Array(40).fill('A bullet long enough to wrap onto a second line of the resume page, really quite long.') }] } };
   assert.ok(layout(toDoc(giant), style, m).length >= 2);
   const url = { ...SAMPLE, data: { ...SAMPLE.data, summary: 'https://example.com/' + 'ab/'.repeat(40) + ' Rindfleischetikettierungsüberwachungsaufgabenübertragungsgesetzrindfleisch' } };
@@ -163,7 +184,20 @@ import { layout, PAPER } from './layout.ts';
   assert.ok(!xml.includes('<w:tbl>'), 'no tables');
   const { writeFileSync } = await import('node:fs');
   const out = process.env.RESUME_OUT;
-  if (out) { writeFileSync(`${out}/Alex-Morgan-Resume.pdf`, pdf); writeFileSync(`${out}/Alex-Morgan-Resume.docx`, dx); }
+  // final #1/#4/#7/#8: Word file matches the PDF's spacing, indent and wording, with the person as author
+  const files = unzipSync(dx);
+  const sty = strFromU8(files['word/styles.xml']), core = strFromU8(files['docProps/core.xml']), num = strFromU8(files['word/numbering.xml']);
+  assert.ok(/w:line="300"/.test(sty), 'default line spacing 1.25');
+  assert.ok(xml.includes('w:after="160"') && xml.includes('w:after="80"'), 'header and entry spacing');
+  assert.ok(num.includes('w:left="240"') && num.includes('w:hanging="240"'), 'bullet indent');
+  assert.ok(core.includes('<dc:creator>Alex Morgan</dc:creator>') && core.includes('<cp:lastModifiedBy>Alex Morgan</cp:lastModifiedBy>') && !core.includes('DevSwiftTools'), core);
+  const para2 = { ...SAMPLE, data: { ...SAMPLE.data, summary: 'One.\n\nTwo.' } };
+  assert.ok(strFromU8(unzipSync(await toDocx(toDoc(para2), style))['word/document.xml']).includes('w:after="60"'), 'gap between summary paragraphs');
+  const school = { ...emptyResume('A4'), contact: { ...emptyResume('A4').contact, name: 'Sam' }, data: { education: [{ degree: '', field: '', school: 'Lincoln High School', location: '', start: null, end: { y: 2024, m: 6 }, expected: false, grade: '', bullets: [] }] } };
+  const sdx = await toDocx(toDoc(school), style);
+  const sxml = strFromU8(unzipSync(sdx)['word/document.xml']);
+  assert.ok(sxml.includes('>Lincoln High School<') && !sxml.includes(', Lincoln'), 'no comma before a school with no degree');
+  if (out) { writeFileSync(`${out}/Alex-Morgan-Resume.pdf`, pdf); writeFileSync(`${out}/Alex-Morgan-Resume.docx`, dx); writeFileSync(`${out}/School-Only.docx`, sdx); }
   const t = performance.now(); layout(toDoc(long), style, m); console.log(`layout ${(performance.now() - t).toFixed(1)} ms; ₹ in font: ${m.hasGlyph(0x20b9)}`);
 }
 {

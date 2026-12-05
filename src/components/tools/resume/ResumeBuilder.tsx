@@ -12,7 +12,7 @@ import { fileName, toDoc } from '@/lib/resume/format';
 import { issues, type Issue } from '@/lib/resume/validate';
 import { fetchFonts, metricsOf, type Metrics } from '@/lib/resume/fonts';
 import { layout } from '@/lib/resume/layout';
-import { clearDraft, loadDraft, parseResume, saveDraft } from '@/lib/resume/store';
+import { KEY, clearDraft, loadDraft, parseResume, saveDraft } from '@/lib/resume/store';
 import { ToolHeader } from '@/components/tools/ToolHeader';
 import { saveBlob } from '@/components/tools/ToolBits';
 import { LocalBadge, NetCount } from '@/components/tools/Workbench';
@@ -50,20 +50,30 @@ export default function ResumeBuilder() {
   const head = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
   const latest = useRef<Resume | null>(null); // a change not yet saved
+  const loadedDraft = useRef<Resume | null>(null); // the draft as read from storage, which needn't be saved back
+  const [stale, setStale] = useState(false); // another tab changed the draft: stop autosaving over it
 
-  useEffect(() => {
+  const load = () => {
     const { resume, error } = loadDraft(store());
+    loadedDraft.current = resume;
     setR(resume ?? fresh());
-    if (error) setNotice(error);
+    setNotice(error ?? '');
+    setStale(false);
+  };
+  useEffect(load, []);
+  useEffect(() => {
+    const on = (e: StorageEvent) => { if (e.key === KEY) { latest.current = null; setStale(true); } };
+    addEventListener('storage', on);
+    return () => removeEventListener('storage', on);
   }, []);
 
   // autosave 500 ms after the last change, or at once if the page is left before then
   useEffect(() => {
-    if (!r) return;
+    if (!r || stale || r === loadedDraft.current) return;
     latest.current = r;
     const t = setTimeout(() => { latest.current = null; const msg = saveDraft(store(), r); if (msg) setNotice(msg); }, 500);
     return () => clearTimeout(t);
-  }, [r]);
+  }, [r, stale]);
   useEffect(() => {
     const flush = () => { if (latest.current) saveDraft(store(), latest.current); latest.current = null; };
     addEventListener('pagehide', flush);
@@ -155,12 +165,12 @@ export default function ResumeBuilder() {
     try { p = parseResume(JSON.parse(await f.text())); } catch { /* not JSON */ }
     if (!p) { setNotice("That file isn't a resume saved from this tool."); return; }
     if (!(blank(r.contact) && blank(r.data)) && !confirm('Replace the resume you are editing with this file?')) return;
-    setR(p); setNotice(''); go('template');
+    setR(p); setNotice(''); setStale(false); go('template');
   };
 
   const startOver = () => {
     if (!confirm('Start over? This clears your resume from this browser. Use "Save as file" first to keep a copy.')) return;
-    clearDraft(store()); setR(fresh()); setNotice(''); go('template');
+    clearDraft(store()); setR(fresh()); setNotice(''); setStale(false); go('template');
   };
 
   const preview = (onJump: (s: Step) => void) => <Preview pages={pages} font={r.style.font} fit={laid?.fit ?? null} onJump={onJump} error={fontErr} retry={() => setTries((n) => n + 1)} />;
@@ -180,6 +190,7 @@ export default function ResumeBuilder() {
       />
       <div className="rb-notice" role="status">
         {notice && <><p>{notice}</p><button type="button" className="wb-btn ghost" onClick={() => setNotice('')}>Dismiss</button></>}
+        {stale && <><p>This draft was changed in another tab.</p><button type="button" className="wb-btn" onClick={load}>Load the latest</button></>}
       </div>
       <div className="wb rb" ref={panel}>
         <div className="wb-bar">

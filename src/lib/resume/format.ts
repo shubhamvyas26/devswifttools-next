@@ -2,7 +2,7 @@ import type { Resume, YM, End, Doc, DocSection, Item, Timeline, Education, Proje
 import { SECTION_KIND, sectionOrder, templateById, heading } from './templates.ts';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const HIDDEN = /[­​-‍﻿]/g;
+const HIDDEN = /[\u00AD\u200B-\u200F\u2060\u202A-\u202E\uFEFF]/g; // soft hyphen, zero-widths, direction marks, BOM
 
 export const fmtYM = (d: YM): string => (d ? `${MONTHS[d.m - 1]} ${d.y}` : '');
 
@@ -13,7 +13,7 @@ export const fmtRange = (start: YM, end: End, expected = false): string => {
 };
 
 export const cleanLine = (s: string): string =>
-  s.replace(HIDDEN, '').replace(/\t/g, ' ').trim().replace(/^(?:[•◦▪]|[-*–](?=\s))\s*/, '').replace(/ {2,}/g, ' ').trim();
+  s.replace(HIDDEN, '').replace(/\s/g, ' ').trim().replace(/^(?:[•◦▪]|[-*–](?=\s))\s*/, '').replace(/ {2,}/g, ' ').trim();
 
 export const splitBullets = (pasted: string): string[] => pasted.split(/\r?\n/).map(cleanLine).filter(Boolean);
 
@@ -41,8 +41,8 @@ const education = (e: Education) => {
   return entry(title, e.school, fmtRange(e.start, e.end, e.expected), e.location, grade ? [`Grade: ${grade}`, ...e.bullets] : e.bullets);
 };
 const project = (p: Project) => {
-  const link = p.link.trim() ? hrefOf(p.link) : undefined;
-  return entry(p.name, '', fmtYM(p.date), join(p.subtitle, link ? displayUrl(p.link) : ''), p.bullets, link);
+  const u = cleanLine(p.link);
+  return entry(p.name, '', fmtYM(p.date), join(p.subtitle, u ? displayUrl(u) : ''), p.bullets, u ? hrefOf(u) : undefined);
 };
 const credential = (c: Credential) =>
   entry(c.name, c.issuer, fmtYM(c.date), join(c.id.trim() ? `ID ${c.id}` : '', c.expiry ? `Expires ${fmtYM(c.expiry)}` : ''), []);
@@ -51,7 +51,7 @@ const credential = (c: Credential) =>
 export function toDoc(r: Resume): Doc {
   const c = r.contact;
   const contact = [c.email, c.phone, c.location].map(cleanLine).filter(Boolean).map((text) => ({ text }) as { text: string; url?: string });
-  for (const l of c.links) if (l.url.trim()) contact.push({ text: displayUrl(l.url), url: hrefOf(l.url) });
+  for (const l of c.links) { const u = cleanLine(l.url); if (u) contact.push({ text: displayUrl(u), url: hrefOf(u) }); }
   const tpl = templateById(r.template);
   const sections: DocSection[] = [];
   for (const id of sectionOrder(r)) {

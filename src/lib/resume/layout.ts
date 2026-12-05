@@ -10,7 +10,7 @@ type Line = { size: number; runs: LRun[]; sec?: SectionId; rule?: boolean; keep:
 const same = (a: Piece, b: Piece) => a.face === b.face && a.link === b.link;
 
 // Wraps styled text greedily on spaces into lines of positioned runs (x relative to the line start).
-function wrap(m: Metrics, pieces: Piece[], avail: number, size: number, spacing?: number): LRun[][] {
+export function wrap(m: Metrics, pieces: Piece[], avail: number, size: number, spacing?: number): LRun[][] {
   const words: Piece[][] = [];
   let open = false; // whether the last word may still grow (no space seen since)
   for (const p of pieces) {
@@ -58,7 +58,8 @@ function wrap(m: Metrics, pieces: Piece[], avail: number, size: number, spacing?
   for (let w of words) {
     if (fits([...cur, w])) { cur.push(w); continue; }
     if (cur.length) lines.push(cur);
-    while (!fits([w])) { const [head, rest] = split(w); lines.push([head]); w = rest; }
+    // A lone character wider than avail can't split further; it overflows rather than leaving an empty word.
+    while (!fits([w])) { const [head, rest] = split(w); if (!rest.length) break; lines.push([head]); w = rest; }
     cur = [w];
   }
   if (cur.length) lines.push(cur);

@@ -104,10 +104,11 @@ const nextConfig: NextConfig = {
     return [
       { source: '/interview', destination: '/', permanent: false },
       { source: '/interview/:path*', destination: '/', permanent: false },
-      // The old downloads page now lives in the Knowledge Hub.
+      // The old resume builder pages now point at the tool.
       { source: '/resume-builder', destination: '/tools/resume-builder', permanent: true },
       { source: '/resume-builder/:path*', destination: '/tools/resume-builder', permanent: true },
       { source: '/resume-builder-console', destination: '/tools/resume-builder', permanent: true },
+      // The old downloads page now lives in the Knowledge Hub.
       { source: '/resources', destination: '/blogs#downloads', permanent: false },
     ];
   },
