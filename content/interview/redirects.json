@@ -1,1 +1,7 @@
-[]
+[
+  {
+    "source": "/blogs/lLD/design_principal/01-solid-principles-complete-guide",
+    "destination": "/interview/lld/solid-principles",
+    "permanent": true
+  }
+]

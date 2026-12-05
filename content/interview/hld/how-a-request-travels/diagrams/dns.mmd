@@ -1,0 +1,15 @@
+%%{init: {'sequence': {'actorMargin': 15, 'width': 100, 'messageMargin': 30}}}%%
+sequenceDiagram
+  participant B as Browser
+  participant R as Resolver
+  participant Root as Root
+  participant TLD as .com
+  participant N as Shop's DNS
+  B->>R: shop.example.com?
+  R->>Root: shop.example.com?
+  Root-->>R: ask .com
+  R->>TLD: shop.example.com?
+  TLD-->>R: ask the shop's DNS
+  R->>N: shop.example.com?
+  N-->>R: 203.0.113.10 for 300 s
+  R-->>B: 203.0.113.10
