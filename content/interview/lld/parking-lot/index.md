@@ -32,9 +32,9 @@ Each answer changes the code. Because a small vehicle may use a bigger spot, siz
 
 Non-functional requirements say how well the system must work, rather than what it does. Three matter here.
 
-One spot must never go to two vehicles. A real car park can have two or three entrances, each with its own barrier, and two cars can arrive in the same second. If both barriers read "spot B1 is free" before either marks it taken, both cars are sent to B1. Our code has to make that impossible.
+One spot must never go to two vehicles. A real car park can have two or three entrances, each with its own barrier, and two cars can arrive in the same second. If both barriers read "spot B1 is free" before either marks it taken, both cars are sent to B1. Our code has to make that impossible. We assume every barrier talks to the same running program; if each entrance ran its own copy, the copies would need to share their free spots through a database, which is beyond this design.
 
-Finding a spot must stay fast as the lot grows. A big shopping-centre car park has around 3,000 spots. Checking them one by one to find a free one would mean up to 3,000 checks for every car at the barrier. We want a fixed number of steps, however big the lot.
+Finding a spot must stay fast as the lot grows. A big shopping-centre car park has around 3,000 spots. Checking them one by one would mean up to 3,000 checks for every car at the barrier. A computer does that in a few microseconds, so no driver would ever notice. The point is the habit interviewers look for: the same design would run a city's worth of car parks from one program, and there a cost that grows with every spot adds up. We want a fixed number of steps, however big the lot.
 
 Prices must be easy to change. The owner will want weekend prices, a free first half hour or a flat evening rate long before they want a new kind of spot. Changing the price rule should not mean editing the code that parks cars.
 
@@ -67,7 +67,7 @@ A quick way to find the classes is to underline the nouns in the requirements: l
 
 ## Class diagram
 
-A class diagram shows each class as a box. The top part of the box is the class's name, the middle part is the data it holds, and the bottom part is what it can do, its methods. The lines say how classes relate. A line with a hollow diamond means "holds": the parking lot holds spots and open tickets. A dashed line with a hollow triangle means "is a kind of": `HourlyFee` is a kind of `FeePolicy`. A plain arrow means "knows about": a ticket knows its spot and its vehicle.
+A class diagram shows each class as a box. The top part of the box is the class's name, the middle part is the data it holds, and the bottom part is what it can do, its methods. The lines say how classes relate. A line with a hollow diamond means "holds": the parking lot holds spots and open tickets. A dashed line with a hollow triangle means "is a kind of": `HourlyFee` is a kind of `FeePolicy`. A plain arrow means "knows about": a ticket knows its spot and its vehicle, and a spot knows the vehicle parked in it.
 
 ::diagram{name=classes}
 
@@ -91,7 +91,7 @@ Open tickets are kept in a hash map from ticket id to ticket. (A hash map finds 
 
 A design pattern is a well-known shape of code for a problem that comes up again and again, with a name so that people can talk about it quickly.
 
-**Strategy.** The fee rule is the strategy pattern: an interface, `FeePolicy`, with one method, `fee`, and a class for each way of working out a price. `ParkingLot` only ever calls `fee`. It doesn't know or care whether the rule behind it is hourly, flat or free on Sundays. Think of a phone charger and a wall socket: the socket doesn't care which charger you plug in, as long as the plug fits. When the owner wants a new price rule, we write one new class and hand it to the lot. `ParkingLot` doesn't change, so nothing in it can break. This is the open/closed principle at work.
+**Strategy.** The fee rule is the strategy pattern: an interface, `FeePolicy`, with one method, `fee`, and a class for each way of working out a price. `ParkingLot` only ever calls `fee`. It doesn't know or care whether the rule behind it is hourly, flat or free on Sundays. Think of the till in a café. At four o'clock the owner swaps the normal price list for the happy-hour one, and the till carries on adding up bills the same way. Nobody buys a new till to change the prices. When the owner wants a new price rule, we write one new class and hand it to the lot. `ParkingLot` doesn't change, so nothing in it can break. This is the open/closed principle at work.
 
 **A pattern we chose not to use: Singleton.** Many write-ups make `ParkingLot` a singleton, a class that allows only one object of itself in the whole program. It sounds right, since there is one car park. But it makes testing painful: every test shares the same lot, still full of cars the last test parked. It also stops one program from ever running two car parks, which is the first thing a company with two shopping centres will ask for. We create one `ParkingLot` and pass it to whatever needs it. That gives one lot in practice, without forbidding a second.
 
@@ -111,7 +111,7 @@ Lines 35 to 37 are the `FeePolicy` interface. `ABC` and `@abstractmethod` mean "
 
 Lines 44 to 47 work out the fee. Line 46 rounds up to whole hours with a small trick: add 59 minutes, then divide by 60 and drop the remainder. 60 minutes gives 119 // 60 = 1 hour. 61 minutes gives 120 // 60 = 2 hours, which is the "started hour" rule. 5 minutes gives 64 // 60 = 1. A stay of 0 minutes gives 59 // 60 = 0, so `max(1, ...)` lifts it to the one-hour minimum. Line 47 multiplies by the rate for the vehicle's size, not the spot's.
 
-Lines 52 to 54 build the three trays: a dictionary from each size to a list, then every spot goes into the list for its size. Line 58 makes a lock. A lock is like the single key to a shop's back room: only the person holding it can go in, and everyone else waits until it is handed back. Every method starts with `with self._lock:`, which takes the key and gives it back at the end of the block, even if an error is raised. So two barriers can never be inside `park` at the same time, and one spot can never be handed out twice.
+Lines 52 to 54 build the three trays: a dictionary from each size to a list, then every spot goes into the list for its size. Line 58 makes a lock. A lock is like the single key to a shop's back room: only the person holding it can go in, and everyone else waits until it is handed back. Every method starts with `with self._lock:`, which takes the key and gives it back at the end of the block, even if an error is raised. So two barriers can never be inside `park` at the same time, and one spot can never be handed out twice. That holds because both barriers call the same program; a lock inside one program can't stop a second copy running on another machine.
 
 Lines 62 to 69 are parking. `for size in Size` goes through small, medium, large in that order. Line 63 skips sizes that are too small and trays that are empty. An empty list counts as false in Python, so `self._free[size]` means "this tray has something in it". Line 64 takes the last spot off the tray, line 65 records the vehicle in it, and lines 66 to 68 make a ticket with the next id and remember it. If no size works, line 70 returns `None`, meaning "no spot big enough".
 
@@ -148,7 +148,7 @@ Let `S` be the number of spots. Building the lot puts each spot on a tray once, 
 
 The lot uses O(S) memory: the spots, the trays, and the open tickets, of which there can't be more than there are spots.
 
-The lock means calls happen one at a time. That would be a worry if each call took long, but `park` and `unpark` do a few steps each, a few microseconds at most. Even a busy car park sees a few cars a second, so the barriers will never queue behind the lock.
+The lock means calls happen one at a time. That would be a worry if each call took long, but `park` and `unpark` do a few steps each, a few microseconds at most. Even a busy car park sees a few cars a second, so the barriers will almost never queue behind the lock.
 
 ## Extensions and follow-ups
 

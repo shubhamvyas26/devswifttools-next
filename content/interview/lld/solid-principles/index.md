@@ -10,7 +10,7 @@ replaces:
 
 Think of a bicycle. When the chain snaps, you buy a new chain and fit it. You don't throw the bike away, because the chain is a separate part that joins the rest in a standard way. Now imagine a bike welded into one solid lump of metal. Replacing the chain would mean cutting into the frame, and you might damage the brakes on the way.
 
-Programs can be built either way. A program written as one big lump works fine on day one. Then someone asks for a change, and fixing one thing breaks two others, because everything is tangled together. SOLID is a set of five rules for building programs out of separate parts that join in standard ways, so a change stays in one place. Robert C. Martin collected the rules around the year 2000, and a few years later Michael Feathers noticed their first letters spell SOLID.
+Programs can be built either way. A program written as one big lump works fine on day one. Then someone asks for a change, and fixing one thing breaks two others, because everything is tangled together. SOLID is a set of five rules for building programs out of separate parts that join in standard ways, so a change stays in one place. Robert C. Martin collected the rules around the year 2000, and a few years later Michael Feathers arranged their first letters into the word SOLID.
 
 The rules talk about classes, objects and interfaces, so here is what those words mean. A **class** is a plan for a kind of thing, such as "invoice", listing the data each one holds and what it can do. An **object** is one actual thing made from that plan, such as the invoice for order 1042. The things an object can do are its **methods**. An **interface** is a promise about methods with no code behind it: "anything that calls itself a Printer has a `print_page` method". A class that keeps that promise is said to implement the interface.
 
@@ -38,7 +38,7 @@ The usual mistake with this rule is taking it too far and writing one class per 
 
 ## O: Open for extension, closed for modification
 
-Think of a power strip. When you buy a new lamp, you plug it in. You don't open the wall and rewire the house. The wiring is closed: nobody touches it. But the strip is open: anything with the right plug can join.
+Think of a games console that takes cartridges. When a new game comes out, you push its cartridge into the slot and play. Nobody opens the console and changes its circuits to make room for the new game. The console is closed: its insides stay exactly as they were. But it is open: any cartridge made to fit the slot adds something new.
 
 The rule says **code should be open for extension but closed for modification**. You add new behaviour by adding new code, not by editing code that already works. Bertrand Meyer first wrote this rule down in 1988.
 
@@ -50,7 +50,7 @@ In the "after" code, a discount is anything with an `apply` method that takes a 
 
 Prices here are whole numbers of cents, so 20.00 is 2000. That isn't part of the rule, but it is a good habit. Decimal numbers in computers, called floating-point numbers, can't hold values like 0.1 exactly, so adding prices picks up tiny errors, such as 0.1 + 0.2 coming out as 0.30000000000000004. Whole cents never have that problem. Dividing whole numbers drops the remainder in Python (`//`), Java, C++ and Go (`/`), so 10% off 20.05 gives 18.04, not 18.045. JavaScript's `/` keeps the fraction, so its version rounds down with `Math.floor` to match.
 
-The trap here is building plug-in points for changes that never come. A single `if` for a single discount is fine. When the second and third kinds arrive and the chain keeps growing, that is the moment to switch to the "after" shape.
+The trap here is building extension points for changes that never come. A single `if` for a single discount is fine. When the second and third kinds arrive and the chain keeps growing, that is the moment to switch to the "after" shape.
 
 ## L: Liskov substitution
 
@@ -72,11 +72,11 @@ Three signs that a subtype breaks this rule: a method in the subtype throws "not
 
 ## I: Interface segregation
 
-Picture the remote control for a hotel TV, with 50 buttons for recording, subtitles, picture modes and input sources. A guest who wants to change the channel has to hunt for the two buttons they need. A second remote with just power, volume and channel would serve most guests better, and the full one can stay for those who need it.
+Picture a job advert for a swimming-pool lifeguard that also says "must fly a plane and perform surgery". A strong swimmer who would be a perfect lifeguard can't honestly apply. To get the job they would have to tick boxes they can't do, and then everyone finds out on the first day a plane needs flying. Three short adverts, one per job, would let each person apply for exactly what they can do.
 
 The rule says **no class should be forced to depend on methods it doesn't use**. In practice: prefer several small interfaces to one big one.
 
-`MachineBefore` in the code below is the 50-button remote. It demands `print_page`, `scan_page` and `fax`. A basic printer can only print, but to call itself a machine it must still supply the other two, so it fills them with code that throws an error. Now a caller holding a `MachineBefore` can't tell from its type whether `scan_page` will work. It finds out by crashing. That is also a broken promise of the kind the Liskov rule warns about.
+`MachineBefore` in the code below is that job advert. It demands `print_page`, `scan_page` and `fax`. A basic printer can only print, but to call itself a machine it must still supply the other two, so it fills them with code that throws an error. Now a caller holding a `MachineBefore` can't tell from its type whether `scan_page` will work. It finds out by crashing. That is also a broken promise of the kind the Liskov rule warns about.
 
 The "after" code splits the big interface into `Printer` and `Scanner`. `BasicPrinter` implements only `Printer`. `OfficeMachine` implements both. `print_all` asks for a `Printer`, because printing is all it does, so it accepts either machine. A function that needs scanning asks for a `Scanner`, and a basic printer can't be passed to it by mistake. In Java, C++ and Go that mistake is caught before the program even runs. A fax interface would be one more small interface, and we left it out because neither machine here can fax.
 
@@ -86,11 +86,11 @@ Go programmers follow this rule almost by habit. Go's standard library is full o
 
 ## D: Dependency inversion
 
-A lamp isn't wired straight into the power station. It plugs into a wall socket. The lamp works with any socket, and the socket powers any lamp, because both follow the same plug standard. Neither knows anything about the other, only about the shape of the plug.
+Picture two bakeries. The first built its own flour mill in the back room. It can only ever bake with that mill's flour, and the day the mill breaks, there is no bread. The second bakery writes down what it needs, "25 kg of fine white flour", and buys from any supplier who can deliver that. It can change supplier tomorrow without changing a single recipe. Notice who decides: the bakery writes the description, and the suppliers meet it.
 
-The rule says **high-level code should not depend on low-level details; both should depend on an abstraction**. High-level code is the part that says what the business does: "place an order, tell the customer". Low-level details are how: "connect to a mail server and send an email". An abstraction is the plug standard, an interface that says what is needed without saying how.
+The rule says **high-level code should not depend on low-level details; both should depend on an abstraction**. High-level code is the part that says what the business does: "place an order, tell the customer". Low-level details are how: "connect to a mail server and send an email". An abstraction is the bakery's written description, an interface that says what is needed without saying how.
 
-`OrderServiceBefore` in the code below creates its own `EmailSender` inside its constructor. It is wired into the power station. When the shop wants text messages instead of email, someone must edit the order code. And a test of placing an order can't avoid sending a real email, because the order code builds the real sender itself.
+`OrderServiceBefore` in the code below creates its own `EmailSender` inside its constructor. It has built its own mill. When the shop wants text messages instead of email, someone must edit the order code. And a test of placing an order can't avoid sending a real email, because the order code builds the real sender itself.
 
 In the "after" code, `OrderService` asks for a `Notifier`, an interface with one method, `send`, and is handed one when it is created. `EmailNotifier` and `SmsNotifier` both implement it. Switching to text messages means handing in a different object, and `OrderService` doesn't change. Handing an object the things it depends on, instead of letting it build them, is called **dependency injection**.
 

@@ -27,7 +27,7 @@ Before the trip, a sense of scale. The figures below come from the well-known li
 | Round trip California to the Netherlands | about 150 ms | Distance |
 | Extra on a mobile network, per round trip | about 20 to 100 ms | Signal strength, 4G or 5G |
 
-A round trip is a message going there plus the reply coming back. Round trips across the world are slow for a reason nobody can fix: light in a glass fibre travels at about 200,000 km per second, two-thirds of its speed in empty space. London to New York is about 5,600 km in a straight line, so even a perfect straight cable would need 56 ms for a round trip. Real ones take 70 to 80 ms.
+A round trip is a message going there plus the reply coming back. A data centre is a building full of servers, racks of computers joined by fast cables, which is where a big site's machines live. Round trips across the world are slow for a reason nobody can fix: light in a glass fibre travels at about 200,000 km per second, two-thirds of its speed in empty space. London to New York is about 5,600 km in a straight line, so even a perfect straight cable would need 56 ms for a round trip. Real ones take 70 to 80 ms.
 
 Notice the jumps. Reading memory is 1,000 to 5,000 times faster than one round trip inside a data centre, and a round trip across an ocean is hundreds of times slower again. That one fact shapes most designs: **the slow part of a web request is usually the number of round trips, not the work the computers do.**
 
@@ -45,21 +45,23 @@ The root servers know who is in charge of each ending, such as `.com` or `.org`.
 
 Each question is one round trip. DNS normally sends its questions over UDP, a way of sending a single message with no setup first, so there is no handshake to pay for. And in practice the resolver almost never asks all three. It has the `.com` servers' addresses saved from earlier, since those change rarely and come with TTLs of a day or two. So a lookup usually costs one round trip from you to the resolver plus one from the resolver to the shop's name server.
 
-**Time:** 0 ms if your browser or computer already has the answer, which it does for any site you visited in the last few minutes. About 10 to 50 ms when the resolver has it saved. 100 ms or more when it has to ask a far-away name server, and several hundred in a bad case.
+**Time:** 0 ms if your browser or computer still has the answer saved. How long that lasts depends on the TTL, explained above, which many big sites set to between 20 seconds and a few minutes; browsers also keep their own copy for about a minute. About 10 to 50 ms when the resolver has it saved. 100 ms or more when it has to ask a far-away name server, and several hundred in a bad case.
 
 ## Step 2: Opening a private line (TCP and TLS)
 
-Now the browser knows where to send the request. Before it can send it, two handshakes happen.
+Now the browser knows where to send the request. The request itself is written in HTTP, the HyperText Transfer Protocol. A protocol is an agreed set of rules for a conversation, and HTTP's rules say how to ask for a page and how to answer. The browser's request reads `GET /shoes`, which means "send me the page at /shoes". The server's answer starts with a status code: `200 OK` means "here it is", and `404 Not Found` means there is no such page. HTTPS is the same HTTP sent over a private line, and the S, for secure, is the TLS step below.
+
+Before the request can be sent, two handshakes happen.
 
 ### TCP: making sure messages arrive
 
-Data crosses the internet in packets, small pieces of at most about 1,500 bytes on most networks, each finding its own way through routers, the sorting offices of the internet. Packets can arrive out of order, or not at all. TCP, the Transmission Control Protocol, fixes that. It numbers every packet, puts them back in order at the other end, and sends again any that went missing. A protocol, by the way, is just an agreed set of rules for a conversation.
+Data crosses the internet in packets, small pieces of at most about 1,500 bytes on most networks, each finding its own way through routers, the sorting offices of the internet. Packets can arrive out of order, or not at all. TCP, the Transmission Control Protocol, fixes that. It numbers every packet, puts them back in order at the other end, and sends again any that went missing.
 
 Before sending data, TCP has both sides agree to talk and agree on where their packet numbering starts. This is the three-way handshake: the browser sends SYN ("can we talk?"), the server answers SYN-ACK ("yes, can you hear me?"), and the browser sends ACK ("yes"). The browser can send its first data straight after that ACK, so the handshake costs **one round trip**.
 
 ### TLS: keeping messages private
 
-Packets pass through many machines you don't control: the café's Wi-Fi, your provider, routers in between. Without protection, any of them could read your password or change the page. TLS, Transport Layer Security, is the S in HTTPS. It does two jobs. It encrypts the messages, scrambling them so only the two ends can read them. And it proves the server really is `shop.example.com`, using a certificate: a document naming the site, signed by a certificate authority, a company your browser already trusts.
+Packets pass through many machines you don't control: the café's Wi-Fi, your provider, routers in between. Without protection, any of them could read your password or change the page. TLS, Transport Layer Security, is what puts the S in HTTPS. It does two jobs. It encrypts the messages, scrambling them so only the two ends can read them. And it proves the server really is `shop.example.com`, using a certificate: a document naming the site, signed by a certificate authority, a company your browser already trusts.
 
 In TLS 1.3, the current version, the browser opens with a list of the ciphers, ways of scrambling, it understands, plus its half of a shared secret key. The server answers with its choice, its half of the key and its certificate. That is **one more round trip**. The older TLS 1.2, still in use on some servers, needs **two**.
 
@@ -73,9 +75,9 @@ Only then does the browser send the actual request, which costs one more round t
 
 Because round trips are the expensive part, a lot of engineering goes into avoiding them.
 
-The first trick is reusing the line. Once a connection is open, the browser keeps it and sends its next requests, for the page's pictures, styles and scripts, along the same line, with no new handshakes. HTTP/2 goes further and lets many requests share one connection at the same time.
+The first trick is reusing the line. Once a connection is open, the browser keeps it and sends its next requests, for the page's pictures, styles and scripts, along the same line, with no new handshakes. HTTP/2, the second big version of HTTP, goes further and lets many requests share one connection at the same time.
 
-The second is a newer transport called QUIC, used by HTTP/3. It does the transport handshake and the TLS 1.3 handshake together, so a new connection costs **one** round trip before the request instead of two. When you come back to a site you visited recently, it can send the request in the very first message, **zero** extra round trips. TLS 1.3 has a similar shortcut for returning visitors. Both come with a catch: an attacker who copies that first message could send it again, so servers only accept requests this way when doing them twice is harmless, such as loading a page, never placing an order.
+The second is a newer transport called QUIC, used by HTTP/3. It does the transport handshake and the TLS 1.3 handshake together, so a new connection costs **one** round trip before the request instead of two. When you come back to a site you visited recently, it can send the request in the very first message, **zero** extra round trips. TLS 1.3 over TCP has a similar shortcut for returning visitors, but it only removes the TLS round trip: the TCP handshake still costs one, so the best case there is one extra round trip, not zero. Both shortcuts come with a catch: an attacker who copies that first message could send it again, so servers only accept requests this way when doing them twice is harmless, such as loading a page, never placing an order.
 
 The third is to make each round trip shorter by moving closer. A CDN, a content delivery network, keeps copies of a site's files on servers in many cities. For anything the CDN has a copy of, if the nearest copy is 10 ms away instead of 75, every round trip shrinks by the same factor, and the 225 ms of handshakes and request becomes 30.
 
@@ -109,13 +111,13 @@ When the answer is in the cache, that is a cache hit, and it comes back in well 
 
 The arrows show one request: the load balancer picks app server 1, which asks the cache, and asks the database only on a miss. The dotted arrows are the other servers the load balancer could have picked.
 
-A little arithmetic shows why caches are everywhere. Say a cache hit takes 0.5 ms, and a miss costs that 0.5 ms for checking the cache plus 10 ms for the database. If 90% of requests hit, the average is 0.9 × 0.5 + 0.1 × 10.5 = 0.45 + 1.05 = 1.5 ms. Without the cache every request takes 10 ms. That is almost seven times faster, and the database gets one-tenth of the questions, so it can serve ten times as many visitors.
+A little arithmetic shows why caches are everywhere. Say a cache hit takes 0.5 ms, and a miss costs that 0.5 ms for checking the cache plus 5 ms for the database, a typical indexed lookup (see the next part). If 90% of requests hit, the average is 0.9 × 0.5 + 0.1 × 5.5 = 0.45 + 0.55 = 1 ms. Without the cache every request takes 5 ms. That is five times faster, and the database gets one-tenth of the questions, so it can serve ten times as many visitors.
 
 ### The database
 
 The database is the shop's ledger: the place where data is kept safely, written to disk so it survives a power cut. It answers questions such as "all shoes in size 7 under 50". To answer quickly, it uses indexes. An index is like the index at the back of a book: instead of reading every page to find "TCP", you look it up and jump to page 212. With an index, finding a few rows among millions takes a handful of steps. Without one, the database reads every row, which for millions of rows can take seconds.
 
-**Time:** a simple lookup that uses an index usually takes from under 1 ms to a few ms, counting the round trip from the app server. It is fastest when the data is already in the database's memory and slower when it must be read from disk, which is one reason databases are given as much memory as possible. A query that has to scan many rows can take hundreds of milliseconds or more.
+**Time:** a simple lookup that uses an index usually takes about 1 to 5 ms, counting the round trip from the app server, and this page uses 5 ms for its sums. It is fastest when the data is already in the database's memory and slower when it must be read from disk, which is one reason databases are given as much memory as possible. A query that has to scan many rows can take hundreds of milliseconds or more.
 
 ## Step 5: The way back
 
@@ -136,7 +138,7 @@ Here is one first visit from London to a shop whose servers are in New York, wit
 | Load balancer, app server, cache hit | inside the data centre | about 5 ms |
 | **First byte of the page arrives** | | **about 250 ms** |
 
-About 225 of those 250 ms are spent waiting on the cable across the Atlantic. The servers' own work is about 5 ms. If the database had been asked as well, that might add 10 ms. If the page could be served from a CDN copy 10 ms away, the three round trips would cost 30 ms instead of 225. This is why, in system design interviews, so many answers come down to "fewer round trips" and "put it closer to the user".
+About 225 of those 250 ms are spent waiting on the cable across the Atlantic. The servers' own work is about 5 ms. If the database had been asked as well, that might add 5 ms. If the page could be served from a CDN copy 10 ms away, the three round trips would cost 30 ms instead of 225. This is why, in system design interviews, so many answers come down to "fewer round trips" and "put it closer to the user".
 
 ## Common mistakes
 

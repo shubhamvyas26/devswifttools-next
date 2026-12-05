@@ -7,15 +7,15 @@
   why: "TCP's handshake costs one round trip, and TLS 1.3 adds one more before the request can go, so 2 × 80 = 160 ms. Two round trips for TLS is the older TLS 1.2, which would make it 240 ms. Doing transport and encryption in a single round trip is what QUIC (HTTP/3) does; TLS over TCP waits for the TCP handshake first."
 - q: "A cache hit takes 1 ms. A miss takes 11 ms: 1 ms to check the cache, then 10 ms for the database. If 90% of requests hit, what is the average time?"
   options:
+    - "About 2 ms: 0.9 × 1 + 0.1 × 11"
     - "About 10 ms, since the database is the slow part"
     - "About 1 ms, since almost every request hits"
-    - "About 2 ms: 0.9 × 1 + 0.1 × 11"
-  answer: 2
+  answer: 0
   why: "Weight each case by how often it happens: 0.9 ms from the hits plus 1.1 ms from the misses makes 2 ms. 10 ms is what every request would cost with no cache at all. 1 ms ignores the misses, and although they are only 1 in 10, each costs eleven times as much, so they make up more than half the average."
 - q: Why are app servers usually built to be stateless, keeping nothing about a user between requests?
   options:
-    - So any server can answer any request, and a server crashing loses nothing
     - So the load balancer no longer needs to run health checks on any of them
     - Because TLS only works when the server keeps no data at all about the user
-  answer: 0
+    - So any server can answer any request, and a server crashing loses nothing
+  answer: 2
   why: "With the basket and login kept in a cache or database, the load balancer can send each request anywhere, add servers freely, and drop a broken one without anyone losing data. Health checks are still needed, because a stateless server can still crash. And TLS has nothing to do with it: it protects the connection, whatever the server remembers."
