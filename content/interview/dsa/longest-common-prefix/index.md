@@ -7,7 +7,7 @@ pattern: Arrays & Hashing
 updated: "2026-12-06"
 hints:
   - Write the words one under another, lined up on the left edge. Look down each column of letters. Where is the first column where the words disagree?
-  - The answer can never be longer than the shortest word. Use the first word as a ruler and walk along it one letter at a time, stopping at the first column where some word has a different letter or has run out of letters.
+  - The answer can never be longer than the shortest word. Pick one word and ask, letter by letter, whether every other word agrees.
 ---
 ## Understanding the problem
 
@@ -68,21 +68,23 @@ In total the scan made 6 letter checks, two per column.
 
 ### How the code works
 
+Line numbers are from the Python tab.
+
 Line 2 picks the first word as the ruler. Any word would do, because the answer is a prefix of every word, but the first one is always there.
 
-Line 3 walks across the ruler one position at a time. The loop runs at most as many times as the ruler has letters, which is why the answer can never be longer than the first word.
+Line 3 walks across the ruler one position at a time. The answer is a prefix of the first word, so it can never be longer than the first word, and that is why the loop can stop after the ruler's last letter.
 
 Line 4 saves the ruler's letter at this position in `c`, so the inner loop compares against one stored letter instead of looking it up again for every word.
 
-Line 5 goes through the other words. `strs[1:]` means "every word except the first", since comparing the ruler with itself would always match.
+Line 5 counts `j` from 1 up to the last position in the list, so it visits every word except the first. Comparing the ruler with itself would always match, so we skip it. Line 6 picks up the word at position `j`. We use positions here instead of `strs[1:]`, because `strs[1:]` would build a new copy of the list for every column.
 
-Line 6 is the heart of the method, and the order of its two checks matters. `i == len(word)` asks whether this word has already run out of letters. Only if it hasn't does Python go on to read `word[i]` and compare it with `c`. If the checks were the other way round, a short word like "ab" checked at position 2 would make the program crash with an index error. Python stops reading an `or` as soon as one side is true, which is what keeps the second check safe.
+Line 7 decides whether the column still holds, and the order of its two checks matters. `i == len(word)` asks whether this word has already run out of letters. Only if it hasn't does Python go on to read `word[i]` and compare it with `c`. If the checks were the other way round, a short word like "ab" checked at position 2 would make the program crash with an index error, the error Python raises when you ask for a position that a word or list doesn't have. Python stops reading an `or` as soon as one side is true, which is what keeps the second check safe.
 
-Line 7 returns `first[:i]`, the ruler's letters before position `i`. Position `i` is the column that broke, so it is left out.
+Line 8 returns `first[:i]`, the ruler's letters before position `i`. Position `i` is the column that broke, so it is left out.
 
-Line 8 is reached only when the loop on line 3 finished without returning. That means every column of the ruler matched in every word, so the whole first word is the answer.
+Line 9 is reached only when the loop on line 3 finished without returning. That means every column of the ruler matched in every word, so the whole first word is the answer.
 
-The other four languages follow the same lines. Java uses `charAt(i)` and `substring(0, i)`, C++ uses `substr(0, i)`, JavaScript uses `slice(0, i)` and Go slices with `first[:i]`. Each keeps the length check before the letter check for the same reason.
+The other four languages follow the same steps. Java uses `charAt(i)` and `substring(0, i)`, C++ uses `substr(0, i)`, JavaScript uses `slice(0, i)` and Go slices with `first[:i]`. Each keeps the length check before the letter check for the same reason.
 
 ### Why it's correct
 
@@ -96,7 +98,7 @@ With a single word, the inner loop has nothing to check, so every column passes 
 
 If some word is empty, as in `["flower", "", "flight"]`, the empty word fails the length check at column 0, and the code returns `""`.
 
-If the first word is empty, the loop on line 3 runs zero times and line 8 returns the empty first word, which is the right answer.
+If the first word is empty, the loop on line 3 runs zero times and line 9 returns the empty first word, which is the right answer.
 
 If the first word is longer than another word, as in `["ab", "a"]`, the shorter word runs out at column 1, the length check catches it, and the answer is "a".
 
@@ -104,9 +106,9 @@ If the first letters already differ, as in `["dog", "racecar", "car"]`, the very
 
 ### Complexity
 
-Let `n` be the number of words and `m` the length of the shortest word. The scan can never pass column `m`, because the shortest word runs out there, and at each column it checks up to `n - 1` words. So the time is O(n · m). In plain words, it reads each letter of the shared part once per word, and nothing more. For the largest input, 200 words of 200 letters, that is at most 40,000 letter checks.
+Let `n` be the number of words and `m` the length of the shortest word. The scan can never pass column `m`, because the shortest word runs out there, and at each column it checks up to `n - 1` words. So the time is O(n · m). O, read "big O", describes how the work grows as the input grows, so O(n · m) means the work grows in step with the number of words times the length of the shortest one. In plain words, it reads each letter of the shared part once per word, and nothing more. For the largest input, 200 words of 200 letters, that is at most 40,000 letter checks.
 
-The extra space is O(1). Apart from the answer, which we have to build anyway, the code keeps only a position and one letter.
+The extra space is O(1), meaning it stays the same however big the input gets. Apart from the answer, which we have to build anyway, the code keeps only two positions, one letter and a reference to the current word.
 
 This is already as fast as the problem allows. Think about the worst case, where every word is the same. To be sure the answer is the whole word, any method has to look at every letter of every word at least once, which is n · m letters. So the two approaches that follow are not faster. They are here because each one teaches an idea you will use on harder problems: sorting brings similar things next to each other, and divide and conquer splits a big job into two smaller copies of itself.
 
@@ -145,6 +147,8 @@ Notice that "flow" was never compared letter by letter with anything after the s
 
 ### How the code works
 
+Line numbers are from the Python tab.
+
 Line 2 sorts the words. Python's `sorted` builds a new sorted list and leaves the caller's list alone, which is polite: a function that quietly reorders the list it was handed can surprise whoever called it. The Java, JavaScript and Go versions copy the list before sorting for the same reason. The C++ version receives its own copy of the list, so sorting it in place is safe.
 
 Line 3 picks the two ends of the sorted list. `strs[-1]` is Python's way of saying "the last item".
@@ -173,11 +177,11 @@ When the first letters differ, as in `["dog", "racecar", "car"]`, the sorted lis
 
 ### Complexity
 
-Let `n` be the number of words and `L` the length of the longest word. Sorting needs about n · log₂ n comparisons, and comparing two words can read up to `L` letters, so sorting costs O(L · n · log n). The final comparison of two words is at most `L` more steps, which is small next to the sort. For 200 words of 200 letters, log₂ 200 is about 8, so the sort can read up to about 200 × 8 × 200 = 320,000 letters, against at most 40,000 for the vertical scan.
+Let `n` be the number of words and `L` the length of the longest word. Sorting needs about n · log₂ n comparisons, where log₂ n is how many times you can halve n before you reach 1, and comparing two words can read up to `L` letters, so sorting costs O(L · n · log n). The final comparison of two words is at most `L` more steps, which is small next to the sort. For 200 words of 200 letters, log₂ 200 is about 8, so the sort can read up to about 200 × 8 × 200 = 320,000 letters, against at most 40,000 for the vertical scan.
 
-The extra space is O(n) for the sorted copy of the list. The list holds references to the words, not copies of their letters.
+The extra space is O(n) for the sorted copy of the list. In Python, Java, JavaScript and Go that copy holds references, small pointers that say where each word lives in memory, not copies of the letters. The C++ version receives the list by value, so it copies every word and needs O(S) extra space, where S is the total number of letters.
 
-So this approach is slower than the vertical scan and uses more memory. Its value is the idea. Once words are sorted, words with the same beginning sit next to each other, and the two ends of the list tell you about everything in between. That trick turns up again in problems about grouping and searching text.
+So this approach is slower than the vertical scan and uses more memory. Its value is the idea. Once words are sorted, words with the same beginning sit next to each other, and the two ends of the list tell you about everything in between. The same trick shows up in Group Anagrams, later in this chapter, where sorting the letters of each word makes words like "eat" and "tea" look the same.
 
 ## Approach 3: Divide and conquer
 
@@ -222,6 +226,8 @@ In the player, the list in the drawing is the list of whichever call is running 
 
 ### How the code works
 
+Line numbers are from the Python tab.
+
 Lines 2 and 3 are the base case, the smallest version of the problem that we answer directly without splitting. A list with one word has that word as its prefix. Without a base case, the function would keep splitting forever.
 
 Line 4 finds the middle. `//` divides and drops the remainder, so 3 words give `mid = 1` and 2 words give `mid = 1`. Both halves always have at least one word, because the list here has at least two.
@@ -232,7 +238,7 @@ Lines 7 to 9 compare the two answers. This is the same counting loop as in the s
 
 Line 10 returns the shared part. That is the prefix for the whole list this call was given.
 
-The Java and C++ versions copy each half into a new array or vector, like Python's slices do. Go's `strs[:mid]` makes a view of the same list without copying, which is a small saving the other languages don't get for free.
+The Java version copies each half into a new array of references, like Python's slices do. The C++ version builds a new vector for each half, which copies the words themselves, letters and all. Go's `strs[:mid]` makes a view of the same list without copying, which is a small saving the other languages don't get for free.
 
 ### Why it's correct
 
@@ -250,20 +256,20 @@ The function assumes the list has at least one word, which the problem promises.
 
 ### Complexity
 
-Let `n` be the number of words, `S` the total number of letters across all of them, and `L` the length of the longest word. The splits make `n - 1` comparisons of two answers in all, and each comparison reads at most as many letters as the shorter of its two answers. Adding those up never goes past S, so the time is O(S). When all the words are the same length `m`, S is n · m, the same as the vertical scan.
+Let `n` be the number of words, `S` the total number of letters across all of them, and `L` the length of the longest word. The splits make `n - 1` comparisons of two answers in all, and each comparison reads at most as many letters as the shorter of its two answers. Adding those up never goes past S. The slices also cost time, because each level of calls copies about n references in total, which adds n · log n. So the time is O(S + n · log n). When all the words are the same length `m`, S is n · m, and the n · log n part is small next to it.
 
-The calls go about log₂ n levels deep, which is 8 levels for 200 words. Each level keeps its own slice of the list and up to two answer strings, and the slices along one chain of calls add up to fewer than `n` words. So the extra space is O(n + L · log n). Passing start and end positions instead of slicing would bring this down to O(L · log n), at the cost of a slightly harder function to read.
+The calls go about log₂ n levels deep (the number of times you can halve n before you reach 1), which is 8 levels for 200 words. Each level keeps its own slice of the list and up to two answer strings, and the slices along one chain of calls add up to fewer than `n` words. So the extra space is O(n + L · log n). Passing start and end positions instead of slicing would bring this down to O(L · log n), at the cost of a slightly harder function to read.
 
-This approach is no faster than the vertical scan and uses more memory, so it isn't the one to pick for this problem. It earns its place because the same split, solve and combine shape works for problems where there is no single ruler to walk along, such as merge sort or finding the largest sum in part of a list.
+This approach is no faster than the vertical scan and uses more memory, so it isn't the one to pick for this problem. We show it because the same split, solve and combine shape works for problems where there is no single ruler to walk along, such as merge sort or finding the largest sum in part of a list.
 
 ## Which one to use
 
-The vertical scan is the one to write in an interview. It is the shortest, it reads only the letters it needs, it stops at the first mismatch and it uses no extra memory. The other two are worth knowing because an interviewer may ask for "another way" to see how you think.
+The vertical scan is the one to write in an interview. It reads only the letters it needs and stops at the first mismatch. The other two are worth knowing because an interviewer may ask for "another way" to see how you think.
 
 | Approach | Time | Extra space | Good for |
 |---|---|---|---|
 | Vertical scan | O(n · m) | O(1) | the answer to give |
 | Sort, then compare two | O(L · n · log n) | O(n) | showing what sorted order buys you |
-| Divide and conquer | O(S) | O(n + L · log n) | practising split, solve and combine |
+| Divide and conquer | O(S + n · log n) | O(n + L · log n) | practising split, solve and combine |
 
 ::quiz

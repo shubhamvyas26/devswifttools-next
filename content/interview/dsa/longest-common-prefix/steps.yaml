@@ -4,20 +4,21 @@ vertical:
     "3": Slide your finger one column to the right.
     "4": Read the letter in column {i} of the first word. It is {first[i]}.
     "5": Move down to the next word in the stack.
-    "6": Look at {word}. Is it too short to have a column {i}, or is its letter there different from {c}?
-    "7": A column broke, so stop. The answer is everything to the left of column {i} in the first word, {first[:i]}.
-    "8": Every column of the first word matched, so the whole first word, {first}, is the answer.
+    "6": Pick up the word at position {j} of the list, {strs[j]}.
+    "7": Look at {word}. Is it too short to have a column {i}, or is its letter there different from {c}?
+    "8": A column broke, so stop. The answer is everything to the left of column {i} in the first word, {first[:i]}.
+    "9": Every column of the first word matched, so the whole first word, {first}, is the answer.
   moments:
     "2": Put your finger on column 0, the leftmost column.
-    "8": No words are left below. Every word has {c} in column {i}, so this column matches.
-    "15": No words are left below. Every word has {c} in column {i}, so this column matches too.
-    "21": Look at {word}. Its letter in column {i} is {word[i]}, but the first word has {c}. They differ, and this is the mismatch that ends the search.
-    "23": The function returns {ret}. Those are the two letters every word starts with.
+    "10": No words are left below. Every word has {c} in column {i}, so this column matches.
+    "19": No words are left below. Every word has {c} in column {i}, so this column matches too.
+    "27": Look at {word}. Its letter in column {i} is {word[i]}, but the first word has {c}. They differ, and this is the mismatch that ends the search.
+    "29": The function returns {ret}. Those are the two letters every word starts with.
   view:
     - { kind: rows, var: strs, col: i, upto: i, label: words }
 sorting:
   lines:
-    "2": Sort the words into dictionary order, {strs}.
+    "2": Sort {strs} into dictionary order.
     "3": The list is now sorted, {strs}. Keep the first word, {strs[0]}, and the last word, {strs[-1]}.
     "4": Start counting matching letters at 0.
     "5": Compare column {i}, {first[i]} in {first} against {last[i]} in {last}.
