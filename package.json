@@ -14,7 +14,10 @@
     "db:init": "node database/init-db.js",
     "db:shell": "turso db shell devswifttools-interview",
     "prep:test": "node --experimental-strip-types src/lib/prep/load.check.ts && node --experimental-strip-types src/lib/prep/markers.check.ts && node --experimental-strip-types src/lib/prep/narrate.check.ts && node --experimental-strip-types src/lib/prep/progress.check.ts",
-    "prep:check": "node --experimental-strip-types scripts/prep/check.ts"
+    "prep:check": "node --experimental-strip-types scripts/prep/check.ts",
+    "prep:trace": "node --experimental-strip-types scripts/prep/trace.ts",
+    "prep:verify": "node --experimental-strip-types scripts/prep/verify.ts",
+    "prep:diagrams": "node --experimental-strip-types scripts/prep/diagrams.ts"
   },
   "dependencies": {
     "@cantoo/pdf-lib": "^2.11.1",
