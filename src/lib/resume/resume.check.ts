@@ -133,6 +133,26 @@ import { layout, PAPER } from './layout.ts';
     if (per.filter((c) => c > 0).length > 1) straddled = true;
   }
   assert.ok(straddled, 'some 6-line bullet split across pages');
+  const { toPdf } = await import('./pdf.ts');
+  const { toDocx } = await import('./docx.ts');
+  const { unzipSync, strFromU8 } = await import('fflate');
+  const pdf = await toPdf(pages, nodeFonts('sans'), { name: 'Alex Morgan', lang: 'en' });
+  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  const pd = await pdfjs.getDocument({ data: pdf.slice() }).promise;
+  let text = '';
+  for (let i = 1; i <= pd.numPages; i++) text += (await (await pd.getPage(i)).getTextContent()).items.map((it: any) => it.str + (it.hasEOL ? '\n' : ' ')).join('');
+  let at = -1;
+  for (const s of toDoc(SAMPLE).sections) { const i = text.indexOf(s.heading.toUpperCase()); assert.ok(i > at, `PDF order: ${s.heading}`); at = i; }
+  assert.ok(text.indexOf(x0.title) < text.indexOf('Present', text.indexOf(x0.title) - 1), 'title read before its dates');
+  assert.equal(((await pd.getMetadata()).info as any).Title, 'Alex Morgan – Resume');
+  const dx = await toDocx(toDoc(SAMPLE), style);
+  const xml = strFromU8(unzipSync(dx)['word/document.xml']);
+  at = -1;
+  for (const s of toDoc(SAMPLE).sections) { const i = xml.indexOf(s.heading.replace(/&/g, '&amp;')); assert.ok(i > at, `DOCX order: ${s.heading}`); at = i; }
+  assert.ok(!xml.includes('<w:tbl>'), 'no tables');
+  const { writeFileSync } = await import('node:fs');
+  const out = process.env.RESUME_OUT;
+  if (out) { writeFileSync(`${out}/Alex-Morgan-Resume.pdf`, pdf); writeFileSync(`${out}/Alex-Morgan-Resume.docx`, dx); }
   const t = performance.now(); layout(toDoc(long), style, m); console.log(`layout ${(performance.now() - t).toFixed(1)} ms; ₹ in font: ${m.hasGlyph(0x20b9)}`);
 }
 console.log('resume: ok');
