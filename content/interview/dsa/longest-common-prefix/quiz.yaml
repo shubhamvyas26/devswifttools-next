@@ -1,0 +1,21 @@
+- q: In the vertical scan, why does the code check i == len(word) before it reads word[i]?
+  options:
+    - So a word that has run out of letters is caught before the code reads past its end
+    - So the scan runs faster on long words
+    - So the first word is never compared with itself
+  answer: 0
+  why: A short word can end before the ruler does. If the code read word[i] first, a word like "a" checked at position 1 would cause an index error. Checking the length first stops the scan cleanly, and that column is where the shared prefix ends.
+- q: After sorting the words, why is it enough to compare only the first and the last word?
+  options:
+    - The first and last words are always the shortest ones
+    - Every word in between is squeezed between them, so it must share whatever prefix they share
+    - Sorting removes the words that don't share the prefix
+  answer: 1
+  why: In dictionary order, a word that did not start with the shared prefix of the two ends would have to sort before the first word or after the last one. Since every other word sits between them, they all share that prefix.
+- q: In divide and conquer on ["flower", "flow", "flight"], the left half answers "flower" and the right half answers "fl". What does the first call do with these two answers?
+  options:
+    - Returns the shorter answer, "fl", without looking at the letters
+    - Joins them into "flowerfl"
+    - Compares them letter by letter from the start and returns what they share, "fl"
+  answer: 2
+  why: The prefix shared by the whole list is the prefix shared by the two halves' answers, so the call counts their matching letters from the left. Here it happens to equal the shorter answer, but with "flow" and "flight" the shared part "fl" is shorter than both, so the letters have to be compared.

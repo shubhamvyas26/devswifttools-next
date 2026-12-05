@@ -1,0 +1,4 @@
+# Stops list only articles that have folders; Start here and the rest of Arrays & Hashing are added with their articles.
+- id: arrays-and-hashing
+  title: Arrays & Hashing
+  articles: [longest-common-prefix]
