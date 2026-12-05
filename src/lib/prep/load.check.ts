@@ -15,7 +15,7 @@ assert.equal(good.sections[0].articles['two-sum'].approaches.hash.trace?.say[4],
 assert.equal(good.sections[0].articles['two-sum'].diagrams.flow.dark.includes('<svg'), true);
 
 const bad = loadPrep(fx('bad'), fx('blogs'));
-for (const needle of ['unknown marker', 'quiz must be last', 'missing solutions/', 'no line pattern for line', 'not in any stop', 'more than one stop', 'no folder', 'stale diagram', 'images are not supported', 'claimed twice', 'does not exist', 'unknown link', 'answer out of range', 'description', 'kind'])
+for (const needle of ['unknown marker', 'quiz must be last', 'missing solutions/', 'no line pattern for line', 'not in any stop', 'more than one stop', 'no folder', 'stale diagram', 'images are not supported', 'claimed twice', 'does not exist', 'unknown link', 'answer out of range', 'description', 'kind', 'not valid JSON', 'must be a mapping'])
   assert.ok(bad.errors.some((e) => e.includes(needle)), needle);
 assert.ok(bad.errors.every((e) => /^\w[\w-]*(\/[\w-]+)?: /.test(e)), 'prefixed');
 

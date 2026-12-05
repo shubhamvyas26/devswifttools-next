@@ -25,7 +25,13 @@ export function loadPrep(root: string, blogsRoot: string): Prep {
   for (const sec of sections) {
     const dir = path.join(root, sec.id);
     const err = (slug: string, msg: string) => errors.push(`${sec.id}${slug ? '/' + slug : ''}: ${msg}`);
-    sec.stops = ((yaml(path.join(dir, 'path.yaml')) ?? []) as Stop[]).map((s) => ({ id: s.id, title: s.title, articles: s.articles ?? [] }));
+    try {
+      const raw = yaml(path.join(dir, 'path.yaml')) ?? [];
+      if (!Array.isArray(raw) || !raw.every((s) => s && typeof s === 'object' && Array.isArray(s.articles ?? []))) throw new Error('path.yaml must be a list of stops with article lists');
+      sec.stops = (raw as Stop[]).map((s) => ({ id: s.id, title: s.title, articles: s.articles ?? [] }));
+    } catch (e) {
+      err('', `path.yaml: ${(e as Error).message}`);
+    }
     const folders = dirs(dir);
     const seenStop = new Set<string>();
     const inStops = new Map<string, number>();
@@ -41,8 +47,12 @@ export function loadPrep(root: string, blogsRoot: string): Prep {
       const n = inStops.get(slug) ?? 0;
       if (n === 0) err(slug, 'not in any stop of path.yaml');
       if (n > 1) err(slug, 'in more than one stop');
-      const a = loadArticle(sec.id, slug, path.join(dir, slug), (m) => err(slug, m));
-      if (a) sec.articles[slug] = a;
+      try {
+        const a = loadArticle(sec.id, slug, path.join(dir, slug), (m) => err(slug, m));
+        if (a) sec.articles[slug] = a;
+      } catch (e) {
+        err(slug, `could not load: ${(e as Error).message}`);
+      }
     }
   }
 
@@ -58,19 +68,22 @@ export function loadPrep(root: string, blogsRoot: string): Prep {
       if (!['Easy', 'Medium', 'Hard'].includes(fm.difficulty)) err('frontmatter: problem needs difficulty Easy, Medium or Hard');
       if (!isStr(fm.pattern)) err('frontmatter: problem needs pattern');
     }
-    const replaces: string[] = fm.replaces ?? [];
+    if (fm.replaces !== undefined && !Array.isArray(fm.replaces)) err('frontmatter: replaces must be a list');
+    const replaces: string[] = Array.isArray(fm.replaces) ? fm.replaces : [];
     for (const r of replaces) {
       if (!/^\/blogs\/[^/]+\/[^/]+\/[^/]+$/.test(r)) err(`replaces: ${r} is not /blogs/<topic>/<category>/<slug>`);
       else if (!fs.existsSync(path.join(blogsRoot, `${r.slice('/blogs/'.length)}.md`))) err(`replaces: ${r} does not exist in blogs`);
       claims.set(r, [...(claims.get(r) ?? []), href]);
     }
-    const hints: string[] = fm.hints ?? [];
+    const hints: string[] = Array.isArray(fm.hints) ? fm.hints : [];
+    if (fm.hints !== undefined && !Array.isArray(fm.hints)) err('frontmatter: hints must be a list');
     if (hints.length && (fm.kind !== 'problem' || hints.length > 3 || !hints.every(isStr))) err('frontmatter: hints are 1 to 3 strings, problems only');
 
     const quiz = (yaml(path.join(dir, 'quiz.yaml')) ?? []) as Question[];
     if (!Array.isArray(quiz) || quiz.length < 2 || quiz.length > 3) err('quiz.yaml: needs 2 or 3 questions');
     else quiz.forEach((q, i) => {
-      if (!isStr(q.q) || !isStr(q.why) || !Array.isArray(q.options) || q.options.length < 2) err(`quiz.yaml: question ${i + 1} needs q, why and at least 2 options`);
+      if (!q || typeof q !== 'object') err(`quiz.yaml: question ${i + 1} must be a mapping`);
+      else if (!isStr(q.q) || !isStr(q.why) || !Array.isArray(q.options) || q.options.length < 2) err(`quiz.yaml: question ${i + 1} needs q, why and at least 2 options`);
       else if (!Number.isInteger(q.answer) || q.answer < 0 || q.answer >= q.options.length) err(`quiz.yaml: question ${i + 1} answer out of range`);
     });
 
@@ -99,7 +112,9 @@ export function loadPrep(root: string, blogsRoot: string): Prep {
           const f = path.join(dir, 'traces', `${id}.json`);
           if (!fs.existsSync(f)) { err(`missing traces/${id}.json`); continue; }
           if (!steps[id]) { err(`steps.yaml has no key ${id}`); continue; }
-          const trace = JSON.parse(read(f)) as Trace;
+          let trace: Trace;
+          try { trace = JSON.parse(read(f)) as Trace; } catch (e) { err(`traces/${id}.json is not valid JSON: ${(e as Error).message}`); continue; }
+          if (!Array.isArray(trace?.steps)) { err(`traces/${id}.json has no steps array`); continue; }
           const say: string[] = [];
           trace.steps.forEach((st, i) => {
             try { say.push(fillStep(steps[id], st, i)); } catch (e) { err(`trace ${id} step ${i + 1}: ${(e as Error).message}`); }
