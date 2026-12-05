@@ -1,0 +1,603 @@
+/** Developer tools: HTTP request code, SemVer, SQL, JSON, User-Agent, playgrounds, code images and QR codes. */
+import type { Micro, Opts } from './types.ts';
+import { lines, each, parseCsv, multiline } from './micro.ts';
+
+export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const svgPage = (svg: string, bg = '#f4f4f5') => `<!doctype html><meta charset="utf-8"><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:${bg}">${svg.replace('<svg', '<svg style="max-width:92vw;max-height:92vh;height:auto"')}</body>`;
+
+// ---------- HTTP requests ----------
+export interface Req { method: string; url: string; headers: [string, string][]; body?: string; form?: [string, string][]; user?: string; insecure?: boolean }
+
+/** Splits a shell command into words: single and double quotes, $'…' strings, backslash escapes and line continuations. */
+export function shellWords(cmd: string): string[] {
+  const out: string[] = [];
+  let cur = '', has = false, i = 0;
+  const s = cmd.replace(/\\\r?\n/g, ' ').replace(/\^\r?\n/g, ' ');
+  while (i < s.length) {
+    const c = s[i];
+    if (/\s/.test(c)) { if (has) { out.push(cur); cur = ''; has = false; } i++; }
+    else if (c === "'") { const e = s.indexOf("'", i + 1); if (e < 0) throw new Error('Unclosed single quote.'); cur += s.slice(i + 1, e); has = true; i = e + 1; }
+    else if (c === '$' && s[i + 1] === "'") {
+      let j = i + 2;
+      for (; j < s.length && s[j] !== "'"; j++) {
+        if (s[j] === '\\') { j++; cur += ({ n: '\n', t: '\t', r: '\r', '\\': '\\', "'": "'", '"': '"' } as Record<string, string>)[s[j]] ?? s[j]; } else cur += s[j];
+      }
+      has = true; i = j + 1;
+    } else if (c === '"') {
+      let j = i + 1;
+      for (; j < s.length && s[j] !== '"'; j++) { if (s[j] === '\\' && /["\\$`]/.test(s[j + 1])) j++; cur += s[j]; }
+      if (j >= s.length) throw new Error('Unclosed double quote.');
+      has = true; i = j + 1;
+    } else if (c === '\\') { cur += s[i + 1] ?? ''; has = true; i += 2; }
+    else { cur += c; has = true; i++; }
+  }
+  if (has) out.push(cur);
+  return out;
+}
+
+export function parseCurl(cmd: string): Req {
+  const w = shellWords(cmd.trim());
+  if (w[0] !== 'curl') throw new Error('Start with "curl".');
+  const req: Req = { method: '', url: '', headers: [] };
+  const data: string[] = [];
+  let get = false, head = false;
+  const takesValue = new Set(['-X', '--request', '-H', '--header', '-d', '--data', '--data-raw', '--data-ascii', '--data-binary', '--data-urlencode', '--json', '-F', '--form', '--form-string', '-u', '--user', '-A', '--user-agent', '-e', '--referer', '-b', '--cookie', '--url', '-o', '--output', '-m', '--max-time', '--connect-timeout', '-x', '--proxy', '-w', '--write-out', '--retry', '-c', '--cookie-jar', '--cacert', '--cert', '--key', '-T', '--upload-file']);
+  for (let i = 1; i < w.length; i++) {
+    let a = w[i], v: string | undefined;
+    if (a.startsWith('--') && a.includes('=')) { v = a.slice(a.indexOf('=') + 1); a = a.slice(0, a.indexOf('=')); }
+    else if (/^-[A-Za-z]./.test(a) && takesValue.has(a.slice(0, 2))) { v = a.slice(2); a = a.slice(0, 2); }
+    else if (/^-[A-Za-z]{2,}$/.test(a)) { // bundled flags like -sSLk
+      for (const f of a.slice(1)) { if (f === 'k') req.insecure = true; if (f === 'G') get = true; if (f === 'I') head = true; }
+      continue;
+    }
+    const val = () => v ?? w[++i] ?? '';
+    switch (a) {
+      case '-X': case '--request': req.method = val().toUpperCase(); break;
+      case '-H': case '--header': { const h = val(), k = h.indexOf(':'); if (k > 0) req.headers.push([h.slice(0, k).trim(), h.slice(k + 1).trim()]); break; }
+      case '-d': case '--data': case '--data-ascii': case '--data-binary': data.push(val().replace(/^@.*/, (m) => `<contents of ${m.slice(1)}>`)); break;
+      case '--data-raw': data.push(val()); break;
+      case '--data-urlencode': { const d = val(), k = d.indexOf('='); data.push(k < 0 ? encodeURIComponent(d) : `${d.slice(0, k)}=${encodeURIComponent(d.slice(k + 1))}`); break; }
+      case '--json': data.push(val()); req.headers.push(['Content-Type', 'application/json'], ['Accept', 'application/json']); break;
+      case '-F': case '--form': case '--form-string': { const f = val(), k = f.indexOf('='); (req.form ??= []).push([f.slice(0, k), f.slice(k + 1)]); break; }
+      case '-u': case '--user': req.user = val(); break;
+      case '-A': case '--user-agent': req.headers.push(['User-Agent', val()]); break;
+      case '-e': case '--referer': req.headers.push(['Referer', val()]); break;
+      case '-b': case '--cookie': req.headers.push(['Cookie', val()]); break;
+      case '--url': req.url = val(); break;
+      case '-G': case '--get': get = true; break;
+      case '-I': case '--head': head = true; break;
+      case '-k': case '--insecure': req.insecure = true; break;
+      default:
+        if (takesValue.has(a)) val();
+        else if (!a.startsWith('-') && !req.url) req.url = a;
+    }
+  }
+  if (!req.url) throw new Error('No URL found in the command.');
+  if (!/^\w+:\/\//.test(req.url)) req.url = 'http://' + req.url;
+  if (data.length) {
+    if (get) req.url += (req.url.includes('?') ? '&' : '?') + data.join('&');
+    else req.body = data.join('&');
+  }
+  req.method ||= head ? 'HEAD' : req.body !== undefined || req.form ? 'POST' : 'GET';
+  if (req.body !== undefined && !req.headers.some(([k]) => /^content-type$/i.test(k)) && !req.form) req.headers.push(['Content-Type', 'application/x-www-form-urlencoded']);
+  return req;
+}
+
+const q = (s: string) => JSON.stringify(s);
+const sq = (s: string) => `'${s.replace(/'/g, `'\\''`)}'`;
+const isJson = (r: Req) => r.headers.some(([k, v]) => /^content-type$/i.test(k) && /json/i.test(v)) && r.body !== undefined && (() => { try { JSON.parse(r.body!); return true; } catch { return false; } })();
+const authHeader = (r: Req): [string, string][] => (r.user ? [['Authorization', `Basic ${typeof btoa === 'function' ? btoa(r.user) : Buffer.from(r.user).toString('base64')}`]] : []);
+const indentJson = (s: string, pad: string) => JSON.stringify(JSON.parse(s), null, 2).replace(/\n/g, '\n' + pad);
+
+export const GEN: Record<string, (r: Req) => string> = {
+  cURL: (r) => [`curl${r.method === 'GET' ? '' : ` -X ${r.method}`} ${sq(r.url)}`, ...r.headers.map(([k, v]) => `-H ${sq(`${k}: ${v}`)}`), ...(r.user ? [`-u ${sq(r.user)}`] : []),
+    ...(r.form ?? []).map(([k, v]) => `-F ${sq(`${k}=${v}`)}`), ...(r.body !== undefined ? [`--data-raw ${sq(r.body)}`] : []), ...(r.insecure ? ['-k'] : [])].join(' \\\n  '),
+  fetch: (r) => {
+    const h = [...r.headers, ...authHeader(r)].filter(([k]) => !(r.form && /^content-type$/i.test(k)));
+    const body = r.form ? 'form' : r.body === undefined ? '' : isJson(r) ? `JSON.stringify(${indentJson(r.body, '  ')})` : q(r.body);
+    const pre = r.form ? `const form = new FormData();\n${r.form.map(([k, v]) => v.startsWith('@') ? `form.append(${q(k)}, fileInput.files[0]); // ${v.slice(1)}` : `form.append(${q(k)}, ${q(v)});`).join('\n')}\n\n` : '';
+    const opts = [`  method: ${q(r.method)},`, h.length ? `  headers: {\n${h.map(([k, v]) => `    ${q(k)}: ${q(v)},`).join('\n')}\n  },` : '', body ? `  body: ${body},` : ''].filter(Boolean).join('\n');
+    return `${pre}const res = await fetch(${q(r.url)}, {\n${opts}\n});\nif (!res.ok) throw new Error(\`HTTP \${res.status}\`);\nconst data = await res.${/json/i.test(h.find(([k]) => /^accept$/i.test(k))?.[1] ?? '') || isJson(r) ? 'json' : 'text'}();`;
+  },
+  axios: (r) => {
+    const h = r.headers.filter(([k]) => !(r.form && /^content-type$/i.test(k)));
+    const data = r.form ? 'form' : r.body === undefined ? '' : isJson(r) ? indentJson(r.body, '  ') : q(r.body);
+    const pre = r.form ? `const form = new FormData();\n${r.form.map(([k, v]) => `form.append(${q(k)}, ${q(v)});`).join('\n')}\n\n` : '';
+    const [u, p] = r.user ? [r.user.slice(0, r.user.indexOf(':') >>> 0), r.user.slice(r.user.indexOf(':') + 1)] : [];
+    return `${pre}import axios from 'axios';\n\nconst { data } = await axios({\n  method: ${q(r.method.toLowerCase())},\n  url: ${q(r.url)},${h.length ? `\n  headers: {\n${h.map(([k, v]) => `    ${q(k)}: ${q(v)},`).join('\n')}\n  },` : ''}${data ? `\n  data: ${data},` : ''}${r.user ? `\n  auth: { username: ${q(u!)}, password: ${q(p!)} },` : ''}\n});`;
+  },
+  Python: (r) => {
+    const h = r.headers.filter(([k]) => !(r.form && /^content-type$/i.test(k)) && !(isJson(r) && /^content-type$/i.test(k)));
+    const args = [q(r.url), h.length ? `headers={\n${h.map(([k, v]) => `        ${q(k)}: ${q(v)},`).join('\n')}\n    }` : '',
+      r.form ? `files={\n${r.form.map(([k, v]) => `        ${q(k)}: ${v.startsWith('@') ? `open(${q(v.slice(1))}, "rb")` : `(None, ${q(v)})`},`).join('\n')}\n    }` : '',
+      r.body !== undefined ? (isJson(r) ? `json=${JSON.stringify(JSON.parse(r.body), null, 4).replace(/\btrue\b/g, 'True').replace(/\bfalse\b/g, 'False').replace(/\bnull\b/g, 'None').replace(/\n/g, '\n    ')}` : `data=${q(r.body)}`) : '',
+      r.user ? `auth=(${r.user.split(':').slice(0, 1).map(q)}, ${q(r.user.slice(r.user.indexOf(':') + 1))})` : '', r.insecure ? 'verify=False' : '', 'timeout=30'].filter(Boolean);
+    return `import requests\n\nres = requests.${['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'].includes(r.method) ? r.method.toLowerCase() : `request(${q(r.method)}, `}(\n    ${args.join(',\n    ')},\n)\nres.raise_for_status()\nprint(res.${isJson(r) || r.headers.some(([k, v]) => /^accept$/i.test(k) && /json/.test(v)) ? 'json()' : 'text'})`.replace('request("' + r.method + '", (', `request(${q(r.method)},`);
+  },
+  Go: (r) => `package main\n\nimport (\n\t"fmt"\n\t"io"\n\t"net/http"${r.body !== undefined ? '\n\t"strings"' : ''}\n)\n\nfunc main() {\n\t${r.body !== undefined ? `body := strings.NewReader(${'`' + r.body.replace(/`/g, '` + "`" + `') + '`'})\n\t` : ''}req, err := http.NewRequest(${q(r.method)}, ${q(r.url)}, ${r.body !== undefined ? 'body' : 'nil'})\n\tif err != nil {\n\t\tpanic(err)\n\t}\n${r.headers.map(([k, v]) => `\treq.Header.Set(${q(k)}, ${q(v)})\n`).join('')}${r.user ? `\treq.SetBasicAuth(${q(r.user.split(':')[0])}, ${q(r.user.slice(r.user.indexOf(':') + 1))})\n` : ''}\n\tres, err := http.DefaultClient.Do(req)\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tdefer res.Body.Close()\n\tout, _ := io.ReadAll(res.Body)\n\tfmt.Println(res.Status, string(out))\n}`,
+  PHP: (r) => `<?php\n$ch = curl_init(${q(r.url)});\ncurl_setopt_array($ch, [\n    CURLOPT_RETURNTRANSFER => true,\n    CURLOPT_CUSTOMREQUEST => ${q(r.method)},${r.headers.length ? `\n    CURLOPT_HTTPHEADER => [\n${r.headers.map(([k, v]) => `        ${sq(`${k}: ${v}`)},`).join('\n')}\n    ],` : ''}${r.body !== undefined ? `\n    CURLOPT_POSTFIELDS => ${sq(r.body)},` : ''}${r.form ? `\n    CURLOPT_POSTFIELDS => [\n${r.form.map(([k, v]) => `        ${sq(k)} => ${v.startsWith('@') ? `new CURLFile(${sq(v.slice(1))})` : sq(v)},`).join('\n')}\n    ],` : ''}${r.user ? `\n    CURLOPT_USERPWD => ${sq(r.user)},` : ''}${r.insecure ? '\n    CURLOPT_SSL_VERIFYPEER => false,' : ''}\n]);\n$response = curl_exec($ch);\nif ($response === false) {\n    throw new Exception(curl_error($ch));\n}\ncurl_close($ch);\necho $response;`,
+  HTTPie: (r) => {
+    const parts = [`http${r.insecure ? ' --verify=no' : ''}${r.form ? ' --form' : ''}${r.user ? ` -a ${sq(r.user)}` : ''} ${r.method} ${sq(r.url)}`, ...r.headers.filter(([k]) => !/^content-type$/i.test(k) || !isJson(r)).map(([k, v]) => sq(`${k}:${v}`))];
+    if (r.form) parts.push(...r.form.map(([k, v]) => sq(v.startsWith('@') ? `${k}@${v.slice(1)}` : `${k}=${v}`)));
+    else if (r.body !== undefined) {
+      if (isJson(r) && JSON.parse(r.body) && typeof JSON.parse(r.body) === 'object' && !Array.isArray(JSON.parse(r.body))) {
+        parts.push(...Object.entries(JSON.parse(r.body) as Record<string, unknown>).map(([k, v]) => sq(typeof v === 'string' ? `${k}=${v}` : `${k}:=${JSON.stringify(v)}`)));
+      } else return `printf %s ${sq(r.body)} | ${parts.join(' ')}`;
+    }
+    return parts.join(' \\\n  ');
+  },
+};
+const LANGS = Object.keys(GEN);
+
+function reqFromForm(o: Opts): Req {
+  const [method, url, headers, body, token] = o.args;
+  if (!url.trim()) throw new Error('Enter a URL.');
+  const h = lines(headers).map((l) => l.trim()).filter(Boolean).map((l): [string, string] => { const k = l.indexOf(':'); if (k < 1) throw new Error(`Header "${l}" needs a colon: Name: value`); return [l.slice(0, k).trim(), l.slice(k + 1).trim()]; });
+  if (token.trim()) h.push(['Authorization', /^(Bearer|Basic|Token)\s/i.test(token.trim()) ? token.trim() : `Bearer ${token.trim()}`]);
+  const b = body.trim() ? body : undefined;
+  if (b !== undefined && !h.some(([k]) => /^content-type$/i.test(k))) { try { JSON.parse(b); h.push(['Content-Type', 'application/json']); } catch { h.push(['Content-Type', 'text/plain']); } }
+  return { method, url: /^\w+:\/\//.test(url.trim()) ? url.trim() : 'https://' + url.trim(), headers: h, body: b };
+}
+const requestBuilder = (first: string): Micro => ({
+  noInput: true, modes: [first, ...LANGS.filter((l) => l !== first)],
+  args: [['Method', 'POST', 'select:GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS'], ['URL', 'https://api.example.com/v1/users'], ['Headers (one per line)', 'Accept: application/json', 'textarea'], ['Body', '{"name": "Ada", "role": "admin"}', 'textarea'], ['Bearer token', '']],
+  run: (_, o) => GEN[o.mode](reqFromForm(o)), outLabel: 'Code',
+});
+
+// ---------- SemVer (npm range rules) ----------
+type SV = { M: number; m: number; p: number; pre: (string | number)[] };
+export function sv(s: string): SV {
+  const m = s.trim().replace(/^[=v]+/, '').match(/^(\d+)\.(\d+)\.(\d+)(?:-([\da-z.-]+))?(?:\+[\da-z.-]+)?$/i);
+  if (!m) throw new Error(`"${s.trim()}" is not a valid version (MAJOR.MINOR.PATCH).`);
+  return { M: +m[1], m: +m[2], p: +m[3], pre: m[4] ? m[4].split('.').map((x) => (/^\d+$/.test(x) ? +x : x)) : [] };
+}
+export function cmp(a: SV, b: SV): number {
+  for (const k of ['M', 'm', 'p'] as const) if (a[k] !== b[k]) return a[k] < b[k] ? -1 : 1;
+  if (!a.pre.length || !b.pre.length) return a.pre.length ? -1 : b.pre.length ? 1 : 0;
+  for (let i = 0; i < Math.max(a.pre.length, b.pre.length); i++) {
+    const x = a.pre[i], y = b.pre[i];
+    if (x === undefined) return -1;
+    if (y === undefined) return 1;
+    if (x === y) continue;
+    if (typeof x === 'number' && typeof y === 'number') return x < y ? -1 : 1;
+    if (typeof x === 'number') return -1;
+    if (typeof y === 'number') return 1;
+    return x < y ? -1 : 1;
+  }
+  return 0;
+}
+const fmtSv = (v: SV) => `${v.M}.${v.m}.${v.p}${v.pre.length ? '-' + v.pre.join('.') : ''}`;
+type Cmp = [op: string, v: SV];
+const X = /^[x*]$/i;
+function partial(s: string): [number | null, number | null, number | null, (string | number)[]] {
+  const m = s.replace(/^[=v]+/, '').match(/^(\d+|[x*])?(?:\.(\d+|[x*]))?(?:\.(\d+|[x*]))?(?:-([\da-z.-]+))?(?:\+[\da-z.-]+)?$/i);
+  if (!m) throw new Error(`Cannot read "${s}" in the range.`);
+  const n = (x?: string) => (x === undefined || X.test(x) ? null : +x);
+  return [n(m[1]), n(m[2]), n(m[3]), m[4] ? m[4].split('.').map((x) => (/^\d+$/.test(x) ? +x : x)) : []];
+}
+const V = (M: number, m: number, p: number, pre: (string | number)[] = []): SV => ({ M, m, p, pre });
+const Z: (string | number)[] = [0]; // "-0": the lowest pre-release, so upper bounds exclude the next version's pre-releases
+function desugar(tok: string): Cmp[] {
+  const op = tok.match(/^(\^|~>?|[<>]=?|=)?/)![0];
+  const [M, m, p, pre] = partial(tok.slice(op.length) || '*');
+  if (op === '^') {
+    if (M === null) return [];
+    const lo = V(M, m ?? 0, p ?? 0, pre);
+    const hi = M > 0 || m === null ? V(M + 1, 0, 0, Z) : m > 0 || p === null ? V(0, m + 1, 0, Z) : V(0, 0, p + 1, Z);
+    return [['>=', lo], ['<', hi]];
+  }
+  if (op === '~' || op === '~>') {
+    if (M === null) return [];
+    return [['>=', V(M, m ?? 0, p ?? 0, pre)], ['<', m === null ? V(M + 1, 0, 0, Z) : V(M, m + 1, 0, Z)]];
+  }
+  if (op === '' || op === '=') {
+    if (M === null) return [];
+    if (m === null) return [['>=', V(M, 0, 0)], ['<', V(M + 1, 0, 0, Z)]];
+    if (p === null) return [['>=', V(M, m, 0)], ['<', V(M, m + 1, 0, Z)]];
+    return [['=', V(M, m, p, pre)]];
+  }
+  if (M === null) return op === '<' || op === '>' ? [['<', V(0, 0, 0, Z)]] : [];
+  if (op === '>') return m === null ? [['>=', V(M + 1, 0, 0)]] : p === null ? [['>=', V(M, m + 1, 0)]] : [['>', V(M, m, p, pre)]];
+  if (op === '>=') return [['>=', V(M, m ?? 0, p ?? 0, pre)]];
+  if (op === '<') return [['<', p === null ? V(M, m ?? 0, 0, Z) : V(M, m!, p, pre)]];
+  return [['<', m === null ? V(M + 1, 0, 0, Z) : p === null ? V(M, m + 1, 0, Z) : V(M, m, p + 1, Z)]].map(([o, v]): Cmp => (p !== null && m !== null ? ['<=', V(M, m, p, pre)] : [o as string, v as SV]));
+}
+export function parseRange(range: string): Cmp[][] {
+  return range.split('||').map((set) => {
+    const s = set.trim().replace(/([<>=~^]+)\s+/g, '$1');
+    const hy = s.match(/^(\S+)\s+-\s+(\S+)$/);
+    if (hy) {
+      const [M2, m2, p2] = partial(hy[2]);
+      const hi: Cmp[] = M2 === null ? [] : m2 === null ? [['<', V(M2 + 1, 0, 0, Z)]] : p2 === null ? [['<', V(M2, m2 + 1, 0, Z)]] : [['<=', sv(hy[2])]];
+      return [...desugar('>=' + hy[1]), ...hi];
+    }
+    return s ? s.split(/\s+/).flatMap(desugar) : [];
+  });
+}
+export function satisfies(v: SV, range: string): boolean {
+  return parseRange(range).some((set) => {
+    if (!set.every(([op, c]) => { const r = cmp(v, c); return op === '<' ? r < 0 : op === '<=' ? r <= 0 : op === '>' ? r > 0 : op === '>=' ? r >= 0 : r === 0; })) return false;
+    // a pre-release only matches when a comparator in the same set names the same major.minor.patch with a pre-release
+    if (!v.pre.length) return true;
+    return set.some(([, c]) => c.pre.length && c.pre !== Z && c.M === v.M && c.m === v.m && c.p === v.p);
+  });
+}
+export function bump(v: SV, kind: string, id: string): SV {
+  const preId = (n: number) => (id ? [id, n] : [n]);
+  switch (kind) {
+    case 'major': return V(v.m === 0 && v.p === 0 && v.pre.length ? v.M : v.M + 1, 0, 0);
+    case 'minor': return V(v.M, v.p === 0 && v.pre.length ? v.m : v.m + 1, 0);
+    case 'patch': return V(v.M, v.m, v.pre.length ? v.p : v.p + 1);
+    case 'premajor': return V(v.M + 1, 0, 0, preId(0));
+    case 'preminor': return V(v.M, v.m + 1, 0, preId(0));
+    case 'prepatch': return V(v.M, v.m, v.p + 1, preId(0));
+    default: { // prerelease
+      if (!v.pre.length) return V(v.M, v.m, v.p + 1, preId(0));
+      const last = v.pre[v.pre.length - 1];
+      if (id && v.pre[0] !== id) return V(v.M, v.m, v.p, preId(0));
+      return V(v.M, v.m, v.p, typeof last === 'number' ? [...v.pre.slice(0, -1), last + 1] : [...v.pre, 0]);
+    }
+  }
+}
+
+// ---------- SQL ----------
+const DIALECTS = 'PostgreSQL|MySQL|SQLite|SQL Server|Oracle';
+function rowsFrom(input: string): { cols: string[]; rows: unknown[][] } {
+  const t = input.trim();
+  if (/^[[{]/.test(t)) {
+    const data = JSON.parse(t);
+    const arr: Record<string, unknown>[] = Array.isArray(data) ? data : [data];
+    if (!arr.every((r) => r && typeof r === 'object' && !Array.isArray(r))) throw new Error('Expected an array of objects.');
+    const cols = [...new Set(arr.flatMap((r) => Object.keys(r)))];
+    return { cols, rows: arr.map((r) => cols.map((c) => (c in r ? r[c] : null))) };
+  }
+  const [head, ...body] = parseCsv(t);
+  if (!head || !body.length) throw new Error('Paste a JSON array of objects, or CSV with a header row.');
+  const typed = (v: string): unknown => (v === '' || /^null$/i.test(v) ? null : /^-?\d+(\.\d+)?$/.test(v) && !/^-?0\d/.test(v) ? +v : /^(true|false)$/i.test(v) ? /^t/i.test(v) : v);
+  return { cols: head, rows: body.map((r) => head.map((_, i) => typed(r[i] ?? ''))) };
+}
+export function sqlInsert(input: string, o: Opts): string {
+  const [table, dialect, batchS, keyArg] = o.args;
+  const { cols, rows } = rowsFrom(input);
+  const qi = (x: string) => (dialect === 'MySQL' ? `\`${x.replace(/`/g, '``')}\`` : dialect === 'SQL Server' ? `[${x.replace(/]/g, ']]')}]` : `"${x.replace(/"/g, '""')}"`);
+  const lit = (v: unknown): string => {
+    if (v === null || v === undefined) return 'NULL';
+    if (typeof v === 'boolean') return dialect === 'PostgreSQL' || dialect === 'MySQL' ? String(v).toUpperCase() : v ? '1' : '0';
+    if (typeof v === 'number') return Number.isFinite(v) ? String(v) : 'NULL';
+    const s = typeof v === 'string' ? v : JSON.stringify(v);
+    const body = s.replace(/'/g, "''");
+    return dialect === 'MySQL' ? `'${body.replace(/\\/g, '\\\\')}'` : dialect === 'SQL Server' ? `N'${body}'` : `'${body}'`;
+  };
+  const t = table.split('.').map(qi).join('.'), colList = cols.map(qi).join(', ');
+  const vals = (r: unknown[]) => `(${r.map(lit).join(', ')})`;
+  if (o.mode === 'Upsert') {
+    const key = keyArg.trim() || cols[0];
+    if (!cols.includes(key)) throw new Error(`Key column "${key}" is not in the data. Columns: ${cols.join(', ')}`);
+    const rest = cols.filter((c) => c !== key);
+    if (dialect === 'PostgreSQL' || dialect === 'SQLite') return `INSERT INTO ${t} (${colList}) VALUES\n${rows.map((r) => '  ' + vals(r)).join(',\n')}\nON CONFLICT (${qi(key)}) DO ${rest.length ? `UPDATE SET\n${rest.map((c) => `  ${qi(c)} = EXCLUDED.${qi(c)}`).join(',\n')}` : 'NOTHING'};`;
+    if (dialect === 'MySQL') return `INSERT INTO ${t} (${colList}) VALUES\n${rows.map((r) => '  ' + vals(r)).join(',\n')} AS new\nON DUPLICATE KEY UPDATE\n${(rest.length ? rest : [key]).map((c) => `  ${qi(c)} = new.${qi(c)}`).join(',\n')};`;
+    const src = dialect === 'Oracle' ? rows.map((r) => `  SELECT ${r.map((v, i) => `${lit(v)} AS ${qi(cols[i])}`).join(', ')} FROM dual`).join('\n  UNION ALL\n') : `  VALUES\n${rows.map((r) => '    ' + vals(r)).join(',\n')}`;
+    return `MERGE INTO ${t} t\nUSING (\n${src}\n) s${dialect === 'Oracle' ? '' : ` (${colList})`}\nON (t.${qi(key)} = s.${qi(key)})\n${rest.length ? `WHEN MATCHED THEN UPDATE SET ${rest.map((c) => `t.${qi(c)} = s.${qi(c)}`).join(', ')}\n` : ''}WHEN NOT MATCHED THEN INSERT (${colList}) VALUES (${cols.map((c) => `s.${qi(c)}`).join(', ')});`;
+  }
+  if (o.mode === 'One per row') return rows.map((r) => `INSERT INTO ${t} (${colList}) VALUES ${vals(r)};`).join('\n');
+  const size = Math.max(1, parseInt(batchS, 10) || 500), out: string[] = [];
+  for (let i = 0; i < rows.length; i += size) {
+    const chunk = rows.slice(i, i + size);
+    out.push(dialect === 'Oracle'
+      ? `INSERT ALL\n${chunk.map((r) => `  INTO ${t} (${colList}) VALUES ${vals(r)}`).join('\n')}\nSELECT 1 FROM dual;`
+      : `INSERT INTO ${t} (${colList}) VALUES\n${chunk.map((r) => '  ' + vals(r)).join(',\n')};`);
+  }
+  return out.join('\n\n');
+}
+
+// ---------- JSON ----------
+export function jsonTreeHtml(v: unknown): string {
+  const node = (x: unknown, key: string, path: string): string => {
+    const k = key ? `<span class="k">${esc(key)}</span>: ` : '';
+    if (x && typeof x === 'object') {
+      const arr = Array.isArray(x), entries = Object.entries(x);
+      const kids = entries.map(([ck, cv]) => node(cv, arr ? `[${ck}]` : ck, arr ? `${path}[${ck}]` : /^[A-Za-z_$][\w$]*$/.test(ck) ? `${path}.${ck}` : `${path}[${JSON.stringify(ck)}]`)).join('');
+      return `<details open title="${esc(path)}"><summary>${k}<span class="t">${arr ? `Array(${entries.length})` : `{${entries.length}}`}</span></summary>${kids}</details>`;
+    }
+    const cls = x === null ? 'n' : typeof x;
+    return `<div class="leaf" title="${esc(path)}">${k}<span class="${cls}">${esc(JSON.stringify(x))}</span></div>`;
+  };
+  return `<!doctype html><meta charset="utf-8"><style>body{margin:0;padding:16px 18px;font:13px/1.7 ui-monospace,SFMono-Regular,Menlo,monospace;background:#0f1115;color:#d6d9df}details{padding-left:16px}details>summary{margin-left:-16px;cursor:pointer;list-style:none}details>summary::before{content:"▾ ";color:#6b7280}details:not([open])>summary::before{content:"▸ "}.leaf{padding-left:16px}.k{color:#93c5fd}.string{color:#86efac}.number{color:#fdba74}.boolean{color:#f9a8d4}.n{color:#a1a1aa}.t{color:#a1a1aa}[title]:hover>summary,.leaf:hover{background:#1b1f27}</style>${node(v, '', '$')}`;
+}
+export function inferSchema(v: unknown): Record<string, unknown> {
+  const fmt = (s: string) => (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(s) ? 'date-time' : /^\d{4}-\d{2}-\d{2}$/.test(s) ? 'date' : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s) ? 'email' : /^https?:\/\//.test(s) ? 'uri' : /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s) ? 'uuid' : undefined);
+  const one = (x: unknown): Record<string, unknown> => {
+    if (x === null) return { type: 'null' };
+    if (Array.isArray(x)) return x.length ? { type: 'array', items: merge(x.map(one)) } : { type: 'array' };
+    if (typeof x === 'object') {
+      const e = Object.entries(x as object);
+      return { type: 'object', properties: Object.fromEntries(e.map(([k, y]) => [k, one(y)])), required: e.map(([k]) => k) };
+    }
+    if (typeof x === 'number') return { type: Number.isInteger(x) ? 'integer' : 'number' };
+    if (typeof x === 'string') { const f = fmt(x); return f ? { type: 'string', format: f } : { type: 'string' }; }
+    return { type: typeof x };
+  };
+  const merge = (ss: Record<string, unknown>[]): Record<string, unknown> => {
+    const types = [...new Set(ss.map((s) => s.type as string))];
+    if (types.length === 2 && types.includes('integer') && types.includes('number')) return { type: 'number' };
+    if (types.length > 1) return { anyOf: types.map((t) => merge(ss.filter((s) => s.type === t))) };
+    const t = types[0];
+    if (t === 'object') {
+      const keys = [...new Set(ss.flatMap((s) => Object.keys(s.properties as object)))];
+      return { type: 'object', properties: Object.fromEntries(keys.map((k) => [k, merge(ss.filter((s) => k in (s.properties as object)).map((s) => (s.properties as Record<string, Record<string, unknown>>)[k]))])), required: keys.filter((k) => ss.every((s) => (s.required as string[]).includes(k))) };
+    }
+    if (t === 'array') { const items = ss.filter((s) => s.items).map((s) => s.items as Record<string, unknown>); return items.length ? { type: 'array', items: merge(items) } : { type: 'array' }; }
+    if (t === 'string') { const f = [...new Set(ss.map((s) => s.format))]; return f.length === 1 && f[0] ? { type: 'string', format: f[0] } : { type: 'string' }; }
+    return { type: t };
+  };
+  return { $schema: 'https://json-schema.org/draft/2020-12/schema', ...one(v) };
+}
+const ptr = (p: (string | number)[]) => p.map((x) => '/' + String(x).replace(/~/g, '~0').replace(/\//g, '~1')).join('');
+const dot = (p: (string | number)[]) => '$' + p.map((x) => (typeof x === 'number' ? `[${x}]` : /^[A-Za-z_$][\w$]*$/.test(x) ? '.' + x : `[${JSON.stringify(x)}]`)).join('');
+export function jsonDiff(a: unknown, b: unknown, patch: boolean): string {
+  const ops: { op: string; path: (string | number)[]; value?: unknown; old?: unknown }[] = [];
+  const walk = (x: unknown, y: unknown, p: (string | number)[]) => {
+    if (JSON.stringify(x) === JSON.stringify(y) && typeof x !== 'object') return;
+    const ox = x && typeof x === 'object', oy = y && typeof y === 'object';
+    if (ox && oy && Array.isArray(x) === Array.isArray(y)) {
+      if (Array.isArray(x) && Array.isArray(y)) {
+        for (let i = 0; i < Math.min(x.length, y.length); i++) walk(x[i], y[i], [...p, i]);
+        for (let i = x.length; i < y.length; i++) ops.push({ op: 'add', path: [...p, i], value: y[i] });
+        for (let i = x.length - 1; i >= y.length; i--) ops.push({ op: 'remove', path: [...p, i], old: x[i] });
+      } else {
+        const X = x as Record<string, unknown>, Y = y as Record<string, unknown>;
+        for (const k of Object.keys(X)) if (!(k in Y)) ops.push({ op: 'remove', path: [...p, k], old: X[k] });
+        for (const k of Object.keys(Y)) if (!(k in X)) ops.push({ op: 'add', path: [...p, k], value: Y[k] }); else walk(X[k], Y[k], [...p, k]);
+      }
+    } else if (JSON.stringify(x) !== JSON.stringify(y)) ops.push({ op: 'replace', path: p, value: y, old: x });
+  };
+  walk(a, b, []);
+  if (patch) return JSON.stringify(ops.map(({ op, path, value }) => (op === 'remove' ? { op, path: ptr(path) } : { op, path: ptr(path), value })), null, 2);
+  if (!ops.length) return '✓ No differences (key order ignored).';
+  const s = (v: unknown) => JSON.stringify(v);
+  const c = { add: 0, remove: 0, replace: 0 } as Record<string, number>;
+  ops.forEach((x) => c[x.op]++);
+  return `${c.add} added · ${c.remove} removed · ${c.replace} changed\n\n` + ops.map((x) => (x.op === 'add' ? `+ ${dot(x.path)}: ${s(x.value)}` : x.op === 'remove' ? `- ${dot(x.path)}: ${s(x.old)}` : `~ ${dot(x.path)}: ${s(x.old)} → ${s(x.value)}`)).join('\n');
+}
+
+// ---------- User-Agent ----------
+export function parseUA(ua: string): string {
+  const has = (re: RegExp) => re.exec(ua);
+  const bots = has(/(googlebot|bingbot|duckduckbot|baiduspider|yandex(?:bot)?|slurp|facebookexternalhit|twitterbot|linkedinbot|slackbot|discordbot|gptbot|claudebot|applebot|petalbot|ahrefsbot|semrushbot|curl|wget|python-requests|go-http-client|postmanruntime|axios|node-fetch|okhttp)[/ ]?([\d.]*)/i);
+  let browser = 'Unknown', engine = 'Unknown', os = 'Unknown', device = 'Desktop';
+  const b = has(/Edg(?:e|A|iOS)?\/([\d.]+)/) ? ['Edge', RegExp.$1] : has(/(?:OPR|Opera)\/([\d.]+)/) ? ['Opera', RegExp.$1] : has(/SamsungBrowser\/([\d.]+)/) ? ['Samsung Internet', RegExp.$1]
+    : has(/(?:Firefox|FxiOS)\/([\d.]+)/) ? ['Firefox', RegExp.$1] : has(/(?:CriOS|Chrome)\/([\d.]+)/) && !has(/Chromium/) ? ['Chrome', RegExp.$1] : has(/Chromium\/([\d.]+)/) ? ['Chromium', RegExp.$1]
+    : has(/Version\/([\d.]+).*Safari/) ? ['Safari', RegExp.$1] : has(/(?:MSIE |rv:)([\d.]+).*Trident|Trident.*rv:([\d.]+)/) ? ['Internet Explorer', RegExp.$1 || RegExp.$2] : null;
+  if (b) browser = `${b[0]} ${b[1].split('.').slice(0, 2).join('.')}`;
+  engine = /Gecko\/\d/.test(ua) && /Firefox/.test(ua) ? 'Gecko' : /iPhone|iPad|iPod/.test(ua) ? 'WebKit (all iOS browsers use WebKit)' : /Chrome|Chromium|Edg|OPR|SamsungBrowser/.test(ua) ? 'Blink' : /AppleWebKit/.test(ua) ? 'WebKit' : /Trident/.test(ua) ? 'Trident' : engine;
+  const win: Record<string, string> = { '10.0': '10 or 11', '6.3': '8.1', '6.2': '8', '6.1': '7', '6.0': 'Vista', '5.1': 'XP' };
+  if (has(/Windows NT ([\d.]+)/)) os = `Windows ${win[RegExp.$1] ?? 'NT ' + RegExp.$1}`;
+  else if (has(/iPad|Macintosh.*Mobile\//)) { os = `iPadOS ${(has(/OS (\d+[_\d]*)/)?.[1] ?? '').replace(/_/g, '.')}`.trim(); device = 'Tablet'; }
+  else if (has(/(iPhone|iPod).*OS (\d+[_\d]*)/)) { os = `iOS ${RegExp.$2.replace(/_/g, '.')}`; device = 'Mobile'; }
+  else if (has(/Mac OS X (\d+[_.\d]*)/)) os = `macOS ${RegExp.$1.replace(/_/g, '.')}${RegExp.$1.startsWith('10_15') ? ' (Safari and Chrome freeze this at 10.15)' : ''}`;
+  else if (has(/Android ([\d.]+)/)) { os = `Android ${RegExp.$1}`; device = /Mobile/.test(ua) ? 'Mobile' : 'Tablet'; }
+  else if (has(/CrOS/)) os = 'ChromeOS';
+  else if (has(/Linux/)) os = 'Linux';
+  if (bots) { device = 'Bot or script'; if (browser === 'Unknown') browser = `${bots[1]} ${bots[2]}`.trim(); }
+  const model = has(/Android [\d.]+; ([^;)]+?)(?: Build|\))/)?.[1];
+  return [['Browser', browser], ['Engine', engine], ['OS', os], ['Device', device + (model && !/^K$|wv/.test(model) ? ` (${model})` : '')], ['Bot', bots ? `yes: ${bots[1]}` : 'no']].map(([k, v]) => `  ${k.padEnd(9)}${v}`).join('\n');
+}
+
+// ---------- browser / time ----------
+function browserInfo(): string {
+  if (typeof window === 'undefined') return 'Open this page in a browser to see its details.';
+  const n = navigator as Navigator & { deviceMemory?: number; connection?: { effectiveType?: string; downlink?: number; rtt?: number; saveData?: boolean }; userAgentData?: { brands?: { brand: string; version: string }[]; platform?: string; mobile?: boolean } };
+  const yes = (b: unknown) => (b ? 'yes' : 'no');
+  const gl = (() => { try { const c = document.createElement('canvas').getContext('webgl'); const d = c?.getExtension('WEBGL_debug_renderer_info'); return d ? String(c!.getParameter(d.UNMASKED_RENDERER_WEBGL)) : c ? 'available' : 'not available'; } catch { return 'not available'; } })();
+  const mq = (q: string) => matchMedia(q).matches;
+  const rows: [string, unknown][] = [
+    ['Screen', `${screen.width} × ${screen.height} (available ${screen.availWidth} × ${screen.availHeight}), ${screen.colorDepth}-bit`],
+    ['Viewport', `${innerWidth} × ${innerHeight}`], ['Pixel ratio', devicePixelRatio], ['Orientation', screen.orientation?.type ?? '–'],
+    ['Color scheme', mq('(prefers-color-scheme: dark)') ? 'dark' : 'light'], ['Reduced motion', yes(mq('(prefers-reduced-motion: reduce)'))], ['Wide gamut (P3)', yes(mq('(color-gamut: p3)'))], ['HDR', yes(mq('(dynamic-range: high)'))],
+    ['Pointer', mq('(pointer: coarse)') ? 'coarse (touch)' : 'fine (mouse)'], ['Touch points', n.maxTouchPoints],
+    ['Language', `${n.language} (${n.languages?.join(', ')})`], ['Time zone', Intl.DateTimeFormat().resolvedOptions().timeZone], ['Local time', new Date().toString()],
+    ['CPU threads', n.hardwareConcurrency ?? '–'], ['Memory (approx.)', n.deviceMemory ? `${n.deviceMemory} GB` : 'not exposed'], ['GPU', gl],
+    ['Network', n.connection ? `${n.connection.effectiveType ?? ''} ~${n.connection.downlink ?? '?'} Mb/s, ${n.connection.rtt ?? '?'} ms RTT${n.connection.saveData ? ', data saver' : ''}` : 'not exposed'],
+    ['Online', yes(n.onLine)], ['Cookies', yes(n.cookieEnabled)], ['Do Not Track', (n as Navigator & { doNotTrack?: string }).doNotTrack ?? 'unset'],
+    ['Client hints', n.userAgentData ? `${n.userAgentData.brands?.map((b) => `${b.brand} ${b.version}`).join(', ')} · ${n.userAgentData.platform}${n.userAgentData.mobile ? ' · mobile' : ''}` : 'not supported'],
+    ['User agent', n.userAgent],
+  ];
+  const feats: [string, boolean][] = [['WebAssembly', typeof WebAssembly === 'object'], ['WebGPU', 'gpu' in n], ['WebGL 2', !!document.createElement('canvas').getContext('webgl2')], ['Service Worker', 'serviceWorker' in n],
+    ['IndexedDB', 'indexedDB' in window], ['Web Crypto', !!crypto?.subtle], ['WebAuthn / passkeys', 'PublicKeyCredential' in window], ['Clipboard', !!n.clipboard], ['Web Share', 'share' in n],
+    ['Notifications', 'Notification' in window], ['Geolocation', 'geolocation' in n], ['Web Bluetooth', 'bluetooth' in n], ['WebUSB', 'usb' in n], ['WebHID', 'hid' in n], ['Web Serial', 'serial' in n],
+    ['File System Access', 'showOpenFilePicker' in window], ['View Transitions', 'startViewTransition' in document], ['Popover API', 'popover' in HTMLElement.prototype], ['BarcodeDetector', 'BarcodeDetector' in window],
+    ['WebCodecs', 'VideoEncoder' in window], ['Media Recorder', 'MediaRecorder' in window], ['Screen capture', !!n.mediaDevices?.getDisplayMedia], ['Speech synthesis', 'speechSynthesis' in window], ['Vibration', 'vibrate' in n]];
+  return rows.map(([k, v]) => `${k.padEnd(18)}${v}`).join('\n') + '\n\nFeatures\n' + feats.map(([k, v]) => `  ${v ? '✓' : '✗'} ${k}`).join('\n');
+}
+function zonesFor(q: string): string[] {
+  const all: string[] = typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : [];
+  const t = q.trim();
+  if (!t) return [];
+  if (all.includes(t) || /^(UTC|GMT)$/i.test(t)) return [t.toUpperCase() === 'GMT' ? 'UTC' : t];
+  const k = t.toLowerCase().replace(/\s+/g, '_');
+  return all.filter((z) => z.toLowerCase().split('/').pop() === k).slice(0, 1).concat(all.filter((z) => z.toLowerCase().includes(k)).slice(0, 1)).slice(0, 1);
+}
+function worldClock(list: string, now = Date.now()): string {
+  const rows = lines(list).filter((l) => l.trim()).map((l) => {
+    const z = zonesFor(l)[0];
+    if (!z) return `${l.trim().padEnd(22)}✗ unknown time zone or city`;
+    const f = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-GB', { timeZone: z, ...o }).format(now);
+    const off = f({ timeZoneName: 'shortOffset' }).split(' ').pop();
+    const h = +new Intl.DateTimeFormat('en-GB', { timeZone: z, hour: 'numeric', hourCycle: 'h23' }).format(now);
+    return `${(l.trim().includes('/') ? z.split('/').pop()!.replace(/_/g, ' ') : l.trim()).padEnd(22)}${f({ hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })}  ${f({ weekday: 'short', day: 'numeric', month: 'short' }).padEnd(12)} ${off?.padEnd(10)} ${h >= 9 && h < 18 ? '● working hours' : h >= 22 || h < 6 ? '○ night' : ''}`;
+  });
+  return rows.join('\n');
+}
+
+// ---------- playgrounds ----------
+const CONSOLE = `<style>#__c{position:fixed;left:0;right:0;bottom:0;max-height:45%;overflow:auto;margin:0;padding:8px 12px;background:#0f1115;color:#d6d9df;font:12px/1.6 ui-monospace,Menlo,monospace;border-top:1px solid #2a2f3a}#__c:empty{display:none}#__c .e{color:#fca5a5}#__c .w{color:#fcd34d}</style><pre id="__c"></pre><script>(()=>{const o=document.getElementById('__c');const f=v=>{try{return typeof v==='string'?v:JSON.stringify(v,(k,x)=>typeof x==='bigint'?x+'n':x,2)??String(v)}catch{return String(v)}};for(const [m,c] of [['log',''],['info',''],['warn','w'],['error','e'],['debug','']]){const old=console[m];console[m]=(...a)=>{const d=document.createElement('div');d.className=c;d.textContent=a.map(f).join(' ');o.append(d);old.apply(console,a)}}addEventListener('error',e=>console.error(e.message+(e.lineno?' (line '+e.lineno+')':'')));addEventListener('unhandledrejection',e=>console.error('Unhandled rejection: '+(e.reason?.message??e.reason)))})()</script>`;
+const CSS_DEMO = `<header><h1>Heading one</h1><p class="lead">A short lead paragraph with <a href="#">a link</a> and <code>inline code</code>.</p></header><main><section class="card"><h2>Card title</h2><p>Body text in a card. Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p><button class="btn">Primary</button> <button class="btn secondary">Secondary</button></section><ul><li>First item</li><li>Second item</li><li>Third item</li></ul><form><label>Email <input type="email" placeholder="you@example.com"></label><label><input type="checkbox"> Remember me</label></form><blockquote>A quotation, to test blockquote styles.</blockquote><table><tr><th>Name</th><th>Score</th></tr><tr><td>Ada</td><td>91</td></tr><tr><td>Grace</td><td>88</td></tr></table></main>`;
+
+// ---------- code to image ----------
+const THEMES: Record<string, [bg: string, fg: string, kw: string, str: string, num: string, com: string, fn: string, title: string]> = {
+  Midnight: ['#0f1115', '#d6d9df', '#c792ea', '#c3e88d', '#f78c6c', '#676e95', '#82aaff', '#ffcb6b'],
+  Daylight: ['#ffffff', '#24292f', '#cf222e', '#0a3069', '#0550ae', '#6e7781', '#8250df', '#953800'],
+  Dracula: ['#282a36', '#f8f8f2', '#ff79c6', '#f1fa8c', '#bd93f9', '#6272a4', '#50fa7b', '#8be9fd'],
+  Solarized: ['#002b36', '#93a1a1', '#859900', '#2aa198', '#d33682', '#586e75', '#268bd2', '#b58900'],
+};
+const BACKDROPS: Record<string, string> = { Sunset: 'linear-gradient(135deg,#f97316,#db2777)', Ocean: 'linear-gradient(135deg,#0ea5e9,#6366f1)', Mint: 'linear-gradient(135deg,#34d399,#0ea5e9)', Mono: '#e4e4e7', None: 'transparent' };
+async function codeImage(code: string, o: Opts): Promise<string> {
+  const [lang, theme, pad, back, title] = o.args;
+  const hljs = (await import('highlight.js/lib/common')).default;
+  const h = lang === 'auto' ? hljs.highlightAuto(code) : hljs.highlight(code, { language: lang, ignoreIllegals: true });
+  const [bg, fg, kw, str, num, com, fn, ti] = THEMES[theme] ?? THEMES.Midnight;
+  const ls = code.replace(/\t/g, '  ').split('\n');
+  const cw = 8.43, lh = 21, p = +pad || 48;
+  const w = Math.ceil(Math.max(32, ...ls.map((l) => l.length)) * cw + 48 + p * 2), hgt = ls.length * lh + 76 + p * 2;
+  const css = `.w{box-sizing:border-box;width:${w}px;height:${hgt}px;padding:${p}px;background:${BACKDROPS[back] ?? 'transparent'};font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.f{background:${bg};color:${fg};border-radius:12px;box-shadow:0 20px 50px rgba(0,0,0,.35);overflow:hidden}.bar{height:40px;display:flex;align-items:center;gap:8px;padding:0 16px;position:relative}.bar i{width:12px;height:12px;border-radius:50%;display:block}.bar b{position:absolute;left:0;right:0;text-align:center;font:600 12px system-ui,sans-serif;opacity:.6}pre{margin:0;padding:4px 24px 28px;font-size:14px;line-height:${lh}px;white-space:pre}.hljs-keyword,.hljs-built_in,.hljs-selector-tag,.hljs-literal,.hljs-meta .hljs-keyword{color:${kw}}.hljs-string,.hljs-attr,.hljs-template-tag,.hljs-addition{color:${str}}.hljs-number,.hljs-symbol,.hljs-bullet{color:${num}}.hljs-comment,.hljs-quote{color:${com};font-style:italic}.hljs-title,.hljs-function,.hljs-section,.hljs-name{color:${fn}}.hljs-type,.hljs-class,.hljs-attribute,.hljs-variable,.hljs-property,.hljs-params{color:${ti}}.hljs-deletion{color:#f87171}`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${hgt}" viewBox="0 0 ${w} ${hgt}"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml" class="w"><style>${css}</style><div class="f"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i>${title ? `<b>${esc(title)}</b>` : ''}</div><pre>${h.value.replace(/&#x27;/g, "'")}</pre></div></div></foreignObject></svg>`;
+}
+
+// ---------- QR ----------
+async function qrSvg(text: string, o: Opts): Promise<string> {
+  const QR = (await import('qrcode')).default;
+  const [ecl, margin, dark, light] = o.args;
+  return QR.toString(text, { type: 'svg', errorCorrectionLevel: (ecl as 'L' | 'M' | 'Q' | 'H') || 'M', margin: +margin || 2, color: { dark: dark || '#000000', light: light || '#ffffff' } });
+}
+const qrArgs: [string, string, 'select:L|M|Q|H' | 'number' | 'color'][] = [['Error correction', 'M', 'select:L|M|Q|H'], ['Margin', '2', 'number'], ['Dark', '#000000', 'color'], ['Light', '#ffffff', 'color']];
+const qrTool = (build: (o: Opts) => string, fields: [string, string, ('text' | 'check' | `select:${string}`)?][]): Micro => ({
+  noInput: true, args: [...fields, ...qrArgs], png: 1024, download: ['qr-code.svg', 'image/svg+xml'], outLabel: 'SVG', preview: (out) => svgPage(out),
+  run: (_, o) => { const payload = build(o); return payload ? qrSvg(payload, { ...o, args: o.args.slice(fields.length) }) : ''; },
+});
+const wifiEsc = (s: string) => s.replace(/([\\;,:"])/g, '\\$1');
+const vEsc = (s: string) => s.replace(/([\\;,])/g, '\\$1').replace(/\n/g, '\\n');
+
+export const TOOLS: Record<string, Micro> = {
+  'curl-converter': {
+    modes: LANGS.filter((l) => l !== 'cURL'), outLabel: 'Code',
+    sample: `curl -X POST 'https://api.example.com/v1/users?team=core' \\\n  -H 'Content-Type: application/json' \\\n  -H "Authorization: Bearer $TOKEN" \\\n  -d '{"name":"Ada","admin":true}'`,
+    placeholder: 'Paste a curl command (from DevTools: right-click a request → Copy as cURL)',
+    run: (s, o) => GEN[o.mode](parseCurl(s)),
+  },
+  'curl-generator': requestBuilder('cURL'),
+  'fetch-generator': requestBuilder('fetch'),
+  'axios-generator': requestBuilder('axios'),
+  'httpie-generator': requestBuilder('HTTPie'),
+  'query-string-builder': {
+    args: [['Base URL', 'https://example.com/search']], sample: 'q = hello world\npage = 2\ntag = a\ntag = b\nempty =', placeholder: 'One key = value per line',
+    run: (s, o) => {
+      const p = new URLSearchParams();
+      lines(s).filter((l) => l.trim()).forEach((l) => { const k = l.search(/[=:]/); if (k < 0) p.append(l.trim(), ''); else p.append(l.slice(0, k).trim(), l.slice(k + 1).trim()); });
+      const qs = p.toString(), base = o.args[0].trim();
+      return base ? `${base}${base.includes('?') ? '&' : '?'}${qs}\n\n?${qs}` : `?${qs}`;
+    },
+  },
+  'utm-builder': {
+    noInput: true, outLabel: 'Campaign URL',
+    args: [['Website URL', 'https://example.com/pricing'], ['Source (utm_source)', 'newsletter'], ['Medium (utm_medium)', 'email'], ['Campaign (utm_campaign)', 'spring_launch'], ['Term (utm_term)', ''], ['Content (utm_content)', 'hero_button'], ['Campaign ID (utm_id)', '']],
+    run: (_, o) => {
+      const [url, ...v] = o.args;
+      if (!url.trim()) return '';
+      let u: URL;
+      try { u = new URL(/^\w+:\/\//.test(url.trim()) ? url.trim() : 'https://' + url.trim()); } catch { throw new Error('That website URL is not valid.'); }
+      ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'utm_id'].forEach((k, i) => { const x = v[i].trim(); if (x) u.searchParams.set(k, x); else u.searchParams.delete(k); });
+      const warn = [!v[0].trim() && 'utm_source is required by Google Analytics.', !v[1].trim() && 'utm_medium is recommended.', !v[2].trim() && 'utm_campaign is recommended.', v.some((x) => /[A-Z]/.test(x)) && 'Tip: GA treats Email and email as different values; lowercase is safer.', v.some((x) => / /.test(x)) && 'Tip: spaces become %20 or +; underscores read better in reports.'].filter(Boolean);
+      return u.toString() + (warn.length ? `\n\n${warn.join('\n')}` : '');
+    },
+  },
+  'conventional-commit': {
+    noInput: true, outLabel: 'Commit message',
+    args: [['Type', 'feat', 'select:feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert'], ['Scope', 'auth'], ['Description', 'add passkey sign-in'], ['Body', 'Users can sign in with a passkey instead of a password.', 'textarea'], ['Breaking change', '', 'textarea'], ['Footer (refs)', 'Closes #142']],
+    run: (_, o) => {
+      const [type, scope, desc, body, breaking, footer] = o.args.map((x) => x.trim());
+      if (!desc) return '';
+      const head = `${type}${scope ? `(${scope})` : ''}${breaking ? '!' : ''}: ${desc}`;
+      const msg = [head, body, [breaking && `BREAKING CHANGE: ${breaking}`, footer].filter(Boolean).join('\n')].filter(Boolean).join('\n\n');
+      const notes = [head.length > 72 && `Header is ${head.length} characters; keep it under 72.`, /^[A-Z]/.test(desc) && 'Descriptions usually start lowercase.', /\.$/.test(desc) && 'Drop the trailing period in the description.', /^(added|fixed|updated|changed)\b/i.test(desc) && 'Use the imperative: "add", not "added".', scope && /\s/.test(scope) && 'Scopes should not contain spaces.'].filter(Boolean);
+      return msg + (notes.length ? `\n\n# ${notes.join('\n# ')}` : '') + `\n\n# git commit -m ${sq(head)}${body ? ` -m ${sq(body)}` : ''}${breaking || footer ? ` -m ${sq([breaking && `BREAKING CHANGE: ${breaking}`, footer].filter(Boolean).join('\n'))}` : ''}`;
+    },
+  },
+  'semver-calculator': {
+    modes: ['Satisfies', 'Sort', 'Bump'], args: [['Range', '^1.2.0'], ['Bump', 'minor', 'select:patch|minor|major|prepatch|preminor|premajor|prerelease'], ['Pre-release id', 'rc']],
+    sample: '1.2.0\n1.2.9\n1.10.0\n2.0.0\n2.0.0-rc.1\n1.3.0-beta.2\n0.9.9', placeholder: 'One version per line',
+    run: (s, o) => {
+      if (o.mode === 'Sort') {
+        const vs = lines(s).map((l) => l.trim()).filter(Boolean);
+        const bad = vs.find((v) => { try { sv(v); return false; } catch { return true; } });
+        if (bad) throw new Error(`"${bad}" is not a valid version.`);
+        return vs.sort((a, b) => cmp(sv(a), sv(b))).join('\n');
+      }
+      if (o.mode === 'Bump') return each(s, (l) => `${l}  →  ${fmtSv(bump(sv(l), o.args[1], o.args[2].trim()))}`);
+      parseRange(o.args[0]);
+      const desugared = parseRange(o.args[0]).map((set) => set.length ? set.map(([op, v]) => `${op}${fmtSv(v)}`).join(' ') : '*').join(' || ');
+      return `Range ${o.args[0]}  means  ${desugared}\n\n` + each(s, (l) => `${satisfies(sv(l), o.args[0]) ? '✓' : '✗'} ${l}`);
+    },
+  },
+  'sql-insert-generator': {
+    modes: ['Multi-row', 'One per row', 'Upsert'], args: [['Table', 'users'], ['Dialect', 'PostgreSQL', `select:${DIALECTS}`], ['Batch', '500', 'number'], ['Key column', 'id']],
+    sample: '[\n  {"id": 1, "name": "Ada", "active": true, "tags": ["admin"]},\n  {"id": 2, "name": "O\'Brien", "active": false, "tags": null}\n]',
+    placeholder: 'A JSON array of objects, or CSV with a header row', run: sqlInsert,
+  },
+  'json-path': {
+    modes: ['Values', 'Paths'], args: [['Path', '$.store.book[?(@.price < 10)].title']], slow: true,
+    sample: JSON.stringify({ store: { book: [{ title: 'Sayings', author: 'Nigel', price: 8.95 }, { title: 'Sword', author: 'Evelyn', price: 12.99 }, { title: 'Moby Dick', author: 'Herman', price: 8.99, isbn: '0-553' }], bicycle: { color: 'red', price: 19.95 } } }, null, 2),
+    run: async (s, o) => {
+      const { JSONPath } = await import('jsonpath-plus');
+      const json = JSON.parse(s);
+      const r = JSONPath({ path: o.args[0] || '$', json, resultType: o.mode === 'Paths' ? 'path' : 'value', eval: 'safe' });
+      return `${(r as unknown[]).length} match${(r as unknown[]).length === 1 ? '' : 'es'}\n\n${o.mode === 'Paths' ? (r as string[]).join('\n') : JSON.stringify(r, null, 2)}`;
+    },
+  },
+  'json-viewer': {
+    sample: JSON.stringify({ user: { id: 7, name: 'Ada', roles: ['admin', 'ops'], active: true, manager: null }, items: [{ sku: 'A-1', qty: 2, price: 9.5 }, { sku: 'B-7', qty: 1, price: 120 }] }),
+    run: (s) => JSON.stringify(JSON.parse(s), null, 2), preview: (out) => jsonTreeHtml(JSON.parse(out)), outLabel: 'Formatted',
+  },
+  'json-schema': {
+    sample: JSON.stringify([{ id: 1, email: 'ada@example.com', created: '2026-01-02T10:00:00Z', tags: ['a'], score: 9.5 }, { id: 2, email: 'grace@example.com', created: '2026-02-03T11:00:00Z', tags: [], score: 7, nickname: 'g' }], null, 2),
+    run: (s) => JSON.stringify(inferSchema(JSON.parse(s)), null, 2), download: ['schema.json', 'application/json'], outLabel: 'JSON Schema (2020-12)',
+  },
+  'json-diff': {
+    modes: ['Changes', 'JSON Patch'], inLabel: 'Original JSON', input2: { label: 'Changed JSON', sample: '{"name":"Ada","roles":["admin"],"age":37,"team":{"lead":"Grace"}}' },
+    sample: '{"name":"Ada","roles":["admin","ops"],"age":36,"email":"ada@x.io","team":{"lead":"Linus"}}',
+    run: (s, o) => {
+      if (!o.input2?.trim()) return 'Paste the changed JSON in the second box.';
+      let a: unknown, b: unknown;
+      try { a = JSON.parse(s); } catch (e) { throw new Error(`Original JSON: ${(e as Error).message}`); }
+      try { b = JSON.parse(o.input2); } catch (e) { throw new Error(`Changed JSON: ${(e as Error).message}`); }
+      return jsonDiff(a, b, o.mode === 'JSON Patch');
+    },
+  },
+  'user-agent': {
+    sample: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0\nMozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1\nMozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36\nMozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+    placeholder: 'One User-Agent per line', run: (s) => multiline(each(s, (l) => `${l}\n${parseUA(l)}`)),
+  },
+  'browser-info': { noInput: true, tick: 2000, run: browserInfo, outLabel: 'This browser' },
+  'world-clock': { noInput: true, form: true, tick: 1000, args: [['Cities or time zones (one per line)', 'UTC\nLondon\nNew York\nLos Angeles\nKolkata\nSingapore\nTokyo\nSydney', 'textarea']], run: (_, o) => worldClock(o.args[0]), outLabel: 'Now' },
+  'html-playground': {
+    scripts: true, outLabel: 'Document', download: ['index.html', 'text/html'],
+    sample: '<!doctype html>\n<style>\n  body { font: 16px system-ui; padding: 24px }\n  button { padding: 8px 14px; border-radius: 8px }\n</style>\n<h1>Hello</h1>\n<button id="b">Clicked 0 times</button>\n<script>\n  let n = 0;\n  b.onclick = () => { b.textContent = `Clicked ${++n} times`; console.log("click", n) };\n</script>',
+    run: (s) => (/<html|<!doctype/i.test(s) ? s : `<!doctype html><meta charset="utf-8">${s}`), preview: (out) => out.replace(/(<head[^>]*>|<meta charset[^>]*>)/i, `$1${CONSOLE}`).replace(/^(?![\s\S]*__c)/, CONSOLE),
+  },
+  'css-playground': {
+    outLabel: 'Document', sample: 'body { font: 16px/1.6 system-ui; max-width: 640px; margin: 32px auto; padding: 0 16px; color: #1f2937 }\n.card { border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; box-shadow: 0 8px 24px rgb(0 0 0 / .06) }\n.btn { background: #4f46e5; color: white; border: 0; padding: 8px 14px; border-radius: 8px }\n.btn.secondary { background: #eef2ff; color: #4338ca }',
+    placeholder: 'CSS, applied live to a page of common elements', run: (s) => `<!doctype html><meta charset="utf-8"><style>\n${s}\n</style>\n${CSS_DEMO}`, preview: (out) => out,
+  },
+  'javascript-playground': {
+    scripts: true, outLabel: 'Document', placeholder: 'JavaScript. console.log output appears in the preview. No network access.',
+    sample: 'const fib = (n) => (n < 2 ? n : fib(n - 1) + fib(n - 2));\nconsole.log([...Array(10).keys()].map(fib));\nconsole.log({ now: new Date().toISOString(), big: 2n ** 64n });\nconsole.warn("warnings are yellow");\nnull.boom; // errors show too',
+    run: (s) => `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">${CONSOLE.replace('max-height:45%', 'top:0;max-height:none;border:0')}<script type="module">\n${s.replace(/<\/script/gi, '<\\/script')}\n</script>`,
+    preview: (out) => out,
+  },
+  'code-to-image': {
+    args: [['Language', 'auto', 'select:auto|javascript|typescript|python|go|rust|java|kotlin|swift|c|cpp|csharp|php|ruby|sql|json|yaml|bash|css|xml|markdown'], ['Theme', 'Midnight', `select:${Object.keys(THEMES).join('|')}`], ['Padding', '48', 'range:0:120:8'], ['Background', 'Sunset', `select:${Object.keys(BACKDROPS).join('|')}`], ['Title', 'example.ts']],
+    sample: 'type User = { id: number; name: string };\n\n// fetch one user, typed\nexport async function getUser(id: number): Promise<User> {\n  const res = await fetch(`/api/users/${id}`);\n  if (!res.ok) throw new Error("not found");\n  return res.json();\n}',
+    run: codeImage, preview: (out) => svgPage(out, '#ffffff'), png: 2048, download: ['code.svg', 'image/svg+xml'], outLabel: 'SVG', slow: true,
+  },
+  'qr-generator': {
+    args: qrArgs, png: 1024, download: ['qr-code.svg', 'image/svg+xml'], outLabel: 'SVG', preview: (out) => svgPage(out), slow: true,
+    sample: 'https://devswifttools.com', placeholder: 'Text or a link to encode', run: (s, o) => qrSvg(s, o),
+  },
+  'wifi-qr': qrTool((o) => (o.args[0] ? `WIFI:T:${o.args[2] === 'Open' ? 'nopass' : o.args[2]};S:${wifiEsc(o.args[0])};${o.args[2] === 'Open' ? '' : `P:${wifiEsc(o.args[1])};`}${o.args[3] ? 'H:true;' : ''};` : ''),
+    [['Network name (SSID)', 'Home WiFi'], ['Password', ''], ['Security', 'WPA', 'select:WPA|WEP|Open'], ['Hidden network', '', 'check']]),
+  'vcard-qr': qrTool((o) => {
+    const [name, org, title, phone, email, url, addr] = o.args;
+    if (!name.trim()) return '';
+    const parts = name.trim().split(/\s+/), last = parts.length > 1 ? parts.pop()! : '';
+    return ['BEGIN:VCARD', 'VERSION:3.0', `N:${vEsc(last)};${vEsc(parts.join(' '))};;;`, `FN:${vEsc(name.trim())}`, org && `ORG:${vEsc(org)}`, title && `TITLE:${vEsc(title)}`, phone && `TEL;TYPE=CELL:${phone}`, email && `EMAIL:${email}`, url && `URL:${url}`, addr && `ADR;TYPE=WORK:;;${vEsc(addr)};;;;`, 'END:VCARD'].filter(Boolean).join('\n');
+  }, [['Full name', 'Ada Lovelace'], ['Organization', 'Analytical Engines Ltd'], ['Title', 'Engineer'], ['Phone', '+44 20 7946 0958'], ['Email', 'ada@example.com'], ['Website', 'https://example.com'], ['Address', '']]),
+};

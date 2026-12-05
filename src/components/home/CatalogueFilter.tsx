@@ -12,6 +12,8 @@ export function CatalogueFilter() {
     setValue(raw);
     const q = raw.trim();
     let shown = 0;
+    // while filtering, every tool in a group can match, including the ones past the first few
+    document.getElementById("cat")?.classList.toggle("filtering", !!q);
     document.querySelectorAll<HTMLElement>("#cat .group").forEach(g => {
       let n = 0;
       g.querySelectorAll<HTMLLIElement>("li").forEach(li => {
@@ -21,6 +23,8 @@ export function CatalogueFilter() {
       });
       g.hidden = !n; shown += n;
     });
+    // a section shows only while one of its categories does
+    document.querySelectorAll<HTMLElement>("#cat .cat-block").forEach(b => { b.hidden = !b.querySelector(".group:not([hidden])"); });
     const nm = document.getElementById("nomatch");
     if (!nm) return;
     nm.hidden = shown > 0;

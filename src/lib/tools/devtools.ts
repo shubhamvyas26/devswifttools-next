@@ -226,7 +226,7 @@ export function parseColor(input: string): Rgb {
   throw new Error('Use a HEX (#cc7c5e), rgb(204, 124, 94) or hsl(16, 52%, 58%) color.');
 }
 
-function hslToRgb(h: number, s: number, l: number) {
+export function hslToRgb(h: number, s: number, l: number) {
   s /= 100; l /= 100;
   const k = (n: number) => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
   const f = (n: number) => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
@@ -334,6 +334,7 @@ export const CASES: [string, (w: string[]) => string][] = [
   ['Title Case', (w) => w.map(cap).join(' ')],
   ['Sentence case', (w) => cap(w.join(' '))],
   ['dot.case', (w) => w.join('.')],
+  ['path/case', (w) => w.join('/')],
   ['lower case', (w) => w.join(' ')],
   ['UPPER CASE', (w) => w.join(' ').toUpperCase()],
 ];

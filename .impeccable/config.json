@@ -8,6 +8,25 @@
         "value": "arial",
         "createdAt": "2026-12-04T16:03:45.796Z",
         "reason": "Claude triage: Arial appears only inside the HTML formatter's sample input string (HTMLFormatter.tsx handleSample), which is demo data, not the site's typography"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          "src/lib/tools/design.ts"
+        ],
+        "createdAt": "2026-12-04T22:23:04.651Z",
+        "reason": "model-decided: design.ts generates CSS for user-chosen fonts (font preview/pairing tools), not site typography"
+      },
+      {
+        "rule": "overused-font",
+        "value": "helvetica",
+        "createdAt": "2026-12-05T08:15:29.113Z"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "helvetica",
+        "createdAt": "2026-12-05T08:15:29.611Z"
       }
     ]
   }
