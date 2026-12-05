@@ -1,0 +1,21 @@
+- q: Why can a hash map find the value for a key without looking through all its pairs?
+  options:
+    - It keeps its keys sorted and searches them by halving
+    - It turns the key into a slot number with a hash function and goes straight to that slot
+    - It remembers the last key you asked for
+  answer: 1
+  why: The same key always gives the same hash, so the map can work out which slot to read, the way the cloakroom attendant turns your name into a hook number. Only the few keys sharing that slot are checked, so a lookup is O(1) on average.
+- q: With the letter-sum rule (a = 1 up to z = 26, then mod 8), "cat" and "act" both land in slot 0. What does the map do?
+  options:
+    - Keeps both pairs in a short list in slot 0 and checks the exact key when looking one up
+    - Replaces the value for "cat" with the value for "act"
+    - Refuses to store "act"
+  answer: 0
+  why: Two different keys getting the same slot is a collision, and it is normal. Each slot holds a short list, and a lookup compares the keys in that list until it finds the exact one. Real hash functions spread keys well, so those lists stay short.
+- q: A loop goes over n numbers and checks "have I seen this number before?" Why is a set better than a list for remembering what you have seen?
+  options:
+    - A set uses less memory than a list
+    - A set keeps the numbers in the order you added them
+    - Checking a set takes O(1) on average, while checking a list looks at items one by one, so the whole loop is O(n) instead of O(n²)
+  answer: 2
+  why: The check runs once per number. On a list each check can take up to n steps, which multiplies to n · n. On a set each check is O(1) on average, so the loop stays O(n). The set doesn't save memory, and Python's set makes no promise about order.
