@@ -645,7 +645,9 @@ export const TOOL_GROUPS: ToolGroup[] = [
     ['PDF Word Counter', 'Words, characters and reading time.', '/tools/pdf-word-counter', 'pdf word counter count characters'],
     ['Compare PDFs', 'Find the text differences between two PDFs.', '/tools/pdf-compare', 'compare pdf diff differences versions'],
   ] },
-  { id: 'docs', label: 'Invoices & documents', blurb: 'Clean PDF invoices, receipts and quotes, made in your browser.', section: 'pdf', tools: [
+  { id: 'docs', label: 'Resumes, invoices & documents', blurb: 'ATS-friendly resumes, and clean PDF invoices, receipts and quotes, made in your browser.', section: 'pdf', tools: [
+    ['Resume Builder', 'An ATS-friendly resume as PDF and Word, from career templates.', '/tools/resume-builder', 'resume cv builder ats template pdf word docx fresher'],
+    ['CV Builder', 'Build a CV as PDF and Word, ATS-friendly.', '/tools/cv-builder', 'cv curriculum vitae builder ats pdf word', 1],
     ['Invoice Generator', 'A professional PDF invoice in a minute.', '/tools/invoice-generator', 'invoice generator pdf free template'],
     ['Timesheet to Invoice', 'Bill hours at an hourly rate.', '/tools/invoice-hours', 'timesheet invoice hours hourly rate billing'],
     ['Receipt Generator', 'A PDF receipt for a payment.', '/tools/receipt-generator', 'receipt generator pdf payment'],

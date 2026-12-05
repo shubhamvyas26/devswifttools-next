@@ -21,6 +21,15 @@ const DOC_FAQ: QA[] = [
 ];
 const doc = (intro: string, what: string, good: string[], faqs: QA[] = []): G => [intro, [`Fill in ${what}.`, 'Add the lines, set the currency, tax and any discount, and change the notes if you like.', 'Download the PDF, or open it to print.'], good, [...faqs, ...DOC_FAQ]];
 
+export const RESUME_FAQS: QA[] = [
+  ['Is my data uploaded?', 'No. Your draft autosaves in this browser\'s local storage and nothing is sent to a server. Use Save as file to download it as JSON and Open file to load it on another device or browser.'],
+  ['What makes it ATS-friendly?', 'A single column, standard section headings and real, selectable text. There are no tables, images, text boxes, headers or footers for a parser to trip over.'],
+  ['Can I change the section order?', 'The template sets it. Optional sections you add go into fixed slots in that order. For a different order, switch to another template.'],
+  ['PDF or Word?', 'Both hold the same content. Send the PDF when a portal accepts it; some portals prefer Word, so keep the .docx too.'],
+  ['Can I get a .doc file?', 'It makes .docx, the current Word format, which Word, Google Docs and applicant tracking systems read. The PDF uses embedded Source Sans 3 and Source Serif 4; the Word file uses Calibri and Cambria.'],
+  ['Which characters can it print?', 'Latin, Greek and Cyrillic letters, and the rupee sign ₹. Any other character is flagged on the Review step, and both downloads stay blocked until you remove it.'],
+  ['Why no photo or columns?', 'Applicant tracking systems read a resume as a stream of text, and photos and columns scramble the order or get dropped. A plain single column parses reliably.'],
+];
 const CLOCK_FAQ: QA = ['Does it keep time in the background?', 'Yes. Time is read from the system clock rather than counted, so a hidden or throttled tab still shows the right time when you come back. Alarms need the tab to stay open.'];
 const clock = (intro: string, steps: string[], good: string[], faqs: QA[]): G => [intro, steps, good, [...faqs, CLOCK_FAQ, ['Is anything sent anywhere?', 'No. It runs entirely in this tab.']]];
 
@@ -82,6 +91,7 @@ export const EVERYDAY: Record<string, G> = {
   'cpc-calculator': calc('Cost per click (CPC): what each click on an ad cost you, from the total spend and the number of clicks, for search, social and display campaigns.', 'Type cost and clicks.', ['Search and social ads', 'Budgets', 'Bid planning'], []),
 
   // ---------- documents ----------
+  'resume-builder': ['Build an ATS-friendly resume as a PDF and a Word file. Pick one of 7 career templates (Fresher / Graduate, Experienced Professional, Software / Tech, Medical / Healthcare, Sales & Business Development, Manager / Executive, Career Change); each sets the order of the sections. It runs in your browser.', ['Pick the template that fits your career stage.', 'Fill in each step: contact, summary, experience, education, skills and any optional sections.', 'Review the checklist and fix anything it flags.', 'Download the PDF or the Word file.'], ['A first resume', 'Switching careers', 'Tailoring a resume for each application'], RESUME_FAQS],
   'invoice-generator': doc('Make a clean, professional PDF invoice: your details and your client\'s, numbered lines with quantities and prices, tax and discount, a total in your currency, and payment notes. No sign-up.', 'your details, your client\'s, the invoice number, date and due date', ['Freelancers and small businesses', 'One-off jobs', 'Invoices for marketplaces that ask for a PDF'], [['Can I add my logo?', 'Not yet. The accent color sets the title and table header to your brand color.']]),
   'invoice-hours': doc('Turn a timesheet into an invoice: list the dates, hours and work done, set an hourly rate, and get a PDF with total hours and the amount due.', 'your details, the client\'s, the hourly rate, the invoice number and dates', ['Hourly contractors', 'Consultants', 'Agencies billing time'], []),
   'receipt-generator': doc('Make a PDF receipt for a payment you received: who paid, what for, the amounts with tax, and "paid in full".', 'who received and who paid, the receipt number and date', ['Cash sales', 'Rent and deposits', 'Private sales'], []),
