@@ -1,10 +1,10 @@
 - q: One solution takes about 2n steps and another takes about n² steps. Which one does Big-O say grows faster as n gets large?
   options:
-    - The 2n one, because it has a constant in front
+    - The 2n one, because at n = 1 it takes 2 steps and the other takes only 1
     - The n² one, because its steps multiply instead of growing in a straight line
     - Neither, they are both O(n)
   answer: 1
-  why: Big-O drops the 2, so the first solution is O(n). The second is O(n²). At n = 1,000 the first needs about 2,000 steps and the second about 1,000,000, and the gap keeps widening as n grows.
+  why: Big-O drops the 2, so the first solution is O(n). The second is O(n²). Which one is bigger at n = 1 says nothing about growth, and by n = 3 the n² one is already ahead, 9 steps to 6. At n = 1,000 the first needs about 2,000 steps and the second about 1,000,000, and the gap keeps widening as n grows.
 - q: A friend finds your secret number from 1 to 1,000,000 by asking "is it bigger than ...?" and halving the range each time. About how many questions does that take?
   options:
     - About 20

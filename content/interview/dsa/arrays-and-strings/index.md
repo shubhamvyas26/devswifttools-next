@@ -42,7 +42,7 @@ Copying everything sounds expensive, and once in a while it is. But the new bloc
 
 ## Strings are arrays of letters
 
-A string is a piece of text, like `"hello"`. Inside the computer it is stored much like an array: the letters sit side by side, each with an index, so `"hello"[1]` is `"e"`. Reading a letter by its index is O(1), and the length of `"hello"` is 5.
+A string is a piece of text, like `"hello"`. Inside the computer it is stored much like an array: the letters sit side by side, each with an index, so in Python and JavaScript `"hello"[1]` is `"e"` (Java writes it `"hello".charAt(1)`, and Go gives back the letter's number, 101). Reading a letter by its index is O(1), and the length of `"hello"` is 5.
 
 Computers store letters as numbers. The standard table of numbers for English letters is called ASCII, and Unicode, the larger table that covers every language, uses the same numbers for them. In it, `"a"` is 97, `"b"` is 98 and so on up to `"z"`, which is 122. That is why you can do arithmetic with letters. Subtracting the code of `"a"` from the code of a lowercase letter gives its place in the alphabet, from 0 for `"a"` to 25 for `"z"`, which lets you use a letter as an index into an array of 26 counters.
 
@@ -56,13 +56,13 @@ This matters when you build a string one letter at a time in a loop with `s = s 
 
 The fix is to collect the pieces first and join them once at the end. In Python you add the pieces to a list and call `"".join(pieces)`. In Java you use a `StringBuilder`, in Go a `strings.Builder`, and in JavaScript you can collect the pieces in an array and call `join("")`. Each of these copies every letter only once or a few times, so building the string costs O(n).
 
-Taking a slice of a string, such as `s[1:]` in Python or `s.substring(1)` in Java, also makes a new string and copies the letters in it. A slice of `k` letters costs O(k), so slicing inside a loop is one more hidden loop to watch for.
+Taking a slice of a string, such as `s[1:]` in Python or `s.substring(1)` in Java, also makes a new string and copies the letters in it. A slice of `k` letters costs O(k), so slicing inside a loop is one more hidden loop to watch for. Go is the exception: a Go slice shares the letters of the original string instead of copying them, so it costs O(1).
 
 ## A worked example: reverse an array in place
 
 Let's reverse `[1, 2, 3, 4, 5]` into `[5, 4, 3, 2, 1]` without making a second array. "In place" means we only move items around inside the array we were given.
 
-Think of two children standing at the two ends of a line of five friends. They tell the two friends in front of them to swap places, then each child takes one step towards the middle and does it again. When the two children meet, every pair has swapped, and the line is reversed.
+Think of two children standing at the two ends of a line of five friends. Each child taps the friend nearest them, and those two friends swap places. Then each child takes one step towards the middle and does it again. When the two children meet, every pair has swapped, and the line is reversed.
 
 In code, the two children are two indexes. `left` starts at 0, the first item, and `right` starts at the last index, which is the length minus 1. While `left` is still before `right`, we swap the items at those two indexes, move `left` one place right and `right` one place left.
 
@@ -80,16 +80,16 @@ The loop runs `n // 2` times, where `//` means divide and drop the remainder, so
 
 The condition is `left < right`, not `left <= right`. With an odd number of items the two indexes meet on the middle item, and swapping an item with itself is pointless. With an even number of items, such as `[1, 2, 3, 4]`, they cross without ever meeting: after swapping 1 and 4, then 2 and 3, `left` is 2 and `right` is 1, and the loop stops. This pattern of two indexes walking towards each other has its own chapter later, Two Pointers.
 
-The Java version swaps through a spare variable `t`, because Java has no one-line swap for two items of an array. The C++ version uses `swap` and is called `reverseInPlace`, so its name doesn't clash with the `reverse` that C++ already has, and Python, JavaScript and Go swap in one line by assigning both items at once.
+The Java version swaps through a spare variable `t`, because Java has no one-line swap for two items of an array. The C++ version uses `swap`, and Python, JavaScript and Go swap in one line by assigning both items at once.
 
 ## Common mistakes
 
 The most common mistake with arrays is the off-by-one error, being one index out at the start or the end of a loop. The last item of an array of length `n` is at index `n - 1`, not `n`. Reading index `n` reads past the end, which crashes in Python, Java and Go, quietly returns `undefined` in JavaScript, and in C++ is undefined behaviour, meaning the program may read whatever memory sits there, crash, or do something stranger. When you write a loop, check its first and last turn by hand on a tiny array.
 
-Another mistake is adding or removing items from a list while looping over that same list. The items shift under the loop, so it skips some or visits some twice. Build a new list instead, or loop over the indexes from the end back to the start.
+Another mistake is adding or removing items from a list while looping over that same list. The items shift under the loop, so it skips some or visits some twice. Java's for-each loop refuses instead: it stops with a `ConcurrentModificationException`. Build a new list instead, or loop over the indexes from the end back to the start.
 
 Building a string with `+` inside a loop is the third, for the reasons above. In an interview it can turn an O(n) answer into an O(n²) one without anyone noticing.
 
-In Java, comparing two strings with `==` checks whether they are the very same object in memory, not whether they hold the same letters. Two strings that both read `"cat"` can still fail that check. Use `a.equals(b)` instead. Python, C++, JavaScript and Go compare the letters when you use `==`.
+In Java, comparing two strings with `==` checks whether they are the very same object in memory (an object is one value the program has made and stored, here one string), not whether they hold the same letters. Two strings that both read `"cat"` can still fail that check. Use `a.equals(b)` instead. Python, C++, JavaScript and Go compare the letters when you use `==`.
 
 ::quiz

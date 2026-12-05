@@ -5,7 +5,7 @@
     - It remembers the last key you asked for
   answer: 1
   why: The same key always gives the same hash, so the map can work out which slot to read, the way the cloakroom attendant turns your name into a hook number. Only the few keys sharing that slot are checked, so a lookup is O(1) on average.
-- q: With the letter-sum rule (a = 1 up to z = 26, then mod 8), "cat" and "act" both land in slot 0. What does the map do?
+- q: With the letter-sum rule (a = 1 up to z = 26, then mod 8), "cat" and "act" both land in slot 0. What does a map that keeps a list in each slot, like Java's HashMap, do?
   options:
     - Keeps both pairs in a short list in slot 0 and checks the exact key when looking one up
     - Replaces the value for "cat" with the value for "act"

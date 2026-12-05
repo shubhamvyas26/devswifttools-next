@@ -18,11 +18,11 @@ We usually count the worst case, the input that makes the code do the most work.
 
 We write the size of the input as `n`. For the pile of papers, `n` is the number of papers. For a list of numbers, `n` is how many numbers it holds. For a word, `n` is how many letters it has.
 
-Big-O, written with a capital O and read "big O", describes how the number of steps grows as `n` grows. The teacher's search is O(n), read "O of n", because the steps grow in step with `n`: twice the papers, twice the work. Big-O does not tell you the exact number of steps or the number of seconds. It tells you the shape of the growth, and that shape is what decides whether code survives a big input.
+Big-O, written with a capital O and read "big O", describes how the number of steps grows as `n` grows. The teacher's search is O(n), read "O of n", because the steps grow at the same rate as `n`: twice the papers, twice the work. Big-O does not tell you the exact number of steps or the number of seconds. It tells you the shape of the growth, and that shape is what decides whether code survives a big input.
 
 ## The five you will meet most
 
-Almost every solution you write in an interview falls into one of five shapes. Here they are, from the slowest-growing to the fastest-growing, each with something you already know.
+Most solutions you write in an interview fall into one of five shapes. Here they are, from the slowest-growing to the fastest-growing, each with something you already know.
 
 ### O(1): the same work at any size
 
@@ -38,7 +38,7 @@ Think of a number from 1 to 16 and let a friend find it by asking yes-or-no ques
 
 The number of times you can halve `n` before you reach 1 is called the logarithm of `n`, written log₂ n, or just log n. log₂ 16 is 4, because 16 halves 4 times to reach 1. Code whose steps grow like this is O(log n).
 
-What stands out is how slowly this grows. For a number from 1 to 1,000, your friend needs only 10 questions, because 2 multiplied by itself 10 times is 1,024, which is more than 1,000. For a number from 1 to 1,000,000 the friend needs just 20, because 2 multiplied by itself 20 times is 1,048,576. The range got a thousand times bigger and the friend needed only 10 more questions. Binary search, which finds an item in a sorted list in exactly this way, is the most famous O(log n) algorithm.
+What stands out is how slowly this grows. For a number from 1 to 1,000, your friend needs only 10 questions, because 2 multiplied by itself 10 times is 1,024, which is more than 1,000. For a number from 1 to 1,000,000 the friend needs just 20, because 2 multiplied by itself 20 times is 1,048,576. The range got a thousand times bigger and the friend needed only 10 more questions. Binary search, which finds an item in a sorted list in exactly this way, is the best-known O(log n) algorithm. An algorithm is just a fixed list of steps for solving a problem, like a recipe.
 
 ### O(n): one look at each item
 
@@ -80,7 +80,7 @@ A useful habit follows from this. When a problem says the input can hold up to 1
 
 Say your code goes through a list once to add up the numbers, and then a second time to find the largest. That is about 2n steps. Big-O calls it O(n), not O(2n). We drop the 2, and we would drop a 3 or a 100 just the same. There are two reasons.
 
-The first reason is that the constant is not really knowable. Is "add a number to a total" one step or three? It depends on the language, the compiler and the chip. Two people counting the same code would get different constants. They would always agree on the shape.
+The first reason is that the constant is not really knowable. Is "add a number to a total" one step or three? It depends on the language, on the compiler (the program that turns your code into instructions the computer runs) and on the chip that runs them. Two people counting the same code would get different constants. They would always agree on the shape.
 
 The second reason is that the shape decides the outcome once `n` gets big. Compare one method that takes 100 · n steps with another that takes n² steps. At n = 10, the first takes 1,000 steps and the second only 100, so the second is faster. At n = 100 they are equal, 10,000 each. At n = 1,000, the first takes 100,000 and the second 1,000,000, and from there the gap keeps widening. However big the constant in front of `n`, n² catches up with it and then leaves it far behind.
 
@@ -97,6 +97,19 @@ Often you can trade one for the other. Remembering things you have already seen 
 ## How to find the Big-O of code
 
 Read the code from the outside in and ask how many times each part runs. Two loops one after the other, each over `n` items, take n + n steps, so the total is O(n): the steps add. A loop inside another loop, each over `n` items, runs the inside part n times for each of the n outside turns, so the total is O(n²): the steps multiply.
+
+Here is a small Python function that checks whether a list has two equal numbers, counted line by line.
+
+```python
+def has_twin(nums):
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            if nums[i] == nums[j]:
+                return True
+    return False
+```
+
+The outer loop on line 2 runs `n` times. For each of its turns, the inner loop on line 3 runs over the numbers after position `i`: n − 1 times the first time, then n − 2, and so on down to 0. Line 4 does one comparison each time the inner loop runs, so in the worst case, when no two numbers are equal and the function never returns early, it makes (n − 1) + (n − 2) + … + 1 = n · (n − 1) / 2 comparisons. For 1,000 numbers that is 499,500, the same count as the handshakes. Drop the half and the smaller term, and it is O(n²).
 
 When there are two different inputs, keep two letters. Comparing every word in a list of `n` words with every word in a list of `m` words is O(n · m), not O(n²). Writing n² there would claim the two lists are always the same size, and they aren't.
 

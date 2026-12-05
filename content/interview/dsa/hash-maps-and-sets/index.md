@@ -1,6 +1,6 @@
 ---
 title: Hash maps and sets
-description: How a hash map finds a value by its name in one step on average, what a set is for, and why trading a little memory for speed solves so many interview problems.
+description: How a hash map finds a value by its name without searching, what a set is for, and why trading a little memory for speed solves so many interview problems.
 kind: concept
 updated: "2026-12-06"
 ---
@@ -8,13 +8,13 @@ updated: "2026-12-06"
 
 Picture a cloakroom at a theatre with 8 hooks, numbered 0 to 7. When you hand in your coat, the attendant doesn't hang it on any free hook and write it down somewhere. She uses a rule that turns your name into a hook number, and hangs the coat there. When you come back and say your name, she uses the same rule, gets the same hook number, and walks straight to your coat. She never looks along the hooks one by one.
 
-A hash map is that cloakroom. It stores pairs: a key, which is the thing you look up by, like your name, and a value, the thing you want back, like your coat. Give it a key and it hands back the value, and on average it does this in one step, however many pairs it holds. Python calls it a `dict`, Java a `HashMap`, C++ an `unordered_map`, JavaScript a `Map` and Go a `map`.
+A hash map is that cloakroom. It stores pairs: a key, which is the thing you look up by, like your name, and a value, the thing you want back, like your coat. Give it a key and it hands back the value, and on average it does this in a fixed number of steps, however many pairs it holds. Python calls it a `dict`, Java a `HashMap`, C++ an `unordered_map`, JavaScript a `Map` and Go a `map`.
 
 A list can't do this. If you keep names and coats in a list, finding a name means checking the items one by one, which is O(n): the work grows with the number of items. A hash map finds it in O(1) on average: the work stays about the same at any size. ([Big-O in plain words](/interview/dsa/big-o-in-plain-words), the first page of this stop, explains these terms from the start.)
 
 ## The rule is called a hash function
 
-The rule that turns a key into a number is called a hash function, and the number it gives is the key's hash. Under the hood, a hash map is an array, a row of numbered slots, and the hash tells it which slot to use. ([Arrays and strings](/interview/dsa/arrays-and-strings), the page before this one, explains why jumping to a numbered slot is instant.)
+The rule that turns a key into a number is called a hash function, and the number it gives is the key's hash. Inside, a hash map is an array, a row of numbered slots, and the hash tells it which slot to use. ([Arrays and strings](/interview/dsa/arrays-and-strings), the page before this one, explains why jumping to a numbered slot is instant.)
 
 Let's build a tiny hash function by hand so you can see it work. Give each letter its place in the alphabet, a = 1, b = 2, up to z = 26, and add up the letters of the key. That sum can be any size, but we only have 8 slots, so we divide by 8 and keep the remainder. Keeping the remainder is called taking the number "mod 8", and it always gives a number from 0 to 7.
 
@@ -26,7 +26,7 @@ For "cat", c is 3, a is 1 and t is 20, so the sum is 24. 24 divided by 8 is 3 wi
 
 Now add "act". Its letters are the same as those of "cat", so its sum is also 24, and it also wants slot 0. Two different keys getting the same slot is called a collision.
 
-Collisions can't be avoided completely, since there are endless possible keys and only so many slots. So each slot holds a short list of the pairs that landed there. To look up "act", the map goes to slot 0 and checks the two or so keys in that short list until it finds the one that matches exactly. That check is quick as long as the lists stay short.
+Collisions can't be avoided completely, since there are endless possible keys and only so many slots. So each slot holds a short list of the pairs that landed there. To look up "act", the map goes to slot 0 and checks the two or so keys in that short list until it finds the one that matches exactly. That check is quick as long as the lists stay short. This is how Java and C++ do it. Python's `dict` and Go's `map` instead put the second key in another free slot chosen by a fixed rule, and a lookup follows the same rule, but the idea is the same: only a few keys in one small area are ever checked.
 
 Our letter-sum rule is a poor one, because every rearrangement of the same letters collides. The hash functions built into real languages mix the letters and their positions together, so "cat" and "act" get very different hashes and keys spread evenly over the slots.
 
@@ -69,7 +69,7 @@ Here is a set finding the first letter that repeats in "swiss". We read the lett
 | i | no | {s, w, i} |
 | s | yes, stop | answer "s" |
 
-The same trick shows its value at scale. To find out whether a list of 1,000,000 numbers has any number twice, comparing every number with every other number takes 499,999,500,000 comparisons, which is O(n²). Putting the numbers in a set one by one and stopping when one is already there takes at most 1,000,000 adds and checks, which is O(n). The cost is memory: the set can hold up to 1,000,000 numbers. Trading memory for speed like this is behind many of the problems in the next chapter.
+The saving gets large as the input grows. To find out whether a list of 1,000,000 numbers has any number twice, comparing every number with every other number takes 499,999,500,000 comparisons, which is O(n²). Putting the numbers in a set one by one and stopping when one is already there takes at most 1,000,000 adds and checks, which is O(n). The cost is memory: the set can hold up to 1,000,000 numbers. Trading memory for speed like this is behind many of the problems in the next chapter.
 
 ## What can be a key
 
@@ -83,6 +83,6 @@ The second is expecting a hash map to keep things in order. Python's `dict` and 
 
 The third is reading a key that isn't there. In Python, `counts[w]` on a missing key raises an error, while `counts.get(w)` returns `None`. In C++, `counts[w]` on a missing key quietly adds it with a value of 0, which can grow your map when you only meant to look.
 
-The last is forgetting the "on average". A hash map lookup is O(1) on average, not in every possible case, and hashing a long string key costs time in proportion to its length. Interviewers are glad to hear you say both.
+The last is forgetting the "on average". A hash map lookup is O(1) on average, not in every possible case, and hashing a long string key costs time in proportion to its length. Saying both in an interview shows you know where the O(1) comes from.
 
 ::quiz
