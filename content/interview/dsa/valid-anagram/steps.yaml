@@ -1,0 +1,32 @@
+sorting:
+  lines:
+    "2": Compare the lengths. {s} has {len(s)} letters and {t} has {len(t)}.
+    "3": The lengths differ, so one word has more letters than the other and they cannot be anagrams. Return False.
+    "4": The lengths match. Sort the letters of {s} into alphabetical order.
+    "5": The letters of {s} in order are {a}. Now sort the letters of {t}.
+    "6": The letters of {t} in order are {b}. Are the two sorted lists the same, letter for letter?
+  moments:
+    "5": The function returns {ret}. Both words sort to the same letters, so each one is the other rearranged.
+  view:
+    - { kind: array, var: a, label: sorted s }
+    - { kind: array, var: b, label: sorted t }
+counting:
+  lines:
+    "2": Compare the lengths. {s} has {len(s)} letters and {t} has {len(t)}.
+    "3": The lengths differ, so one word has more letters than the other and they cannot be anagrams. Return False.
+    "4": The lengths match. Start an empty map called count. It will hold how many times each letter appears in {s}.
+    "5": Take the next letter of {s}.
+    "6": Add one to the count for {c}.
+    "7": Take the next letter of {t}.
+    "8": Does {s} still have an unused {c}, or is the count for {c} already zero?
+    "9": The count for {c} is zero, so {t} has one {c} more than {s}. Return False.
+    "10": The count for {c} is above zero, so {s} still has one to match it. Use it up by taking one away.
+    "11": Every letter of {t} found a matching letter of {s}. Return True.
+  moments:
+    "17": No letters of {s} are left, so the counting is done. Each letter of {s} is now in the map with the number of times it appears.
+    "18": Now read {t} one letter at a time. Each letter uses up one from its count.
+    "39": No letters of {t} are left. Every count went down to zero and never below.
+    "41": The function returns {ret}. Each letter appears the same number of times in both words.
+  view:
+    - { kind: value, var: c }
+    - { kind: map, var: count, focus: c }

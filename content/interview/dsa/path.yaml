@@ -4,4 +4,4 @@
   articles: [big-o-in-plain-words, arrays-and-strings, hash-maps-and-sets]
 - id: arrays-and-hashing
   title: Arrays & Hashing
-  articles: [longest-common-prefix]
+  articles: [contains-duplicate, valid-anagram, two-sum, longest-common-prefix]
