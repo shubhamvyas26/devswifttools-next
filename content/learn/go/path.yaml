@@ -28,7 +28,10 @@
   title: Advanced Go
   lessons:
     - reflection
+    - unsafe
     - memory-management
+    - compiler-internals
+    - runtime-internals
 - id: concurrency
   title: Concurrency
   lessons:

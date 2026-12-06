@@ -1,754 +1,141 @@
 ---
-title: Memory Management and Optimization in Go
+title: Memory management
 summary: >-
-  Master Go memory management with stack vs heap allocation, escape analysis,
-  and optimization techniques
-status: draft
+  Stack or heap: how escape analysis decides, how to read its output, the
+  common reasons values escape, how goroutine stacks grow, what a memory
+  leak looks like in a garbage-collected language, and weak pointers,
+  unique and AddCleanup from Go 1.23–1.24.
+status: published
 updated: '2026-12-06'
-level: intermediate
+level: advanced
 ---
 
-# Memory Management and Optimization in Go
+# Memory management
 
-Understanding how Go manages memory is crucial for writing efficient applications. This chapter covers stack versus heap allocation, escape analysis, memory pools, and optimization techniques.
+A pull request changes a parser from `func parse(b []byte) Result` to `func parse(b []byte) *Result`, "to avoid copying". The benchmark gets slower and allocations per request go from 3 to 4. The copy was a few words on the stack; the pointer forced `Result` onto the heap, where it costs an allocation now and garbage collector work later.
 
-## Introduction
+In Go you never say where a value lives. The compiler decides, and its decisions are visible if you know how to ask. That's most of memory management in Go: knowing what makes a value land on the heap, and keeping hot paths from doing it.
 
-Go manages memory automatically through garbage collection, but understanding memory allocation patterns helps write more efficient code. Knowing when variables escape to the heap and how to minimize allocations can significantly improve performance.
+## Stack and heap
 
-## Stack vs Heap Allocation
+| | Stack | Heap |
+|---|---|---|
+| Owner | One goroutine | The whole program |
+| Allocating | Almost free: move the stack pointer | A call into the allocator |
+| Freeing | Automatic when the function returns | By the garbage collector, some time later |
+| Holds | Locals, arguments, results that don't outlive the call | Anything shared, returned by pointer, too big, or of unknown size |
 
-### Memory Layout
+There's no `free` in Go. Stack frames vanish when a function returns; heap objects are reclaimed when nothing references them any more. Every heap allocation is work twice: once to allocate it, and again for the GC to find and free it.
 
-```
-Go Memory Layout:
+## Escape analysis
 
-+-------------------+
-|      Stack        |  <- Fast, automatic, per-goroutine
-|  (grows down)     |     Local variables, function calls
-+-------------------+
-|                   |
-|        |          |
-|        v          |
-|                   |
-|        ^          |
-|        |          |
-|                   |
-+-------------------+
-|       Heap        |  <- Slower, garbage collected
-|   (grows up)      |     Dynamic allocations, escapes
-+-------------------+
-|      Data         |  <- Global variables, constants
-+-------------------+
-|      Text         |  <- Program code
-+-------------------+
-```
-
-### Allocation Rules
+For each variable, the compiler tries to prove that no reference to it can outlive the function. If it can, the variable stays on the stack. If it can't, the variable *escapes* to the heap.
 
 ```go
-package main
-
-// Stack allocation - stays on stack
-func stackAllocation() int {
-    x := 42        // Stack: simple value
-    y := x * 2     // Stack: derived value
-    return y       // Value copied to caller
+func stays() Point {
+	p := Point{1, 2}
+	return p // a copy goes to the caller: stays on the stack
 }
 
-// Heap allocation - escapes to heap
-func heapAllocation() *int {
-    x := 42        // Escapes to heap because pointer is returned
-    return &x      // Compiler allocates x on heap
-}
-
-// Interface causes heap allocation
-func interfaceAllocation() interface{} {
-    x := 42
-    return x       // Boxed into interface, may escape
-}
-
-// Large objects may be heap allocated
-func largeObject() {
-    var arr [1000000]int  // May be heap allocated due to size
-    _ = arr
-}
-
-// Slice backing array on heap
-func sliceAllocation() []int {
-    return make([]int, 100)  // Backing array on heap
-}
-
-// Map always on heap
-func mapAllocation() map[string]int {
-    return make(map[string]int)  // Always heap
+func escapes() *Point {
+	p := Point{1, 2}
+	return &p // the address outlives the function: moved to the heap
 }
 ```
 
-## Escape Analysis
-
-### Understanding Escape Analysis
+Ask the compiler to show its decisions:
 
 ```bash
-# View escape analysis decisions
-go build -gcflags="-m" main.go
-
-# More verbose output
-go build -gcflags="-m -m" main.go
-
-# Output example:
-# ./main.go:10:6: can inline simpleFunc
-# ./main.go:15:6: x escapes to heap
-# ./main.go:20:6: leaking param: s
+go build -gcflags=-m ./...
+# ./main.go:12:2: moved to heap: p
+go build -gcflags='-m -m' ./... # and explain why
 ```
 
-### Common Escape Scenarios
+`gopls` can show the same as editor annotations. And you can count allocations directly in a test:
 
 ```go
-package escape
-
-// 1. Returning pointer causes escape
-func returnPointer() *int {
-    x := 42
-    return &x  // x escapes to heap
-}
-
-// Fix: Return value instead
-func returnValue() int {
-    x := 42
-    return x  // x stays on stack
-}
-
-// 2. Assigning to package-level variable causes escape
-var global *int
-
-func assignGlobal() {
-    x := 42
-    global = &x  // x escapes to heap
-}
-
-// 3. Passing pointer to function that stores it
-type Container struct {
-    data *int
-}
-
-func (c *Container) Store(x *int) {
-    c.data = x  // x escapes because it's stored
-}
-
-func causeEscape() {
-    x := 42
-    c := &Container{}
-    c.Store(&x)  // x escapes
-}
-
-// 4. Interface conversion can cause escape
-func interfaceEscape() {
-    x := 42
-    var i interface{} = x  // x may escape (boxing)
-    _ = i
-}
-
-// 5. Closure capturing variable causes escape
-func closureEscape() func() int {
-    x := 42
-    return func() int {
-        return x  // x escapes because closure outlives function
-    }
-}
-
-// 6. Slice with unknown size at compile time
-func sliceEscape(n int) []int {
-    return make([]int, n)  // Size unknown, escapes to heap
-}
-
-// Compare: known size stays on stack
-func sliceStack() [10]int {
-    var arr [10]int
-    return arr  // Size known, can optimize
-}
+testing.AllocsPerRun(1000, func() { total += stays().X }) // 0
+testing.AllocsPerRun(1000, func() { sink = escapes() })   // 1
 ```
 
-### Preventing Escape
+### Why values escape
+
+- Its address is returned, or stored somewhere that outlives the call: a global, a heap object, a map, a channel.
+- It's converted to an interface that escapes. `fmt.Println(x)` boxes `x`; the [interfaces in depth lesson](/learn/go/interfaces-internals) shows when that allocates.
+- A closure that outlives the function captures it, or a goroutine uses it.
+- Its size isn't known at compile time, or it's too big for the stack: `make([]byte, n)` with a large or variable `n`. Since Go 1.25 the compiler keeps more small variable-sized slices on the stack.
+- It's passed to a function the compiler can't see into, such as a method called through an interface.
+
+## Goroutine stacks grow and move
+
+A goroutine starts with a small stack, 2 KB minimum. Since Go 1.19 the starting size adapts to the average stack use of recent goroutines. Every function checks on entry that enough room remains. When it doesn't, the runtime allocates a stack twice the size, copies the frames over, and rewrites every pointer into the old stack. During garbage collection, a goroutine using under a quarter of its stack gets it halved.
+
+This is why Go can run hundreds of thousands of goroutines, why recursion can go deep, and why a stack variable's address can change, which is the reason `uintptr` copies of addresses are unsafe. The maximum is 1 GB on 64-bit systems; going past it is a fatal `stack overflow`. The [stack internals lesson](/learn/go/stack-internals) goes deeper.
+
+## Writing code that allocates less
+
+Reduce the *number* of allocations before their size:
+
+| Habit | Why |
+|---|---|
+| Pre-size slices and maps: `make([]T, 0, n)` | Growing a slice to 100 elements one append at a time costs about 5 allocations; pre-sized, 1. |
+| Reuse buffers: `buf = buf[:0]`, `sync.Pool` | One allocation serves many operations. |
+| `strings.Builder` instead of `+` | One growing buffer instead of a new string each time. |
+| `strconv.AppendInt(buf, n, 10)` instead of `fmt.Sprintf` | Appends into your buffer, no boxing. |
+| Pass small structs by value | Stays on the stack. |
+| Keep `any` out of hot loops | Boxing allocates. |
+
+Measure with `-benchmem` or `testing.AllocsPerRun`, and only optimise what a profile points at. Since Go 1.27, allocations under 80 bytes are up to 30% cheaper thanks to size-specialised allocation, but an allocation you avoid is still cheaper than any allocation.
+
+## Leaks in a garbage-collected language
+
+The GC frees memory nothing can reach. A Go memory leak is memory that's still reachable but no longer needed:
+
+- **Blocked goroutines**, the most common one. Each holds its stack and everything it references. See [goroutine leaks](/learn/go/goroutine-leaks).
+- **Global maps and caches with no eviction.** They only grow, and maps never shrink.
+- **Small slices or substrings of big buffers**, which keep the whole buffer alive.
+- **Unclosed HTTP response bodies**, which keep connections and buffers alive.
+- **Memory allocated by C through cgo**, which the Go GC doesn't manage.
+
+## weak, unique and AddCleanup
+
+Three newer tools let you work *with* the garbage collector rather than around it.
+
+**`weak.Pointer`** (Go 1.24) refers to an object without keeping it alive. It's the building block for caches that shouldn't prevent memory being reclaimed:
 
 ```go
-package optimize
-
-// Use value receivers when possible
-type Point struct {
-    X, Y float64
-}
-
-// Bad: Pointer receiver for read-only method
-func (p *Point) DistanceBad() float64 {
-    return math.Sqrt(p.X*p.X + p.Y*p.Y)
-}
-
-// Good: Value receiver for small structs
-func (p Point) Distance() float64 {
-    return math.Sqrt(p.X*p.X + p.Y*p.Y)
-}
-
-// Pass structs by value for small types
-func processBad(p *Point) float64 {
-    return p.X + p.Y
-}
-
-func processGood(p Point) float64 {
-    return p.X + p.Y
-}
-
-// Avoid interface{} when type is known
-func sumBad(values []interface{}) float64 {
-    var sum float64
-    for _, v := range values {
-        sum += v.(float64)
-    }
-    return sum
-}
-
-func sumGood(values []float64) float64 {
-    var sum float64
-    for _, v := range values {
-        sum += v
-    }
-    return sum
-}
+wp := weak.Make(blob)
+// later
+if b := wp.Value(); b != nil {
+	use(b) // still alive
+} // nil once the GC has collected it
 ```
 
-## Memory Pools with sync.Pool
-
-### Basic Pool Usage
+**`runtime.AddCleanup`** (Go 1.24) runs a function after an object becomes unreachable, for example to release a non-memory resource it represented. It replaces `runtime.SetFinalizer`, which was easy to misuse: a finalizer could resurrect its object, and a cycle with a finalizer was never collected. The cleanup function must not refer to the object itself, so pass it what it needs as an argument:
 
 ```go
-package pool
-
-import (
-    "bytes"
-    "sync"
-)
-
-// Buffer pool for reusing byte buffers
-var bufferPool = sync.Pool{
-    New: func() interface{} {
-        return new(bytes.Buffer)
-    },
-}
-
-func GetBuffer() *bytes.Buffer {
-    buf := bufferPool.Get().(*bytes.Buffer)
-    buf.Reset()
-    return buf
-}
-
-func PutBuffer(buf *bytes.Buffer) {
-    bufferPool.Put(buf)
-}
-
-// Usage
-func processData(data []byte) string {
-    buf := GetBuffer()
-    defer PutBuffer(buf)
-
-    buf.WriteString("processed: ")
-    buf.Write(data)
-
-    return buf.String()
-}
+runtime.AddCleanup(f, func(fd int) { syscall.Close(fd) }, f.fd)
 ```
 
-### Typed Pool with Generics
+Cleanups run on a background goroutine at some point after collection, maybe never if the program exits first. Don't rely on them for anything that must happen; close things explicitly and treat cleanups as a safety net.
+
+**`unique.Make`** (Go 1.23) interns values: equal values get the same handle, stored once, and comparing two handles is a pointer comparison.
 
 ```go
-package pool
-
-import "sync"
-
-type Pool[T any] struct {
-    pool sync.Pool
-    reset func(*T)
-}
-
-func NewPool[T any](newFunc func() *T, resetFunc func(*T)) *Pool[T] {
-    return &Pool[T]{
-        pool: sync.Pool{
-            New: func() interface{} {
-                return newFunc()
-            },
-        },
-        reset: resetFunc,
-    }
-}
-
-func (p *Pool[T]) Get() *T {
-    item := p.pool.Get().(*T)
-    if p.reset != nil {
-        p.reset(item)
-    }
-    return item
-}
-
-func (p *Pool[T]) Put(item *T) {
-    p.pool.Put(item)
-}
-
-// Usage
-type Request struct {
-    ID      string
-    Headers map[string]string
-    Body    []byte
-}
-
-var requestPool = NewPool(
-    func() *Request {
-        return &Request{
-            Headers: make(map[string]string),
-            Body:    make([]byte, 0, 1024),
-        }
-    },
-    func(r *Request) {
-        r.ID = ""
-        clear(r.Headers)
-        r.Body = r.Body[:0]
-    },
-)
+h1 := unique.Make("eu-west-1")
+h2 := unique.Make("eu-" + "west-1")
+h1 == h2 // true, and cheap
 ```
 
-### Object Pool Pattern
-
-```go
-package pool
-
-import (
-    "sync"
-    "sync/atomic"
-)
-
-// Bounded pool with metrics
-type BoundedPool[T any] struct {
-    pool       chan *T
-    newFunc    func() *T
-    resetFunc  func(*T)
-    gets       uint64
-    puts       uint64
-    creates    uint64
-    maxSize    int
-}
-
-func NewBoundedPool[T any](maxSize int, newFunc func() *T, resetFunc func(*T)) *BoundedPool[T] {
-    return &BoundedPool[T]{
-        pool:      make(chan *T, maxSize),
-        newFunc:   newFunc,
-        resetFunc: resetFunc,
-        maxSize:   maxSize,
-    }
-}
-
-func (p *BoundedPool[T]) Get() *T {
-    atomic.AddUint64(&p.gets, 1)
-
-    select {
-    case item := <-p.pool:
-        if p.resetFunc != nil {
-            p.resetFunc(item)
-        }
-        return item
-    default:
-        atomic.AddUint64(&p.creates, 1)
-        return p.newFunc()
-    }
-}
-
-func (p *BoundedPool[T]) Put(item *T) {
-    atomic.AddUint64(&p.puts, 1)
-
-    select {
-    case p.pool <- item:
-    default:
-        // Pool is full, discard item
-    }
-}
-
-func (p *BoundedPool[T]) Stats() (gets, puts, creates uint64) {
-    return atomic.LoadUint64(&p.gets),
-           atomic.LoadUint64(&p.puts),
-           atomic.LoadUint64(&p.creates)
-}
-```
-
-## Reducing Allocations
-
-### Pre-allocation Strategies
-
-```go
-package optimize
-
-// Pre-allocate slice with known capacity
-func buildSliceBad(items []string) []string {
-    var result []string
-    for _, item := range items {
-        result = append(result, process(item))  // Multiple allocations
-    }
-    return result
-}
-
-func buildSliceGood(items []string) []string {
-    result := make([]string, 0, len(items))  // Single allocation
-    for _, item := range items {
-        result = append(result, process(item))
-    }
-    return result
-}
-
-// Pre-allocate map with known size
-func buildMapBad(items []Item) map[string]Item {
-    result := make(map[string]Item)  // May grow multiple times
-    for _, item := range items {
-        result[item.ID] = item
-    }
-    return result
-}
-
-func buildMapGood(items []Item) map[string]Item {
-    result := make(map[string]Item, len(items))  // Single allocation
-    for _, item := range items {
-        result[item.ID] = item
-    }
-    return result
-}
-```
-
-### String Building
-
-```go
-package optimize
-
-import (
-    "strings"
-)
-
-// Bad: String concatenation creates many allocations
-func buildStringBad(parts []string) string {
-    result := ""
-    for _, part := range parts {
-        result += part  // New string each iteration
-    }
-    return result
-}
-
-// Good: strings.Builder
-func buildStringGood(parts []string) string {
-    var builder strings.Builder
-
-    // Pre-calculate size
-    size := 0
-    for _, part := range parts {
-        size += len(part)
-    }
-    builder.Grow(size)
-
-    for _, part := range parts {
-        builder.WriteString(part)
-    }
-    return builder.String()
-}
-
-// Good: strings.Join for simple cases
-func buildStringJoin(parts []string) string {
-    return strings.Join(parts, "")
-}
-```
-
-### Avoiding Unnecessary Copies
-
-```go
-package optimize
-
-import (
-    "unsafe"
-)
-
-// Avoid copying large structs
-type LargeStruct struct {
-    data [1000]byte
-}
-
-// Bad: Copies entire struct
-func processLargeBad(s LargeStruct) {
-    _ = s.data[0]
-}
-
-// Good: Pass pointer
-func processLargeGood(s *LargeStruct) {
-    _ = s.data[0]
-}
-
-// String to bytes without copy (read-only, unsafe)
-func stringToBytes(s string) []byte {
-    return unsafe.Slice(unsafe.StringData(s), len(s))
-}
-
-// Bytes to string without copy (use carefully)
-func bytesToString(b []byte) string {
-    return unsafe.String(unsafe.SliceData(b), len(b))
-}
-
-// Safe version when modification is needed
-func stringToBytesSafe(s string) []byte {
-    return []byte(s)  // Copies data
-}
-```
-
-## Memory Profiling
-
-### Runtime Memory Stats
-
-```go
-package memory
-
-import (
-    "fmt"
-    "runtime"
-)
-
-func PrintMemStats() {
-    var m runtime.MemStats
-    runtime.ReadMemStats(&m)
-
-    fmt.Printf("Alloc = %v MiB\n", bToMb(m.Alloc))
-    fmt.Printf("TotalAlloc = %v MiB\n", bToMb(m.TotalAlloc))
-    fmt.Printf("Sys = %v MiB\n", bToMb(m.Sys))
-    fmt.Printf("NumGC = %v\n", m.NumGC)
-    fmt.Printf("HeapAlloc = %v MiB\n", bToMb(m.HeapAlloc))
-    fmt.Printf("HeapSys = %v MiB\n", bToMb(m.HeapSys))
-    fmt.Printf("HeapIdle = %v MiB\n", bToMb(m.HeapIdle))
-    fmt.Printf("HeapInuse = %v MiB\n", bToMb(m.HeapInuse))
-    fmt.Printf("HeapReleased = %v MiB\n", bToMb(m.HeapReleased))
-    fmt.Printf("HeapObjects = %v\n", m.HeapObjects)
-    fmt.Printf("StackInuse = %v MiB\n", bToMb(m.StackInuse))
-    fmt.Printf("StackSys = %v MiB\n", bToMb(m.StackSys))
-}
-
-func bToMb(b uint64) uint64 {
-    return b / 1024 / 1024
-}
-
-// Memory tracker
-type MemoryTracker struct {
-    baseline runtime.MemStats
-}
-
-func NewMemoryTracker() *MemoryTracker {
-    var m runtime.MemStats
-    runtime.GC()
-    runtime.ReadMemStats(&m)
-    return &MemoryTracker{baseline: m}
-}
-
-func (t *MemoryTracker) Report() {
-    var m runtime.MemStats
-    runtime.GC()
-    runtime.ReadMemStats(&m)
-
-    fmt.Printf("Memory change:\n")
-    fmt.Printf("  Alloc: %+d bytes\n", int64(m.Alloc)-int64(t.baseline.Alloc))
-    fmt.Printf("  TotalAlloc: %+d bytes\n", int64(m.TotalAlloc)-int64(t.baseline.TotalAlloc))
-    fmt.Printf("  NumGC: %+d\n", m.NumGC-t.baseline.NumGC)
-    fmt.Printf("  HeapObjects: %+d\n", int64(m.HeapObjects)-int64(t.baseline.HeapObjects))
-}
-```
-
-### Memory-Efficient Data Structures
-
-```go
-package optimize
-
-// Use smaller integer types when appropriate
-type CompactStruct struct {
-    ID     uint32    // 4 bytes instead of 8 for int
-    Count  uint16    // 2 bytes when values are small
-    Active bool      // 1 byte
-    _      [1]byte   // Padding for alignment
-}
-
-// Struct field ordering for better packing
-type BadLayout struct {
-    a bool    // 1 byte + 7 padding
-    b int64   // 8 bytes
-    c bool    // 1 byte + 7 padding
-}  // Total: 24 bytes
-
-type GoodLayout struct {
-    b int64   // 8 bytes
-    a bool    // 1 byte
-    c bool    // 1 byte + 6 padding
-}  // Total: 16 bytes
-
-// Use bit fields for flags
-type Flags uint8
-
-const (
-    FlagActive   Flags = 1 << iota  // 1
-    FlagVerified                     // 2
-    FlagAdmin                        // 4
-    FlagDeleted                      // 8
-)
-
-func (f Flags) IsActive() bool   { return f&FlagActive != 0 }
-func (f *Flags) SetActive()      { *f |= FlagActive }
-func (f *Flags) ClearActive()    { *f &^= FlagActive }
-```
-
-### Arena Allocation (Go 1.20+)
-
-```go
-//go:build goexperiment.arenas
-
-package arena
-
-import "arena"
-
-func processWithArena(data [][]byte) []string {
-    a := arena.NewArena()
-    defer a.Free()
-
-    // Allocate from arena
-    results := arena.MakeSlice[string](a, 0, len(data))
-
-    for _, d := range data {
-        // Clone allocates in arena
-        s := arena.Clone(string(d))
-        results = append(results, s)
-    }
-
-    // Clone results out of arena before freeing
-    return arena.Clone(results)
-}
-```
-
-## GC Tuning
-
-### GOGC Environment Variable
-
-```go
-package main
-
-import (
-    "os"
-    "runtime/debug"
-)
-
-func init() {
-    // Set GC percentage (default is 100)
-    // Higher = less frequent GC, more memory usage
-    // Lower = more frequent GC, less memory usage
-    debug.SetGCPercent(200)
-
-    // Or via environment variable
-    // GOGC=200 ./myapp
-
-    // Disable GC (use carefully)
-    // debug.SetGCPercent(-1)
-}
-
-// Memory limit (Go 1.19+)
-func setMemoryLimit() {
-    // Set soft memory limit to 4GB
-    debug.SetMemoryLimit(4 * 1024 * 1024 * 1024)
-
-    // Or via environment variable
-    // GOMEMLIMIT=4GiB ./myapp
-}
-```
-
-### GC Pacing
-
-```go
-package gc
-
-import (
-    "runtime"
-    "runtime/debug"
-    "time"
-)
-
-// Force GC at specific points
-func processLargeDataset(data []byte) {
-    // Process data
-    processData(data)
-
-    // Release data reference
-    data = nil
-
-    // Suggest GC to reclaim memory
-    runtime.GC()
-}
-
-// Monitor GC
-func monitorGC() {
-    var stats debug.GCStats
-    var lastNumGC uint32
-
-    for {
-        debug.ReadGCStats(&stats)
-
-        if uint32(stats.NumGC) > lastNumGC {
-            lastNumGC = uint32(stats.NumGC)
-            fmt.Printf("GC #%d: pause=%v\n", lastNumGC, stats.Pause[0])
-        }
-
-        time.Sleep(time.Second)
-    }
-}
-
-// GC percentage calculator
-func calculateOptimalGOGC(targetPause time.Duration, heapSize uint64) int {
-    // This is a simplified heuristic
-    // Real tuning requires benchmarking your specific workload
-
-    // Lower heap = faster GC = lower pause
-    // Higher GOGC = less frequent GC = higher peak memory
-
-    var m runtime.MemStats
-    runtime.ReadMemStats(&m)
-
-    // Current live heap
-    liveHeap := m.HeapAlloc
-
-    // If heap is small, we can afford more frequent GC
-    if liveHeap < 100*1024*1024 { // < 100MB
-        return 50
-    }
-
-    // For large heaps, reduce GC frequency
-    return 200
-}
-```
-
-## Summary
-
-Memory optimization in Go requires understanding:
-
-1. **Stack vs Heap**: Know when allocations escape to heap
-2. **Escape Analysis**: Use compiler flags to understand allocation decisions
-3. **Object Pools**: Reuse allocations with sync.Pool
-4. **Pre-allocation**: Size slices and maps appropriately
-5. **String Building**: Use strings.Builder for concatenation
-6. **Struct Layout**: Order fields for better memory packing
-7. **GC Tuning**: Adjust GOGC and GOMEMLIMIT for your workload
-
-Key optimization strategies:
-- Return values instead of pointers when possible
-- Use value receivers for small structs
-- Pre-allocate collections with known sizes
-- Pool frequently allocated objects
-- Avoid interface{} when types are known
-- Profile before optimizing
-
-## Questions to Consider
-
-1. How do you identify allocation hot spots in your application?
-2. When is it worth using sync.Pool versus regular allocation?
-3. How do you balance GC pause times with memory usage?
-4. What is your strategy for struct field ordering?
-5. How do you handle memory-sensitive operations in production?
+It suits data with many repeats, such as region names, tags or hostnames in millions of log records. Interned values that are no longer used are freed by the GC.
+
+## Questions interviewers ask
+
+- **How does Go decide whether a value goes on the stack or the heap?** Escape analysis at compile time: if a reference might outlive the function, the value goes on the heap.
+- **How do you see escape decisions?** `go build -gcflags=-m`, or `-m -m` for reasons.
+- **Is returning a pointer faster than returning a value?** Often not. The pointer can force a heap allocation and GC work; a small value is copied on the stack.
+- **Name reasons a value escapes.** Its address outlives the call, it's boxed into an escaping interface, it's captured by a long-lived closure or goroutine, or its size is unknown or too big.
+- **How do goroutine stacks grow?** On overflow, the runtime allocates a stack twice the size, copies the frames and fixes up pointers.
+- **How can a garbage-collected program leak memory?** By keeping it reachable: blocked goroutines, unbounded caches, slices of big buffers, unclosed bodies.
+- **What is a weak pointer for?** Referring to an object without keeping it alive, for caches. `weak.Make` arrived in Go 1.24.
+- **Why prefer `AddCleanup` over `SetFinalizer`?** It can't resurrect the object, works with cycles, and allows several cleanups per object.
