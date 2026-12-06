@@ -61,6 +61,12 @@
   lessons:
     - kth-largest-element
     - merge-k-sorted-lists
+- id: backtracking
+  title: Backtracking
+  lessons:
+    - subsets
+    - combination-sum
+    - word-search
 - id: patterns
   title: Patterns
   lessons:
