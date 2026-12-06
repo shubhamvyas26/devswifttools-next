@@ -46,7 +46,7 @@ Ask until you could write the test cases. For a library:
 
 - Can a member borrow several books? (Yes, up to 5.)
 - Does the library hold several **copies** of the same title? (Yes.)
-- How long is a loan, and are there fines? (14 days; 10 cents per late day.)
+- How long is a loan, and are there fines? (14 days; ₹10 per late day.)
 - Can members reserve a book that's out? (Not in this version.)
 - Is this one desk or many desks at once? (Several desks, so it must be safe when two act at the same time.)
 
@@ -116,7 +116,7 @@ Expect "what if" questions: reservations, different loan rules for students, a s
 
 1. **Principles**: [SOLID](/learn/lld/solid-principles), and the habits that keep code simple.
 2. **Patterns**: the dozen design patterns that come up in interviews, each shown solving a real change request.
-3. **Designs**: complete worked problems, starting with the [parking lot](/learn/lld/parking-lot), each following the six steps above, with runnable code.
+3. **Designs**: complete worked problems, starting with the [parking lot](/learn/lld/parking-lot) and including the [library system](/learn/lld/library-management) sketched above, each following the six steps above, with runnable code.
 
 ## Questions interviewers ask
 
