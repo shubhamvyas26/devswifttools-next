@@ -62,7 +62,10 @@
 - id: performance
   title: Performance
   lessons:
+    - benchmarking
     - profiling-optimization
+    - optimization
+    - performance-troubleshooting
 - id: testing
   title: Testing and quality
   lessons:
