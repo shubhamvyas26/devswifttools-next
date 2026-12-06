@@ -1,7 +1,6 @@
-- id: javascript
-  title: JavaScript
+- id: fundamentals
+  title: Fundamentals
   lessons:
-    - course-overview
     - what-is-javascript
     - variables-and-data-types
     - operators-and-expressions
@@ -11,17 +10,29 @@
     - arrays-and-iteration
     - strings-and-regular-expressions
     - error-handling
+- id: how-it-works
+  title: How JavaScript works
+  lessons:
     - scope-and-closures
-    - higher-order-functions
     - the-this-keyword
+    - higher-order-functions
+    - destructuring-and-spread
     - prototypes-and-inheritance
     - es6-classes
+- id: async
+  title: Asynchronous JavaScript
+  lessons:
     - event-loop-and-call-stack
     - callbacks-and-callback-hell
     - promises-in-depth
     - async-await-mastery
-    - destructuring-and-spread
+- id: engine
+  title: Engine and performance
+  lessons:
     - javascript-engines
-    - design-patterns
     - performance-optimization
+- id: practice
+  title: In practice
+  lessons:
+    - design-patterns
     - testing-javascript

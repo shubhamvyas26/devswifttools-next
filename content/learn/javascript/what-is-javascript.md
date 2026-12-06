@@ -1,697 +1,97 @@
 ---
-title: What is JavaScript
+title: What JavaScript is
 summary: >-
-  Understanding JavaScript's history, ECMAScript standards, JavaScript engines,
-  and runtime environments
-status: draft
+  JavaScript the language versus the places it runs: engines, browsers and
+  server runtimes, how ECMAScript is standardised every year through
+  TC39's stages, scripts versus modules, strict mode, and how to run code
+  as you follow this course.
+status: published
 updated: '2026-12-06'
-level: intermediate
+level: beginner
 ---
 
-# What is JavaScript
+# What JavaScript is
 
-## The Language That Powers the Modern Web
+A developer copies a helper from a front-end project into a Node.js script and runs it:
 
----
-
-## The Birth of JavaScript
-
-In 1995, Netscape Communications hired Brendan Eich to create a scripting language for their Navigator browser. The goal was to make web pages interactive, allowing developers to add dynamic behavior without server round-trips.
-
-Brendan Eich created the first version of JavaScript in just 10 days. Despite this rushed development, JavaScript introduced several powerful concepts that remain relevant today.
-
-```
-Timeline of JavaScript:
-
-1995: JavaScript created at Netscape (originally called "Mocha", then "LiveScript")
-1996: Microsoft creates JScript for Internet Explorer
-1997: ECMAScript 1 - First standardized specification
-1999: ECMAScript 3 - Regular expressions, try/catch
-2009: ECMAScript 5 - strict mode, JSON, Array methods
-2015: ECMAScript 6 (ES2015) - Classes, modules, arrows, promises
-2016+: Yearly releases with incremental improvements
+```text
+ReferenceError: document is not defined
 ```
 
-The name "JavaScript" was a marketing decision to capitalize on Java's popularity at the time. Despite the name, JavaScript and Java are fundamentally different languages.
+The code is valid JavaScript. It just assumed it was running in a browser. `document`, `window` and `fetch` buttons on a page aren't part of the JavaScript *language*; they're things a browser gives the language. Node gives it different things: `process`, the file system, network servers.
 
----
+That split, between the language and the environment hosting it, explains most of the confusion beginners have about JavaScript. This lesson sorts it out, along with how the language itself changes every year.
 
-## What JavaScript Actually Is
+## The language and its hosts
 
-JavaScript is a:
+| Part | What it is | Examples |
+|---|---|---|
+| **ECMAScript** | The language standard: syntax, types, objects, functions, promises, modules | `let`, `class`, `Array.prototype.map`, `Promise` |
+| **Engine** | A program that runs ECMAScript | V8 (Chrome, Node, Deno), SpiderMonkey (Firefox), JavaScriptCore (Safari, Bun) |
+| **Host / runtime** | Wraps an engine and adds APIs for its world | Browsers add the DOM, `fetch`, `localStorage`; Node adds `fs`, `http`, `process` |
 
-**1. High-Level Language**
-JavaScript abstracts away hardware details. You don't manage memory manually or deal with CPU registers.
+The language has no built-in way to read a file, draw on a screen, or even wait for a timer: `setTimeout` comes from the host. What the language does define is how code runs, including the job queue that makes promises work. The [event loop lesson](/learn/javascript/event-loop-and-call-stack) shows how host and engine cooperate.
 
-```javascript
-// JavaScript handles memory automatically
-const users = [];
-for (let i = 0; i < 1000000; i++) {
-    users.push({ id: i, name: `User ${i}` });
-}
-// Memory is allocated and freed automatically
+`globalThis` is the one name for the global object everywhere. In a browser it's `window`; in Node it isn't, which is why `typeof globalThis.window` prints `undefined` there.
+
+## Where JavaScript runs
+
+- **Browsers**: every web page. The only language browsers run natively, alongside WebAssembly.
+- **Node.js**: servers, command-line tools, build tools. Covered in the [Node.js course](/learn/nodejs).
+- **Deno** and **Bun**: newer server runtimes with built-in TypeScript, testing and tooling.
+- **Elsewhere**: desktop apps (Electron), mobile (React Native), edge functions, databases and editors that embed an engine.
+
+## How the language changes
+
+ECMAScript is standardised by a committee called **TC39**, made up of browser vendors, companies and invited experts. A new edition is published every June: ES2015 (the big one, often called ES6), then ES2016, ES2017, and so on to ES2026.
+
+Each feature goes through stages:
+
+| Stage | Meaning |
+|---|---|
+| 0–1 | An idea, then a proposal with a champion |
+| 2 | The design is chosen; details are being worked out |
+| 2.7 | The spec text is complete; tests are being written |
+| 3 | Recommended for implementation; engines start shipping it |
+| 4 | Finished: two engines ship it, and it joins the next edition |
+
+So a feature often works in Node and browsers before the edition that contains it is published. Temporal and `using` declarations, for example, reached stage 4 in 2026 and already ship in Node 26, but are slated for the ES2027 edition. This course tags recent features with their edition, and notes where support differs.
+
+Old features are never removed, because removing one would break existing websites. That's why JavaScript keeps its quirks, like `typeof null === "object"`, and why "don't use that part" is common advice.
+
+## Scripts, modules and strict mode
+
+JavaScript code is loaded either as a classic **script** or as a **module**:
+
+| | Script | Module |
+|---|---|---|
+| Loaded by | `<script src>`, `node file.js` (by default) | `<script type="module">`, `.mjs` files, `"type": "module"` in `package.json` |
+| `import`/`export` | No | Yes |
+| Strict mode | Only with `"use strict"` | Always |
+| Top-level variables | Can become globals | Local to the module |
+
+**Strict mode** turns silent mistakes into errors. In a script, assigning to an undeclared name quietly creates a global variable; in a module it throws:
+
+```js
+x = 5; // in a module: ReferenceError: x is not defined
 ```
 
-**2. Dynamic Language**
-Types are determined at runtime, not compile time.
+Write modules. Modern tools and runtimes default to them, and the [modules lesson](/learn/javascript/modules) covers them in depth.
 
-```javascript
-let value = 42;        // value is a number
-value = "hello";       // now value is a string
-value = [1, 2, 3];     // now value is an array
-value = { x: 1 };      // now value is an object
-```
+## Running code as you learn
 
-**3. Interpreted/JIT-Compiled Language**
-Modern JavaScript engines compile code just-in-time for performance while maintaining the flexibility of interpretation.
+- **Browser console**: open developer tools (F12), type code, press Enter. Good for quick experiments with the DOM.
+- **Node**: save a file as `example.mjs` and run `node example.mjs`. Use a current LTS release; examples here were checked on Node 26.
+- **An online playground** works too, as long as it uses a current engine.
 
-```javascript
-// This code is compiled to machine code by the engine
-function hotFunction(n) {
-    let sum = 0;
-    for (let i = 0; i < n; i++) {
-        sum += i;
-    }
-    return sum;
-}
+A word on TypeScript: it's JavaScript with type annotations, checked before running and removed afterwards. Everything in this course applies to it, and Node 23.6+ can run `.ts` files directly by stripping the types.
 
-// Called many times, the engine optimizes it
-for (let i = 0; i < 10000; i++) {
-    hotFunction(1000);
-}
-```
+## Questions interviewers ask
 
-**4. Multi-Paradigm Language**
-JavaScript supports multiple programming styles.
-
-```javascript
-// Procedural
-function processData(data) {
-    let result = [];
-    for (let item of data) {
-        result.push(item * 2);
-    }
-    return result;
-}
-
-// Object-Oriented
-class Calculator {
-    constructor() {
-        this.result = 0;
-    }
-
-    add(n) {
-        this.result += n;
-        return this;
-    }
-}
-
-// Functional
-const double = x => x * 2;
-const doubled = [1, 2, 3].map(double);
-```
-
-**5. Prototype-Based Language**
-Objects inherit directly from other objects, not from classes (though class syntax exists as syntactic sugar).
-
-```javascript
-const animal = {
-    speak() {
-        console.log(`${this.name} makes a sound`);
-    }
-};
-
-const dog = Object.create(animal);
-dog.name = "Rex";
-dog.speak(); // "Rex makes a sound"
-```
-
----
-
-## ECMAScript: The Standard
-
-ECMAScript is the official standard that defines JavaScript. The standard is maintained by TC39 (Technical Committee 39) at ECMA International.
-
-```
-ECMAScript vs JavaScript:
-
-┌─────────────────────────────────────────────────────────┐
-│                     ECMAScript                          │
-│              (The Language Specification)               │
-│                                                         │
-│   Defines: syntax, types, statements, operators,       │
-│            objects, functions, etc.                     │
-└─────────────────────────────────────────────────────────┘
-                            │
-                            ▼
-    ┌───────────────────────┼───────────────────────┐
-    │                       │                       │
-    ▼                       ▼                       ▼
-┌─────────┐           ┌─────────┐            ┌─────────┐
-│JavaScript│          │  JScript │           │ActionScript│
-│(Browsers,│          │   (IE)   │           │  (Flash)   │
-│ Node.js) │          │(obsolete)│           │ (obsolete) │
-└─────────┘           └─────────┘            └─────────┘
-```
-
-### Key ECMAScript Versions
-
-**ES5 (2009)** - Foundation for modern JavaScript:
-```javascript
-"use strict";
-
-// Array methods
-[1, 2, 3].forEach(function(item) {
-    console.log(item);
-});
-
-// JSON built-in
-const json = JSON.stringify({ name: "John" });
-
-// Object methods
-Object.keys({ a: 1, b: 2 }); // ["a", "b"]
-```
-
-**ES6/ES2015** - The biggest update:
-```javascript
-// Arrow functions
-const add = (a, b) => a + b;
-
-// Classes
-class Person {
-    constructor(name) {
-        this.name = name;
-    }
-}
-
-// Template literals
-const greeting = `Hello, ${name}!`;
-
-// Destructuring
-const { x, y } = point;
-const [first, second] = array;
-
-// let and const
-let mutable = 1;
-const immutable = 2;
-
-// Promises
-fetch(url).then(response => response.json());
-
-// Modules
-import { something } from './module.js';
-export const value = 42;
-```
-
-**ES2017+** - Incremental improvements:
-```javascript
-// async/await (ES2017)
-async function fetchData() {
-    const response = await fetch(url);
-    return response.json();
-}
-
-// Object spread (ES2018)
-const merged = { ...obj1, ...obj2 };
-
-// Optional chaining (ES2020)
-const value = obj?.nested?.property;
-
-// Nullish coalescing (ES2020)
-const result = value ?? 'default';
-
-// Private class fields (ES2022)
-class Counter {
-    #count = 0;
-    increment() { this.#count++; }
-}
-```
-
----
-
-## JavaScript Engines
-
-A JavaScript engine is a program that executes JavaScript code. Different browsers and platforms use different engines.
-
-```
-Major JavaScript Engines:
-
-┌─────────────────────────────────────────────────────────┐
-│                         V8                               │
-│   Developer: Google                                      │
-│   Used in: Chrome, Node.js, Edge, Electron              │
-│   Written in: C++                                        │
-│   Features: JIT compilation, hidden classes,             │
-│             inline caching                               │
-└─────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────┐
-│                    SpiderMonkey                          │
-│   Developer: Mozilla                                     │
-│   Used in: Firefox                                       │
-│   Written in: C++, Rust                                  │
-│   Features: First JS engine ever, IonMonkey JIT         │
-└─────────────────────────────────────────────────────────┘
-
-┌─────────────────────────────────────────────────────────┐
-│                   JavaScriptCore                         │
-│   Developer: Apple                                       │
-│   Used in: Safari, iOS browsers                          │
-│   Written in: C++                                        │
-│   Features: FTL JIT, concurrent GC                      │
-└─────────────────────────────────────────────────────────┘
-```
-
-### How Engines Execute Code
-
-```
-JavaScript Execution Pipeline:
-
-Source Code
-     │
-     ▼
-┌─────────────┐
-│   Parser    │  → Reads code, creates tokens
-└─────────────┘
-     │
-     ▼
-┌─────────────┐
-│    AST      │  → Abstract Syntax Tree
-└─────────────┘
-     │
-     ▼
-┌─────────────┐
-│ Interpreter │  → Quick execution (Ignition in V8)
-└─────────────┘
-     │
-     ▼ (hot code)
-┌─────────────┐
-│ JIT Compiler│  → Optimized machine code (TurboFan in V8)
-└─────────────┘
-     │
-     ▼
-  Execution
-```
-
-```javascript
-// Example: What the engine sees
-
-// Your code:
-function add(a, b) {
-    return a + b;
-}
-
-// AST (simplified):
-{
-    type: "FunctionDeclaration",
-    name: "add",
-    params: ["a", "b"],
-    body: {
-        type: "ReturnStatement",
-        argument: {
-            type: "BinaryExpression",
-            operator: "+",
-            left: { type: "Identifier", name: "a" },
-            right: { type: "Identifier", name: "b" }
-        }
-    }
-}
-```
-
----
-
-## Runtime Environments
-
-JavaScript needs more than just an engine to be useful. Runtime environments provide APIs for interacting with the outside world.
-
-### Browser Runtime
-
-```
-Browser Runtime Environment:
-
-┌─────────────────────────────────────────────────────────┐
-│                    Your JavaScript                       │
-├─────────────────────────────────────────────────────────┤
-│           JavaScript Engine (V8, SpiderMonkey)          │
-├─────────────────────────────────────────────────────────┤
-│                      Web APIs                            │
-│   ┌─────────┐ ┌─────────┐ ┌─────────┐ ┌─────────┐      │
-│   │   DOM   │ │  Fetch  │ │ Timers  │ │ Storage │      │
-│   └─────────┘ └─────────┘ └─────────┘ └─────────┘      │
-│   ┌─────────┐ ┌─────────┐ ┌─────────┐ ┌─────────┐      │
-│   │  Canvas │ │ WebGL   │ │Web Audio│ │WebSocket│      │
-│   └─────────┘ └─────────┘ └─────────┘ └─────────┘      │
-├─────────────────────────────────────────────────────────┤
-│                Event Loop / Task Queue                   │
-└─────────────────────────────────────────────────────────┘
-```
-
-```javascript
-// Browser-specific APIs
-document.getElementById('app');           // DOM
-fetch('https://api.example.com');        // Network
-localStorage.setItem('key', 'value');    // Storage
-new WebSocket('wss://socket.example.com'); // Real-time
-navigator.geolocation.getCurrentPosition(); // Device
-```
-
-### Node.js Runtime
-
-```
-Node.js Runtime Environment:
-
-┌─────────────────────────────────────────────────────────┐
-│                    Your JavaScript                       │
-├─────────────────────────────────────────────────────────┤
-│                    V8 Engine                             │
-├─────────────────────────────────────────────────────────┤
-│                   Node.js APIs                           │
-│   ┌─────────┐ ┌─────────┐ ┌─────────┐ ┌─────────┐      │
-│   │   fs    │ │   http  │ │  path   │ │  crypto │      │
-│   └─────────┘ └─────────┘ └─────────┘ └─────────┘      │
-│   ┌─────────┐ ┌─────────┐ ┌─────────┐ ┌─────────┐      │
-│   │ process │ │  Buffer │ │ stream  │ │  child  │      │
-│   └─────────┘ └─────────┘ └─────────┘ └─────────┘      │
-├─────────────────────────────────────────────────────────┤
-│                    libuv (Event Loop)                    │
-└─────────────────────────────────────────────────────────┘
-```
-
-```javascript
-// Node.js-specific APIs
-const fs = require('fs');
-fs.readFileSync('./file.txt');           // File system
-
-const http = require('http');
-http.createServer((req, res) => {});     // HTTP server
-
-process.env.NODE_ENV;                     // Environment
-Buffer.from('Hello');                     // Binary data
-```
-
-### Other Runtimes
-
-```javascript
-// Deno - Secure runtime by Node.js creator
-Deno.readTextFile('./file.txt');
-
-// Bun - Fast JavaScript runtime
-Bun.file('./file.txt').text();
-
-// React Native - Mobile apps
-import { View, Text } from 'react-native';
-
-// Electron - Desktop apps
-const { app, BrowserWindow } = require('electron');
-```
-
----
-
-## JavaScript's Unique Characteristics
-
-### Single-Threaded with Concurrency
-
-JavaScript runs on a single thread but handles concurrency through the event loop.
-
-```javascript
-console.log('1');
-
-setTimeout(() => {
-    console.log('2');
-}, 0);
-
-console.log('3');
-
-// Output: 1, 3, 2
-// Even with 0ms delay, setTimeout is asynchronous
-```
-
-### First-Class Functions
-
-Functions are values that can be passed around like any other data.
-
-```javascript
-// Functions as values
-const greet = function(name) {
-    return `Hello, ${name}!`;
-};
-
-// Functions as arguments
-function execute(fn, value) {
-    return fn(value);
-}
-
-execute(greet, 'World'); // "Hello, World!"
-
-// Functions returning functions
-function multiplier(factor) {
-    return function(number) {
-        return number * factor;
-    };
-}
-
-const double = multiplier(2);
-double(5); // 10
-```
-
-### Prototype-Based Inheritance
-
-Objects inherit directly from other objects.
-
-```javascript
-// Creating inheritance
-const parent = {
-    greet() {
-        return `Hello, I'm ${this.name}`;
-    }
-};
-
-const child = Object.create(parent);
-child.name = 'Alice';
-child.greet(); // "Hello, I'm Alice"
-
-// Checking the prototype chain
-Object.getPrototypeOf(child) === parent; // true
-```
-
-### Dynamic Typing
-
-Types are checked at runtime.
-
-```javascript
-function process(value) {
-    // Type checking at runtime
-    if (typeof value === 'string') {
-        return value.toUpperCase();
-    } else if (typeof value === 'number') {
-        return value * 2;
-    } else if (Array.isArray(value)) {
-        return value.length;
-    }
-    return null;
-}
-
-process('hello');  // "HELLO"
-process(21);       // 42
-process([1,2,3]);  // 3
-```
-
----
-
-## Your First JavaScript Program
-
-### In the Browser
-
-```html
-<!DOCTYPE html>
-<html>
-<head>
-    <title>First JavaScript</title>
-</head>
-<body>
-    <h1 id="greeting"></h1>
-
-    <script>
-        // This JavaScript runs in the browser
-        const name = 'World';
-        const greeting = `Hello, ${name}!`;
-
-        // Manipulate the DOM
-        document.getElementById('greeting').textContent = greeting;
-
-        // Log to console
-        console.log('Script executed!');
-        console.log('Page title:', document.title);
-    </script>
-</body>
-</html>
-```
-
-### In the Browser Console
-
-Press F12 (or Cmd+Option+I on Mac) to open DevTools, then:
-
-```javascript
-// Try these in the console
-console.log('Hello from the console!');
-
-// Basic math
-2 + 2
-
-// Variables
-let x = 10;
-x * 2
-
-// Objects
-const person = { name: 'John', age: 30 };
-person.name
-
-// Functions
-function square(n) { return n * n; }
-square(5)
-
-// Arrays
-const numbers = [1, 2, 3, 4, 5];
-numbers.map(n => n * 2)
-
-// DOM interaction
-document.body.style.backgroundColor = 'lightblue';
-```
-
-### In Node.js
-
-```javascript
-// hello.js
-console.log('Hello from Node.js!');
-
-// Node.js provides process object
-console.log('Node version:', process.version);
-console.log('Current directory:', process.cwd());
-console.log('Arguments:', process.argv);
-
-// Environment variables
-console.log('PATH:', process.env.PATH);
-```
-
-Run it:
-```bash
-node hello.js
-```
-
----
-
-## JavaScript Syntax Basics
-
-### Statements and Expressions
-
-```javascript
-// Statements - perform actions
-let x = 5;              // Declaration statement
-if (x > 0) { }          // Control flow statement
-function foo() { }      // Function declaration statement
-
-// Expressions - produce values
-5 + 3                   // Arithmetic expression
-x > 0                   // Boolean expression
-x = 10                  // Assignment expression (also statement)
-foo()                   // Function call expression
-
-// Expression statements
-x++;                    // Expression used as statement
-console.log('Hi');      // Expression used as statement
-```
-
-### Semicolons
-
-```javascript
-// Explicit semicolons (recommended)
-const a = 1;
-const b = 2;
-
-// Automatic Semicolon Insertion (ASI)
-const c = 1
-const d = 2
-
-// But ASI can cause problems:
-function getValue() {
-    return
-    {
-        value: 42
-    }
-}
-getValue(); // undefined, not { value: 42 }!
-
-// Because it's interpreted as:
-function getValue() {
-    return;  // ASI inserts semicolon here!
-    {
-        value: 42
-    };
-}
-```
-
-### Comments
-
-```javascript
-// Single-line comment
-
-/*
-   Multi-line
-   comment
-*/
-
-/**
- * JSDoc comment
- * @param {string} name - The name to greet
- * @returns {string} The greeting message
- */
-function greet(name) {
-    return `Hello, ${name}!`;
-}
-```
-
----
-
-## Summary
-
-JavaScript is:
-- A high-level, dynamic, multi-paradigm programming language
-- Standardized as ECMAScript, with yearly updates
-- Executed by engines like V8, SpiderMonkey, and JavaScriptCore
-- Runs in multiple environments: browsers, Node.js, Deno, Bun, and more
-- Single-threaded with event-driven concurrency
-- Prototype-based with first-class functions
-
-Key concepts to remember:
-- ECMAScript is the standard, JavaScript is the implementation
-- JavaScript engines compile and optimize your code
-- Runtime environments provide APIs beyond the language itself
-- JavaScript's flexibility enables multiple programming paradigms
-
----
-
-## Questions to Think About
-
-1. **Why is JavaScript single-threaded, and how does it handle concurrent operations?**
-
-JavaScript uses a single thread for executing code but relies on the event loop and Web APIs (in browsers) or libuv (in Node.js) to handle asynchronous operations. This model simplifies programming by avoiding thread synchronization issues while still enabling efficient I/O handling.
-
-2. **What's the difference between JavaScript and ECMAScript?**
-
-ECMAScript is the specification that defines the language syntax, types, and behavior. JavaScript is the most popular implementation of ECMAScript. Other implementations existed (like JScript and ActionScript), but JavaScript is now synonymous with ECMAScript.
-
-3. **Why do different browsers sometimes behave differently with JavaScript?**
-
-Each browser uses a different JavaScript engine (V8 in Chrome, SpiderMonkey in Firefox, JavaScriptCore in Safari). While they all implement ECMAScript, there can be differences in how quickly they adopt new features, how they handle edge cases, and their performance characteristics.
-
-4. **How does JavaScript's dynamic typing differ from static typing?**
-
-In dynamic typing, types are checked at runtime. A variable can hold any type of value, and type errors only appear when code runs. In static typing (like TypeScript), types are checked at compile time, catching errors before the code runs.
-
-5. **Why is understanding JavaScript internals important?**
-
-Understanding how engines parse, compile, and optimize code helps you write more performant applications. Knowing how the event loop works prevents common bugs with asynchronous code. Understanding prototypes explains JavaScript's inheritance model.
-
----
-
-*Next: Part 2 - Variables and Data Types, where we explore let, const, var, primitives, and type coercion.*
+- **What's the difference between JavaScript and ECMAScript?** ECMAScript is the language standard; JavaScript is the common name for the language and its implementations.
+- **Is `setTimeout` part of JavaScript?** No. It's provided by the host environment: browsers and Node.
+- **What is V8?** Google's JavaScript engine, used by Chrome, Node.js and Deno.
+- **How does a new feature get into JavaScript?** Through TC39's stages; at stage 4 it joins the next yearly edition.
+- **Why does JavaScript keep its old quirks?** Removing anything would break existing websites, so the language only adds.
+- **What does strict mode change?** It turns silent errors into thrown errors, such as assigning to undeclared variables. Modules are always strict.
+- **What is `globalThis`?** The standard name for the global object in every environment.

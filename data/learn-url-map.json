@@ -453,7 +453,7 @@
  },
  "/blogs/programming-languages/javascript/00-course-overview": {
   "subject": "javascript",
-  "slug": "course-overview"
+  "slug": "what-is-javascript"
  },
  "/blogs/programming-languages/javascript/01-what-is-javascript": {
   "subject": "javascript",
@@ -905,7 +905,7 @@
  },
  "/blogs/Programming/JavaScript/00-course-overview": {
   "subject": "javascript",
-  "slug": "course-overview"
+  "slug": "what-is-javascript"
  },
  "/blogs/Programming/JavaScript/01-what-is-javascript": {
   "subject": "javascript",
