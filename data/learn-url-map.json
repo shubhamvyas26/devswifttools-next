@@ -725,23 +725,23 @@
  },
  "/blogs/software-design/principles/01-solid-principles-complete-guide": {
   "subject": "lld",
-  "slug": "solid-principles-complete-guide"
+  "slug": "solid-principles"
  },
  "/blogs/software-design/principles/02-kiss-principle-complete-guide": {
   "subject": "lld",
-  "slug": "kiss-principle-complete-guide"
+  "slug": "kiss-dry-yagni"
  },
  "/blogs/software-design/principles/03-dry-principle-complete-guide": {
   "subject": "lld",
-  "slug": "dry-principle-complete-guide"
+  "slug": "kiss-dry-yagni"
  },
  "/blogs/software-design/principles/04-yagni-principle-complete-guide": {
   "subject": "lld",
-  "slug": "yagni-principle-complete-guide"
+  "slug": "kiss-dry-yagni"
  },
  "/blogs/software-design/principles/05-oop-principles-complete-guide": {
   "subject": "lld",
-  "slug": "oop-principles-complete-guide"
+  "slug": "oop-basics"
  },
  "/blogs/system-design/case-studies/42-system-design-case-studies": {
   "subject": "system-design",
@@ -1461,23 +1461,23 @@
  },
  "/blogs/lLD/design_principal/01-solid-principles-complete-guide": {
   "subject": "lld",
-  "slug": "solid-principles-complete-guide"
+  "slug": "solid-principles"
  },
  "/blogs/lLD/design_principal/02-kiss-principle-complete-guide": {
   "subject": "lld",
-  "slug": "kiss-principle-complete-guide"
+  "slug": "kiss-dry-yagni"
  },
  "/blogs/lLD/design_principal/03-dry-principle-complete-guide": {
   "subject": "lld",
-  "slug": "dry-principle-complete-guide"
+  "slug": "kiss-dry-yagni"
  },
  "/blogs/lLD/design_principal/04-yagni-principle-complete-guide": {
   "subject": "lld",
-  "slug": "yagni-principle-complete-guide"
+  "slug": "kiss-dry-yagni"
  },
  "/blogs/lLD/design_principal/05-oop-principles-complete-guide": {
   "subject": "lld",
-  "slug": "oop-principles-complete-guide"
+  "slug": "oop-basics"
  },
  "/blogs/lLD/design_principal/06-go-interfaces-deep-dive": {
   "subject": "go",

@@ -5,12 +5,9 @@
 - id: principles
   title: Principles
   lessons:
+    - oop-basics
     - solid-principles
-    - solid-principles-complete-guide
-    - kiss-principle-complete-guide
-    - dry-principle-complete-guide
-    - yagni-principle-complete-guide
-    - oop-principles-complete-guide
+    - kiss-dry-yagni
 - id: creational-patterns
   title: Patterns for creating objects
   lessons:
