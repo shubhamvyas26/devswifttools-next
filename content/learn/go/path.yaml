@@ -1,31 +1,55 @@
-- id: core
-  title: Language core
+- id: fundamentals
+  title: Fundamentals
   lessons:
+    - introduction-to-go
+    - project-structure
+    - variables-and-constants
+    - data-types
+    - operators
+    - control-structures
+    - functions
+    - arrays-slices-maps
     - pointers
-    - error-handling
+    - structs
     - interfaces
+    - error-handling
+- id: intermediate
+  title: Intermediate Go
+  lessons:
     - generics
+- id: advanced
+  title: Advanced Go
+  lessons:
     - reflection
+    - memory-management
 - id: concurrency
   title: Concurrency
   lessons:
     - go-concurrency
+    - go-scheduler
     - goroutine-communication
     - sync-package
-    - context-package
     - concurrency-patterns
     - goroutine-leaks
-- id: runtime
-  title: Runtime
+    - context-package
+- id: memory
+  title: Memory and garbage collection
   lessons:
-    - go-scheduler
-    - memory-management
     - garbage-collector
+- id: backend
+  title: Networking and backend
+  lessons:
+    - grpc-protobuf
+- id: performance
+  title: Performance
+  lessons:
     - profiling-optimization
-- id: production
-  title: Go in production
+- id: testing
+  title: Testing and quality
   lessons:
     - testing-strategies
-    - grpc-protobuf
+- id: production
+  title: Production
+  lessons:
     - metrics-instrumentation
     - distributed-tracing

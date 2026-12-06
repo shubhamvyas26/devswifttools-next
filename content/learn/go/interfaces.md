@@ -1,5 +1,5 @@
 ---
-title: Interfaces in Go
+title: Methods and interfaces
 summary: >-
   A Go type satisfies an interface just by having the right methods, with no
   "implements" anywhere. How that changes the way you design code, how
@@ -9,11 +9,32 @@ updated: '2026-12-06'
 level: intermediate
 ---
 
-# Interfaces in Go
+# Methods and interfaces
 
 You want to unit test a function that sends email. In Java you'd find the `EmailSender` interface the library declared, mock it, and move on. In Go the library gave you a concrete `*smtp.Client` and no interface at all. That isn't an oversight. In Go, you write the interface yourself, in your own package, with only the one method you call, and the library's type satisfies it without ever knowing your interface exists.
 
 That one rule, implicit satisfaction, is most of what's different about Go interfaces. The rest of this lesson is what follows from it.
+
+## Methods first
+
+A method is a function with a receiver, written before its name. It attaches behaviour to a type:
+
+```go
+type Rect struct{ W, H float64 }
+
+func (r Rect) Area() float64    { return r.W * r.H } // value receiver: works on a copy
+func (r *Rect) Scale(f float64) { r.W *= f; r.H *= f } // pointer receiver: changes the original
+
+r := Rect{2, 3}
+r.Scale(2)        // Go takes &r for you
+fmt.Println(r.Area()) // 24
+```
+
+You can declare methods on any type defined in the same package, not only structs: `type Celsius float64` can have a `String()` method. You can't add methods to a type from another package, such as `int` or `time.Time`; define your own type around it instead.
+
+A value receiver gets a copy, so it suits small types that the method only reads. A pointer receiver can change the value and avoids copying a big struct. If any method needs a pointer receiver, give all the type's methods pointer receivers, so nobody calls a method on a copy by accident. The receiver choice also decides which interfaces the type satisfies, covered at the end of this lesson.
+
+A method can be used as a value, too. `r.Area` is a function bound to `r`, ready to pass wherever a `func() float64` is expected.
 
 ## Satisfied by method set, not by declaration
 
