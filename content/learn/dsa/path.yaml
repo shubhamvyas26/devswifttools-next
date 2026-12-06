@@ -67,6 +67,13 @@
     - subsets
     - combination-sum
     - word-search
+- id: graphs
+  title: Graphs
+  lessons:
+    - number-of-islands
+    - clone-graph
+    - course-schedule
+    - network-delay-time
 - id: patterns
   title: Patterns
   lessons:
