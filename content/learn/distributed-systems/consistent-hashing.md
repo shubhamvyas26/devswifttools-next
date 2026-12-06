@@ -27,64 +27,219 @@ When a server joins, it takes over only the keys between itself and its predeces
 
 ![Flowchart: adding node D at position 60 moves only keys 41 to 60 from C to D, about a fifth of the keys in this example, while everything else stays; with 200 virtual nodes per server D takes small slices from every server; by comparison, going from 3 to 4 servers with hash mod N moves about 75% of keys](/diagrams/consistent-hashing/add-node.svg)
 
-Lookup is a binary search over the sorted positions:
+Lookup is a binary search over the sorted positions. The code below also places each server at many points (virtual nodes, explained in the next section). The tests spread 10,000 keys over three servers with 100 points each, check no server gets wildly more than its share, then add a fourth server and check that every key that moved went to the new server, and that only about a quarter moved.
+
 
 ```go
+package main
+
+import (
+	"fmt"
+	"hash/crc32"
+	"slices"
+	"sort"
+)
+
 type Ring struct {
-    points []uint32          // sorted positions
-    owner  map[uint32]string // position -> server
+	points []uint32          // sorted positions
+	owner  map[uint32]string // position -> server
 }
 
+// Add places server at vnodes positions, hashing "server#0", "server#1", …
+func (r *Ring) Add(server string, vnodes int) {
+	for i := range vnodes {
+		h := crc32.ChecksumIEEE([]byte(fmt.Sprint(server, "#", i)))
+		r.owner[h] = server
+		r.points = append(r.points, h)
+	}
+	slices.Sort(r.points)
+}
+
+// Lookup finds the first position at or after the key's hash, wrapping around.
 func (r *Ring) Lookup(key string) string {
-    h := crc32.ChecksumIEEE([]byte(key))
-    i := sort.Search(len(r.points), func(i int) bool { return r.points[i] >= h })
-    if i == len(r.points) {
-        i = 0 // wrap around to the first point
-    }
-    return r.owner[r.points[i]]
+	h := crc32.ChecksumIEEE([]byte(key))
+	i := sort.Search(len(r.points), func(i int) bool { return r.points[i] >= h })
+	if i == len(r.points) {
+		i = 0 // wrap around to the first point
+	}
+	return r.owner[r.points[i]]
+}
+
+// --- tests ---
+func main() {
+	r := &Ring{owner: map[uint32]string{}}
+	for _, s := range []string{"a", "b", "c"} {
+		r.Add(s, 100)
+	}
+	before, count := map[string]string{}, map[string]int{}
+	for i := range 10_000 {
+		k := fmt.Sprint("key-", i)
+		before[k] = r.Lookup(k)
+		count[before[k]]++
+	}
+	for s, n := range count {
+		if n < 2_000 || n > 4_700 {
+			panic(fmt.Sprint("uneven: ", s, n))
+		}
+	}
+	r.Add("d", 100)
+	moved := 0
+	for k, was := range before {
+		if now := r.Lookup(k); now != was {
+			if now != "d" {
+				panic("keys only ever move to the new server")
+			}
+			moved++
+		}
+	}
+	if moved < 1_500 || moved > 3_500 {
+		panic(fmt.Sprint("about a quarter should move: ", moved))
+	}
+	fmt.Println("ok")
 }
 ```
 
 ```java
-class Ring {
-    final TreeMap<Long, String> owner = new TreeMap<>(); // position -> server
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.zip.CRC32;
 
+class Ring {
+    private final TreeMap<Long, String> owner = new TreeMap<>(); // sorted position -> server
+
+    static long hash(String s) {
+        CRC32 c = new CRC32();
+        c.update(s.getBytes(StandardCharsets.UTF_8));
+        return c.getValue();
+    }
+
+    /** Places server at vnodes positions, hashing "server#0", "server#1", … */
+    void add(String server, int vnodes) {
+        for (int i = 0; i < vnodes; i++) owner.put(hash(server + "#" + i), server);
+    }
+
+    /** Finds the first position at or after the key's hash, wrapping around. */
     String lookup(String key) {
-        CRC32 crc = new CRC32();
-        crc.update(key.getBytes(StandardCharsets.UTF_8));
-        Map.Entry<Long, String> e = owner.ceilingEntry(crc.getValue());
-        return (e != null ? e : owner.firstEntry()).getValue(); // wrap around
+        Map.Entry<Long, String> e = owner.ceilingEntry(hash(key));
+        return (e != null ? e : owner.firstEntry()).getValue(); // wrap around to the first point
+    }
+}
+
+// --- tests ---
+class Main {
+    public static void main(String[] args) {
+        Ring r = new Ring();
+        for (String s : List.of("a", "b", "c")) r.add(s, 100);
+        Map<String, String> before = new HashMap<>();
+        Map<String, Integer> count = new HashMap<>();
+        for (int i = 0; i < 10_000; i++) {
+            String k = "key-" + i, s = r.lookup(k);
+            before.put(k, s);
+            count.merge(s, 1, Integer::sum);
+        }
+        count.forEach((s, n) -> { if (n < 2_000 || n > 4_700) throw new RuntimeException("uneven: " + s + " " + n); });
+        r.add("d", 100);
+        int moved = 0;
+        for (var e : before.entrySet()) {
+            String now = r.lookup(e.getKey());
+            if (!now.equals(e.getValue())) {
+                if (!now.equals("d")) throw new RuntimeException("keys only ever move to the new server");
+                moved++;
+            }
+        }
+        if (moved < 1_500 || moved > 3_500) throw new RuntimeException("about a quarter should move: " + moved);
+        System.out.println("ok");
     }
 }
 ```
 
 ```python
-import bisect, zlib
+import bisect
+import zlib
+
 
 class Ring:
     def __init__(self):
         self.points = []  # sorted positions
         self.owner = {}   # position -> server
 
+    def add(self, server, vnodes):
+        """Places server at vnodes positions, hashing "server#0", "server#1", …"""
+        for i in range(vnodes):
+            h = zlib.crc32(f"{server}#{i}".encode())
+            self.owner[h] = server
+            bisect.insort(self.points, h)
+
     def lookup(self, key):
+        """Finds the first position at or after the key's hash, wrapping around."""
         h = zlib.crc32(key.encode())
         i = bisect.bisect_left(self.points, h)
         if i == len(self.points):
             i = 0  # wrap around to the first point
         return self.owner[self.points[i]]
+
+# --- tests ---
+r = Ring()
+for s in "abc":
+    r.add(s, 100)
+keys = [f"key-{i}" for i in range(10_000)]
+before = {k: r.lookup(k) for k in keys}
+for s in "abc":
+    assert 2_000 <= list(before.values()).count(s) <= 4_700, s
+r.add("d", 100)
+moved = [k for k in keys if r.lookup(k) != before[k]]
+assert all(r.lookup(k) == "d" for k in moved), "keys only ever move to the new server"
+assert 1_500 <= len(moved) <= 3_500, len(moved)
+print("ok")
 ```
 
 ```javascript
-// points: sorted positions; owner: Map of position -> server; crc32 from a library such as "crc-32"
-function lookup(points, owner, key) {
-  const h = crc32(key) >>> 0;
-  let lo = 0, hi = points.length;
-  while (lo < hi) {
-    const mid = (lo + hi) >> 1;
-    if (points[mid] < h) lo = mid + 1; else hi = mid;
+import { crc32 } from 'node:zlib';
+
+class Ring {
+  points = []; // sorted positions
+  owner = new Map(); // position -> server
+
+  // Places server at vnodes positions, hashing "server#0", "server#1", …
+  add(server, vnodes) {
+    for (let i = 0; i < vnodes; i++) {
+      const h = crc32(`${server}#${i}`);
+      this.owner.set(h, server);
+      this.points.push(h);
+    }
+    this.points.sort((a, b) => a - b);
   }
-  return owner.get(points[lo === points.length ? 0 : lo]); // wrap around
+
+  // Finds the first position at or after the key's hash, wrapping around.
+  lookup(key) {
+    const h = crc32(key);
+    let lo = 0, hi = this.points.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (this.points[mid] < h) lo = mid + 1;
+      else hi = mid;
+    }
+    return this.owner.get(this.points[lo === this.points.length ? 0 : lo]); // wrap around to the first point
+  }
 }
+
+// --- tests ---
+const r = new Ring();
+for (const s of ['a', 'b', 'c']) r.add(s, 100);
+const keys = Array.from({ length: 10_000 }, (_, i) => `key-${i}`);
+const before = new Map(keys.map((k) => [k, r.lookup(k)]));
+for (const s of ['a', 'b', 'c']) {
+  const n = [...before.values()].filter((v) => v === s).length;
+  if (n < 2_000 || n > 4_700) throw new Error(`uneven: ${s} ${n}`);
+}
+r.add('d', 100);
+const moved = keys.filter((k) => r.lookup(k) !== before.get(k));
+if (!moved.every((k) => r.lookup(k) === 'd')) throw new Error('keys only ever move to the new server');
+if (moved.length < 1_500 || moved.length > 3_500) throw new Error(`about a quarter should move: ${moved.length}`);
+console.log('ok');
 ```
 
 ## Virtual nodes
