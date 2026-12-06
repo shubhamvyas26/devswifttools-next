@@ -83,6 +83,12 @@
     - longest-increasing-subsequence
     - longest-common-subsequence
     - word-break
+- id: intervals-and-greedy
+  title: Intervals and Greedy
+  lessons:
+    - merge-intervals
+    - meeting-rooms-ii
+    - jump-game
 - id: patterns
   title: Patterns
   lessons:
