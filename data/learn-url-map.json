@@ -372,7 +372,7 @@
   "slug": "sync-package"
  },
  "/blogs/programming-languages/go/04-crypto-package": {
-  "subject": "security",
+  "subject": "go",
   "slug": "crypto-package"
  },
  "/blogs/programming-languages/go/05-garbage-collector": {
@@ -824,7 +824,7 @@
   "slug": "sync-package"
  },
  "/blogs/Programming/Go/04-crypto-package": {
-  "subject": "security",
+  "subject": "go",
   "slug": "crypto-package"
  },
  "/blogs/Programming/Go/05-garbage-collector": {

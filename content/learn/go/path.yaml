@@ -72,6 +72,12 @@
     - testing-strategies
     - advanced-testing
     - static-analysis
+- id: security
+  title: Security
+  lessons:
+    - crypto-package
+    - security-packages
+    - application-security
 - id: production
   title: Production
   lessons:
