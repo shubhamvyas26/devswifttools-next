@@ -56,6 +56,11 @@
     - level-order-traversal
     - validate-bst
     - lowest-common-ancestor
+- id: heaps
+  title: Heaps
+  lessons:
+    - kth-largest-element
+    - merge-k-sorted-lists
 - id: patterns
   title: Patterns
   lessons:
