@@ -1,0 +1,8 @@
+flowchart TD
+    G[Game ends] --> Z[ZADD to the player's shard leaderboard]
+    Z --> T{Score in the shard's top 1,000?}
+    T -->|yes| GL[Also ZADD to the global top-10,000 set]
+    T -->|no| H[Count the player in a score histogram]
+    Q[Player asks for their rank] --> IN{In the global set?}
+    IN -->|yes| EX[ZREVRANK: exact rank]
+    IN -->|no| AP[Estimate rank from the histogram: 'top 12%']
