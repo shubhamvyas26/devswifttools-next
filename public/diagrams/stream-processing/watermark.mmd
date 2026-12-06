@@ -1,0 +1,11 @@
+sequenceDiagram
+    participant S as Source
+    participant O as Window operator
+    Note over O: Window 10:00-10:05, watermark = newest event time seen minus 10 s
+    S->>O: event at 10:04:58
+    S->>O: event at 10:05:07, watermark becomes 10:04:57
+    S->>O: late event at 10:04:59, still inside the window, counted
+    S->>O: event at 10:05:16, watermark becomes 10:05:06
+    Note over O: Watermark passed 10:05, the window closes and its result is emitted
+    S->>O: event at 10:04:30 arrives now
+    Note over O: Too late: dropped, sent to a side output, or used to update the result if lateness is allowed
