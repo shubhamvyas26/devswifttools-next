@@ -22,12 +22,14 @@
   lessons:
     - adapter-pattern
     - decorator-pattern
+    - composite-pattern
 - id: behavioural-patterns
   title: Patterns for behaviour
   lessons:
     - strategy-pattern
     - observer-pattern
     - state-pattern
+    - command-pattern
 - id: designs
   title: Designs
   lessons:
