@@ -100,36 +100,147 @@ They're cheap because nothing is coordinated across sessions. The session just r
 
 ![Sequence diagram: after a write the primary returns log position 1042 and the session remembers it; on the next read the API checks the replica, finds it has applied only up to 1038, and reads from the primary instead](/diagrams/consistency-models/read-your-writes.svg)
 
-The routing rule is small:
+The routing rule is small. The code below models a primary that returns its log position after each write and a replica that applies the log a little behind. The tests replay the diagram: the session writes at position 1042, the replica has applied only up to 1038, so the read goes to the primary and sees the new value; once the replica catches up, reads go back to it.
+
 
 ```go
-// Read from a replica only if it has applied this session's last write.
-func pickNode(sessionPos uint64, replica, primary *DB) *DB {
-    if replica.AppliedPosition() >= sessionPos {
-        return replica
-    }
-    return primary
+package main
+
+import "fmt"
+
+type Node struct {
+	name    string
+	applied int64 // log position applied so far
+	data    map[string]string
+}
+
+type Session struct{ lastWrite int64 } // the log position of this session's last write
+
+// PickNode reads from the replica only if it has applied this session's last write.
+func (s *Session) PickNode(replica, primary *Node) *Node {
+	if replica.applied >= s.lastWrite {
+		return replica
+	}
+	return primary
+}
+
+// --- tests ---
+func main() {
+	primary := &Node{"primary", 1041, map[string]string{"bio": "old"}}
+	replica := &Node{"replica", 1038, map[string]string{"bio": "old"}}
+	s := &Session{}
+
+	primary.data["bio"], primary.applied = "new", 1042 // the write returns position 1042
+	s.lastWrite = 1042
+	if n := s.PickNode(replica, primary); n.name != "primary" || n.data["bio"] != "new" {
+		panic("the lagging replica is skipped")
+	}
+	replica.data["bio"], replica.applied = "new", 1042 // replication catches up
+	if n := s.PickNode(replica, primary); n.name != "replica" || n.data["bio"] != "new" {
+		panic(fmt.Sprint("caught up: read the replica ", n.name))
+	}
+	if (&Session{}).PickNode(&Node{name: "replica", applied: 10}, primary).name != "replica" {
+		panic("a session that hasn't written can read any replica")
+	}
+	fmt.Println("ok")
 }
 ```
 
 ```java
-// Read from a replica only if it has applied this session's last write.
-DB pickNode(long sessionPos, DB replica, DB primary) {
-    return replica.appliedPosition() >= sessionPos ? replica : primary;
+import java.util.HashMap;
+import java.util.Map;
+
+class Node {
+    final String name;
+    long applied; // log position applied so far
+    final Map<String, String> data = new HashMap<>();
+
+    Node(String name, long applied) { this.name = name; this.applied = applied; }
+}
+
+class Session {
+    long lastWrite; // the log position of this session's last write
+
+    /** Reads from the replica only if it has applied this session's last write. */
+    Node pickNode(Node replica, Node primary) { return replica.applied >= lastWrite ? replica : primary; }
+}
+
+// --- tests ---
+class Main {
+    public static void main(String[] args) {
+        Node primary = new Node("primary", 1041), replica = new Node("replica", 1038);
+        primary.data.put("bio", "old");
+        replica.data.put("bio", "old");
+        Session s = new Session();
+
+        primary.data.put("bio", "new");
+        primary.applied = 1042; // the write returns position 1042
+        s.lastWrite = 1042;
+        Node n = s.pickNode(replica, primary);
+        if (!n.name.equals("primary") || !n.data.get("bio").equals("new")) throw new RuntimeException("skip the lagging replica");
+
+        replica.data.put("bio", "new");
+        replica.applied = 1042; // replication catches up
+        if (!s.pickNode(replica, primary).name.equals("replica")) throw new RuntimeException("caught up: read the replica");
+        if (!new Session().pickNode(new Node("replica", 10), primary).name.equals("replica")) {
+            throw new RuntimeException("a session that hasn't written can read any replica");
+        }
+        System.out.println("ok");
+    }
 }
 ```
 
 ```python
-# Read from a replica only if it has applied this session's last write.
-def pick_node(session_pos, replica, primary):
-    return replica if replica.applied_position() >= session_pos else primary
+from dataclasses import dataclass, field
+
+
+@dataclass
+class Node:
+    name: str
+    applied: int  # log position applied so far
+    data: dict = field(default_factory=dict)
+
+
+@dataclass
+class Session:
+    last_write: int = 0  # the log position of this session's last write
+
+    def pick_node(self, replica, primary):
+        """Reads from the replica only if it has applied this session's last write."""
+        return replica if replica.applied >= self.last_write else primary
+
+# --- tests ---
+primary, replica = Node("primary", 1041, {"bio": "old"}), Node("replica", 1038, {"bio": "old"})
+s = Session()
+primary.data["bio"], primary.applied = "new", 1042  # the write returns position 1042
+s.last_write = 1042
+n = s.pick_node(replica, primary)
+assert n.name == "primary" and n.data["bio"] == "new", "the lagging replica is skipped"
+replica.data["bio"], replica.applied = "new", 1042  # replication catches up
+assert s.pick_node(replica, primary).name == "replica"
+assert Session().pick_node(Node("replica", 10), primary).name == "replica"
+print("ok")
 ```
 
 ```javascript
-// Read from a replica only if it has applied this session's last write.
-function pickNode(sessionPos, replica, primary) {
-  return replica.appliedPosition() >= sessionPos ? replica : primary;
-}
+// Reads from the replica only if it has applied this session's last write.
+const pickNode = (session, replica, primary) => (replica.applied >= session.lastWrite ? replica : primary);
+
+// --- tests ---
+const primary = { name: 'primary', applied: 1041, data: { bio: 'old' } };
+const replica = { name: 'replica', applied: 1038, data: { bio: 'old' } };
+const session = { lastWrite: 0 }; // the log position of this session's last write
+
+primary.data.bio = 'new';
+primary.applied = 1042; // the write returns position 1042
+session.lastWrite = 1042;
+const n = pickNode(session, replica, primary);
+if (n.name !== 'primary' || n.data.bio !== 'new') throw new Error('the lagging replica is skipped');
+replica.data.bio = 'new';
+replica.applied = 1042; // replication catches up
+if (pickNode(session, replica, primary).name !== 'replica') throw new Error('caught up: read the replica');
+if (pickNode({ lastWrite: 0 }, { name: 'replica', applied: 10 }, primary).name !== 'replica') throw new Error('no writes yet');
+console.log('ok');
 ```
 
 In PostgreSQL the position is the WAL LSN (`pg_current_wal_lsn()` on the primary, `pg_last_wal_replay_lsn()` on a replica). MongoDB does the same thing with `afterClusterTime`. Cheaper variants:
