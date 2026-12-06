@@ -73,7 +73,7 @@ missing(User{Name: "Alice"}) // [Email]
 
 Each step is something a real library does. It follows a pointer with `Elem`, reads the field's tag with `f.Tag.Get`, and asks the value whether it's the zero value with `IsZero`. On Go versions before 1.26, you'd write the same loop with an index: `for i := 0; i < rv.NumField(); i++`, `rv.Type().Field(i)` and `rv.Field(i)`.
 
-Struct tags are plain strings that reflection parses. A typo like `json:"name,omitemty"` compiles fine and silently does nothing. `go vet` catches malformed tags, which is a good reason to run it in CI.
+Struct tags are plain strings that reflection parses. A typo like `json:"name,omitemty"` compiles fine and silently does nothing. `go vet` catches broken tag syntax, such as a missing quote, but not a misspelled option like this one, so test the output you depend on.
 
 ## Changing values
 
@@ -108,7 +108,7 @@ The same iterator style covers collections and methods. `Value.Seq` and `Value.S
 Reflection gives up the three things Go normally guarantees:
 
 - **Type checking.** A wrong field name or kind is a run-time panic, not a compile error. `FieldByName("Nmae")` returns an invalid `Value`, and the next call on it panics.
-- **Speed.** Every field access goes through type descriptors and checks. Reflective code is commonly 10 to 100 times slower than direct access, and it allocates more. That's fine for parsing a config once at startup, but it shows in a hot loop.
+- **Speed.** Every field access goes through type descriptors and checks. Reflective code is often an order of magnitude slower than direct access, and it allocates more. That's fine for parsing a config once at startup, but it shows in a hot loop.
 - **Readability.** Reflective code is hard to follow and hard to refactor. Rename a field, and nothing tells you which reflection strings relied on it.
 
 Libraries that use reflection in hot paths cache the expensive part: they inspect a type once and remember which fields, tags and offsets it has. `encoding/json` does exactly this per type.
