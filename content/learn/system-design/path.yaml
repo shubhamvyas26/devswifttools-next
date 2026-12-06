@@ -20,6 +20,7 @@
     - chat-system
     - file-storage
     - video-streaming
+    - ride-hailing
 - id: scenarios
   title: Scenarios
   lessons:
