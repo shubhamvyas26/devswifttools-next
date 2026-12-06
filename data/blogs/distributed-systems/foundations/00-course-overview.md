@@ -52,8 +52,8 @@ Moving work and events between services without losing them.
 Serving more traffic, from more places, faster.
 
 - [Horizontal and vertical scaling](/blogs/distributed-systems/scaling/13-horizontal-vertical-scaling)
-- [Load balancing](/blogs/distributed-systems/scaling/14-load-balancing) and [load balancing algorithms in depth](/blogs/distributed-systems/scaling/27-load-balancing)
-- [Caching strategies](/blogs/distributed-systems/scaling/15-caching-strategies) and [CDNs and edge computing](/blogs/distributed-systems/scaling/16-cdn-edge-computing)
+- [Load balancing](/blogs/distributed-systems/scaling/14-load-balancing)
+- [Caching](/blogs/system-design/scenarios/system-design-part5-caching) and [CDNs and edge computing](/blogs/distributed-systems/scaling/16-cdn-edge-computing)
 - [Multi-region architecture](/blogs/distributed-systems/scaling/17-multi-region-architecture)
 - [Performance tuning](/blogs/distributed-systems/scaling/40-performance-tuning)
 

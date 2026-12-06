@@ -517,6 +517,15 @@ A cache nobody measures turns into a liability: it might be serving stale data, 
 
 **Memory and evictions**: Redis evicts keys when it reaches `maxmemory`. Keep usage under about 80% and evictions near zero. A steady eviction rate means the cache is too small for its working set, and the hit rate will show it soon.
 
+When memory is full, the eviction policy decides what goes. Set it deliberately, because Redis's default (`noeviction`) rejects writes instead:
+
+| Policy | Evicts | Suits |
+|---|---|---|
+| `allkeys-lru` | The least recently used key | Most caches: recent data is likely to be read again |
+| `allkeys-lfu` | The least frequently used key | Stable popular items, where a one-off scan shouldn't push them out |
+| `volatile-ttl` | Keys closest to expiry, among those with a TTL | Mixing cached data with keys that must never be evicted |
+| `noeviction` | Nothing; writes fail | Redis used as a primary store, not a cache |
+
 **Errors**: timeouts and connection failures to the cache. Every one is a request that fell through to the database.
 
 Measure in the one wrapper every cache call goes through, not at each call site. Count hits, misses and errors, record latency, and label by key prefix (`user`, `product`, `session`) rather than full key, or your metrics system will drown in millions of labels.

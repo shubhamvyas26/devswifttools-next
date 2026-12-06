@@ -641,7 +641,7 @@
  },
  {
   "source": "/blogs/infrastructure_&_distributed_systems/Distributed_systems/15-caching-strategies",
-  "destination": "/blogs/distributed-systems/scaling/15-caching-strategies",
+  "destination": "/blogs/system-design/scenarios/system-design-part5-caching",
   "permanent": true
  },
  {
@@ -701,7 +701,7 @@
  },
  {
   "source": "/blogs/infrastructure_&_distributed_systems/Distributed_systems/27-load-balancing",
-  "destination": "/blogs/distributed-systems/scaling/27-load-balancing",
+  "destination": "/blogs/distributed-systems/scaling/14-load-balancing",
   "permanent": true
  },
  {
@@ -922,6 +922,16 @@
  {
   "source": "/blogs/networking/network_fundamentals/websocket-real-time-bidirectional-communication",
   "destination": "/blogs/networking/web-protocols/websocket-real-time-bidirectional-communication",
+  "permanent": true
+ },
+ {
+  "source": "/blogs/distributed-systems/scaling/27-load-balancing",
+  "destination": "/blogs/distributed-systems/scaling/14-load-balancing",
+  "permanent": true
+ },
+ {
+  "source": "/blogs/distributed-systems/scaling/15-caching-strategies",
+  "destination": "/blogs/system-design/scenarios/system-design-part5-caching",
   "permanent": true
  }
 ]
