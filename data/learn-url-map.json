@@ -77,23 +77,23 @@
  },
  "/blogs/banking-and-payments/banking-systems/banking-database-design-scale": {
   "subject": "system-design",
-  "slug": "banking-database-design-scale"
+  "slug": "payment-system"
  },
  "/blogs/banking-and-payments/banking-systems/banking-system-design-complete-guide": {
   "subject": "system-design",
-  "slug": "banking-system-design-complete-guide"
+  "slug": "payment-system"
  },
  "/blogs/banking-and-payments/payments/foriegn_transfer": {
   "subject": "system-design",
-  "slug": "foriegn_transfer"
+  "slug": "payment-system"
  },
  "/blogs/banking-and-payments/payments/indian-banking-money-transfer-architecture": {
   "subject": "system-design",
-  "slug": "indian-banking-money-transfer-architecture"
+  "slug": "payment-system"
  },
  "/blogs/banking-and-payments/payments/indian-banking-overview": {
   "subject": "system-design",
-  "slug": "indian-banking-overview"
+  "slug": "payment-system"
  },
  "/blogs/containers-and-cloud/cloud-networking/why-cloud-networks-are-faster": {
   "subject": "devops",
@@ -745,39 +745,39 @@
  },
  "/blogs/system-design/case-studies/42-system-design-case-studies": {
   "subject": "system-design",
-  "slug": "system-design-case-studies"
+  "slug": "how-a-system-design-interview-runs"
  },
  "/blogs/system-design/interview-guides/43-interview-preparation": {
   "subject": "system-design",
-  "slug": "interview-preparation"
+  "slug": "how-a-system-design-interview-runs"
  },
  "/blogs/system-design/interview-guides/database-design-interview-guide": {
   "subject": "system-design",
-  "slug": "database-design-interview-guide"
+  "slug": "choosing-a-database"
  },
  "/blogs/system-design/scenarios/system-design-part1-banking-high-scale": {
   "subject": "system-design",
-  "slug": "system-design-part1-banking-high-scale"
+  "slug": "payment-system"
  },
  "/blogs/system-design/scenarios/system-design-part2-distributed-systems": {
-  "subject": "system-design",
-  "slug": "system-design-part2-distributed-systems"
+  "subject": "distributed-systems",
+  "slug": "introduction-to-distributed-systems"
  },
  "/blogs/system-design/scenarios/system-design-part3-golang-concurrency": {
-  "subject": "system-design",
-  "slug": "system-design-part3-golang-concurrency"
+  "subject": "lld",
+  "slug": "thread-safe-designs"
  },
  "/blogs/system-design/scenarios/system-design-part4-database-storage": {
   "subject": "system-design",
-  "slug": "system-design-part4-database-storage"
+  "slug": "choosing-a-database"
  },
  "/blogs/system-design/scenarios/system-design-part5-caching": {
   "subject": "system-design",
-  "slug": "system-design-part5-caching"
+  "slug": "caching-strategies"
  },
  "/blogs/system-design/scenarios/system-design-part6-event-driven-architecture": {
   "subject": "system-design",
-  "slug": "system-design-part6-event-driven-architecture"
+  "slug": "async-processing"
  },
  "/blogs/DSA/cheat_sheet/coding-cheat-sheet": {
   "subject": "dsa",
@@ -789,27 +789,27 @@
  },
  "/blogs/HLD/scenario_based/system-design-part1-banking-high-scale": {
   "subject": "system-design",
-  "slug": "system-design-part1-banking-high-scale"
+  "slug": "payment-system"
  },
  "/blogs/HLD/scenario_based/system-design-part2-distributed-systems": {
-  "subject": "system-design",
-  "slug": "system-design-part2-distributed-systems"
+  "subject": "distributed-systems",
+  "slug": "introduction-to-distributed-systems"
  },
  "/blogs/HLD/scenario_based/system-design-part3-golang-concurrency": {
-  "subject": "system-design",
-  "slug": "system-design-part3-golang-concurrency"
+  "subject": "lld",
+  "slug": "thread-safe-designs"
  },
  "/blogs/HLD/scenario_based/system-design-part4-database-storage": {
   "subject": "system-design",
-  "slug": "system-design-part4-database-storage"
+  "slug": "choosing-a-database"
  },
  "/blogs/HLD/scenario_based/system-design-part5-caching": {
   "subject": "system-design",
-  "slug": "system-design-part5-caching"
+  "slug": "caching-strategies"
  },
  "/blogs/HLD/scenario_based/system-design-part6-event-driven-architecture": {
   "subject": "system-design",
-  "slug": "system-design-part6-event-driven-architecture"
+  "slug": "async-processing"
  },
  "/blogs/Programming/Go/01-go-concurrency": {
   "subject": "go",
@@ -1181,15 +1181,15 @@
  },
  "/blogs/database/performance/banking-database-design-scale": {
   "subject": "system-design",
-  "slug": "banking-database-design-scale"
+  "slug": "payment-system"
  },
  "/blogs/database/performance/banking-system-design-complete-guide": {
   "subject": "system-design",
-  "slug": "banking-system-design-complete-guide"
+  "slug": "payment-system"
  },
  "/blogs/database/performance/database-design-interview-guide": {
   "subject": "system-design",
-  "slug": "database-design-interview-guide"
+  "slug": "choosing-a-database"
  },
  "/blogs/database/performance/database-optimization-complete-guide": {
   "subject": "databases",
@@ -1213,15 +1213,15 @@
  },
  "/blogs/domain/banking/foriegn_transfer": {
   "subject": "system-design",
-  "slug": "foriegn_transfer"
+  "slug": "payment-system"
  },
  "/blogs/domain/banking/indian-banking-money-transfer-architecture": {
   "subject": "system-design",
-  "slug": "indian-banking-money-transfer-architecture"
+  "slug": "payment-system"
  },
  "/blogs/domain/banking/indian-banking-overview": {
   "subject": "system-design",
-  "slug": "indian-banking-overview"
+  "slug": "payment-system"
  },
  "/blogs/domain/security/authentication-authorization-complete-guide": {
   "subject": "security",
@@ -1293,7 +1293,7 @@
  },
  "/blogs/infrastructure_&_distributed_systems/Distributed_systems/15-caching-strategies": {
   "subject": "system-design",
-  "slug": "system-design-part5-caching"
+  "slug": "caching-strategies"
  },
  "/blogs/infrastructure_&_distributed_systems/Distributed_systems/16-cdn-edge-computing": {
   "subject": "distributed-systems",
@@ -1401,11 +1401,11 @@
  },
  "/blogs/infrastructure_&_distributed_systems/Distributed_systems/42-system-design-case-studies": {
   "subject": "system-design",
-  "slug": "system-design-case-studies"
+  "slug": "how-a-system-design-interview-runs"
  },
  "/blogs/infrastructure_&_distributed_systems/Distributed_systems/43-interview-preparation": {
   "subject": "system-design",
-  "slug": "interview-preparation"
+  "slug": "how-a-system-design-interview-runs"
  },
  "/blogs/infrastructure_&_distributed_systems/Distributed_systems/44-logging-log-aggregation": {
   "subject": "distributed-systems",
@@ -1525,6 +1525,6 @@
  },
  "/blogs/distributed-systems/scaling/15-caching-strategies": {
   "subject": "system-design",
-  "slug": "system-design-part5-caching"
+  "slug": "caching-strategies"
  }
 }
