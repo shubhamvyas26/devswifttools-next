@@ -294,7 +294,7 @@ And when things fail:
 - Encrypt everything, use mutual TLS between services, and let a mesh handle certificates.
 - Measure real network behaviour before tuning anything.
 
-## Questions to think about
+## Questions interviewers ask
 
 1. **A gRPC client has a 100-connection pool. Under load, requests wait for a connection, and a bigger pool doesn't help. Why?** Check whether the pool is really exhausted or the calls are just slow: the backend may be saturated, so more connections only add queueing there.
 2. **p50 is 20 ms but p99 is 500 ms, while the backend always takes 15 ms. Where does the variance come from?** Retransmissions after packet loss, slow start on new connections, TLS on new connections, and the kernel's scheduling under load.

@@ -98,7 +98,7 @@ For anything beyond three or four steps, or with long waits and human approvals,
 - Sagas give up isolation. Use explicit pending states and atomic local checks.
 - Use a workflow engine for non-trivial sagas.
 
-## Questions to think about
+## Questions interviewers ask
 
 1. **A refund keeps failing because the customer's card was closed. What should the saga do?** Stop retrying automatically after a limit, move to `NEEDS_ATTENTION`, and give support what they need to refund another way.
 2. **The orchestrator crashes after charging the card but before saving that it did. What prevents a double charge?** Re-running the step with the same idempotency key, which the payment service recognises.

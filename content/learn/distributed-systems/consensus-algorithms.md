@@ -130,7 +130,7 @@ For a new system, use Raft, and almost certainly use an existing implementation:
 - Raft uses terms, randomised elections, an "up-to-date log" voting rule and majority commit, so committed entries are never lost.
 - Use etcd, ZooKeeper or Consul rather than implementing consensus yourself.
 
-## Questions to think about
+## Questions interviewers ask
 
 1. **Why a majority rather than some fixed number of votes?** Only majorities guarantee that any two decision groups share a member.
 2. **In a 5-node cluster the leader ends up on the 2-node side of a split. What happens to writes sent to it?** It can't reach a majority, so nothing commits. Clients time out or get errors, and the 3-node side elects a new leader and continues.

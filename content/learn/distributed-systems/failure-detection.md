@@ -103,7 +103,7 @@ Because detection can be wrong, the action taken must be safe when it is:
 - Catch gray failures with real-traffic signals and outlier detection.
 - Fence before failing over, use majorities for decisions, and stop evicting when too much looks dead at once.
 
-## Questions to think about
+## Questions interviewers ask
 
 1. **The heartbeat timeout is 5 seconds and JVM GC pauses reach 10. What happens, and how do you fix it?** Healthy nodes get evicted during pauses. Reduce the pauses (collector tuning, smaller heaps) and raise the timeout above them, or use phi accrual.
 2. **Node A says B is dead and C says B is alive. Who's right?** Possibly both. A's path to B may be broken. Use indirect probes and require agreement, through a majority or gossip, before acting.

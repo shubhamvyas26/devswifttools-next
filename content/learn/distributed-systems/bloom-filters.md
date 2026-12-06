@@ -176,7 +176,7 @@ Bloom filters with the same size and hashes can be **merged** with a bitwise OR,
 - Standard Bloom filters can't delete. Counting or cuckoo filters can.
 - Use Count-Min Sketch for frequencies and HyperLogLog for distinct counts.
 
-## Questions to think about
+## Questions interviewers ask
 
 1. **A filter sized for 1 million items now holds 5 million. What happens?** The false-positive rate rises steeply toward "always maybe". Rebuild it larger, or use a scalable filter.
 2. **Can a Bloom filter tell you a username is available?** It can say "definitely not taken". A "maybe taken" still needs a database check.

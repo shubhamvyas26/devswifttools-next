@@ -181,7 +181,7 @@ For a background job queue in AWS, start with SQS. For routing-heavy messaging, 
 - Order per key, not globally, and only where you need it.
 - Monitor the age of the oldest message and scale consumers on it.
 
-## Questions to think about
+## Questions interviewers ask
 
 1. **A consumer occasionally sends two confirmation emails. Why, and how do you stop it?** A redelivery after a timeout or crash. Record the message ID before sending, or pass it to the email provider as an idempotency key.
 2. **Processing takes 45 seconds and the visibility timeout is 30. What happens?** The message reappears mid-processing and a second worker starts on it. Raise the timeout or extend it while working.

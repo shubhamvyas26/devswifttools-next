@@ -153,7 +153,7 @@ The [case studies](/learn/system-design/how-a-system-design-interview-runs) work
 - Timeouts, jittered retries, circuit breakers and bounded queues turn failures into degraded service rather than outages.
 - Carry a trace ID everywhere, and test failure on purpose.
 
-## Questions to think about
+## Questions interviewers ask
 
 1. **Your product has 2,000 users and one server at 30% CPU. A colleague proposes splitting it into services "for scale". What do you ask?** What limit they expect to hit, and when. Then compare the cost of a bigger machine, a cache or a queue against the cost of running several services.
 2. **A call to the inventory service times out. Did the reservation happen?** You can't know. Retry with the same idempotency key, or ask the service for the reservation's status.

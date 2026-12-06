@@ -156,7 +156,7 @@ A distributed system isn't better in general. It solves specific problems: load 
 - Every network call needs a timeout, retries with backoff, idempotency and a circuit breaker.
 - The costs in operations, money and consistency are real. Distribute only when you have the problems distribution solves.
 
-## Questions to think about
+## Questions interviewers ask
 
 1. **A monolith handles 10,000 requests a second on a $500-a-month server, and the distributed version would cost $15,000 a month. When is migrating still right?** Think about the cost of downtime, latency for distant users, how many teams need to deploy independently, and expected growth.
 2. **Service A calls B, which calls C, and C fails 10% of the time. What failure rate does A see, and how would you improve it?** Consider how failures compound along a chain, then retries, fallbacks, and whether the calls need to be synchronous at all.

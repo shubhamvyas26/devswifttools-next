@@ -156,7 +156,7 @@ The cheapest conflict is one that can't happen:
 - CRDTs merge automatically for counters, sets, maps and text.
 - Prevent conflicts where you can: a home for each record, commutative updates, conditional writes.
 
-## Questions to think about
+## Questions interviewers ask
 
 1. **Two regions accept different email addresses for one user, and last-write-wins keeps one. What went wrong, and what should happen?** A user-visible change was silently lost. Route the user's writes to one home region, or flag the conflict for the user.
 2. **Why do siblings pile up when many clients write the same key?** Per-client vectors and stale contexts. Dotted version vectors, or a CRDT, fix it.

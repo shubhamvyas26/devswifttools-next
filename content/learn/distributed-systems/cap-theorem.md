@@ -165,7 +165,7 @@ Often each choice maps to a different store: a key-value store for carts and cat
 - PACELC: without a partition, strong consistency still costs latency on every write.
 - Choose per operation: strong for money, uniqueness and locks; session guarantees for a user's own data; eventual for everything that can be seconds old.
 
-## Questions to think about
+## Questions interviewers ask
 
 1. **Payment and inventory live in separate databases. How do you avoid charging without reserving, or reserving without charging?** CAP doesn't answer that, because it's about one replicated system. Use a saga with compensations, idempotency keys, and an outbox. See the [saga pattern](/learn/distributed-systems/saga-pattern).
 2. **Users in New York, London and Tokyo want fast reads and consistent data. What are your options?** Pay cross-region latency on writes and read locally (Spanner-style), give each user a home region for their data, use session guarantees, or accept eventual consistency where it's harmless.

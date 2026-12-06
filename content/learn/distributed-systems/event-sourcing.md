@@ -181,7 +181,7 @@ A middle ground many teams use: a normal current-state table plus an **audit log
 - Plan for event formats changing, and for deleting personal data.
 - Use it where history matters, not everywhere.
 
-## Questions to think about
+## Questions interviewers ask
 
 1. **Two withdrawals arrive at the same moment for an account with ₹300, each for ₹200. What stops both succeeding?** The expected-version check on append. The second append fails, reloads, and is rejected for insufficient funds.
 2. **A bug in a projection showed wrong balances for a week. How do you fix it?** Fix the handler and rebuild the projection from the events. The events themselves were never wrong.

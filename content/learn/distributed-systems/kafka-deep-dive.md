@@ -189,7 +189,7 @@ It doesn't cover side effects outside Kafka. A consumer that writes to PostgreSQ
 - Exactly-once covers Kafka-to-Kafka processing. External side effects still need idempotency.
 - Watch consumer lag, ISR shrinkage and rebalances.
 
-## Questions to think about
+## Questions interviewers ask
 
 1. **Events for one order arrive out of order. Why?** They had different keys or no key, or the partition count changed. Key by order ID and keep the partition count fixed.
 2. **You run 20 consumers on a 12-partition topic. What happens?** Eight sit idle. Parallelism is capped by the partition count.

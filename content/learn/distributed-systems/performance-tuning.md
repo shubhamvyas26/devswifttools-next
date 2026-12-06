@@ -119,7 +119,7 @@ export default function () {
 - Cut tails with deadlines, hedging for idempotent reads, isolation and caching.
 - Load test at fixed arrival rates with realistic data, and guard against regressions in CI.
 
-## Questions to think about
+## Questions interviewers ask
 
 1. **p99 creeps up a little every week. How would you catch it?** Track percentiles per endpoint over time, and alert on a trend against a baseline or SLO burn rate rather than on fixed thresholds.
 2. **Raising the database pool from 50 to 500 made things slower. Why?** The database thrashes with too many concurrent queries. Reduce it, and queue in the application instead.

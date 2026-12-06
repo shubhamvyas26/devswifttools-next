@@ -127,7 +127,7 @@ The same rule applies at the edge. Clients retry when a response is lost, so ope
 - Put irreversible steps last, retry compensations until they succeed, and make every step idempotent.
 - The outbox pattern plus idempotent consumers is what makes "update the database and send a message" reliable.
 
-## Questions to think about
+## Questions interviewers ask
 
 1. **The 2PC coordinator crashes after collecting yes votes. What do participants do, and what does that cost?** They wait with locks held until it recovers or a replicated coordinator takes over. Meanwhile other transactions on those rows queue up.
 2. **Why do Spanner and CockroachDB use 2PC when microservices avoid it?** Their coordinator and participants are replicated with Raft or Paxos inside one system, so a crashed node doesn't block anyone and every participant supports the protocol.

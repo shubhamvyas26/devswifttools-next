@@ -122,7 +122,7 @@ When you do need it, prefer a database that shards for you (Vitess or Citus over
 - Rebalance by moving whole partitions, never by rehashing keys.
 - Exhaust simpler options before sharding, and prefer databases that shard for you.
 
-## Questions to think about
+## Questions interviewers ask
 
 1. **Orders are range-partitioned by creation time, and one node is overloaded. Why?** All new orders land in the newest range. Hash by order or customer ID, or add a hashed prefix.
 2. **You partition by user ID and need to look users up by email. Options?** A global secondary index, a separate email-to-user table, or scatter-gather if lookups are rare.

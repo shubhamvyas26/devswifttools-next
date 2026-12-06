@@ -207,7 +207,7 @@ Start with session guarantees for everything user-facing, raise to linearizable 
 - Eventual consistency needs an explicit conflict rule. Last-write-wins quietly loses data.
 - W + R > N gives overlap, which isn't the same as linearizability.
 
-## Questions to think about
+## Questions interviewers ask
 
 1. **"Replication lag is only 50 ms, so eventual consistency is fine." What's wrong with that?** It describes the usual case, not the bad one. During failovers and load spikes lag reaches seconds or minutes, and code that assumes otherwise breaks exactly then.
 2. **Does a collaborative editor need linearizability?** No. Causal order plus a merge method (operational transformation or CRDTs) is what such editors use.

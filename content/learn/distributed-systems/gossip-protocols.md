@@ -96,7 +96,7 @@ Things to plan for:
 - Anti-entropy with Merkle trees repairs anything gossip missed.
 - Use gossip for membership and health. Use consensus for decisions that need exact agreement.
 
-## Questions to think about
+## Questions interviewers ask
 
 1. **Why does SWIM use indirect probes?** To tell a dead node apart from a bad network path between two specific nodes.
 2. **What does the incarnation number prevent?** Old "suspect" or "dead" rumours overriding a node's own newer statement that it's alive.

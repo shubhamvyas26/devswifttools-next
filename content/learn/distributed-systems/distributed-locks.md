@@ -147,7 +147,7 @@ The practical conclusion most teams draw: Redlock adds operational cost without 
 - Release Redis locks only if the value is still yours, atomically.
 - Prefer idempotency, single ownership or conditional writes, which don't need a lock at all.
 
-## Questions to think about
+## Questions interviewers ask
 
 1. **A worker's lease expired during a long GC pause and it still wrote. How do you stop that?** Have the storage check a fencing token and reject old ones.
 2. **Your Redis primary fails over and two workers both hold the same lock. Why?** Replication is asynchronous, so the lock wasn't on the new primary yet. Use a consensus store for correctness.

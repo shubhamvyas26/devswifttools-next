@@ -101,7 +101,7 @@ An untested failover is a hope, not a plan.
 - Every dependency must survive the region loss too.
 - Test failover regularly, in production.
 
-## Questions to think about
+## Questions interviewers ask
 
 1. **The primary region is unreachable from your global load balancer but still serving local users. What's the risk?** Split brain: both regions take writes. Fence the old primary before promoting.
 2. **A user adds items to a cart in New York, flies to London and checks out. How do they see the cart?** The cart lives in the user's home region and London reads or forwards to it, or the cart uses a mergeable data type replicated globally.

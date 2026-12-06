@@ -150,7 +150,7 @@ Whatever you use, test regional failover regularly. A standby region that has ne
 - Long-lived connections need maximum ages and jittered reconnects.
 - Use DNS for coarse regional routing and anycast or global balancers for fast failover, and test it.
 
-## Questions to think about
+## Questions interviewers ask
 
 1. **Round robin gives every server the same request count, but one is overloaded. Why, and what's the fix?** Requests cost different amounts. Use least connections or power of two choices.
 2. **You added five servers for a gRPC service and CPU on the old ones didn't drop. Why?** Long-lived HTTP/2 connections are pinned by a layer 4 balancer. Balance per request at layer 7 or in the client, and set a maximum connection age.

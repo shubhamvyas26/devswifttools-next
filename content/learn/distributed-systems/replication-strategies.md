@@ -136,7 +136,7 @@ Start with a single leader and semi-synchronous replication. Add read replicas f
 - Multi-leader and leaderless systems trade failover risk for conflict handling. The best conflict is one you've prevented by giving each record a home.
 - W + R > N gives overlapping quorums. Read repair and anti-entropy keep replicas converging.
 
-## Questions to think about
+## Questions interviewers ask
 
 1. **Your async follower is 30 seconds behind when the leader dies. What do you lose, and what else might break?** Thirty seconds of committed writes, plus anything outside the database that already acted on them: emails sent, IDs stored in other systems, payments captured.
 2. **Why might synchronous replication make an outage worse?** If the synchronous follower is unreachable, the leader can't commit, so one sick replica stops all writes. Use "any one of two standbys".

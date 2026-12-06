@@ -119,7 +119,7 @@ Many systems do both: streaming for the decisions that can't wait, and batch ove
 - Checkpoints, or Kafka transactions, give exactly-once effect on state. External writes still need idempotency.
 - Use batch where minutes or hours don't matter.
 
-## Questions to think about
+## Questions interviewers ask
 
 1. **Four transactions at 9:58, 9:59, 10:01 and 10:02 never trip a "4 in 5 minutes" rule using tumbling windows. Why, and what fixes it?** The window boundary splits them two and two. Use a sliding window or per-card state of recent timestamps.
 2. **The watermark is the newest event time minus 10 seconds. An event from 10:00:00 arrives after one from 10:00:05. Is it counted?** Yes. The watermark is 9:59:55, so the event is still within the allowed delay.

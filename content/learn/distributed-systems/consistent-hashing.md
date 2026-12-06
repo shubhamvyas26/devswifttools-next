@@ -133,7 +133,7 @@ Fixed slots are what many databases actually use: they give consistent hashing's
 - Rendezvous, jump hash, Maglev and fixed slots are alternatives with different trade-offs in memory, speed and control.
 - It balances keys, not hot keys, and depends on agreed membership.
 
-## Questions to think about
+## Questions interviewers ask
 
 1. **Going from 10 to 11 cache servers with `hash % N`, roughly what share of keys move? With consistent hashing?** About 91% versus about 9%.
 2. **Why do virtual nodes make removing a server gentler?** Its many small arcs are spread across all servers, so its load divides among them instead of landing on one neighbour.

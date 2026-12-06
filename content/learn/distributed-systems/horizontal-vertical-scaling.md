@@ -121,7 +121,7 @@ What tends to go wrong:
 - The database is usually the real limit. Tune it, cache, replicate, scale up, and shard last.
 - Autoscale on a metric that reflects load, scale ahead of known peaks, and cap scaling at what dependencies can take.
 
-## Questions to think about
+## Questions interviewers ask
 
 1. **Users are randomly logged out after you add a second app server. Why?** Sessions are held in each server's memory. Move them to Redis or signed tokens.
 2. **You scaled from 10 to 100 instances and the database fell over. What happened?** Connection exhaustion, or load that simply moved to the database. Add a pooler, and cap instances by what the database can serve.

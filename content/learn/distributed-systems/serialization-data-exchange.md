@@ -308,7 +308,7 @@ As a rule of thumb:
 - FlatBuffers removes decoding cost at the price of size and ease of use.
 - Plan for schema changes from day one. Compatible changes are what let services deploy independently.
 
-## Questions to think about
+## Questions interviewers ask
 
 1. **A service spends 25% of CPU on JSON. What do you ask before switching to Protocol Buffers?** Traffic volume, whether browsers need JSON anyway, the team's familiarity with the tooling, how consumers would be migrated, and how you'd debug binary traffic in production.
 2. **A payments team proposes JSON for amounts. What do you insist on?** Integer minor units or decimal strings with an explicit currency, never JSON numbers.

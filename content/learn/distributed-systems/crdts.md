@@ -160,7 +160,7 @@ Poor fits: anything with global invariants, data that's simpler to give a single
 - Sequence CRDTs give characters stable identifiers, enabling offline and peer-to-peer collaborative editing.
 - You pay in metadata and tombstones, and CRDTs can't enforce global invariants.
 
-## Questions to think about
+## Questions interviewers ask
 
 1. **Why doesn't merging counters by adding them work?** A repeated or re-sent state would be counted again. Per-replica maximums are idempotent.
 2. **Can a PN-Counter keep stock from going negative?** No. Two replicas can each sell the last item. Give each replica its own share of stock to sell, or coordinate.

@@ -91,7 +91,7 @@ Avoid it for simple CRUD screens where the form and the table are the same shape
 - Make projections idempotent, isolated and rebuildable.
 - Start light (separate query code, views, replicas) and add separate stores and events only when needed.
 
-## Questions to think about
+## Questions interviewers ask
 
 1. **A user creates an order and the detail page says "not found". What are your options?** Render from the command result, wait for the projection to reach the written version, or read that entity from the write model briefly.
 2. **A projection crashed halfway through a batch. How do you recover?** Resume from its last stored position. Idempotent upserts make reapplying events harmless.

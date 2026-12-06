@@ -126,7 +126,7 @@ The major providers (Cloudflare, Akamai, Fastly, Amazon CloudFront, Google Cloud
 - Cache shared shells and fetch per-user parts separately. Never cache authenticated responses under shared keys.
 - Edge functions suit fast decisions near the user, not work that needs the origin database.
 
-## Questions to think about
+## Questions interviewers ask
 
 1. **The CDN hit rate is 40% despite long TTLs. What do you check?** Query strings and cookies in the cache key, `Vary` headers, and `private` or `no-store` responses from the origin.
 2. **You need to update 50,000 product pages after a price change. How?** Purge by tag, not URL by URL, and keep TTLs short enough that a missed purge doesn't last long.

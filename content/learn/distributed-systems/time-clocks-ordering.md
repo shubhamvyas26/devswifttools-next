@@ -290,7 +290,7 @@ And some practical rules:
 - Hybrid logical clocks give causally ordered timestamps that stay close to real time.
 - TrueTime gets external consistency by bounding clock error with hardware and waiting it out.
 
-## Questions to think about
+## Questions interviewers ask
 
 1. **Why can't NTP synchronise clocks perfectly?** It can only estimate one-way delay from round trips, and paths are asymmetric. It also corrects large errors by stepping the clock, which breaks code that assumes time only moves forward.
 2. **If Lamport clocks can't detect concurrency, what are they good for?** Any situation where everyone just has to agree on one order, such as replaying a log in the same sequence on every node.
