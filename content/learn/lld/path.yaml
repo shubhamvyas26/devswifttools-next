@@ -11,6 +11,16 @@
     - dry-principle-complete-guide
     - yagni-principle-complete-guide
     - oop-principles-complete-guide
+- id: creational-patterns
+  title: Patterns for creating objects
+  lessons:
+    - factory-method-pattern
+    - builder-pattern
+- id: behavioural-patterns
+  title: Patterns for behaviour
+  lessons:
+    - strategy-pattern
+    - observer-pattern
 - id: designs
   title: Designs
   lessons:
