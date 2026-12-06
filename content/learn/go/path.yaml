@@ -16,7 +16,14 @@
 - id: intermediate
   title: Intermediate Go
   lessons:
+    - advanced-functions
+    - slices-internals
+    - maps-internals
+    - interfaces-internals
+    - structs-internals
+    - packages-and-modules
     - generics
+    - standard-library
 - id: advanced
   title: Advanced Go
   lessons:
