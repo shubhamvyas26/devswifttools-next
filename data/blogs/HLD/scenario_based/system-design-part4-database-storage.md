@@ -186,39 +186,36 @@ Our most popular product—a viral item featured on TV—was receiving 50,000 vi
 
 ### Solution: Sharded Counters
 
+Split the one hot key into 64 keys. Each view increments a random shard; reading the count sums all 64 (pipelined into one round-trip, and cached for a few seconds because nobody needs an exact live view count):
+
 ```go
-const numShards = 64
-
-func incrementViews(ctx context.Context, productID string) error {
-    // Randomly distribute across shards
-    shard := rand.Intn(numShards)
-    key := fmt.Sprintf("views:%s:shard:%d", productID, shard)
-    return redis.Incr(ctx, key).Err()
-}
-
-func getViewCount(ctx context.Context, productID string) (int64, error) {
-    // Aggregate shards (cache this result!)
-    pipe := redis.Pipeline()
-    cmds := make([]*redis.IntCmd, numShards)
-
-    for i := 0; i < numShards; i++ {
-        key := fmt.Sprintf("views:%s:shard:%d", productID, i)
-        cmds[i] = pipe.Get(ctx, key)
-    }
-
-    _, err := pipe.Exec(ctx)
-    if err != nil && err != redis.Nil {
-        return 0, err
-    }
-
-    var total int64
-    for _, cmd := range cmds {
-        val, _ := cmd.Int64()
-        total += val
-    }
-    return total, nil
+func incrementViews(ctx context.Context, id string) error {
+    key := fmt.Sprintf("views:%s:shard:%d", id, rand.Intn(64))
+    return rdb.Incr(ctx, key).Err()
 }
 ```
+
+```java
+void incrementViews(String id) {
+    String key = "views:" + id + ":shard:" + ThreadLocalRandom.current().nextInt(64);
+    redis.incr(key);
+}
+```
+
+```python
+def increment_views(product_id: str) -> None:
+    key = f"views:{product_id}:shard:{random.randrange(64)}"
+    redis.incr(key)
+```
+
+```javascript
+async function incrementViews(id) {
+  const key = `views:${id}:shard:${Math.floor(Math.random() * 64)}`;
+  await redis.incr(key);
+}
+```
+
+Redis Cluster places keys by hash slot, so the 64 shards land on different nodes and the load spreads with them.
 
 ![Sharded Key](/diagrams/system-design-part4/13-sharded-key.svg)
 
@@ -229,52 +226,7 @@ func getViewCount(ctx context.Context, productID string) (int64, error) {
 
 ### Optimization: Local Buffering
 
-For ultra-high throughput, buffer locally before hitting Redis:
-
-```go
-type BufferedCounter struct {
-    mu      sync.Mutex
-    buffer  map[string]int64
-    redis   *redis.Client
-    maxSize int
-}
-
-func (bc *BufferedCounter) Increment(key string) {
-    bc.mu.Lock()
-    bc.buffer[key]++
-
-    if len(bc.buffer) >= bc.maxSize {
-        bc.flushLocked()
-    }
-    bc.mu.Unlock()
-}
-
-func (bc *BufferedCounter) flushLocked() {
-    if len(bc.buffer) == 0 {
-        return
-    }
-
-    pipe := bc.redis.Pipeline()
-    for key, count := range bc.buffer {
-        pipe.IncrBy(context.Background(), key, count)
-    }
-    pipe.Exec(context.Background())
-
-    bc.buffer = make(map[string]int64)
-}
-
-// Periodic flush for stragglers
-func (bc *BufferedCounter) Start() {
-    go func() {
-        ticker := time.NewTicker(100 * time.Millisecond)
-        for range ticker.C {
-            bc.mu.Lock()
-            bc.flushLocked()
-            bc.mu.Unlock()
-        }
-    }()
-}
-```
+For ultra-high throughput, buffer locally before hitting Redis. Each app server keeps an in-memory map of `key → count`, protected by a mutex. It flushes the map to Redis in one pipeline of `INCRBY` calls when the map reaches a size limit, and every 100 ms for whatever is left. You can lose up to 100 ms of counts if the server crashes, which is fine for view counters and not fine for money.
 
 ![Local Buffering](/diagrams/system-design-part4/14-local-buffering.svg)
 
@@ -294,54 +246,15 @@ Use PostgreSQL when you need:
 
 **1. ACID transactions with complex operations**
 
-```go
-func TransferMoney(ctx context.Context, from, to int64, amount decimal.Decimal) error {
-    tx, err := db.BeginTx(ctx, &sql.TxOptions{
-        Isolation: sql.LevelSerializable,
-    })
-    if err != nil {
-        return err
-    }
-    defer tx.Rollback()
+A transfer has to lock both accounts, check the balance and move the money as one unit. Lock rows in a fixed order (lower account ID first) so two opposite transfers can't deadlock:
 
-    // Lock both accounts in consistent order
-    var fromBalance, toBalance decimal.Decimal
-    err = tx.QueryRowContext(ctx,
-        "SELECT balance FROM accounts WHERE id = $1 FOR UPDATE",
-        min(from, to),
-    ).Scan(&fromBalance)
-    if err != nil {
-        return err
-    }
-
-    err = tx.QueryRowContext(ctx,
-        "SELECT balance FROM accounts WHERE id = $1 FOR UPDATE",
-        max(from, to),
-    ).Scan(&toBalance)
-    if err != nil {
-        return err
-    }
-
-    if fromBalance.LessThan(amount) {
-        return ErrInsufficientFunds
-    }
-
-    _, err = tx.ExecContext(ctx,
-        "UPDATE accounts SET balance = balance - $1 WHERE id = $2",
-        amount, from)
-    if err != nil {
-        return err
-    }
-
-    _, err = tx.ExecContext(ctx,
-        "UPDATE accounts SET balance = balance + $1 WHERE id = $2",
-        amount, to)
-    if err != nil {
-        return err
-    }
-
-    return tx.Commit()
-}
+```sql
+BEGIN ISOLATION LEVEL SERIALIZABLE;
+SELECT balance FROM accounts WHERE id IN (:from, :to) ORDER BY id FOR UPDATE;
+-- application checks the :from balance >= :amount, else ROLLBACK
+UPDATE accounts SET balance = balance - :amount WHERE id = :from;
+UPDATE accounts SET balance = balance + :amount WHERE id = :to;
+COMMIT;
 ```
 
 ![PostgreSQL ACID](/diagrams/system-design-part4/08-postgresql-acid.svg)
@@ -356,33 +269,18 @@ Use MongoDB when:
 
 **1. Schema varies significantly per document**
 
-```javascript
-// Electronics have different attributes than clothing
-db.products.insertMany([
-    {
-        _id: "laptop-001",
-        name: "MacBook Pro",
-        category: "electronics",
-        specs: {
-            cpu: "M3 Max",
-            ram: "64GB",
-            storage: "2TB SSD",
-            display: "16.2 inch Liquid Retina XDR"
-        }
-    },
-    {
-        _id: "shirt-001",
-        name: "Cotton T-Shirt",
-        category: "clothing",
-        specs: {
-            size: ["S", "M", "L", "XL"],
-            color: ["White", "Black", "Navy"],
-            material: "100% Cotton",
-            care: "Machine wash cold"
-        }
-    }
-]);
+Electronics and clothing share a few fields and nothing else:
+
+```json
+[
+  { "_id": "laptop-001", "category": "electronics",
+    "specs": { "cpu": "M3 Max", "ram": "64GB", "storage": "2TB SSD" } },
+  { "_id": "shirt-001", "category": "clothing",
+    "specs": { "size": ["S", "M", "L"], "material": "100% Cotton" } }
+]
 ```
+
+In a relational schema this becomes either a wide table of mostly-null columns or an entity-attribute-value table that is painful to query.
 
 ![MongoDB Product Catalog](/diagrams/system-design-part4/09-mongodb-catalog.svg)
 
@@ -420,22 +318,7 @@ Use Redis when:
 
 **1. Latency is paramount (sub-millisecond required)**
 
-```go
-// Session lookup in 0.1ms vs 10ms from database
-func GetSession(ctx context.Context, sessionID string) (*Session, error) {
-    data, err := redis.Get(ctx, "session:"+sessionID).Bytes()
-    if err == redis.Nil {
-        return nil, ErrSessionNotFound
-    }
-    if err != nil {
-        return nil, err
-    }
-
-    var session Session
-    json.Unmarshal(data, &session)
-    return &session, nil
-}
-```
+A session lookup by key takes about 0.1 ms from Redis against roughly 10 ms from the database. On a page that checks the session on every request, that difference adds up quickly.
 
 ![Redis Session Store](/diagrams/system-design-part4/10-redis-session.svg)
 
@@ -461,98 +344,57 @@ Replica lag was only 200ms, but that was enough to break the user experience.
 
 ### Solution 1: Read-Your-Writes Consistency
 
-Track recent writes and route accordingly:
+Remember who wrote recently, and send their reads to the primary until the replica has had time to catch up:
 
 ```go
-type ConsistentDB struct {
-    primary      *sql.DB
-    replica      *sql.DB
-    recentWrites sync.Map  // user_id -> timestamp
-    lagWindow    time.Duration
-}
-
-func (db *ConsistentDB) Write(ctx context.Context, userID string, query string, args ...any) error {
-    _, err := db.primary.ExecContext(ctx, query, args...)
-    if err != nil {
-        return err
+func (db *DB) Read(ctx context.Context, userID, q string, args ...any) (*sql.Rows, error) {
+    if t, ok := db.lastWrite.Load(userID); ok && time.Since(t.(time.Time)) < db.lagWindow {
+        return db.primary.QueryContext(ctx, q, args...)
     }
-
-    // Remember this user wrote recently
-    db.recentWrites.Store(userID, time.Now())
-    return nil
-}
-
-func (db *ConsistentDB) Read(ctx context.Context, userID string, query string, args ...any) (*sql.Rows, error) {
-    if lastWrite, ok := db.recentWrites.Load(userID); ok {
-        if time.Since(lastWrite.(time.Time)) < db.lagWindow {
-            // User wrote recently, use primary
-            return db.primary.QueryContext(ctx, query, args...)
-        }
-    }
-
-    // Safe to use replica
-    return db.replica.QueryContext(ctx, query, args...)
+    return db.replica.QueryContext(ctx, q, args...)
 }
 ```
+
+```java
+public ResultSet read(String userId, String sql) throws SQLException {
+    Instant last = lastWrite.get(userId);
+    boolean recent = last != null && Duration.between(last, Instant.now()).compareTo(lagWindow) < 0;
+    return (recent ? primary : replica).prepareStatement(sql).executeQuery();
+}
+```
+
+```python
+def read(self, user_id: str, sql: str, *args):
+    last = self.last_write.get(user_id)
+    recent = last is not None and time.monotonic() - last < self.lag_window
+    return (self.primary if recent else self.replica).execute(sql, args)
+```
+
+```javascript
+async read(userId, sql, args) {
+  const last = this.lastWrite.get(userId);
+  const recent = last !== undefined && Date.now() - last < this.lagWindowMs;
+  return (recent ? this.primary : this.replica).query(sql, args);
+}
+```
+
+Every write records `lastWrite[userId] = now`. Set the window a bit above your observed p99 replica lag. With more than one app server, keep the timestamp somewhere they all see it, such as a short-lived cookie or Redis.
 
 ![Read Your Writes](/diagrams/system-design-part4/16-read-your-writes.svg)
 
 ### Solution 2: LSN-Based Routing
 
-For stronger guarantees, use the Write-Ahead Log position:
+For stronger guarantees, use the Write-Ahead Log position. After a write, read the primary's current log position and keep it in the user's session:
 
-```go
-type LSNRouter struct {
-    primary *sql.DB
-    replica *sql.DB
-}
-
-func (r *LSNRouter) WriteAndGetLSN(ctx context.Context, query string, args ...any) (uint64, error) {
-    var lsn uint64
-
-    tx, err := r.primary.BeginTx(ctx, nil)
-    if err != nil {
-        return 0, err
-    }
-    defer tx.Rollback()
-
-    _, err = tx.ExecContext(ctx, query, args...)
-    if err != nil {
-        return 0, err
-    }
-
-    // Get current WAL position
-    err = tx.QueryRowContext(ctx,
-        "SELECT pg_current_wal_lsn()::text::pg_lsn::bigint",
-    ).Scan(&lsn)
-    if err != nil {
-        return 0, err
-    }
-
-    return lsn, tx.Commit()
-}
-
-func (r *LSNRouter) ReadAfterLSN(ctx context.Context, minLSN uint64, query string, args ...any) (*sql.Rows, error) {
-    var replicaLSN uint64
-    err := r.replica.QueryRowContext(ctx,
-        "SELECT pg_last_wal_replay_lsn()::text::pg_lsn::bigint",
-    ).Scan(&replicaLSN)
-    if err != nil {
-        return nil, err
-    }
-
-    if replicaLSN < minLSN {
-        // Replica hasn't caught up, use primary
-        return r.primary.QueryContext(ctx, query, args...)
-    }
-
-    return r.replica.QueryContext(ctx, query, args...)
-}
+```sql
+SELECT pg_current_wal_lsn();      -- on the primary, after the write
+SELECT pg_last_wal_replay_lsn();  -- on the replica, before a read
 ```
+
+If the replica has replayed at least up to the saved position, it already has the user's write and the read can go there. Otherwise read from the primary.
 
 ![LSN Consistency](/diagrams/system-design-part4/17-lsn-consistency.svg)
 
-Store the LSN in the user's session. Subsequent reads check if replica has caught up.
 
 ---
 
@@ -618,55 +460,42 @@ Database security failures are among the most catastrophic in software. Here's w
 
 ### SQL Injection Prevention
 
-Still the #1 database vulnerability. Every SQL query must use parameterized queries:
+Still the #1 database vulnerability. Never build SQL by gluing strings together; pass values as parameters so the driver sends them separately from the query text:
 
 ```go
-// VULNERABLE - string concatenation
-query := fmt.Sprintf("SELECT * FROM users WHERE id = %s", userID)
-rows, err := db.Query(query)  // SQL injection!
-
-// SAFE - parameterized query
-rows, err := db.Query("SELECT * FROM users WHERE id = $1", userID)
+// Vulnerable: userID = "1 OR 1=1" returns every user
+db.Query(fmt.Sprintf("SELECT * FROM users WHERE id = %s", userID))
+// Safe
+db.Query("SELECT * FROM users WHERE id = $1", userID)
 ```
 
-For dynamic queries, use a query builder:
-
-```go
-// Building dynamic WHERE clauses safely
-type QueryBuilder struct {
-    conditions []string
-    args       []any
-}
-
-func (q *QueryBuilder) Where(column string, op string, value any) *QueryBuilder {
-    argNum := len(q.args) + 1
-    q.conditions = append(q.conditions, fmt.Sprintf("%s %s $%d", column, op, argNum))
-    q.args = append(q.args, value)
-    return q
-}
-
-func (q *QueryBuilder) Build() (string, []any) {
-    query := "SELECT * FROM users"
-    if len(q.conditions) > 0 {
-        query += " WHERE " + strings.Join(q.conditions, " AND ")
-    }
-    return query, q.args
-}
+```java
+// Vulnerable
+stmt.executeQuery("SELECT * FROM users WHERE id = " + userId);
+// Safe
+PreparedStatement ps = conn.prepareStatement("SELECT * FROM users WHERE id = ?");
+ps.setString(1, userId);
 ```
+
+```python
+# Vulnerable
+cur.execute(f"SELECT * FROM users WHERE id = {user_id}")
+# Safe
+cur.execute("SELECT * FROM users WHERE id = %s", (user_id,))
+```
+
+```javascript
+// Vulnerable
+await db.query(`SELECT * FROM users WHERE id = ${userId}`);
+// Safe
+await db.query("SELECT * FROM users WHERE id = $1", [userId]);
+```
+
+For dynamic filters, build the `WHERE` clause from a fixed list of allowed column names and still pass every value as a parameter. A query builder or ORM does this for you.
 
 ### Encryption at Rest and in Transit
 
-**In transit:** Always use TLS for database connections.
-
-```go
-config := &tls.Config{
-    MinVersion: tls.VersionTLS12,
-    ServerName: "db.example.com",
-}
-
-db, err := sql.Open("postgres",
-    "host=db.example.com sslmode=verify-full sslrootcert=ca.crt")
-```
+**In transit:** Always use TLS for database connections, and verify the server certificate (`sslmode=verify-full` with your CA in PostgreSQL), not just encryption (`sslmode=require`), which still allows a man-in-the-middle.
 
 **At rest:** Use transparent data encryption (TDE) for sensitive columns.
 

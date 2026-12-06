@@ -29,15 +29,11 @@ What just happened in those two seconds?
 
 Your phone talked to PhonePe's servers in Bangalore. PhonePe talked to NPCI in Mumbai. NPCI talked to your bank (maybe HDFC in Chennai). Your bank talked to the dhaba owner's bank (maybe SBI in Delhi). Money moved. Confirmations flowed back. Your phone buzzed.
 
-**Nine network hops. Four organizations. Two seconds. Zero room for error.**
-
-That's what we're building today.
+Nine network hops, four organizations, two seconds, and no room for error. This post builds that system.
 
 ---
 
 ## The Scale That Keeps Engineers Awake
-
-Before we dive into architecture, let's appreciate what we're dealing with.
 
 UPI in 2024:
 - **14 billion transactions per month** (and growing 50% year-over-year)
@@ -333,64 +329,68 @@ The word "idempotent" means "same result no matter how many times you do it." Fo
 
 ![Preventing Double Payments](/diagrams/system-design-part1/08-double-payment.svg)
 
-**The implementation:**
+The idempotency key is a hash of what makes this payment unique: payer, payee, amount and the client's own transaction ID. The core of the check, without the locking:
 
 ```go
-func (s *PaymentService) ProcessPayment(ctx context.Context, req *PaymentRequest) (*PaymentResponse, error) {
-    // Step 1: Generate idempotency key
-    // This is deterministic based on request content
-    idemKey := generateIdempotencyKey(req)
-
-    // Step 2: Check if already processed
-    if cachedResponse := s.redis.Get(ctx, "idem:"+idemKey); cachedResponse != nil {
-        // Return the same response as before
-        return cachedResponse, nil
+func (s *PaymentService) Pay(ctx context.Context, req PaymentRequest) (Response, error) {
+    key := idempotencyKey(req) // sha256(payer|payee|amount|clientTxnID)
+    if cached, ok := s.cache.Get(ctx, "idem:"+key); ok {
+        return cached, nil // retry of a payment we already handled
     }
-
-    // Step 3: Acquire distributed lock
-    // Prevents concurrent processing of same payment
-    lock, err := s.acquireLock(ctx, "lock:"+req.PayerVPA, 30*time.Second)
+    inserted, err := s.db.InsertIfAbsent(ctx, key, "INITIATED") // ON CONFLICT DO NOTHING
     if err != nil {
-        return nil, errors.New("another transaction in progress")
+        return Response{}, err
     }
-    defer lock.Release()
-
-    // Step 4: Double-check after acquiring lock
-    if cachedResponse := s.redis.Get(ctx, "idem:"+idemKey); cachedResponse != nil {
-        return cachedResponse, nil
+    if !inserted {
+        return s.db.ResultFor(ctx, key) // lost the race: return the winner's result
     }
-
-    // Step 5: Insert with conflict detection
-    txnID := uuid.New()
-    result, err := s.db.Exec(ctx, `
-        INSERT INTO transactions (txn_id, idempotency_key, status, ...)
-        VALUES ($1, $2, 'INITIATED', ...)
-        ON CONFLICT (idempotency_key) DO NOTHING
-        RETURNING txn_id
-    `, txnID, idemKey)
-
-    if result.RowsAffected() == 0 {
-        // Duplicate! Fetch the existing transaction's result
-        return s.getExistingResult(ctx, idemKey)
-    }
-
-    // Step 6: Process the payment
-    response, err := s.executePayment(ctx, txnID, req)
-
-    // Step 7: Cache the response for future retries
-    s.redis.Set(ctx, "idem:"+idemKey, response, 24*time.Hour)
-
-    return response, err
-}
-
-func generateIdempotencyKey(req *PaymentRequest) string {
-    // Combine fields that uniquely identify this payment intent
-    data := req.PayerVPA + "|" + req.PayeeVPA + "|" +
-            req.Amount.String() + "|" + req.ClientTxnID
-    hash := sha256.Sum256([]byte(data))
-    return hex.EncodeToString(hash[:])
+    resp, err := s.execute(ctx, req)
+    s.cache.Set(ctx, "idem:"+key, resp, 24*time.Hour)
+    return resp, err
 }
 ```
+
+```java
+public Response pay(PaymentRequest req) {
+    String key = idempotencyKey(req); // sha256(payer|payee|amount|clientTxnId)
+    Optional<Response> cached = cache.get("idem:" + key);
+    if (cached.isPresent()) return cached.get(); // retry of a payment we already handled
+    if (!db.insertIfAbsent(key, "INITIATED")) {  // ON CONFLICT DO NOTHING
+        return db.resultFor(key);                   // lost the race: return the winner's result
+    }
+    Response resp = execute(req);
+    cache.set("idem:" + key, resp, Duration.ofHours(24));
+    return resp;
+}
+```
+
+```python
+def pay(self, req: PaymentRequest) -> Response:
+    key = idempotency_key(req)  # sha256(payer|payee|amount|client_txn_id)
+    if (cached := self.cache.get(f"idem:{key}")) is not None:
+        return cached  # retry of a payment we already handled
+    if not self.db.insert_if_absent(key, "INITIATED"):  # ON CONFLICT DO NOTHING
+        return self.db.result_for(key)  # lost the race: return the winner's result
+    resp = self.execute(req)
+    self.cache.set(f"idem:{key}", resp, ttl=86_400)
+    return resp
+```
+
+```javascript
+async pay(req) {
+  const key = idempotencyKey(req); // sha256(payer|payee|amount|clientTxnId)
+  const cached = await this.cache.get(`idem:${key}`);
+  if (cached) return cached; // retry of a payment we already handled
+  if (!(await this.db.insertIfAbsent(key, "INITIATED"))) { // ON CONFLICT DO NOTHING
+    return this.db.resultFor(key); // lost the race: return the winner's result
+  }
+  const resp = await this.execute(req);
+  await this.cache.set(`idem:${key}`, resp, 24 * 3600);
+  return resp;
+}
+```
+
+Between the cache check and the insert, production code also takes a short per-payer lock (30 seconds, in Redis) and checks the cache again, so two taps a millisecond apart don't both reach the database.
 
 **Three layers of protection:**
 
@@ -412,29 +412,7 @@ This is the nightmare scenario. Money left the payer's account but never arrived
 
 ![Credit Failure Flow](/diagrams/system-design-part1/09-credit-failure.svg)
 
-**The solution: Automatic refund**
-
-```go
-func (s *PaymentService) handleCreditFailure(ctx context.Context, txn *Transaction) error {
-    // Update transaction status
-    s.db.Exec(ctx, `
-        UPDATE transactions
-        SET status = 'REFUND_PENDING', failure_code = $1
-        WHERE txn_id = $2
-    `, "CREDIT_FAILED", txn.ID)
-
-    // Initiate refund to payer's bank
-    refundReq := &RefundRequest{
-        OriginalTxnID: txn.ID,
-        Amount:        txn.Amount,
-        PayerBank:     txn.PayerBank,
-        Reason:        "CREDIT_FAILED",
-    }
-
-    // This goes through the same idempotent flow
-    return s.initiateRefund(ctx, refundReq)
-}
-```
+**The solution: automatic refund.** Mark the transaction `REFUND_PENDING` with failure code `CREDIT_FAILED`, then send a refund to the payer's bank for the original amount, referencing the original transaction ID.
 
 **Important:** The refund is also idempotent. If the refund request fails and retries, it won't refund twice.
 
@@ -450,27 +428,14 @@ If the debit actually happened, you've now debited twice.
 
 ![Bank Timeout Handling](/diagrams/system-design-part1/10-bank-timeout.svg)
 
-```go
-func (s *PaymentService) handleDebitTimeout(ctx context.Context, txn *Transaction) error {
-    // Don't retry! Check status first.
-    status, err := s.checkDebitStatus(ctx, txn.PayerBank, txn.NPCIRef)
+Ask the bank for the status of the debit (by the NPCI reference) and act on the answer:
 
-    switch status {
-    case "SUCCESS":
-        // Debit happened. Continue to credit step.
-        return s.initiateCredit(ctx, txn)
-    case "FAILED":
-        // Debit didn't happen. Safe to mark transaction as failed.
-        return s.markFailed(ctx, txn, "DEBIT_FAILED")
-    case "PENDING":
-        // Bank is still processing. Wait and retry status check.
-        return s.scheduleStatusCheck(ctx, txn, 30*time.Second)
-    case "UNKNOWN":
-        // Bank doesn't know either. Escalate to manual review.
-        return s.escalateToManualReview(ctx, txn)
-    }
-}
-```
+| Bank says | What you do |
+|---|---|
+| `SUCCESS` | The debit happened; continue to the credit step |
+| `FAILED` | Nothing moved; mark the transaction failed |
+| `PENDING` | Schedule another status check in 30 seconds |
+| `UNKNOWN` | Escalate to manual review |
 
 **Golden rule:** When in doubt, check status. Never retry blindly.
 
@@ -478,37 +443,16 @@ func (s *PaymentService) handleDebitTimeout(ctx context.Context, txn *Transactio
 
 Midway through processing, your server dies. The transaction is in DEBIT_PENDING state. What happens?
 
-**The solution: Recovery workers**
+**The solution: recovery workers.** Every minute, a worker picks up transactions stuck in a pending state for more than five minutes:
 
-```go
-func (s *RecoveryWorker) Run(ctx context.Context) {
-    ticker := time.NewTicker(1 * time.Minute)
-    for range ticker.C {
-        // Find stuck transactions
-        stuckTxns, _ := s.db.Query(ctx, `
-            SELECT * FROM transactions
-            WHERE status IN ('DEBIT_PENDING', 'CREDIT_PENDING')
-            AND updated_at < NOW() - INTERVAL '5 minutes'
-            FOR UPDATE SKIP LOCKED
-        `)
-
-        for _, txn := range stuckTxns {
-            s.recoverTransaction(ctx, txn)
-        }
-    }
-}
-
-func (s *RecoveryWorker) recoverTransaction(ctx context.Context, txn *Transaction) {
-    switch txn.Status {
-    case "DEBIT_PENDING":
-        // Check if debit happened
-        s.handleDebitTimeout(ctx, txn)
-    case "CREDIT_PENDING":
-        // Check if credit happened, or initiate refund
-        s.handleCreditTimeout(ctx, txn)
-    }
-}
+```sql
+SELECT * FROM transactions
+WHERE status IN ('DEBIT_PENDING', 'CREDIT_PENDING')
+  AND updated_at < NOW() - INTERVAL '5 minutes'
+FOR UPDATE SKIP LOCKED;
 ```
+
+A `DEBIT_PENDING` transaction goes through the bank-timeout check above. A `CREDIT_PENDING` one gets the same status check on the credit side, and a refund if the credit failed.
 
 **The key insight:** Transactions should never be "stuck." Every state has a timeout. Every timeout triggers a recovery action.
 
@@ -645,30 +589,11 @@ Payment systems are prime targets for attackers. Let's cover the major threats a
 
 **The attack:** Attacker captures a valid payment request and replays it.
 
-**The defense:** We already covered this—idempotency keys. But there's more:
+**The defense:** idempotency keys stop the replayed payment from executing twice. Three more checks reject it before it gets that far:
 
-```go
-func validateRequest(req *PaymentRequest) error {
-    // 1. Check timestamp
-    reqTime := req.Timestamp
-    if time.Since(reqTime) > 5*time.Minute {
-        return errors.New("request expired")
-    }
-
-    // 2. Check nonce (one-time random value)
-    if s.nonceCache.Exists(req.Nonce) {
-        return errors.New("nonce already used")
-    }
-    s.nonceCache.Set(req.Nonce, true, 10*time.Minute)
-
-    // 3. Verify signature
-    if !verifySignature(req, req.Signature) {
-        return errors.New("invalid signature")
-    }
-
-    return nil
-}
-```
+1. **Timestamp:** reject requests older than five minutes.
+2. **Nonce:** every request carries a one-time random value; remember nonces for ten minutes and reject repeats.
+3. **Signature:** verify the request signature, so a captured request can't be edited and resent.
 
 ### Attack 2: Account Takeover
 
@@ -681,45 +606,17 @@ func validateRequest(req *PaymentRequest) error {
 3. **Velocity checks:** Flag unusual patterns (new device, new location, sudden large transactions)
 4. **Step-up authentication:** High-risk transactions require additional verification
 
-```go
-func assessRisk(txn *Transaction, user *User) RiskLevel {
-    score := 0
+Velocity checks usually add up a simple risk score:
 
-    // New device?
-    if !user.Devices.Contains(txn.DeviceID) {
-        score += 30
-    }
+| Signal | Points |
+|---|---|
+| New device | 30 |
+| Amount more than 5× the user's average | 25 |
+| More than 50 km from the usual location | 20 |
+| Between midnight and 5 AM | 15 |
+| First payment to this payee | 10 |
 
-    // New location? (>50km from usual)
-    if distance(txn.Location, user.UsualLocation) > 50 {
-        score += 20
-    }
-
-    // Large amount?
-    if txn.Amount > user.AverageTransaction * 5 {
-        score += 25
-    }
-
-    // Unusual time?
-    if txn.Time.Hour() >= 0 && txn.Time.Hour() <= 5 {
-        score += 15
-    }
-
-    // First transaction to this payee?
-    if !user.PreviousPayees.Contains(txn.PayeeVPA) {
-        score += 10
-    }
-
-    switch {
-    case score >= 60:
-        return RiskHigh  // Block and verify
-    case score >= 30:
-        return RiskMedium  // Allow but monitor
-    default:
-        return RiskLow  // Allow
-    }
-}
-```
+60 or more: block and ask for extra verification. 30 to 59: allow, but monitor. Below 30: allow.
 
 ### Attack 3: Man-in-the-Middle
 
@@ -829,7 +726,3 @@ In **Part 2: Distributed Systems Deep Dive**, we'll explore:
 - Notification systems that handle 10M messages/hour
 - Fraud detection pipelines with 100ms budgets
 - Transaction reconciliation across multiple systems
-
----
-
-*Found this helpful? Share it with someone preparing for fintech interviews.*

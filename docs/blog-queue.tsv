@@ -106,7 +106,6 @@ total	phrases	ascii	noAlt	codeHeavy	path
 6	0	1	0	1	data/blogs/infrastructure_&_distributed_systems/Distributed_systems/26-rate-limiting.md
 6	0	1	0	1	data/blogs/networking/application_transport_protocols/http2-multiplexing-and-server-push.md
 5	0	0	0	1	data/blogs/HLD/scenario_based/system-design-part3-golang-concurrency.md
-5	0	0	0	1	data/blogs/HLD/scenario_based/system-design-part4-database-storage.md
 5	0	0	0	1	data/blogs/Programming/Go/01-go-concurrency.md
 5	0	0	0	1	data/blogs/Programming/Go/02-goroutine-communication.md
 5	0	0	0	1	data/blogs/Programming/Go/04-crypto-package.md
@@ -175,10 +174,11 @@ total	phrases	ascii	noAlt	codeHeavy	path
 2	2	0	0	0	data/blogs/cloud_system/networking/why-cloud-networks-are-faster.md
 2	1	1	0	0	data/blogs/infrastructure_&_distributed_systems/Distributed_systems/01-introduction-to-distributed-systems.md
 2	2	0	0	0	data/blogs/networking/network_fundamentals/understanding-rpc.md
-1	1	0	0	0	data/blogs/HLD/scenario_based/system-design-part1-banking-high-scale.md
 1	1	0	0	0	data/blogs/database/modeling/data-modeling-masterclass.md
 1	1	0	0	0	data/blogs/networking/network_fundamentals/how-data-travels-across-the-internet.md
+0	0	0	0	0	data/blogs/HLD/scenario_based/system-design-part1-banking-high-scale.md
 0	0	0	0	0	data/blogs/HLD/scenario_based/system-design-part2-distributed-systems.md
+0	0	0	0	0	data/blogs/HLD/scenario_based/system-design-part4-database-storage.md
 0	0	0	0	0	data/blogs/Programming/JavaScript/00-course-overview.md
 0	0	0	0	0	data/blogs/Programming/NodeJS/00-course-overview.md
 0	0	0	0	0	data/blogs/database/performance/database-optimization-complete-guide.md
