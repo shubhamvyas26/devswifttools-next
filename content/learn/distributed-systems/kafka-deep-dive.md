@@ -5,13 +5,10 @@ summary: >-
   ordering, replication and in-sync replicas, producer acks and idempotence,
   consumer groups, offsets and rebalancing, exactly-once processing, retention
   and compaction.
-status: draft
-updated: '2026-12-06'
+status: published
+updated: '2026-12-07'
 level: intermediate
 ---
-
-# Apache Kafka Deep Dive
-
 ## When a queue isn't enough
 
 An order platform handles 10,000 orders a minute, and each order fans out to inventory, payments, email, analytics, the warehouse and recommendations. A queue fixes the coupling (see [message queues](/learn/distributed-systems/message-queues)), but new needs keep coming:
@@ -85,63 +82,274 @@ Consumers store their position in the internal `__consumer_offsets` topic. When 
 - **Commit before processing:** at most once. A crash after committing loses the records.
 - **Auto-commit** commits on a timer during `poll`. It's fine if you finish processing each batch before the next poll, and it loses data if you hand records to other threads and poll again.
 
-A typical at-least-once loop:
+A typical at-least-once loop, with the confluent-kafka Python client:
+
+```text
+while running:
+    msg = consumer.poll(1.0)
+    if msg is None or msg.error(): continue
+    try:
+        handle(msg)
+    except Exception as e:
+        send_to_retry_topic(msg, e)          # don't block the partition on one bad record
+    consumer.commit(message=msg, asynchronous=False)   # commit only after handling
+```
+
+The code below needs no broker. It models a topic as partitions of an append-only list, sends each key to `hash(key) % partitions` (FNV-1a, so every language agrees) so one key's records stay in order, and runs a consumer that crashes partway through. Committing **after** handling processes the record at the crash twice (at least once); committing **before** handling skips it entirely (at most once).
+
 
 ```go
-// confluent-kafka-go
-for {
-    msg, err := c.ReadMessage(time.Second)
-    if err != nil {
-        continue // timeout or transient error
-    }
-    if err := handle(msg); err != nil {
-        sendToRetryTopic(msg, err) // don't block the partition on one bad record
-    }
-    if _, err := c.CommitMessage(msg); err != nil {
-        log.Printf("commit failed: %v", err)
-    }
+package main
+
+import (
+	"fmt"
+	"hash/fnv"
+	"slices"
+)
+
+type Topic struct{ parts [][]string }
+
+func partitionFor(key string, n int) int {
+	h := fnv.New32a()
+	h.Write([]byte(key))
+	return int(h.Sum32() % uint32(n))
+}
+
+// Produce appends to the key's partition, so one key's records stay in order.
+func (t *Topic) Produce(key, value string) {
+	p := partitionFor(key, len(t.parts))
+	t.parts[p] = append(t.parts[p], value)
+}
+
+// consume reads one partition from offset, crashing once between the two steps
+// of record crashAt. It returns the committed offset when it stops.
+func consume(records []string, offset int, commitFirst bool, crashAt int, handled map[string]int) int {
+	for i := offset; i < len(records); i++ {
+		if commitFirst {
+			offset = i + 1
+		} else {
+			handled[records[i]]++
+		}
+		if i == crashAt {
+			return offset // crash: whatever was committed is all that survives
+		}
+		if commitFirst {
+			handled[records[i]]++
+		} else {
+			offset = i + 1
+		}
+	}
+	return offset
+}
+
+func run(records []string, commitFirst bool) map[string]int {
+	handled := map[string]int{}
+	committed := consume(records, 0, commitFirst, 2, handled) // crash at the third record
+	consume(records, committed, commitFirst, -1, handled)     // restart from the committed offset
+	return handled
+}
+
+// --- tests ---
+func main() {
+	t := &Topic{parts: make([][]string, 3)}
+	for i := range 4 {
+		t.Produce("order-7", fmt.Sprint("order-7:", i))
+		t.Produce("order-9", fmt.Sprint("order-9:", i))
+	}
+	p := t.parts[partitionFor("order-7", 3)]
+	var mine []string
+	for _, r := range p {
+		if r[:7] == "order-7" {
+			mine = append(mine, r)
+		}
+	}
+	if !slices.Equal(mine, []string{"order-7:0", "order-7:1", "order-7:2", "order-7:3"}) {
+		panic("one key's records stay in order in one partition")
+	}
+
+	records := []string{"r0", "r1", "r2", "r3"}
+	if after := run(records, false); after["r2"] != 2 || after["r3"] != 1 {
+		panic(fmt.Sprint("commit after: r2 is handled twice ", after))
+	}
+	if before := run(records, true); before["r2"] != 0 || before["r3"] != 1 {
+		panic(fmt.Sprint("commit before: r2 is lost ", before))
+	}
+	fmt.Println("ok")
 }
 ```
 
 ```java
-// enable.auto.commit=false
-while (running) {
-    ConsumerRecords<String, String> records = consumer.poll(Duration.ofMillis(500));
-    for (ConsumerRecord<String, String> r : records) {
-        try {
-            handle(r);
-        } catch (Exception e) {
-            sendToRetryTopic(r, e); // don't block the partition on one bad record
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+class Topic {
+    final List<List<String>> parts = new ArrayList<>();
+
+    Topic(int n) { for (int i = 0; i < n; i++) parts.add(new ArrayList<>()); }
+
+    static int partitionFor(String key, int n) {
+        int h = 0x811c9dc5; // FNV-1a, 32-bit
+        for (byte b : key.getBytes(StandardCharsets.UTF_8)) {
+            h ^= b & 0xff;
+            h *= 0x01000193;
         }
+        return (int) (Integer.toUnsignedLong(h) % n);
     }
-    consumer.commitSync(); // after the whole batch is handled
+
+    /** Appends to the key's partition, so one key's records stay in order. */
+    void produce(String key, String value) { parts.get(partitionFor(key, parts.size())).add(value); }
+}
+
+class Consumer {
+    /** Reads from offset, crashing once between the two steps of record crashAt; returns the committed offset. */
+    static int consume(List<String> records, int offset, boolean commitFirst, int crashAt, Map<String, Integer> handled) {
+        for (int i = offset; i < records.size(); i++) {
+            if (commitFirst) offset = i + 1;
+            else handled.merge(records.get(i), 1, Integer::sum);
+            if (i == crashAt) return offset; // crash: whatever was committed is all that survives
+            if (commitFirst) handled.merge(records.get(i), 1, Integer::sum);
+            else offset = i + 1;
+        }
+        return offset;
+    }
+
+    static Map<String, Integer> run(List<String> records, boolean commitFirst) {
+        Map<String, Integer> handled = new HashMap<>();
+        int committed = consume(records, 0, commitFirst, 2, handled); // crash at the third record
+        consume(records, committed, commitFirst, -1, handled);        // restart from the committed offset
+        return handled;
+    }
+}
+
+// --- tests ---
+class Main {
+    public static void main(String[] args) {
+        Topic t = new Topic(3);
+        for (int i = 0; i < 4; i++) {
+            t.produce("order-7", "order-7:" + i);
+            t.produce("order-9", "order-9:" + i);
+        }
+        List<String> mine = t.parts.get(Topic.partitionFor("order-7", 3)).stream()
+            .filter(r -> r.startsWith("order-7")).toList();
+        if (!mine.equals(List.of("order-7:0", "order-7:1", "order-7:2", "order-7:3"))) throw new RuntimeException("order");
+
+        List<String> records = List.of("r0", "r1", "r2", "r3");
+        Map<String, Integer> after = Consumer.run(records, false), before = Consumer.run(records, true);
+        if (after.get("r2") != 2 || after.get("r3") != 1) throw new RuntimeException("commit after: " + after);
+        if (before.containsKey("r2") || before.get("r3") != 1) throw new RuntimeException("commit before: " + before);
+        System.out.println("ok");
+    }
 }
 ```
 
 ```python
-# confluent-kafka, enable.auto.commit=False
-while running:
-    msg = consumer.poll(1.0)
-    if msg is None or msg.error():
-        continue
-    try:
-        handle(msg)
-    except Exception as e:
-        send_to_retry_topic(msg, e)  # don't block the partition on one bad record
-    consumer.commit(message=msg, asynchronous=False)
+def partition_for(key, n):
+    h = 0x811C9DC5  # FNV-1a, 32-bit
+    for b in key.encode():
+        h = ((h ^ b) * 0x01000193) & 0xFFFFFFFF
+    return h % n
+
+
+class Topic:
+    def __init__(self, n):
+        self.parts = [[] for _ in range(n)]
+
+    def produce(self, key, value):
+        """Appends to the key's partition, so one key's records stay in order."""
+        self.parts[partition_for(key, len(self.parts))].append(value)
+
+
+def consume(records, offset, commit_first, crash_at, handled):
+    """Reads from offset, crashing once between the two steps of record crash_at; returns the committed offset."""
+    for i in range(offset, len(records)):
+        if commit_first:
+            offset = i + 1
+        else:
+            handled[records[i]] = handled.get(records[i], 0) + 1
+        if i == crash_at:
+            return offset  # crash: whatever was committed is all that survives
+        if commit_first:
+            handled[records[i]] = handled.get(records[i], 0) + 1
+        else:
+            offset = i + 1
+    return offset
+
+
+def run(records, commit_first):
+    handled = {}
+    committed = consume(records, 0, commit_first, 2, handled)  # crash at the third record
+    consume(records, committed, commit_first, -1, handled)     # restart from the committed offset
+    return handled
+
+# --- tests ---
+t = Topic(3)
+for i in range(4):
+    t.produce("order-7", f"order-7:{i}")
+    t.produce("order-9", f"order-9:{i}")
+mine = [r for r in t.parts[partition_for("order-7", 3)] if r.startswith("order-7")]
+assert mine == ["order-7:0", "order-7:1", "order-7:2", "order-7:3"]
+
+records = ["r0", "r1", "r2", "r3"]
+after, before = run(records, False), run(records, True)
+assert after["r2"] == 2 and after["r3"] == 1, after      # at least once: r2 handled twice
+assert "r2" not in before and before["r3"] == 1, before  # at most once: r2 lost
+print("ok")
 ```
 
 ```javascript
-// kafkajs: eachMessage commits the offset after the handler resolves
-await consumer.run({
-  eachMessage: async ({ topic, partition, message }) => {
-    try {
-      await handle(message);
-    } catch (err) {
-      await sendToRetryTopic(message, err); // don't block the partition on one bad record
-    }
-  },
-});
+function partitionFor(key, n) {
+  let h = 0x811c9dc5; // FNV-1a, 32-bit
+  for (const b of new TextEncoder().encode(key)) h = Math.imul(h ^ b, 0x01000193) >>> 0;
+  return h % n;
+}
+
+class Topic {
+  constructor(n) {
+    this.parts = Array.from({ length: n }, () => []);
+  }
+  // Appends to the key's partition, so one key's records stay in order.
+  produce(key, value) {
+    this.parts[partitionFor(key, this.parts.length)].push(value);
+  }
+}
+
+// Reads from offset, crashing once between the two steps of record crashAt; returns the committed offset.
+function consume(records, offset, commitFirst, crashAt, handled) {
+  for (let i = offset; i < records.length; i++) {
+    const handle = () => handled.set(records[i], (handled.get(records[i]) ?? 0) + 1);
+    if (commitFirst) offset = i + 1;
+    else handle();
+    if (i === crashAt) return offset; // crash: whatever was committed is all that survives
+    if (commitFirst) handle();
+    else offset = i + 1;
+  }
+  return offset;
+}
+
+function run(records, commitFirst) {
+  const handled = new Map();
+  const committed = consume(records, 0, commitFirst, 2, handled); // crash at the third record
+  consume(records, committed, commitFirst, -1, handled); // restart from the committed offset
+  return handled;
+}
+
+// --- tests ---
+const t = new Topic(3);
+for (let i = 0; i < 4; i++) {
+  t.produce('order-7', `order-7:${i}`);
+  t.produce('order-9', `order-9:${i}`);
+}
+const mine = t.parts[partitionFor('order-7', 3)].filter((r) => r.startsWith('order-7'));
+if (mine.join() !== 'order-7:0,order-7:1,order-7:2,order-7:3') throw new Error('order');
+
+const records = ['r0', 'r1', 'r2', 'r3'];
+const after = run(records, false), before = run(records, true);
+if (after.get('r2') !== 2 || after.get('r3') !== 1) throw new Error('commit after: r2 handled twice');
+if (before.has('r2') || before.get('r3') !== 1) throw new Error('commit before: r2 lost');
+console.log('ok');
 ```
 
 Kafka has no per-message acknowledgement or built-in dead-letter queue. A record that always fails blocks its partition until you move past it, so failed records usually go to a retry topic (with a delay) and then a dead-letter topic.
