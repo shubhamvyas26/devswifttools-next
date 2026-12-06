@@ -1,0 +1,14 @@
+sequenceDiagram
+    participant P as Phone (offline)
+    participant S as Store
+    participant L as Laptop
+    P->>S: read cart, version [A:1] = {milk}
+    L->>S: read cart, version [A:1] = {milk}
+    L->>S: write {milk, eggs} based on [A:1]
+    S-->>L: stored as [A:1, L:1]
+    P->>S: write {milk, bread} based on [A:1] (back online)
+    Note over S: [A:1, P:1] vs [A:1, L:1]: neither includes the other, keep both
+    S-->>P: stored as a sibling
+    L->>S: next read
+    S-->>L: two siblings: {milk, eggs} and {milk, bread}
+    L->>S: write merged {milk, eggs, bread}, covering both versions
