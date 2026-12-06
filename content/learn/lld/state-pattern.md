@@ -101,10 +101,10 @@ func shipped() State   { return Shipped{refuseAll{"shipped"}} }
 func delivered() State { return Delivered{refuseAll{"delivered"}} }
 func cancelled() State { return Cancelled{refuseAll{"cancelled"}} }
 
-func (Placed) Pay() (State, error)     { return paid(), nil }
-func (Placed) Cancel() (State, error)  { return cancelled(), nil }
-func (Paid) Ship() (State, error)      { return shipped(), nil }
-func (Paid) Cancel() (State, error)    { return cancelled(), nil } // and refund, in real code
+func (Placed) Pay() (State, error)      { return paid(), nil }
+func (Placed) Cancel() (State, error)   { return cancelled(), nil }
+func (Paid) Ship() (State, error)       { return shipped(), nil }
+func (Paid) Cancel() (State, error)     { return cancelled(), nil } // and refund, in real code
 func (Shipped) Deliver() (State, error) { return delivered(), nil }
 
 // Order is the context: it forwards actions to its current state.

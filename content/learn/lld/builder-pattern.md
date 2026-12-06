@@ -75,10 +75,10 @@ type Request struct {
 // Option is a functional option: it sets one field.
 type Option func(*Request)
 
-func WithMethod(m string) Option   { return func(r *Request) { r.method = m } }
-func WithTimeout(s int) Option     { return func(r *Request) { r.timeoutS = s } }
-func WithRetries(n int) Option     { return func(r *Request) { r.retries = n } }
-func NoRedirects() Option          { return func(r *Request) { r.followRedirects = false } }
+func WithMethod(m string) Option    { return func(r *Request) { r.method = m } }
+func WithTimeout(s int) Option      { return func(r *Request) { r.timeoutS = s } }
+func WithRetries(n int) Option      { return func(r *Request) { r.retries = n } }
+func NoRedirects() Option           { return func(r *Request) { r.followRedirects = false } }
 func WithHeader(k, v string) Option { return func(r *Request) { r.headers[k] = v } }
 
 func NewRequest(url string, opts ...Option) (Request, error) {
