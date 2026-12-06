@@ -1,648 +1,197 @@
 ---
-title: Go Interfaces - The Power of Implicit Contracts
+title: Interfaces in Go
 summary: >-
-  Master Go interfaces from basics to advanced patterns. Learn implicit
-  implementation, empty interfaces, type assertions, and composition.
-status: draft
+  A Go type satisfies an interface just by having the right methods, with no
+  "implements" anywhere. How that changes the way you design code, how
+  interface values work inside, and the nil trap that catches everyone once.
+status: published
 updated: '2026-12-06'
 level: intermediate
 ---
 
-# Go Interfaces - The Power of Implicit Contracts
+# Interfaces in Go
 
----
+You want to unit test a function that sends email. In Java you'd find the `EmailSender` interface the library declared, mock it, and move on. In Go the library gave you a concrete `*smtp.Client` and no interface at all. That isn't an oversight. In Go, you write the interface yourself, in your own package, with only the one method you call, and the library's type satisfies it without ever knowing your interface exists.
 
-## Introduction
+That one rule, implicit satisfaction, is most of what's different about Go interfaces. The rest of this lesson is what follows from it.
 
-You're building a notification system. Today you need email. Tomorrow your boss wants SMS. Next month, Slack integration. Each has different APIs, configurations, and behaviors.
+## Satisfied by method set, not by declaration
 
-Without interfaces, you'd end up with a growing switch statement that must be modified for every new notification type. Adding a channel means touching core code. Testing requires real services or complicated mocking.
-
-Interfaces flip this problem on its head. You define *what* you need (a way to notify). Implementations figure out *how*. New channels appear without changing existing code. Testing becomes trivial.
-
-**Why interfaces are central to Go:**
-
-- **Decoupling**: Code depends on behavior, not concrete types
-- **Testing**: Swap real implementations for mocks effortlessly
-- **Extension**: Add new implementations without modifying existing code
-- **Composition**: Build complex behaviors from simple pieces
-- **Standard library**: Interfaces like `io.Reader` and `io.Writer` power Go's ecosystem
-
-Interfaces are Go's answer to polymorphism and they work differently from most other languages.
-
----
-
-## Core Concepts
-
-![Go blog diagram 1](/diagrams/go-blogs/interfaces/diagram-01.svg)
-
-### The Traditional OOP Approach
-
-In languages like Java or C#, you explicitly declare that a class implements an interface:
-
-```java
-// Java: Explicit declaration required
-public class EmailNotifier implements Notifier {
-    @Override
-    public void notify(String message) { ... }
-}
-```
-
-If you forget `implements Notifier`, the code won't compile. If the interface changes, every implementor must be updated. The interface and its implementors are tightly coupled.
-
-### Go's Implicit Implementation
-
-Go works differently. If your type has the right methods, it implements the interface. No declaration needed. No `implements` keyword.
-
-```go
-// Go: Just have the right methods
-type EmailNotifier struct {
-    Address string
-}
-
-func (e EmailNotifier) Notify(message string) error {
-    // send email
-    return nil
-}
-
-// EmailNotifier now implements any interface requiring:
-//   Notify(message string) error
-// No explicit declaration needed!
-```
-
-The compiler figures out interface satisfaction automatically. This has profound implications:
-
-1. **Libraries don't need to know about your interfaces**: A type from a third-party package can satisfy your interface without modification
-2. **Interfaces are defined by consumers**: You define what you need, not what implementations provide
-3. **Decoupling is the default**: Nothing connects interface to implementation explicitly
-
-### The USB Analogy
-
-Think of a USB port. The port defines what signals it sends and receives. Any device that speaks USB can connect phone, keyboard, hard drive. The port doesn't know about every device that will ever plug into it. It just defines the interface.
-
-Go interfaces work the same way. Define the methods you need. Any type with those methods can "plug in."
-
----
-
-## Detailed Explanation: Basic Interfaces
-
-![Go blog diagram 2](/diagrams/go-blogs/interfaces/diagram-02.svg)
-
-### Defining an Interface
-
-An interface is a set of method signatures:
+An interface lists methods. Any type that has those methods satisfies it. There's no `implements` keyword:
 
 ```go
 type Notifier interface {
-    Notify(message string) error
+	Notify(to, msg string) error
 }
+
+type EmailNotifier struct{ from string }
+
+func (e EmailNotifier) Notify(to, msg string) error {
+	// send the email
+	return nil
+}
+
+var n Notifier = EmailNotifier{from: "bot@example.com"} // compiles: the method matches
 ```
 
-That's it. No implementation, no fields. Just method signatures.
+![On the left, Java or C# style: EmailNotifier declares that it implements Notifier before it can be used as one. On the right, Go style: EmailNotifier simply has a Notify method, so it satisfies Notifier automatically.](/diagrams/go-blogs/interfaces/diagram-01.svg)
 
-### Implementing an Interface
+Because nothing points from the type to the interface, the interface can live anywhere, including in code written years after the type. `*os.File`, `*bytes.Buffer`, `*gzip.Reader` and `net.Conn` were written independently, yet all of them are `io.Reader`s, because they all have `Read(p []byte) (n int, err error)`.
 
-You don't "implement" an interface explicitly. You just have the required methods:
+To have the compiler confirm that a type satisfies an interface, without using it anywhere yet, add this line next to the type:
 
 ```go
-// Filename: basic_interface.go
-package main
-
-import "fmt"
-
-// Notifier defines what we need: a way to send notifications
-type Notifier interface {
-    Notify(message string) error
-}
-
-// EmailNotifier sends via email
-type EmailNotifier struct {
-    Address string
-}
-
-// This method makes EmailNotifier satisfy Notifier
-func (e EmailNotifier) Notify(message string) error {
-    fmt.Printf("Email to %s: %s\n", e.Address, message)
-    return nil
-}
-
-// SMSNotifier sends via SMS
-type SMSNotifier struct {
-    Phone string
-}
-
-// This method makes SMSNotifier satisfy Notifier
-func (s SMSNotifier) Notify(message string) error {
-    fmt.Printf("SMS to %s: %s\n", s.Phone, message)
-    return nil
-}
-
-// SendAlert works with ANY Notifier
-func SendAlert(n Notifier, message string) {
-    if err := n.Notify(message); err != nil {
-        fmt.Println("Failed to send:", err)
-    }
-}
-
-func main() {
-    email := EmailNotifier{Address: "user@example.com"}
-    sms := SMSNotifier{Phone: "+1234567890"}
-
-    SendAlert(email, "Server is down!")
-    SendAlert(sms, "Server is down!")
-}
+var _ Notifier = EmailNotifier{}
 ```
 
-**Output:**
-```
-Email to user@example.com: Server is down!
-SMS to +1234567890: Server is down!
-```
+It costs nothing at run time and fails the build the day someone changes the method's signature.
 
-### The Power of This Design
+## Define interfaces where they're used
 
-Notice that:
-- `SendAlert` doesn't know about `EmailNotifier` or `SMSNotifier`
-- We can add `SlackNotifier` without changing `SendAlert`
-- Testing `SendAlert` is trivial pass a mock `Notifier`
-
----
-
-## Detailed Explanation: The Empty Interface
-
-### interface{} and any
-
-The interface with zero methods is special:
+Since satisfaction is implicit, the consumer is the one who should declare the interface. Back to the email example:
 
 ```go
-var anything interface{}  // Old syntax
-var anything any          // New syntax (Go 1.18+, same thing)
+// package signup — the code that needs to send mail
+type mailer interface {
+	Send(to, subject, body string) error
+}
+
+func Register(m mailer, email string) error {
+	// ...
+	return m.Send(email, "Welcome", "Thanks for signing up")
+}
 ```
 
-Every type implements the empty interface because every type has zero or more methods.
+`signup` says exactly what it needs, which is one method. The real mail client satisfies `mailer` automatically, and in a test you pass a ten-line fake. Nobody had to plan for this in the mail library.
+
+This gives you the usual Go advice, in the order it matters:
+
+- **Keep interfaces small.** One or two methods is normal. `io.Reader`, `io.Writer`, `fmt.Stringer` and `error` each have one. A small interface is easy to satisfy, so lots of types can use it.
+- **Accept interfaces, return concrete types.** Take the smallest interface your function needs; return the real struct so callers get all of its methods and fields.
+- **Don't export an interface just to mirror your own struct.** A `UserService` interface with one implementation, defined next to that implementation, only adds a layer to click through. Let the code that consumes it define what it needs.
+
+## Composing interfaces
+
+Interfaces can embed other interfaces:
 
 ```go
-anything = 42
-anything = "hello"
-anything = []int{1, 2, 3}
-anything = struct{ Name string }{"Alice"}
-```
-
-### When to Use Empty Interfaces
-
-```go
-// Filename: empty_interface.go
-package main
-
-import "fmt"
-
-// PrintAnything accepts any value
-func PrintAnything(v any) {
-    fmt.Printf("Type: %T, Value: %v\n", v, v)
-}
-
-func main() {
-    PrintAnything(42)
-    PrintAnything("hello")
-    PrintAnything([]int{1, 2, 3})
-    PrintAnything(map[string]int{"a": 1})
-}
-```
-
-**Use cases:**
-- Generic containers (before generics existed)
-- Logging functions
-- JSON/config parsing into unknown structures
-- Testing utilities
-
-**Warning:** You lose type safety with `any`. Prefer specific interfaces or generics when possible.
-
----
-
-## Detailed Explanation: Type Assertions
-
-### Getting the Concrete Type Back
-
-When you have an interface value, you may need the underlying concrete type:
-
-```go
-// Filename: type_assertions.go
-package main
-
-import "fmt"
-
-func process(v any) {
-    // Type assertion with comma-ok idiom
-    if str, ok := v.(string); ok {
-        fmt.Printf("It's a string: %s\n", str)
-        return
-    }
-
-    if num, ok := v.(int); ok {
-        fmt.Printf("It's an int: %d\n", num)
-        return
-    }
-
-    fmt.Printf("Unknown type: %T\n", v)
-}
-
-func main() {
-    process("hello")
-    process(42)
-    process(3.14)
-}
-```
-
-**Output:**
-```
-It's a string: hello
-It's an int: 42
-Unknown type: float64
-```
-
-### Type Switches
-
-For multiple types, use a type switch:
-
-```go
-// Filename: type_switch.go
-package main
-
-import "fmt"
-
-func describe(v any) string {
-    switch x := v.(type) {
-    case string:
-        return fmt.Sprintf("string of length %d", len(x))
-    case int:
-        return fmt.Sprintf("integer: %d", x)
-    case bool:
-        if x {
-            return "boolean: true"
-        }
-        return "boolean: false"
-    case nil:
-        return "nil value"
-    default:
-        return fmt.Sprintf("unknown type: %T", x)
-    }
-}
-
-func main() {
-    fmt.Println(describe("hello"))
-    fmt.Println(describe(42))
-    fmt.Println(describe(true))
-    fmt.Println(describe(nil))
-    fmt.Println(describe([]int{1, 2}))
-}
-```
-
----
-
-## Detailed Explanation: Interface Composition
-
-![Go blog diagram 3](/diagrams/go-blogs/interfaces/diagram-03.svg)
-
-### Building Larger Interfaces
-
-Small interfaces combine to form larger ones:
-
-```go
-// Filename: interface_composition.go
-package main
-
-import "fmt"
-
-// Small, focused interfaces
-type Reader interface {
-    Read(p []byte) (n int, err error)
-}
-
-type Writer interface {
-    Write(p []byte) (n int, err error)
-}
-
-type Closer interface {
-    Close() error
-}
-
-// Composed interfaces
 type ReadWriter interface {
-    Reader
-    Writer
-}
-
-type ReadWriteCloser interface {
-    Reader
-    Writer
-    Closer
-}
-
-// File implements all interfaces
-type File struct {
-    Name string
-}
-
-func (f *File) Read(p []byte) (int, error) {
-    fmt.Printf("Reading from %s\n", f.Name)
-    return len(p), nil
-}
-
-func (f *File) Write(p []byte) (int, error) {
-    fmt.Printf("Writing to %s: %s\n", f.Name, string(p))
-    return len(p), nil
-}
-
-func (f *File) Close() error {
-    fmt.Printf("Closing %s\n", f.Name)
-    return nil
-}
-
-// Functions can accept exactly what they need
-func readOnly(r Reader) {
-    buf := make([]byte, 100)
-    r.Read(buf)
-}
-
-func readWrite(rw ReadWriter) {
-    buf := make([]byte, 100)
-    rw.Read(buf)
-    rw.Write([]byte("data"))
-}
-
-func main() {
-    file := &File{Name: "data.txt"}
-
-    readOnly(file)  // File satisfies Reader
-    readWrite(file) // File satisfies ReadWriter
+	io.Reader
+	io.Writer
 }
 ```
 
-### Why Small Interfaces Are Better
+That's how the standard library builds `io.ReadWriter`, `io.ReadCloser` and `io.ReadWriteCloser` out of one-method pieces. Start from the small ones and combine them only where a function really needs both.
 
-Go's standard library favors tiny interfaces:
+## What an interface value holds
+
+An interface value is a pair: the concrete type of what's stored, and the value itself (in practice, a pointer to it).
 
 ```go
-type Reader interface {
-    Read(p []byte) (n int, err error)
-}
-
-type Writer interface {
-    Write(p []byte) (n int, err error)
-}
-
-type Stringer interface {
-    String() string
-}
+var r io.Reader          // (type: nil, value: nil)
+r = os.Stdin             // (type: *os.File, value: pointer to stdin)
+r = strings.NewReader("") // (type: *strings.Reader, value: ...)
 ```
 
-Small interfaces are:
-- Easier to implement
-- More reusable
-- Composable into larger interfaces
-- More types naturally satisfy them
+Calling `r.Read` looks up `Read` for whatever type is stored at that moment. That lookup is the small cost of dynamic dispatch. It's usually nothing, but in a tight loop over millions of items, a concrete type can be noticeably faster because the compiler can inline the call.
 
----
+## The nil interface that isn't nil
 
-## Best Practices
-
-### Accept Interfaces, Return Structs
+That pair explains Go's most famous interface bug:
 
 ```go
-// PREFERRED: Accept interface, return concrete type
-func NewEmailNotifier(addr string) *EmailNotifier {
-    return &EmailNotifier{Address: addr}
+func validate(u User) error {
+	var verr *ValidationError // nil pointer
+	if u.Email == "" {
+		verr = &ValidationError{Field: "email"}
+	}
+	return verr // returns a non-nil error, even when verr is nil!
 }
 
-func SendAlert(n Notifier, msg string) error {
-    return n.Notify(msg)
-}
-
-// AVOID: Returning interface
-func NewNotifier() Notifier {  // Hides concrete type
-    return &EmailNotifier{}
+if err := validate(goodUser); err != nil {
+	fmt.Println("failed:", err) // runs
 }
 ```
 
-**Why?**
-- Callers can see the concrete type and its full capabilities
-- Interfaces should be defined by consumers, not producers
+![A truly nil interface has type nil and value nil, so it equals nil. An interface holding a nil *ValidationError has type *ValidationError and value nil, so it does not equal nil.](/diagrams/go-blogs/interfaces/diagram-04.svg)
 
-### Define Interfaces Where Used
+An interface is `nil` only when both halves are empty. Returning `verr` stores the type `*ValidationError` in the error, so the pair is (`*ValidationError`, nil), and that isn't equal to `nil`.
+
+The fix is a habit: when a function returns an interface type such as `error`, return a literal `nil` for success. Never return a typed variable that happens to be nil.
 
 ```go
-// WRONG: Define interface in implementation package
-package email
-
-type Notifier interface {
-    Notify(msg string) error
+if u.Email == "" {
+	return &ValidationError{Field: "email"}
 }
-
-type EmailNotifier struct { ... }
-
-// RIGHT: Define interface in consumer package
-package alerts
-
-type Notifier interface {
-    Notify(msg string) error
-}
-
-func SendAlert(n Notifier, msg string) { ... }
+return nil
 ```
 
-The consumer knows what it needs. The implementation just provides it.
+## Getting the concrete type back
 
-### Keep Interfaces Small
+Sometimes you have an interface value and need what's inside. A type assertion asks for one specific type:
 
 ```go
-// TOO BIG: Hard to implement, not reusable
-type UserService interface {
-    Create(user User) error
-    Update(user User) error
-    Delete(id int) error
-    Find(id int) (User, error)
-    List() ([]User, error)
-    Validate(user User) error
-    Notify(user User) error
-}
-
-// BETTER: Focused interfaces
-type UserCreator interface {
-    Create(user User) error
-}
-
-type UserFinder interface {
-    Find(id int) (User, error)
-}
-
-// Compose when needed
-type UserStore interface {
-    UserCreator
-    UserFinder
+if s, ok := v.(fmt.Stringer); ok {
+	fmt.Println(s.String())
 }
 ```
 
----
+Always use the two-result form unless a mismatch really is a bug; the one-result form `v.(T)` panics when it's wrong.
 
-## The Nil Interface Gotcha
-
-This is one of Go's most confusing behaviors:
+A type switch handles several types at once:
 
 ```go
-// Filename: nil_interface.go
-package main
-
-import "fmt"
-
-type Notifier interface {
-    Notify(string) error
-}
-
-type EmailNotifier struct{}
-
-func (e *EmailNotifier) Notify(msg string) error {
-    return nil
-}
-
-func getNotifier(enabled bool) Notifier {
-    var email *EmailNotifier  // nil pointer
-
-    if enabled {
-        email = &EmailNotifier{}
-    }
-
-    return email  // Returns interface with nil value but non-nil type!
-}
-
-func main() {
-    n := getNotifier(false)
-
-    // This is FALSE! Interface has type *EmailNotifier (not nil)
-    fmt.Printf("n == nil: %v\n", n == nil)
-    fmt.Printf("n type: %T\n", n)
+switch x := v.(type) {
+case nil:
+	return "null"
+case string:
+	return strconv.Quote(x)
+case int, int64:
+	return fmt.Sprint(x)
+case fmt.Stringer:
+	return x.String()
+default:
+	return fmt.Sprintf("%v", x)
 }
 ```
 
-**Output:**
-```
-n == nil: false
-n type: *main.EmailNotifier
-```
+Asserting to another interface, as with `fmt.Stringer` above, is how the standard library offers optional fast paths. `io.Copy`, for example, checks whether the source is an `io.WriterTo` and lets it do the copy itself.
 
-**Why?**
-An interface value has two components: (type, value). It's only `nil` when *both* are nil. Here, type is `*EmailNotifier` (not nil), even though the value is nil.
+For errors, use `errors.AsType` rather than a type assertion, so wrapped errors are found too. The [error handling lesson](/learn/go/error-handling) covers it.
 
-**Fix:**
-```go
-func getNotifier(enabled bool) Notifier {
-    if !enabled {
-        return nil  // Return explicit nil
-    }
-    return &EmailNotifier{}
-}
-```
+## any, and when to avoid it
 
----
+`any` is an alias for `interface{}`, the interface with no methods. Every type satisfies it. It turns up where the type truly varies at run time: `fmt.Println`, `json.Unmarshal` into unknown data, a context value.
 
-![Go blog diagram 4](/diagrams/go-blogs/interfaces/diagram-04.svg)
-
-## Common Mistakes
-
-### Mistake 1: Pointer vs Value Receivers
+It's also the easiest way to throw away the type checker. A `func Contains(items []any, x any) bool` compiles, but it accepts nonsense and makes every caller convert. Since Go 1.18, that's what generics are for:
 
 ```go
-// Method on *EmailNotifier (pointer receiver)
-func (e *EmailNotifier) Notify(msg string) error { ... }
-
-// Value doesn't satisfy interface!
-var n Notifier = EmailNotifier{}   // Compile error!
-
-// Pointer does
-var n Notifier = &EmailNotifier{}  // OK
+func Contains[T comparable](items []T, x T) bool
 ```
 
-If your method has a pointer receiver, only the pointer type satisfies the interface.
+Interfaces describe behaviour ("this can `Read`"). Type parameters describe "the same type throughout". The [generics lesson](/learn/go/generics) covers where each fits. One boundary to know now: since Go 1.27, a method can have type parameters of its own, but a method inside an interface still can't.
 
-### Mistake 2: Overusing Empty Interface
+## Pointer receivers and interfaces
+
+The method set decides what satisfies an interface, and the receiver decides the method set:
 
 ```go
-// LOSES TYPE SAFETY
-func process(data any) any { ... }
+type Counter struct{ n int }
 
-// BETTER: Use specific interfaces or generics
-func process[T Processable](data T) Result { ... }
+func (c *Counter) Notify(to, msg string) error { c.n++; return nil }
+
+var _ Notifier = &Counter{} // ok
+var _ Notifier = Counter{}  // compile error: Notify has a pointer receiver
 ```
 
-### Mistake 3: Large Interfaces
+A `Counter` value doesn't have `Notify`; only `*Counter` does. The error message says so ("method Notify has pointer receiver"), and the fix is to store a pointer. The [pointers lesson](/learn/go/pointers) explains why.
 
-```go
-// HARD TO IMPLEMENT, TIGHT COUPLING
-type Database interface {
-    Connect() error
-    Query(sql string) ([]Row, error)
-    Execute(sql string) error
-    Transaction(fn func(Tx) error) error
-    Close() error
-    Ping() error
-    Stats() Stats
-    // ... and 20 more methods
-}
-```
+## Questions interviewers ask
 
-Split into smaller, focused interfaces.
-
----
-
-## Summary
-
-**Key takeaways from this chapter:**
-
-- **Implicit implementation**: No `implements` keyword needed
-
-- **Small interfaces are powerful**: Easier to implement, more reusable
-
-- **Empty interface accepts anything**: But loses type safety
-
-- **Type assertions recover concrete types**: Use comma-ok idiom
-
-- **Composition over inheritance**: Combine small interfaces
-
-- **Accept interfaces, return structs**: Best practice pattern
-
-- **Define interfaces where used**: Consumers define what they need
-
-- **Nil interface gotcha**: Both type and value must be nil
-
----
-
-## Interview Questions
-
-1. Explain how Go's implicit interface implementation differs from explicit implementation in languages like Java.
-
-2. What is the empty interface (`interface{}` or `any`)? When should you use it?
-
-3. Explain the difference between a nil pointer and a nil interface. How can this cause bugs?
-
-4. What happens if a method has a pointer receiver? Can a value of that type satisfy an interface?
-
-5. Why does Go favor small interfaces? What are the benefits?
-
-6. Explain "accept interfaces, return structs." Why is this a recommended practice?
-
-7. How would you use type assertions safely? What's the danger of not using the comma-ok idiom?
-
-8. What is a type switch? When would you use one instead of multiple type assertions?
-
-9. How does interface composition work? Give an example from the standard library.
-
-10. Where should interfaces be defined in the package implementing them or the package using them? Why?
-
-11. Can a single type implement multiple interfaces? How does this work in Go?
-
-12. Explain how interfaces enable dependency injection and testability.
-
-13. What's the performance cost of using interfaces versus concrete types?
-
-14. How do generics (Go 1.18+) change when you would use interfaces?
-
-15. Write an interface that would allow both in-memory and Redis implementations of a cache.
+- **How does a type implement an interface in Go?** By having all the interface's methods with matching signatures. There's no declaration.
+- **Where should an interface be defined?** In the package that uses it, listing only the methods that code calls.
+- **What does "accept interfaces, return structs" mean?** Parameters ask for the smallest behaviour needed; return values give callers the full concrete type.
+- **Why can an `error` holding a nil pointer compare non-nil?** An interface is nil only if both its type and value are nil. A typed nil pointer fills in the type.
+- **What's the difference between `v.(T)` and `v.(T)` with `ok`?** The single-result form panics on mismatch; the two-result form returns `false`.
+- **When would you use `any` versus generics?** `any` when the type truly isn't known until run time; generics when the code works for many types but stays one type throughout.
+- **Why doesn't `Counter{}` satisfy an interface when the method has a pointer receiver?** The value's method set doesn't include pointer-receiver methods; only `*Counter`'s does.
