@@ -78,6 +78,13 @@
     - crypto-package
     - security-packages
     - application-security
+- id: architecture
+  title: Architecture
+  lessons:
+    - design-principles
+    - design-patterns
+    - backend-architecture
+    - distributed-systems
 - id: production
   title: Production
   lessons:
