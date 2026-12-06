@@ -1,707 +1,307 @@
 ---
 title: "Time, Clocks, and Ordering in Distributed Systems"
-description: "A deep dive into why time is the hardest problem in distributed systems. We explore Lamport clocks, vector clocks, hybrid logical clocks, and Google's TrueTime with real production examples and implementation details."
+description: "Why wall clocks can't order events across machines, and what to use instead: happens-before, Lamport clocks, vector clocks, hybrid logical clocks and Spanner's TrueTime."
 topic: "distributed-systems"
 category: "system-design"
 difficulty: "intermediate-to-advanced"
 tags: ["logical-clocks", "vector-clocks", "lamport", "time-sync", "ordering", "hlc", "truetime"]
 date: "2024-02-04"
 author: "DevSwiftTools"
-readtime: "55"
+readtime: "25 min"
 ---
 
 # Time, Clocks, and Ordering in Distributed Systems
 
----
+## When "last write wins" picks the wrong write
 
-## The Problem
+The payment service processes a withdrawal and stamps it 10:00:00.000. The balance service processes a deposit and stamps it 09:59:59.995. By the timestamps, the deposit came first. In reality the withdrawal did: the balance service's clock was simply a few milliseconds behind.
 
-Your payment service processes a withdrawal at what it believes is 10:00:00.000. Your balance service processes a deposit at what it believes is 09:59:59.995. The deposit happened 5 milliseconds "before" the withdrawal according to wall clocks but physically, the withdrawal was initiated first. The withdrawal sees the old balance, not the deposited amount, and the customer ends up overdrawn.
+Our first replicated store resolved conflicts by "last write wins" on wall-clock timestamps. In production, "last" meant "written by whichever server's clock ran fastest". Updates were silently overwritten because of clock skew, not because of what users actually did, and customers lost changes.
 
-This isn't a bug you can fix with better code. This is physics. In a distributed system, there is no global clock, and even if you synchronize clocks with NTP, they drift. A typical quartz oscillator drifts at ±50 parts per million that's 50 microseconds per second, 4.3 seconds per day. In the time it takes to send a message across the network, clocks have already diverged.
+No amount of careful code fixes this, because there is no shared clock. Quartz oscillators drift by around ±50 parts per million: 50 microseconds a second, over 4 seconds a day. NTP pulls clocks back together, but only to within milliseconds, and sometimes by moving them backwards.
 
-When we built our first distributed database, we assumed synchronized clocks. We used timestamps for conflict resolution with "last write wins." In production, we discovered that "last write" was determined by whichever server's clock happened to be ahead, not by which write actually occurred last. Data was silently being overwritten based on clock skew, not causality. Customers lost updates. We lost trust.
+Clock problems take down real systems. The leap second of June 2012 sent Linux servers into livelock and knocked out Reddit, Mozilla and others. On 1 January 2017, the leap second made a duration in Cloudflare's DNS software come out negative, and the resulting crash took some DNS lookups down for hours.
 
-The problem isn't just theoretical. In 2017, AWS had an S3 outage where servers were removed from rotation during maintenance, but their clocks drifted forward. When they tried to rejoin, the system rejected them because their timestamps were "in the future" relative to other servers. A clock drift of a few seconds brought down S3 for hours, cascading to half the internet.
+The way out is to stop asking "what time did this happen?" and ask "what could have caused this?" That question has precise answers, and this post covers the clocks built on them.
 
-Understanding time in distributed systems means accepting that wall clock time is fundamentally unreliable for ordering events and learning what we can use instead.
+## Why wall clocks can't be trusted
 
----
+Four things make machines disagree about the time:
 
-## Inspiration
+- **Oscillator drift.** Crystals are imperfect and sensitive to temperature. At 50 ppm, a server drifts 30 seconds a week without correction, faster when the cooling fails.
+- **NTP's limits.** Over the internet NTP gets clocks within about 1 to 50 ms, and within a millisecond on a good LAN. It assumes network delay is the same in both directions, which it often isn't. When it corrects a large error it may **step** the clock, so a program can read 10:00:00.100 and then 10:00:00.050.
+- **Virtual machines.** A VM can be paused and resumed, or live-migrated to a host with a different clock, and the guest's sense of time jumps.
+- **Leap seconds.** Some systems repeat a second, some "smear" it over hours, and some crash.
 
-The breakthrough came from Leslie Lamport's 1978 paper "Time, Clocks, and the Ordering of Events in a Distributed System." Lamport asked a radical question: what if we stopped trying to answer "what time did this happen?" and instead asked "what caused this to happen?"
+Even with small errors, ordering breaks. If server A is 3 ms fast and server B is 2 ms slow, two events at the same instant are stamped 10:00:00.003 and 09:59:59.998, five milliseconds apart. Worse, if A sends B a message, B can stamp the receipt *earlier* than A stamped the send, which makes an effect appear to precede its cause.
 
-Lamport observed that in a distributed system, the only ordering that matters is causal ordering. If event A could have influenced event B (because A sent a message that B received), then A must be ordered before B. If events A and B happened on different machines with no communication between them, they're concurrent neither happened "before" the other, and any ordering we assign is arbitrary.
+Two rules follow:
 
-This insight that causality is more fundamental than time led to logical clocks. Instead of trying to synchronize physical clocks across machines (impossible to do perfectly), we maintain counters that track causal relationships. If A caused B, A's counter will be less than B's counter. Guaranteed.
+1. Measure durations with the **monotonic** clock (`time.Since` in Go, `System.nanoTime` in Java, `time.monotonic` in Python, `performance.now` in JavaScript). It never goes backwards.
+2. Never use wall-clock timestamps from different machines to decide what happened first when correctness depends on it.
 
-Think of it like package tracking. You don't need to know the exact time each package was scanned you need to know the order: received at warehouse → loaded on truck → delivered to address. The timestamps are nice for humans, but the ordering is what matters for correctness. Logical clocks capture ordering without the unreliability of physical time.
+## Happens-before
 
----
+In 1978 Leslie Lamport's paper "Time, Clocks, and the Ordering of Events in a Distributed System" defined ordering through causality instead of time. Event A **happens before** event B (A → B) if:
 
-## The Solution (Overview)
+1. A and B are on the same process and A comes first, or
+2. A sends a message and B receives that message, or
+3. there's a chain: A → C and C → B.
 
-We have four main approaches to handling time in distributed systems, each with different tradeoffs:
+If neither A → B nor B → A, the events are **concurrent**. Neither could have affected the other, and any order you choose between them is arbitrary.
 
-**Physical Clocks** are what most developers think of first wall clocks synchronized via NTP. They give human-readable timestamps but can drift, jump backward, and disagree between machines. We use them for logging and user-facing timestamps, never for ordering decisions.
+A familiar example: Alice's session on server 1 and Bob's session on server 2 both read a balance of ₹1,000. Alice withdraws ₹100 and writes ₹900. Bob withdraws ₹500 and writes ₹500. Neither read happened after the other's write, so the two updates are concurrent, and whichever write lands last wins. The right answer, ₹400, is never written. That's a lost update, and noticing that two writes are concurrent is the first step to preventing it.
 
-**Lamport Clocks** are the simplest logical clock. Each process maintains a counter that increments on every event and updates when receiving messages. They guarantee causality: if A caused B, Lamport(A) < Lamport(B). But they can't detect concurrency two events might have the same Lamport timestamp despite being causally unrelated.
+Logical clocks capture happens-before with counters instead of time.
 
-**Vector Clocks** solve the concurrency detection problem by having each process maintain a vector of counters one for each process in the system. They can tell you not just "A happened before B" but also "A and B are concurrent." The cost is O(n) space per message, where n is the number of processes.
+## Lamport clocks
 
-**Hybrid Logical Clocks (HLC)** combine physical and logical time. They stay close to wall clock time when possible but use a logical counter to preserve causality when the physical clock would violate it. CockroachDB and MongoDB use HLC for timestamp assignment.
+Each process keeps one counter, starting at 0:
 
-**TrueTime** is Google's hardware-assisted approach. Instead of returning a timestamp, it returns an interval [earliest, latest] with bounded uncertainty. Spanner waits out this uncertainty before committing, achieving external consistency without coordination. It requires GPS receivers and atomic clocks not practical for most of us, but elegant in its approach.
+1. Before each local event or send, add 1.
+2. Attach the counter to every message.
+3. On receive, set the counter to `max(local, received) + 1`.
 
----
+![Sequence diagram: A's local event is 1 and it sends a message stamped 2; B sets its clock to max(0, 2) + 1 = 3; A's next local event is also 3; B sends to C stamped 4 and C moves to 5. A's event 3 and B's receive 3 are concurrent despite equal numbers](/diagrams/time-clocks/lamport.svg)
 
-## Detailed Explanation
+The guarantee runs one way: if A → B, then L(A) < L(B). The reverse doesn't hold. A smaller number doesn't mean "happened before", and equal numbers don't mean "same moment". In the diagram, A's second event and B's receive both have the value 3 but are unrelated.
 
-### Why Physical Clocks Fail
-
-Let's start by understanding exactly why we can't rely on wall clocks. There are four sources of clock divergence:
-
-**Crystal Oscillator Drift**: Every computer has a quartz crystal oscillator that generates clock ticks. These crystals are temperature-sensitive and imperfect. A typical server-grade crystal drifts at ±50 ppm (parts per million). That's 50 microseconds of drift per second, or 4.3 seconds per day, or 30 seconds per week. If your server room's air conditioning fails, the temperature change accelerates drift. We've seen production servers drift by over a minute during heat events.
-
-**NTP Synchronization Issues**: Network Time Protocol synchronizes clocks to within 1-50ms over the internet, or 0.1-1ms on a LAN. But NTP has problems. Network delays are asymmetric the path from NTP server to your machine might be different from the return path, causing the calculated offset to be wrong. The NTP server itself might have the wrong time. And critically, NTP sometimes steps the clock backward to correct drift. Your application reads the time at 10:00:00.100, does some work, reads the time again, and gets 10:00:00.050. Time went backward.
-
-**Virtualization**: Virtual machines make things worse. A VM can be paused for seconds or minutes, then resumed. From the VM's perspective, no time passed. Live migration moves a VM to a different physical host one with a different clock. The hypervisor's scheduling means that even clock reads aren't consistent; a VM might be descheduled between reading the clock and using the value.
-
-**Leap Seconds**: Every few years, we add or remove a second to keep UTC aligned with Earth's rotation. June 30, 2016 had a 61-second minute. Some systems handle this by repeating a second (23:59:60 followed by 23:59:60 again). Some smear the leap second across hours. Some crash. The 2012 leap second brought down Reddit, LinkedIn, Yelp, and many others.
-
-Here's what this means in practice. You have two servers, A and B. Server A's clock is 3ms ahead of true time, Server B's clock is 2ms behind. They both record a timestamp at the same physical instant:
-
-```
-True time:     10:00:00.000
-Server A sees: 10:00:00.003  (+3ms drift)
-Server B sees: 09:59:59.998  (-2ms drift)
-```
-
-If you order events by timestamp, A's event appears 5ms after B's event, even though they were simultaneous. Worse, if A sends a message to B, B might assign a timestamp earlier than A's which is impossible if we think about causality.
-
-### The Happens-Before Relationship
-
-Lamport defined the happens-before relation (written →) that captures causality:
-
-1. **Process Order**: If events A and B occur on the same process and A occurs before B, then A → B. This is obvious on a single machine, program order defines ordering.
-
-2. **Message Causality**: If event A is the sending of a message and event B is the receipt of that same message, then A → B. The sender's action caused the receiver's reaction.
-
-3. **Transitivity**: If A → B and B → C, then A → C. Causality chains.
-
-Two events are **concurrent** (written A || B) if neither A → B nor B → A. They happened without any causal connection on different machines with no messages between them. Any ordering we assign to concurrent events is arbitrary.
-
-This seems abstract, but it has practical implications. Consider this scenario:
-
-```
-Server 1 (Alice's session):        Server 2 (Bob's session):
-────────────────────────────       ────────────────────────────
-Read balance: $1000                Read balance: $1000
-Withdraw $100                      Withdraw $500
-Write balance: $900                Write balance: $500
-```
-
-Both servers read $1000, both compute their withdrawals, both write. If these operations are concurrent (no coordination), the final balance is either $900 or $500 whichever write happens last. Not $400. This is the lost update problem. The happens-before relation shows us why: neither server's write happened before the other's read, so neither saw the other's update.
-
-### Lamport Clocks
-
-Lamport's logical clock is beautiful in its simplicity. Each process maintains a single counter C, initially 0. The rules:
-
-1. **Before any local event**: Increment C, then assign C as the event's timestamp
-2. **When sending a message**: Increment C, send the message with C attached
-3. **When receiving a message with timestamp t**: Set C = max(C, t) + 1
-
-Here's an example with three processes:
-
-```
-Process A (C=0)     Process B (C=0)     Process C (C=0)
-     │                   │                   │
-     │ [C=1] ←event      │                   │
-     │═══════════════════►                   │
-     │              [C=2] ←receive           │
-     │                   │═══════════════════►
-     │                   │              [C=3] ←receive
-     │ [C=2] ←event      │                   │
-     │◄═══════════════════════════════════════│ send msg
-     │ [C=4] ←receive    │                   │
-     │                   │ [C=3] ←event      │
-```
-
-After this execution:
-- A's events have timestamps 1, 2, 4
-- B's events have timestamp 2, 3
-- C's event has timestamp 3
-
-The key property: if A → B, then LC(A) < LC(B). Causality is preserved.
-
-But there's a limitation. The converse isn't true: LC(A) < LC(B) doesn't mean A → B. Look at A's second event (timestamp 2) and B's first event (timestamp 2). They have the same timestamp, but are they concurrent? Or did one cause the other? Lamport clocks can't tell.
-
-This matters for conflict detection. If two events have the same Lamport timestamp, they might be concurrent updates that need reconciliation, or they might be causally ordered and fine. We can't distinguish these cases.
-
-Here's a Go implementation:
+That's enough for a **total order** everyone agrees on: sort by counter and break ties by process ID. It isn't enough to tell whether two updates conflicted. The whole implementation fits in a few lines:
 
 ```go
-package lamport
-
-import "sync"
-
-type LamportClock struct {
-    mu      sync.Mutex
-    counter uint64
+type Lamport struct {
+    mu sync.Mutex
+    t  uint64
 }
 
-func NewLamportClock() *LamportClock {
-    return &LamportClock{counter: 0}
+func (l *Lamport) Tick() uint64 { // local event or send
+    l.mu.Lock(); defer l.mu.Unlock()
+    l.t++
+    return l.t
 }
 
-// Tick increments clock for any local event
-func (lc *LamportClock) Tick() uint64 {
-    lc.mu.Lock()
-    defer lc.mu.Unlock()
-    lc.counter++
-    return lc.counter
+func (l *Lamport) Receive(remote uint64) uint64 {
+    l.mu.Lock(); defer l.mu.Unlock()
+    l.t = max(l.t, remote) + 1
+    return l.t
 }
+```
 
-// Send returns timestamp to include in outgoing message
-func (lc *LamportClock) Send() uint64 {
-    return lc.Tick() // Same as Tick increment and return
-}
+```java
+class Lamport {
+    private long t = 0;
 
-// Receive updates clock based on received timestamp
-func (lc *LamportClock) Receive(msgTimestamp uint64) uint64 {
-    lc.mu.Lock()
-    defer lc.mu.Unlock()
-
-    // Take max of local counter and received timestamp
-    if msgTimestamp > lc.counter {
-        lc.counter = msgTimestamp
+    synchronized long tick() {        // local event or send
+        return ++t;
     }
-    // Then increment
-    lc.counter++
-    return lc.counter
-}
 
-// Current returns current timestamp without incrementing
-func (lc *LamportClock) Current() uint64 {
-    lc.mu.Lock()
-    defer lc.mu.Unlock()
-    return lc.counter
+    synchronized long receive(long remote) {
+        t = Math.max(t, remote) + 1;
+        return t;
+    }
 }
 ```
 
-The mutex is important without it, concurrent local events could get the same timestamp.
+```python
+import threading
 
-### Vector Clocks
+class Lamport:
+    def __init__(self):
+        self.t = 0
+        self._lock = threading.Lock()
 
-Vector clocks extend Lamport clocks to detect concurrent events. Instead of a single counter, each process maintains a vector of counters one for each process in the system.
+    def tick(self):                   # local event or send
+        with self._lock:
+            self.t += 1
+            return self.t
 
-If there are N processes, process i maintains vector V where V[j] means "the latest event I know about from process j." When process i does an event, it increments V[i]. When process i sends a message, it includes its entire vector. When process i receives a message with vector V_msg, it takes the element-wise maximum and then increments its own counter.
-
-Here's the comparison:
-- **V1 < V2** (V1 happens before V2) if every element of V1 is ≤ the corresponding element of V2, AND at least one element is strictly less
-- **V1 || V2** (concurrent) if neither V1 < V2 nor V2 < V1 they're incomparable
-
-Example:
-
-```
-Process A            Process B            Process C
-V=[0,0,0]            V=[0,0,0]            V=[0,0,0]
-    │                    │                    │
-V=[1,0,0] ←event         │                    │
-    │════════════════════►                    │
-    │               V=[1,1,0] ←receive        │
-    │                    │════════════════════►
-    │                    │               V=[1,1,1] ←receive
-    │                    │                    │
-V=[2,0,0] ←event         │                    │
-    │                    │                    │
-    │◄════════════════════════════════════════│ send
-V=[2,1,1] ←receive       │                    │
+    def receive(self, remote):
+        with self._lock:
+            self.t = max(self.t, remote) + 1
+            return self.t
 ```
 
-Now we can compare:
-- [1,0,0] vs [1,1,0]: [1,0,0] < [1,1,0] because every element of [1,0,0] is ≤ corresponding element of [1,1,0] and at least one is strictly less. A's first event happened before B's receive.
-- [2,0,0] vs [1,1,1]: Neither dominates 2>1 but 0<1 and 0<1. They're **concurrent**.
+```javascript
+// Node runs this on one thread, so no lock is needed.
+class Lamport {
+  t = 0;
 
-This is powerful. Amazon's Dynamo used vector clocks to detect conflicting writes. When a key has two versions with concurrent vector clocks, Dynamo returns both to the application, which can then merge them (e.g., union of shopping cart items).
+  tick() {            // local event or send
+    return ++this.t;
+  }
 
-Here's a Go implementation:
+  receive(remote) {
+    this.t = Math.max(this.t, remote) + 1;
+    return this.t;
+  }
+}
+```
+
+The lock in the Go, Java and Python versions matters: without it, two threads could hand out the same value.
+
+## Vector clocks
+
+To detect concurrency, each process keeps a counter **for every process**. Entry `V[j]` means "the latest event from process j that I know about".
+
+- On a local event or send, a process increments its own entry.
+- Messages carry the whole vector.
+- On receive, take the element-wise maximum of both vectors, then increment your own entry.
+
+![Sequence diagram: A goes [1,0,0] then sends [2,0,0]; B merges and ticks to [2,1,0]; A's next event is [3,0,0]; B sends [2,2,0] and C becomes [2,2,1]. Comparing [3,0,0] with [2,1,0] shows they are concurrent](/diagrams/time-clocks/vector.svg)
+
+Comparing two vectors gives one of three answers:
+
+| Comparison | Meaning | Example |
+|---|---|---|
+| Every entry ≤, at least one < | Happened before | [2,0,0] before [2,1,0] |
+| Every entry ≥, at least one > | Happened after | [2,2,1] after [2,1,0] |
+| Some entries bigger, some smaller | Concurrent | [3,0,0] and [2,1,0] |
+
+The comparison is the useful part:
 
 ```go
-package vectorclock
-
-import "sync"
-
-type VectorClock struct {
-    mu     sync.RWMutex
-    nodeID string
-    clock  map[string]uint64
-}
-
-func NewVectorClock(nodeID string) *VectorClock {
-    vc := &VectorClock{
-        nodeID: nodeID,
-        clock:  make(map[string]uint64),
+// -1: a happened before b, 1: after, 0: concurrent or equal
+func Compare(a, b map[string]uint64) int {
+    less, greater := false, false
+    for k, av := range a {
+        if av < b[k] { less = true }
+        if av > b[k] { greater = true }
     }
-    vc.clock[nodeID] = 0
-    return vc
-}
-
-// Tick increments this node's counter
-func (vc *VectorClock) Tick() map[string]uint64 {
-    vc.mu.Lock()
-    defer vc.mu.Unlock()
-    vc.clock[vc.nodeID]++
-    return vc.copyLocked()
-}
-
-// Send returns a copy of the clock for inclusion in a message
-func (vc *VectorClock) Send() map[string]uint64 {
-    return vc.Tick()
-}
-
-// Receive merges incoming clock with local clock
-func (vc *VectorClock) Receive(incoming map[string]uint64) map[string]uint64 {
-    vc.mu.Lock()
-    defer vc.mu.Unlock()
-
-    // Element-wise max
-    for nodeID, timestamp := range incoming {
-        if timestamp > vc.clock[nodeID] {
-            vc.clock[nodeID] = timestamp
-        }
+    for k, bv := range b {
+        if a[k] < bv { less = true } // keys only in b
     }
-
-    // Increment own counter
-    vc.clock[vc.nodeID]++
-
-    return vc.copyLocked()
-}
-
-// Compare returns the ordering relationship
-// Returns: -1 if vc < other (happens before)
-//           1 if vc > other (happens after)
-//           0 if concurrent
-func (vc *VectorClock) Compare(other map[string]uint64) int {
-    vc.mu.RLock()
-    defer vc.mu.RUnlock()
-
-    less := false
-    greater := false
-
-    // Collect all keys from both clocks
-    allKeys := make(map[string]struct{})
-    for k := range vc.clock {
-        allKeys[k] = struct{}{}
-    }
-    for k := range other {
-        allKeys[k] = struct{}{}
-    }
-
-    // Compare each element
-    for k := range allKeys {
-        myVal := vc.clock[k]     // 0 if not present
-        otherVal := other[k]     // 0 if not present
-
-        if myVal < otherVal {
-            less = true
-        }
-        if myVal > otherVal {
-            greater = true
-        }
-    }
-
-    if less && !greater {
-        return -1 // this happened before other
-    }
-    if greater && !less {
-        return 1 // this happened after other
-    }
-    return 0 // concurrent
-}
-
-func (vc *VectorClock) copyLocked() map[string]uint64 {
-    result := make(map[string]uint64, len(vc.clock))
-    for k, v := range vc.clock {
-        result[k] = v
-    }
-    return result
-}
-```
-
-The downside: vector clocks grow with the number of processes. In a system with thousands of nodes, attaching a thousand-element vector to every message is expensive. Various optimizations exist (version vectors, dotted version vectors, interval tree clocks), but the fundamental tradeoff remains: more information about causality requires more space.
-
-### Hybrid Logical Clocks (HLC)
-
-Lamport and vector clocks have a problem: their timestamps are meaningless to humans. If I tell you an event has Lamport timestamp 47392, you can't answer "did this happen today or last week?" Many applications need both causal ordering and wall-clock proximity for features like time-travel queries ("show me the database as of yesterday") or TTL expiration.
-
-Hybrid Logical Clocks, introduced in 2014, combine physical and logical time. An HLC timestamp is a pair (physical_time, logical_counter). The physical_time component stays as close to wall clock as possible. The logical_counter preserves causality when the physical clock alone would violate it.
-
-The algorithm:
-
-**For a local event or send:**
-```
-l' = current l
-pt = physical_time()
-
-if pt > l':
-    l = pt           // Wall clock has advanced, use it
-    c = 0            // Reset logical counter
-else:
-    l = l'           // Wall clock hasn't advanced (or went backward!)
-    c = c + 1        // Use logical counter to maintain ordering
-
-timestamp = (l, c)
-```
-
-**For receiving a message with timestamp (l_msg, c_msg):**
-```
-l' = current l
-pt = physical_time()
-
-if pt > l' and pt > l_msg:
-    l = pt           // Wall clock is ahead of both, use it
-    c = 0
-else if l' > l_msg:
-    l = l'           // Our timestamp is ahead
-    c = c + 1
-else if l_msg > l':
-    l = l_msg        // Received timestamp is ahead
-    c = c_msg + 1
-else:              // l' == l_msg
-    l = l'
-    c = max(c, c_msg) + 1
-
-timestamp = (l, c)
-```
-
-Key properties:
-- HLC timestamps are always monotonically increasing
-- If A → B, then HLC(A) < HLC(B)
-- The physical component is bounded by actual wall clock time plus the maximum clock skew in the system
-- Timestamps are meaningful (1705315800000, 5) means "around Unix time 1705315800000 (January 15, 2024), fifth event in that millisecond"
-
-CockroachDB uses HLC for MVCC versioning. Every row version has an HLC timestamp. When you run `SELECT * FROM users AS OF SYSTEM TIME '2024-01-15 10:00:00'`, CockroachDB finds all versions with HLC timestamps at or before that wall-clock time. The HLC guarantee means this is causally consistent you won't see effects without their causes.
-
-Here's a Go implementation:
-
-```go
-package hlc
-
-import (
-    "sync"
-    "time"
-)
-
-type HLC struct {
-    mu      sync.Mutex
-    wallMS  int64  // Physical time in milliseconds
-    logical uint32 // Logical counter
-}
-
-type Timestamp struct {
-    WallMS  int64
-    Logical uint32
-}
-
-// Compare returns -1 if t < other, 0 if equal, 1 if t > other
-func (t Timestamp) Compare(other Timestamp) int {
-    if t.WallMS < other.WallMS {
+    switch {
+    case less && !greater:
         return -1
-    }
-    if t.WallMS > other.WallMS {
-        return 1
-    }
-    // WallMS equal, compare logical
-    if t.Logical < other.Logical {
-        return -1
-    }
-    if t.Logical > other.Logical {
+    case greater && !less:
         return 1
     }
     return 0
 }
+```
 
-func NewHLC() *HLC {
-    return &HLC{
-        wallMS:  time.Now().UnixMilli(),
-        logical: 0,
-    }
+Amazon's Dynamo (2007) used vector clocks this way. When two versions of a key turn out to be concurrent, the store keeps both and hands them to the application to merge: for a shopping cart, the union of the items.
+
+The cost is size. Every message and every stored version carries one entry per participant, which doesn't scale to thousands of nodes. Real systems use cheaper variants such as **version vectors** (one entry per replica rather than per client) and **dotted version vectors**, which Riak uses.
+
+## Hybrid logical clocks
+
+Lamport and vector timestamps mean nothing to a person: you can't tell whether 47,392 was this morning or last month. Databases often need both causal order and something close to real time, for queries like "show me the data as of 10:00 yesterday" and for expiring old versions.
+
+A **hybrid logical clock** (Kulkarni and others, 2014) stores a pair: the largest wall-clock time seen so far, and a small counter.
+
+- When the local wall clock has moved past everything seen, use it and reset the counter to 0.
+- Otherwise, whether because the clock stalled, went backwards, or a message arrived from a node whose clock is ahead, keep the larger time and increment the counter.
+
+```go
+type HLC struct {
+    mu      sync.Mutex
+    wall    int64  // milliseconds, the largest wall time seen
+    logical uint32
 }
 
-// Now generates a timestamp for a local event or send
-func (h *HLC) Now() Timestamp {
-    h.mu.Lock()
-    defer h.mu.Unlock()
+type Timestamp struct {
+    Wall    int64
+    Logical uint32
+}
 
-    pt := time.Now().UnixMilli()
-
-    if pt > h.wallMS {
-        // Wall clock advanced, use it
-        h.wallMS = pt
-        h.logical = 0
+func (h *HLC) Now() Timestamp { // local event or send
+    h.mu.Lock(); defer h.mu.Unlock()
+    if pt := time.Now().UnixMilli(); pt > h.wall {
+        h.wall, h.logical = pt, 0
     } else {
-        // Wall clock hasn't advanced (or went backward)
-        // Keep wallMS, increment logical
         h.logical++
     }
-
-    return Timestamp{WallMS: h.wallMS, Logical: h.logical}
+    return Timestamp{h.wall, h.logical}
 }
 
-// Update incorporates a received timestamp and generates a new one
-func (h *HLC) Update(received Timestamp) Timestamp {
-    h.mu.Lock()
-    defer h.mu.Unlock()
-
+func (h *HLC) Receive(m Timestamp) Timestamp {
+    h.mu.Lock(); defer h.mu.Unlock()
     pt := time.Now().UnixMilli()
-
-    if pt > h.wallMS && pt > received.WallMS {
-        // Wall clock is ahead of everything
-        h.wallMS = pt
-        h.logical = 0
-    } else if h.wallMS > received.WallMS {
-        // Our timestamp is ahead
+    switch {
+    case pt > h.wall && pt > m.Wall:
+        h.wall, h.logical = pt, 0
+    case h.wall > m.Wall:
         h.logical++
-    } else if received.WallMS > h.wallMS {
-        // Received timestamp is ahead
-        h.wallMS = received.WallMS
-        h.logical = received.Logical + 1
-    } else {
-        // Equal wall times
-        if h.logical > received.Logical {
-            h.logical++
-        } else {
-            h.logical = received.Logical + 1
-        }
+    case m.Wall > h.wall:
+        h.wall, h.logical = m.Wall, m.Logical+1
+    default: // equal wall times
+        h.logical = max(h.logical, m.Logical) + 1
     }
-
-    return Timestamp{WallMS: h.wallMS, Logical: h.logical}
+    return Timestamp{h.wall, h.logical}
 }
 ```
 
-### Google Spanner's TrueTime
+Timestamps compare by wall time, then by counter. What you get:
 
-Google took a different approach with Spanner. Instead of accepting clock uncertainty and working around it, they minimized uncertainty with hardware and then explicitly modeled the remaining uncertainty in their API.
+- they never go backwards, even if the system clock does;
+- if A → B, then HLC(A) < HLC(B);
+- the wall part stays within the maximum clock skew of real time, so `(1705315800000, 5)` really does mean "about 10:50 UTC on 15 January 2024".
 
-TrueTime doesn't return a timestamp. It returns an interval:
+CockroachDB stamps every row version with an HLC timestamp. That's how `SELECT … AS OF SYSTEM TIME '2024-01-15 10:00:00'` works: it reads the versions at or before that point, and never shows an effect without its cause. YugabyteDB and MongoDB use hybrid clocks for the same reason.
 
-```
-TT.now() → TTinterval { earliest: time, latest: time }
-TT.after(t) → bool    // true if t has definitely passed
-TT.before(t) → bool   // true if t has definitely not arrived
-```
+Like Lamport clocks, HLCs give an order but can't say whether two events were concurrent.
 
-The interval [earliest, latest] is guaranteed to contain the true time. The width of this interval (called ε, epsilon) is typically 1-7ms, thanks to hardware:
+## Spanner's TrueTime
 
-**Time Masters**: Each Google datacenter has "time master" machines. Some have GPS receivers that get time from satellites. Others have atomic clocks that provide stable drift. GPS gives absolute time but can lose signal. Atomic clocks provide stable local time but drift slowly from true time. Using both provides bounded uncertainty.
+Google took the opposite approach with Spanner. Instead of working around clock uncertainty, they made it small with hardware and exposed it in the API.
 
-**Time Daemons**: Every server runs a daemon that polls multiple time masters, computes an estimated time, and maintains uncertainty bounds based on last synchronization time and known drift rates.
+`TT.now()` returns an interval `[earliest, latest]` guaranteed to contain the true time. GPS receivers and atomic clocks in every data centre keep that interval narrow, typically a few milliseconds (call the half-width ε). `TT.after(t)` is true only once t has definitely passed.
 
-The magic is in Spanner's **commit-wait protocol**. To commit a transaction:
+To commit a transaction, Spanner picks timestamp `s = TT.now().latest` and then **waits** until `TT.after(s)` is true before making the commit visible:
 
-1. Acquire locks
-2. Pick commit timestamp s = TT.now().latest
-3. **Wait until TT.after(s) is true** (wait out the uncertainty)
-4. Commit and release locks
+![Sequence diagram: transaction 1 takes the latest bound of TrueTime's interval as its timestamp, waits until TrueTime confirms that time has passed, then commits; transaction 2 starts afterwards and is guaranteed a larger timestamp](/diagrams/time-clocks/commit-wait.svg)
 
-Why does this work? If transaction T1 commits before T2 starts:
-- T1 picks timestamp s1 = TT.now().latest
-- T1 waits until TT.after(s1) is true (the real time has definitely passed s1)
-- T2 starts after T1 commits
-- T2 picks timestamp s2 = TT.now().latest
-- Since real time has passed s1, and s2 is the latest possible current time, s2 > s1
+Because the first transaction waits until its timestamp is definitely in the past, any transaction that starts after it commits must get a larger timestamp. This gives **external consistency**: if T1 commits before T2 starts in real time, T1's timestamp is smaller. That's stronger than serializability, because the order matches what an outside observer would see.
 
-This guarantees **external consistency**: if T1 commits before T2 starts (in real time), then T1's timestamp is less than T2's timestamp. This is a stronger guarantee than serializable isolation it matches the ordering that an external observer would see.
+The price is the wait, roughly twice ε on every read-write transaction, a few milliseconds. Google pays it for the guarantee. Without special time hardware your ε is much larger, which is why CockroachDB uses HLCs plus a configured maximum clock offset instead.
 
-The cost is the commit-wait latency: on average, ε/2 ≈ 3-4ms. Google considers this acceptable for the guarantee it provides. For most of us without GPS receivers and atomic clocks, TrueTime isn't practical but it's an elegant demonstration that if you can bound your uncertainty, you can build strong guarantees.
+## Where each clock fits
 
----
+| Clock | Space per message | Detects concurrency? | Readable as a time? | Typical use |
+|---|---|---|---|---|
+| Wall clock | One number | No | Yes | Logs, user-facing times, TTLs with a margin |
+| Lamport | One number | No | No | A total order everyone agrees on |
+| Vector | One entry per participant | Yes | No | Spotting conflicting writes to merge (Dynamo, Riak) |
+| Hybrid logical | Two numbers | No | Yes, approximately | Database versions and point-in-time reads (CockroachDB) |
+| TrueTime | An interval | No | Yes, with bounded error | Spanner |
 
-## Architecture
+In a typical system:
 
-Here's how logical clocks fit into a typical distributed system:
+- **Calls between services** carry an HLC timestamp, and each service updates its clock on receipt, so causal order spreads through the whole system.
+- **Replicated stores that accept writes in several places** keep version vectors on each value and treat incomparable versions as conflicts to merge, with last-write-wins, application logic or a CRDT.
+- **Traces and logs** can be sorted by HLC, so a child span never appears before its parent even when two machines' clocks disagree.
+- **People** still see wall-clock times, with the understanding that ordering across machines is approximate.
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                        DISTRIBUTED ORDERING ARCHITECTURE                     │
-├─────────────────────────────────────────────────────────────────────────────┤
-│                                                                             │
-│  ┌──────────────────────────────────────────────────────────────────────┐  │
-│  │                           CLIENT LAYER                                │  │
-│  │                                                                       │  │
-│  │    Client 1             Client 2             Client 3                 │  │
-│  │    ┌─────────┐          ┌─────────┐          ┌─────────┐            │  │
-│  │    │ Request │          │ Request │          │ Request │            │  │
-│  │    │ +HLC ts │          │ +HLC ts │          │ +HLC ts │            │  │
-│  │    └────┬────┘          └────┬────┘          └────┬────┘            │  │
-│  │         │                    │                    │                  │  │
-│  └─────────┼────────────────────┼────────────────────┼──────────────────┘  │
-│            │                    │                    │                     │
-│            ▼                    ▼                    ▼                     │
-│  ┌──────────────────────────────────────────────────────────────────────┐  │
-│  │                          API GATEWAY                                  │  │
-│  │                                                                       │  │
-│  │   ┌───────────────────────────────────────────────────────────────┐  │  │
-│  │   │ HLC Clock: Receive incoming timestamp, update local, assign   │  │  │
-│  │   │            new timestamp to outgoing request                  │  │  │
-│  │   │                                                               │  │  │
-│  │   │ Trace Context: trace_id, span_id, parent_span_id, hlc_ts     │  │  │
-│  │   └───────────────────────────────────────────────────────────────┘  │  │
-│  │                                                                       │  │
-│  └────────────┬───────────────────────────────────────┬─────────────────┘  │
-│               │                                       │                     │
-│               ▼                                       ▼                     │
-│  ┌──────────────────────────┐          ┌──────────────────────────┐        │
-│  │      ORDER SERVICE        │          │     PAYMENT SERVICE       │        │
-│  │                          │          │                          │        │
-│  │  ┌────────────────────┐  │          │  ┌────────────────────┐  │        │
-│  │  │ HLC: (1705315800,2)│  │───msg───►│  │ HLC: (1705315800,3)│  │        │
-│  │  │                    │  │          │  │ updated on receive │  │        │
-│  │  │ Events stored with │  │          │  │                    │  │        │
-│  │  │ HLC timestamps for │  │◄───msg───│  │ Response includes  │  │        │
-│  │  │ ordering and debug │  │          │  │ causal timestamp   │  │        │
-│  │  └────────────────────┘  │          │  └────────────────────┘  │        │
-│  │                          │          │                          │        │
-│  └────────────┬─────────────┘          └────────────┬─────────────┘        │
-│               │                                     │                       │
-│               ▼                                     ▼                       │
-│  ┌──────────────────────────────────────────────────────────────────────┐  │
-│  │                       DATABASE LAYER                                  │  │
-│  │                                                                       │  │
-│  │   Node A                  Node B                  Node C             │  │
-│  │   ┌─────────────┐        ┌─────────────┐        ┌─────────────┐     │  │
-│  │   │ Vector Clock│        │ Vector Clock│        │ Vector Clock│     │  │
-│  │   │ [5, 3, 2]   │◄──────►│ [4, 6, 2]   │◄──────►│ [4, 3, 4]   │     │  │
-│  │   │             │        │             │        │             │     │  │
-│  │   │ Replication │        │ Replication │        │ Replication │     │  │
-│  │   │ uses VC for │        │ uses VC for │        │ uses VC for │     │  │
-│  │   │ conflict    │        │ conflict    │        │ conflict    │     │  │
-│  │   │ detection   │        │ detection   │        │ detection   │     │  │
-│  │   └─────────────┘        └─────────────┘        └─────────────┘     │  │
-│  │                                                                       │  │
-│  │   When [5,3,2] vs [4,6,2]: Neither dominates → CONFLICT              │  │
-│  │   Application must resolve (merge, LWW, ask user)                    │  │
-│  │                                                                       │  │
-│  └──────────────────────────────────────────────────────────────────────┘  │
-│                                                                             │
-│  ┌──────────────────────────────────────────────────────────────────────┐  │
-│  │                      OBSERVABILITY                                    │  │
-│  │                                                                       │  │
-│  │   Distributed Tracing with Causal Ordering                           │  │
-│  │                                                                       │  │
-│  │   Span: api-gateway     Span: order-svc      Span: payment-svc      │  │
-│  │   ┌────────────────┐   ┌────────────────┐   ┌────────────────┐      │  │
-│  │   │ HLC: (T, 1)    │──►│ HLC: (T, 2)    │──►│ HLC: (T, 3)    │      │  │
-│  │   │ parent: null   │   │ parent: span1  │   │ parent: span2  │      │  │
-│  │   └────────────────┘   └────────────────┘   └────────────────┘      │  │
-│  │                                                                       │  │
-│  │   Logs are sorted by HLC, not wall clock → correct causal order      │  │
-│  │                                                                       │  │
-│  └──────────────────────────────────────────────────────────────────────┘  │
-│                                                                             │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
+And some practical rules:
 
-Key architectural decisions:
+- If you need to order events for debugging, use HLC timestamps.
+- If you need to detect conflicting writes, use version vectors or dotted version vectors.
+- If you only need everyone to agree on one order, a Lamport-style counter or a single leader's log is enough.
+- If you use wall clocks for leases or TTLs, add your maximum clock skew as a safety margin.
+- Never use wall clocks from different machines to decide which write won.
 
-1. **HLC at Service Boundaries**: Every inter-service call carries an HLC timestamp. Receivers update their local HLC from incoming timestamps. This propagates causal information across the entire system.
+## Key takeaways
 
-2. **Vector Clocks for Storage**: Databases that need conflict detection (multi-master replication, eventually consistent stores) use vector clocks. The overhead is acceptable at the storage layer where conflicts must be detected.
+- There is no shared clock. Wall clocks drift, step backwards and disagree by milliseconds or more.
+- Measure durations with the monotonic clock, not the wall clock.
+- Happens-before is the ordering that matters: events with no causal path between them are concurrent.
+- Lamport clocks give a cheap total order but can't detect concurrency.
+- Vector clocks detect concurrency at the cost of one entry per participant.
+- Hybrid logical clocks give causally ordered timestamps that stay close to real time.
+- TrueTime gets external consistency by bounding clock error with hardware and waiting it out.
 
-3. **Trace Context Integration**: Distributed tracing systems like Jaeger or Zipkin can use HLC timestamps instead of wall clocks. This ensures that spans are ordered causally you never see a child span before its parent in trace visualizations.
+## Questions to think about
 
-4. **Physical Clocks for Humans**: Logs, metrics, and user-facing timestamps still use wall clock time, but with the understanding that ordering across machines is approximate.
+1. **Why can't NTP synchronise clocks perfectly?** It can only estimate one-way delay from round trips, and paths are asymmetric. It also corrects large errors by stepping the clock, which breaks code that assumes time only moves forward.
+2. **If Lamport clocks can't detect concurrency, what are they good for?** Any situation where everyone just has to agree on one order, such as replaying a log in the same sequence on every node.
+3. **A vector clock in a 10,000-node cluster has 10,000 entries. What then?** About 80 KB per message at 8 bytes per entry. Track replicas instead of clients (version vectors), use dotted version vectors or interval tree clocks, or accept coarser ordering.
+4. **How close to real time is an HLC timestamp?** Within the maximum clock skew between nodes, because it only runs ahead of a local clock when a message arrives from a node whose clock is ahead.
+5. **Is Spanner's commit-wait the only path to external consistency?** No. Calvin-style systems such as FaunaDB agree on a global order of transactions in advance and run them deterministically, but they need to know each transaction's reads and writes up front.
+6. **Events in your logs appear out of order. Clock problem or real reordering?** Out-of-order events from one machine point at the logging pipeline or genuine concurrency. Across machines, compare HLC timestamps. If those agree, it's just wall-clock skew. If there's no message linking the events, they're concurrent and any order is valid.
+7. **A colleague proposes last-write-wins on wall-clock timestamps. What goes wrong?** The server with the fastest clock wins every conflict, and a clock stepped backwards can let an older write beat a newer one.
+8. **Why does CockroachDB use HLCs while Dynamo used vector clocks?** CockroachDB orders transactions totally for serializable isolation. Dynamo accepted concurrent writes and needed to detect them so applications could merge them.
+9. **For a collaborative editor, which clocks would you use?** Something that captures concurrency (vectors, or a CRDT's own version metadata) to merge simultaneous edits, and wall-clock time only for showing people when edits happened.
+10. **How do you make a system safe across a leap second?** Use smeared time (as Google and AWS time services do), use the monotonic clock for durations, and test what your code does at 23:59:60.
 
----
-
-## Tradeoffs
-
-| Approach | Pros | Cons | Best Use Case |
-|----------|------|------|---------------|
-| **Wall Clock** | Human readable, zero overhead, familiar | Drift, jumps, can't order across machines | Logging, user-facing timestamps, TTL (with buffer) |
-| **Lamport Clock** | Simple (one integer), O(1) space per message, preserves causality | Can't detect concurrency, timestamps meaningless to humans | Total ordering in consensus protocols (Raft, Paxos) |
-| **Vector Clock** | Detects concurrency, full causality information | O(n) space per message, grows with cluster size | Conflict detection in replicated databases (Dynamo, Riak) |
-| **HLC** | Bounded space, close to wall clock, preserves causality | Doesn't detect concurrency, requires bounded clock skew | MVCC databases (CockroachDB), time-travel queries |
-| **TrueTime** | External consistency, strong guarantees | Requires specialized hardware, commit-wait latency | Google Spanner (and only Google Spanner, practically) |
-
-**Practical guidance:**
-
-- If you just need to order events for debugging, use HLC. It gives you wall-clock-like timestamps that are causally consistent.
-
-- If you need conflict detection in a multi-master database, use vector clocks or a variant like dotted version vectors.
-
-- If you're implementing consensus (Raft, Paxos), Lamport clocks are sufficient you need a total order, not concurrency detection.
-
-- Don't use wall clocks to order events across machines for correctness. Ever.
-
-- If you use wall clocks for TTLs or expiration, add a buffer for clock skew. If your max skew is 100ms, set TTL to intended_ttl + 100ms.
-
----
-
-## Summary
-
-Time in distributed systems isn't about "what time is it?" It's about "what happened before what?"
-
-Physical clocks are fundamentally unreliable for ordering. They drift, jump, disagree. The 2017 AWS S3 outage and the 2012 leap second crashes are reminders that clock problems cause real production incidents.
-
-The happens-before relation defines causality. Event A happens before event B if A could have influenced B through program order on a single machine or through message passing between machines. Events with no causal path between them are concurrent.
-
-Lamport clocks are the simplest logical clock: increment on every event, take max on receive. They preserve causality (A → B implies LC(A) < LC(B)) but can't detect concurrency. They're used in consensus protocols where total ordering matters.
-
-Vector clocks track one counter per process, enabling both causality detection and concurrency detection. They're used in eventually consistent databases like Dynamo for conflict detection. The tradeoff is O(n) space per message.
-
-Hybrid Logical Clocks combine physical and logical time. They stay close to wall clock time when possible, using a logical counter only when the physical clock would violate causality. CockroachDB and MongoDB use HLC for MVCC.
-
-TrueTime is Google's hardware-assisted approach: GPS receivers and atomic clocks provide bounded uncertainty, and the commit-wait protocol waits out that uncertainty for external consistency. Elegant, but impractical for most systems.
-
-Choose your clock based on what you need: wall clocks for humans, Lamport for total ordering, vector clocks for conflict detection, HLC for wall-clock-like timestamps with causality, TrueTime if you're Google.
-
----
-
-## Questions to Think About
-
-1. **Why can't we just use NTP to synchronize all clocks perfectly?**
-
-   This question gets at fundamental limits. NTP accuracy over the internet is 1-50ms, limited by asymmetric network delays and the speed of light. Even with perfect networking, you can't measure round-trip time with arbitrary precision, so you can't compute one-way delay exactly. And NTP sometimes steps clocks backward which breaks any application assuming monotonic time. The question reveals that "perfect synchronization" is physically impossible, not just an engineering challenge.
-
-2. **If Lamport clocks can't detect concurrency, why are they still useful?**
-
-   This probes understanding of different ordering requirements. In consensus protocols like Raft or Paxos, we need a total order all nodes must agree on the sequence of operations. Whether two operations were concurrent doesn't matter; we just need everyone to process them in the same order. Lamport clocks provide this total order with minimal overhead. Concurrency detection is only needed when you want to preserve concurrent updates rather than serialize them.
-
-3. **Vector clocks grow with the number of nodes. What happens in a 10,000-node cluster?**
-
-   This explores scalability limits. With 10,000 nodes, every message carries a 10,000-element vector potentially 80KB per message (8 bytes per counter). This is prohibitive. Solutions include: hierarchical clocks (vectors within regions, something simpler between regions), interval tree clocks (dynamic sized based on actual concurrent processes), or accepting that you can't track fine-grained causality at that scale and using coarser mechanisms.
-
-4. **HLC timestamps are close to wall clock time. How close? What bounds them?**
-
-   This tests deep understanding of HLC. The physical component of an HLC timestamp is bounded by actual wall clock time plus the maximum clock skew since the last NTP synchronization. If your max skew is 100ms and NTP syncs every 30 seconds, HLC timestamps are at most 100ms + (30s × drift_rate) ahead of true time. Understanding this bound is crucial for implementing features like "read your own writes" across machines.
-
-5. **Spanner's commit-wait adds latency to every transaction. Is this always necessary for external consistency?**
-
-   This question challenges whether TrueTime's approach is the only way. Actually, no Calvin and FaunaDB achieve external consistency without commit-wait by using deterministic transaction scheduling. If all nodes execute the same transactions in the same order, they reach the same state without needing synchronized clocks. The tradeoff is that Calvin requires knowing all read/write sets in advance, limiting transaction flexibility. There's always a tradeoff; Spanner chose commit-wait over transaction restrictions.
-
-6. **You're debugging an issue where events are out of order in your logging system. How do you know if it's a clock problem or a legitimate reordering?**
-
-   This practical question tests diagnostic thinking. If events from the same machine are out of order, it's not clocks it's either your logging pipeline (batching, buffering) or actual concurrency in your application. If events from different machines are out of order, compare HLC timestamps if available. If HLC timestamps are in order but wall clocks aren't, it's expected clock skew. If HLC timestamps are also out of order, check if they should be causally related if there's no message between the events, they're concurrent and any order is valid.
-
-7. **A junior developer suggests using wall clock timestamps for "last write wins" conflict resolution. What could go wrong?**
-
-   This tests practical hazard awareness. LWW with wall clocks means clock skew determines winners. If Server A's clock is 100ms ahead, Server A always wins conflicts against Server B, regardless of which write actually happened last. Worse, if NTP steps a clock backward, an old write could "win" against a newer one because its timestamp is now in the future. The fix is using HLC or vector clocks for LWW, or accepting that "last write" will be determined by logical ordering, not physical time.
-
-8. **Why does CockroachDB use HLC but Dynamo uses vector clocks?**
-
-   This probes understanding of system requirements. CockroachDB is a serializable database it needs a total order of transactions for MVCC and snapshot isolation. HLC provides this with bounded space. Dynamo is eventually consistent with multi-master writes it needs to detect concurrent writes so applications can merge them. Vector clocks provide concurrency detection. Different consistency models need different clocks.
-
-9. **If you were building a collaborative document editor like Google Docs, which clock mechanism would you use and why?**
-
-   This is a design question with multiple valid answers. One approach: vector clocks to detect concurrent edits (two users typing simultaneously), combined with operational transformation or CRDTs to merge them. HLC for ordering when there is a causal relationship (user B responds to user A's comment). Wall clocks for the timeline view showing when edits happened. You might use all three for different purposes.
-
-10. **Leap seconds have caused major outages. How would you design a system to be leap-second-safe?**
-
-    This practical question has several answers. Option 1: Use a time source that smears leap seconds (Google's "leap smear" gradually adjusts time over hours). Option 2: Use TAI (International Atomic Time) internally, which doesn't have leap seconds, and convert to UTC only for display. Option 3: Use monotonic clocks for all internal timing, wall clocks only for human display. Option 4: Test your system's behavior on 23:59:60 before every leap second (there's usually months of notice). The meta-lesson is that time is a leaky abstraction, and you need to think carefully about which time system each part of your code actually needs.
-
----
-
-**Next Module**: Consistency Models understanding linearizability, sequential consistency, causal consistency, eventual consistency, and how to choose the right consistency level for your system.
+Next in the series: [consistency models](/blogs/distributed-systems/data/05-consistency-models), from linearizability down to eventual consistency.
