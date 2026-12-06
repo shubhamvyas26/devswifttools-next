@@ -4,7 +4,7 @@ description: Five rules for arranging classes so that changing one thing doesn't
 kind: concept
 updated: "2026-12-06"
 replaces:
-  - /blogs/lLD/design_principal/01-solid-principles-complete-guide
+  - /blogs/software-design/principles/01-solid-principles-complete-guide
 ---
 ## Why code needs rules about its shape
 

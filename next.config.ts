@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import type { NextConfig } from 'next';
 
 // Written by `npm run prep:check`: old blog URLs -> new prep articles.
@@ -114,6 +115,8 @@ const nextConfig: NextConfig = {
       { source: '/resume-builder-console', destination: '/tools/resume-builder', permanent: true },
       // The old downloads page now lives in the Knowledge Hub.
       { source: '/resources', destination: '/blogs', permanent: true },
+      // Knowledge Hub posts moved to new topic folders on 2026-12-06 (scripts/blog-reorg.py).
+      ...JSON.parse(readFileSync('data/blog-redirects.json', 'utf8')),
     ];
   },
 

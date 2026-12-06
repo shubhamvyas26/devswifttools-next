@@ -1,24 +1,24 @@
 'use client';
 import Link from 'next/link';
 import { useLayoutEffect, useRef, useState } from 'react';
-import type { TopicStop } from '@/lib/blog-labels';
+import { label, type TopicStop } from '@/lib/blog-labels';
 import type { BlogStructure } from '@/lib/blog-utils';
 import { readCount } from '@/lib/blog-nav';
-
-type Pt = { x: number; y: number };
-// Same S-curve as the prep path (src/components/prep/Path.tsx), without progress or avatar.
-const seg = (a: Pt, b: Pt) => [a, { x: a.x, y: b.y }, { x: b.x, y: a.y }, b];
+import { cell, colsFor, road, type Pt } from '@/lib/topic-map';
 
 export default function TopicMap({ stops, blogs, read }: { stops: TopicStop[]; blogs: BlogStructure; read: Record<string, number> }) {
   const box = useRef<HTMLDivElement>(null);
+  const [cols, setCols] = useState(4);
   const [pts, setPts] = useState<Pt[]>([]);
+  const [open, setOpen] = useState<string | null>(null);
 
   useLayoutEffect(() => {
     const el = box.current;
     if (!el) return;
     const measure = () => {
+      setCols(colsFor(el.clientWidth));
       const o = el.getBoundingClientRect();
-      setPts([...el.querySelectorAll<HTMLElement>('.stop-node')].map((n) => {
+      setPts([...el.querySelectorAll<HTMLElement>('.lp-node')].map((n) => {
         const r = n.getBoundingClientRect();
         return { x: r.left - o.left + r.width / 2, y: r.top - o.top + r.height / 2 };
       }));
@@ -27,33 +27,53 @@ export default function TopicMap({ stops, blogs, read }: { stops: TopicStop[]; b
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [stops]);
+  }, [stops, cols]);
 
   if (!stops.length) return null;
   return (
-    <section className="path-wrap" aria-labelledby="map-h">
-      <div className="section-h"><h2 id="map-h">Topic map</h2><small>{stops.length} topics</small></div>
-      <div className="path" ref={box}>
+    <section className="lp-wrap" aria-labelledby="map-h">
+      <div className="section-h"><h2 id="map-h">Learning path</h2><small>{stops.length} topics, in the order to learn them</small></div>
+      <div className="lp" ref={box} style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }} onMouseLeave={() => setOpen(null)}>
         {pts.length === stops.length && (
-          <svg className="path-road" aria-hidden="true">
-            {pts.slice(1).map((b, i) => {
-              const [a, c1, c2] = seg(pts[i], b);
-              return <path key={i} data-on d={`M${a.x} ${a.y}C${c1.x} ${c1.y} ${c2.x} ${c2.y} ${b.x} ${b.y}`} />;
-            })}
-          </svg>
+          <svg className="lp-road" aria-hidden="true"><path d={road(pts, cols)} /></svg>
         )}
-        <ol>
-          {stops.map((s, i) => (
-            <li key={s.id} className="stop" data-state="done">
-              <span className="stop-node" aria-hidden="true">{i + 1}</span>
-              <div className="stop-body">
-                <h3><Link href={`/blogs#topic-${s.id.replace(/[^\w-]/g, "-")}`}>{s.title}</Link></h3>
-                <span className="stop-state">{s.count} {s.count === 1 ? 'article' : 'articles'}{(() => { const n = readCount(blogs[s.id], s.id, read); return n ? ` · ${n} read` : ''; })()}</span>
-                <p className="stop-cats">{s.categories.map((c) => c.title).join(' · ')}</p>
+        {stops.map((s, i) => {
+          const { row, col } = cell(i, cols);
+          const n = readCount(blogs[s.id], s.id, read);
+          const isOpen = open === s.id;
+          return (
+            <div
+              key={s.id}
+              className="lp-stop"
+              data-open={isOpen || undefined}
+              data-side={cols > 1 && col >= cols / 2 ? 'left' : 'right'}
+              style={{ gridRow: row + 1, gridColumn: col + 1 }}
+              onMouseEnter={() => setOpen(s.id)}
+              onFocus={() => setOpen(s.id)}
+              onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(null); }}
+              onKeyDown={(e) => { if (e.key === 'Escape') setOpen(null); }}
+            >
+              <button type="button" className="lp-head" aria-expanded={isOpen} aria-controls={`lp-${s.id}`} onClick={() => setOpen(isOpen ? null : s.id)}>
+                <span className="lp-node" aria-hidden="true">{i + 1}</span>
+                <span className="lp-title">{s.title}</span>
+                <span className="lp-meta">{s.count} {s.count === 1 ? 'article' : 'articles'}{n ? ` · ${n} read` : ''}</span>
+              </button>
+              <div className="lp-pop" id={`lp-${s.id}`} hidden={!isOpen}>
+                {s.categories.map((c) => (
+                  <div key={c.id}>
+                    <h4>{label(c.id)}</h4>
+                    <ul>
+                      {blogs[s.id][c.id].map((p) => {
+                        const href = `/blogs/${s.id}/${c.id}/${p.slug}`;
+                        return <li key={p.slug}><Link href={href}>{p.title}</Link>{read[href] ? <span className="lp-tick"> ✓<span className="sr"> read</span></span> : null}</li>;
+                      })}
+                    </ul>
+                  </div>
+                ))}
               </div>
-            </li>
-          ))}
-        </ol>
+            </div>
+          );
+        })}
       </div>
     </section>
   );

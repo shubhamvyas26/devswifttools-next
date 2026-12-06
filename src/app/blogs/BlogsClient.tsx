@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Footer } from "@/components/common/Footer";
 import { PageHead, PageFrame } from "@/components/common/PageHead";
 import TopicMap from "@/components/blog/TopicMap";
-import { label, topicStops } from "@/lib/blog-labels";
+import { label, topicStops, ordered } from "@/lib/blog-labels";
 import { useRead } from "@/components/blog/useRead";
 
 interface BlogPost {
@@ -63,7 +63,7 @@ export default function BlogsClient({ initialBlogs }: { initialBlogs: BlogStruct
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTopic, setSelectedTopic] = useState<string | null>(null);
 
-  const blogs = initialBlogs;
+  const blogs = useMemo(() => ordered(initialBlogs), [initialBlogs]);
   const read = useRead();
   const topics = Object.keys(blogs);
   const total = topics.reduce((a, t) => a + countIn(blogs[t]), 0);
