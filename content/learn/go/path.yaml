@@ -91,3 +91,9 @@
     - build-and-deployment
     - observability
     - production-operations
+- id: going-further
+  title: Going further
+  lessons:
+    - runtime-tour
+    - ecosystem
+    - overlooked-topics
