@@ -68,28 +68,50 @@ A JSON parser can't know what comes next until it reads it. Is `"` the start of 
 JSON has one number type, and most parsers store it as a 64-bit IEEE 754 float, which can't represent most decimal fractions exactly. Here's the classic case, and the usual fix of counting money in the smallest unit:
 
 ```go
-a, b := 0.1, 0.2                // float64 variables
-fmt.Println(a + b)              // 0.30000000000000004
-var paise int64 = 9999          // ₹99.99 as an integer
-fmt.Println(paise + 1)          // 10000, exact
+package main
+
+import "fmt"
+
+func main() {
+	a, b := 0.1, 0.2 // float64 variables
+	if a+b == 0.3 || fmt.Sprint(a+b) != "0.30000000000000004" {
+		panic("floats can't hold 0.1 exactly")
+	}
+	var paise int64 = 9999 // ₹99.99 as an integer
+	if paise+1 != 10000 {
+		panic("integers are exact")
+	}
+	fmt.Println("ok")
+}
 ```
 
 ```java
-System.out.println(0.1 + 0.2);  // 0.30000000000000004
-long paise = 9999;              // ₹99.99 as an integer
-System.out.println(paise + 1);  // 10000, exact
+class Main {
+    public static void main(String[] args) {
+        if (0.1 + 0.2 == 0.3 || !String.valueOf(0.1 + 0.2).equals("0.30000000000000004")) {
+            throw new RuntimeException("floats can't hold 0.1 exactly");
+        }
+        long paise = 9999; // ₹99.99 as an integer
+        if (paise + 1 != 10000) throw new RuntimeException("integers are exact");
+        System.out.println("ok");
+    }
+}
 ```
 
 ```python
-print(0.1 + 0.2)                # 0.30000000000000004
-paise = 9999                    # ₹99.99 as an integer
-print(paise + 1)                # 10000, exact
+assert 0.1 + 0.2 != 0.3 and repr(0.1 + 0.2) == "0.30000000000000004"
+paise = 9999  # ₹99.99 as an integer
+assert paise + 1 == 10000  # exact
+print("ok")
 ```
 
 ```javascript
-console.log(0.1 + 0.2);         // 0.30000000000000004
-const paise = 9999n;            // ₹99.99 as a BigInt
-console.log(paise + 1n);        // 10000n, exact
+if (0.1 + 0.2 === 0.3 || String(0.1 + 0.2) !== '0.30000000000000004') throw new Error("floats can't hold 0.1");
+const paise = 9999; // ₹99.99 as an integer: exact up to 2⁵³
+if (paise + 1 !== 10000) throw new Error('integers are exact');
+// Above 2⁵³, JSON numbers lose digits in JavaScript: send big IDs as strings.
+if (JSON.parse('{"id": 9007199254740993}').id !== 9007199254740992) throw new Error('precision');
+console.log('ok');
 ```
 
 On the wire, send money as an integer in minor units (`"total_paise": 9999`) or as a decimal string with its currency (`"total": "99.99", "currency": "INR"`). Binary formats don't save you here: Protocol Buffers has no decimal type either, so the same rule applies.
