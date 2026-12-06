@@ -1,928 +1,132 @@
 ---
-title: Streams and Buffers
+title: Streams and buffers
 summary: >-
-  Master Node.js streams and buffers for efficient data processing, piping,
-  transform streams, and memory-efficient file handling
-status: draft
+  Processing data piece by piece instead of all at once: Buffers,
+  readable, writable, duplex and transform streams, backpressure,
+  pipeline instead of pipe, async iteration and stream helpers, object
+  mode, and web streams, with memory measured on a real file.
+status: published
 updated: '2026-12-06'
 level: intermediate
 ---
 
-# Streams and Buffers
+# Streams and buffers
 
-## Processing Data Efficiently Without Loading Everything Into Memory
+An endpoint compresses log files for download:
 
----
-
-## The Problem Streams Solve
-
-Imagine processing a 10GB log file to extract error messages:
-
-```javascript
-import { readFile, writeFile } from 'fs/promises';
-
-// BAD: Loads entire 10GB file into memory
-const content = await readFile('huge-log.txt', 'utf8');
-const errors = content.split('\n').filter(line => line.includes('ERROR'));
-await writeFile('errors.txt', errors.join('\n'));
-
-// Result: Process crashes with "JavaScript heap out of memory"
+```js
+const data = await readFile(path);
+res.end(gzipSync(data));
 ```
 
-Streams solve this by processing data in chunks:
+For a 200 MB log, the process's memory jumps to about 250 MB for one request: the whole file, then the whole compressed output, both in memory. Ten concurrent downloads, and the container is killed for running out of memory. Rewritten with streams:
 
-```javascript
-import { createReadStream, createWriteStream } from 'fs';
-import { createInterface } from 'readline';
-
-// GOOD: Processes line by line, constant memory usage
-const input = createReadStream('huge-log.txt');
-const output = createWriteStream('errors.txt');
-const rl = createInterface({ input });
-
-for await (const line of rl) {
-    if (line.includes('ERROR')) {
-        output.write(line + '\n');
-    }
-}
-
-output.end();
-// Result: Works with any file size, uses ~50MB memory
+```js
+await pipeline(createReadStream(path), createGzip(), res);
 ```
 
----
+The same file peaked at 86 MB of resident memory, most of it Node's own baseline, and that figure doesn't grow with file size. Data flows through in 64 KB chunks: read a chunk, compress it, send it, repeat. Streams are how Node handles data larger than memory, or data that arrives over time, such as network requests.
 
-## Stream Fundamentals
+## Buffers
 
-Streams are collections of data that might not be available all at once. They enable:
+A `Buffer` is a fixed-size chunk of raw bytes, a subclass of `Uint8Array`, allocated outside V8's heap.
 
-1. **Memory efficiency**: Process data piece by piece
-2. **Time efficiency**: Start processing before all data arrives
-3. **Composability**: Pipe streams together like Unix commands
-
-### The Four Stream Types
-
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                           STREAM TYPES                                       │
-├─────────────────────────────────────────────────────────────────────────────┤
-│                                                                              │
-│  READABLE                          WRITABLE                                  │
-│  ─────────                         ────────                                  │
-│  Data source                       Data destination                          │
-│                                                                              │
-│  Examples:                         Examples:                                 │
-│  - fs.createReadStream()           - fs.createWriteStream()                  │
-│  - http request (incoming)         - http response (outgoing)                │
-│  - process.stdin                   - process.stdout                          │
-│  - Readable.from(iterable)         - TCP socket (write side)                 │
-│                                                                              │
-│                                                                              │
-│  DUPLEX                            TRANSFORM                                 │
-│  ──────                            ─────────                                 │
-│  Both readable and writable        Duplex that modifies data                 │
-│                                                                              │
-│  Examples:                         Examples:                                 │
-│  - TCP socket                      - zlib.createGzip()                       │
-│  - WebSocket                       - crypto.createCipher()                   │
-│  - net.Socket                      - Custom transformations                  │
-│                                                                              │
-└─────────────────────────────────────────────────────────────────────────────┘
+```js
+const b = Buffer.from("héllo");   // 6 bytes in UTF-8
+b.toString("base64");             // encodings: utf8, hex, base64, base64url, latin1
+Buffer.alloc(16);                 // zero-filled
+Buffer.concat([a, b]);
 ```
 
----
+`Buffer.allocUnsafe(n)` skips zeroing for speed and may contain old memory; only use it if you overwrite every byte. Watch for chunk boundaries: a multi-byte UTF-8 character can be split across two chunks, so decode text streams with `setEncoding("utf8")` or a `TextDecoderStream` rather than `chunk.toString()`.
 
-## Readable Streams
+## Four kinds of stream
 
-Readable streams are sources of data. They operate in two modes: flowing and paused.
+| Type | Is | Examples |
+|---|---|---|
+| **Readable** | A source | `fs.createReadStream`, an HTTP request on the server, `process.stdin` |
+| **Writable** | A destination | `fs.createWriteStream`, an HTTP response, `process.stdout` |
+| **Duplex** | Both, independently | A TCP socket |
+| **Transform** | A duplex whose output is computed from its input | `zlib.createGzip()`, `crypto.createHash` stream, a CSV parser |
 
-### Creating Readable Streams
+Streams emit events (`data`, `end`, `error`, `finish`, `close`) and are [event emitters](/learn/nodejs/events-and-eventemitter), but you rarely need the events directly.
 
-```javascript
-import { createReadStream } from 'fs';
-import { Readable } from 'stream';
+## Backpressure
 
-// From file
-const fileStream = createReadStream('./data.txt', {
-    encoding: 'utf8',
-    highWaterMark: 64 * 1024  // 64KB chunks (default is 64KB)
-});
+If the source is faster than the destination, say a fast disk feeding a slow client, data has to wait somewhere. Each stream has a buffer limit, its `highWaterMark` (64 KB for file streams, 16 objects in object mode). `writable.write(chunk)` returns `false` when the buffer is over that limit; the producer should then stop and wait for the `drain` event.
 
-// From array/iterable
-const arrayStream = Readable.from(['item1', 'item2', 'item3']);
+Ignoring that return value buffers everything in memory, the same problem streams were meant to solve. `pipeline` handles it for you, which is the main reason to use it.
 
-// From async generator
-async function* generateData() {
-    for (let i = 0; i < 1000; i++) {
-        yield `Line ${i}\n`;
-        if (i % 100 === 0) {
-            await new Promise(r => setTimeout(r, 10)); // Simulate async
-        }
-    }
-}
-const generatorStream = Readable.from(generateData());
-```
+## pipeline, not pipe
 
-### Consuming Readable Streams
-
-**Method 1: Event-based (flowing mode)**
-
-```javascript
-const stream = createReadStream('./data.txt', 'utf8');
-
-stream.on('data', (chunk) => {
-    console.log('Received chunk:', chunk.length, 'bytes');
-});
-
-stream.on('end', () => {
-    console.log('Stream ended');
-});
-
-stream.on('error', (err) => {
-    console.error('Stream error:', err.message);
-});
-```
-
-**Method 2: Async iteration (recommended)**
-
-```javascript
-import { createReadStream } from 'fs';
-
-async function processFile(path) {
-    const stream = createReadStream(path, 'utf8');
-
-    for await (const chunk of stream) {
-        console.log('Chunk:', chunk.length);
-    }
-
-    console.log('Done');
-}
-```
-
-**Method 3: Paused mode with read()**
-
-```javascript
-const stream = createReadStream('./data.txt');
-
-stream.on('readable', () => {
-    let chunk;
-    while ((chunk = stream.read()) !== null) {
-        console.log('Read chunk:', chunk.length);
-    }
-});
-```
-
-### Custom Readable Stream
-
-```javascript
-import { Readable } from 'stream';
-
-class CounterStream extends Readable {
-    constructor(max) {
-        super({ objectMode: true }); // Enable object mode for non-buffer data
-        this.max = max;
-        this.current = 0;
-    }
-
-    _read() {
-        if (this.current < this.max) {
-            this.push({ count: this.current++ });
-        } else {
-            this.push(null); // Signal end of stream
-        }
-    }
-}
-
-const counter = new CounterStream(5);
-
-for await (const item of counter) {
-    console.log(item); // { count: 0 }, { count: 1 }, ...
-}
-```
-
----
-
-## Writable Streams
-
-Writable streams are destinations for data.
-
-### Creating Writable Streams
-
-```javascript
-import { createWriteStream } from 'fs';
-import { Writable } from 'stream';
-
-// To file
-const fileWriter = createWriteStream('./output.txt', {
-    encoding: 'utf8',
-    highWaterMark: 16 * 1024  // 16KB buffer
-});
-
-// Writing data
-fileWriter.write('Hello, ');
-fileWriter.write('World!\n');
-fileWriter.end(); // Signal no more data
-```
-
-### Handling Backpressure
-
-When writing faster than the destination can handle, backpressure occurs:
-
-```javascript
-import { createWriteStream } from 'fs';
-
-const writer = createWriteStream('./output.txt');
-
-function writeData(data, callback) {
-    // write() returns false when internal buffer is full
-    const canContinue = writer.write(data);
-
-    if (!canContinue) {
-        // Wait for drain event before continuing
-        writer.once('drain', callback);
-    } else {
-        process.nextTick(callback);
-    }
-}
-
-// Write a million lines respecting backpressure
-async function writeMillionLines() {
-    for (let i = 0; i < 1000000; i++) {
-        await new Promise(resolve => {
-            writeData(`Line ${i}\n`, resolve);
-        });
-    }
-    writer.end();
-}
-```
-
-### Custom Writable Stream
-
-```javascript
-import { Writable } from 'stream';
-
-class DatabaseWriter extends Writable {
-    constructor(db) {
-        super({ objectMode: true });
-        this.db = db;
-        this.batch = [];
-        this.batchSize = 100;
-    }
-
-    async _write(record, encoding, callback) {
-        this.batch.push(record);
-
-        if (this.batch.length >= this.batchSize) {
-            try {
-                await this.db.insertMany(this.batch);
-                this.batch = [];
-                callback();
-            } catch (err) {
-                callback(err);
-            }
-        } else {
-            callback();
-        }
-    }
-
-    async _final(callback) {
-        // Flush remaining records
-        if (this.batch.length > 0) {
-            try {
-                await this.db.insertMany(this.batch);
-                callback();
-            } catch (err) {
-                callback(err);
-            }
-        } else {
-            callback();
-        }
-    }
-}
-```
-
----
-
-## Transform Streams
-
-Transform streams modify data as it passes through.
-
-### Built-in Transform Streams
-
-```javascript
-import { createReadStream, createWriteStream } from 'fs';
-import { createGzip, createGunzip } from 'zlib';
-import { pipeline } from 'stream/promises';
-
-// Compress a file
-await pipeline(
-    createReadStream('input.txt'),
-    createGzip(),
-    createWriteStream('input.txt.gz')
-);
-
-// Decompress a file
-await pipeline(
-    createReadStream('input.txt.gz'),
-    createGunzip(),
-    createWriteStream('output.txt')
-);
-```
-
-### Custom Transform Stream
-
-```javascript
-import { Transform } from 'stream';
-
-// Transform that converts to uppercase
-class UpperCaseTransform extends Transform {
-    _transform(chunk, encoding, callback) {
-        const upperCased = chunk.toString().toUpperCase();
-        this.push(upperCased);
-        callback();
-    }
-}
-
-// Transform that filters lines
-class LineFilter extends Transform {
-    constructor(pattern) {
-        super();
-        this.pattern = pattern;
-        this.buffer = '';
-    }
-
-    _transform(chunk, encoding, callback) {
-        this.buffer += chunk.toString();
-        const lines = this.buffer.split('\n');
-
-        // Keep the last incomplete line in buffer
-        this.buffer = lines.pop();
-
-        for (const line of lines) {
-            if (line.includes(this.pattern)) {
-                this.push(line + '\n');
-            }
-        }
-
-        callback();
-    }
-
-    _flush(callback) {
-        // Process remaining buffer
-        if (this.buffer && this.buffer.includes(this.pattern)) {
-            this.push(this.buffer);
-        }
-        callback();
-    }
-}
-
-// Usage
-import { pipeline } from 'stream/promises';
+```js
+import { pipeline } from "node:stream/promises";
 
 await pipeline(
-    createReadStream('log.txt'),
-    new LineFilter('ERROR'),
-    new UpperCaseTransform(),
-    createWriteStream('errors.txt')
+  createReadStream("access.log"),
+  countLines,                  // your Transform
+  createGzip(),
+  createWriteStream("access.log.gz"),
 );
 ```
 
-### Object Mode Transforms
+`pipeline` connects the streams, manages backpressure, and if **any** stream fails, destroys all of them and rejects with the error. The older `readable.pipe(writable)` doesn't forward errors: when the source fails (a missing file, say), the destination is left open and never closed, which leaks file descriptors or leaves HTTP responses hanging. Use `pipeline` everywhere; it also accepts `{ signal }` for cancellation.
 
-```javascript
-import { Transform } from 'stream';
+## Writing a transform
 
-class JsonParser extends Transform {
-    constructor() {
-        super({
-            readableObjectMode: true,  // Output objects
-            writableObjectMode: false  // Input is strings/buffers
-        });
-        this.buffer = '';
-    }
+```js
+import { Transform } from "node:stream";
 
-    _transform(chunk, encoding, callback) {
-        this.buffer += chunk.toString();
-        const lines = this.buffer.split('\n');
-        this.buffer = lines.pop();
-
-        for (const line of lines) {
-            if (line.trim()) {
-                try {
-                    this.push(JSON.parse(line));
-                } catch (err) {
-                    // Skip invalid JSON
-                }
-            }
-        }
-        callback();
-    }
-}
-
-class JsonStringifier extends Transform {
-    constructor() {
-        super({
-            readableObjectMode: false, // Output strings
-            writableObjectMode: true   // Input is objects
-        });
-    }
-
-    _transform(obj, encoding, callback) {
-        this.push(JSON.stringify(obj) + '\n');
-        callback();
-    }
-}
+const upper = new Transform({
+  transform(chunk, encoding, callback) {
+    callback(null, chunk.toString().toUpperCase());
+  },
+});
 ```
 
----
+Often you don't need a class: `pipeline` accepts **async generator functions** as steps:
 
-## Piping and Pipeline
-
-### Basic Piping
-
-```javascript
-import { createReadStream, createWriteStream } from 'fs';
-import { createGzip } from 'zlib';
-
-// Simple pipe chain
-createReadStream('input.txt')
-    .pipe(createGzip())
-    .pipe(createWriteStream('input.txt.gz'));
-
-// Problem: Error handling is tricky
-// If any stream errors, others may not clean up properly
-```
-
-### Pipeline (Recommended)
-
-```javascript
-import { pipeline } from 'stream/promises';
-import { createReadStream, createWriteStream } from 'fs';
-import { createGzip } from 'zlib';
-
-// Pipeline handles errors and cleanup automatically
-try {
-    await pipeline(
-        createReadStream('input.txt'),
-        createGzip(),
-        createWriteStream('input.txt.gz')
-    );
-    console.log('Compression complete');
-} catch (err) {
-    console.error('Pipeline failed:', err.message);
-}
-```
-
-### Pipeline with Transform Functions
-
-```javascript
-import { pipeline } from 'stream/promises';
-import { createReadStream, createWriteStream } from 'fs';
-import { Transform } from 'stream';
-
+```js
 await pipeline(
-    createReadStream('data.txt'),
-
-    // Inline transform using async generator
-    async function* (source) {
-        for await (const chunk of source) {
-            yield chunk.toString().toUpperCase();
-        }
-    },
-
-    // Another transform
-    async function* (source) {
-        for await (const chunk of source) {
-            yield `[${new Date().toISOString()}] ${chunk}`;
-        }
-    },
-
-    createWriteStream('output.txt')
+  createReadStream("users.ndjson"),
+  split2(),                                       // one line per chunk
+  async function* (lines) {
+    for await (const line of lines) {
+      const user = JSON.parse(line);
+      if (user.active) yield JSON.stringify(user) + "\n";
+    }
+  },
+  createWriteStream("active.ndjson"),
 );
 ```
 
----
+## Consuming streams
 
-## Duplex Streams
+Readable streams are async iterables, and have array-like helpers:
 
-Duplex streams are both readable and writable, like TCP sockets.
+```js
+for await (const chunk of req) { /* … */ }
 
-```javascript
-import { Duplex } from 'stream';
-
-class EchoStream extends Duplex {
-    constructor() {
-        super();
-        this.data = [];
-    }
-
-    _write(chunk, encoding, callback) {
-        // Store data written to the stream
-        this.data.push(chunk);
-        callback();
-    }
-
-    _read(size) {
-        // Return stored data when read
-        if (this.data.length > 0) {
-            this.push(this.data.shift());
-        } else {
-            this.push(null);
-        }
-    }
-}
-
-// Usage with TCP
-import { createServer } from 'net';
-
-const server = createServer((socket) => {
-    // socket is a duplex stream
-    socket.on('data', (data) => {
-        console.log('Received:', data.toString());
-        socket.write('Echo: ' + data);
-    });
-});
-
-server.listen(3000);
+const evens = await Readable.from([1, 2, 3, 4])
+  .filter(x => x % 2 === 0)
+  .map(x => x * 10)
+  .toArray(); // [20, 40]
 ```
 
----
+For a whole request body you do want in memory (a small JSON payload), `await text(req)` or `json(req)` from `node:stream/consumers` collects it. Enforce a size limit first.
 
-## Stream Utilities
+**Object mode** streams carry JavaScript values instead of bytes: database rows, parsed records. `Readable.from(iterable)` creates one from any iterable or async iterable.
 
-### Combining Streams
+## Web streams
 
-```javascript
-import { PassThrough } from 'stream';
-import { createReadStream } from 'fs';
+Node also implements the browser's **web streams** (`ReadableStream`, `WritableStream`, `TransformStream`), used by `fetch`: `response.body` is a web `ReadableStream`. Convert between the two with `Readable.fromWeb(webStream)` and `Readable.toWeb(nodeStream)`. Node streams are still the norm in Node's own APIs; web streams matter for code shared with browsers and edge runtimes.
 
-// Merge multiple readable streams
-function mergeStreams(...streams) {
-    const merged = new PassThrough();
-    let activeStreams = streams.length;
+## Questions interviewers ask
 
-    for (const stream of streams) {
-        stream.pipe(merged, { end: false });
-        stream.on('end', () => {
-            activeStreams--;
-            if (activeStreams === 0) {
-                merged.end();
-            }
-        });
-        stream.on('error', (err) => merged.destroy(err));
-    }
-
-    return merged;
-}
-
-const combined = mergeStreams(
-    createReadStream('file1.txt'),
-    createReadStream('file2.txt'),
-    createReadStream('file3.txt')
-);
-
-for await (const chunk of combined) {
-    console.log(chunk.toString());
-}
-```
-
-### Splitting Streams (Tee)
-
-```javascript
-import { PassThrough } from 'stream';
-import { createReadStream, createWriteStream } from 'fs';
-import { pipeline } from 'stream/promises';
-
-function tee(source) {
-    const stream1 = new PassThrough();
-    const stream2 = new PassThrough();
-
-    source.on('data', (chunk) => {
-        stream1.write(chunk);
-        stream2.write(chunk);
-    });
-
-    source.on('end', () => {
-        stream1.end();
-        stream2.end();
-    });
-
-    source.on('error', (err) => {
-        stream1.destroy(err);
-        stream2.destroy(err);
-    });
-
-    return [stream1, stream2];
-}
-
-// Write to file and console simultaneously
-const [fileStream, consoleStream] = tee(createReadStream('input.txt'));
-
-fileStream.pipe(createWriteStream('copy.txt'));
-consoleStream.pipe(process.stdout);
-```
-
-### Collecting Stream Data
-
-```javascript
-import { Readable } from 'stream';
-
-// Collect all chunks into array
-async function streamToArray(stream) {
-    const chunks = [];
-    for await (const chunk of stream) {
-        chunks.push(chunk);
-    }
-    return chunks;
-}
-
-// Collect into string
-async function streamToString(stream) {
-    const chunks = await streamToArray(stream);
-    return Buffer.concat(chunks).toString();
-}
-
-// Collect into buffer
-async function streamToBuffer(stream) {
-    const chunks = await streamToArray(stream);
-    return Buffer.concat(chunks);
-}
-
-// Modern approach using built-in
-import { text, json, buffer } from 'stream/consumers';
-
-const textContent = await text(createReadStream('file.txt'));
-const jsonContent = await json(createReadStream('data.json'));
-const bufferContent = await buffer(createReadStream('image.png'));
-```
-
----
-
-## HTTP Streaming
-
-### Streaming Response
-
-```javascript
-import { createServer } from 'http';
-import { createReadStream } from 'fs';
-import { stat } from 'fs/promises';
-import { pipeline } from 'stream/promises';
-
-const server = createServer(async (req, res) => {
-    const filePath = './large-video.mp4';
-
-    try {
-        const stats = await stat(filePath);
-
-        res.writeHead(200, {
-            'Content-Type': 'video/mp4',
-            'Content-Length': stats.size
-        });
-
-        await pipeline(
-            createReadStream(filePath),
-            res
-        );
-    } catch (err) {
-        res.writeHead(404);
-        res.end('File not found');
-    }
-});
-
-server.listen(3000);
-```
-
-### Streaming Request Body
-
-```javascript
-import { createServer } from 'http';
-import { createWriteStream } from 'fs';
-import { pipeline } from 'stream/promises';
-
-const server = createServer(async (req, res) => {
-    if (req.method === 'POST' && req.url === '/upload') {
-        try {
-            await pipeline(
-                req,
-                createWriteStream('./uploaded-file')
-            );
-
-            res.writeHead(200);
-            res.end('Upload complete');
-        } catch (err) {
-            res.writeHead(500);
-            res.end('Upload failed');
-        }
-    } else {
-        res.writeHead(404);
-        res.end('Not found');
-    }
-});
-
-server.listen(3000);
-```
-
-### Server-Sent Events (SSE)
-
-```javascript
-import { createServer } from 'http';
-
-const server = createServer((req, res) => {
-    if (req.url === '/events') {
-        res.writeHead(200, {
-            'Content-Type': 'text/event-stream',
-            'Cache-Control': 'no-cache',
-            'Connection': 'keep-alive'
-        });
-
-        // Send events every second
-        const interval = setInterval(() => {
-            const data = {
-                time: new Date().toISOString(),
-                value: Math.random()
-            };
-            res.write(`data: ${JSON.stringify(data)}\n\n`);
-        }, 1000);
-
-        req.on('close', () => {
-            clearInterval(interval);
-        });
-    } else {
-        res.writeHead(404);
-        res.end();
-    }
-});
-
-server.listen(3000);
-```
-
----
-
-## Practical Examples
-
-### CSV Processing
-
-```javascript
-import { createReadStream, createWriteStream } from 'fs';
-import { Transform } from 'stream';
-import { pipeline } from 'stream/promises';
-
-class CsvParser extends Transform {
-    constructor() {
-        super({ objectMode: true });
-        this.headers = null;
-        this.buffer = '';
-    }
-
-    _transform(chunk, encoding, callback) {
-        this.buffer += chunk.toString();
-        const lines = this.buffer.split('\n');
-        this.buffer = lines.pop(); // Keep incomplete line
-
-        for (const line of lines) {
-            if (!line.trim()) continue;
-
-            const values = line.split(',').map(v => v.trim());
-
-            if (!this.headers) {
-                this.headers = values;
-            } else {
-                const obj = {};
-                this.headers.forEach((header, i) => {
-                    obj[header] = values[i];
-                });
-                this.push(obj);
-            }
-        }
-        callback();
-    }
-}
-
-class CsvStringifier extends Transform {
-    constructor() {
-        super({ objectMode: true });
-        this.headerWritten = false;
-    }
-
-    _transform(obj, encoding, callback) {
-        if (!this.headerWritten) {
-            this.push(Object.keys(obj).join(',') + '\n');
-            this.headerWritten = true;
-        }
-        this.push(Object.values(obj).join(',') + '\n');
-        callback();
-    }
-}
-
-// Process CSV: filter and transform
-await pipeline(
-    createReadStream('input.csv'),
-    new CsvParser(),
-    async function* (source) {
-        for await (const row of source) {
-            if (parseInt(row.age) >= 18) {
-                yield {
-                    ...row,
-                    name: row.name.toUpperCase()
-                };
-            }
-        }
-    },
-    new CsvStringifier(),
-    createWriteStream('output.csv')
-);
-```
-
-### Log Processing Pipeline
-
-```javascript
-import { createReadStream, createWriteStream } from 'fs';
-import { pipeline } from 'stream/promises';
-import { createGunzip } from 'zlib';
-
-async function processLogs(inputPath, outputPath) {
-    const errorCounts = new Map();
-
-    await pipeline(
-        createReadStream(inputPath),
-        createGunzip(),
-        async function* (source) {
-            let buffer = '';
-
-            for await (const chunk of source) {
-                buffer += chunk.toString();
-                const lines = buffer.split('\n');
-                buffer = lines.pop();
-
-                for (const line of lines) {
-                    if (line.includes('ERROR')) {
-                        // Extract error type
-                        const match = line.match(/ERROR: (\w+)/);
-                        if (match) {
-                            const errorType = match[1];
-                            errorCounts.set(
-                                errorType,
-                                (errorCounts.get(errorType) || 0) + 1
-                            );
-                        }
-                        yield line + '\n';
-                    }
-                }
-            }
-        },
-        createWriteStream(outputPath)
-    );
-
-    return errorCounts;
-}
-
-const counts = await processLogs('app.log.gz', 'errors.log');
-console.log('Error counts:', Object.fromEntries(counts));
-```
-
----
-
-## Summary
-
-Streams enable efficient data processing:
-
-| Type | Purpose | Example |
-|------|---------|---------|
-| Readable | Data source | File read, HTTP request body |
-| Writable | Data destination | File write, HTTP response |
-| Transform | Modify data | Compression, parsing |
-| Duplex | Bidirectional | TCP socket |
-
-Key patterns:
-- Use `pipeline()` for proper error handling and cleanup
-- Handle backpressure to prevent memory issues
-- Use object mode for non-buffer data
-- Async iteration is the cleanest consumption method
-
----
-
-## Questions to Think About
-
-1. **When should you use streams vs reading entire files?**
-
-Use streams for large files, network data, or when you can process incrementally. Use full reads for small files or when you need random access.
-
-2. **What causes backpressure and how do you handle it?**
-
-Backpressure occurs when a writable stream's buffer fills up. Handle it by pausing writes until the 'drain' event or use pipeline() which handles it automatically.
-
-3. **Why use pipeline() instead of pipe()?**
-
-pipeline() properly handles errors across the chain, destroys all streams on error, and returns a promise. pipe() requires manual error handling on each stream.
-
-4. **When would you use object mode?**
-
-When streaming structured data (objects, arrays) rather than raw bytes. Common for database records, parsed JSON, or transformed data.
-
-5. **How do streams help with HTTP?**
-
-They enable streaming responses (video, large files) without buffering, streaming uploads without memory issues, and real-time data (SSE, WebSocket-like patterns).
-
----
-
-*Next: Part 8 - Events and EventEmitter, where we build event-driven architectures and understand Node.js's event system deeply.*
+- **Why use streams instead of reading a whole file?** Constant memory regardless of size, and processing starts before all data arrives.
+- **What are the four stream types?** Readable, writable, duplex and transform.
+- **What is backpressure?** A slow consumer signalling the producer to pause: `write()` returns `false` until `drain`.
+- **Why prefer `pipeline` over `.pipe()`?** It propagates errors, destroys every stream on failure, and handles backpressure.
+- **What is `highWaterMark`?** The buffer threshold at which a stream signals backpressure: 64 KB for file streams by default.
+- **What is a Buffer?** A fixed-size byte array outside the V8 heap, for binary data.
+- **How do you avoid corrupting multi-byte characters across chunks?** Decode with `setEncoding` or `TextDecoder` streaming, not `chunk.toString()`.
