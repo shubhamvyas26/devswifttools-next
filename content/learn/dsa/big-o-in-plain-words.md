@@ -110,6 +110,10 @@ def has_twin(nums):
             if nums[i] == nums[j]:
                 return True
     return False
+
+# --- tests ---
+assert has_twin([3, 1, 4, 1]) and not has_twin([3, 1, 4]) and not has_twin([])
+print("ok")
 ```
 
 The outer `for` loop runs `n` times. For each of its turns, the inner `for` loop runs over the numbers after position `i`: n − 1 times the first time, then n − 2, and so on down to 0. The `if` line does one comparison each time the inner loop runs, so in the worst case, when no two numbers are equal and the function never returns early, it makes (n − 1) + (n − 2) + … + 1 = n · (n − 1) / 2 comparisons. For 1,000 numbers that is 499,500, the same count as the handshakes. Drop the half and the smaller term, and it is O(n²).
