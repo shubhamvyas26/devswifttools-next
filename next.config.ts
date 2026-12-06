@@ -105,8 +105,6 @@ const nextConfig: NextConfig = {
   // Interview prep moved to PrepKiln: its code stays, visitors go to the Knowledge Hub.
   async redirects() {
     return [
-      { source: '/interview', destination: '/blogs', permanent: true },
-      { source: '/interview/:path*', destination: '/blogs', permanent: true },
       { source: '/community', destination: '/blogs', permanent: true },
       { source: '/community/:path*', destination: '/blogs', permanent: true },
       // The old resume builder pages now point at the tool.

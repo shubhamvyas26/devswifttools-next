@@ -916,6 +916,18 @@ dialog.pal[open]{animation:dst-pop .22s var(--ease)}
   .lp-pop li{padding:3px 0;font-size:14px;line-height:1.4}
   .lp-pop a:hover{color:var(--acc)}
   .lp-tick{color:var(--acc);font-weight:700}
+  .lp-stop[data-kind="reading-list"] .lp-node{border-style:dashed}
+  .lp-stop[data-done] .lp-node{background:var(--acc-wash)}
+  .lp-lang{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .lp-lang .chip{cursor:pointer}
+  .lp-lang .chip[aria-pressed="true"]{color:var(--acc);border-color:var(--acc-edge);background:var(--acc-wash)}
+  .byte{position:absolute;bottom:calc(100% - 4px);left:50%;z-index:2;display:flex;align-items:flex-end;gap:6px;transform:translateX(-20px);pointer-events:none}
+  .byte-bot{flex:none;animation:byte-bob 2.4s ease-in-out infinite}
+  .byte[data-done] .byte-tip{animation:byte-blink 1s steps(2,start) infinite}
+  .byte-line{margin:0 0 30px;padding:5px 10px;border:1px solid var(--acc-edge);border-radius:10px;background:var(--acc-wash);font:600 12.5px var(--sans);color:var(--ink);white-space:nowrap}
+  @keyframes byte-bob{50%{transform:translateY(-3px)}}
+  @keyframes byte-blink{to{visibility:hidden}}
+  @media (prefers-reduced-motion:reduce){.byte-bot,.byte[data-done] .byte-tip{animation:none}}
   @media (max-width:559px){.lp{gap:28px;padding:8px 0}.lp-stop{justify-content:flex-start}.lp-head{flex-direction:row;flex-wrap:wrap;text-align:left;max-width:none}.lp-pop{left:0!important;right:auto!important}}
   .hub-read{color:var(--acc);font-weight:700}
   .learn{margin-top:32px}
