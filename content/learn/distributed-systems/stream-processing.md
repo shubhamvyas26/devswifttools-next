@@ -4,13 +4,10 @@ summary: >-
   Processing events as they arrive: event time versus processing time, windows,
   watermarks and late data, keyed state, stream joins, checkpoints and
   exactly-once results, and choosing between Kafka Streams, Flink and batch.
-status: draft
-updated: '2026-12-06'
+status: published
+updated: '2026-12-07'
 level: intermediate
 ---
-
-# Stream Processing in Distributed Systems
-
 ## A nightly job is too late for fraud
 
 A payment processor handles 50,000 transactions a second. A stolen card is typically used in a burst: several small test purchases, then large ones, within minutes. A batch job that scans yesterday's transactions overnight finds the fraud after the money has gone. To block the fifth transaction, you need to have counted the first four as they happened.

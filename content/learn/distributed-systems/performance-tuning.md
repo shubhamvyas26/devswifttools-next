@@ -4,13 +4,10 @@ summary: >-
   A method for finding and fixing slowness across services: percentiles and tail
   latency, latency versus throughput, tracing then profiling, pools and queues,
   garbage collection, load testing, and the fixes that usually matter.
-status: draft
-updated: '2026-12-06'
+status: published
+updated: '2026-12-07'
 level: intermediate
 ---
-
-# Performance Tuning: Making Distributed Systems Fast
-
 ## Guessing is the slow part
 
 The checkout API got slower, from a p99 of 300 ms last quarter to 1.2 seconds now. One engineer is sure it's the JSON library, another blames the new cache, a third wants bigger instances. Two weeks of fixes later, nothing has changed, because nobody measured where the time was actually going.
@@ -80,7 +77,7 @@ Profile in production or a production-like environment. Laptops have different C
 
 Benchmarks of single functions rarely predict system behaviour. Load test the system with realistic traffic:
 
-```javascript
+```js
 // k6: ramp to 2,000 requests per second and fail the run if p99 goes over 400 ms
 import http from "k6/http";
 import { check } from "k6";

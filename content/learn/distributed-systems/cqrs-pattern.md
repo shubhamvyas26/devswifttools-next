@@ -4,13 +4,10 @@ summary: >-
   Separating the model that changes data from the models that read it: what CQRS
   is, how projections keep read stores up to date, handling read-after-write,
   rebuilding views, and when the extra moving parts pay off.
-status: draft
-updated: '2026-12-06'
+status: published
+updated: '2026-12-07'
 level: intermediate
 ---
-
-# CQRS Pattern Explained
-
 ## One model, two jobs
 
 The `orders` table takes 2,000 inserts a second at peak. The same table also feeds the customer's order history (a join across orders, items, products and shipments), the support search screen, and the finance dashboard's aggregate queries. The reporting queries hold locks and fill the buffer cache, inserts slow down, and every index added for a new screen makes writes slower still. Each team wants the table shaped differently.

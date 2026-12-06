@@ -4,13 +4,10 @@ summary: >-
   Running a system in more than one region: recovery targets, backup through
   active-active, where writes go, replication lag and read-your-writes across
   regions, failover and fencing, data residency, and testing it all.
-status: draft
-updated: '2026-12-06'
+status: published
+updated: '2026-12-07'
 level: intermediate
 ---
-
-# Multi-Region Architecture in Distributed Systems
-
 ## One region is one failure domain
 
 Availability zones protect you from a failed building. They don't protect you from a failed region: a bad configuration push to a regional control plane, a regional network event, or a dependency every zone shares. Cloud providers have all had region-wide incidents, and when one happens, everything in that region (spread across zones or not) waits it out together.

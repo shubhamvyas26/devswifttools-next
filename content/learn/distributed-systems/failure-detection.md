@@ -5,13 +5,10 @@ summary: >-
   heartbeats and timeouts, phi accrual detectors, gossip-based detection, health
   checks that don't cause outages, gray failures, and acting safely on a
   suspicion.
-status: draft
-updated: '2026-12-06'
+status: published
+updated: '2026-12-07'
 level: intermediate
 ---
-
-# Failure Detection in Distributed Systems
-
 ## Slow or dead?
 
 A node stops answering. Maybe it crashed. Maybe it's in a long garbage-collection pause, or its network link is dropping packets, or it's alive and well but your path to it is broken. From the outside these look identical: you sent something and nothing came back.

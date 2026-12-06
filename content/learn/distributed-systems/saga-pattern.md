@@ -4,13 +4,10 @@ summary: >-
   Building sagas that survive real failures: modelling steps and compensations
   as a state machine, persisting progress, recovering from orchestrator crashes,
   timeouts, isolation problems, and when to use a workflow engine.
-status: draft
-updated: '2026-12-06'
+status: published
+updated: '2026-12-07'
 level: intermediate
 ---
-
-# The Saga Pattern: Managing Long-Running Distributed Transactions
-
 ## From one transaction to five services
 
 In the monolith, placing an order was one transaction: insert the order, decrement stock, record the payment, create the shipment, then `COMMIT`. If anything failed, `ROLLBACK` undid it all.

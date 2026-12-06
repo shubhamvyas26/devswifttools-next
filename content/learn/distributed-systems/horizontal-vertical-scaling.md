@@ -4,13 +4,10 @@ summary: >-
   Scaling up versus scaling out: what each costs, why stateless servers matter,
   why the database is the hard part, how autoscaling works and fails, and a
   sensible order for adding capacity.
-status: draft
-updated: '2026-12-06'
+status: published
+updated: '2026-12-07'
 level: intermediate
 ---
-
-# Scaling: Horizontal vs Vertical Scaling
-
 ## Bigger server or more servers?
 
 Last month 1,000 concurrent users were fine. This month 5,000 users get 3-second page loads, the database sits at 95% CPU and the API servers run out of memory. You need more capacity, and there are two ways to get it:

@@ -4,13 +4,10 @@ summary: >-
   How CDNs cut latency and origin load: edge and shield caches, Cache-Control
   and cache keys, versioned assets and purging, caching personalised pages, and
   what edge functions are good and bad at.
-status: draft
-updated: '2026-12-06'
+status: published
+updated: '2026-12-07'
 level: intermediate
 ---
-
-# CDN and Edge Computing
-
 ## Distance is latency
 
 The servers are in Virginia. A user in Chennai is about 14,000 km away, and light in fibre covers that in roughly 70 ms one way, so one round trip is about 140 ms before any work happens. Loading a page takes several round trips: DNS, TCP, TLS, the HTML, then dozens of scripts, styles and images. The user waits seconds for a page that renders in milliseconds on the server.
