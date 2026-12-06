@@ -52,7 +52,13 @@
 - id: backend
   title: Networking and backend
   lessons:
+    - networking-fundamentals
+    - networking-internals
+    - http-apis
     - grpc-protobuf
+    - database-programming
+    - database-packages
+    - messaging
 - id: performance
   title: Performance
   lessons:
