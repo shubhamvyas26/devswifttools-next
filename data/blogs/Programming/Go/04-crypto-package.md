@@ -38,7 +38,7 @@ Understanding cryptography isn't optional it's fundamental to responsible softwa
 
 ## Core Concepts
 
-![Go blog diagram 1](/diagrams/go-blogs/crypto-package/diagram-01.png)
+![Go blog diagram 1](/diagrams/go-blogs/crypto-package/diagram-01.svg)
 
 ### The Fundamental Distinction: Hashing vs Encryption
 
@@ -205,7 +205,7 @@ func main() {
 
 ## Detailed Explanation: Symmetric Encryption
 
-![Go blog diagram 2](/diagrams/go-blogs/crypto-package/diagram-02.png)
+![Go blog diagram 2](/diagrams/go-blogs/crypto-package/diagram-02.svg)
 
 ### AES-GCM: Modern Authenticated Encryption
 
@@ -333,7 +333,7 @@ func main() {
 
 ## Detailed Explanation: Asymmetric Encryption
 
-![Go blog diagram 3](/diagrams/go-blogs/crypto-package/diagram-03.png)
+![Go blog diagram 3](/diagrams/go-blogs/crypto-package/diagram-03.svg)
 
 ### RSA: Public/Private Key Encryption
 
@@ -414,7 +414,7 @@ func main() {
 
 ## Detailed Explanation: Digital Signatures
 
-![Go blog diagram 4](/diagrams/go-blogs/crypto-package/diagram-04.png)
+![Go blog diagram 4](/diagrams/go-blogs/crypto-package/diagram-04.svg)
 
 ### Proving Authenticity
 

@@ -28,7 +28,7 @@ SOLID is an acronym coined by Robert C. Martin (Uncle Bob) representing five des
 
 
 
-![Design principles diagram 1](/diagrams/design-principles/solid-principles/diagram-01.png)
+![Design principles diagram 1](/diagrams/design-principles/solid-principles/diagram-01.svg)
 
 
 
@@ -729,7 +729,7 @@ With SRP: They can understand `EmailService` in 10 minutes because it only does 
 
 
 
-![Design principles diagram 2](/diagrams/design-principles/solid-principles/diagram-02.png)
+![Design principles diagram 2](/diagrams/design-principles/solid-principles/diagram-02.svg)
 
 
 
@@ -1215,7 +1215,7 @@ without ever modifying PaymentService!
 
 
 
-![Design principles diagram 3](/diagrams/design-principles/solid-principles/diagram-03.png)
+![Design principles diagram 3](/diagrams/design-principles/solid-principles/diagram-03.svg)
 
 
 
@@ -1652,7 +1652,7 @@ in functions that accept the Shape interface!
 
 
 
-![Design principles diagram 4](/diagrams/design-principles/solid-principles/diagram-04.png)
+![Design principles diagram 4](/diagrams/design-principles/solid-principles/diagram-04.svg)
 
 
 
@@ -2198,7 +2198,7 @@ that match its actual capabilities!
 
 
 
-![Design principles diagram 5](/diagrams/design-principles/solid-principles/diagram-05.png)
+![Design principles diagram 5](/diagrams/design-principles/solid-principles/diagram-05.svg)
 
 
 
@@ -2815,7 +2815,7 @@ KEY INSIGHTS:
 
 
 
-![Design principles diagram 6](/diagrams/design-principles/solid-principles/diagram-06.png)
+![Design principles diagram 6](/diagrams/design-principles/solid-principles/diagram-06.svg)
 
 
 
@@ -2827,7 +2827,7 @@ The real power of SOLID comes when all five principles work together. Let's see 
 
 
 
-![Design principles diagram 7](/diagrams/design-principles/solid-principles/diagram-07.png)
+![Design principles diagram 7](/diagrams/design-principles/solid-principles/diagram-07.svg)
 
 
 

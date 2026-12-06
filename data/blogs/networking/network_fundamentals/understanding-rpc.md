@@ -25,7 +25,7 @@ RPC stands for Remote Procedure Call. Strip away the jargon and it means calling
 
 Think about making a phone call. You dial a number, someone answers, you have a conversation, they give you information, you hang up. You do not think about the cell towers, the routing, the signal processing. You just talk and listen. RPC does the same thing for programs.
 
-![Diagram 1](/diagrams/understanding-rpc/diagram-1.png)
+![Diagram 1](/diagrams/understanding-rpc/diagram-1.svg)
 
 When you write `getUserData(userId)` in your code, you might think that function is running on your computer. But with RPC, it could be running on a server in another city, querying a database, processing the results, and sending them back. Your code does not care. It just calls the function and gets the result.
 
@@ -41,7 +41,7 @@ That is a lot of work just to get a number.
 
 With RPC, you write something like: `temperature = weatherService.getTemperature(cityName)`. Done. All the networking, formatting, parsing, and error handling happens behind the scenes. You just call a function and get a result.
 
-![Diagram 2](/diagrams/understanding-rpc/diagram-2.png)
+![Diagram 2](/diagrams/understanding-rpc/diagram-2.svg)
 
 The difference is dramatic. The first approach makes you think about networks and protocols. The second lets you think about your actual problem: getting temperature data.
 
@@ -55,7 +55,7 @@ The stub sends this message over the network to the remote server. On the server
 
 Your local stub receives the response, unpacks the result, and returns it to your code. Your code gets the result and continues, completely unaware that anything complex happened.
 
-![Diagram 3](/diagrams/understanding-rpc/diagram-3.png)
+![Diagram 3](/diagrams/understanding-rpc/diagram-3.svg)
 
 All of this happens in milliseconds. To your code, it looks like a simple function call. Behind the scenes, data traveled across networks, got serialized and deserialized, and a function executed on a completely different machine.
 
@@ -81,7 +81,7 @@ REST APIs are not technically RPC, but they serve a similar purpose. Instead of 
 
 gRPC is a modern RPC framework created by Google. It is fast, efficient, and widely used today. It uses Protocol Buffers to serialize data, making it compact and quick. Many companies have switched to gRPC for internal service communication.
 
-![Diagram 4](/diagrams/understanding-rpc/diagram-4.png)
+![Diagram 4](/diagrams/understanding-rpc/diagram-4.svg)
 
 JSON-RPC is another modern approach, using JSON for messages. It is simpler than gRPC but less efficient. It works great for web applications where simplicity matters more than peak performance.
 

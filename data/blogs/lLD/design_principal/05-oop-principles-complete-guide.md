@@ -28,7 +28,7 @@ Think of it like the difference between a pile of car parts on the floor and an 
 
 
 
-![Design principles diagram 1](/diagrams/design-principles/oop-principles/diagram-01.png)
+![Design principles diagram 1](/diagrams/design-principles/oop-principles/diagram-01.svg)
 
 
 
@@ -63,7 +63,7 @@ The ATM **encapsulates** all its complexity behind a simple interface. This prot
 
 
 
-![Design principles diagram 2](/diagrams/design-principles/oop-principles/diagram-02.png)
+![Design principles diagram 2](/diagrams/design-principles/oop-principles/diagram-02.svg)
 
 
 
@@ -389,7 +389,7 @@ The car **abstracts** all this complexity into simple controls. A five-year-old 
 
 
 
-![Design principles diagram 3](/diagrams/design-principles/oop-principles/diagram-03.png)
+![Design principles diagram 3](/diagrams/design-principles/oop-principles/diagram-03.svg)
 
 
 
@@ -635,7 +635,7 @@ Modern software design favors composition over inheritance because:
 
 
 
-![Design principles diagram 4](/diagrams/design-principles/oop-principles/diagram-04.png)
+![Design principles diagram 4](/diagrams/design-principles/oop-principles/diagram-04.svg)
 
 
 
@@ -899,7 +899,7 @@ All these devices "implement" the USB interface. The port works with all of them
 
 
 
-![Design principles diagram 5](/diagrams/design-principles/oop-principles/diagram-05.png)
+![Design principles diagram 5](/diagrams/design-principles/oop-principles/diagram-05.svg)
 
 
 
@@ -1133,7 +1133,7 @@ func main() {
 
 
 
-![Design principles diagram 6](/diagrams/design-principles/oop-principles/diagram-06.png)
+![Design principles diagram 6](/diagrams/design-principles/oop-principles/diagram-06.svg)
 
 
 

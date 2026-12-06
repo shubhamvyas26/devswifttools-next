@@ -31,6 +31,10 @@ export function fixText(md) {
   return out.replace(/^## Table of Contents\n((?:\s*(?:\d+\.|[-*])\s+\[.*\n|\s*\n|---\n)*)(?=## )/m, '');
 }
 
+/** Point /diagrams/*.png links at the .svg rendering when one exists (exists gets the path under data/diagrams). */
+export const svgLinks = (md, exists) =>
+  md.replace(/\(\/diagrams\/([^)\s]+)\.png\)/g, (m, p) => (exists(`${p}.svg`) ? `(/diagrams/${p}.svg)` : m));
+
 export function score(md) {
   const tagged = tagLines(md);
   const prose = tagged.filter((t) => !t.code).map((t) => t.line).join('\n').toLowerCase();
@@ -55,7 +59,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const files = posts(path.join(root, 'data/blogs'));
   if (process.argv.includes('--fix')) {
     let n = 0;
-    for (const f of files) { const a = fs.readFileSync(f, 'utf8'), b = fixText(a); if (a !== b) { fs.writeFileSync(f, b); n++; } }
+    for (const f of files) { const a = fs.readFileSync(f, 'utf8'), b = svgLinks(fixText(a), (p) => fs.existsSync(path.join(root, "data/diagrams", p))); if (a !== b) { fs.writeFileSync(f, b); n++; } }
     console.log(`fixed ${n} of ${files.length}`);
   }
   if (process.argv.includes('--report')) {

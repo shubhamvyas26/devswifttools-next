@@ -22,7 +22,7 @@ The Pub/Sub (Publish-Subscribe) pattern decouples event producers from event con
 
 
 
-![Concurrency pattern diagram 1](/diagrams/concurrency-patterns/pub-sub/diagram-01.png)
+![Concurrency pattern diagram 1](/diagrams/concurrency-patterns/pub-sub/diagram-01.svg)
 
 
 

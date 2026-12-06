@@ -25,7 +25,7 @@ Before we dive into how data travels today, we need to understand what came befo
 
 When you made a phone call, the network established a dedicated physical circuit between you and the person you were calling. Think of it like this: imagine connecting two tin cans with a string. That string is yours and yours alone for the entire duration of the call. Nobody else can use it. The connection stays open whether you are talking or sitting in silence.
 
-![Diagram 1](/diagrams/how-data-travels-across-the-internet/diagram-1.png)
+![Diagram 1](/diagrams/how-data-travels-across-the-internet/diagram-1.svg)
 
 This worked fine for voice calls, but it had serious problems for computer networks:
 
@@ -65,7 +65,7 @@ Packet switching flips the circuit switching model on its head. Instead of estab
 4. **Route dynamically**: Each router along the way decides the next best hop for that packet
 5. **Reassemble at destination**: The receiving computer collects all packets and puts them back in the correct order
 
-![Diagram 2](/diagrams/how-data-travels-across-the-internet/diagram-2.png)
+![Diagram 2](/diagrams/how-data-travels-across-the-internet/diagram-2.svg)
 
 **Why this approach?**
 
@@ -97,7 +97,7 @@ Before the internet, computers were isolated islands. In 1961, Leonard Kleinrock
 
 The key insight: breaking data into small, independently routed packets created a network that was robust, efficient, and scalable.
 
-![Diagram 3](/diagrams/how-data-travels-across-the-internet/diagram-3.png)
+![Diagram 3](/diagrams/how-data-travels-across-the-internet/diagram-3.svg)
 
 **1969: ARPANET - The First Packet Switched Network**
 
@@ -117,7 +117,7 @@ The genius of TCP/IP was splitting responsibilities:
 
 On January 1, 1983, ARPANET officially switched from NCP (Network Control Program) to TCP/IP. This is considered the birth of the modern internet. Now different networks could interoperate using a common protocol.
 
-![Diagram 4](/diagrams/how-data-travels-across-the-internet/diagram-4.png)
+![Diagram 4](/diagrams/how-data-travels-across-the-internet/diagram-4.svg)
 
 **1990s: The World Wide Web and Exponential Growth**
 
@@ -149,7 +149,7 @@ Today's internet is a beast. We transfer exabytes of data daily. The core innova
 - **5G networks**: Deliver gigabit speeds to mobile devices
 - **Submarine cables**: 99% of intercontinental traffic travels through undersea fiber cables
 
-![Diagram 5](/diagrams/how-data-travels-across-the-internet/diagram-5.png)
+![Diagram 5](/diagrams/how-data-travels-across-the-internet/diagram-5.svg)
 
 The fundamental concept remains unchanged: break data into packets, send them independently, reassemble at the destination. But the scale, speed, and sophistication have increased astronomically.
 
@@ -175,7 +175,7 @@ Your operating system's network stack takes that HTTP request and breaks it into
 - **Why it happens**: Networks have a Maximum Transmission Unit (MTU). Packets must fit within this limit
 - **State change**: Continuous data stream → Discrete packets
 
-![Diagram 6](/diagrams/how-data-travels-across-the-internet/diagram-6.png)
+![Diagram 6](/diagrams/how-data-travels-across-the-internet/diagram-6.svg)
 
 **Step 3: Adding Headers (Encapsulation)**
 
@@ -213,7 +213,7 @@ Your network card converts the digital packet into electrical signals (or radio 
 
 Your home router receives the packet. It looks at the destination IP address and checks its routing table to decide where to send the packet next.
 
-![Diagram 7](/diagrams/how-data-travels-across-the-internet/diagram-7.png)
+![Diagram 7](/diagrams/how-data-travels-across-the-internet/diagram-7.svg)
 
 Your router sees the destination IP (93.184.216.34) is not on your local network. It strips off the Ethernet header (which was just for getting from your computer to your router) and forwards the packet to your Internet Service Provider (ISP).
 
@@ -240,7 +240,7 @@ Each hop decrements the TTL (Time to Live) counter. If TTL reaches zero, the pac
 - **Why it happens**: No single router knows the complete path. Each router only knows the next best hop
 - **State change**: Multiple router hops → Packet approaches destination network
 
-![Diagram 8](/diagrams/how-data-travels-across-the-internet/diagram-8.png)
+![Diagram 8](/diagrams/how-data-travels-across-the-internet/diagram-8.svg)
 
 **Step 7: Arriving at Destination**
 
@@ -272,7 +272,7 @@ The web server reads your HTTP request, processes it, and generates a response (
 - **Why it happens**: Request/response cycle completes
 - **State change**: Request received → Response sent
 
-![Diagram 9](/diagrams/how-data-travels-across-the-internet/diagram-9.png)
+![Diagram 9](/diagrams/how-data-travels-across-the-internet/diagram-9.svg)
 
 **Step 10: Your Browser Receives and Displays**
 
@@ -288,7 +288,7 @@ This entire journey breaking data into packets, sending them across multiple rou
 
 Let me show you exactly what is inside a packet. Understanding the structure helps you debug network issues and make better design decisions.
 
-![Diagram 10](/diagrams/how-data-travels-across-the-internet/diagram-10.png)
+![Diagram 10](/diagrams/how-data-travels-across-the-internet/diagram-10.svg)
 
 A typical packet has three main parts:
 
@@ -349,7 +349,7 @@ For a 1,460 byte payload, that is only 3.7% overhead. Pretty efficient!
 
 Routers are the unsung heroes of the internet. They receive packets, figure out where to send them next, and forward them billions of times per second across the entire internet. Let me show you how they actually work.
 
-![Diagram 11](/diagrams/how-data-travels-across-the-internet/diagram-11.png)
+![Diagram 11](/diagrams/how-data-travels-across-the-internet/diagram-11.svg)
 
 **Step by step router operation:**
 
@@ -405,7 +405,7 @@ Routers do not need to know the complete path to every destination. They just ne
 
 The internet is constantly changing. Routers fail, links go down, new networks appear, traffic patterns shift. How does the internet adapt?
 
-![Diagram 12](/diagrams/how-data-travels-across-the-internet/diagram-12.png)
+![Diagram 12](/diagrams/how-data-travels-across-the-internet/diagram-12.svg)
 
 **Routing Protocols:**
 

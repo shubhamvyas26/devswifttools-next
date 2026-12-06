@@ -35,7 +35,7 @@ Before designing anything, understand what a bank actually does:
 
 
 
-![Banking database diagram 1](/diagrams/banking-database/diagram-01.png)
+![Banking database diagram 1](/diagrams/banking-database/diagram-01.svg)
 
 
 
@@ -71,7 +71,7 @@ For the core banking system, you need a rock-solid ACID-compliant relational dat
 
 
 
-![Banking database diagram 2](/diagrams/banking-database/diagram-02.png)
+![Banking database diagram 2](/diagrams/banking-database/diagram-02.svg)
 
 
 
@@ -110,7 +110,7 @@ For the core banking system, you need a rock-solid ACID-compliant relational dat
 
 
 
-![Banking database diagram 3](/diagrams/banking-database/diagram-03.png)
+![Banking database diagram 3](/diagrams/banking-database/diagram-03.svg)
 
 
 
@@ -481,7 +481,7 @@ Every money movement has two sides. Money doesn't appear or disappear it moves.
 
 
 
-![Banking database diagram 4](/diagrams/banking-database/diagram-04.png)
+![Banking database diagram 4](/diagrams/banking-database/diagram-04.svg)
 
 
 
@@ -910,7 +910,7 @@ func (s *TransactionService) checkDailyLimits(ctx context.Context, tx pgx.Tx, ac
 
 
 
-![Banking database diagram 5](/diagrams/banking-database/diagram-05.png)
+![Banking database diagram 5](/diagrams/banking-database/diagram-05.svg)
 
 
 
@@ -986,7 +986,7 @@ func (s *IdempotencyStore) Store(ctx context.Context, key string, result *Transf
 
 
 
-![Banking database diagram 6](/diagrams/banking-database/diagram-06.png)
+![Banking database diagram 6](/diagrams/banking-database/diagram-06.svg)
 
 
 
@@ -1089,7 +1089,7 @@ For a bank a scale, eventually you'll need sharding. Here's the approach:
 
 
 
-![Banking database diagram 7](/diagrams/banking-database/diagram-07.png)
+![Banking database diagram 7](/diagrams/banking-database/diagram-07.svg)
 
 
 
@@ -1245,7 +1245,7 @@ func (c *BankingCache) InvalidateBalance(ctx context.Context, accountID int64) {
 
 
 
-![Banking database diagram 8](/diagrams/banking-database/diagram-08.png)
+![Banking database diagram 8](/diagrams/banking-database/diagram-08.svg)
 
 
 
@@ -1335,7 +1335,7 @@ postgresql:
 
 
 
-![Banking database diagram 9](/diagrams/banking-database/diagram-09.png)
+![Banking database diagram 9](/diagrams/banking-database/diagram-09.svg)
 
 
 
@@ -1431,7 +1431,7 @@ restore_to_point() {
 
 
 
-![Banking database diagram 10](/diagrams/banking-database/diagram-10.png)
+![Banking database diagram 10](/diagrams/banking-database/diagram-10.svg)
 
 
 
@@ -1635,7 +1635,7 @@ CREATE POLICY branch_isolation ON customers
 
 
 
-![Banking database diagram 11](/diagrams/banking-database/diagram-11.png)
+![Banking database diagram 11](/diagrams/banking-database/diagram-11.svg)
 
 
 

@@ -33,7 +33,7 @@ The secret is Go's scheduler a sophisticated piece of runtime software that maps
 
 ## Core Concepts
 
-![Go blog diagram 1](/diagrams/go-blogs/go-scheduler/diagram-01.png)
+![Go blog diagram 1](/diagrams/go-blogs/go-scheduler/diagram-01.svg)
 
 ### The Fundamental Problem
 
@@ -50,7 +50,7 @@ Creating a million OS threads is physically impossible on most systems the memor
 
 ### Go's Solution: User-Space Scheduling
 
-![Go blog diagram 2](/diagrams/go-blogs/go-scheduler/diagram-02.png)
+![Go blog diagram 2](/diagrams/go-blogs/go-scheduler/diagram-02.svg)
 
 Go implements its own scheduler that runs in **user space**, not the kernel. The Go runtime:
 
@@ -81,7 +81,7 @@ Go's scheduler implements exactly this for your goroutines.
 
 ## Detailed Explanation: The GMP Model
 
-![Go blog diagram 3](/diagrams/go-blogs/go-scheduler/diagram-03.png)
+![Go blog diagram 3](/diagrams/go-blogs/go-scheduler/diagram-03.svg)
 
 ### The Three Components
 
@@ -152,7 +152,7 @@ func main() {
 
 ## Detailed Explanation: Scheduling Mechanics
 
-![Go blog diagram 4](/diagrams/go-blogs/go-scheduler/diagram-04.png)
+![Go blog diagram 4](/diagrams/go-blogs/go-scheduler/diagram-04.svg)
 
 ### Goroutine Lifecycle
 
@@ -184,7 +184,7 @@ When a goroutine's function returns:
 
 ### Work Stealing
 
-![Go blog diagram 5](/diagrams/go-blogs/go-scheduler/diagram-05.png)
+![Go blog diagram 5](/diagrams/go-blogs/go-scheduler/diagram-05.svg)
 
 What if one P has many goroutines and another has none? The idle P **steals** work:
 
@@ -348,7 +348,7 @@ SCHED 1000ms: gomaxprocs=8 idleprocs=6 threads=9 spinningthreads=1 idlethreads=2
 - `runqueue=0`: Global run queue size
 - `[1 0 0...]`: Each P's local queue size
 
-![Go blog diagram 6](/diagrams/go-blogs/go-scheduler/diagram-06.png)
+![Go blog diagram 6](/diagrams/go-blogs/go-scheduler/diagram-06.svg)
 
 ### Execution Tracer
 

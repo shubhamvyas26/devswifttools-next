@@ -34,7 +34,7 @@ Understanding pointers is understanding *when you want the original* and *when a
 
 ## Core Concepts
 
-![Go blog diagram 1](/diagrams/go-blogs/pointers/diagram-01.png)
+![Go blog diagram 1](/diagrams/go-blogs/pointers/diagram-01.svg)
 
 ### What Is a Pointer?
 
@@ -107,7 +107,7 @@ The function modified its copy. The original `user` was never touched.
 
 ## Detailed Explanation: Pass by Pointer
 
-![Go blog diagram 2](/diagrams/go-blogs/pointers/diagram-02.png)
+![Go blog diagram 2](/diagrams/go-blogs/pointers/diagram-02.svg)
 
 ### Modifying the Original
 
@@ -163,7 +163,7 @@ Both lines do the same thing. Go's automatic dereferencing makes pointer syntax 
 
 ## The *string Question
 
-![Go blog diagram 3](/diagrams/go-blogs/pointers/diagram-03.png)
+![Go blog diagram 3](/diagrams/go-blogs/pointers/diagram-03.svg)
 
 ### When Pointer Types Make Sense
 
@@ -381,7 +381,7 @@ go build -gcflags="-m" main.go
 
 ---
 
-![Go blog diagram 4](/diagrams/go-blogs/pointers/diagram-04.png)
+![Go blog diagram 4](/diagrams/go-blogs/pointers/diagram-04.svg)
 
 ## Common Mistakes
 

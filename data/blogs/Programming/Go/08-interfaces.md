@@ -36,7 +36,7 @@ Interfaces are Go's answer to polymorphism and they work differently from most o
 
 ## Core Concepts
 
-![Go blog diagram 1](/diagrams/go-blogs/interfaces/diagram-01.png)
+![Go blog diagram 1](/diagrams/go-blogs/interfaces/diagram-01.svg)
 
 ### The Traditional OOP Approach
 
@@ -88,7 +88,7 @@ Go interfaces work the same way. Define the methods you need. Any type with thos
 
 ## Detailed Explanation: Basic Interfaces
 
-![Go blog diagram 2](/diagrams/go-blogs/interfaces/diagram-02.png)
+![Go blog diagram 2](/diagrams/go-blogs/interfaces/diagram-02.svg)
 
 ### Defining an Interface
 
@@ -303,7 +303,7 @@ func main() {
 
 ## Detailed Explanation: Interface Composition
 
-![Go blog diagram 3](/diagrams/go-blogs/interfaces/diagram-03.png)
+![Go blog diagram 3](/diagrams/go-blogs/interfaces/diagram-03.svg)
 
 ### Building Larger Interfaces
 
@@ -546,7 +546,7 @@ func getNotifier(enabled bool) Notifier {
 
 ---
 
-![Go blog diagram 4](/diagrams/go-blogs/interfaces/diagram-04.png)
+![Go blog diagram 4](/diagrams/go-blogs/interfaces/diagram-04.svg)
 
 ## Common Mistakes
 

@@ -28,7 +28,7 @@ This is exactly what a semaphore does:
 
 
 
-![Concurrency pattern diagram 1](/diagrams/concurrency-patterns/semaphore/diagram-01.png)
+![Concurrency pattern diagram 1](/diagrams/concurrency-patterns/semaphore/diagram-01.svg)
 
 
 

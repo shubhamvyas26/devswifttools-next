@@ -22,7 +22,7 @@ This is the Pipeline pattern. It's how you build scalable, maintainable data pro
 
 
 
-![Concurrency pattern diagram 1](/diagrams/concurrency-patterns/pipeline/diagram-01.png)
+![Concurrency pattern diagram 1](/diagrams/concurrency-patterns/pipeline/diagram-01.svg)
 
 
 

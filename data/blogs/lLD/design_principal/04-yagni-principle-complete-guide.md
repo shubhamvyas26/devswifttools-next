@@ -48,7 +48,7 @@ In other words: **Don't build features for imaginary future requirements.**
 
 
 
-![Design principles diagram 1](/diagrams/design-principles/yagni-principle/diagram-01.png)
+![Design principles diagram 1](/diagrams/design-principles/yagni-principle/diagram-01.svg)
 
 
 
@@ -82,7 +82,7 @@ So we spend weeks polishing features instead of shipping and learning from real 
 
 
 
-![Design principles diagram 2](/diagrams/design-principles/yagni-principle/diagram-02.png)
+![Design principles diagram 2](/diagrams/design-principles/yagni-principle/diagram-02.svg)
 
 
 
@@ -696,7 +696,7 @@ Before building any feature, ask yourself:
 
 
 
-![Design principles diagram 3](/diagrams/design-principles/yagni-principle/diagram-03.png)
+![Design principles diagram 3](/diagrams/design-principles/yagni-principle/diagram-03.svg)
 
 
 
@@ -830,7 +830,7 @@ Not building a caching layer isn't debt. You don't owe anyone a caching layer. W
 
 
 
-![Design principles diagram 4](/diagrams/design-principles/yagni-principle/diagram-04.png)
+![Design principles diagram 4](/diagrams/design-principles/yagni-principle/diagram-04.svg)
 
 
 

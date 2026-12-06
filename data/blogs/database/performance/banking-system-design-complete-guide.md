@@ -36,7 +36,7 @@ Let me break this down into simple operations:
 
 
 
-![Banking system diagram 1](/diagrams/banking-guide/diagram-01.png)
+![Banking system diagram 1](/diagrams/banking-guide/diagram-01.svg)
 
 
 
@@ -58,7 +58,7 @@ Let's put some numbers to understand what we're designing for:
 
 
 
-![Banking system diagram 2](/diagrams/banking-guide/diagram-02.png)
+![Banking system diagram 2](/diagrams/banking-guide/diagram-02.svg)
 
 
 
@@ -112,7 +112,7 @@ You can't have a bank account without knowing who owns it. This is the foundatio
 
 
 
-![Banking system diagram 3](/diagrams/banking-guide/diagram-03.png)
+![Banking system diagram 3](/diagrams/banking-guide/diagram-03.svg)
 
 
 
@@ -188,7 +188,7 @@ Money doesn't belong to a person directly it belongs to an account. The account 
 
 
 
-![Banking system diagram 4](/diagrams/banking-guide/diagram-04.png)
+![Banking system diagram 4](/diagrams/banking-guide/diagram-04.svg)
 
 
 
@@ -294,7 +294,7 @@ This is your audit trail. If anyone asks "where did my money go?", this table ha
 
 
 
-![Banking system diagram 5](/diagrams/banking-guide/diagram-05.png)
+![Banking system diagram 5](/diagrams/banking-guide/diagram-05.svg)
 
 
 
@@ -357,7 +357,7 @@ CREATE TABLE transactions_2024_02 PARTITION OF transactions
 
 
 
-![Banking system diagram 6](/diagrams/banking-guide/diagram-06.png)
+![Banking system diagram 6](/diagrams/banking-guide/diagram-06.svg)
 
 
 
@@ -382,7 +382,7 @@ This is how banks ensure "money never appears or disappears." It's called double
 
 
 
-![Banking system diagram 7](/diagrams/banking-guide/diagram-07.png)
+![Banking system diagram 7](/diagrams/banking-guide/diagram-07.svg)
 
 
 
@@ -426,7 +426,7 @@ When the RBI auditor asks "who changed this customer's address and when?", you n
 
 
 
-![Banking system diagram 8](/diagrams/banking-guide/diagram-08.png)
+![Banking system diagram 8](/diagrams/banking-guide/diagram-08.svg)
 
 
 
@@ -479,7 +479,7 @@ Now let's see how all these pieces work together.
 
 
 
-![Banking system diagram 9](/diagrams/banking-guide/diagram-09.png)
+![Banking system diagram 9](/diagrams/banking-guide/diagram-09.svg)
 
 
 
@@ -489,7 +489,7 @@ Now let's see how all these pieces work together.
 
 
 
-![Banking system diagram 10](/diagrams/banking-guide/diagram-10.png)
+![Banking system diagram 10](/diagrams/banking-guide/diagram-10.svg)
 
 
 
@@ -503,13 +503,13 @@ Let me explain why we need each piece of this architecture:
 
 
 
-![Banking system diagram 11](/diagrams/banking-guide/diagram-11.png)
+![Banking system diagram 11](/diagrams/banking-guide/diagram-11.svg)
 
 
 
 
 
-![Banking system diagram 12](/diagrams/banking-guide/diagram-12.png)
+![Banking system diagram 12](/diagrams/banking-guide/diagram-12.svg)
 
 
 
@@ -526,7 +526,7 @@ Let me explain why we need each piece of this architecture:
 
 
 
-![Banking system diagram 13](/diagrams/banking-guide/diagram-13.png)
+![Banking system diagram 13](/diagrams/banking-guide/diagram-13.svg)
 
 
 
@@ -547,13 +547,13 @@ With rate limiting:
 
 
 
-![Banking system diagram 14](/diagrams/banking-guide/diagram-14.png)
+![Banking system diagram 14](/diagrams/banking-guide/diagram-14.svg)
 
 
 
 
 
-![Banking system diagram 15](/diagrams/banking-guide/diagram-15.png)
+![Banking system diagram 15](/diagrams/banking-guide/diagram-15.svg)
 
 
 
@@ -579,7 +579,7 @@ This is the most misunderstood component. Let me explain simply:
 
 
 
-![Banking system diagram 16](/diagrams/banking-guide/diagram-16.png)
+![Banking system diagram 16](/diagrams/banking-guide/diagram-16.svg)
 
 
 
@@ -587,7 +587,7 @@ This is the most misunderstood component. Let me explain simply:
 
 
 
-![Banking system diagram 17](/diagrams/banking-guide/diagram-17.png)
+![Banking system diagram 17](/diagrams/banking-guide/diagram-17.svg)
 
 
 
@@ -608,7 +608,7 @@ This is the most misunderstood component. Let me explain simply:
 
 
 
-![Banking system diagram 18](/diagrams/banking-guide/diagram-18.png)
+![Banking system diagram 18](/diagrams/banking-guide/diagram-18.svg)
 
 
 
@@ -684,7 +684,7 @@ Idempotency prevents this:
 
 
 
-![Banking system diagram 19](/diagrams/banking-guide/diagram-19.png)
+![Banking system diagram 19](/diagrams/banking-guide/diagram-19.svg)
 
 
 
@@ -817,7 +817,7 @@ func executeTransfer(from, to *Account, amount float64) error {
 
 
 
-![Banking system diagram 20](/diagrams/banking-guide/diagram-20.png)
+![Banking system diagram 20](/diagrams/banking-guide/diagram-20.svg)
 
 
 
@@ -848,7 +848,7 @@ Ratio is typically 80% reads, 20% writes.
 
 
 
-![Banking system diagram 21](/diagrams/banking-guide/diagram-21.png)
+![Banking system diagram 21](/diagrams/banking-guide/diagram-21.svg)
 
 
 
@@ -868,7 +868,7 @@ Split accounts across multiple databases:
 
 
 
-![Banking system diagram 22](/diagrams/banking-guide/diagram-22.png)
+![Banking system diagram 22](/diagrams/banking-guide/diagram-22.svg)
 
 
 
@@ -880,7 +880,7 @@ Instead of one transaction across databases, do multiple with compensation:
 
 
 
-![Banking system diagram 23](/diagrams/banking-guide/diagram-23.png)
+![Banking system diagram 23](/diagrams/banking-guide/diagram-23.svg)
 
 
 
@@ -888,7 +888,7 @@ Instead of one transaction across databases, do multiple with compensation:
 
 
 
-![Banking system diagram 24](/diagrams/banking-guide/diagram-24.png)
+![Banking system diagram 24](/diagrams/banking-guide/diagram-24.svg)
 
 
 
@@ -930,7 +930,7 @@ func getBalance(accountID int64) float64 {
 
 
 
-![Banking system diagram 25](/diagrams/banking-guide/diagram-25.png)
+![Banking system diagram 25](/diagrams/banking-guide/diagram-25.svg)
 
 
 
@@ -938,7 +938,7 @@ func getBalance(accountID int64) float64 {
 
 
 
-![Banking system diagram 26](/diagrams/banking-guide/diagram-26.png)
+![Banking system diagram 26](/diagrams/banking-guide/diagram-26.svg)
 
 
 
@@ -946,7 +946,7 @@ func getBalance(accountID int64) float64 {
 
 
 
-![Banking system diagram 27](/diagrams/banking-guide/diagram-27.png)
+![Banking system diagram 27](/diagrams/banking-guide/diagram-27.svg)
 
 
 
@@ -991,7 +991,7 @@ This restores the database to exactly how it was at 2:30 PM, before the bad DELE
 
 
 
-![Banking system diagram 28](/diagrams/banking-guide/diagram-28.png)
+![Banking system diagram 28](/diagrams/banking-guide/diagram-28.svg)
 
 
 
@@ -1064,7 +1064,7 @@ CREATE POLICY branch_isolation ON accounts
 
 
 
-![Banking system diagram 29](/diagrams/banking-guide/diagram-29.png)
+![Banking system diagram 29](/diagrams/banking-guide/diagram-29.svg)
 
 
 

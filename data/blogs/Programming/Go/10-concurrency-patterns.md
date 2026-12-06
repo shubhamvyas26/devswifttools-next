@@ -36,7 +36,7 @@ This chapter presents the essential concurrency patterns you'll reach for daily.
 
 ## Core Concepts
 
-![Go blog diagram 1](/diagrams/go-blogs/concurrency-patterns/diagram-01.png)
+![Go blog diagram 1](/diagrams/go-blogs/concurrency-patterns/diagram-01.svg)
 
 ### Why Patterns Matter
 
@@ -156,7 +156,7 @@ func main() {
 
 ## Pattern 2: Fan-Out/Fan-In
 
-![Go blog diagram 2](/diagrams/go-blogs/concurrency-patterns/diagram-02.png)
+![Go blog diagram 2](/diagrams/go-blogs/concurrency-patterns/diagram-02.svg)
 
 ### The Problem
 
@@ -264,7 +264,7 @@ Generator → [1, 2, 3, 4, 5, 6, 7, 8]
 
 ## Pattern 3: Pipeline
 
-![Go blog diagram 3](/diagrams/go-blogs/concurrency-patterns/diagram-03.png)
+![Go blog diagram 3](/diagrams/go-blogs/concurrency-patterns/diagram-03.svg)
 
 ### The Problem
 
@@ -581,7 +581,7 @@ func main() {
 
 ---
 
-![Go blog diagram 4](/diagrams/go-blogs/concurrency-patterns/diagram-04.png)
+![Go blog diagram 4](/diagrams/go-blogs/concurrency-patterns/diagram-04.svg)
 
 ## Common Mistakes
 

@@ -33,7 +33,7 @@ Understanding the garbage collector transforms you from someone who fights memor
 
 ## Core Concepts
 
-![Go blog diagram 1](/diagrams/go-blogs/garbage-collector/diagram-01.png)
+![Go blog diagram 1](/diagrams/go-blogs/garbage-collector/diagram-01.svg)
 
 ### The Manual Memory Management Problem
 
@@ -56,7 +56,7 @@ These bugs are notoriously difficult to find and fix. Entire categories of secur
 
 ### Go's Automatic Approach
 
-![Go blog diagram 2](/diagrams/go-blogs/garbage-collector/diagram-02.png)
+![Go blog diagram 2](/diagrams/go-blogs/garbage-collector/diagram-02.svg)
 
 Go eliminates these problems through automatic garbage collection:
 
@@ -91,7 +91,7 @@ This "concurrent" approach garbage collection happening alongside program execut
 
 ## Detailed Explanation: The Tricolor Algorithm
 
-![Go blog diagram 3](/diagrams/go-blogs/garbage-collector/diagram-03.png)
+![Go blog diagram 3](/diagrams/go-blogs/garbage-collector/diagram-03.svg)
 
 ### The Three Colors
 
@@ -107,7 +107,7 @@ At the end of collection, white objects are garbage; black objects are live.
 
 ### The Algorithm Step by Step
 
-![Go blog diagram 4](/diagrams/go-blogs/garbage-collector/diagram-04.png)
+![Go blog diagram 4](/diagrams/go-blogs/garbage-collector/diagram-04.svg)
 
 **Phase 1: Initialize**
 All objects start as white. Root set (stack variables, globals) are colored gray.
@@ -154,7 +154,7 @@ func main() {
 
 ### Why Tricolor Works Concurrently
 
-![Go blog diagram 5](/diagrams/go-blogs/garbage-collector/diagram-05.png)
+![Go blog diagram 5](/diagrams/go-blogs/garbage-collector/diagram-05.svg)
 
 The key insight: while the GC scans, your program keeps running and modifying references. The tricolor invariant maintains correctness:
 
@@ -166,7 +166,7 @@ If your program creates such a reference while GC is running, Go uses a **write 
 
 ## Detailed Explanation: GC Phases
 
-![Go blog diagram 6](/diagrams/go-blogs/garbage-collector/diagram-06.png)
+![Go blog diagram 6](/diagrams/go-blogs/garbage-collector/diagram-06.svg)
 
 ### Phase Breakdown
 
@@ -482,7 +482,7 @@ Breakdown:
 
 ## GC Tuning Strategies
 
-![Go blog diagram 7](/diagrams/go-blogs/garbage-collector/diagram-07.png)
+![Go blog diagram 7](/diagrams/go-blogs/garbage-collector/diagram-07.svg)
 
 ### By Workload Type
 

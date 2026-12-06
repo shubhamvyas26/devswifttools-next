@@ -917,6 +917,9 @@ dialog.pal[open]{animation:dst-pop .22s var(--ease)}
   .prose .figure{display:block;margin:28px 0}
   .prose .figure-img{display:block;width:max-content;max-width:100%;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
   .prose .figure-img img{border:0;border-radius:0}
+  /* Diagrams are neutral-grey SVGs: no white card, and inverted on the dark theme. */
+  .prose .figure-img:has(img[src*=".svg"]){background:transparent;padding:12px}
+  html:not(.light) .prose .figure-img img[src*=".svg"]{filter:invert(.9) hue-rotate(180deg)}
   .prose .figcap{display:block;margin-top:10px;font-size:14px;color:var(--dim)}
   .signin{margin-top:56px;padding:36px 32px 28px;border:1px solid var(--line-2);border-radius:16px;background:var(--raise);box-shadow:var(--pop)}
   .signin h1{font-size:34px;font-weight:800;letter-spacing:-.035em;line-height:1.1}

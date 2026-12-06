@@ -33,7 +33,7 @@ Unlike typical memory leaks where you lose reference to allocated memory, gorout
 
 ## Core Concepts
 
-![Go blog diagram 1](/diagrams/go-blogs/goroutine-leaks/diagram-01.png)
+![Go blog diagram 1](/diagrams/go-blogs/goroutine-leaks/diagram-01.svg)
 
 ### What Is a Goroutine Leak?
 
@@ -513,7 +513,7 @@ func (p *Pool) Stop() {
 | Goroutine in infinite loop | No stop condition | Add done channel check |
 | Growing goroutine count | Any of above | Profile with pprof |
 
-![Go blog diagram 2](/diagrams/go-blogs/goroutine-leaks/diagram-02.png)
+![Go blog diagram 2](/diagrams/go-blogs/goroutine-leaks/diagram-02.svg)
 
 ---
 

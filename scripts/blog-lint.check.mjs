@@ -1,6 +1,6 @@
 // Self-check: node scripts/blog-lint.check.mjs
 import assert from 'node:assert';
-import { fixText, score } from './blog-lint.mjs';
+import { fixText, score, svgLinks } from './blog-lint.mjs';
 
 const fence = '```';
 assert.equal(fixText(`## 🚀 Intro\n${fence}\n## 🚀 kept\n${fence}\n`), `## Intro\n${fence}\n## 🚀 kept\n${fence}\n`);
@@ -18,3 +18,5 @@ console.log('blog-lint ok');
 assert.equal(score(`a\n${fence}go\n1\n2\n3\n${fence}\n`).codeHeavy, 1);
 assert.equal(score(`a\nb\nc\nd\n${fence}go\n1\n${fence}\n`).codeHeavy, 0);
 console.log('blog-lint codeHeavy ok');
+assert.equal(svgLinks('![a](/diagrams/x/d1.png) ![b](/diagrams/x/d2.png)', (p) => p === 'x/d1.svg'), '![a](/diagrams/x/d1.svg) ![b](/diagrams/x/d2.png)');
+console.log('blog-lint svgLinks ok');

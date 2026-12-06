@@ -42,7 +42,7 @@ Round trips between application and database add up. A query that makes 100 smal
 
 
 
-![Database optimization diagram 1](/diagrams/database-optimization/diagram-01.png)
+![Database optimization diagram 1](/diagrams/database-optimization/diagram-01.svg)
 
 
 
@@ -162,7 +162,7 @@ Database indexes work similarly. A B-tree index (the most common type) maintains
 
 
 
-![Database optimization diagram 2](/diagrams/database-optimization/diagram-02.png)
+![Database optimization diagram 2](/diagrams/database-optimization/diagram-02.svg)
 
 
 
@@ -242,7 +242,7 @@ Indexes aren't free. Every index:
 
 
 
-![Database optimization diagram 3](/diagrams/database-optimization/diagram-03.png)
+![Database optimization diagram 3](/diagrams/database-optimization/diagram-03.svg)
 
 
 
@@ -334,7 +334,7 @@ Application manages cache. Read from cache, fall back to database, populate cach
 
 
 
-![Database optimization diagram 4](/diagrams/database-optimization/diagram-04.png)
+![Database optimization diagram 4](/diagrams/database-optimization/diagram-04.svg)
 
 
 
@@ -361,7 +361,7 @@ One primary server handles all writes. Multiple replicas receive copies and hand
 
 
 
-![Database optimization diagram 5](/diagrams/database-optimization/diagram-05.png)
+![Database optimization diagram 5](/diagrams/database-optimization/diagram-05.svg)
 
 
 
@@ -553,7 +553,7 @@ Cons: Cross-region queries are slow, users who travel see latency spikes
 
 
 
-![Database optimization diagram 6](/diagrams/database-optimization/diagram-06.png)
+![Database optimization diagram 6](/diagrams/database-optimization/diagram-06.svg)
 
 
 
@@ -670,7 +670,7 @@ Example: Social networks, recommendation engines, fraud detection
 
 
 
-![Database optimization diagram 7](/diagrams/database-optimization/diagram-07.png)
+![Database optimization diagram 7](/diagrams/database-optimization/diagram-07.svg)
 
 
 
@@ -701,7 +701,7 @@ When facing database performance issues, follow this order:
 
 
 
-![Database optimization diagram 8](/diagrams/database-optimization/diagram-08.png)
+![Database optimization diagram 8](/diagrams/database-optimization/diagram-08.svg)
 
 
 

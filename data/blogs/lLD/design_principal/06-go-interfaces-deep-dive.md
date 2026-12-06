@@ -41,7 +41,7 @@ This seemingly small difference has profound implications for how Go code is des
 
 
 
-![Design principles diagram 1](/diagrams/design-principles/go-interfaces/diagram-01.png)
+![Design principles diagram 1](/diagrams/design-principles/go-interfaces/diagram-01.svg)
 
 
 

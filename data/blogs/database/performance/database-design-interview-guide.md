@@ -75,7 +75,7 @@ Before touching a whiteboard, gather information. These questions demonstrate ex
 
 
 
-![Database design diagram 1](/diagrams/database-interview/diagram-01.png)
+![Database design diagram 1](/diagrams/database-interview/diagram-01.svg)
 
 
 
@@ -106,7 +106,7 @@ This is often the first major decision. Don't answer with preference. Answer wit
 
 
 
-![Database design diagram 2](/diagrams/database-interview/diagram-02.png)
+![Database design diagram 2](/diagrams/database-interview/diagram-02.svg)
 
 
 
@@ -171,7 +171,7 @@ This is often the first major decision. Don't answer with preference. Answer wit
 
 
 
-![Database design diagram 3](/diagrams/database-interview/diagram-03.png)
+![Database design diagram 3](/diagrams/database-interview/diagram-03.svg)
 
 
 
@@ -195,7 +195,7 @@ Real systems often use multiple databases. This is called polyglot persistence.
 
 
 
-![Database design diagram 4](/diagrams/database-interview/diagram-04.png)
+![Database design diagram 4](/diagrams/database-interview/diagram-04.svg)
 
 
 
@@ -482,7 +482,7 @@ CREATE TABLE orders_by_status (
 
 
 
-![Database design diagram 5](/diagrams/database-interview/diagram-05.png)
+![Database design diagram 5](/diagrams/database-interview/diagram-05.svg)
 
 
 
@@ -623,7 +623,7 @@ db.users.createIndex(
 
 
 
-![Database design diagram 6](/diagrams/database-interview/diagram-06.png)
+![Database design diagram 6](/diagrams/database-interview/diagram-06.svg)
 
 
 
@@ -641,7 +641,7 @@ db.users.createIndex(
 
 
 
-![Database design diagram 7](/diagrams/database-interview/diagram-07.png)
+![Database design diagram 7](/diagrams/database-interview/diagram-07.svg)
 
 
 
@@ -695,7 +695,7 @@ When you add or remove shards, consistent hashing minimizes data movement.
 
 
 
-![Database design diagram 8](/diagrams/database-interview/diagram-08.png)
+![Database design diagram 8](/diagrams/database-interview/diagram-08.svg)
 
 
 
@@ -754,7 +754,7 @@ LIMIT 10;
 
 
 
-![Database design diagram 9](/diagrams/database-interview/diagram-09.png)
+![Database design diagram 9](/diagrams/database-interview/diagram-09.svg)
 
 
 
@@ -771,7 +771,7 @@ LIMIT 10;
 
 
 
-![Database design diagram 10](/diagrams/database-interview/diagram-10.png)
+![Database design diagram 10](/diagrams/database-interview/diagram-10.svg)
 
 
 
@@ -901,7 +901,7 @@ When cache expires, many requests simultaneously hit database.
 
 
 
-![Database design diagram 11](/diagrams/database-interview/diagram-11.png)
+![Database design diagram 11](/diagrams/database-interview/diagram-11.svg)
 
 
 
@@ -1040,7 +1040,7 @@ func GetProductWithReplication(id string) (*Product, error) {
 
 
 
-![Database design diagram 12](/diagrams/database-interview/diagram-12.png)
+![Database design diagram 12](/diagrams/database-interview/diagram-12.svg)
 
 
 
@@ -1115,7 +1115,7 @@ func GetProfileWithMinVersion(userID string, minVersion int64) (*Profile, error)
 
 
 
-![Database design diagram 13](/diagrams/database-interview/diagram-13.png)
+![Database design diagram 13](/diagrams/database-interview/diagram-13.svg)
 
 
 
@@ -1128,7 +1128,7 @@ func GetProfileWithMinVersion(userID string, minVersion int64) (*Profile, error)
 
 
 
-![Database design diagram 14](/diagrams/database-interview/diagram-14.png)
+![Database design diagram 14](/diagrams/database-interview/diagram-14.svg)
 
 
 
@@ -1191,7 +1191,7 @@ err := saga.Run()
 
 
 
-![Database design diagram 15](/diagrams/database-interview/diagram-15.png)
+![Database design diagram 15](/diagrams/database-interview/diagram-15.svg)
 
 
 
@@ -1218,7 +1218,7 @@ err := saga.Run()
 
 
 
-![Database design diagram 16](/diagrams/database-interview/diagram-16.png)
+![Database design diagram 16](/diagrams/database-interview/diagram-16.svg)
 
 
 
@@ -1261,7 +1261,7 @@ func Down(db *sql.DB) error {
 
 
 
-![Database design diagram 17](/diagrams/database-interview/diagram-17.png)
+![Database design diagram 17](/diagrams/database-interview/diagram-17.svg)
 
 
 
@@ -1269,7 +1269,7 @@ func Down(db *sql.DB) error {
 
 
 
-![Database design diagram 18](/diagrams/database-interview/diagram-18.png)
+![Database design diagram 18](/diagrams/database-interview/diagram-18.svg)
 
 
 
@@ -1369,7 +1369,7 @@ CREATE INDEX idx_posts_user_time ON posts(user_id, created_at DESC);
 
 
 
-![Database design diagram 19](/diagrams/database-interview/diagram-19.png)
+![Database design diagram 19](/diagrams/database-interview/diagram-19.svg)
 
 
 
@@ -1501,7 +1501,7 @@ func (p *InventoryPool) Release() {
 
 
 
-![Database design diagram 20](/diagrams/database-interview/diagram-20.png)
+![Database design diagram 20](/diagrams/database-interview/diagram-20.svg)
 
 
 
@@ -1562,7 +1562,7 @@ func GetPlayerRank(playerID string) (int64, error) {
 
 
 
-![Database design diagram 21](/diagrams/database-interview/diagram-21.png)
+![Database design diagram 21](/diagrams/database-interview/diagram-21.svg)
 
 
 

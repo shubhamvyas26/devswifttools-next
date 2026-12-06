@@ -33,7 +33,7 @@ Go's explicit error handling looks verbose at first glance. Every function that 
 
 ## Core Concepts
 
-![Go blog diagram 1](/diagrams/go-blogs/error-handling/diagram-01.png)
+![Go blog diagram 1](/diagrams/go-blogs/error-handling/diagram-01.svg)
 
 ### The Exception Problem
 
@@ -214,7 +214,7 @@ func main() {
 
 ## Detailed Explanation: Error Wrapping
 
-![Go blog diagram 2](/diagrams/go-blogs/error-handling/diagram-02.png)
+![Go blog diagram 2](/diagrams/go-blogs/error-handling/diagram-02.svg)
 
 ### Adding Context
 
@@ -489,7 +489,7 @@ func handleErrors(err error) {
 
 ---
 
-![Go blog diagram 3](/diagrams/go-blogs/error-handling/diagram-03.png)
+![Go blog diagram 3](/diagrams/go-blogs/error-handling/diagram-03.svg)
 
 ## Common Mistakes
 

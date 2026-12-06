@@ -36,7 +36,7 @@ These scenarios don't fit naturally into channel patterns. The `sync` package pr
 
 ## Core Concepts
 
-![Go blog diagram 1](/diagrams/go-blogs/sync-package/diagram-01.png)
+![Go blog diagram 1](/diagrams/go-blogs/sync-package/diagram-01.svg)
 
 ### When Channels Aren't the Answer
 
@@ -78,7 +78,7 @@ An **RWMutex** is smarter, like library rules:
 
 ## Detailed Explanation: Mutex
 
-![Go blog diagram 2](/diagrams/go-blogs/sync-package/diagram-02.png)
+![Go blog diagram 2](/diagrams/go-blogs/sync-package/diagram-02.svg)
 
 ### What Is a Mutex?
 
@@ -222,7 +222,7 @@ Start coarse-grained. Only split if profiling shows contention.
 
 ## Detailed Explanation: RWMutex
 
-![Go blog diagram 3](/diagrams/go-blogs/sync-package/diagram-03.png)
+![Go blog diagram 3](/diagrams/go-blogs/sync-package/diagram-03.svg)
 
 ### The Read-Heavy Pattern
 
@@ -307,7 +307,7 @@ func main() {
 
 ## Detailed Explanation: WaitGroup
 
-![Go blog diagram 4](/diagrams/go-blogs/sync-package/diagram-04.png)
+![Go blog diagram 4](/diagrams/go-blogs/sync-package/diagram-04.svg)
 
 ### The "Wait for Everyone" Problem
 
@@ -559,7 +559,7 @@ Only one buffer created! It gets reused across all five calls.
 
 ## Practical Use Cases
 
-![Go blog diagram 5](/diagrams/go-blogs/sync-package/diagram-05.png)
+![Go blog diagram 5](/diagrams/go-blogs/sync-package/diagram-05.svg)
 
 ### Rate Limiter Implementation
 

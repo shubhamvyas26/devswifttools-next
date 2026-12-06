@@ -37,7 +37,7 @@ Without concurrency, each of these operations would queue up, creating unaccepta
 
 ### What is Concurrency?
 
-![Go blog diagram 1](/diagrams/go-blogs/go-concurrency/diagram-01.png)
+![Go blog diagram 1](/diagrams/go-blogs/go-concurrency/diagram-01.svg)
 
 Before diving into code, let's establish a clear understanding of what concurrency actually means and importantly, how it differs from parallelism.
 
@@ -49,7 +49,7 @@ Think of it this way: a single chef can be cooking multiple dishes concurrently 
 
 Go gives you concurrency primitives (goroutines and channels), and the Go runtime automatically leverages parallelism when multiple CPU cores are available. You write concurrent code; Go handles the parallel execution.
 
-![Go blog diagram 2](/diagrams/go-blogs/go-concurrency/diagram-02.png)
+![Go blog diagram 2](/diagrams/go-blogs/go-concurrency/diagram-02.svg)
 
 ### The Traditional Sequential Model
 
@@ -86,7 +86,7 @@ Go encourages a different approach: independent processes (goroutines) that comm
 
 ### What is a Goroutine?
 
-![Go blog diagram 3](/diagrams/go-blogs/go-concurrency/diagram-03.png)
+![Go blog diagram 3](/diagrams/go-blogs/go-concurrency/diagram-03.svg)
 
 A goroutine is a lightweight thread of execution managed by the Go runtime. Unlike operating system threads, goroutines are incredibly cheap to create and run. The Go runtime multiplexes potentially thousands of goroutines onto a small number of OS threads.
 
@@ -119,7 +119,7 @@ Understanding why goroutines are special requires understanding what makes OS th
 
 This table reveals something profound: goroutines are roughly 500x more memory-efficient and 5-50x faster to context-switch than OS threads. These characteristics enable patterns that would be impractical with traditional threads.
 
-![Go blog diagram 4](/diagrams/go-blogs/go-concurrency/diagram-04.png)
+![Go blog diagram 4](/diagrams/go-blogs/go-concurrency/diagram-04.svg)
 
 ### Your First Goroutines
 
@@ -188,7 +188,7 @@ All orders completed in: 3.001s
 
 ### Understanding the Execution Model
 
-![Go blog diagram 5](/diagrams/go-blogs/go-concurrency/diagram-05.png)
+![Go blog diagram 5](/diagrams/go-blogs/go-concurrency/diagram-05.svg)
 
 When you write `go someFunction()`, here's what happens internally:
 

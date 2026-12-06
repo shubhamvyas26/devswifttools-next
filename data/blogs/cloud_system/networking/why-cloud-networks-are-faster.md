@@ -23,7 +23,7 @@ The answer lies in something cloud providers rarely talk about but spend billion
 
 When you send data across the regular internet, your packet goes on a journey. It hops through your ISP's router, then to a regional hub, maybe across a submarine cable, through several more networks, and finally reaches its destination. Each hop adds delay. Each router makes decisions. Each network has its own speed limits.
 
-![Diagram 1](/diagrams/why-cloud-networks-are-faster/diagram-1.png)
+![Diagram 1](/diagrams/why-cloud-networks-are-faster/diagram-1.svg)
 
 More importantly, the internet was designed to connect everyone everywhere. That means incredible flexibility but also compromise. Every packet must work with routers built by different companies, running different software, following general purpose rules that work for any situation.
 
@@ -33,7 +33,7 @@ This is like shipping a package through the regular postal service. It works gre
 
 Inside AWS or GCP, things work differently. When your database server talks to your API server, both living in the same region, that traffic never touches the public internet. Instead, it travels on a private network that cloud providers own and control completely.
 
-![Diagram 2](/diagrams/why-cloud-networks-are-faster/diagram-2.png)
+![Diagram 2](/diagrams/why-cloud-networks-are-faster/diagram-2.svg)
 
 Think of it like Amazon's internal delivery network for their warehouses. They don't use public roads or postal services to move products between buildings in the same warehouse complex. They have their own conveyor belts, their own trucks, their own optimized system. It is dramatically faster because they control every piece.
 
@@ -49,7 +49,7 @@ AWS uses something called the Nitro System, which offloads networking to dedicat
 
 GCP uses custom network protocols internally that reduce overhead. They also employ something called Software Defined Networking (SDN), which means they can reconfigure the entire network instantly based on traffic patterns.
 
-![Diagram 3](/diagrams/why-cloud-networks-are-faster/diagram-3.png)
+![Diagram 3](/diagrams/why-cloud-networks-are-faster/diagram-3.svg)
 
 More importantly, they use techniques like jumbo frames (sending bigger packets to reduce overhead) and direct server connections (skipping unnecessary hops). On the public internet, you cannot assume other networks support these features. Inside a cloud provider's network, they guarantee it.
 
@@ -65,7 +65,7 @@ Consider a microservices application where dozens of services call each other to
 
 This speed advantage is why distributed systems took off in the cloud era. Before fast internal networks, putting your database on one server and your application on another meant paying a latency penalty. Developers avoided it when possible.
 
-![Diagram 4](/diagrams/why-cloud-networks-are-faster/diagram-4.png)
+![Diagram 4](/diagrams/why-cloud-networks-are-faster/diagram-4.svg)
 
 Now, you can split systems into many specialized pieces without worrying about network speed. Your application can:
 

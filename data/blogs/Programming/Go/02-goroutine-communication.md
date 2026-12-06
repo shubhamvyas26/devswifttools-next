@@ -37,7 +37,7 @@ Without channels, you'd resort to shared memory protected by locks error-prone, 
 
 ### The Problem with Shared Memory
 
-![Go blog diagram 1](/diagrams/go-blogs/goroutine-communication/diagram-01.png)
+![Go blog diagram 1](/diagrams/go-blogs/goroutine-communication/diagram-01.svg)
 
 Before understanding channels, let's see why they exist. Traditional concurrent programming uses shared memory multiple threads access the same variables. This seems simple until you realize the dangers.
 
@@ -60,7 +60,7 @@ Traditional fixes involve mutexes, semaphores, and careful programming. One mist
 
 ### Go's Communication Philosophy
 
-![Go blog diagram 2](/diagrams/go-blogs/goroutine-communication/diagram-02.png)
+![Go blog diagram 2](/diagrams/go-blogs/goroutine-communication/diagram-02.svg)
 
 Go takes a different approach, expressed in this famous quote:
 
@@ -99,7 +99,7 @@ The directional operators are intuitive:
 
 ## Detailed Explanation: Unbuffered Channels
 
-![Go blog diagram 3](/diagrams/go-blogs/goroutine-communication/diagram-03.png)
+![Go blog diagram 3](/diagrams/go-blogs/goroutine-communication/diagram-03.svg)
 
 ### How Unbuffered Channels Work
 
@@ -197,7 +197,7 @@ This forced synchronization prevents many concurrency bugs by ensuring a clear h
 
 ## Detailed Explanation: Buffered Channels
 
-![Go blog diagram 4](/diagrams/go-blogs/goroutine-communication/diagram-04.png)
+![Go blog diagram 4](/diagrams/go-blogs/goroutine-communication/diagram-04.svg)
 
 ### When Blocking Hurts
 
@@ -292,7 +292,7 @@ Send 40: [20] [30] [40]              now succeeds
 
 ## Closing Channels
 
-![Go blog diagram 5](/diagrams/go-blogs/goroutine-communication/diagram-05.png)
+![Go blog diagram 5](/diagrams/go-blogs/goroutine-communication/diagram-05.svg)
 
 ### Why Close Channels?
 
@@ -407,7 +407,7 @@ If multiple goroutines send to a channel, coordinate closure carefully (often us
 
 ## Select: Multiplexing Channels
 
-![Go blog diagram 6](/diagrams/go-blogs/goroutine-communication/diagram-06.png)
+![Go blog diagram 6](/diagrams/go-blogs/goroutine-communication/diagram-06.svg)
 
 ### The Problem of Multiple Sources
 
@@ -554,7 +554,7 @@ But not vice versa once restricted, you can't get back to bidirectional.
 
 ## Code Examples: Real-World Patterns
 
-![Go blog diagram 7](/diagrams/go-blogs/goroutine-communication/diagram-07.png)
+![Go blog diagram 7](/diagrams/go-blogs/goroutine-communication/diagram-07.svg)
 
 ### Worker Pool Pattern
 

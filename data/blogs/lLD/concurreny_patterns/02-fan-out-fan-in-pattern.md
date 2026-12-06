@@ -25,7 +25,7 @@ The Fan-Out Fan-In pattern elegantly solves this problem. It's the pattern you r
 
 
 
-![Concurrency pattern diagram 1](/diagrams/concurrency-patterns/fan-out-fan-in/diagram-01.png)
+![Concurrency pattern diagram 1](/diagrams/concurrency-patterns/fan-out-fan-in/diagram-01.svg)
 
 
 

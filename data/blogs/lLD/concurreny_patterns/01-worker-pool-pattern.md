@@ -94,7 +94,7 @@ This approach would cause chaos with 10,000 concurrent operations!
 
 
 
-![Concurrency pattern diagram 1](/diagrams/concurrency-patterns/worker-pool/diagram-01.png)
+![Concurrency pattern diagram 1](/diagrams/concurrency-patterns/worker-pool/diagram-01.svg)
 
 
 

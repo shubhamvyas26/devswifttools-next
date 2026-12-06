@@ -36,7 +36,7 @@ Reflection is powerful but comes with costs. This chapter teaches you when and h
 
 ## Core Concepts
 
-![Go blog diagram 1](/diagrams/go-blogs/reflection/diagram-01.png)
+![Go blog diagram 1](/diagrams/go-blogs/reflection/diagram-01.svg)
 
 ### The Static Typing Challenge
 
@@ -92,7 +92,7 @@ fmt.Println(v)           // 42
 
 ## Detailed Explanation: reflect.TypeOf
 
-![Go blog diagram 2](/diagrams/go-blogs/reflection/diagram-02.png)
+![Go blog diagram 2](/diagrams/go-blogs/reflection/diagram-02.svg)
 
 ### Basic Type Inspection
 
@@ -245,7 +245,7 @@ Field 1: Name
 
 ## Detailed Explanation: reflect.ValueOf
 
-![Go blog diagram 3](/diagrams/go-blogs/reflection/diagram-03.png)
+![Go blog diagram 3](/diagrams/go-blogs/reflection/diagram-03.svg)
 
 ### Reading Values
 
@@ -448,7 +448,7 @@ func main() {
 
 ### Calling Methods Dynamically
 
-![Go blog diagram 4](/diagrams/go-blogs/reflection/diagram-04.png)
+![Go blog diagram 4](/diagrams/go-blogs/reflection/diagram-04.svg)
 
 ```go
 // Filename: call_methods.go

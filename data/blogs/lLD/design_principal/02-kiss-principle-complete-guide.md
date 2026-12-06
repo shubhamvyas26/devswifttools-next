@@ -37,7 +37,7 @@ In software, this means:
 
 
 
-![Design principles diagram 1](/diagrams/design-principles/kiss-principle/diagram-01.png)
+![Design principles diagram 1](/diagrams/design-principles/kiss-principle/diagram-01.svg)
 
 
 
@@ -78,7 +78,7 @@ The simple handle isn't stupid. It's brilliant engineering. It does exactly what
 
 
 
-![Design principles diagram 2](/diagrams/design-principles/kiss-principle/diagram-02.png)
+![Design principles diagram 2](/diagrams/design-principles/kiss-principle/diagram-02.svg)
 
 
 
@@ -508,7 +508,7 @@ When writing code, ask yourself these questions:
 
 
 
-![Design principles diagram 3](/diagrams/design-principles/kiss-principle/diagram-03.png)
+![Design principles diagram 3](/diagrams/design-principles/kiss-principle/diagram-03.svg)
 
 
 
@@ -1050,7 +1050,7 @@ Before committing code, ask yourself:
 
 
 
-![Design principles diagram 4](/diagrams/design-principles/kiss-principle/diagram-04.png)
+![Design principles diagram 4](/diagrams/design-principles/kiss-principle/diagram-04.svg)
 
 
 

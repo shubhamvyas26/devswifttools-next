@@ -35,7 +35,7 @@ Before Go 1.18, developers chose between code duplication and type safety. Gener
 
 ## Core Concepts
 
-![Go blog diagram 1](/diagrams/go-blogs/generics/diagram-01.png)
+![Go blog diagram 1](/diagrams/go-blogs/generics/diagram-01.svg)
 
 ### Life Before Generics
 
@@ -80,7 +80,7 @@ Problems:
 
 ### The Generic Solution
 
-![Go blog diagram 2](/diagrams/go-blogs/generics/diagram-02.png)
+![Go blog diagram 2](/diagrams/go-blogs/generics/diagram-02.svg)
 
 Generics let you write type-parameterized code that the compiler specializes for each type used:
 
@@ -380,7 +380,7 @@ func main() {
 
 ### Generic Maps and Caches
 
-![Go blog diagram 3](/diagrams/go-blogs/generics/diagram-03.png)
+![Go blog diagram 3](/diagrams/go-blogs/generics/diagram-03.svg)
 
 ```go
 // Filename: generic_cache.go
@@ -538,7 +538,7 @@ func Values[K comparable, V any](m map[K]V) []V {
 
 ---
 
-![Go blog diagram 4](/diagrams/go-blogs/generics/diagram-04.png)
+![Go blog diagram 4](/diagrams/go-blogs/generics/diagram-04.svg)
 
 ## When to Use Generics
 

@@ -26,7 +26,7 @@ Before we write a single line of code, let's understand what separates a hobby p
 
 
 
-![REST API architecture diagram 1](/diagrams/rest-api/diagram-01.png)
+![REST API architecture diagram 1](/diagrams/rest-api/diagram-01.svg)
 
 
 
@@ -329,7 +329,7 @@ HTTP methods are not just conventions. They carry semantic meaning that clients,
 
 
 
-![REST API architecture diagram 2](/diagrams/rest-api/diagram-02.png)
+![REST API architecture diagram 2](/diagrams/rest-api/diagram-02.svg)
 
 
 
@@ -544,7 +544,7 @@ Status codes tell clients what happened without parsing the response body. Using
 
 
 
-![REST API architecture diagram 3](/diagrams/rest-api/diagram-03.png)
+![REST API architecture diagram 3](/diagrams/rest-api/diagram-03.svg)
 
 
 
@@ -773,7 +773,7 @@ Routing is the backbone of your API. Good URL design makes your API intuitive an
 
 
 
-![REST API architecture diagram 4](/diagrams/rest-api/diagram-04.png)
+![REST API architecture diagram 4](/diagrams/rest-api/diagram-04.svg)
 
 
 
@@ -916,7 +916,7 @@ Middleware is code that runs before and/or after your handlers. It's perfect for
 
 
 
-![REST API architecture diagram 5](/diagrams/rest-api/diagram-05.png)
+![REST API architecture diagram 5](/diagrams/rest-api/diagram-05.svg)
 
 
 
@@ -1173,7 +1173,7 @@ Never trust user input. Validate everything. This prevents security vulnerabilit
 
 
 
-![REST API architecture diagram 6](/diagrams/rest-api/diagram-06.png)
+![REST API architecture diagram 6](/diagrams/rest-api/diagram-06.svg)
 
 
 
@@ -1444,7 +1444,7 @@ Errors are inevitable. How you handle them determines whether your API is a joy 
 
 
 
-![REST API architecture diagram 7](/diagrams/rest-api/diagram-07.png)
+![REST API architecture diagram 7](/diagrams/rest-api/diagram-07.svg)
 
 
 
@@ -1652,7 +1652,7 @@ Authentication verifies the identity of the requester. Without it, anyone can ac
 
 
 
-![REST API architecture diagram 8](/diagrams/rest-api/diagram-08.png)
+![REST API architecture diagram 8](/diagrams/rest-api/diagram-08.svg)
 
 
 
@@ -1982,7 +1982,7 @@ Authentication tells you who someone is. Authorization tells you what they can d
 
 
 
-![REST API architecture diagram 9](/diagrams/rest-api/diagram-09.png)
+![REST API architecture diagram 9](/diagrams/rest-api/diagram-09.svg)
 
 
 
@@ -2150,7 +2150,7 @@ The database layer is where many APIs fail under load. Proper patterns here make
 
 
 
-![REST API architecture diagram 10](/diagrams/rest-api/diagram-10.png)
+![REST API architecture diagram 10](/diagrams/rest-api/diagram-10.svg)
 
 
 
@@ -2523,7 +2523,7 @@ Caching reduces database load and improves response times. But improper caching 
 
 
 
-![REST API architecture diagram 11](/diagrams/rest-api/diagram-11.png)
+![REST API architecture diagram 11](/diagrams/rest-api/diagram-11.svg)
 
 
 
@@ -2843,7 +2843,7 @@ Rate limiting prevents abuse, ensures fair usage, and protects your service from
 
 
 
-![REST API architecture diagram 12](/diagrams/rest-api/diagram-12.png)
+![REST API architecture diagram 12](/diagrams/rest-api/diagram-12.svg)
 
 
 
@@ -3130,7 +3130,7 @@ When something goes wrong in production, logs are your only window into what hap
 
 
 
-![REST API architecture diagram 13](/diagrams/rest-api/diagram-13.png)
+![REST API architecture diagram 13](/diagrams/rest-api/diagram-13.svg)
 
 
 
@@ -3434,7 +3434,7 @@ Observability is the ability to understand what's happening inside your system b
 
 
 
-![REST API architecture diagram 14](/diagrams/rest-api/diagram-14.png)
+![REST API architecture diagram 14](/diagrams/rest-api/diagram-14.svg)
 
 
 
@@ -3758,7 +3758,7 @@ HATEOAS (Hypermedia As The Engine Of Application State) makes your API self-docu
 
 
 
-![REST API architecture diagram 15](/diagrams/rest-api/diagram-15.png)
+![REST API architecture diagram 15](/diagrams/rest-api/diagram-15.svg)
 
 
 
@@ -3921,7 +3921,7 @@ APIs evolve. Versioning allows you to make breaking changes without breaking exi
 
 
 
-![REST API architecture diagram 16](/diagrams/rest-api/diagram-16.png)
+![REST API architecture diagram 16](/diagrams/rest-api/diagram-16.svg)
 
 
 
@@ -4052,7 +4052,7 @@ Testing is not optional for production APIs. A comprehensive test suite gives yo
 
 
 
-![REST API architecture diagram 17](/diagrams/rest-api/diagram-17.png)
+![REST API architecture diagram 17](/diagrams/rest-api/diagram-17.svg)
 
 
 

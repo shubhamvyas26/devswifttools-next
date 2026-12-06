@@ -34,7 +34,7 @@ SOLID principles are five guidelines that prevent this rot. They're not Go-speci
 
 ## Core Concepts
 
-![Go blog diagram 1](/diagrams/go-blogs/solid-principles/diagram-01.png)
+![Go blog diagram 1](/diagrams/go-blogs/solid-principles/diagram-01.svg)
 
 ### What SOLID Represents
 
@@ -182,7 +182,7 @@ func main() {
 
 ## O: Open/Closed Principle
 
-![Go blog diagram 2](/diagrams/go-blogs/solid-principles/diagram-02.png)
+![Go blog diagram 2](/diagrams/go-blogs/solid-principles/diagram-02.svg)
 
 ### The Principle
 
@@ -398,7 +398,7 @@ Liskov Substitution in Go means: if your type claims to implement an interface, 
 
 ## I: Interface Segregation Principle
 
-![Go blog diagram 3](/diagrams/go-blogs/solid-principles/diagram-03.png)
+![Go blog diagram 3](/diagrams/go-blogs/solid-principles/diagram-03.svg)
 
 ### The Principle
 
@@ -524,7 +524,7 @@ type ReadWriteCloser interface { Reader; Writer; Closer }
 
 ## D: Dependency Inversion Principle
 
-![Go blog diagram 4](/diagrams/go-blogs/solid-principles/diagram-04.png)
+![Go blog diagram 4](/diagrams/go-blogs/solid-principles/diagram-04.svg)
 
 ### The Principle
 

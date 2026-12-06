@@ -34,7 +34,7 @@ The `context` package solves this problem. It provides a standard way to carry c
 
 ## Core Concepts
 
-![Go blog diagram 1](/diagrams/go-blogs/context-package/diagram-01.png)
+![Go blog diagram 1](/diagrams/go-blogs/context-package/diagram-01.svg)
 
 ### The Problem Without Context
 
@@ -76,7 +76,7 @@ Without the radio, the foreman would need to run to each worker individually. So
 
 ## Detailed Explanation: Creating Contexts
 
-![Go blog diagram 2](/diagrams/go-blogs/context-package/diagram-02.png)
+![Go blog diagram 2](/diagrams/go-blogs/context-package/diagram-02.svg)
 
 ### Root Contexts
 
@@ -223,7 +223,7 @@ func main() {
 
 ## Detailed Explanation: Context Values
 
-![Go blog diagram 3](/diagrams/go-blogs/context-package/diagram-03.png)
+![Go blog diagram 3](/diagrams/go-blogs/context-package/diagram-03.svg)
 
 ### Carrying Request-Scoped Data
 
@@ -375,7 +375,7 @@ func handler(w http.ResponseWriter, r *http.Request) {
 
 ## Best Practices
 
-![Go blog diagram 4](/diagrams/go-blogs/context-package/diagram-04.png)
+![Go blog diagram 4](/diagrams/go-blogs/context-package/diagram-04.svg)
 
 ### Always Pass Context First
 

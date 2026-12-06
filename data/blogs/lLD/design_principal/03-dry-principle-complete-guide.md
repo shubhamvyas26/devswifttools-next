@@ -44,7 +44,7 @@ Notice it says "knowledge," not just "code." DRY applies to:
 
 
 
-![Design principles diagram 1](/diagrams/design-principles/dry-principle/diagram-01.png)
+![Design principles diagram 1](/diagrams/design-principles/dry-principle/diagram-01.svg)
 
 
 
@@ -56,7 +56,7 @@ When the same logic exists in multiple places, any change requires "shotgun surg
 
 
 
-![Design principles diagram 2](/diagrams/design-principles/dry-principle/diagram-02.png)
+![Design principles diagram 2](/diagrams/design-principles/dry-principle/diagram-02.svg)
 
 
 
@@ -1072,7 +1072,7 @@ func FormatFullName(n Namer) string {
 
 
 
-![Design principles diagram 3](/diagrams/design-principles/dry-principle/diagram-03.png)
+![Design principles diagram 3](/diagrams/design-principles/dry-principle/diagram-03.svg)
 
 
 
@@ -1122,7 +1122,7 @@ func TestUserCreation_InvalidEmail(t *testing.T) {
 
 
 
-![Design principles diagram 4](/diagrams/design-principles/dry-principle/diagram-04.png)
+![Design principles diagram 4](/diagrams/design-principles/dry-principle/diagram-04.svg)
 
 
 

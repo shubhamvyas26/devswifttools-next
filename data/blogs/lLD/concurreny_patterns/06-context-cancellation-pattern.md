@@ -22,7 +22,7 @@ Go's `context` package is the standard way to handle cancellation, timeouts, and
 
 
 
-![Concurrency pattern diagram 1](/diagrams/concurrency-patterns/context-cancellation/diagram-01.png)
+![Concurrency pattern diagram 1](/diagrams/concurrency-patterns/context-cancellation/diagram-01.svg)
 
 
 
