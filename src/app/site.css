@@ -1195,6 +1195,7 @@ html.light .dst .prep-diagram .pd-dark{display:none}
   .stop-body h3{font-size:17px;font-weight:700;letter-spacing:-.015em;line-height:1.35}
   .stop[data-state="locked"] h3{color:var(--dim);font-weight:600}
   .stop-state{display:block;margin-top:2px;font:500 12px var(--mono);color:var(--dim)}
+  .stop-cats{margin-top:4px;font-size:13px;color:var(--dim);line-height:1.5}
   .stop[data-state="current"] .stop-state{color:var(--acc)}
   .stop-list{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
   .stop-list a{font-size:15px;font-weight:600;color:var(--ink);text-decoration:underline;text-decoration-color:var(--faint);text-underline-offset:4px}

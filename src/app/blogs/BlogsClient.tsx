@@ -4,6 +4,8 @@ import { useState, useMemo } from "react";
 import Link from "next/link";
 import { Footer } from "@/components/common/Footer";
 import { PageHead, PageFrame } from "@/components/common/PageHead";
+import TopicMap from "@/components/blog/TopicMap";
+import { label, topicStops } from "@/lib/blog-labels";
 
 interface BlogPost {
   slug: string;
@@ -24,8 +26,7 @@ interface BlogStructure {
   };
 }
 
-const formatName = (name: string) =>
-  name.split("_").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+const formatName = label;
 const countIn = (cats: Record<string, BlogPost[]>) => Object.values(cats).reduce((a, p) => a + p.length, 0);
 const anchor = (topic: string) => `topic-${topic.replace(/[^\w-]/g, "-")}`;
 
@@ -91,6 +92,7 @@ export default function BlogsClient({ initialBlogs }: { initialBlogs: BlogStruct
           claim="Engineering articles on Go, Node.js, distributed systems, databases and system design, written to be read end to end."
           actions={<Link className="btn btn-quiet" href="/interview#downloads">Free downloads</Link>}
         />
+        <TopicMap stops={topicStops(blogs)} />
 
         <div className="q-search">
           <label className="sr" htmlFor="hub-q">Search articles</label>
