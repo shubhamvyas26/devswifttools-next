@@ -11,6 +11,10 @@
     - choosing-a-database
     - api-design
     - async-processing
+- id: case-studies-new
+  title: Case studies
+  lessons:
+    - url-shortener
 - id: scenarios
   title: Scenarios
   lessons:
