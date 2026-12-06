@@ -38,6 +38,7 @@
     - go-concurrency
     - go-scheduler
     - goroutine-communication
+    - channel-internals
     - sync-package
     - concurrency-patterns
     - goroutine-leaks
