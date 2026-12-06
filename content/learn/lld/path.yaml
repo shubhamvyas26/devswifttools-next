@@ -38,6 +38,7 @@
     - splitwise
     - elevator
     - library-management
+    - logger
 - id: concurrency
   title: Concurrency in designs
   lessons:
