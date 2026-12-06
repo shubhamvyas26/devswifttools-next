@@ -3,7 +3,7 @@ title: Two Sum
 summary: >-
   Find the two numbers in a list that add up to a target and return where they
   are, three ways, from trying every pair to remembering what you have seen.
-status: draft
+status: published
 updated: '2026-12-06'
 level: intermediate
 ---
@@ -19,11 +19,11 @@ You can't use the same number twice. In `[3, 2, 4]` with `target = 6`, the 3 at 
 
 The list holds between 2 and 10,000 numbers, so there are always at least two to pair up.
 
-Each number and the target are between -1,000,000,000 and 1,000,000,000, so numbers and the target can be negative or zero. None of the approaches below cares about the sign. The largest possible sum is 2,000,000,000, which still fits in the 32-bit `int` that Java and C++ use, whose largest value is 2,147,483,647. Go's `int` is 64 bits on today's computers, so it has even more room. So the sums in the code below can't overflow, meaning they never grow past what the variable can hold and wrap around to a wrong value.
+Each number and the target are between -1,000,000,000 and 1,000,000,000, so numbers and the target can be negative or zero. None of the approaches below cares about the sign. The largest possible sum is 2,000,000,000, which still fits in the 32-bit `int` that Java use, whose largest value is 2,147,483,647. Go's `int` is 64 bits on today's computers, so it has even more room. So the sums in the code below can't overflow, meaning they never grow past what the variable can hold and wrap around to a wrong value.
 
 The problem promises exactly one answer. We never have to choose between two valid pairs, and we never have to handle "no answer", although the code returns an empty list in that case anyway so that every path through it returns something.
 
-Trying every pair of 10,000 numbers is about 50 million sums. That finishes in well under a second in C++ or Java, but takes several seconds in Python, so it is worth finding something better.
+Trying every pair of 10,000 numbers is about 50 million sums. That finishes in well under a second in Java, but takes several seconds in Python, so it is worth finding something better.
 
 ## Approach 1: Try every pair
 
@@ -177,7 +177,7 @@ Line 4 adds the two numbers and compares the sum with `target`. Line 5 returns b
 
 Line 6 is reached only if no pair works, which the problem says never happens. It is there so the function always returns a list.
 
-The other languages follow the same steps. Java returns a new `int[]` and C++ a `vector<int>`. The Go version returns `nil` when nothing is found, which is Go's empty slice.
+The other languages follow the same steps. The Go version returns `nil` when nothing is found, which is Go's empty slice.
 
 ### Why it's correct
 
@@ -426,7 +426,7 @@ Go back to the coins, but this time they arrive one at a time on a conveyor belt
 
 Every coin asks the same question about its own partner. When the 5-cent coin at position 4 arrives, its partner is 8 - 5 = 3, and your notes say a 3-cent coin came at position 0. That's the pair.
 
-The notes are a hash map, a structure that stores pairs of a key and a value and finds the value for a key quickly, without searching. Here the key is a number and the value is the position where we saw it. [Hash maps and sets](/interview/dsa/hash-maps-and-sets) explains how a hash map finds a key without searching. What matters here is that "have I seen this number?" takes about the same time however many numbers the map holds.
+The notes are a hash map, a structure that stores pairs of a key and a value and finds the value for a key quickly, without searching. Here the key is a number and the value is the position where we saw it. [Hash maps and sets](/learn/dsa/hash-maps-and-sets) explains how a hash map finds a key without searching. What matters here is that "have I seen this number?" takes about the same time however many numbers the map holds.
 
 ### Algorithm
 
@@ -571,13 +571,11 @@ At position 4 the number is 5, and it needs 8 - 5 = 3. This time 3 is in `seen`,
 | 3 | 11 | -3 | no | 3 → 0, 8 → 1, 2 → 2, 11 → 3 |
 | 4 | 5 | 3 | yes, at 0 | return `[0, 4]` |
 
-In the player, the map is drawn with its keys in increasing order to make it easier to read.
-
 ### How the code works
 
 Line numbers are from the Python tab.
 
-Line 2 creates the empty map. Java uses a `HashMap`, C++ an `unordered_map`, JavaScript a `Map` and Go a `map[int]int`.
+Line 2 creates the empty map. Java uses a `HashMap`, JavaScript a `Map` and Go a `map[int]int`.
 
 Line 3 walks along the positions. Line 4 works out the partner the current number needs.
 
@@ -589,7 +587,7 @@ If a number appears twice, line 7 overwrites its position with the newer one. Th
 
 Line 8 is reached only if no number found its partner, which the problem says never happens.
 
-The other languages follow the same steps. Java uses `containsKey` and `get`. C++ uses `find`, which returns `seen.end()` when the key is missing, and it avoids `seen[need]` for the check, because `[]` on a missing key would add it to the map. Go reads `j, ok := seen[need]`, where `ok` says whether the key was there, because a plain `seen[need]` returns 0 for a missing key, and 0 is also a real position.
+The other languages follow the same steps. Java uses `containsKey` and `get`. Go reads `j, ok := seen[need]`, where `ok` says whether the key was there, because a plain `seen[need]` returns 0 for a missing key, and 0 is also a real position.
 
 ### Why it's correct
 
@@ -621,3 +619,10 @@ Use the hash map. It reads the list once, and it is the answer interviewers expe
 | Sort, then walk in from both ends | O(n log n) | O(n) | lists that are already sorted |
 | Remember what you have seen | O(n) on average | O(n) | the answer to give |
 
+## Questions interviewers ask
+
+- **What's the optimal solution?** One pass with a map from value to index: O(n) time, O(n) space.
+- **Why check the map before inserting the current number?** So a number can't pair with itself.
+- **What if the array is sorted?** Two pointers from both ends: O(n) time, O(1) space.
+- **How does this extend to 3Sum?** Sort, fix one number, and run two pointers on the rest: O(n²).
+- **What if there are many valid pairs?** Return all of them, skipping duplicates, or count them with the map.

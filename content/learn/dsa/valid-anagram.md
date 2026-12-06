@@ -3,7 +3,7 @@ title: Valid Anagram
 summary: >-
   Decide whether two words use exactly the same letters, two ways, by sorting
   the letters or by counting them in a hash map.
-status: draft
+status: published
 updated: '2026-12-06'
 level: intermediate
 ---
@@ -170,7 +170,7 @@ Line 4 sorts the letters of `s`. `sorted(s)` takes a string and gives back a new
 
 Line 6 compares the two lists. `==` on two lists checks that they have the same length and the same item at every position, so it is a letter-by-letter comparison done for us.
 
-The other languages follow the same steps, but each has to turn the string into something it can sort. Strings can't be changed in Java, JavaScript and Go, so the code copies the letters out first: Java with `toCharArray()`, JavaScript by spreading the string into a list with `[...s]` and Go by converting it to a byte slice with `[]byte(s)`. C++ strings can be changed, and the C++ version takes `s` and `t` by value, which gives the function its own copies, so it sorts those in place.
+The other languages follow the same steps, but each has to turn the string into something it can sort. Strings can't be changed in Java, JavaScript and Go, so the code copies the letters out first: Java with `toCharArray()`, JavaScript by spreading the string into a list with `[...s]` and Go by converting it to a byte slice with `[]byte(s)`.
 
 ### Why it's correct
 
@@ -196,7 +196,7 @@ Sorting does more than this question needs. It puts every letter in its exact pl
 
 Go back to the tiles. Instead of sorting, take a sheet of paper and make a tally for the first word: three marks next to a, one next to g, and so on. Then go through the second word and cross off one mark for each of its letters. If you ever need to cross off a mark that isn't there, the second word has a letter the first one ran out of. If every letter of the second word finds a mark, and the two words were the same length, every mark gets crossed off and the words are anagrams.
 
-The tally sheet in code is a hash map, a structure that stores pairs of a key and a value and finds the value for a key quickly without searching. Here the key is a letter and the value is how many of that letter are still unused. [Hash maps and sets](/interview/dsa/hash-maps-and-sets) explains how a hash map works and walks through counting words with one.
+The tally sheet in code is a hash map, a structure that stores pairs of a key and a value and finds the value for a key quickly without searching. Here the key is a letter and the value is how many of that letter are still unused. [Hash maps and sets](/learn/dsa/hash-maps-and-sets) explains how a hash map works and walks through counting words with one.
 
 ### Algorithm
 
@@ -383,7 +383,7 @@ Line 12 uses up one copy by taking 1 away from the count.
 
 Line 13 is reached only if every letter of `t` found a copy, so the words are anagrams.
 
-The other languages follow the same steps. Java uses `getOrDefault(c, 0)` and JavaScript `count.get(c) ?? 0` for "the count, or 0 if there isn't one". In C++ and Go, `count[c]++` creates a count of 0 the first time it meets a new letter and then adds 1. For the check on `t`, the C++ version uses `find`, because `count[c]` on a missing letter would quietly add it to the map. In Go, reading a missing key gives 0, so `count[c] == 0` covers both cases.
+The other languages follow the same steps. Java uses `getOrDefault(c, 0)` and JavaScript `count.get(c) ?? 0` for "the count, or 0 if there isn't one". In Go, `count[c]++` creates a count of 0 the first time it meets a new letter and then adds 1. In Go, reading a missing key gives 0, so `count[c] == 0` covers both cases.
 
 ### Why it's correct
 
@@ -405,7 +405,7 @@ The extra space is O(1), meaning it doesn't grow with the length of the words. T
 
 This is as fast as the problem allows. Any method has to read every letter of both words, because changing even one letter can turn an anagram into a non-anagram. So O(n) time can't be beaten.
 
-Since there are only 26 letters, you could also use a list of 26 counters instead of a map, with a in slot 0, b in slot 1 and so on. It does the same job a little faster in practice, because finding a slot needs no hashing. [Group Anagrams](/interview/dsa/group-anagrams), later in this chapter, uses exactly such a list of 26 counts as a label for each word. The map has a different strength: it works for any characters, not only a to z, which matters if an interviewer asks about text in other languages or with emoji. Then reading by position needs care. In Python, `s[i]` is a whole Unicode code point, the number Unicode gives each character. In Java and JavaScript, `s.charAt(i)` and `s[i]` give one 16-bit piece of the text. In C++ and Go, `s[i]` gives one byte. Some code points, including many emoji, take two or more of those pieces. Those versions would have to read code points instead, for example with Go's `range` or JavaScript's `for...of`. Even then, one emoji you see on screen can be several code points joined together, so "same letters" needs a clear definition before you start.
+Since there are only 26 letters, you could also use a list of 26 counters instead of a map, with a in slot 0, b in slot 1 and so on. It does the same job a little faster in practice, because finding a slot needs no hashing. [Group Anagrams](/learn/dsa/group-anagrams), later in this chapter, uses exactly such a list of 26 counts as a label for each word. The map has a different strength: it works for any characters, not only a to z, which matters if an interviewer asks about text in other languages or with emoji. Then reading by position needs care. In Python, `s[i]` is a whole Unicode code point, the number Unicode gives each character. In Java and JavaScript, `s.charAt(i)` and `s[i]` give one 16-bit piece of the text. In Go, `s[i]` gives one byte. Some code points, including many emoji, take two or more of those pieces. Those versions would have to read code points instead, for example with Go's `range` or JavaScript's `for...of`. Even then, one emoji you see on screen can be several code points joined together, so "same letters" needs a clear definition before you start.
 
 ## Which one to use
 
@@ -416,3 +416,10 @@ Counting is the answer to give. It reads each letter once and needs a map of at 
 | Sort the letters | O(n log n) | O(n) | a short, clear first answer |
 | Count the letters | O(n) | O(1), at most 26 entries | the answer to give |
 
+## Questions interviewers ask
+
+- **What's the optimal approach?** Count letters with a map or a 26-slot array: O(n) time.
+- **Why check lengths first?** Different lengths can never be anagrams, and it lets one pass decide.
+- **What about Unicode input?** Use a map keyed by code point (or grapheme), not a 26-slot array.
+- **Sorting or counting?** Sorting is O(n log n) and simple; counting is O(n).
+- **How would you find all anagrams of p in s?** A sliding window of length |p| with letter counts.

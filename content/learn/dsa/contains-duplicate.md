@@ -3,7 +3,7 @@ title: Contains Duplicate
 summary: >-
   Find out whether any number appears twice in a list, three ways, from
   comparing every pair to remembering what you have already seen.
-status: draft
+status: published
 updated: '2026-12-06'
 level: intermediate
 ---
@@ -189,7 +189,7 @@ A number that appears three or more times, as in `[1, 1, 1, 3]`, is found by the
 
 ### Complexity
 
-Let `n` be the length of the list. The first number is compared with `n - 1` others, the second with `n - 2`, and so on, which adds up to n · (n - 1) / 2 comparisons when there is no duplicate. That is the handshake count from [Big-O in plain words](/interview/dsa/big-o-in-plain-words), and it grows like n², so the time is O(n²). For 100,000 numbers that is 4,999,950,000 comparisons.
+Let `n` be the length of the list. The first number is compared with `n - 1` others, the second with `n - 2`, and so on, which adds up to n · (n - 1) / 2 comparisons when there is no duplicate. That is the handshake count from [Big-O in plain words](/learn/dsa/big-o-in-plain-words), and it grows like n², so the time is O(n²). For 100,000 numbers that is 4,999,950,000 comparisons.
 
 The extra space is O(1), meaning it stays the same whatever the size of the list: the code keeps only the two positions `i` and `j`.
 
@@ -346,7 +346,7 @@ The scan made 2 comparisons. The sort did more work than that before the scan be
 
 Line numbers are from the Python tab.
 
-Line 2 sorts. `sorted(nums)` builds a new sorted list and leaves the caller's list as it was. The name `nums` now points to the new list, but the list the caller passed in is untouched. Changing a list you were handed can surprise whoever called the function, so the other languages make a copy too: Java uses `clone()`, JavaScript copies with `[...nums]` and Go with `append([]int(nil), nums...)`. The C++ version takes the list by value, which means the function receives its own copy, so sorting it in place is safe.
+Line 2 sorts. `sorted(nums)` builds a new sorted list and leaves the caller's list as it was. The name `nums` now points to the new list, but the list the caller passed in is untouched. Changing a list you were handed can surprise whoever called the function, so the other languages make a copy too: Java uses `clone()`, JavaScript copies with `[...nums]` and Go with `append([]int(nil), nums...)`.
 
 Line 3 starts `i` at 1, not 0. The number at position 0 has no number before it, so there is nothing to compare it with.
 
@@ -380,7 +380,7 @@ This is much faster than comparing every pair, but it still does more than the q
 
 Think of a guard at the door of a party with a guest list where each guest is allowed in once. The guard doesn't compare each new arrival with every earlier one. He keeps a notebook. When someone arrives, he checks the notebook for their name. If it's there, this person has already come in, and that's a repeat. If it isn't, he writes the name down and lets them in.
 
-The code keeps the same kind of notebook for numbers. The notebook is a set, a collection that stores each value at most once and can tell you very quickly whether a value is in it. A set finds a value by turning it into a slot number instead of searching, which [Hash maps and sets](/interview/dsa/hash-maps-and-sets) explains from the start. What matters here is that adding a number and checking for a number each take about the same time however many numbers the set holds.
+The code keeps the same kind of notebook for numbers. The notebook is a set, a collection that stores each value at most once and can tell you very quickly whether a value is in it. A set finds a value by turning it into a slot number instead of searching, which [Hash maps and sets](/learn/dsa/hash-maps-and-sets) explains from the start. What matters here is that adding a number and checking for a number each take about the same time however many numbers the set holds.
 
 ### Algorithm
 
@@ -527,9 +527,9 @@ The set is shown in increasing order to make it easy to read. A real set keeps n
 
 Line numbers are from the Python tab.
 
-Line 2 creates the empty set. Java uses a `HashSet`, C++ an `unordered_set` and JavaScript a `Set`. Go has no set type of its own, so the Go version uses a map from each number to `true`. Reading a key that isn't in a Go map gives back `false`, so `seen[x]` answers "have we seen `x`?" directly.
+Line 2 creates the empty set. Java uses a `HashSet` and JavaScript a `Set`. Go has no set type of its own, so the Go version uses a map from each number to `true`. Reading a key that isn't in a Go map gives back `false`, so `seen[x]` answers "have we seen `x`?" directly.
 
-Line 3 moves `i` along the positions of the list, and line 4 reads the number at position `i` into `x`. The answer doesn't need the position, but keeping it lets the player show which copy of a number is being read.
+Line 3 moves `i` along the positions of the list, and line 4 reads the number at position `i` into `x`.
 
 Line 5 checks whether `x` is already in the set. On a set this check is a lookup, not a search through every number, which is the whole point of using one.
 
@@ -567,3 +567,10 @@ Use the set. It reads each number once and stops at the first repeat. If an inte
 | Sort, then check neighbours | O(n log n) | O(n) for the copy | when memory is tight and the list may be reordered |
 | Remember what you have seen | O(n) on average | O(n) | the answer to give |
 
+## Questions interviewers ask
+
+- **What's the optimal time and space?** O(n) time and O(n) space with a hash set.
+- **How would you do it in O(1) extra space?** Sort in place and compare neighbours: O(n log n) time.
+- **What if values are in a small range like 0..100?** Use a boolean array indexed by value instead of a set.
+- **Contains Duplicate II: a repeat within k positions?** Keep a set of the last k values as a sliding window.
+- **What if the data doesn't fit in memory?** Sort externally or hash-partition into files, then check each part.

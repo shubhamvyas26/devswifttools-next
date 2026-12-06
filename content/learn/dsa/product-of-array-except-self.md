@@ -4,7 +4,7 @@ summary: >-
   For every position in a list, multiply all the other numbers together without
   dividing, first the slow way, then with products from the left and the right,
   then with one list and one running number.
-status: draft
+status: published
 updated: '2026-12-06'
 level: intermediate
 ---
@@ -14,7 +14,7 @@ You are given a list of whole numbers, `nums`. Build a new list, `answer`, of th
 
 Take `nums = [2, 3, 4, 5]`. For position 0 we leave out the 2 and multiply the rest: 3 × 4 × 5 = 60. For position 1 we leave out the 3: 2 × 4 × 5 = 40. For position 2 we leave out the 4: 2 × 3 × 5 = 30. For position 3 we leave out the 5: 2 × 3 × 4 = 24. So the answer is `[60, 40, 30, 24]`.
 
-The problem adds two rules. You may not use division, and the solution should run in O(n) time, which means the work grows in step with the length of the list. [Big O in plain words](/interview/dsa/big-o-in-plain-words) explains this notation if it is new to you.
+The problem adds two rules. You may not use division, and the solution should run in O(n) time, which means the work grows in step with the length of the list. [Big O in plain words](/learn/dsa/big-o-in-plain-words) explains this notation if it is new to you.
 
 ### What the limits tell us
 
@@ -24,7 +24,7 @@ Each number is between −30 and 30. Zero is allowed, and so are negative number
 
 The problem also promises that the product of any prefix or suffix of `nums` fits in a 32-bit integer. A prefix is a run of numbers taken from the start of the list, like `[2, 3]`. A suffix is a run taken from the end, like `[4, 5]`. A 32-bit integer holds whole numbers from −2,147,483,648 to 2,147,483,647, about 2 billion either way. Every answer fits too, since the problem asks for the answers as 32-bit integers.
 
-This promise matters because the five languages behave differently when a number gets too big. Python's whole numbers grow as large as they need to, so they never overflow. Java's `int` is 32 bits and silently wraps around: one more than the largest `int` becomes the most negative one. In C++, overflowing an `int` is undefined behaviour, which means the language makes no promise at all about what the program does next. JavaScript stores every number as a 64-bit floating-point value, which holds whole numbers exactly up to about 9 × 10¹⁵. Go's `int` is 64 bits on today's 64-bit machines. The promise only covers prefix products, suffix products and the answers, so the code below is written so that every product it builds is one of those three. Then none of the problems above can happen. This rules out some code that looks just as natural, as the first approach shows.
+This promise matters because the four languages behave differently when a number gets too big. Python's whole numbers grow as large as they need to, so they never overflow. Java's `int` is 32 bits and silently wraps around: one more than the largest `int` becomes the most negative one. JavaScript stores every number as a 64-bit floating-point value, which holds whole numbers exactly up to about 9 × 10¹⁵. Go's `int` is 64 bits on today's 64-bit machines. The promise only covers prefix products, suffix products and the answers, so the code below is written so that every product it builds is one of those three. Then none of the problems above can happen. This rules out some code that looks just as natural, as the first approach shows.
 
 Finally, 100,000 numbers is a lot. An approach that does about n × n steps would make 10 billion multiplications here, so we need something that goes along the list only a few times.
 
@@ -32,7 +32,7 @@ Finally, 100,000 numbers is a lot. An approach that does about n × n steps woul
 
 The first idea most people have is to multiply everything once and then divide. For `[2, 3, 4, 5]` the total is 120, and 120 ÷ 2 = 60, 120 ÷ 3 = 40, 120 ÷ 4 = 30, 120 ÷ 5 = 24. That is the right answer, in one pass over the list. The problem forbids division to make you find the idea in the approaches below, the one that splits each answer into a left part and a right part. The same idea comes back in other problems. Trapping Rain Water needs the tallest bar to the left and to the right of each position, and range sum queries add up any stretch of a list using running totals from the start. So the rule is there to make you learn it.
 
-Division also has a real flaw: zeros. Take `[1, 2, 0, 4]`. The total is 0. For positions 0, 1 and 3, dividing gives 0, which happens to be right, because the zero is among the other numbers. For position 2, the zero's own position, you would compute 0 ÷ 0. The true answer there is 1 × 2 × 4 = 8, but 0 ÷ 0 has no answer at all. Python raises a `ZeroDivisionError`, Java throws an `ArithmeticException`, Go stops the program with a panic, C++ is undefined behaviour again, and JavaScript quietly gives `NaN`, which means "not a number".
+Division also has a real flaw: zeros. Take `[1, 2, 0, 4]`. The total is 0. For positions 0, 1 and 3, dividing gives 0, which happens to be right, because the zero is among the other numbers. For position 2, the zero's own position, you would compute 0 ÷ 0. The true answer there is 1 × 2 × 4 = 8, but 0 ÷ 0 has no answer at all.
 
 With two zeros, like `[0, 4, 0]`, every answer contains at least one zero, so every answer is 0. The total is 0 again, and the two zero positions would again try 0 ÷ 0. You can patch all this by counting the zeros and multiplying only the non-zero numbers, then handling no zeros, one zero and two or more zeros as three separate cases. That works, but it is three special cases where the approaches below need none, and the rule forbids it anyway.
 
@@ -44,7 +44,7 @@ Imagine four friends standing in a line, each holding a card: 2, 3, 4 and 5. To 
 
 That is all this approach does. For each position, multiply everything before it, then everything after it, and multiply the two results.
 
-The order of the walking matters, even though multiplication doesn't care about order. Walking from the front up to her, every product you hold is the product of a prefix, and walking from the back toward her, every product is the product of a suffix. The problem promises both of those fit in 32 bits. The more obvious way, one walk from the front to the back that skips her card, can break that promise. Take a valid list with a zero at each end and 209 thirties in between, `[0, 30, 30, …, 30, 0]`. Every prefix and suffix product is 0 and every answer is 0, so the input is allowed. But for position 0 that single walk skips the first zero and multiplies 30 × 30 × 30 and so on before it ever meets the second zero. Seven thirties already pass the 32-bit limit. Java and Go would wrap around and still end with 0, since the last step multiplies by the zero, C++ would hit undefined behaviour, and JavaScript would reach infinity, and infinity × 0 is `NaN`. Stopping once the product hits 0 doesn't help, because the damage happens before the second zero is reached.
+The order of the walking matters, even though multiplication doesn't care about order. Walking from the front up to her, every product you hold is the product of a prefix, and walking from the back toward her, every product is the product of a suffix. The problem promises both of those fit in 32 bits. The more obvious way, one walk from the front to the back that skips her card, can break that promise. Take a valid list with a zero at each end and 209 thirties in between, `[0, 30, 30, …, 30, 0]`. Every prefix and suffix product is 0 and every answer is 0, so the input is allowed. But for position 0 that single walk skips the first zero and multiplies 30 × 30 × 30 and so on before it ever meets the second zero. Seven thirties already pass the 32-bit limit. Stopping once the product hits 0 doesn't help, because the damage happens before the second zero is reached.
 
 ### Algorithm
 
@@ -241,7 +241,7 @@ Lines 8 to 10 do the same for the numbers after `i`, walking from the end. `rang
 
 Line 11 multiplies the two parts and adds the result to the end of `answer`. Line 12 returns it once every position has had its turn.
 
-The other languages follow the same steps. Java makes `answer` as an array of `n` places up front and writes `answer[i] = before * after`, because Java arrays can't grow. C++ adds to a `vector` with `push_back`, JavaScript with `push`, and Go with `append`.
+The other languages follow the same steps. Java makes `answer` as an array of `n` places up front and writes `answer[i] = before * after`, because Java arrays can't grow.
 
 ### Why it's correct
 
@@ -255,7 +255,7 @@ With only two numbers, like `[3, 7]`, each answer is just the other number: `[7,
 
 Negative numbers just flip signs. `[-2, 3, -4]` gives 3 × −4 = −12, −2 × −4 = 8 and −2 × 3 = −6.
 
-One JavaScript detail: −1 × 0 in JavaScript is −0, a zero with a minus sign. For `[-1, 1, 0, -3, 3]` the answers at positions 0 and 3 come out as −0. It is equal to 0 (`-0 === 0` is `true`) and most ways of printing it show 0, but `console.log` shows `-0`. The other four languages use whole-number types, which have only one zero. This is true of all three approaches.
+One JavaScript detail: −1 × 0 in JavaScript is −0, a zero with a minus sign. For `[-1, 1, 0, -3, 3]` the answers at positions 0 and 3 come out as −0. It is equal to 0 (`-0 === 0` is `true`) and most ways of printing it show 0, but `console.log` shows `-0`. The other three languages use whole-number types, which have only one zero. This is true of all three approaches.
 
 ### Complexity
 
@@ -471,7 +471,7 @@ Lines 6 to 8 are the mirror image. `range(n - 2, -1, -1)` counts down from `n - 
 
 Line 9 makes `answer` with `n` places, and lines 10 and 11 fill each place with `left[i] * right[i]`. Line 12 returns it.
 
-The other languages follow the same steps. C++ makes a list of ones with `vector<int> left(n, 1)` and JavaScript with `new Array(n).fill(1)`. Java's `new int[n]` and Go's `make([]int, n)` start every place at 0, so those versions set `left[0] = 1` and `right[n - 1] = 1` by hand. Only those two places need it, because every other place is overwritten.
+The other languages follow the same steps. Java's `new int[n]` and Go's `make([]int, n)` start every place at 0, so those versions set `left[0] = 1` and `right[n - 1] = 1` by hand. Only those two places need it, because every other place is overwritten.
 
 ### Why it's correct
 
@@ -706,3 +706,10 @@ The last approach is the one to give in an interview: O(n) time and no extra lis
 | Left and right lists | O(n) | O(n) | explaining the idea |
 | One answer list, one running number | O(n) | O(1) | the answer to give |
 
+## Questions interviewers ask
+
+- **How do you solve it without division?** Multiply prefix products by suffix products.
+- **How do you get O(1) extra space?** Store prefixes in the output array, then multiply by a running suffix product.
+- **Why avoid division?** Zeros break it, and the problem forbids it.
+- **How do zeros affect the answer?** One zero makes all but its position 0; two zeros make everything 0.
+- **Where else do prefix products or sums help?** Range sum queries, running totals and subarray sums.

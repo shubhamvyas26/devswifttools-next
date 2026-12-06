@@ -3,7 +3,7 @@ title: Longest Common Prefix
 summary: >-
   Find the longest run of letters that every word in a list starts with, three
   ways, from a finger sliding down a column to divide and conquer.
-status: draft
+status: published
 updated: '2026-12-06'
 level: intermediate
 ---
@@ -197,7 +197,7 @@ Line 8 returns `first[:i]`, the ruler's letters before position `i`. Position `i
 
 Line 9 is reached only when the loop on line 3 finished without returning. That means every column of the ruler matched in every word, so the whole first word is the answer.
 
-The other four languages follow the same steps. Java uses `charAt(i)` and `substring(0, i)`, C++ uses `substr(0, i)`, JavaScript uses `slice(0, i)` and Go slices with `first[:i]`. Each keeps the length check before the letter check for the same reason.
+The other three languages follow the same steps. Java uses `charAt(i)` and `substring(0, i)`, JavaScript uses `slice(0, i)` and Go slices with `first[:i]`. Each keeps the length check before the letter check for the same reason.
 
 ### Why it's correct
 
@@ -373,7 +373,7 @@ Notice that "flow" was never compared letter by letter with anything after the s
 
 Line numbers are from the Python tab.
 
-Line 2 sorts the words. Python's `sorted` builds a new sorted list and leaves the caller's list alone, which is polite: a function that quietly reorders the list it was handed can surprise whoever called it. The Java, JavaScript and Go versions copy the list before sorting for the same reason. The C++ version receives its own copy of the list, so sorting it in place is safe.
+Line 2 sorts the words. Python's `sorted` builds a new sorted list and leaves the caller's list alone, which is polite: a function that quietly reorders the list it was handed can surprise whoever called it. The Java, JavaScript and Go versions copy the list before sorting for the same reason.
 
 Line 3 picks the two ends of the sorted list. `strs[-1]` is Python's way of saying "the last item".
 
@@ -403,9 +403,9 @@ When the first letters differ, as in `["dog", "racecar", "car"]`, the sorted lis
 
 Let `n` be the number of words and `L` the length of the longest word. Sorting needs about n · log₂ n comparisons, where log₂ n is how many times you can halve n before you reach 1, and comparing two words can read up to `L` letters, so sorting costs O(L · n · log n). The final comparison of two words is at most `L` more steps, which is small next to the sort. For 200 words of 200 letters, log₂ 200 is about 8, so the sort can read up to about 200 × 8 × 200 = 320,000 letters, against at most 40,000 for the vertical scan.
 
-The extra space is O(n) for the sorted copy of the list. In Python, Java, JavaScript and Go that copy holds references, small pointers that say where each word lives in memory, not copies of the letters. The C++ version receives the list by value, so it copies every word and needs O(S) extra space, where S is the total number of letters.
+The extra space is O(n) for the sorted copy of the list. In Python, Java, JavaScript and Go that copy holds references, small pointers that say where each word lives in memory, not copies of the letters.
 
-So this approach is slower than the vertical scan and uses more memory. Its value is the idea. Once words are sorted, words with the same beginning sit next to each other, and the two ends of the list tell you about everything in between. The same trick shows up in [Group Anagrams](/interview/dsa/group-anagrams), later in this chapter, where sorting the letters of each word makes words like "eat" and "tea" look the same.
+So this approach is slower than the vertical scan and uses more memory. Its value is the idea. Once words are sorted, words with the same beginning sit next to each other, and the two ends of the list tell you about everything in between. The same trick shows up in [Group Anagrams](/learn/dsa/group-anagrams), later in this chapter, where sorting the letters of each word makes words like "eat" and "tea" look the same.
 
 ## Approach 3: Divide and conquer
 
@@ -565,8 +565,6 @@ Back in the first call, the left half gave "flower" and the right half gave "fl"
 | ["flow", "flight"] | "flow" | "flight" | "fl" |
 | ["flower", "flow", "flight"] | "flower" | "fl" | "fl" |
 
-In the player, the list in the drawing is the list of whichever call is running at that step, so you can watch it shrink as the calls go deeper and grow again as they return.
-
 ### How the code works
 
 Line numbers are from the Python tab.
@@ -581,7 +579,7 @@ Lines 7 to 9 compare the two answers. This is the same counting loop as in the s
 
 Line 10 returns the shared part. That is the prefix for the whole list this call was given.
 
-The Java version copies each half into a new array of references, like Python's slices do. The C++ version builds a new vector for each half, which copies the words themselves, letters and all. Go's `strs[:mid]` makes a view of the same list without copying, which is a small saving the other languages don't get for free.
+The Java version copies each half into a new array of references, like Python's slices do. Go's `strs[:mid]` makes a view of the same list without copying, which is a small saving the other languages don't get for free.
 
 ### Why it's correct
 
@@ -615,3 +613,10 @@ The vertical scan is the one to write in an interview. It reads only the letters
 | Sort, then compare two | O(L · n · log n) | O(n) | showing what sorted order buys you |
 | Divide and conquer | O(S + n · log n) | O(n + L · log n) | practising split, solve and combine |
 
+## Questions interviewers ask
+
+- **What's the simplest efficient approach?** Compare characters column by column across all words: O(S), S the total letters.
+- **Why does sorting help?** After sorting, only the first and last words need comparing.
+- **How would you speed up many prefix queries?** Build a trie of the words.
+- **What's the answer for an empty list or an empty word?** An empty string.
+- **Can you binary search on the prefix length?** Yes: check whether all words share a prefix of length mid; O(S log m).

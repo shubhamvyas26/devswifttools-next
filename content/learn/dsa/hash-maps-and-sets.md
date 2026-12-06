@@ -3,7 +3,7 @@ title: Hash maps and sets
 summary: >-
   How a hash map finds a value by its name without searching, what a set is for,
   and why trading a little memory for speed solves so many interview problems.
-status: draft
+status: published
 updated: '2026-12-06'
 level: intermediate
 ---
@@ -11,13 +11,13 @@ level: intermediate
 
 Picture a cloakroom at a theatre with 8 hooks, numbered 0 to 7. When you hand in your coat, the attendant doesn't hang it on any free hook and write it down somewhere. She uses a rule that turns your name into a hook number, and hangs the coat there. When you come back and say your name, she uses the same rule, gets the same hook number, and walks straight to your coat. She never looks along the hooks one by one.
 
-A hash map is that cloakroom. It stores pairs: a key, which is the thing you look up by, like your name, and a value, the thing you want back, like your coat. Give it a key and it hands back the value, and on average it does this in a fixed number of steps, however many pairs it holds. Python calls it a `dict`, Java a `HashMap`, C++ an `unordered_map`, JavaScript a `Map` and Go a `map`.
+A hash map is that cloakroom. It stores pairs: a key, which is the thing you look up by, like your name, and a value, the thing you want back, like your coat. Give it a key and it hands back the value, and on average it does this in a fixed number of steps, however many pairs it holds. Python calls it a `dict`, Java a `HashMap`, JavaScript a `Map` and Go a `map`.
 
-A list can't do this. If you keep names and coats in a list, finding a name means checking the items one by one, which is O(n): the work grows with the number of items. A hash map finds it in O(1) on average: the work stays about the same at any size. ([Big-O in plain words](/interview/dsa/big-o-in-plain-words), the first page of this stop, explains these terms from the start.)
+A list can't do this. If you keep names and coats in a list, finding a name means checking the items one by one, which is O(n): the work grows with the number of items. A hash map finds it in O(1) on average: the work stays about the same at any size. ([Big-O in plain words](/learn/dsa/big-o-in-plain-words), the first page of this stop, explains these terms from the start.)
 
 ## The rule is called a hash function
 
-The rule that turns a key into a number is called a hash function, and the number it gives is the key's hash. Inside, a hash map is an array, a row of numbered slots, and the hash tells it which slot to use. ([Arrays and strings](/interview/dsa/arrays-and-strings), the page before this one, explains why jumping to a numbered slot is instant.)
+The rule that turns a key into a number is called a hash function, and the number it gives is the key's hash. Inside, a hash map is an array, a row of numbered slots, and the hash tells it which slot to use. ([Arrays and strings](/learn/dsa/arrays-and-strings), the page before this one, explains why jumping to a numbered slot is instant.)
 
 Let's build a tiny hash function by hand so you can see it work. Give each letter its place in the alphabet, a = 1, b = 2, up to z = 26, and add up the letters of the key. That sum can be any size, but we only have 8 slots, so we divide by 8 and keep the remainder. Keeping the remainder is called taking the number "mod 8", and it always gives a number from 0 to 7.
 
@@ -29,7 +29,7 @@ For "cat", c is 3, a is 1 and t is 20, so the sum is 24. 24 divided by 8 is 3 wi
 
 Now add "act". Its letters are the same as those of "cat", so its sum is also 24, and it also wants slot 0. Two different keys getting the same slot is called a collision.
 
-Collisions can't be avoided completely, since there are endless possible keys and only so many slots. So each slot holds a short list of the pairs that landed there. To look up "act", the map goes to slot 0 and checks the two or so keys in that short list until it finds the one that matches exactly. That check is quick as long as the lists stay short. This is how Java and C++ do it. Python's `dict` and Go's `map` instead put the second key in another free slot chosen by a fixed rule, and a lookup follows the same rule, but the idea is the same: only a few keys in one small area are ever checked.
+Collisions can't be avoided completely, since there are endless possible keys and only so many slots. So each slot holds a short list of the pairs that landed there. To look up "act", the map goes to slot 0 and checks the two or so keys in that short list until it finds the one that matches exactly. That check is quick as long as the lists stay short. This is how Java do it. Python's `dict` and Go's `map` instead put the second key in another free slot chosen by a fixed rule, and a lookup follows the same rule, but the idea is the same: only a few keys in one small area are ever checked.
 
 Our letter-sum rule is a poor one, because every rearrangement of the same letters collides. The hash functions built into real languages mix the letters and their positions together, so "cat" and "act" get very different hashes and keys spread evenly over the slots.
 
@@ -153,11 +153,11 @@ Here is the map after each word. The first three words are new, so each gets a c
 
 The loop looks at each of the `n` words once, and each lookup and update is O(1) on average, so counting takes O(n) time. The map holds at most one entry per different word, so the extra space is O(n) in the worst case, when every word is different.
 
-Each language has its own way of saying "the counter, or 0 if there isn't one yet". Python uses `counts.get(w, 0)`, Java `getOrDefault(w, 0)` and JavaScript `counts.get(w) ?? 0`, where `??` means "use the right side if the left is missing". In C++, `counts[w]` creates a counter of 0 the first time it sees a new word, and in Go, reading a missing key gives 0, so both can just write `counts[w]++`. Python also has a ready-made counter, `collections.Counter`, that does this whole job in one line.
+Each language has its own way of saying "the counter, or 0 if there isn't one yet". Python uses `counts.get(w, 0)`, Java `getOrDefault(w, 0)` and JavaScript `counts.get(w) ?? 0`, where `??` means "use the right side if the left is missing". Python also has a ready-made counter, `collections.Counter`, that does this whole job in one line.
 
 ## Sets: a hash map with only keys
 
-Sometimes you don't need a value at all. You only want to know "have I seen this before?" A set is a collection of keys with no values and no repeats, stored with the same hash trick. Adding a key and checking whether a key is in the set are both O(1) on average. Python calls it a `set`, Java a `HashSet`, C++ an `unordered_set` and JavaScript a `Set`. Go has no set of its own, so people use a map whose values they ignore, such as `map[string]bool`.
+Sometimes you don't need a value at all. You only want to know "have I seen this before?" A set is a collection of keys with no values and no repeats, stored with the same hash trick. Adding a key and checking whether a key is in the set are both O(1) on average. Python calls it a `set`, Java a `HashSet` and JavaScript a `Set`. Go has no set of its own, so people use a map whose values they ignore, such as `map[string]bool`.
 
 Here is a set finding the first letter that repeats in "swiss". We read the letters in order. "s" isn't in the set, so we add it. "w" isn't, so we add it. "i" isn't, so we add it. Then comes "s" again, and this time it is already in the set, so "s" is the answer. We found it after reading 4 letters, with 4 quick checks.
 
@@ -178,9 +178,17 @@ A key must not change after it goes into the map. If it did, its hash would chan
 
 The most common mistake is checking "have I seen this?" with a list instead of a set. The code looks the same, `x in seen`, but on a list that check is a hidden loop of up to `n` steps, so a loop around it makes the whole solution O(n²). Changing one word, list to set, makes it O(n).
 
-The second is expecting a hash map to keep things in order. Python's `dict` and JavaScript's `Map` and `Set` remember the order you added keys in, but Python's `set`, Java's `HashMap`, C++'s `unordered_map` and Go's `map` make no such promise. Go even shuffles the order on purpose each time you loop over a map, so nobody comes to rely on it. If you need sorted keys, sort them.
+The second is expecting a hash map to keep things in order. Python's `dict` and JavaScript's `Map` and `Set` remember the order you added keys in, but Python's `set`, Java's `HashMap` and Go's `map` make no such promise. Go even shuffles the order on purpose each time you loop over a map, so nobody comes to rely on it. If you need sorted keys, sort them.
 
-The third is reading a key that isn't there. In Python, `counts[w]` on a missing key raises an error, while `counts.get(w)` returns `None`. In C++, `counts[w]` on a missing key quietly adds it with a value of 0, which can grow your map when you only meant to look.
+The third is reading a key that isn't there. In Python, `counts[w]` on a missing key raises an error, while `counts.get(w)` returns `None`.
 
 The last is forgetting the "on average". A hash map lookup is O(1) on average, not in every possible case, and hashing a long string key costs time in proportion to its length. Saying both in an interview shows you know where the O(1) comes from.
 
+## Questions interviewers ask
+
+- **How does a hash map find a key in O(1)?** It hashes the key to a slot index and checks only that slot.
+- **What is a collision?** Two keys hashing to the same slot; handled with chaining or probing.
+- **What is the worst case for a hash map lookup?** O(n), when many keys collide.
+- **Map or set?** A map stores a value per key; a set only records membership.
+- **Why can't a mutable list be a key in Python?** Its hash would change when it changed, so the map couldn't find it.
+- **Does a hash map keep insertion order?** Depends on the language: Python's dict and JavaScript's Map do; Java's HashMap and Go's map don't.

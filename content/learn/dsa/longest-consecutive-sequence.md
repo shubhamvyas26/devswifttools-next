@@ -4,7 +4,7 @@ summary: >-
   Find the longest run of whole numbers that follow one another, like 4, 5, 6,
   7, using the numbers in an unsorted list, first by sorting and then in O(n)
   time with a hash set.
-status: draft
+status: published
 updated: '2026-12-06'
 level: intermediate
 ---
@@ -18,9 +18,9 @@ Take `nums = [0, -1, 5, 1, 6, 1, 2, 8]`. The numbers −1, 0, 1 and 2 are all in
 
 The list has between 0 and 100,000 numbers. An empty list has no run at all, so the answer for it is 0. Any list with at least one number has an answer of at least 1, because a single number is a run of length 1.
 
-Each number is between −1,000,000,000 and 1,000,000,000. That is far too wide a range to make a list with one slot for every possible value: it would need 2 billion slots, about 8 GB as 32-bit integers. So we can't use the values as positions in a list. The two approaches below use sorting and a hash set instead. The limits are also small enough for plain 32-bit integers in Java and C++: the biggest number the code ever builds is 1,000,000,001, one past the largest allowed number, when it checks whether a run goes on, and the smallest is −1,000,000,001, when it checks the number before the smallest one. Both are well inside the 32-bit range of about ±2.1 billion.
+Each number is between −1,000,000,000 and 1,000,000,000. That is far too wide a range to make a list with one slot for every possible value: it would need 2 billion slots, about 8 GB as 32-bit integers. So we can't use the values as positions in a list. The two approaches below use sorting and a hash set instead. The limits are also small enough for plain 32-bit integers in Java: the biggest number the code ever builds is 1,000,000,001, one past the largest allowed number, when it checks whether a run goes on, and the smallest is −1,000,000,001, when it checks the number before the smallest one. Both are well inside the 32-bit range of about ±2.1 billion.
 
-The problem asks for an O(n) solution, one whose work grows in step with the length of the list. [Big O in plain words](/interview/dsa/big-o-in-plain-words) explains this notation. The first approach sorts, which takes O(n log n). The second meets O(n).
+The problem asks for an O(n) solution, one whose work grows in step with the length of the list. [Big O in plain words](/learn/dsa/big-o-in-plain-words) explains this notation. The first approach sorts, which takes O(n log n). The second meets O(n).
 
 ## Approach 1: Sort, then count the runs
 
@@ -243,7 +243,7 @@ Line 10 checks whether `s[i]` is exactly one more than the number before it. If 
 
 Line 14 keeps the longer of the best run so far and the current one, and line 15 returns it.
 
-The other languages follow the same steps, and each sorts a copy so the caller's list stays as it was. Java copies with `nums.clone()` and sorts with `Arrays.sort`. C++ copies into a new `vector` and calls `sort`. Go copies with `append([]int{}, nums...)` and calls `sort.Ints`. JavaScript copies with `[...nums]` and must pass `(a, b) => a - b` to `sort`. Without it, JavaScript sorts numbers as if they were text, so `[10, 9, 1]` would come out as `[1, 10, 9]`.
+The other languages follow the same steps, and each sorts a copy so the caller's list stays as it was. Java copies with `nums.clone()` and sorts with `Arrays.sort`. Go copies with `append([]int{}, nums...)` and calls `sort.Ints`. JavaScript copies with `[...nums]` and must pass `(a, b) => a - b` to `sort`. Without it, JavaScript sorts numbers as if they were text, so `[10, 9, 1]` would come out as `[1, 10, 9]`.
 
 ### Why it's correct
 
@@ -261,7 +261,7 @@ Negative numbers need nothing special. Sorting puts −3 before −2 before −1
 
 Let `n` be the length of `nums`. Sorting takes O(n log n) time, where log n is roughly how many times you can halve `n` before reaching 1. The walk afterwards takes O(n). So the time is O(n log n). For 100,000 numbers, log₂ 100,000 is about 17, so the sort makes roughly 1.7 million comparisons.
 
-The sorted copy takes O(n) space in all five languages. The sort itself needs some working memory on top of that. Python's `sorted` and JavaScript's `sort` both use a method called TimSort, which can need up to O(n) more. Java's `Arrays.sort` on an `int[]`, C++'s `sort` and Go's `sort.Ints` usually need only O(log n). Sorting `nums` itself instead of a copy would save the O(n) copy, but it would change the caller's list.
+The sorted copy takes O(n) space in all four languages. The sort itself needs some working memory on top of that. Python's `sorted` and JavaScript's `sort` both use a method called TimSort, which can need up to O(n) more. Java's `Arrays.sort` on an `int[]` and Go's `sort.Ints` usually need only O(log n). Sorting `nums` itself instead of a copy would save the O(n) copy, but it would change the caller's list.
 
 Sorting puts every number in order, but we never need the whole order. For each number we only need to know whether its neighbour, the number one more or one less, is in the list. That is a question a hash set answers in one step, which is what the next approach uses.
 
@@ -269,7 +269,7 @@ Sorting puts every number in order, but we never need the whole order. For each 
 
 ### Intuition
 
-Put all the tiles back in the bag, but make it a magic bag: you can ask it "is tile 7 in here?" and it answers at once, without you searching through it. That is a hash set. [Hash maps and sets](/interview/dsa/hash-maps-and-sets) explains how it answers so quickly. Putting the numbers in a set also makes copies collapse into one, since a set holds each number at most once.
+Put all the tiles back in the bag, but make it a magic bag: you can ask it "is tile 7 in here?" and it answers at once, without you searching through it. That is a hash set. [Hash maps and sets](/learn/dsa/hash-maps-and-sets) explains how it answers so quickly. Putting the numbers in a set also makes copies collapse into one, since a set holds each number at most once.
 
 With the bag, you can find the run that starts at any number `x` by asking: is `x + 1` in here? `x + 2`? `x + 3`? Keep asking until the answer is no, and you know how long the run is.
 
@@ -467,7 +467,7 @@ Line 2 builds the set from the whole list in one go. Line 3 starts `best` at 0, 
 
 Line 4 goes through the set, not through `nums`. With copies in the list, looping over `nums` would still give the right answer, but it could be very slow. Picture 50,000 copies of 1 followed by the numbers 2 to 50,001. Every copy of 1 passes the start check, and every one would walk the same run of 50,001 numbers, about 2.5 billion steps. The set holds 1 only once, so the run is walked once.
 
-Python hands out a set's numbers in the order they sit inside the set's table. For small whole numbers that order often looks sorted, but it is not a promise. Here −1 comes last, only because of where Python happens to put it in the table. The other languages make no promise either: Java's `HashSet` and C++'s `unordered_set` give an order that depends on how they store the numbers, the same order every time for the same numbers, and Go deliberately changes the order of a map on every run. JavaScript's `Set` is the exception: it promises the order the numbers were added. The approach works in any order, because every run is counted from its start, whenever the start's turn comes.
+Python hands out a set's numbers in the order they sit inside the set's table. For small whole numbers that order often looks sorted, but it is not a promise. Here −1 comes last, only because of where Python happens to put it in the table. The other languages make no promise either: Java's `HashSet` gives an order that depends on how they store the numbers, the same order every time for the same numbers, and Go deliberately changes the order of a map on every run. JavaScript's `Set` is the exception: it promises the order the numbers were added. The approach works in any order, because every run is counted from its start, whenever the start's turn comes.
 
 Lines 5 and 6 are the start check. If `x - 1` is in the set, `continue` jumps straight to the next number.
 
@@ -475,7 +475,7 @@ Lines 7 to 9 walk the run. `length` starts at 1 for `x` itself, and `x + length`
 
 Line 10 keeps the longest run, and line 11 returns it.
 
-The other languages follow the same steps. Java builds a `HashSet` by adding the numbers one at a time and asks `seen.contains(...)`. C++ builds an `unordered_set` from the whole list and asks `seen.count(...)`, which gives 1 if the number is there and 0 if not. JavaScript uses `new Set(nums)` and `seen.has(...)`. Go has no set type, so it uses a map from each number to `true`. Asking a Go map for a missing key gives `false`, so `seen[x-1]` reads like a yes-or-no question.
+The other languages follow the same steps. Java builds a `HashSet` by adding the numbers one at a time and asks `seen.contains(...)`. JavaScript uses `new Set(nums)` and `seen.has(...)`. Go has no set type, so it uses a map from each number to `true`. Asking a Go map for a missing key gives `false`, so `seen[x-1]` reads like a yes-or-no question.
 
 ### Why it's correct
 
@@ -497,7 +497,7 @@ Negative numbers need nothing special. For −1, the start check asks about −2
 
 ### Complexity
 
-Let `n` be the length of `nums`. Building the set takes O(n) time on average. As shown above, the loop then asks at most 3u questions of the set, where `u`, the number of different values, is at most `n`. Each question takes a fixed number of steps on average, so the time is O(n). For 100,000 numbers that is at most about 300,000 questions. The "on average" comes from the hash set: if many numbers landed in the same spot inside it, a question could take longer, and [Hash maps and sets](/interview/dsa/hash-maps-and-sets) explains when that happens.
+Let `n` be the length of `nums`. Building the set takes O(n) time on average. As shown above, the loop then asks at most 3u questions of the set, where `u`, the number of different values, is at most `n`. Each question takes a fixed number of steps on average, so the time is O(n). For 100,000 numbers that is at most about 300,000 questions. The "on average" comes from the hash set: if many numbers landed in the same spot inside it, a question could take longer, and [Hash maps and sets](/learn/dsa/hash-maps-and-sets) explains when that happens.
 
 The extra space is O(n), for the set.
 
@@ -512,3 +512,10 @@ The hash set approach is the answer to give: it is O(n), which is what the probl
 | Sort, then count runs | O(n log n) | O(n) for the copy | a quick, safe first answer |
 | Hash set, count from each run's start | O(n) on average | O(n) | the answer to give |
 
+## Questions interviewers ask
+
+- **How is it O(n) without sorting?** Use a set and only start counting at numbers whose predecessor is missing.
+- **Why isn't the inner while loop O(n²)?** Each number is visited by at most one run, so total work is O(n).
+- **What does sorting give instead?** O(n log n) time with a simple neighbour scan.
+- **How do you handle duplicates?** The set removes them; with sorting, skip equal neighbours.
+- **What other structure solves it?** Union-find over adjacent values.

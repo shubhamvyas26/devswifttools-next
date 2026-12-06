@@ -3,13 +3,13 @@ title: Group Anagrams
 summary: >-
   Sort a list of words into families of anagrams, two ways, by labelling each
   word with its sorted letters or with its 26 letter counts.
-status: draft
+status: published
 updated: '2026-12-06'
 level: intermediate
 ---
 ## Understanding the problem
 
-Two words are anagrams when one is the other with its letters rearranged, every letter used exactly once. "eat", "tea" and "ate" are all anagrams of each other. [Valid Anagram](/interview/dsa/valid-anagram) asked whether two words are anagrams. This problem asks for more: given a whole list of words, put the words that are anagrams of each other into the same group.
+Two words are anagrams when one is the other with its letters rearranged, every letter used exactly once. "eat", "tea" and "ate" are all anagrams of each other. [Valid Anagram](/learn/dsa/valid-anagram) asked whether two words are anagrams. This problem asks for more: given a whole list of words, put the words that are anagrams of each other into the same group.
 
 You are given a list of strings `strs`. Return a list of groups, where each group is a list of words that are all anagrams of each other, and every word of `strs` is in exactly one group. Take `["eat", "tea", "tan", "ate", "nat", "bat"]`. "eat", "tea" and "ate" use the letters a, e and t. "tan" and "nat" use a, n and t. "bat" is the only word with a b, so it sits in a group on its own. The answer is `[["eat", "tea", "ate"], ["tan", "nat"], ["bat"]]`.
 
@@ -31,7 +31,7 @@ Imagine you have a pile of word cards and a row of envelopes, and you want every
 
 Now write the label on the front of an envelope. When a card comes along, work out its label, find the envelope with that label and drop the card in. If there is no such envelope yet, start a new one. You never compare two cards with each other. Each card only needs its own label.
 
-In code, the row of envelopes is a hash map, a structure that stores pairs of a key and a value and finds the value for a key quickly, without searching through the others. The key is the label, the word's sorted letters. The value is the list of words that have that label. [Hash maps and sets](/interview/dsa/hash-maps-and-sets) explains how a map finds a key without searching. Valid Anagram showed why sorting works as a test: two words are anagrams exactly when their sorted letters are the same.
+In code, the row of envelopes is a hash map, a structure that stores pairs of a key and a value and finds the value for a key quickly, without searching through the others. The key is the label, the word's sorted letters. The value is the list of words that have that label. [Hash maps and sets](/learn/dsa/hash-maps-and-sets) explains how a map finds a key without searching. Valid Anagram showed why sorting works as a test: two words are anagrams exactly when their sorted letters are the same.
 
 ### Algorithm
 
@@ -241,9 +241,9 @@ Lines 6 and 7 start an empty group the first time a key is seen. Line 8 adds the
 
 Line 9 returns the groups. `groups.values()` is every list stored in the map, and `list(...)` turns them into the list of lists the problem asks for.
 
-The other languages follow the same steps, but each makes its own copy of the letters before sorting, because strings can't be changed in Java, JavaScript and Go. Java copies them out with `toCharArray()`, JavaScript spreads the string into a list with `[...word]` and Go converts it to a byte slice with `[]byte(word)`. C++ strings can be changed, so the C++ version copies the word into `key` and sorts that copy, which leaves the input list untouched. In C++, `groups[key]` creates an empty group the first time it meets a new key, and in Go reading a missing key gives an empty slice that `append` can add to, so neither needs the explicit check on lines 6 and 7.
+The other languages follow the same steps, but each makes its own copy of the letters before sorting, because strings can't be changed in Java, JavaScript and Go. Java copies them out with `toCharArray()`, JavaScript spreads the string into a list with `[...word]` and Go converts it to a byte slice with `[]byte(word)`.
 
-The order the groups come out in depends on the map. Python's dictionaries and JavaScript's `Map` keep keys in the order they were added, so those two return the groups in the order their first word appeared. Java's `HashMap`, C++'s `unordered_map` and Go's map make no such promise, so the groups can come back in any order. The problem allows any order, so all five are correct.
+The order the groups come out in depends on the map. Python's dictionaries and JavaScript's `Map` keep keys in the order they were added, so those two return the groups in the order their first word appeared. Java's `HashMap` and Go's map make no such promise, so the groups can come back in any order. The problem allows any order, so all five are correct.
 
 ### Why it's correct
 
@@ -259,7 +259,7 @@ A list with no anagrams at all, like `["abc", "def"]`, gives one group per word.
 
 ### Complexity
 
-Let `n` be the number of words and `m` the length of the longest word. Each word is sorted once, which takes O(m log m) time, where log m is roughly how many times you can halve `m` before reaching 1 (see [Big O in plain words](/interview/dsa/big-o-in-plain-words)). The map lookup takes O(m) on average, because the map has to read the whole key to hash it and to compare it, and the append takes O(1). So the time is O(n · m log m). With 10,000 words of 100 letters, log₂ 100 is about 7, so that is roughly 10,000 × 700 = 7 million letter comparisons.
+Let `n` be the number of words and `m` the length of the longest word. Each word is sorted once, which takes O(m log m) time, where log m is roughly how many times you can halve `m` before reaching 1 (see [Big O in plain words](/learn/dsa/big-o-in-plain-words)). The map lookup takes O(m) on average, because the map has to read the whole key to hash it and to compare it, and the append takes O(1). So the time is O(n · m log m). With 10,000 words of 100 letters, log₂ 100 is about 7, so that is roughly 10,000 × 700 = 7 million letter comparisons.
 
 The extra space is O(n · m). The map holds one key per group, up to `m` letters each, and the groups together hold all `n` words. That space is also the size of the answer, so no method can return the groups with less.
 
@@ -494,13 +494,13 @@ Line 8 turns the list into a tuple. A tuple holds the same 26 numbers but can't 
 
 Lines 9 to 11 are the same as lines 6 to 8 of the first approach: start a group for a new key, then add the word to its group. Line 12 returns the groups.
 
-The other languages follow the same steps, but each has to decide how a list of counts becomes a key. Go is the easiest: `[26]int` is a fixed-size array, and Go compares arrays by their contents, so the tally can be the key exactly as it is. In Java and JavaScript, two separate arrays with the same numbers are still two different objects, and a map would treat them as two different keys, so the code turns the tally into a string first. Java uses `Arrays.toString(count)`, which gives `"[1, 0, 0, 0, 1, …]"`, and JavaScript uses `count.join(',')`. C++ builds its own string with a `#` after each count.
+The other languages follow the same steps, but each has to decide how a list of counts becomes a key. Go is the easiest: `[26]int` is a fixed-size array, and Go compares arrays by their contents, so the tally can be the key exactly as it is. In Java and JavaScript, two separate arrays with the same numbers are still two different objects, and a map would treat them as two different keys, so the code turns the tally into a string first. Java uses `Arrays.toString(count)`, which gives `"[1, 0, 0, 0, 1, …]"`, and JavaScript uses `count.join(',')`.
 
 That separator matters. Without it, a word with one a and eleven b's would turn into the string "111" followed by zeros, and so would a word with eleven a's and one b. The two words would land in the same group even though they are not anagrams. With a separator they become "1#11#…" and "11#1#…", which are different. The tests include exactly these two words, "abbbbbbbbbbb" and "aaaaaaaaaaab".
 
 ### Why it's correct
 
-Two words are anagrams exactly when each of the 26 letters appears the same number of times in both. The tally records exactly those 26 numbers, so two words get equal tallies, and therefore equal keys, if and only if they are anagrams. As in the first approach, each word is added once to the group for its own key, so the groups are exactly the families of anagrams. In Java, JavaScript and C++ the separators make sure that different tallies never turn into the same string.
+Two words are anagrams exactly when each of the 26 letters appears the same number of times in both. The tally records exactly those 26 numbers, so two words get equal tallies, and therefore equal keys, if and only if they are anagrams. As in the first approach, each word is added once to the group for its own key, so the groups are exactly the families of anagrams. In Java and JavaScript the separators make sure that different tallies never turn into the same string.
 
 ### Edge cases
 
@@ -529,3 +529,10 @@ Counting is the answer to give. It reads each word once and needs no sorting, an
 | Sorted letters as the key | O(n · m log m) | O(n · m) | a short first answer, or any alphabet |
 | Letter counts as the key | O(n · m) | O(n · m) | the answer to give for a to z |
 
+## Questions interviewers ask
+
+- **What key do you group by?** The sorted letters, or a 26-count tally of the letters.
+- **What's the time complexity?** O(n · m log m) with sorted keys; O(n · m) with tally keys.
+- **Why does a tally key need separators?** So different counts like 1,11 and 11,1 can't produce the same string.
+- **What order do groups come back in?** Insertion order in Python and JavaScript maps; unspecified in Java and Go.
+- **How would you handle Unicode words?** Normalise them, then sort or count by code point.

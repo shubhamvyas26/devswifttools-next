@@ -4,7 +4,7 @@ summary: >-
   Find the k numbers that appear most often in a list, three ways, by sorting
   the counts, by keeping a small heap of the best so far, and by dropping
   numbers into buckets.
-status: draft
+status: published
 updated: '2026-12-06'
 level: intermediate
 ---
@@ -22,7 +22,7 @@ The list has between 1 and 100,000 numbers, and each number is between −10,000
 
 `k` is at least 1 and at most the number of different values in the list, so there are always enough numbers to return.
 
-Everything starts with counting, because we can't know which numbers are most frequent until we know how often each one appears. Counting 100,000 numbers with a hash map is 100,000 quick updates. [Hash maps and sets](/interview/dsa/hash-maps-and-sets) walks through counting with a map. The three approaches below all count the same way. They differ in how they pick the `k` biggest counts.
+Everything starts with counting, because we can't know which numbers are most frequent until we know how often each one appears. Counting 100,000 numbers with a hash map is 100,000 quick updates. [Hash maps and sets](/learn/dsa/hash-maps-and-sets) walks through counting with a map. The three approaches below all count the same way. They differ in how they pick the `k` biggest counts.
 
 The problem also asks for something faster than O(n log n), the time it takes to sort the whole list. The first approach sorts. The other two show how to avoid it.
 
@@ -206,7 +206,7 @@ Line 6 sorts. Looping over a Python map gives its keys, so `sorted(count, ...)` 
 
 Line 7 returns the first `k` numbers. `order[:k]` is a slice, a new list holding positions 0 up to, but not including, `k`.
 
-The other languages follow the same steps. Each one first copies the map's keys into a list and then sorts that list with a rule that compares counts: Java with `order.sort(...)` and a comparator, C++ with `sort` and a small function called a lambda, JavaScript with `sort((a, b) => count.get(b) - count.get(a))` and Go with `sort.Slice`. The map's keys come out in no promised order in Java, C++ and Go (Go even shuffles it on every run), so numbers with equal counts can come out in any order. That never changes the answer, because the problem guarantees there is no tie at the cut-off.
+The other languages follow the same steps. Each one first copies the map's keys into a list and then sorts that list with a rule that compares counts: Java with `order.sort(...)` and a comparator, JavaScript with `sort((a, b) => count.get(b) - count.get(a))` and Go with `sort.Slice`. The map's keys come out in no promised order in Java and Go (Go even shuffles it on every run), so numbers with equal counts can come out in any order. That never changes the answer, because the problem guarantees there is no tie at the cut-off.
 
 ### Why it's correct
 
@@ -222,7 +222,7 @@ If every number is different and `k` is the number of different values, every nu
 
 ### Complexity
 
-Let `n` be the length of `nums` and `u` the number of different values in it. Counting takes O(n) time, one map update per number. Sorting `u` numbers takes O(u log u), where log u is roughly how many times you can halve `u` before reaching 1 ([Big O in plain words](/interview/dsa/big-o-in-plain-words) explains this). So the time is O(n + u log u). In the worst case every number is different, `u` is `n`, and this is O(n log n). For 100,000 different numbers, log₂ 100,000 is about 17, so the sort makes roughly 1.7 million comparisons.
+Let `n` be the length of `nums` and `u` the number of different values in it. Counting takes O(n) time, one map update per number. Sorting `u` numbers takes O(u log u), where log u is roughly how many times you can halve `u` before reaching 1 ([Big O in plain words](/learn/dsa/big-o-in-plain-words) explains this). So the time is O(n + u log u). In the worst case every number is different, `u` is `n`, and this is O(n log n). For 100,000 different numbers, log₂ 100,000 is about 17, so the sort makes roughly 1.7 million comparisons.
 
 The extra space is O(u): the map holds one entry per different number, and the sorted list holds the same numbers again.
 
@@ -511,13 +511,13 @@ Line 1 imports `heapq`, Python's heap tools. `heapq` doesn't have a heap type of
 
 Lines 4 to 7 count, as in the first approach.
 
-Line 9 goes through the different numbers in the map. Line 10 pushes the pair `(count[x], x)`. The player draws each pair in square brackets, like `[3, 1]`, because the recording stores pairs as lists. Python compares pairs by their first item, and only looks at the second when the first items are equal, so the heap is ordered by count. When two counts are equal, the smaller number is treated as smaller, which is harmless.
+Line 9 goes through the different numbers in the map. Line 10 pushes the pair `(count[x], x)`. Python compares pairs by their first item, and only looks at the second when the first items are equal, so the heap is ordered by count. When two counts are equal, the smaller number is treated as smaller, which is harmless.
 
 Lines 11 and 12 keep the heap to `k` pairs. As soon as a push makes it `k + 1`, `heapq.heappop` removes the pair with the smallest count. Pushing first and popping second means a new number with a small count can come in and leave again at once, which is what happened to 2 and 4.
 
 Lines 13 to 15 build the answer. Pops come out smallest count first, so `j` starts at the last place, `k - 1`, and moves left, and `range(k - 1, -1, -1)` counts down from `k - 1` to 0. `heapq.heappop(heap)[1]` takes the second item of the popped pair, the number. The problem accepts any order, so returning the heap's contents directly would also be correct. Filling from the back just makes the answer read most frequent first, like the other two approaches.
 
-The other languages follow the same steps, but each has its own way of getting a heap. Java's `PriorityQueue` is a min-heap ordered by the comparator you give it. Here the comparator looks only at the count, and `offer` adds and `poll` removes the top. C++'s `priority_queue` is a max-heap by default, so the code passes `greater<pair<int, int>>` to turn it into a min-heap. `top()` reads the top and `pop()` removes it. Go's `container/heap` package has no heap type you can use as it is: you write a type with five methods, `Len`, `Less`, `Swap`, `Push` and `Pop`, and then call `heap.Push(h, …)` and `heap.Pop(h)`, which do the swapping for you. JavaScript has no heap at all, so the JavaScript tab includes a small `MinHeap` class. Its `push` adds at the end and swaps up, and its `pop` moves the last item to the top and swaps down, exactly as described above.
+The other languages follow the same steps, but each has its own way of getting a heap. Java's `PriorityQueue` is a min-heap ordered by the comparator you give it. Here the comparator looks only at the count, and `offer` adds and `poll` removes the top. `top()` reads the top and `pop()` removes it. Go's `container/heap` package has no heap type you can use as it is: you write a type with five methods, `Len`, `Less`, `Swap`, `Push` and `Pop`, and then call `heap.Push(h, …)` and `heap.Pop(h)`, which do the swapping for you. JavaScript has no heap at all, so the JavaScript tab includes a small `MinHeap` class. Its `push` adds at the end and swaps up, and its `pop` moves the last item to the top and swaps down, exactly as described above.
 
 ### Why it's correct
 
@@ -537,7 +537,7 @@ Let `n` be the length of `nums`, `u` the number of different values and `k` as g
 
 The extra space is O(u + k): O(u) for the map and O(k) for the heap.
 
-There is another way to use a heap here. You can put all `u` pairs into a list and turn the whole list into a max-heap in one go, which takes only O(u) time because most items sit near the bottom and move only a short way. Then you pop `k` times, at O(log u) each, for O(n + u + k log u) in total. Python's `heapq.heapify` does that conversion for a min-heap, so the usual trick is to store negative counts to get the biggest on top. Python 3.14 also added `heapq.heapify_max` for max-heaps. Java does the same O(u) build when you pass a whole collection to `new PriorityQueue<>(collection)`, and C++ when you build a `priority_queue` from a range of items or call `make_heap` on a vector. The size-`k` heap shown above has one extra strength: it never holds more than `k + 1` pairs, so it still works when the numbers arrive one at a time and you can't keep them all.
+There is another way to use a heap here. You can put all `u` pairs into a list and turn the whole list into a max-heap in one go, which takes only O(u) time because most items sit near the bottom and move only a short way. Then you pop `k` times, at O(log u) each, for O(n + u + k log u) in total. Python's `heapq.heapify` does that conversion for a min-heap, so the usual trick is to store negative counts to get the biggest on top. Python 3.14 also added `heapq.heapify_max` for max-heaps. The size-`k` heap shown above has one extra strength: it never holds more than `k + 1` pairs, so it still works when the numbers arrive one at a time and you can't keep them all.
 
 Both heap versions still pay a log for every number. The last approach gets rid of it by using a fact about the counts themselves.
 
@@ -769,7 +769,7 @@ Line 12 moves `c` from `n` down to 1. `range(len(nums), 0, -1)` counts down and 
 
 Line 17 is never reached for valid input, because `k` is at most the number of different values, so the loop always collects `k` numbers first. It is there so the function always returns a list.
 
-The other languages follow the same steps. C++ makes all `n + 1` empty buckets at once with `vector<vector<int>> buckets(nums.size() + 1)`, and Go with `make([][]int, len(nums)+1)`, where each bucket starts as an empty slice that `append` can add to. Java and JavaScript add the empty lists one by one in a loop, like the Python version. Java can't easily make an array of lists, so it uses a list of lists, and it fills a plain `int[]` answer with a counter called `filled`.
+The other languages follow the same steps. Java and JavaScript add the empty lists one by one in a loop, like the Python version. Java can't easily make an array of lists, so it uses a list of lists, and it fills a plain `int[]` answer with a counter called `filled`.
 
 ### Why it's correct
 
@@ -799,3 +799,10 @@ Bucket sort is the answer to give when asked for something faster than O(n log n
 | Heap of the k best | O(n + u log k) | O(u + k) | small k, or numbers arriving one at a time |
 | Buckets by count | O(n) | O(n) | the answer to give |
 
+## Questions interviewers ask
+
+- **What's the heap approach's complexity?** O(n log k) with a size-k min-heap.
+- **How do you get O(n)?** Bucket sort by frequency, since a count is at most n.
+- **Why a min-heap rather than a max-heap?** The min-heap of size k drops the least frequent and keeps only k items.
+- **How do you break ties?** Add a secondary key, such as the value itself, to the comparison.
+- **What about a stream of numbers?** Keep counts plus a heap, or use an approximate sketch like Count-Min.

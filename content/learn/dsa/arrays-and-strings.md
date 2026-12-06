@@ -3,7 +3,7 @@ title: Arrays and strings
 summary: >-
   What an array really is in memory, why reading any item is instant but
   inserting at the front is not, and how strings behave like arrays of letters.
-status: draft
+status: published
 updated: '2026-12-06'
 level: intermediate
 ---
@@ -23,7 +23,7 @@ Say we have the array `[7, 3, 9, 4, 1]` and the computer put it at address 1000.
 
 ![memory](/diagrams/prep/arrays-and-strings/memory.svg)
 
-To read `nums[3]`, the computer doesn't search. It does one sum: start address plus index times size, which is 1000 + 3 × 4 = 1012, and reads the number at 1012. That is 4. The sum is the same amount of work for index 3 or index 3,000,000, and for an array of 5 items or 5 million. So reading or changing an item by its index is O(1), constant time: the work doesn't grow with the size of the array. (If O(1) and O(n) are new to you, start with [Big-O in plain words](/interview/dsa/big-o-in-plain-words), the first page of this stop.)
+To read `nums[3]`, the computer doesn't search. It does one sum: start address plus index times size, which is 1000 + 3 × 4 = 1012, and reads the number at 1012. That is 4. The sum is the same amount of work for index 3 or index 3,000,000, and for an array of 5 items or 5 million. So reading or changing an item by its index is O(1), constant time: the work doesn't grow with the size of the array. (If O(1) and O(n) are new to you, start with [Big-O in plain words](/learn/dsa/big-o-in-plain-words), the first page of this stop.)
 
 This is also why all the items must be the same size and sit with no gaps. The sum only works if every locker is the same width.
 
@@ -37,7 +37,7 @@ Finding a value when you don't know its index is also O(n). The computer can jum
 
 ## Arrays that grow
 
-A plain array has a fixed length. A Java `int[]` made with room for 5 numbers will always hold exactly 5. But most of the time you use an array that can grow: a Python `list`, a Java `ArrayList`, a C++ `vector`, a JavaScript array or a Go slice.
+A plain array has a fixed length. A Java `int[]` made with room for 5 numbers will always hold exactly 5. But most of the time you use an array that can grow: a Python `list`, a Java `ArrayList`, a JavaScript array or a Go slice.
 
 These keep a block of memory with some spare lockers at the end. Adding an item at the end just fills the next spare locker. When the spare lockers run out, the array asks for a new, bigger block, copies every item across, and lets go of the old one.
 
@@ -53,7 +53,7 @@ Comparing two strings is not one step. The computer compares them letter by lett
 
 ## You can't change most strings
 
-In Python, Java, JavaScript and Go, a string can't be changed once it has been made. The name for this is immutable. You can't swap one of its letters in place. Anything that looks like it changes a string, such as adding a letter to the end, builds a brand-new string and copies all the old letters into it. C++ is the exception: a `std::string` can be changed in place.
+In Python, Java, JavaScript and Go, a string can't be changed once it has been made. The name for this is immutable. You can't swap one of its letters in place. Anything that looks like it changes a string, such as adding a letter to the end, builds a brand-new string and copies all the old letters into it.
 
 This matters when you build a string one letter at a time in a loop with `s = s + c`. Each time round the loop, the whole string so far is copied. Building a 10,000-letter string that way copies 1 letter, then 2, then 3, up to 10,000, which adds up to 50,005,000 letter copies. That is O(n²) work for something that should be O(n). Some Python and JavaScript versions notice this pattern and avoid the copy, but you can't count on it, and in Java the copy happens every time.
 
@@ -185,15 +185,22 @@ The loop runs `n // 2` times, where `//` means divide and drop the remainder, so
 
 The condition is `left < right`, not `left <= right`. With an odd number of items the two indexes meet on the middle item, and swapping an item with itself is pointless. With an even number of items, such as `[1, 2, 3, 4]`, they cross without ever meeting: after swapping 1 and 4, then 2 and 3, `left` is 2 and `right` is 1, and the loop stops. This pattern of two indexes walking towards each other has its own chapter later, Two Pointers.
 
-The Java version swaps through a spare variable `t`, because Java has no one-line swap for two items of an array. The C++ version uses `swap`, and Python, JavaScript and Go swap in one line by assigning both items at once.
+The Java version swaps through a spare variable `t`, because Java has no one-line swap for two items of an array.
 
 ## Common mistakes
 
-The most common mistake with arrays is the off-by-one error, being one index out at the start or the end of a loop. The last item of an array of length `n` is at index `n - 1`, not `n`. Reading index `n` reads past the end, which crashes in Python, Java and Go, quietly returns `undefined` in JavaScript, and in C++ is undefined behaviour, meaning the program may read whatever memory sits there, crash, or do something stranger. When you write a loop, check its first and last turn by hand on a tiny array.
+The most common mistake with arrays is the off-by-one error, being one index out at the start or the end of a loop. The last item of an array of length `n` is at index `n - 1`, not `n`. When you write a loop, check its first and last turn by hand on a tiny array.
 
 Another mistake is adding or removing items from a list while looping over that same list. The items shift under the loop, so it skips some or visits some twice. Java's for-each loop refuses instead: it stops with a `ConcurrentModificationException`. Build a new list instead, or loop over the indexes from the end back to the start.
 
 Building a string with `+` inside a loop is the third, for the reasons above. In an interview it can turn an O(n) answer into an O(n²) one without anyone noticing.
 
-In Java, comparing two strings with `==` checks whether they are the very same object in memory (an object is one value the program has made and stored, here one string), not whether they hold the same letters. Two strings that both read `"cat"` can still fail that check. Use `a.equals(b)` instead. Python, C++, JavaScript and Go compare the letters when you use `==`.
+In Java, comparing two strings with `==` checks whether they are the very same object in memory (an object is one value the program has made and stored, here one string), not whether they hold the same letters. Two strings that both read `"cat"` can still fail that check. Use `a.equals(b)` instead. Python, JavaScript and Go compare the letters when you use `==`.
 
+## Questions interviewers ask
+
+- **Why is reading `a[i]` O(1)?** The address is computed directly from the start address and the index.
+- **Why is inserting at the front of an array O(n)?** Every later item has to shift one place.
+- **Why is appending to a dynamic array O(1) on average?** It doubles its capacity when full, so copies are rare (amortised O(1)).
+- **Why is `s = s + c` in a loop slow?** Strings are immutable, so each step copies the whole string: O(n²); collect parts and join.
+- **How do you reverse an array in place?** Swap from both ends towards the middle with two indexes.

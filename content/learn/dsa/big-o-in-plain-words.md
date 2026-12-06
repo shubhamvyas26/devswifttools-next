@@ -3,7 +3,7 @@ title: Big-O in plain words
 summary: >-
   How to tell whether code will still be quick when its input gets a thousand or
   a million times bigger, by counting steps instead of timing them.
-status: draft
+status: published
 updated: '2026-12-06'
 level: intermediate
 ---
@@ -95,7 +95,7 @@ Constants still matter in real life. Code that is twice as fast is nice to have.
 
 Code also uses memory, and we count memory with the same tool. Space complexity is how much extra memory the code needs as `n` grows, not counting the input itself. Keeping a running total needs one number, whatever the size of the list, so its extra space is O(1). Making a copy of the list needs room for `n` items, so its extra space is O(n).
 
-Often you can trade one for the other. Remembering things you have already seen costs memory, but it can save you from looking at them again. The page on [hash maps and sets](/interview/dsa/hash-maps-and-sets) shows the most common version of that trade.
+Often you can trade one for the other. Remembering things you have already seen costs memory, but it can save you from looking at them again. The page on [hash maps and sets](/learn/dsa/hash-maps-and-sets) shows the most common version of that trade.
 
 ## How to find the Big-O of code
 
@@ -126,3 +126,11 @@ A third is mixing up the worst case with a lucky case. The teacher might find yo
 
 The last is reading Big-O as a stopwatch. O(n) code can be slower than O(n²) code on a list of 10 items, as the 100 · n example showed. Big-O tells you who wins as the input grows, not who wins on every input.
 
+## Questions interviewers ask
+
+- **What does O(n) mean?** The work grows in step with the input size.
+- **Why drop constants, so O(2n) is O(n)?** Big-O describes growth as input gets large; constant factors don't change the shape.
+- **What is the time of two nested loops over n items?** O(n²).
+- **What is O(log n), in plain words?** Each step halves the remaining work, as in binary search.
+- **Is O(1) always faster than O(n)?** No, only for large enough inputs; a constant can be big.
+- **What is space complexity?** How the extra memory used grows with the input.
