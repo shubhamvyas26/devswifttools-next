@@ -5,13 +5,10 @@ summary: >-
   guarantees, visibility timeouts and dead-letter queues, idempotent consumers,
   ordering, backpressure, and how RabbitMQ, SQS, Redis Streams and Kafka
   compare.
-status: draft
-updated: '2026-12-06'
+status: published
+updated: '2026-12-07'
 level: intermediate
 ---
-
-# Message Queues and Asynchronous Communication
-
 ## The email service broke checkout
 
 Checkout called payment, inventory, shipping and email one after another, and waited for each. A normal checkout took 2.3 seconds. When the email service slowed to 3 seconds, checkout took over 5. When the email service restarted, checkout failed for two minutes, so customers couldn't buy anything because a confirmation email couldn't be sent.
@@ -62,71 +59,235 @@ True exactly-once *delivery* over a network isn't possible. If an acknowledgemen
 
 ## Idempotent consumers
 
-At-least-once delivery means duplicates will arrive: after timeouts, consumer crashes, broker failovers, producer retries. The consumer must make the second delivery harmless. The standard way is to record the message ID in the same transaction as the work:
+At-least-once delivery means duplicates will arrive: after timeouts, consumer crashes, broker failovers, producer retries. The consumer must make the second delivery harmless. The standard way is to record the message ID **in the same transaction as the work**, using a table with the ID as its primary key:
+
+```text
+BEGIN;
+INSERT INTO processed_messages (id) VALUES (:msg_id) ON CONFLICT DO NOTHING;
+-- 0 rows inserted?  already handled: COMMIT and acknowledge.
+-- 1 row inserted?   do the work (create the order) in this same transaction, then COMMIT.
+```
+
+If the work fails, the transaction rolls back, the ID isn't recorded, and the redelivered message is processed properly. If the work succeeds, the ID and the work are committed together, so a redelivery finds the ID and does nothing.
+
+The code below shows the same logic against a small in-memory store, where one lock stands in for the database transaction: the ID check, the work and recording the ID happen together or not at all. The tests deliver the same message twice, then fail one delivery partway and redeliver it.
+
 
 ```go
-func handle(ctx context.Context, db *sql.DB, msg Message) error {
-    tx, err := db.BeginTx(ctx, nil)
-    if err != nil {
-        return err
-    }
-    defer tx.Rollback()
+package main
 
-    res, err := tx.ExecContext(ctx,
-        `INSERT INTO processed_messages (id) VALUES ($1) ON CONFLICT DO NOTHING`, msg.ID)
-    if err != nil {
-        return err
-    }
-    if n, _ := res.RowsAffected(); n == 0 {
-        return nil // already handled: acknowledge and move on
-    }
-    if err := applyOrder(ctx, tx, msg); err != nil {
-        return err // rolled back; the message will be redelivered
-    }
-    return tx.Commit()
+import (
+	"errors"
+	"fmt"
+	"sync"
+)
+
+type Message struct {
+	ID      string
+	OrderID string
+	Amount  int
+}
+
+// Store stands in for a database: the mutex plays the part of a transaction.
+type Store struct {
+	mu        sync.Mutex
+	processed map[string]bool
+	orders    map[string]int
+}
+
+// Handle applies msg once, however many times it's delivered.
+func (s *Store) Handle(msg Message, apply func(Message) error) (duplicate bool, err error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.processed[msg.ID] {
+		return true, nil // already handled: acknowledge and move on
+	}
+	if err := apply(msg); err != nil {
+		return false, err // nothing recorded; the broker will redeliver
+	}
+	s.orders[msg.OrderID] += msg.Amount
+	s.processed[msg.ID] = true // recorded together with the work
+	return false, nil
+}
+
+// --- tests ---
+func main() {
+	s := &Store{processed: map[string]bool{}, orders: map[string]int{}}
+	ok := func(Message) error { return nil }
+	m := Message{"m-1", "o-1", 500}
+
+	if dup, _ := s.Handle(m, ok); dup {
+		panic("first delivery")
+	}
+	if dup, _ := s.Handle(m, ok); !dup || s.orders["o-1"] != 500 {
+		panic("the duplicate must change nothing")
+	}
+
+	flaky := Message{"m-2", "o-2", 300}
+	if _, err := s.Handle(flaky, func(Message) error { return errors.New("db timeout") }); err == nil {
+		panic("expected failure")
+	}
+	if s.processed["m-2"] || s.orders["o-2"] != 0 {
+		panic("a failed attempt must leave no trace")
+	}
+	if dup, err := s.Handle(flaky, ok); dup || err != nil || s.orders["o-2"] != 300 {
+		panic("the redelivery is processed")
+	}
+
+	var wg sync.WaitGroup
+	for range 50 { // the same message delivered to many consumers at once
+		wg.Add(1)
+		go func() { defer wg.Done(); s.Handle(Message{"m-3", "o-3", 100}, ok) }()
+	}
+	wg.Wait()
+	if s.orders["o-3"] != 100 {
+		panic(fmt.Sprint(s.orders["o-3"]))
+	}
+	fmt.Println("ok")
 }
 ```
 
 ```java
-@Transactional
-public void handle(Message msg) {
-    int inserted = jdbc.update(
-        "INSERT INTO processed_messages (id) VALUES (?) ON CONFLICT DO NOTHING", msg.id());
-    if (inserted == 0) {
-        return; // already handled: acknowledge and move on
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Consumer;
+
+record Message(String id, String orderId, int amount) {}
+
+/** Stands in for a database: synchronized plays the part of a transaction. */
+class Store {
+    final Set<String> processed = new HashSet<>();
+    final Map<String, Integer> orders = new HashMap<>();
+
+    /** Applies msg once, however many times it's delivered. Returns true for a duplicate. */
+    synchronized boolean handle(Message msg, Consumer<Message> apply) {
+        if (processed.contains(msg.id())) return true; // already handled: acknowledge and move on
+        apply.accept(msg); // an exception here records nothing; the broker will redeliver
+        orders.merge(msg.orderId(), msg.amount(), Integer::sum);
+        processed.add(msg.id()); // recorded together with the work
+        return false;
     }
-    applyOrder(msg); // an exception rolls back both, and the message is redelivered
+}
+
+// --- tests ---
+class Main {
+    public static void main(String[] args) throws Exception {
+        Store s = new Store();
+        Consumer<Message> ok = m -> {};
+        Message m = new Message("m-1", "o-1", 500);
+        if (s.handle(m, ok)) throw new RuntimeException("first delivery");
+        if (!s.handle(m, ok) || s.orders.get("o-1") != 500) throw new RuntimeException("the duplicate must change nothing");
+
+        Message flaky = new Message("m-2", "o-2", 300);
+        try {
+            s.handle(flaky, x -> { throw new IllegalStateException("db timeout"); });
+            throw new RuntimeException("expected failure");
+        } catch (IllegalStateException expected) {
+            // nothing was recorded
+        }
+        if (s.processed.contains("m-2") || s.orders.containsKey("o-2")) throw new RuntimeException("no trace");
+        if (s.handle(flaky, ok) || s.orders.get("o-2") != 300) throw new RuntimeException("the redelivery is processed");
+
+        Thread[] threads = new Thread[50]; // the same message delivered to many consumers at once
+        for (int i = 0; i < threads.length; i++) {
+            threads[i] = Thread.ofVirtual().start(() -> s.handle(new Message("m-3", "o-3", 100), ok));
+        }
+        for (Thread t : threads) t.join();
+        if (s.orders.get("o-3") != 100) throw new RuntimeException("o-3: " + s.orders.get("o-3"));
+        System.out.println("ok");
+    }
 }
 ```
 
 ```python
-def handle(conn, msg):
-    with conn:  # one transaction: commit on success, roll back on exception
-        cur = conn.execute(
-            "INSERT INTO processed_messages (id) VALUES (%s) ON CONFLICT DO NOTHING",
-            (msg.id,))
-        if cur.rowcount == 0:
-            return  # already handled: acknowledge and move on
-        apply_order(conn, msg)
+import threading
+
+
+class Store:
+    """Stands in for a database: the lock plays the part of a transaction."""
+
+    def __init__(self):
+        self.processed, self.orders = set(), {}
+        self._lock = threading.Lock()
+
+    def handle(self, msg, apply):
+        """Applies msg once, however many times it's delivered. Returns True for a duplicate."""
+        with self._lock:
+            if msg["id"] in self.processed:
+                return True  # already handled: acknowledge and move on
+            apply(msg)  # an exception here records nothing; the broker will redeliver
+            self.orders[msg["order"]] = self.orders.get(msg["order"], 0) + msg["amount"]
+            self.processed.add(msg["id"])  # recorded together with the work
+            return False
+
+# --- tests ---
+from concurrent.futures import ThreadPoolExecutor
+
+s = Store()
+ok = lambda m: None
+m = {"id": "m-1", "order": "o-1", "amount": 500}
+assert s.handle(m, ok) is False
+assert s.handle(m, ok) is True and s.orders["o-1"] == 500
+
+def broken(_):
+    raise TimeoutError("db timeout")
+
+flaky = {"id": "m-2", "order": "o-2", "amount": 300}
+try:
+    s.handle(flaky, broken)
+    raise AssertionError("expected failure")
+except TimeoutError:
+    pass
+assert "m-2" not in s.processed and "o-2" not in s.orders
+assert s.handle(flaky, ok) is False and s.orders["o-2"] == 300
+
+with ThreadPoolExecutor(16) as ex:  # the same message delivered to many consumers at once
+    list(ex.map(lambda _: s.handle({"id": "m-3", "order": "o-3", "amount": 100}, ok), range(50)))
+assert s.orders["o-3"] == 100
+print("ok")
 ```
 
 ```javascript
-async function handle(client, msg) {
-  await client.query("BEGIN");
-  try {
-    const res = await client.query(
-      "INSERT INTO processed_messages (id) VALUES ($1) ON CONFLICT DO NOTHING", [msg.id]);
-    if (res.rowCount === 0) {
-      await client.query("ROLLBACK");
-      return; // already handled: acknowledge and move on
-    }
-    await applyOrder(client, msg);
-    await client.query("COMMIT");
-  } catch (err) {
-    await client.query("ROLLBACK");
-    throw err; // the message will be redelivered
+// Stands in for a database. handle() never awaits between the check and the record,
+// so on JavaScript's single thread it behaves like one transaction.
+class Store {
+  processed = new Set();
+  orders = new Map();
+
+  // Applies msg once, however many times it's delivered. Returns true for a duplicate.
+  handle(msg, apply) {
+    if (this.processed.has(msg.id)) return true; // already handled: acknowledge and move on
+    apply(msg); // a throw here records nothing; the broker will redeliver
+    this.orders.set(msg.order, (this.orders.get(msg.order) ?? 0) + msg.amount);
+    this.processed.add(msg.id); // recorded together with the work
+    return false;
   }
 }
+
+// --- tests ---
+const s = new Store();
+const ok = () => {};
+const m = { id: 'm-1', order: 'o-1', amount: 500 };
+if (s.handle(m, ok) !== false) throw new Error('first delivery');
+if (s.handle(m, ok) !== true || s.orders.get('o-1') !== 500) throw new Error('the duplicate must change nothing');
+
+const flaky = { id: 'm-2', order: 'o-2', amount: 300 };
+let threw = false;
+try {
+  s.handle(flaky, () => {
+    throw new Error('db timeout');
+  });
+} catch {
+  threw = true;
+}
+if (!threw || s.processed.has('m-2') || s.orders.has('o-2')) throw new Error('a failed attempt must leave no trace');
+if (s.handle(flaky, ok) !== false || s.orders.get('o-2') !== 300) throw new Error('the redelivery is processed');
+
+await Promise.all(Array.from({ length: 50 }, async () => s.handle({ id: 'm-3', order: 'o-3', amount: 100 }, ok)));
+if (s.orders.get('o-3') !== 100) throw new Error('o-3');
+console.log('ok');
 ```
 
 Acknowledge the message only after the transaction commits. Where you can't share a transaction (for example, calling an external API), pass the message ID as that API's idempotency key.
