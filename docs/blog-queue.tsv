@@ -73,7 +73,6 @@ total	phrases	ascii	noAlt	codeHeavy	path
 7	0	2	0	1	data/blogs/infrastructure_&_distributed_systems/Distributed_systems/40-performance-tuning.md
 7	0	2	0	1	data/blogs/infrastructure_&_distributed_systems/Distributed_systems/44-logging-log-aggregation.md
 7	0	2	0	1	data/blogs/lLD/design_principal/02-kiss-principle-complete-guide.md
-6	1	0	0	1	data/blogs/HLD/scenario_based/system-design-part6-event-driven-architecture.md
 6	1	0	0	1	data/blogs/Programming/Go/03-sync-package.md
 6	0	1	0	1	data/blogs/Programming/Go/06-generics.md
 6	0	1	0	1	data/blogs/Programming/Go/10-concurrency-patterns.md
@@ -179,6 +178,7 @@ total	phrases	ascii	noAlt	codeHeavy	path
 0	0	0	0	0	data/blogs/HLD/scenario_based/system-design-part1-banking-high-scale.md
 0	0	0	0	0	data/blogs/HLD/scenario_based/system-design-part2-distributed-systems.md
 0	0	0	0	0	data/blogs/HLD/scenario_based/system-design-part4-database-storage.md
+0	0	0	0	0	data/blogs/HLD/scenario_based/system-design-part6-event-driven-architecture.md
 0	0	0	0	0	data/blogs/Programming/JavaScript/00-course-overview.md
 0	0	0	0	0	data/blogs/Programming/NodeJS/00-course-overview.md
 0	0	0	0	0	data/blogs/database/performance/database-optimization-complete-guide.md

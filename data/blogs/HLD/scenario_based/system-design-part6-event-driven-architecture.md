@@ -111,68 +111,62 @@ This is the fundamental challenge of event-driven systems: **exactly-once proces
 
 ### The Solution: Idempotent Consumers
 
-Every consumer must be idempotent—processing the same event multiple times produces the same result.
+Every consumer must be idempotent: processing the same event twice must leave the same result as processing it once. Record each event ID in a `processed_events` table with a unique key, inside the same database transaction as the business change:
 
 ```go
-type PaymentProcessor struct {
-    db          *sql.DB
-    kafka       *kafka.Consumer
-    paymentGw   PaymentGateway
-}
-
-func (p *PaymentProcessor) ProcessEvent(ctx context.Context, event OrderEvent) error {
-    // Start transaction
+func (p *Processor) Handle(ctx context.Context, ev Event) error {
     tx, err := p.db.BeginTx(ctx, nil)
     if err != nil {
         return err
     }
     defer tx.Rollback()
-
-    // Check if we've already processed this event
-    var exists bool
-    err = tx.QueryRowContext(ctx,
-        "SELECT EXISTS(SELECT 1 FROM processed_events WHERE event_id = $1)",
-        event.ID,
-    ).Scan(&exists)
+    res, err := tx.ExecContext(ctx,
+        "INSERT INTO processed_events (event_id) VALUES ($1) ON CONFLICT DO NOTHING", ev.ID)
     if err != nil {
         return err
     }
-
-    if exists {
-        // Already processed, skip
-        log.Info("Skipping duplicate event", "event_id", event.ID)
-        return nil
+    if n, _ := res.RowsAffected(); n == 0 {
+        return nil // seen before: skip
     }
-
-    // Process the payment
-    paymentResult, err := p.paymentGw.Charge(ctx, event.Data.Amount, event.Data.PaymentMethod)
-    if err != nil {
+    if err := p.recordPayment(ctx, tx, ev); err != nil {
         return err
     }
-
-    // Save payment record
-    _, err = tx.ExecContext(ctx,
-        `INSERT INTO payments (order_id, amount, transaction_id, status)
-         VALUES ($1, $2, $3, $4)`,
-        event.Data.OrderID, event.Data.Amount, paymentResult.TransactionID, "completed",
-    )
-    if err != nil {
-        return err
-    }
-
-    // Mark event as processed
-    _, err = tx.ExecContext(ctx,
-        "INSERT INTO processed_events (event_id, processed_at) VALUES ($1, NOW())",
-        event.ID,
-    )
-    if err != nil {
-        return err
-    }
-
-    // Commit everything together
     return tx.Commit()
 }
 ```
+
+```java
+@Transactional
+public void handle(Event ev) {
+    int inserted = jdbc.update(
+        "INSERT INTO processed_events (event_id) VALUES (?) ON CONFLICT DO NOTHING", ev.id());
+    if (inserted == 0) return; // seen before: skip
+    recordPayment(ev);         // same transaction: both commit or neither does
+}
+```
+
+```python
+def handle(self, ev: Event) -> None:
+    with self.db.transaction() as tx:
+        tx.execute(
+            "INSERT INTO processed_events (event_id) VALUES (%s) ON CONFLICT DO NOTHING", (ev.id,))
+        if tx.rowcount == 0:
+            return  # seen before: skip
+        self.record_payment(tx, ev)  # same transaction: both commit or neither does
+```
+
+```javascript
+async handle(ev) {
+  await this.db.tx(async (tx) => {
+    const res = await tx.query(
+      "INSERT INTO processed_events (event_id) VALUES ($1) ON CONFLICT DO NOTHING", [ev.id]);
+    if (res.rowCount === 0) return; // seen before: skip
+    await this.recordPayment(tx, ev); // same transaction: both commit or neither does
+  });
+}
+```
+
+The external charge can't join your database transaction, so the payment gateway call itself needs an idempotency key too (most gateways accept one, usually the event or order ID). Otherwise a crash between "gateway charged" and "commit" still charges twice.
 
 **Key insight:** The event ID check and business logic must be in the same transaction. Otherwise, you can still get duplicates if crash happens between them.
 
@@ -204,19 +198,7 @@ We chose Kafka after evaluating RabbitMQ, Redis Streams, and AWS SQS. Here's why
 
 ### Partitioning Strategy
 
-This is where most teams get it wrong. Consider:
-
-```go
-// Wrong: Random partition assignment
-producer.Send(topic, randomPartition(), orderEvent)
-// Events for same order can go to different partitions
-// Processed out of order!
-
-// Right: Partition by order ID
-producer.Send(topic, partition(orderEvent.OrderID), orderEvent)
-// All events for same order go to same partition
-// Guaranteed ordering!
-```
+This is where most teams get it wrong. Kafka only guarantees order inside a partition. If you let the producer pick partitions at random, `order.created` and `order.cancelled` for the same order can land on different partitions and be processed in the wrong order. Send every event with the order ID as the message key: Kafka hashes the key to choose the partition, so all events for one order stay in sequence.
 
 ![Partitioning Strategy](/diagrams/system-design-part6/05-partitioning.svg)
 
@@ -234,39 +216,7 @@ Each partition is consumed by exactly one consumer in a group. This means:
 - **Consumers < Partitions:** Some consumers handle multiple partitions
 - **Consumers > Partitions:** Extra consumers are idle (waste of resources)
 
-```go
-func (c *OrderConsumer) Start(ctx context.Context) error {
-    consumer, err := kafka.NewConsumer(kafka.ConsumerConfig{
-        Brokers:        []string{"kafka-1:9092", "kafka-2:9092", "kafka-3:9092"},
-        GroupID:        "order-processor",
-        Topics:         []string{"orders"},
-        AutoOffsetReset: "earliest",  // Start from beginning if no offset
-    })
-    if err != nil {
-        return err
-    }
-
-    for {
-        select {
-        case <-ctx.Done():
-            return consumer.Close()
-        default:
-            msg, err := consumer.FetchMessage(ctx)
-            if err != nil {
-                continue
-            }
-
-            if err := c.processMessage(ctx, msg); err != nil {
-                // Don't commit, message will be redelivered
-                log.Error("Processing failed", "error", err)
-                continue
-            }
-
-            consumer.CommitMessages(ctx, msg)
-        }
-    }
-}
-```
+The consumer loop is short: fetch a message, process it, and commit the offset only after processing succeeds. If processing fails or the consumer crashes, the offset isn't committed and Kafka delivers the message again. That's at-least-once delivery, which is exactly why the idempotent consumer above is needed. Set `auto.offset.reset=earliest` so a brand-new consumer group starts from the beginning of the topic instead of skipping what's already there.
 
 ---
 
@@ -276,26 +226,16 @@ Raw event data isn't enough. Every event needs context.
 
 ![Event Envelope](/diagrams/system-design-part6/04-event-envelope.svg)
 
-```go
-type EventEnvelope struct {
-    // Identity
-    ID   string `json:"id"`   // Unique event identifier (UUID)
-    Type string `json:"type"` // Event type (e.g., "order.created")
-
-    // Tracing
-    Source        string `json:"source"`         // Service that produced this
-    CorrelationID string `json:"correlation_id"` // Links related events
-    CausationID   string `json:"causation_id"`   // Event that caused this one
-
-    // Timing
-    Time       time.Time `json:"time"`        // When event occurred
-    ReceivedAt time.Time `json:"received_at"` // When broker received it
-
-    // Schema
-    SchemaVersion string `json:"schema_version"` // For evolution
-
-    // Payload
-    Data json.RawMessage `json:"data"`
+```json
+{
+  "id": "6f1c2a9e-...",
+  "type": "order.created",
+  "source": "order-service",
+  "correlation_id": "req-abc123",
+  "causation_id": "evt-previous-id",
+  "time": "2024-01-15T10:23:01Z",
+  "schema_version": "2",
+  "data": { "order_id": "ORD-42", "total": 1299.0 }
 }
 ```
 
@@ -371,47 +311,63 @@ UPDATE accounts SET balance = 750.00 WHERE id = 'ACC-001';
 
 ### Implementing Event Sourcing
 
+Current state is a fold over the events: start from an empty account and apply each event in order.
+
 ```go
-// Domain events
-type AccountEvent interface {
-    Apply(*Account)
-}
-
-type AccountOpened struct {
-    AccountID     string
-    InitialBalance decimal.Decimal
-    OpenedAt      time.Time
-}
-
-func (e AccountOpened) Apply(a *Account) {
-    a.ID = e.AccountID
-    a.Balance = e.InitialBalance
-    a.Status = "active"
-}
-
-type WithdrawalMade struct {
-    Amount      decimal.Decimal
-    Description string
-    OccurredAt  time.Time
-}
-
-func (e WithdrawalMade) Apply(a *Account) {
-    a.Balance = a.Balance.Sub(e.Amount)
-}
-
-// Aggregate reconstruction
-func (r *AccountRepository) Load(ctx context.Context, id string) (*Account, error) {
-    events, err := r.eventStore.LoadEvents(ctx, id)
-    if err != nil {
-        return nil, err
+func Rebuild(events []Event) Account {
+    var a Account
+    for _, e := range events {
+        switch e := e.(type) {
+        case AccountOpened:
+            a.ID, a.Balance = e.AccountID, e.InitialBalance
+        case DepositMade:
+            a.Balance = a.Balance.Add(e.Amount)
+        case WithdrawalMade:
+            a.Balance = a.Balance.Sub(e.Amount)
+        }
     }
+    return a
+}
+```
 
-    account := &Account{}
-    for _, event := range events {
-        event.Apply(account)
+```java
+static Account rebuild(List<Event> events) {
+    Account a = new Account();
+    for (Event e : events) {
+        switch (e) {
+            case AccountOpened o -> { a.id = o.accountId(); a.balance = o.initialBalance(); }
+            case DepositMade d -> a.balance = a.balance.add(d.amount());
+            case WithdrawalMade w -> a.balance = a.balance.subtract(w.amount());
+        }
     }
+    return a;
+}
+```
 
-    return account, nil
+```python
+def rebuild(events: list[Event]) -> Account:
+    a = Account()
+    for e in events:
+        match e:
+            case AccountOpened(account_id=i, initial_balance=b):
+                a.id, a.balance = i, b
+            case DepositMade(amount=x):
+                a.balance += x
+            case WithdrawalMade(amount=x):
+                a.balance -= x
+    return a
+```
+
+```javascript
+function rebuild(events) {
+  return events.reduce((a, e) => {
+    switch (e.type) {
+      case "AccountOpened": return { id: e.accountId, balance: e.initialBalance };
+      case "DepositMade": return { ...a, balance: a.balance + e.amount };
+      case "WithdrawalMade": return { ...a, balance: a.balance - e.amount };
+      default: return a;
+    }
+  }, {});
 }
 ```
 
@@ -419,45 +375,7 @@ func (r *AccountRepository) Load(ctx context.Context, id string) (*Account, erro
 
 ### The Snapshot Optimization
 
-Loading 10,000 events to rebuild an account is slow. Snapshots solve this:
-
-```go
-func (r *AccountRepository) LoadWithSnapshot(ctx context.Context, id string) (*Account, error) {
-    // Try loading latest snapshot
-    snapshot, snapshotVersion, err := r.snapshotStore.Load(ctx, id)
-    if err != nil && err != ErrNotFound {
-        return nil, err
-    }
-
-    var account *Account
-    var fromVersion int
-
-    if snapshot != nil {
-        account = snapshot
-        fromVersion = snapshotVersion
-    } else {
-        account = &Account{}
-        fromVersion = 0
-    }
-
-    // Load only events after snapshot
-    events, err := r.eventStore.LoadEventsFrom(ctx, id, fromVersion)
-    if err != nil {
-        return nil, err
-    }
-
-    for _, event := range events {
-        event.Apply(account)
-    }
-
-    // Create new snapshot if many events since last
-    if len(events) > 100 {
-        r.snapshotStore.Save(ctx, id, account, fromVersion+len(events))
-    }
-
-    return account, nil
-}
-```
+Loading 10,000 events to rebuild an account is slow. Snapshots solve this: periodically save the rebuilt state together with the version (event number) it reflects. To load an account, read the latest snapshot, then apply only the events after its version. If more than 100 events had to be applied, save a fresh snapshot.
 
 ![Snapshots](/diagrams/system-design-part6/11-snapshots.svg)
 
@@ -487,83 +405,20 @@ Trying to optimize one model for both is a losing battle.
 
 ![CQRS Pattern](/diagrams/system-design-part6/13-cqrs-pattern.svg)
 
-```go
-// Command side: Validates and writes
-type OrderCommandHandler struct {
-    eventStore EventStore
-}
-
-func (h *OrderCommandHandler) PlaceOrder(ctx context.Context, cmd PlaceOrderCommand) error {
-    // Validate
-    if err := cmd.Validate(); err != nil {
-        return err
-    }
-
-    // Create event
-    event := OrderPlaced{
-        OrderID:    uuid.New().String(),
-        CustomerID: cmd.CustomerID,
-        Items:      cmd.Items,
-        Total:      cmd.CalculateTotal(),
-        PlacedAt:   time.Now(),
-    }
-
-    // Store event (single source of truth)
-    return h.eventStore.Append(ctx, event)
-}
-
-// Query side: Optimized for reading
-type OrderQueryHandler struct {
-    readDB *sql.DB  // Denormalized read database
-}
-
-func (h *OrderQueryHandler) GetOrderSummary(ctx context.Context, orderID string) (*OrderSummary, error) {
-    // Pre-computed, denormalized data
-    var summary OrderSummary
-    err := h.readDB.QueryRowContext(ctx, `
-        SELECT order_id, customer_name, item_count, total,
-               shipping_status, estimated_delivery
-        FROM order_summaries
-        WHERE order_id = $1
-    `, orderID).Scan(
-        &summary.OrderID, &summary.CustomerName, &summary.ItemCount,
-        &summary.Total, &summary.ShippingStatus, &summary.EstimatedDelivery,
-    )
-    return &summary, err
-}
-```
+The **command side** validates a request ("place this order"), turns it into an event (`OrderPlaced`), and appends it to the event store. That's the only write. The **query side** never touches the event store: it reads from a denormalized table such as `order_summaries`, which already has the customer name, item count, total and shipping status in one row, so the order page is a single primary-key lookup.
 
 ### Building Read Models with Projections
 
-Projections consume events and update read models:
+Projections consume events and update read models. Each event type maps to one small write. For `OrderPlaced`:
 
-```go
-type OrderProjection struct {
-    readDB *sql.DB
-}
-
-func (p *OrderProjection) HandleEvent(ctx context.Context, event Event) error {
-    switch e := event.(type) {
-    case OrderPlaced:
-        return p.handleOrderPlaced(ctx, e)
-    case PaymentCompleted:
-        return p.handlePaymentCompleted(ctx, e)
-    case ShipmentScheduled:
-        return p.handleShipmentScheduled(ctx, e)
-    }
-    return nil
-}
-
-func (p *OrderProjection) handleOrderPlaced(ctx context.Context, e OrderPlaced) error {
-    _, err := p.readDB.ExecContext(ctx, `
-        INSERT INTO order_summaries (order_id, customer_id, item_count, total, status)
-        VALUES ($1, $2, $3, $4, 'pending')
-        ON CONFLICT (order_id) DO UPDATE SET
-            item_count = $3, total = $4, status = 'pending'
-    `, e.OrderID, e.CustomerID, len(e.Items), e.Total)
-    return err
-}
+```sql
+INSERT INTO order_summaries (order_id, customer_id, item_count, total, status)
+VALUES (:order_id, :customer_id, :item_count, :total, 'pending')
+ON CONFLICT (order_id) DO UPDATE
+SET item_count = EXCLUDED.item_count, total = EXCLUDED.total, status = 'pending';
 ```
+
+The upsert makes the projection idempotent, so replaying the topic to rebuild a read model is safe.
 
 ![Projections](/diagrams/system-design-part6/14-projections.svg)
 
@@ -601,20 +456,7 @@ Traditional databases use two-phase commit (2PC). It doesn't work well across se
 
 ![Choreography Saga](/diagrams/system-design-part6/17-choreography-saga.svg)
 
-```go
-// Each service reacts independently
-// Order Service
-func (s *OrderService) HandlePaymentFailed(event PaymentFailed) {
-    s.orderRepo.UpdateStatus(event.OrderID, "cancelled")
-    s.eventBus.Publish(OrderCancelled{OrderID: event.OrderID})
-}
-
-// Inventory Service
-func (s *InventoryService) HandleOrderCancelled(event OrderCancelled) {
-    s.inventoryRepo.ReleaseReservation(event.OrderID)
-    s.eventBus.Publish(InventoryReleased{OrderID: event.OrderID})
-}
-```
+When payment fails, the Order Service hears `PaymentFailed`, marks the order cancelled and publishes `OrderCancelled`. The Inventory Service hears that, releases the reservation and publishes `InventoryReleased`. Nobody is in charge; each service only knows which events it reacts to.
 
 **Pros:** Decoupled, simple services
 **Cons:** Hard to track overall progress, distributed logic
@@ -623,104 +465,14 @@ func (s *InventoryService) HandleOrderCancelled(event OrderCancelled) {
 
 ![Orchestration Saga](/diagrams/system-design-part6/18-orchestration-saga.svg)
 
-```go
-type OrderSaga struct {
-    state       SagaState
-    orderID     string
-    steps       []SagaStep
-    currentStep int
-}
-
-type SagaStep struct {
-    Execute    func(ctx context.Context) error
-    Compensate func(ctx context.Context) error
-}
-
-func NewOrderSaga(orderID string, services *Services) *OrderSaga {
-    return &OrderSaga{
-        orderID: orderID,
-        steps: []SagaStep{
-            {
-                Execute:    func(ctx context.Context) error { return services.Inventory.Reserve(ctx, orderID) },
-                Compensate: func(ctx context.Context) error { return services.Inventory.Release(ctx, orderID) },
-            },
-            {
-                Execute:    func(ctx context.Context) error { return services.Payment.Charge(ctx, orderID) },
-                Compensate: func(ctx context.Context) error { return services.Payment.Refund(ctx, orderID) },
-            },
-            {
-                Execute:    func(ctx context.Context) error { return services.Shipping.Schedule(ctx, orderID) },
-                Compensate: func(ctx context.Context) error { return services.Shipping.Cancel(ctx, orderID) },
-            },
-        },
-    }
-}
-
-func (s *OrderSaga) Execute(ctx context.Context) error {
-    for i, step := range s.steps {
-        s.currentStep = i
-        if err := step.Execute(ctx); err != nil {
-            return s.Compensate(ctx)
-        }
-    }
-    return nil
-}
-
-func (s *OrderSaga) Compensate(ctx context.Context) error {
-    // Run compensations in reverse order
-    for i := s.currentStep - 1; i >= 0; i-- {
-        if err := s.steps[i].Compensate(ctx); err != nil {
-            // Log and continue—must try all compensations
-            log.Error("Compensation failed", "step", i, "error", err)
-        }
-    }
-    return ErrSagaRolledBack
-}
-```
+The orchestrator holds the steps as `(execute, compensate)` pairs (reserve/release inventory, charge/refund payment, schedule/cancel shipping), runs them in order, and on failure runs the completed steps' compensations in reverse. If a compensation fails, it logs and keeps going: every compensation has to be attempted. [Part 2](/blogs/HLD/scenario_based/system-design-part2-distributed-systems) walks through the orchestrator code in four languages.
 
 **Pros:** Centralized logic, easy to track
 **Cons:** Orchestrator is a critical component
 
 ### Persisting Saga State
 
-What if the orchestrator crashes mid-saga? Persist state:
-
-```go
-func (s *OrderSaga) ExecuteWithPersistence(ctx context.Context) error {
-    // Load or create saga state
-    state, err := s.stateStore.Load(ctx, s.orderID)
-    if err != nil && err != ErrNotFound {
-        return err
-    }
-
-    if state != nil {
-        s.currentStep = state.CurrentStep
-    }
-
-    for i := s.currentStep; i < len(s.steps); i++ {
-        // Update state before executing
-        s.currentStep = i
-        s.stateStore.Save(ctx, s.orderID, &SagaState{
-            CurrentStep: i,
-            Status:      "executing",
-        })
-
-        if err := s.steps[i].Execute(ctx); err != nil {
-            s.stateStore.Save(ctx, s.orderID, &SagaState{
-                CurrentStep: i,
-                Status:      "compensating",
-            })
-            return s.Compensate(ctx)
-        }
-    }
-
-    s.stateStore.Save(ctx, s.orderID, &SagaState{
-        CurrentStep: len(s.steps),
-        Status:      "completed",
-    })
-    return nil
-}
-```
+What if the orchestrator crashes mid-saga? Save the saga's state (current step, and whether it is executing, compensating or completed) before each step runs. 
 
 ![Saga State Machine](/diagrams/system-design-part6/19-saga-state-machine.svg)
 
@@ -734,100 +486,62 @@ Event-driven architectures have unique security challenges.
 
 ### Event Tampering
 
-Malicious actors could modify events in transit. Defense: sign events.
+Malicious actors could modify events in transit. Defense: the producer signs the serialized event with HMAC-SHA256 and a shared key; the consumer recomputes the signature and rejects the event if it doesn't match. Compare signatures in constant time, so the comparison doesn't leak how many bytes matched.
 
 ```go
-type SignedEvent struct {
-    Event     EventEnvelope `json:"event"`
-    Signature string        `json:"signature"`
+func sign(key, body []byte) []byte {
+    m := hmac.New(sha256.New, key)
+    m.Write(body)
+    return m.Sum(nil)
 }
 
-func (p *Producer) SignAndPublish(ctx context.Context, event EventEnvelope) error {
-    // Serialize event
-    eventBytes, _ := json.Marshal(event)
-
-    // Sign with HMAC
-    mac := hmac.New(sha256.New, p.signingKey)
-    mac.Write(eventBytes)
-    signature := base64.StdEncoding.EncodeToString(mac.Sum(nil))
-
-    signed := SignedEvent{
-        Event:     event,
-        Signature: signature,
-    }
-
-    return p.kafka.Publish(ctx, signed)
-}
-
-func (c *Consumer) VerifyAndProcess(ctx context.Context, signed SignedEvent) error {
-    // Verify signature
-    eventBytes, _ := json.Marshal(signed.Event)
-    mac := hmac.New(sha256.New, c.signingKey)
-    mac.Write(eventBytes)
-    expectedSig := base64.StdEncoding.EncodeToString(mac.Sum(nil))
-
-    if !hmac.Equal([]byte(signed.Signature), []byte(expectedSig)) {
-        return ErrInvalidSignature
-    }
-
-    return c.processEvent(ctx, signed.Event)
+func verify(key, body, sig []byte) bool {
+    return hmac.Equal(sig, sign(key, body))
 }
 ```
+
+```java
+static byte[] sign(byte[] key, byte[] body) throws GeneralSecurityException {
+    Mac mac = Mac.getInstance("HmacSHA256");
+    mac.init(new SecretKeySpec(key, "HmacSHA256"));
+    return mac.doFinal(body);
+}
+
+static boolean verify(byte[] key, byte[] body, byte[] sig) throws GeneralSecurityException {
+    return MessageDigest.isEqual(sig, sign(key, body));
+}
+```
+
+```python
+def sign(key: bytes, body: bytes) -> bytes:
+    return hmac.new(key, body, hashlib.sha256).digest()
+
+def verify(key: bytes, body: bytes, sig: bytes) -> bool:
+    return hmac.compare_digest(sig, sign(key, body))
+```
+
+```javascript
+const sign = (key, body) => crypto.createHmac("sha256", key).update(body).digest();
+
+const verify = (key, body, sig) => {
+  const expected = sign(key, body);
+  return sig.length === expected.length && crypto.timingSafeEqual(sig, expected);
+};
+```
+
+Sign the exact bytes you publish, not a re-serialized copy: two JSON encoders can order fields differently and break verification.
 
 ### Event Replay Attacks
 
-An attacker captures and replays old events. Defense: timestamps and idempotency.
-
-```go
-func (c *Consumer) ProcessWithReplayProtection(ctx context.Context, event EventEnvelope) error {
-    // Reject events older than 5 minutes
-    if time.Since(event.Time) > 5*time.Minute {
-        return ErrEventTooOld
-    }
-
-    // Idempotency check prevents processing same event twice
-    if c.processed.Contains(event.ID) {
-        return nil
-    }
-
-    // Process event
-    if err := c.processEvent(ctx, event); err != nil {
-        return err
-    }
-
-    c.processed.Add(event.ID)
-    return nil
-}
-```
+An attacker captures and replays old events. Defense: reject events whose `time` is more than five minutes old, and rely on the idempotent consumer to drop any event ID it has already processed.
 
 ### Sensitive Data in Events
 
-Events are persistent. Sensitive data in events is a liability.
+Events are persistent. Sensitive data in events is a liability: it sits in every consumer's logs and in the topic for as long as retention lasts.
 
-```go
-// Bad: PII in events
-type UserRegistered struct {
-    UserID    string
-    Email     string  // PII!
-    Password  string  // Never do this!
-    SSN       string  // Absolutely not!
-}
-
-// Good: References only
-type UserRegistered struct {
-    UserID string
-    // Sensitive data stored in secure database
-    // Event just references the user
-}
-
-// If event data must be sensitive, encrypt it
-type EncryptedEvent struct {
-    ID            string `json:"id"`
-    Type          string `json:"type"`
-    EncryptedData string `json:"encrypted_data"` // AES-GCM encrypted
-    KeyID         string `json:"key_id"`         // For key rotation
-}
-```
+- **Don't:** put email addresses, passwords, or national ID numbers in `UserRegistered`.
+- **Do:** publish the user ID only; consumers that genuinely need the email look it up from the user service.
+- **If an event must carry sensitive data:** encrypt the `data` field (AES-GCM) and include a `key_id`, so keys can be rotated without rewriting history.
 
 ### Access Control on Topics
 
@@ -881,56 +595,11 @@ If lag grows, consumers are falling behind. Eventually:
 - Processing delays cascade
 - Recovery takes hours
 
-```go
-// Expose lag metric
-func (c *Consumer) ReportMetrics() {
-    ticker := time.NewTicker(10 * time.Second)
-    for range ticker.C {
-        for _, partition := range c.assignedPartitions {
-            latest, _ := c.kafka.GetLatestOffset(partition)
-            current, _ := c.kafka.GetConsumerOffset(partition)
-            lag := latest - current
-
-            metrics.Gauge("consumer_lag",
-                float64(lag),
-                "partition", partition,
-                "consumer_group", c.groupID,
-            )
-
-            if lag > 10000 {
-                alerting.Send("High consumer lag", map[string]any{
-                    "partition": partition,
-                    "lag":       lag,
-                })
-            }
-        }
-    }
-}
-```
+Publish lag per partition as a gauge every 10 seconds (Kafka exposes both offsets; tools like Burrow or your client's metrics do this for you), and alert when it stays above a threshold. We alert at 10,000 messages. Alert on lag that keeps growing, not on one spike: a deploy causes a short spike every time.
 
 ### Distributed Tracing
 
-Correlate events across services:
-
-```go
-func (c *Consumer) ProcessWithTracing(ctx context.Context, event EventEnvelope) error {
-    // Extract trace context from event
-    ctx = tracing.Extract(ctx, event.Headers)
-
-    span, ctx := tracing.StartSpan(ctx, "process_event",
-        tracing.Tag("event_type", event.Type),
-        tracing.Tag("event_id", event.ID),
-        tracing.Tag("correlation_id", event.CorrelationID),
-    )
-    defer span.End()
-
-    err := c.processEvent(ctx, event)
-    if err != nil {
-        span.SetError(err)
-    }
-    return err
-}
-```
+Correlate events across services. The producer writes the trace context (W3C `traceparent`) into the Kafka message headers. The consumer extracts it and starts a `process_event` span as a child, tagged with the event type, event ID and correlation ID. One request then shows up as a single trace across every service it touched, queue time included.
 
 ---
 
@@ -995,24 +664,20 @@ func (c *Consumer) ProcessWithTracing(ctx context.Context, event EventEnvelope) 
 
 5. **Sagas handle distributed transactions.** Every action needs a compensation action.
 
-The shipping outage that took down our monolith? In our event-driven architecture, it's just a growing queue that drains when the service recovers. Users never notice. That's the power of events.
+The shipping outage that took down our monolith? In our event-driven architecture, it's just a growing queue that drains when the service recovers. Users never notice.
 
 ---
 
-## Series Complete
+## The Series
 
-Congratulations! You've completed the **System Design Mastery** series:
+This is the last part of the System Design series:
 
-1. **Part 1:** Banking & High-Scale Systems — UPI architecture, idempotency, reconciliation
-2. **Part 2:** Distributed Systems — Rate limiting, fraud detection, saga patterns
-3. **Part 3:** Go Concurrency — Worker pools, goroutine leaks, deadlock debugging
-4. **Part 4:** Database & Storage — Partitioning, replication lag, indexing strategies
-5. **Part 5:** Caching — Multi-level caching, invalidation, security
-6. **Part 6:** Event-Driven Architecture — Kafka, CQRS, event sourcing, sagas
-
-You now have the knowledge to design systems that scale to millions of users. The patterns here have been battle-tested in production, learned through incidents, and refined through years of iteration.
-
-Go build something that handles the next million users.
+1. [Banking & high-scale systems](/blogs/HLD/scenario_based/system-design-part1-banking-high-scale): UPI architecture, idempotency, reconciliation
+2. [Distributed systems](/blogs/HLD/scenario_based/system-design-part2-distributed-systems): rate limiting, fraud detection, sagas
+3. [Go concurrency](/blogs/HLD/scenario_based/system-design-part3-golang-concurrency): worker pools, goroutine leaks, deadlocks
+4. [Database & storage](/blogs/HLD/scenario_based/system-design-part4-database-storage): partitioning, replica lag, indexing
+5. [Caching](/blogs/HLD/scenario_based/system-design-part5-caching): multi-level caches, invalidation, stampedes
+6. Event-driven architecture: Kafka, CQRS, event sourcing, sagas
 
 ---
 
