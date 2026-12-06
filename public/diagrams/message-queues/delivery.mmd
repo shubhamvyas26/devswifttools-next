@@ -1,0 +1,9 @@
+flowchart TD
+    R[Consumer receives message] --> H[Message hidden for the visibility timeout]
+    H --> W{Processed?}
+    W -->|Yes| A[Ack: message deleted]
+    W -->|Error, crash or timeout| B[Message reappears, receive count + 1]
+    B --> C{Received more than 5 times?}
+    C -->|No| R
+    C -->|Yes| D[Moved to the dead-letter queue]
+    D --> I[Alert, inspect, fix, replay]
