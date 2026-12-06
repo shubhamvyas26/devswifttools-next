@@ -88,5 +88,6 @@
 - id: production
   title: Production
   lessons:
-    - metrics-instrumentation
-    - distributed-tracing
+    - build-and-deployment
+    - observability
+    - production-operations

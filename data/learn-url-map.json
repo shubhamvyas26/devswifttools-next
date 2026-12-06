@@ -429,11 +429,11 @@
  },
  "/blogs/programming-languages/go/17-metrics-instrumentation": {
   "subject": "go",
-  "slug": "metrics-instrumentation"
+  "slug": "observability"
  },
  "/blogs/programming-languages/go/18-distributed-tracing": {
   "subject": "go",
-  "slug": "distributed-tracing"
+  "slug": "observability"
  },
  "/blogs/programming-languages/go/19-testing-strategies": {
   "subject": "go",
@@ -881,11 +881,11 @@
  },
  "/blogs/Programming/Go/17-metrics-instrumentation": {
   "subject": "go",
-  "slug": "metrics-instrumentation"
+  "slug": "observability"
  },
  "/blogs/Programming/Go/18-distributed-tracing": {
   "subject": "go",
-  "slug": "distributed-tracing"
+  "slug": "observability"
  },
  "/blogs/Programming/Go/19-testing-strategies": {
   "subject": "go",
