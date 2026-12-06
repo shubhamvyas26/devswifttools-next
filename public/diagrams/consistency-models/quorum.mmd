@@ -1,0 +1,12 @@
+flowchart LR
+    subgraph WQ["Write acknowledged by 3 of 5 (W = 3)"]
+        N1[Replica 1]
+        N2[Replica 2]
+        N3[Replica 3]
+    end
+    N4[Replica 4]
+    N5[Replica 5]
+    RD["Read asks 3 of 5 (R = 3)"] --> N3
+    RD --> N4
+    RD --> N5
+    N3 -. has the new value .-> RD
