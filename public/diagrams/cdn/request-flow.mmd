@@ -1,0 +1,19 @@
+sequenceDiagram
+    participant U as Browser in Chennai
+    participant E as Edge PoP, Chennai
+    participant SH as Shield PoP, Mumbai
+    participant O as Origin, Virginia
+    U->>E: GET /img/logo.v42.png
+    alt cached at the edge
+        E-->>U: 200 from edge, about 10 ms
+    else edge miss
+        E->>SH: fetch
+        alt cached at the shield
+            SH-->>E: 200
+        else shield miss
+            SH->>O: fetch, one request for all edges
+            O-->>SH: 200, Cache-Control max-age=31536000, immutable
+            SH-->>E: 200
+        end
+        E-->>U: 200, stored for next time
+    end
