@@ -1,0 +1,2 @@
+- { id: first, title: First, subjects: [alpha] }
+- { id: lang, title: Language, subjects: [alpha, beta] }

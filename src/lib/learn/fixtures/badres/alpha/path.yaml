@@ -1,0 +1,2 @@
+- { id: m1, title: Module one, lessons: [one, two] }
+- { id: m2, title: Module two, lessons: [three] }

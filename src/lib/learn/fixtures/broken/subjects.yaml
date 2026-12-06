@@ -1,0 +1,3 @@
+- { id: alpha, title: Alpha, blurb: First subject., status: lessons }
+- { id: beta, title: Beta, blurb: Reading only., status: reading-list }
+- { id: gamma, title: Gamma, blurb: Nothing here., status: reading-list }

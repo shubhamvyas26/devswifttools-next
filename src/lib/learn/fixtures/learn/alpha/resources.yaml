@@ -1,0 +1,1 @@
+- { title: Alpha book, url: "https://example.com/a", format: book, level: beginner, coverage: C++ basics, licence: MIT, reuse: adapt, checked: "2026-12-06" }
