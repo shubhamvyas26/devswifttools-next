@@ -74,6 +74,15 @@
     - clone-graph
     - course-schedule
     - network-delay-time
+- id: dynamic-programming
+  title: Dynamic Programming
+  lessons:
+    - climbing-stairs
+    - house-robber
+    - coin-change
+    - longest-increasing-subsequence
+    - longest-common-subsequence
+    - word-break
 - id: patterns
   title: Patterns
   lessons:
