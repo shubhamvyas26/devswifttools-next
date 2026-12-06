@@ -18,6 +18,7 @@
     - notification-system
     - news-feed
     - chat-system
+    - file-storage
 - id: scenarios
   title: Scenarios
   lessons:
