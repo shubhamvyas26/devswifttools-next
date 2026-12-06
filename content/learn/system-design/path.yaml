@@ -2,6 +2,8 @@
   title: Start here
   lessons:
     - how-a-request-travels
+    - how-a-system-design-interview-runs
+    - back-of-the-envelope-estimation
 - id: scenarios
   title: Scenarios
   lessons:

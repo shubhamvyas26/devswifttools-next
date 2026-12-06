@@ -4,8 +4,8 @@ summary: >-
   What happens between typing an address and seeing the page, hop by hop, from
   DNS and the TCP and TLS handshakes to the load balancer, app server, cache and
   database, with the real time each step takes.
-status: draft
-updated: '2026-12-06'
+status: published
+updated: '2026-12-07'
 level: intermediate
 ---
 ## Posting a letter to a shop
@@ -156,3 +156,10 @@ The fourth is letting app servers keep state, such as a logged-in user's basket 
 
 The last is a single load balancer. If every request goes through one machine, that machine going down takes the whole shop with it. Real systems run at least two, so one can take over when the other fails.
 
+## Questions interviewers ask
+
+- **What happens when you type a URL and press enter?** DNS lookup, TCP and TLS handshakes, the HTTP request through a load balancer to an app server, which reads a cache or database, then the response back.
+- **Where does the time go on a first visit?** Mostly in network round trips, about one each for TCP, TLS and the request itself; server work is usually a few milliseconds.
+- **How do you make a page load faster for distant users?** Cut round trips (connection reuse, TLS 1.3, HTTP/3) and move content closer with a CDN.
+- **Why must app servers be stateless?** So any server can handle any request, and servers can be added, removed or restarted freely.
+- **What's the risk of a long DNS TTL?** Changing the address takes up to the TTL to reach everyone; lower it before a planned move.
