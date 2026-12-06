@@ -1,500 +1,123 @@
 ---
-title: The this Keyword
-summary: 'Understanding binding rules, call, apply, bind, and context in JavaScript'
-status: draft
+title: The this keyword
+summary: >-
+  How this is decided at call time, not where a function is written: the
+  four binding rules, arrow functions that borrow this, losing this when
+  passing methods as callbacks, call, apply and bind, class field arrows,
+  and this in event handlers and modules.
+status: published
 updated: '2026-12-06'
 level: intermediate
 ---
 
-# The this Keyword
-
-## Understanding JavaScript's Most Confusing Feature
-
----
-
-## What is `this`?
-
-`this` is a special keyword that refers to the object that is executing the current function. Unlike other languages, JavaScript's `this` is determined by *how* a function is called, not where it's defined.
-
-```javascript
-// Same function, different this
-function showThis() {
-    console.log(this);
-}
-
-showThis();  // Window (or global in Node, undefined in strict mode)
-
-const obj = { showThis };
-obj.showThis();  // obj
-```
-
----
-
-## The Four Binding Rules
-
-### 1. Default Binding
-
-When a function is called standalone, `this` defaults to the global object (or `undefined` in strict mode).
-
-```javascript
-function sayHello() {
-    console.log(this);
-}
-
-sayHello();  // Window (browser) or global (Node)
-
-// In strict mode
-'use strict';
-function sayHelloStrict() {
-    console.log(this);
-}
-sayHelloStrict();  // undefined
-```
-
-### 2. Implicit Binding
-
-When a function is called as a method of an object, `this` refers to that object.
-
-```javascript
-const person = {
-    name: 'Alice',
-    greet() {
-        console.log(`Hello, I'm ${this.name}`);
-    }
-};
-
-person.greet();  // "Hello, I'm Alice"
-
-// The object before the dot is this
-const obj = {
-    value: 42,
-    getValue() {
-        return this.value;
-    }
-};
-
-obj.getValue();  // 42
-```
-
-### 3. Explicit Binding
-
-Using `call`, `apply`, or `bind` to explicitly set `this`.
-
-```javascript
-function greet(greeting) {
-    console.log(`${greeting}, ${this.name}!`);
-}
-
-const person = { name: 'Bob' };
-
-// call - individual arguments
-greet.call(person, 'Hello');  // "Hello, Bob!"
-
-// apply - array of arguments
-greet.apply(person, ['Hi']);  // "Hi, Bob!"
-
-// bind - returns new function with bound this
-const boundGreet = greet.bind(person);
-boundGreet('Hey');  // "Hey, Bob!"
-```
-
-### 4. new Binding
-
-When a function is called with `new`, `this` refers to the newly created object.
-
-```javascript
-function Person(name) {
-    this.name = name;
-    this.greet = function() {
-        console.log(`Hello, I'm ${this.name}`);
-    };
-}
-
-const alice = new Person('Alice');
-alice.greet();  // "Hello, I'm Alice"
-
-// What new does:
-// 1. Creates new empty object
-// 2. Sets prototype
-// 3. Binds this to new object
-// 4. Returns the object (if no explicit return)
-```
-
----
-
-## Binding Precedence
-
-When multiple rules could apply, they have this precedence:
-
-```
-new binding > explicit binding > implicit binding > default binding
-```
-
-```javascript
-function foo() {
-    console.log(this.a);
-}
-
-const obj1 = { a: 1, foo };
-const obj2 = { a: 2, foo };
-
-// Implicit binding
-obj1.foo();  // 1
-
-// Explicit binding overrides implicit
-obj1.foo.call(obj2);  // 2
-
-// new binding overrides explicit
-const bound = foo.bind(obj1);
-const instance = new bound();  // this is the new object, not obj1
-```
-
----
-
-## Common this Problems
-
-### Lost Implicit Binding
-
-```javascript
-const person = {
-    name: 'Alice',
-    greet() {
-        console.log(`Hello, I'm ${this.name}`);
-    }
-};
-
-// Method reference loses binding
-const greetFn = person.greet;
-greetFn();  // "Hello, I'm undefined"
-
-// Passing method as callback
-setTimeout(person.greet, 100);  // "Hello, I'm undefined"
-
-// Fix with bind
-setTimeout(person.greet.bind(person), 100);  // "Hello, I'm Alice"
-
-// Fix with arrow function
-setTimeout(() => person.greet(), 100);  // "Hello, I'm Alice"
-```
-
-### this in Nested Functions
-
-```javascript
-const obj = {
-    name: 'Object',
-    regularMethod() {
-        console.log('Method:', this.name);  // "Object"
-
-        function innerFunction() {
-            console.log('Inner:', this.name);  // undefined!
-        }
-        innerFunction();
-    }
-};
-
-obj.regularMethod();
-
-// Solutions:
-const obj2 = {
-    name: 'Object',
-    methodWithArrow() {
-        console.log('Method:', this.name);
-
-        const innerArrow = () => {
-            console.log('Inner:', this.name);  // "Object" - lexical this
-        };
-        innerArrow();
-    },
-    methodWithSelf() {
-        const self = this;  // Capture this
-        function innerFunction() {
-            console.log('Inner:', self.name);  // "Object"
-        }
-        innerFunction();
-    }
-};
-```
-
----
-
-## call, apply, and bind
-
-### call()
-
-Calls a function with a given `this` and arguments passed individually.
-
-```javascript
-function introduce(greeting, punctuation) {
-    console.log(`${greeting}, I'm ${this.name}${punctuation}`);
-}
-
-const person = { name: 'Alice' };
-
-introduce.call(person, 'Hello', '!');
-// "Hello, I'm Alice!"
-
-// Borrowing methods
-const arrayLike = { 0: 'a', 1: 'b', length: 2 };
-Array.prototype.slice.call(arrayLike);  // ['a', 'b']
-
-// Converting arguments to array
-function example() {
-    const args = Array.prototype.slice.call(arguments);
-    return args;
+# The this keyword
+
+A logger class buffers lines and flushes them every second:
+
+```js
+class Logger {
+  lines = [];
+  flush() {
+    send(this.lines);
+    this.lines = [];
+  }
+  start() {
+    setInterval(this.flush, 1000);
+  }
 }
 ```
 
-### apply()
+A second after `start()`, it crashes: `Cannot read properties of undefined (reading 'lines')`, or in some environments it quietly reads the wrong object. `this.flush` hands `setInterval` the function alone. When the timer calls it later, it's a plain call with no object in front of the dot, so `this` isn't the logger.
 
-Same as call, but arguments are passed as an array.
+In most languages `this` means "the object this method belongs to". In JavaScript, for ordinary functions, `this` is decided **each time the function is called**, by how it's called. Learn the four rules and the arrow-function exception, and `this` stops being mysterious.
 
-```javascript
-function introduce(greeting, punctuation) {
-    console.log(`${greeting}, I'm ${this.name}${punctuation}`);
-}
+## The rules, in order of precedence
 
-const person = { name: 'Bob' };
-const args = ['Hi', '?'];
+| Call | `this` is |
+|---|---|
+| `new Fn()` | The newly created object |
+| `fn.call(obj)`, `fn.apply(obj)`, `fn.bind(obj)()` | `obj`, explicitly |
+| `obj.method()` | `obj`: whatever is before the dot at the call |
+| `fn()` | `undefined` in strict mode and modules; the global object in sloppy scripts |
 
-introduce.apply(person, args);
-// "Hi, I'm Bob?"
+```js
+const user = { name: "Asha", hi() { return this.name; } };
 
-// Finding max in array (before spread)
-const numbers = [5, 2, 8, 1, 9];
-Math.max.apply(null, numbers);  // 9
-
-// With spread (modern)
-Math.max(...numbers);  // 9
+user.hi();                 // "Asha": called on user
+const hi = user.hi;
+hi();                      // TypeError in strict code: this is undefined
+hi.call({ name: "Ben" });  // "Ben"
 ```
 
-### bind()
+The function is the same in every line. Only the call differs.
 
-Returns a new function with `this` bound permanently.
+## Arrow functions don't have their own this
 
-```javascript
-const person = {
-    name: 'Charlie',
-    greet(greeting) {
-        console.log(`${greeting}, I'm ${this.name}`);
-    }
-};
+An arrow function uses the `this` of the scope it was written in, forever. `call`, `bind` and the dot don't change it:
 
-// Create bound function
-const boundGreet = person.greet.bind(person);
-boundGreet('Hello');  // "Hello, I'm Charlie"
-
-// Even when called differently
-const obj = { boundGreet };
-obj.boundGreet('Hi');  // Still "Hi, I'm Charlie"
-
-// Partial application with bind
-function multiply(a, b) {
-    return a * b;
-}
-
-const double = multiply.bind(null, 2);
-double(5);  // 10
-
-const triple = multiply.bind(null, 3);
-triple(5);  // 15
-```
-
----
-
-## Arrow Functions and this
-
-Arrow functions don't have their own `this`. They inherit `this` from the enclosing scope.
-
-```javascript
-const obj = {
-    name: 'Object',
-
-    // Regular method - has its own this
-    regularMethod() {
-        console.log('Regular:', this.name);  // "Object"
-    },
-
-    // Arrow function - inherits this from surrounding scope
-    arrowMethod: () => {
-        console.log('Arrow:', this.name);  // undefined (global this)
-    },
-
-    // Arrow in method - useful for callbacks
-    methodWithCallback() {
-        setTimeout(() => {
-            console.log('Callback:', this.name);  // "Object"
-        }, 100);
-    }
-};
-
-obj.regularMethod();
-obj.arrowMethod();
-obj.methodWithCallback();
-```
-
-### When to Use Arrow Functions
-
-```javascript
-// GOOD: Callbacks that need surrounding this
-class Counter {
-    constructor() {
-        this.count = 0;
-        this.button = document.querySelector('button');
-
-        // Arrow preserves this
-        this.button.addEventListener('click', () => {
-            this.count++;
-            console.log(this.count);
-        });
-    }
-}
-
-// GOOD: Array methods
-const obj = {
-    multiplier: 2,
-    numbers: [1, 2, 3],
-
-    doubled() {
-        return this.numbers.map(n => n * this.multiplier);
-    }
-};
-
-// BAD: Object methods
-const obj = {
-    name: 'Object',
-    greet: () => {
-        console.log(this.name);  // undefined!
-    }
-};
-
-// BAD: Prototype methods
-function Person(name) {
-    this.name = name;
-}
-
-// Don't use arrow for prototype methods
-Person.prototype.greet = () => {
-    console.log(this.name);  // undefined!
-};
-```
-
----
-
-## this in Event Handlers
-
-```javascript
-const button = document.querySelector('button');
-
-// Regular function - this is the element
-button.addEventListener('click', function(event) {
-    console.log(this);  // <button>
-    console.log(this === event.currentTarget);  // true
-});
-
-// Arrow function - this is surrounding scope
-button.addEventListener('click', (event) => {
-    console.log(this);  // Window (or undefined in strict)
-    console.log(event.currentTarget);  // <button>
-});
-
-// Class method - need to preserve this
-class Handler {
-    constructor() {
-        this.name = 'Handler';
-        this.button = document.querySelector('button');
-
-        // Option 1: Arrow function
-        this.button.addEventListener('click', () => {
-            console.log(this.name);
-        });
-
-        // Option 2: Bind
-        this.button.addEventListener('click', this.handleClick.bind(this));
-
-        // Option 3: Class field with arrow
-        // handleClick = () => { console.log(this.name); }
-    }
-
-    handleClick() {
-        console.log(this.name);
-    }
+```js
+class Cart {
+  rate = 1.18;
+  totals(prices) {
+    return prices.map(p => p * this.rate); // the arrow sees totals' this: the cart
+  }
 }
 ```
 
----
+With a regular `function` callback there, `this` inside it would be `undefined`. That's why arrow functions replaced the old `const self = this` workaround.
 
-## this in Classes
+The flip side: don't write methods as arrow functions in object literals. `{ name: "A", hi: () => this.name }` takes `this` from around the literal, usually `undefined`.
 
-```javascript
-class Person {
-    constructor(name) {
-        this.name = name;
-    }
+## Fixing lost this
 
-    // Regular method - this depends on caller
-    greet() {
-        console.log(`Hello, I'm ${this.name}`);
-    }
+When you pass a method somewhere that will call it later (timers, event listeners, promise callbacks, array methods), it loses its object. Three fixes:
 
-    // Arrow class field - this always bound to instance
-    greetArrow = () => {
-        console.log(`Hello, I'm ${this.name}`);
-    }
+```js
+setInterval(() => this.flush(), 1000);   // 1. wrap in an arrow: a real method call
+setInterval(this.flush.bind(this), 1000); // 2. bind a copy to this object
+
+class Logger {
+  flush = () => {                         // 3. class field arrow: bound per instance
+    send(this.lines);
+    this.lines = [];
+  };
 }
-
-const alice = new Person('Alice');
-
-// Direct call - works
-alice.greet();  // "Hello, I'm Alice"
-
-// Passing as callback
-const greet = alice.greet;
-greet();  // Error or undefined - lost this
-
-const greetArrow = alice.greetArrow;
-greetArrow();  // "Hello, I'm Alice" - this preserved
 ```
 
----
+A class-field arrow is convenient for event handlers, but it creates a new function per instance and isn't on the prototype, so subclasses can't call it with `super.flush()`. The inline arrow is usually the simplest choice.
 
-## Summary
+`bind` returns a new function with `this` fixed permanently; calling it with `call` or binding it again doesn't change `this`. It can also pre-fill arguments: `const greet = hello.bind(null, "Hi")`.
 
-The four binding rules (in precedence order):
-1. **new binding**: `this` is the newly created object
-2. **Explicit binding**: `call`, `apply`, `bind` set `this`
-3. **Implicit binding**: Object method call, `this` is the object
-4. **Default binding**: Standalone call, `this` is global/undefined
+## call and apply
 
-Arrow functions:
-- Don't have their own `this`
-- Inherit `this` from enclosing scope
-- Cannot be bound with `call`/`apply`/`bind`
-- Best for callbacks, not for methods
+Both call a function with an explicit `this`; they differ only in how arguments are passed:
 
----
+```js
+fn.call(obj, a, b);
+fn.apply(obj, [a, b]);
+```
 
-## Questions to Think About
+Spread syntax has replaced most uses of `apply` (`Math.max(...nums)`). `call` still appears when borrowing methods, as in `Object.prototype.toString.call(value)`.
 
-1. **Why does JavaScript determine `this` at call time?**
+## this in other places
 
-This flexibility allows functions to be reused in different contexts. A method can be borrowed by another object. However, it can be confusing and requires understanding the binding rules.
+| Where | `this` |
+|---|---|
+| Top level of an ES module | `undefined` |
+| Top level of a classic browser script | `window` |
+| Top level of a CommonJS module in Node | `module.exports` |
+| DOM listener written as a regular function | The element (`event.currentTarget`) |
+| Class constructor | The new instance; in a subclass, only after `super()` |
+| Static method called as `Class.m()` | The class itself |
 
-2. **When should you use bind vs arrow functions?**
+In DOM handlers, prefer `event.currentTarget` to `this`: it works the same in arrow functions and is clearer.
 
-Use arrow functions for inline callbacks and when you want lexical `this`. Use `bind` when you need to pass a bound function reference or do partial application. Arrow functions can't be rebound; bound functions can be called with different arguments.
+## Questions interviewers ask
 
-3. **Why do arrow functions not have their own this?**
-
-Arrow functions were designed for short callbacks where inheriting `this` is usually desired. They're syntactically lighter and avoid the common pattern of `const self = this`.
-
-4. **What happens if you use new with an arrow function?**
-
-It throws a TypeError. Arrow functions don't have a [[Construct]] method, so they can't be used as constructors.
-
-5. **How does this work in nested arrow functions?**
-
-Each arrow function inherits `this` from its enclosing scope. In nested arrows, the innermost still gets `this` from the outer non-arrow function or global scope.
-
----
-
-*Next: Part 13 - Prototypes and Inheritance, where we explore the prototype chain, Object.create, and inheritance patterns.*
+- **How is `this` determined?** At call time: `new`, then explicit `call`/`apply`/`bind`, then the object before the dot, then the default (`undefined` in strict mode).
+- **Why does a method lose `this` when passed as a callback?** The callback is later called as a plain function, with no object before the dot.
+- **How do arrow functions treat `this`?** They don't have their own; they use the surrounding scope's `this`, and it can't be changed.
+- **What's the difference between `call`, `apply` and `bind`?** `call` and `apply` invoke immediately (arguments listed or as an array); `bind` returns a new function with `this` fixed.
+- **Can you rebind a bound function?** No. Its `this` is fixed permanently.
+- **What is `this` at the top level of an ES module?** `undefined`.
+- **Why avoid arrow functions as object-literal methods?** They take `this` from the surrounding scope, not the object.

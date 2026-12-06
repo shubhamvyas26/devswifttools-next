@@ -1,500 +1,121 @@
 ---
-title: Prototypes and Inheritance
+title: Prototypes and inheritance
 summary: >-
-  Understanding the prototype chain, Object.create, inheritance patterns, and
-  prototype-based OOP
-status: draft
+  How JavaScript objects really inherit: the prototype chain, property
+  lookup and shadowing, constructor functions and their prototype
+  property, Object.create, why mutable state on a prototype is shared by
+  every instance, and how classes sit on top of all of it.
+status: published
 updated: '2026-12-06'
 level: intermediate
 ---
 
-# Prototypes and Inheritance
+# Prototypes and inheritance
 
-## JavaScript's Unique Object System
+An older widget library defines defaults on the prototype so every widget starts with them:
 
----
-
-## What Are Prototypes?
-
-Every JavaScript object has an internal link to another object called its prototype. When you access a property that doesn't exist on an object, JavaScript looks up the prototype chain.
-
-```javascript
-const obj = { name: 'Alice' };
-
-// obj has prototype methods
-console.log(obj.toString());  // "[object Object]"
-console.log(obj.hasOwnProperty('name'));  // true
-
-// These methods come from Object.prototype
-console.log(Object.getPrototypeOf(obj) === Object.prototype);  // true
-```
-
----
-
-## The Prototype Chain
-
-```
-Prototype Chain Visualization:
-
-const person = { name: 'Alice' };
-
-    person
-    ┌─────────────────┐
-    │ name: 'Alice'   │
-    │ [[Prototype]] ──┼──▶ Object.prototype
-    └─────────────────┘    ┌────────────────────────┐
-                           │ toString()             │
-                           │ hasOwnProperty()       │
-                           │ valueOf()              │
-                           │ [[Prototype]] ────────┼──▶ null
-                           └────────────────────────┘
-```
-
-```javascript
-const person = { name: 'Alice' };
-
-// Property lookup
-console.log(person.name);        // 'Alice' - own property
-console.log(person.toString);    // function - from prototype
-console.log(person.nonexistent); // undefined - not found
-
-// Checking prototype chain
-console.log(Object.getPrototypeOf(person) === Object.prototype);  // true
-console.log(Object.getPrototypeOf(Object.prototype));  // null
-```
-
----
-
-## Creating Objects with Prototypes
-
-### Object.create()
-
-```javascript
-// Create object with specific prototype
-const animal = {
-    speak() {
-        console.log(`${this.name} makes a sound`);
-    },
-    eat() {
-        console.log(`${this.name} is eating`);
-    }
-};
-
-const dog = Object.create(animal);
-dog.name = 'Rex';
-dog.bark = function() {
-    console.log(`${this.name} barks!`);
-};
-
-dog.speak();  // "Rex makes a sound"
-dog.bark();   // "Rex barks!"
-
-// Check prototype
-console.log(Object.getPrototypeOf(dog) === animal);  // true
-console.log(dog.hasOwnProperty('name'));   // true
-console.log(dog.hasOwnProperty('speak'));  // false
-
-// Create with no prototype
-const noProto = Object.create(null);
-console.log(noProto.toString);  // undefined
-```
-
-### Constructor Functions
-
-```javascript
-function Person(name, age) {
-    this.name = name;
-    this.age = age;
+```js
+function Widget(name) {
+  this.name = name;
 }
+Widget.prototype.handlers = [];
 
-// Methods on prototype (shared by all instances)
-Person.prototype.greet = function() {
-    console.log(`Hello, I'm ${this.name}`);
-};
-
-Person.prototype.birthday = function() {
-    this.age++;
-};
-
-const alice = new Person('Alice', 30);
-const bob = new Person('Bob', 25);
-
-alice.greet();  // "Hello, I'm Alice"
-bob.greet();    // "Hello, I'm Bob"
-
-// Both share the same prototype methods
-console.log(alice.greet === bob.greet);  // true
-
-// Prototype chain
-console.log(alice instanceof Person);  // true
-console.log(Object.getPrototypeOf(alice) === Person.prototype);  // true
+const a = new Widget("a");
+const b = new Widget("b");
+a.handlers.push(onClick);
+b.handlers; // [onClick]: b got a's handler
 ```
 
-### What `new` Does
+Every widget shares one `handlers` array, because there's only one: it lives on `Widget.prototype`, and every widget reads it from there. Adding a handler to one adds it to all. Assigning `a.handlers = [...]` would have created a separate array on `a`, but `push` modifies the shared one.
 
-```javascript
-function Person(name) {
-    this.name = name;
-}
+JavaScript doesn't copy behaviour into objects from a class. Each object has a link to another object, its **prototype**, and missing properties are looked up along that chain. Classes, covered next, are a clearer syntax for the same mechanism, so understanding prototypes explains how classes behave.
 
-// new Person('Alice') is equivalent to:
-function simulateNew(Constructor, ...args) {
-    // 1. Create new object with Constructor.prototype as prototype
-    const obj = Object.create(Constructor.prototype);
+## The prototype chain
 
-    // 2. Call constructor with new object as this
-    const result = Constructor.apply(obj, args);
+Every object has an internal link to its prototype (or `null`). Reading a property checks the object itself, then its prototype, then the prototype's prototype, until it finds the property or reaches `null`:
 
-    // 3. Return the object (unless constructor returns object)
-    return result instanceof Object ? result : obj;
-}
-
-const person = simulateNew(Person, 'Alice');
-console.log(person.name);  // 'Alice'
-console.log(person instanceof Person);  // true
+```js
+const arr = [1, 2];
+arr.map         // not on arr → found on Array.prototype
+arr.hasOwnProperty // not on Array.prototype → found on Object.prototype
+Object.getPrototypeOf(Object.prototype) // null: the end of the chain
 ```
 
----
+| Operation | Uses the chain? |
+|---|---|
+| Reading `obj.x` | Yes |
+| Writing `obj.x = 1` | No: creates or updates an own property on `obj` (unless a setter is inherited) |
+| `"x" in obj`, `for...in` | Yes |
+| `Object.hasOwn`, `Object.keys` | No: own properties only |
 
-## Property Shadowing
+Writing a property that exists further up the chain **shadows** it: the object gets its own copy, and the prototype's value is untouched. *Mutating* an inherited object or array, as in the opening, never shadows: it changes the shared one. The rule that follows: put **methods** on prototypes, and put **state** on each instance.
 
-```javascript
-const parent = {
-    value: 1,
-    getValue() {
-        return this.value;
-    }
-};
+## Constructor functions
 
-const child = Object.create(parent);
+Before classes, objects were built with constructor functions and `new`:
 
-// Reading uses prototype chain
-console.log(child.value);  // 1 (from parent)
-
-// Writing creates own property (shadowing)
-child.value = 2;
-console.log(child.value);   // 2 (own property)
-console.log(parent.value);  // 1 (unchanged)
-
-// Check ownership
-console.log(child.hasOwnProperty('value'));  // true
-
-// Delete removes own property, reveals prototype
-delete child.value;
-console.log(child.value);  // 1 (back to prototype)
-```
-
----
-
-## Prototypal Inheritance
-
-### Simple Inheritance
-
-```javascript
-// Parent constructor
+```js
 function Animal(name) {
-    this.name = name;
+  this.name = name;                 // instance state
 }
-
-Animal.prototype.speak = function() {
-    console.log(`${this.name} makes a sound`);
+Animal.prototype.speak = function () {  // shared method
+  return `${this.name} makes a sound`;
 };
 
-// Child constructor
-function Dog(name, breed) {
-    Animal.call(this, name);  // Call parent constructor
-    this.breed = breed;
+const rex = new Animal("Rex");
+rex.speak();                                         // "Rex makes a sound"
+Object.getPrototypeOf(rex) === Animal.prototype;     // true
+```
+
+`new Animal("Rex")`:
+
+1. creates an empty object whose prototype is `Animal.prototype`,
+2. calls `Animal` with `this` set to it,
+3. returns it (unless the constructor returns another object).
+
+Note the two different things named "prototype": `Animal.prototype` is an ordinary property of the function, holding the object that instances link to. An object's own prototype link is read with `Object.getPrototypeOf(obj)`. The old `obj.__proto__` accessor does the same, but is legacy.
+
+## Object.create
+
+`Object.create(proto)` makes an object with the given prototype, with no constructor involved:
+
+```js
+const base = { greet() { return `hi ${this.name}`; } };
+const user = Object.create(base);
+user.name = "Asha";
+user.greet(); // "hi Asha"
+```
+
+`Object.create(null)` makes an object with no prototype at all, which is useful for dictionaries that must not inherit anything ([objects](/learn/javascript/objects-deep-dive)).
+
+## Inheritance between types
+
+Chaining prototypes gives inheritance. The old way:
+
+```js
+function Dog(name) {
+  Animal.call(this, name);                              // run the parent constructor
 }
-
-// Set up prototype chain
-Dog.prototype = Object.create(Animal.prototype);
-Dog.prototype.constructor = Dog;
-
-// Add Dog-specific methods
-Dog.prototype.bark = function() {
-    console.log(`${this.name} barks!`);
-};
-
-// Override parent method
-Dog.prototype.speak = function() {
-    console.log(`${this.name} woofs!`);
-};
-
-const rex = new Dog('Rex', 'German Shepherd');
-rex.speak();  // "Rex woofs!"
-rex.bark();   // "Rex barks!"
-
-console.log(rex instanceof Dog);     // true
-console.log(rex instanceof Animal);  // true
+Object.setPrototypeOf(Dog.prototype, Animal.prototype); // link the prototypes
+Dog.prototype.speak = function () { return `${this.name} barks`; };
 ```
 
-### Calling Parent Methods
+A dog's chain is now `dog → Dog.prototype → Animal.prototype → Object.prototype → null`. `instanceof` walks exactly this chain: `dog instanceof Animal` is true because `Animal.prototype` appears in it.
 
-```javascript
-Dog.prototype.speak = function() {
-    // Call parent's speak
-    Animal.prototype.speak.call(this);
-    // Add dog-specific behavior
-    console.log('Woof!');
-};
+Classes do all of this with `extends` and `super`, and handle the details correctly. Write classes; read prototypes when you need to understand what they do ([classes](/learn/javascript/es6-classes)).
 
-rex.speak();
-// "Rex makes a sound"
-// "Woof!"
-```
+## Don't modify built-in prototypes
 
----
+Adding methods to `Array.prototype` or `Object.prototype` affects every array or object in the program, including other libraries' code, and can collide with future standard methods. Several proposed names (`Array.prototype.flatten`, `contains`) had to be renamed because old websites had patched those names in. Use plain functions or subclasses instead.
 
-## Object.prototype Methods
+Prototype lookups are fast in modern engines as long as objects keep consistent shapes, which [JavaScript engines](/learn/javascript/javascript-engines) explains. Changing an object's prototype after creation with `Object.setPrototypeOf` can deoptimise code that uses it; set prototypes at creation time.
 
-```javascript
-const obj = { a: 1, b: 2 };
+## Questions interviewers ask
 
-// hasOwnProperty - check own property
-obj.hasOwnProperty('a');  // true
-obj.hasOwnProperty('toString');  // false
-
-// isPrototypeOf - check prototype chain
-Object.prototype.isPrototypeOf(obj);  // true
-
-// propertyIsEnumerable
-obj.propertyIsEnumerable('a');  // true
-
-// toString - string representation
-obj.toString();  // "[object Object]"
-
-// Customizing toString
-const person = {
-    name: 'Alice',
-    toString() {
-        return `Person: ${this.name}`;
-    }
-};
-String(person);  // "Person: Alice"
-
-// valueOf - primitive value
-const num = {
-    value: 42,
-    valueOf() {
-        return this.value;
-    }
-};
-num + 1;  // 43
-```
-
----
-
-## Property Enumeration
-
-```javascript
-const parent = { inherited: true };
-const child = Object.create(parent);
-child.own = true;
-
-// for...in includes inherited enumerable
-for (const key in child) {
-    console.log(key);  // 'own', 'inherited'
-}
-
-// Filter to own properties
-for (const key in child) {
-    if (child.hasOwnProperty(key)) {
-        console.log(key);  // 'own'
-    }
-}
-
-// Object.keys - own enumerable only
-Object.keys(child);  // ['own']
-
-// Object.getOwnPropertyNames - own (including non-enumerable)
-Object.getOwnPropertyNames(child);  // ['own']
-
-// Object.entries, Object.values - own enumerable only
-Object.entries(child);  // [['own', true]]
-```
-
----
-
-## Modifying Prototypes
-
-```javascript
-// Adding to built-in prototypes (BE CAREFUL!)
-Array.prototype.first = function() {
-    return this[0];
-};
-
-[1, 2, 3].first();  // 1
-
-// Why this is dangerous:
-// 1. Can conflict with future JS features
-// 2. Can conflict with other libraries
-// 3. Unexpected behavior in for...in loops
-
-// Safer: Use symbols
-const first = Symbol('first');
-Array.prototype[first] = function() {
-    return this[0];
-};
-
-[1, 2, 3][first]();  // 1
-// Won't conflict with string keys
-
-// Freezing prototypes
-Object.freeze(Object.prototype);  // Prevents modifications
-```
-
----
-
-## Prototype Patterns
-
-### Delegation Pattern
-
-```javascript
-const calculator = {
-    init(a, b) {
-        this.a = a;
-        this.b = b;
-        return this;
-    },
-    add() {
-        return this.a + this.b;
-    },
-    multiply() {
-        return this.a * this.b;
-    }
-};
-
-// Create objects that delegate to calculator
-const calc1 = Object.create(calculator).init(5, 3);
-console.log(calc1.add());       // 8
-console.log(calc1.multiply());  // 15
-
-const calc2 = Object.create(calculator).init(10, 2);
-console.log(calc2.add());       // 12
-```
-
-### Mixin Pattern
-
-```javascript
-const canWalk = {
-    walk() {
-        console.log(`${this.name} is walking`);
-    }
-};
-
-const canSwim = {
-    swim() {
-        console.log(`${this.name} is swimming`);
-    }
-};
-
-const canFly = {
-    fly() {
-        console.log(`${this.name} is flying`);
-    }
-};
-
-// Compose multiple behaviors
-function createDuck(name) {
-    return Object.assign(
-        Object.create(null),
-        canWalk,
-        canSwim,
-        canFly,
-        { name }
-    );
-}
-
-const duck = createDuck('Donald');
-duck.walk();  // "Donald is walking"
-duck.swim();  // "Donald is swimming"
-duck.fly();   // "Donald is flying"
-```
-
----
-
-## Prototype vs Class Syntax
-
-```javascript
-// Prototype-based
-function PersonProto(name) {
-    this.name = name;
-}
-PersonProto.prototype.greet = function() {
-    console.log(`Hello, I'm ${this.name}`);
-};
-
-// Class syntax (same underlying prototype)
-class PersonClass {
-    constructor(name) {
-        this.name = name;
-    }
-
-    greet() {
-        console.log(`Hello, I'm ${this.name}`);
-    }
-}
-
-// They work the same way!
-const p1 = new PersonProto('Alice');
-const p2 = new PersonClass('Bob');
-
-console.log(typeof PersonProto);  // 'function'
-console.log(typeof PersonClass);  // 'function'
-
-console.log(p1.greet === PersonProto.prototype.greet);  // true
-console.log(p2.greet === PersonClass.prototype.greet);  // true
-```
-
----
-
-## Summary
-
-Prototypes:
-- Every object has an internal [[Prototype]] link
-- Property lookup follows the prototype chain
-- Chain ends at `null` (Object.prototype's prototype)
-
-Creating objects:
-- `Object.create()` - explicit prototype
-- Constructor functions with `new`
-- Factory functions
-
-Inheritance:
-- Set child's prototype to `Object.create(Parent.prototype)`
-- Call parent constructor in child with `.call(this)`
-- Can override and call parent methods
-
-Best practices:
-- Use `Object.create()` for prototype setup
-- Put shared methods on prototype
-- Put instance data in constructor
-- Consider classes for cleaner syntax
-
----
-
-## Questions to Think About
-
-1. **Why does JavaScript use prototypes instead of classical inheritance?**
-
-Prototypes are more flexible - objects can inherit directly from other objects. There's no need for class definitions. This enables patterns like mixins and delegation that are awkward in classical OOP.
-
-2. **What's the difference between `__proto__` and `prototype`?**
-
-`__proto__` is the internal prototype link (deprecated way to access it). `prototype` is a property on constructor functions used to set up the prototype chain for instances. Use `Object.getPrototypeOf()` instead of `__proto__`.
-
-3. **When should methods go on the prototype vs in the constructor?**
-
-Methods on prototype are shared (memory efficient). Methods in constructor are per-instance (needed if they use closure over constructor variables). Almost always put methods on prototype.
-
-4. **How do ES6 classes relate to prototypes?**
-
-Classes are syntactic sugar over prototype-based inheritance. They provide cleaner syntax but use the same prototype mechanism underneath. Understanding prototypes helps debug class-based code.
-
-5. **What are the dangers of modifying built-in prototypes?**
-
-Future JavaScript versions might add conflicting methods. Other libraries might do the same. It can cause unexpected behavior in for...in loops. Use symbols if you must extend built-ins.
-
----
-
-*Next: Part 14 - ES6 Classes, where we explore class syntax, inheritance, static methods, and private fields.*
+- **What is the prototype chain?** The linked series of objects JavaScript searches when a property isn't found on the object itself.
+- **What does `new` do?** Creates an object linked to the constructor's `prototype`, calls the constructor with it as `this`, and returns it.
+- **What's the difference between `F.prototype` and an object's prototype?** `F.prototype` is the object instances of `F` will link to; an object's prototype is its own link, read with `Object.getPrototypeOf`.
+- **Why is putting an array on a prototype a bug?** Every instance shares the same array; mutating it through one affects all.
+- **How does `instanceof` work?** It checks whether `C.prototype` appears in the object's prototype chain.
+- **Are JavaScript classes real classes?** They're syntax over prototypes, with extra rules (strict mode, required `new`, private fields).
+- **Why not add methods to `Array.prototype`?** It affects all code globally and can clash with future standard methods.

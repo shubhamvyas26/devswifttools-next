@@ -1,660 +1,134 @@
 ---
-title: Scope and Closures
+title: Scope and closures
 summary: >-
-  Deep dive into lexical scope, closure patterns, memory considerations, and
-  practical closure applications
-status: draft
+  How JavaScript decides which variable a name refers to: global, module,
+  function and block scope, hoisting and the temporal dead zone, and
+  closures, the functions that remember their surroundings, with the bugs
+  and patterns that follow from them, including stale closures.
+status: published
 updated: '2026-12-06'
 level: intermediate
 ---
 
-# Scope and Closures
+# Scope and closures
 
-## Understanding Variable Visibility and Function Memory
+An old piece of code attaches click handlers in a loop:
 
----
-
-## What is Scope?
-
-Scope determines where variables are accessible in your code. JavaScript uses lexical (static) scoping, meaning scope is determined by where code is written, not where it's called.
-
-```javascript
-const globalVar = 'global';
-
-function outer() {
-    const outerVar = 'outer';
-
-    function inner() {
-        const innerVar = 'inner';
-        console.log(globalVar);  // Accessible
-        console.log(outerVar);   // Accessible
-        console.log(innerVar);   // Accessible
-    }
-
-    inner();
-    // console.log(innerVar);   // ReferenceError
-}
-
-outer();
-// console.log(outerVar);       // ReferenceError
-```
-
----
-
-## Types of Scope
-
-### Global Scope
-
-```javascript
-// Variables declared outside any function/block
-var globalVar = 'var global';
-let globalLet = 'let global';
-const globalConst = 'const global';
-
-// In browsers, var creates window property
-console.log(window.globalVar);  // 'var global' (browser)
-console.log(window.globalLet);  // undefined
-
-// Implicit globals (bad practice)
-function createGlobal() {
-    implicitGlobal = 'oops';  // No var/let/const - global!
-}
-createGlobal();
-console.log(implicitGlobal);  // 'oops'
-
-// Use strict mode to catch this
-'use strict';
-function strictMode() {
-    // strictGlobal = 'error';  // ReferenceError in strict mode
+```js
+for (var i = 0; i < buttons.length; i++) {
+  buttons[i].addEventListener("click", () => {
+    console.log("clicked button", i);
+  });
 }
 ```
 
-### Function Scope
+Every button logs the same number: the length of the list. With three buttons, each logs `3`. The handlers don't run until a click, long after the loop finished, and they all refer to the same `i`, which by then is `3`. Change `var` to `let` and each logs its own index.
 
-```javascript
-function myFunction() {
-    var functionScoped = 'I am function-scoped';
+That small difference is about **scope** (which variable a name refers to) and **closures** (functions that keep access to variables from where they were created). Both are central to JavaScript: every callback, event handler, module and React hook depends on them.
 
-    if (true) {
-        var alsoFunctionScoped = 'Still function-scoped';
-    }
+## Kinds of scope
 
-    console.log(alsoFunctionScoped);  // Accessible!
-}
+| Scope | Created by | Holds |
+|---|---|---|
+| Global | The top level of a classic script | `var` and function declarations become properties of `globalThis` |
+| Module | Each ES module file | Top-level names, private to the module |
+| Function | Every function call | Parameters, `var`, inner declarations |
+| Block | `{ }`: `if`, loops, bare blocks | `let`, `const`, `class` |
 
-myFunction();
-// console.log(functionScoped);  // ReferenceError
+Scope is **lexical**: it's decided by where code is written, not where it's called. To resolve a name, JavaScript looks in the current scope, then the enclosing one, and so on out to the global scope; if it finds nothing, it throws a `ReferenceError`. An inner declaration with the same name **shadows** the outer one inside its block.
+
+## Hoisting and the temporal dead zone
+
+Declarations are processed before a scope's code runs, but differently:
+
+| Declaration | Before its line runs |
+|---|---|
+| `function f() {}` | Fully usable |
+| `var x` | Exists, value `undefined` |
+| `let`, `const`, `class` | Exists but throws if touched: the temporal dead zone |
+
+```js
+console.log(a); // undefined
+var a = 1;
+
+console.log(b); // ReferenceError: Cannot access 'b' before initialization
+let b = 2;
 ```
 
-### Block Scope
-
-```javascript
-if (true) {
-    let blockLet = 'block scoped';
-    const blockConst = 'also block scoped';
-    var notBlockScoped = 'function scoped';
-}
-
-// console.log(blockLet);    // ReferenceError
-// console.log(blockConst);  // ReferenceError
-console.log(notBlockScoped); // 'function scoped'
-
-// Block scope in loops
-for (let i = 0; i < 3; i++) {
-    // Each iteration has its own 'i'
-    setTimeout(() => console.log(i), 100);
-}
-// 0, 1, 2
-
-for (var j = 0; j < 3; j++) {
-    // Single 'j' shared across iterations
-    setTimeout(() => console.log(j), 100);
-}
-// 3, 3, 3
-```
-
-### Module Scope
-
-```javascript
-// In ES modules, top-level is module-scoped, not global
-// module.js
-const privateVar = 'not exported';
-export const publicVar = 'exported';
-
-// main.js
-import { publicVar } from './module.js';
-console.log(publicVar);     // 'exported'
-// console.log(privateVar);  // ReferenceError
-```
-
----
-
-## Scope Chain
-
-When accessing a variable, JavaScript searches up the scope chain.
-
-```javascript
-const a = 'global a';
-
-function first() {
-    const b = 'first b';
-
-    function second() {
-        const c = 'second c';
-
-        function third() {
-            const d = 'third d';
-
-            // Scope chain: third -> second -> first -> global
-            console.log(a);  // Found in global
-            console.log(b);  // Found in first
-            console.log(c);  // Found in second
-            console.log(d);  // Found in third
-        }
-
-        third();
-    }
-
-    second();
-}
-
-first();
-```
-
-### Variable Shadowing
-
-```javascript
-const name = 'global';
-
-function outer() {
-    const name = 'outer';  // Shadows global
-
-    function inner() {
-        const name = 'inner';  // Shadows outer
-        console.log(name);     // 'inner'
-    }
-
-    inner();
-    console.log(name);  // 'outer'
-}
-
-outer();
-console.log(name);  // 'global'
-```
-
----
-
-## Hoisting
-
-### Variable Hoisting
-
-```javascript
-// var is hoisted (declaration, not initialization)
-console.log(x);  // undefined (not ReferenceError)
-var x = 5;
-
-// What actually happens:
-// var x;
-// console.log(x);
-// x = 5;
-
-// let and const have Temporal Dead Zone (TDZ)
-// console.log(y);  // ReferenceError: Cannot access 'y' before initialization
-let y = 5;
-
-// TDZ exists from start of block until declaration
-{
-    // TDZ starts
-    // console.log(z);  // ReferenceError
-    let z = 10;  // TDZ ends
-    console.log(z);  // 10
-}
-```
-
-### Function Hoisting
-
-```javascript
-// Function declarations are fully hoisted
-sayHello();  // "Hello!" - works!
-
-function sayHello() {
-    console.log('Hello!');
-}
-
-// Function expressions are NOT fully hoisted
-// sayGoodbye();  // TypeError: sayGoodbye is not a function
-
-var sayGoodbye = function() {
-    console.log('Goodbye!');
-};
-
-// With let/const - ReferenceError
-// greet();  // ReferenceError
-const greet = () => console.log('Hi!');
-```
-
----
+The TDZ turns "used too early" into a clear error rather than a silent `undefined`, which is one reason `let` and `const` replaced `var`.
 
 ## Closures
 
-A closure is a function that remembers its lexical scope even when executed outside that scope.
+A function keeps a reference to the scope it was created in, even after that scope's function has returned:
 
-```javascript
-function createGreeter(greeting) {
-    // 'greeting' is captured by the inner function
-    return function(name) {
-        console.log(`${greeting}, ${name}!`);
-    };
+```js
+function makeCounter() {
+  let count = 0;
+  return {
+    increment: () => ++count,
+    value: () => count,
+  };
 }
 
-const sayHello = createGreeter('Hello');
-const sayHi = createGreeter('Hi');
-
-// createGreeter has finished, but greeting is still accessible
-sayHello('Alice');  // "Hello, Alice!"
-sayHi('Bob');       // "Hi, Bob!"
+const counter = makeCounter();
+counter.increment();
+counter.increment();
+counter.value(); // 2
+counter.count;   // undefined: there is no way in except through the functions
 ```
 
-### How Closures Work
+`count` lives on because the returned functions still refer to it. That's a closure. It gives you:
 
-```javascript
-function outer() {
-    let count = 0;  // Captured by closure
+- **Private state**, as above, without classes.
+- **Function factories**: `const double = multiplier(2)`.
+- **Callbacks that remember context**: event handlers, timers and promise callbacks all use the variables around them.
 
-    return function inner() {
-        count++;
-        return count;
-    };
-}
+### Back to the loop
 
-const counter = outer();  // outer() finishes, but count persists
+`var` has function scope, so the loop in the opening has one `i` for all iterations, and every closure sees its final value. `let` in a `for` header creates a **fresh binding per iteration**, so each closure captures its own `i`:
 
-console.log(counter());  // 1
-console.log(counter());  // 2
-console.log(counter());  // 3
-
-// Each call to outer creates a new closure
-const counter2 = outer();
-console.log(counter2()); // 1 (independent count)
+```js
+for (let i = 0; i < 3; i++) handlers.push(() => i);
+handlers.map(f => f()); // [0, 1, 2]   (with var: [3, 3, 3])
 ```
 
-### Closure Scope
+### Stale closures
 
-```javascript
-function createFunctions() {
-    const functions = [];
+A closure captures variables, and in frameworks a "variable" is often a snapshot from one render. A React effect that sets up an interval once, reading `count` from its closure, keeps seeing the first render's `count` forever:
 
-    for (var i = 0; i < 3; i++) {
-        functions.push(function() {
-            return i;  // Captures 'i' variable, not value
-        });
-    }
-
-    return functions;
-}
-
-const fns = createFunctions();
-console.log(fns[0]());  // 3 (not 0!)
-console.log(fns[1]());  // 3
-console.log(fns[2]());  // 3
-
-// Fix with let (block scope)
-function createFunctionsFixed() {
-    const functions = [];
-
-    for (let i = 0; i < 3; i++) {
-        functions.push(function() {
-            return i;  // Each iteration has its own 'i'
-        });
-    }
-
-    return functions;
-}
-
-const fnsFixed = createFunctionsFixed();
-console.log(fnsFixed[0]());  // 0
-console.log(fnsFixed[1]());  // 1
-console.log(fnsFixed[2]());  // 2
-
-// Fix with IIFE (pre-ES6)
-function createFunctionsIIFE() {
-    const functions = [];
-
-    for (var i = 0; i < 3; i++) {
-        (function(index) {
-            functions.push(function() {
-                return index;  // Captures 'index' from IIFE
-            });
-        })(i);
-    }
-
-    return functions;
-}
+```js
+useEffect(() => {
+  const id = setInterval(() => setCount(count + 1), 1000); // count is always 0 here
+  return () => clearInterval(id);
+}, []);
 ```
 
----
+The fix is to not depend on the captured value: `setCount(c => c + 1)`, or list `count` as a dependency. The same issue appears in any long-lived callback that reads a value you expected to update.
 
-## Practical Closure Patterns
+### Closures and memory
 
-### Data Privacy / Encapsulation
+A closure keeps its whole environment reachable for as long as the closure itself is reachable. A long-lived event listener that closes over a large object keeps that object alive. Remove listeners you no longer need (an `AbortSignal` passed to `addEventListener` makes that easy), and see [memory management](/learn/javascript/memory-management).
 
-```javascript
-function createBankAccount(initialBalance) {
-    let balance = initialBalance;  // Private
+## Modules replace the old patterns
 
-    return {
-        deposit(amount) {
-            if (amount > 0) {
-                balance += amount;
-            }
-            return balance;
-        },
-        withdraw(amount) {
-            if (amount > 0 && amount <= balance) {
-                balance -= amount;
-            }
-            return balance;
-        },
-        getBalance() {
-            return balance;
-        }
-    };
-}
+Before modules, code used an immediately invoked function expression (IIFE) to get a private scope:
 
-const account = createBankAccount(100);
-account.deposit(50);         // 150
-account.withdraw(30);        // 120
-console.log(account.balance); // undefined (private!)
-console.log(account.getBalance()); // 120
-```
-
-### Function Factories
-
-```javascript
-// Create specialized functions
-function createMultiplier(factor) {
-    return function(number) {
-        return number * factor;
-    };
-}
-
-const double = createMultiplier(2);
-const triple = createMultiplier(3);
-const half = createMultiplier(0.5);
-
-console.log(double(5));  // 10
-console.log(triple(5));  // 15
-console.log(half(10));   // 5
-
-// With configuration
-function createValidator(rules) {
-    return function(value) {
-        return rules.every(rule => rule(value));
-    };
-}
-
-const isValidPassword = createValidator([
-    pwd => pwd.length >= 8,
-    pwd => /[A-Z]/.test(pwd),
-    pwd => /[0-9]/.test(pwd)
-]);
-
-console.log(isValidPassword('Abc12345'));  // true
-console.log(isValidPassword('abc'));       // false
-```
-
-### Memoization
-
-```javascript
-function memoize(fn) {
-    const cache = new Map();
-
-    return function(...args) {
-        const key = JSON.stringify(args);
-
-        if (cache.has(key)) {
-            console.log('Cache hit');
-            return cache.get(key);
-        }
-
-        console.log('Computing...');
-        const result = fn.apply(this, args);
-        cache.set(key, result);
-        return result;
-    };
-}
-
-function slowFibonacci(n) {
-    if (n <= 1) return n;
-    return slowFibonacci(n - 1) + slowFibonacci(n - 2);
-}
-
-const fastFibonacci = memoize(function fib(n) {
-    if (n <= 1) return n;
-    return fastFibonacci(n - 1) + fastFibonacci(n - 2);
-});
-
-console.log(fastFibonacci(40));  // Fast due to memoization
-```
-
-### Partial Application
-
-```javascript
-function partial(fn, ...presetArgs) {
-    return function(...laterArgs) {
-        return fn(...presetArgs, ...laterArgs);
-    };
-}
-
-function greet(greeting, punctuation, name) {
-    return `${greeting}, ${name}${punctuation}`;
-}
-
-const sayHello = partial(greet, 'Hello', '!');
-console.log(sayHello('Alice'));  // "Hello, Alice!"
-
-const askQuestion = partial(greet, 'How are you', '?');
-console.log(askQuestion('Bob'));  // "How are you, Bob?"
-```
-
-### Event Handlers with State
-
-```javascript
-function createClickHandler(element, maxClicks) {
-    let clicks = 0;
-
-    return function(event) {
-        clicks++;
-
-        if (clicks >= maxClicks) {
-            element.disabled = true;
-            console.log(`Max clicks (${maxClicks}) reached`);
-        } else {
-            console.log(`Click ${clicks} of ${maxClicks}`);
-        }
-    };
-}
-
-const button = document.querySelector('button');
-button.addEventListener('click', createClickHandler(button, 3));
-```
-
-### Module Pattern
-
-```javascript
-const Calculator = (function() {
-    // Private state
-    let memory = 0;
-
-    // Private function
-    function validate(n) {
-        return typeof n === 'number' && !isNaN(n);
-    }
-
-    // Public API
-    return {
-        add(a, b) {
-            if (!validate(a) || !validate(b)) {
-                throw new Error('Invalid input');
-            }
-            return a + b;
-        },
-        subtract(a, b) {
-            return a - b;
-        },
-        store(value) {
-            memory = value;
-        },
-        recall() {
-            return memory;
-        },
-        clear() {
-            memory = 0;
-        }
-    };
+```js
+const counterModule = (function () {
+  let count = 0;
+  return { increment: () => ++count };
 })();
-
-Calculator.add(5, 3);     // 8
-Calculator.store(100);
-Calculator.recall();      // 100
-// Calculator.memory;     // undefined (private)
-// Calculator.validate;   // undefined (private)
 ```
 
----
+ES modules give every file its own scope, so this is now only seen in older code and bundler output. See [modules](/learn/javascript/modules).
 
-## Memory Considerations
+## Questions interviewers ask
 
-### Closure Memory Leaks
-
-```javascript
-// Potential memory leak
-function setupHandler() {
-    const largeData = new Array(1000000).fill('x');
-
-    return function handler() {
-        // largeData is kept in memory even if not used
-        console.log('Handler called');
-    };
-}
-
-const handler = setupHandler();
-// largeData cannot be garbage collected
-
-// Fix: Only capture what you need
-function setupHandlerFixed() {
-    const largeData = new Array(1000000).fill('x');
-    const neededValue = largeData.length;
-
-    return function handler() {
-        console.log(`Length: ${neededValue}`);
-    };
-}
-// Now largeData can be garbage collected
-```
-
-### Event Listener Leaks
-
-```javascript
-// Memory leak with closures in event listeners
-class Component {
-    constructor() {
-        this.data = new Array(10000).fill('data');
-    }
-
-    setup() {
-        document.addEventListener('click', () => {
-            // 'this' and 'this.data' kept in memory
-            console.log(this.data.length);
-        });
-    }
-
-    // Fix: Store handler reference and remove later
-    setupFixed() {
-        this.clickHandler = () => {
-            console.log(this.data.length);
-        };
-        document.addEventListener('click', this.clickHandler);
-    }
-
-    cleanup() {
-        document.removeEventListener('click', this.clickHandler);
-    }
-}
-```
-
-### WeakMap for Private Data
-
-```javascript
-// Using WeakMap to avoid memory leaks
-const privateData = new WeakMap();
-
-class Person {
-    constructor(name, ssn) {
-        this.name = name;
-        // Store sensitive data in WeakMap
-        privateData.set(this, { ssn });
-    }
-
-    getSSN() {
-        return privateData.get(this).ssn;
-    }
-}
-
-const person = new Person('Alice', '123-45-6789');
-console.log(person.name);     // 'Alice'
-console.log(person.ssn);      // undefined
-console.log(person.getSSN()); // '123-45-6789'
-
-// When person is garbage collected, WeakMap entry is too
-```
-
----
-
-## Summary
-
-Scope types:
-- **Global** - accessible everywhere
-- **Function** - created by function declarations
-- **Block** - created by let/const in { }
-- **Module** - top-level in ES modules
-
-Hoisting:
-- `var` declarations hoisted (value undefined)
-- `let`/`const` have Temporal Dead Zone
-- Function declarations fully hoisted
-- Function expressions not fully hoisted
-
-Closures:
-- Functions that remember their scope
-- Enable data privacy and encapsulation
-- Power memoization, factories, partial application
-- Require careful memory management
-
----
-
-## Questions to Think About
-
-1. **Why does let solve the loop closure problem?**
-
-`let` is block-scoped, so each loop iteration creates a new binding. With `var`, there's one shared binding for all iterations. When callbacks execute later, they all see the same final value.
-
-2. **What are the pros and cons of closures for data privacy?**
-
-Pros: True privacy (no way to access from outside), clean public API. Cons: Slightly more memory per instance, harder to debug/inspect, each instance gets its own method copies.
-
-3. **How can closures cause memory leaks?**
-
-If a closure captures large objects but only needs small parts, the entire object is retained. Event listeners with closures prevent garbage collection if not properly removed.
-
-4. **When would you choose closure over class private fields?**
-
-Closures for functional patterns, factories, and when you need privacy in older environments. Class private fields (#) for OOP patterns and when you want cleaner syntax with inheritance.
-
-5. **What is the Temporal Dead Zone (TDZ)?**
-
-The period between entering a scope and the point where a variable is declared. Accessing `let`/`const` variables in the TDZ throws a ReferenceError. This prevents using variables before they're properly initialized.
-
----
-
-*Next: Part 11 - Higher-Order Functions, where we explore callbacks, function composition, and functional programming patterns.*
+- **What is a closure?** A function together with the scope it was created in, which it keeps access to after that scope has finished.
+- **Why does a `var` loop with callbacks log the final value every time?** `var` creates one variable for the whole function; `let` creates one per iteration.
+- **What is lexical scope?** Scope determined by where code is written, not where it's called from.
+- **What is hoisting?** Declarations being processed before code runs: functions fully, `var` as `undefined`, `let`/`const` into the temporal dead zone.
+- **What is the temporal dead zone?** The region before a `let`/`const` declaration where accessing the variable throws.
+- **How can closures cause memory leaks?** A long-lived closure keeps everything it references reachable.
+- **What is a stale closure?** A callback that captured an old value and keeps using it after the value has changed.
+- **How do you create private state without classes?** Variables in a function scope exposed only through returned closures.

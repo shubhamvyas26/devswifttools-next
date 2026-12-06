@@ -1,328 +1,128 @@
 ---
-title: Destructuring and Spread
+title: Destructuring, spread and rest
 summary: >-
-  Mastering array/object destructuring, rest parameters, and spread operators in
-  JavaScript
-status: draft
+  Unpacking arrays and objects into variables with defaults, renaming and
+  nesting; the crash when a nested part is missing; rest to collect the
+  remainder; spread to copy, merge and pass arguments; and why every copy
+  spread makes is shallow.
+status: published
 updated: '2026-12-06'
 level: intermediate
 ---
 
-# Destructuring and Spread
+# Destructuring, spread and rest
 
-## Elegant Data Extraction and Combination
+A profile page unpacks the user's address in one tidy line:
 
----
-
-## Array Destructuring
-
-```javascript
-// Basic destructuring
-const [a, b, c] = [1, 2, 3];
-console.log(a, b, c);  // 1 2 3
-
-// Skip elements
-const [first, , third] = [1, 2, 3];
-console.log(first, third);  // 1 3
-
-// Rest pattern
-const [head, ...tail] = [1, 2, 3, 4, 5];
-console.log(head);  // 1
-console.log(tail);  // [2, 3, 4, 5]
-
-// Default values
-const [x = 10, y = 20] = [5];
-console.log(x, y);  // 5 20
-
-// Swapping variables
-let m = 1, n = 2;
-[m, n] = [n, m];
-console.log(m, n);  // 2 1
-
-// Nested destructuring
-const [[a1, a2], [b1, b2]] = [[1, 2], [3, 4]];
-console.log(a1, a2, b1, b2);  // 1 2 3 4
+```js
+const { name, address: { city } } = user;
 ```
 
----
+It works for every test user. In production it crashes for anyone who never entered an address:
 
-## Object Destructuring
-
-```javascript
-// Basic destructuring
-const { name, age } = { name: 'Alice', age: 30 };
-console.log(name, age);  // Alice 30
-
-// Renaming
-const { name: userName, age: userAge } = { name: 'Bob', age: 25 };
-console.log(userName, userAge);  // Bob 25
-
-// Default values
-const { name: n = 'Guest', role = 'user' } = { name: 'Alice' };
-console.log(n, role);  // Alice user
-
-// Rest pattern
-const { a, ...rest } = { a: 1, b: 2, c: 3 };
-console.log(a);     // 1
-console.log(rest);  // { b: 2, c: 3 }
-
-// Nested destructuring
-const { address: { city, zip } } = {
-    name: 'Alice',
-    address: { city: 'Boston', zip: '02101' }
-};
-console.log(city, zip);  // Boston 02101
-
-// Computed property names
-const key = 'dynamicKey';
-const { [key]: value } = { dynamicKey: 42 };
-console.log(value);  // 42
+```text
+TypeError: Cannot read properties of undefined (reading 'city')
 ```
 
----
+Nested destructuring reads `user.address.city`, and `user.address` is `undefined`. A default for the nested object fixes it:
 
-## Function Parameter Destructuring
-
-```javascript
-// Array parameters
-function sum([a, b, c]) {
-    return a + b + c;
-}
-sum([1, 2, 3]);  // 6
-
-// Object parameters
-function greet({ name, greeting = 'Hello' }) {
-    console.log(`${greeting}, ${name}!`);
-}
-greet({ name: 'Alice' });  // Hello, Alice!
-
-// With rest
-function logAll({ first, ...others }) {
-    console.log('First:', first);
-    console.log('Others:', others);
-}
-logAll({ first: 1, second: 2, third: 3 });
-// First: 1
-// Others: { second: 2, third: 3 }
-
-// Default parameter with destructuring
-function createUser({ name = 'Guest', role = 'user' } = {}) {
-    return { name, role };
-}
-createUser();  // { name: 'Guest', role: 'user' }
-createUser({ name: 'Admin' });  // { name: 'Admin', role: 'user' }
+```js
+const { name, address: { city } = {} } = user; // city is undefined, no crash
 ```
 
----
+Destructuring and spread make code shorter and clearer, and they're everywhere in modern JavaScript, from function parameters to React props. Their edge cases are about missing values and shallow copies.
 
-## Spread Operator
+## Destructuring objects
 
-### Array Spread
-
-```javascript
-// Copy array
-const original = [1, 2, 3];
-const copy = [...original];
-console.log(copy);  // [1, 2, 3]
-
-// Concatenate arrays
-const arr1 = [1, 2];
-const arr2 = [3, 4];
-const combined = [...arr1, ...arr2];
-console.log(combined);  // [1, 2, 3, 4]
-
-// Add elements
-const withNew = [0, ...original, 4, 5];
-console.log(withNew);  // [0, 1, 2, 3, 4, 5]
-
-// Convert iterable to array
-const str = 'hello';
-const chars = [...str];
-console.log(chars);  // ['h', 'e', 'l', 'l', 'o']
-
-// Function arguments
-const numbers = [1, 2, 3];
-console.log(Math.max(...numbers));  // 3
+```js
+const { id, name: fullName, role = "viewer", ...rest } = user;
 ```
 
-### Object Spread
+- `id` takes `user.id`.
+- `name: fullName` renames: the variable is `fullName`.
+- `role = "viewer"` is a default, used only when the value is `undefined`. A `null` passes straight through: `const { p = 5 } = { p: null }` gives `p === null`.
+- `...rest` collects the remaining own properties into a new object, which is a neat way to remove keys without mutating: `const { password, ...safeUser } = user`.
+- Computed names work too: `const { [field]: value } = obj`.
 
-```javascript
-// Copy object
-const original = { a: 1, b: 2 };
+## Destructuring arrays
+
+```js
+const [first, , third = 0, ...others] = values; // skip with an empty slot
+[a, b] = [b, a];                                 // swap without a temporary
+```
+
+Array destructuring works on any iterable: strings, `Map` entries, generators.
+
+```js
+for (const [key, value] of Object.entries(prices)) { … }
+for (const [i, item] of items.entries()) { … }
+```
+
+## In parameters
+
+Destructuring in a parameter list gives functions named, optional arguments:
+
+```js
+function createUser({ name, email, role = "viewer" } = {}) {
+  // ...
+}
+createUser({ name: "Asha", email: "a@example.com" });
+```
+
+The `= {}` default for the whole parameter matters: without it, calling `createUser()` with no argument tries to destructure `undefined` and throws.
+
+## Rest: collecting
+
+The same `...` syntax collects in three places:
+
+| Where | Collects into |
+|---|---|
+| Function parameters `(first, ...others)` | An array of the remaining arguments |
+| Array destructuring `[head, ...tail]` | An array |
+| Object destructuring `{ id, ...rest }` | A new object |
+
+A rest element must be last.
+
+## Spread: expanding
+
+Spread is the opposite: it expands an iterable or object in place.
+
+```js
+const all = [...defaults, ...extras];       // join arrays
+const copy = [...items];                    // copy an array
+const merged = { ...defaults, ...options }; // later keys win
+const updated = { ...user, name: "Ben" };   // copy with one change
+Math.max(...numbers);                       // pass array items as arguments
+new Set([...a, ...b]);                      // combine collections
+```
+
+Spreading into an array needs an **iterable** (arrays, strings, sets, maps). Spreading into an object copies **own enumerable** properties; it ignores `null` and `undefined`, so `{ ...maybeOptions }` is safe.
+
+## Spread copies are shallow
+
+```js
+const original = { prefs: { theme: "dark" } };
 const copy = { ...original };
-console.log(copy);  // { a: 1, b: 2 }
-
-// Merge objects
-const defaults = { theme: 'light', lang: 'en' };
-const userPrefs = { theme: 'dark' };
-const config = { ...defaults, ...userPrefs };
-console.log(config);  // { theme: 'dark', lang: 'en' }
-
-// Add/override properties
-const updated = { ...original, b: 20, c: 30 };
-console.log(updated);  // { a: 1, b: 20, c: 30 }
-
-// Order matters (later overrides earlier)
-const merged = { x: 1, ...{ x: 2 }, x: 3 };
-console.log(merged);  // { x: 3 }
+copy.prefs.theme = "light";
+original.prefs.theme; // "light": both share one prefs object
 ```
 
----
+Spread copies the top level only. Nested objects and arrays are shared. To update nested data immutably, spread each level you change:
 
-## Rest Parameters
-
-```javascript
-// Collect remaining arguments
-function sum(...numbers) {
-    return numbers.reduce((a, b) => a + b, 0);
-}
-console.log(sum(1, 2, 3, 4));  // 10
-
-// With other parameters
-function log(level, ...messages) {
-    console.log(`[${level}]`, ...messages);
-}
-log('ERROR', 'Something', 'went', 'wrong');
-// [ERROR] Something went wrong
-
-// Rest must be last
-// function invalid(a, ...rest, b) {}  // SyntaxError
-
-// Destructuring with rest
-const [first, second, ...remaining] = [1, 2, 3, 4, 5];
-console.log(remaining);  // [3, 4, 5]
+```js
+const next = { ...state, prefs: { ...state.prefs, theme: "light" } };
 ```
 
----
+For a full independent copy, use `structuredClone`.
 
-## Practical Examples
+Two more notes. Spread doesn't copy getters as getters; it calls them and copies the values. And spreading a very large array into function arguments (`Math.max(...hugeArray)`) can exceed the engine's argument limit; use a loop or `reduce` there.
 
-### Configuration Merging
+## Questions interviewers ask
 
-```javascript
-function createConfig(options = {}) {
-    const defaults = {
-        debug: false,
-        timeout: 5000,
-        retries: 3,
-        cache: true
-    };
-
-    return {
-        ...defaults,
-        ...options,
-        // Computed properties
-        isDevelopment: options.debug ?? defaults.debug
-    };
-}
-
-const config = createConfig({ debug: true, timeout: 10000 });
-// { debug: true, timeout: 10000, retries: 3, cache: true, isDevelopment: true }
-```
-
-### Immutable Updates
-
-```javascript
-// Immutable array update
-const todos = [
-    { id: 1, text: 'Learn JS', done: false },
-    { id: 2, text: 'Learn React', done: false }
-];
-
-const updatedTodos = todos.map(todo =>
-    todo.id === 1
-        ? { ...todo, done: true }
-        : todo
-);
-
-// Immutable object update
-const state = {
-    user: { name: 'Alice', settings: { theme: 'light' } },
-    posts: []
-};
-
-const newState = {
-    ...state,
-    user: {
-        ...state.user,
-        settings: {
-            ...state.user.settings,
-            theme: 'dark'
-        }
-    }
-};
-```
-
-### Function Composition
-
-```javascript
-function pick(obj, ...keys) {
-    return keys.reduce((result, key) => {
-        if (key in obj) {
-            result[key] = obj[key];
-        }
-        return result;
-    }, {});
-}
-
-function omit(obj, ...keys) {
-    const keySet = new Set(keys);
-    return Object.fromEntries(
-        Object.entries(obj).filter(([k]) => !keySet.has(k))
-    );
-}
-
-const user = { id: 1, name: 'Alice', password: 'secret', email: 'a@b.com' };
-pick(user, 'id', 'name');  // { id: 1, name: 'Alice' }
-omit(user, 'password');    // { id: 1, name: 'Alice', email: 'a@b.com' }
-```
-
----
-
-## Summary
-
-Destructuring:
-- Extract values from arrays/objects
-- Use defaults for missing values
-- Rename variables while destructuring
-- Works in function parameters
-
-Spread operator (`...`):
-- Copy arrays and objects (shallow)
-- Merge arrays and objects
-- Convert iterables to arrays
-- Pass arrays as function arguments
-
-Rest pattern (`...`):
-- Collect remaining elements
-- Must be last in pattern
-- Creates real arrays (not array-like)
-
----
-
-## Questions to Think About
-
-1. **Is spread/destructuring a deep or shallow operation?**
-
-Shallow. Nested objects/arrays are still referenced, not copied. Use deep clone utilities for nested structures.
-
-2. **When should you use destructuring in parameters?**
-
-When functions receive configuration objects. Makes required options visible in the signature and enables defaults.
-
-3. **What's the difference between rest and spread?**
-
-Rest collects multiple items into an array (in parameters/destructuring). Spread expands an iterable into individual items.
-
-4. **How do you handle missing nested properties?**
-
-Use default values at each level, or optional chaining before destructuring: `const { a } = obj?.nested ?? {}`.
-
-5. **Why prefer spread over Object.assign?**
-
-Cleaner syntax, works with arrays, more readable for multiple sources. `Object.assign` mutates the target; spread creates new objects.
-
----
-
-*Next: Part 21 - Modules, where we explore ES Modules, CommonJS, and dynamic imports.*
+- **When does a destructuring default apply?** Only when the value is `undefined`, not `null`.
+- **How do you avoid a crash destructuring a missing nested object?** Give the nested pattern a default: `{ address: { city } = {} }`.
+- **What's the difference between rest and spread?** Same syntax: rest collects values into an array or object; spread expands them.
+- **Is a spread copy deep?** No, it's shallow. Nested objects are shared; use `structuredClone` for a deep copy.
+- **How do you remove a property without mutating?** `const { removed, ...rest } = obj`.
+- **How do you swap two variables?** `[a, b] = [b, a]`.
+- **Why add `= {}` to a destructured parameter?** So calling the function with no argument doesn't throw.

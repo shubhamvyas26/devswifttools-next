@@ -1,561 +1,132 @@
 ---
-title: ES6 Classes
+title: Classes
 summary: >-
-  Understanding class syntax, inheritance, static methods, private fields, and
-  class patterns
-status: draft
+  Modern JavaScript classes: constructors, methods, getters, public and
+  #private fields, static members and static blocks, inheritance with
+  extends and super, the brand check #x in obj, toJSON, and when a plain
+  function or object is the better tool.
+status: published
 updated: '2026-12-06'
 level: intermediate
 ---
 
-# ES6 Classes
+# Classes
 
-## Modern Object-Oriented JavaScript
+An API returns account objects built from a class:
 
----
-
-## Class Declaration
-
-Classes provide cleaner syntax for creating objects and implementing inheritance.
-
-```javascript
-class Person {
-    constructor(name, age) {
-        this.name = name;
-        this.age = age;
-    }
-
-    greet() {
-        console.log(`Hello, I'm ${this.name}`);
-    }
-
-    birthday() {
-        this.age++;
-        console.log(`Happy birthday! Now ${this.age} years old`);
-    }
+```js
+class Account {
+  #balance = 0;
+  constructor(owner) { this.owner = owner; }
+  deposit(n) { this.#balance += n; return this; }
+  get balance() { return this.#balance; }
 }
 
-const alice = new Person('Alice', 30);
-alice.greet();     // "Hello, I'm Alice"
-alice.birthday();  // "Happy birthday! Now 31 years old"
-
-// Classes are just functions
-console.log(typeof Person);  // "function"
+res.json(new Account("Asha").deposit(500));
 ```
 
----
+The client receives `{"owner":"Asha"}`. No balance. `JSON.stringify` serialises only an object's own enumerable properties. `#balance` is private and invisible to it, and `balance` is a getter on the prototype, not a property of the object. Everything worked in the debugger, where getters show up, so it took a while to notice.
 
-## Class Expressions
+The fix is to say what the JSON form is:
 
-```javascript
-// Named class expression
-const MyClass = class NamedClass {
-    constructor() {
-        console.log(NamedClass.name);
-    }
-};
-
-// Anonymous class expression
-const AnotherClass = class {
-    constructor() {}
-};
-
-// Immediately used
-const instance = new class {
-    constructor(value) {
-        this.value = value;
-    }
-}(42);
-console.log(instance.value);  // 42
+```js
+toJSON() {
+  return { owner: this.owner, balance: this.#balance };
+}
 ```
 
----
+Classes in JavaScript are a clearer syntax for [prototypes](/learn/javascript/prototypes-and-inheritance), with some real additions, such as private fields. Knowing which parts live on the instance and which on the prototype explains surprises like this one.
 
-## Constructor
+## The anatomy of a class
 
-```javascript
-class Rectangle {
-    constructor(width, height) {
-        // Initialize instance properties
-        this.width = width;
-        this.height = height;
-    }
+```js
+class Account {
+  static count = 0;            // on the class itself
+  #balance = 0;                // private, per instance
+  currency = "USD";            // public field, per instance
 
-    // Computed property
-    get area() {
-        return this.width * this.height;
-    }
+  static {                     // static initialisation block (ES2022)
+    Account.registry = new Map();
+  }
+
+  constructor(owner) {
+    this.owner = owner;
+    Account.count++;
+  }
+
+  deposit(amount) {            // method: on Account.prototype, shared
+    if (amount <= 0) throw new RangeError("amount must be positive");
+    this.#balance += amount;
+    return this;
+  }
+
+  get balance() {              // getter: on the prototype
+    return this.#balance;
+  }
+
+  static isAccount(obj) {      // static method: Account.isAccount(x)
+    return #balance in obj;    // brand check (ES2022)
+  }
 }
-
-const rect = new Rectangle(10, 5);
-console.log(rect.area);  // 50
-
-// Without constructor - implicit empty constructor
-class EmptyClass {
-    method() {}
-}
-// Same as: constructor() {}
 ```
 
----
+| Member | Lives on | Visible to `JSON.stringify` / `Object.keys` |
+|---|---|---|
+| Public field, `this.x = …` | Each instance | Yes |
+| `#private` field | Each instance, hidden | No |
+| Method, getter, setter | The prototype | No |
+| `static` member | The class | No |
 
-## Methods
+## Private fields
 
-```javascript
-class Calculator {
-    // Instance method
-    add(a, b) {
-        return a + b;
-    }
+`#name` fields and `#method()`s are truly private: code outside the class body can't read them, not even with reflection, and a typo like `this.#balnce` is a syntax error rather than a silent `undefined`. Each class's privates are separate from a subclass's.
 
-    // Method with computed name
-    ['sub' + 'tract'](a, b) {
-        return a - b;
-    }
+`#balance in obj` checks whether an object was constructed by this class without throwing. Calling a method that uses a private field on a different object throws `Cannot read private member #balance from an object whose class did not declare it`.
 
-    // Generator method
-    *range(start, end) {
-        for (let i = start; i <= end; i++) {
-            yield i;
-        }
-    }
+Before private fields, the convention was an underscore prefix, `_balance`, which is only a hint. TypeScript's `private` keyword is also only checked at compile time; `#` is enforced at run time.
 
-    // Async method
-    async fetchData(url) {
-        const response = await fetch(url);
-        return response.json();
-    }
+## Inheritance
+
+```js
+class Savings extends Account {
+  constructor(owner, rate) {
+    super(owner);           // must run before touching this
+    this.rate = rate;
+  }
+  deposit(amount) {
+    return super.deposit(amount * (1 + this.rate)); // call the parent's version
+  }
 }
-
-const calc = new Calculator();
-console.log(calc.add(2, 3));       // 5
-console.log(calc.subtract(5, 2));  // 3
-console.log([...calc.range(1, 5)]); // [1, 2, 3, 4, 5]
 ```
 
----
+- A subclass constructor must call `super(...)` before using `this`; otherwise it throws.
+- `super.method()` calls the parent's implementation.
+- You can extend built-ins: `class HttpError extends Error`, `class Registry extends Map`.
 
-## Getters and Setters
+Keep hierarchies shallow. Deep inheritance trees are hard to change; composition (an object that holds other objects and delegates to them) is usually more flexible.
 
-```javascript
-class Temperature {
-    constructor(celsius) {
-        this._celsius = celsius;
-    }
+## Classes differ from constructor functions
 
-    // Getter
-    get celsius() {
-        return this._celsius;
-    }
+- Class bodies are always in strict mode.
+- A class must be called with `new`: `Account("x")` throws `Class constructor Account cannot be invoked without 'new'`.
+- Class declarations are in the temporal dead zone until their line runs, unlike function declarations.
+- Methods aren't enumerable, so they don't appear in `for...in`.
+- `typeof Account` is still `"function"`.
 
-    // Setter with validation
-    set celsius(value) {
-        if (value < -273.15) {
-            throw new Error('Temperature below absolute zero');
-        }
-        this._celsius = value;
-    }
+## Methods and this
 
-    // Computed property
-    get fahrenheit() {
-        return this._celsius * 9/5 + 32;
-    }
+Methods are ordinary functions on the prototype, so they lose `this` when passed as callbacks: `setTimeout(account.report, 0)` calls `report` without an object. Wrap the call in an arrow, or define the method as an arrow-function field when it's used as a handler. The [this lesson](/learn/javascript/the-this-keyword) covers the options.
 
-    set fahrenheit(value) {
-        this._celsius = (value - 32) * 5/9;
-    }
-}
+## When not to write a class
 
-const temp = new Temperature(25);
-console.log(temp.celsius);     // 25
-console.log(temp.fahrenheit);  // 77
+Classes fit things with identity, state and behaviour together: a connection, a cache, a game entity, an error type. For data, a plain object is simpler and serialises naturally. For a single operation, a function is enough. For private state without `this`, a closure works ([scope and closures](/learn/javascript/scope-and-closures)). Many modern codebases, React components included, use classes only where they clearly help.
 
-temp.fahrenheit = 100;
-console.log(temp.celsius);     // 37.78
-```
+## Questions interviewers ask
 
----
-
-## Static Methods and Properties
-
-```javascript
-class MathUtils {
-    // Static property
-    static PI = 3.14159;
-
-    // Static method
-    static square(x) {
-        return x * x;
-    }
-
-    static cube(x) {
-        return x * x * x;
-    }
-
-    // Can call other static methods
-    static sumOfSquares(a, b) {
-        return this.square(a) + this.square(b);
-    }
-}
-
-// Access without instantiation
-console.log(MathUtils.PI);            // 3.14159
-console.log(MathUtils.square(4));     // 16
-console.log(MathUtils.sumOfSquares(3, 4));  // 25
-
-// Instance cannot access static directly
-const utils = new MathUtils();
-// utils.square(4);  // TypeError
-
-// Factory pattern with static method
-class User {
-    constructor(name, email) {
-        this.name = name;
-        this.email = email;
-    }
-
-    static fromObject(obj) {
-        return new User(obj.name, obj.email);
-    }
-
-    static fromJSON(json) {
-        const obj = JSON.parse(json);
-        return User.fromObject(obj);
-    }
-}
-
-const user = User.fromJSON('{"name":"Alice","email":"a@b.com"}');
-```
-
----
-
-## Private Fields and Methods
-
-```javascript
-class BankAccount {
-    // Private fields (start with #)
-    #balance;
-    #transactions = [];
-
-    constructor(initialBalance) {
-        this.#balance = initialBalance;
-    }
-
-    // Private method
-    #log(message) {
-        console.log(`[LOG] ${message}`);
-    }
-
-    deposit(amount) {
-        if (amount <= 0) throw new Error('Invalid amount');
-        this.#balance += amount;
-        this.#transactions.push({ type: 'deposit', amount });
-        this.#log(`Deposited ${amount}`);
-    }
-
-    withdraw(amount) {
-        if (amount > this.#balance) {
-            throw new Error('Insufficient funds');
-        }
-        this.#balance -= amount;
-        this.#transactions.push({ type: 'withdraw', amount });
-        this.#log(`Withdrew ${amount}`);
-    }
-
-    get balance() {
-        return this.#balance;
-    }
-}
-
-const account = new BankAccount(100);
-account.deposit(50);
-console.log(account.balance);  // 150
-// account.#balance;  // SyntaxError: Private field
-// account.#log();    // SyntaxError: Private method
-```
-
----
-
-## Inheritance with extends
-
-```javascript
-class Animal {
-    constructor(name) {
-        this.name = name;
-    }
-
-    speak() {
-        console.log(`${this.name} makes a sound`);
-    }
-}
-
-class Dog extends Animal {
-    constructor(name, breed) {
-        super(name);  // Must call super before using this
-        this.breed = breed;
-    }
-
-    speak() {
-        console.log(`${this.name} barks`);
-    }
-
-    fetch() {
-        console.log(`${this.name} fetches the ball`);
-    }
-}
-
-const rex = new Dog('Rex', 'German Shepherd');
-rex.speak();  // "Rex barks"
-rex.fetch();  // "Rex fetches the ball"
-
-console.log(rex instanceof Dog);     // true
-console.log(rex instanceof Animal);  // true
-```
-
-### super Keyword
-
-```javascript
-class Parent {
-    constructor(name) {
-        this.name = name;
-    }
-
-    greet() {
-        return `Hello from ${this.name}`;
-    }
-}
-
-class Child extends Parent {
-    constructor(name, age) {
-        // super() must be called before using this
-        super(name);
-        this.age = age;
-    }
-
-    greet() {
-        // Call parent method
-        const parentGreeting = super.greet();
-        return `${parentGreeting}, age ${this.age}`;
-    }
-}
-
-const child = new Child('Alice', 10);
-console.log(child.greet());  // "Hello from Alice, age 10"
-```
-
----
-
-## Abstract Classes Pattern
-
-```javascript
-class Shape {
-    constructor() {
-        if (new.target === Shape) {
-            throw new Error('Shape is abstract');
-        }
-    }
-
-    // Abstract method
-    area() {
-        throw new Error('area() must be implemented');
-    }
-
-    // Concrete method
-    describe() {
-        return `A shape with area ${this.area()}`;
-    }
-}
-
-class Circle extends Shape {
-    constructor(radius) {
-        super();
-        this.radius = radius;
-    }
-
-    area() {
-        return Math.PI * this.radius ** 2;
-    }
-}
-
-class Rectangle extends Shape {
-    constructor(width, height) {
-        super();
-        this.width = width;
-        this.height = height;
-    }
-
-    area() {
-        return this.width * this.height;
-    }
-}
-
-// const shape = new Shape();  // Error: Shape is abstract
-const circle = new Circle(5);
-console.log(circle.describe());  // "A shape with area 78.54..."
-```
-
----
-
-## Mixins
-
-```javascript
-// Mixin functions
-const Flyable = (Base) => class extends Base {
-    fly() {
-        console.log(`${this.name} is flying`);
-    }
-};
-
-const Swimmable = (Base) => class extends Base {
-    swim() {
-        console.log(`${this.name} is swimming`);
-    }
-};
-
-class Animal {
-    constructor(name) {
-        this.name = name;
-    }
-}
-
-// Compose mixins
-class Duck extends Swimmable(Flyable(Animal)) {
-    quack() {
-        console.log(`${this.name} quacks`);
-    }
-}
-
-const donald = new Duck('Donald');
-donald.fly();    // "Donald is flying"
-donald.swim();   // "Donald is swimming"
-donald.quack();  // "Donald quacks"
-```
-
----
-
-## Class Fields
-
-```javascript
-class Counter {
-    // Public field with default
-    count = 0;
-
-    // Private field
-    #maxCount = 100;
-
-    // Static field
-    static instances = 0;
-
-    constructor() {
-        Counter.instances++;
-    }
-
-    increment() {
-        if (this.count < this.#maxCount) {
-            this.count++;
-        }
-    }
-
-    // Arrow function as field (auto-binds this)
-    decrement = () => {
-        if (this.count > 0) {
-            this.count--;
-        }
-    }
-}
-
-const counter = new Counter();
-counter.increment();
-console.log(counter.count);  // 1
-
-// Arrow method preserves this
-const dec = counter.decrement;
-dec();  // Works! this is bound
-console.log(counter.count);  // 0
-```
-
----
-
-## Checking Instance Types
-
-```javascript
-class Animal {}
-class Dog extends Animal {}
-class Cat extends Animal {}
-
-const dog = new Dog();
-
-// instanceof
-console.log(dog instanceof Dog);     // true
-console.log(dog instanceof Animal);  // true
-console.log(dog instanceof Cat);     // false
-
-// constructor
-console.log(dog.constructor === Dog);  // true
-
-// Custom instanceof behavior with Symbol.hasInstance
-class Even {
-    static [Symbol.hasInstance](obj) {
-        return typeof obj === 'number' && obj % 2 === 0;
-    }
-}
-
-console.log(2 instanceof Even);   // true
-console.log(3 instanceof Even);   // false
-```
-
----
-
-## Summary
-
-Class syntax:
-- `class` declaration creates constructor function
-- `constructor` initializes instance
-- Methods are added to prototype
-- Getters/setters for computed properties
-
-Static members:
-- Accessed on class, not instances
-- Useful for utility methods and factories
-
-Private members:
-- `#` prefix for private fields and methods
-- True encapsulation (not just convention)
-
-Inheritance:
-- `extends` sets up prototype chain
-- `super()` calls parent constructor
-- `super.method()` calls parent method
-
-Best practices:
-- Use classes for OOP patterns
-- Use private fields for encapsulation
-- Prefer composition over deep inheritance
-
----
-
-## Questions to Think About
-
-1. **Are ES6 classes "real" classes?**
-
-No, they're syntactic sugar over JavaScript's prototype-based inheritance. The underlying mechanism is the same. Understanding prototypes helps understand class behavior.
-
-2. **When should you use static methods?**
-
-For utility functions that don't need instance data, factory methods, and singleton patterns. If a method doesn't use `this`, it might belong as static.
-
-3. **How are private fields different from closures?**
-
-Private fields (`#field`) are true privacy enforced by the language. Closures require creating functions in the constructor (more memory). Private fields are more efficient and cleaner.
-
-4. **Why must super() be called before this in constructors?**
-
-JavaScript needs to create the parent's portion of the object first. The child constructor builds on top of what parent creates. This ensures proper initialization order.
-
-5. **When should you use class vs factory function?**
-
-Classes for OOP with inheritance, when you need `instanceof`, or when working with frameworks expecting classes. Factory functions for functional patterns, when you need true privacy (pre-ES2022), or simpler composition.
-
----
-
-*Next: Part 15 - Event Loop and Call Stack, where we explore JavaScript's execution model and asynchronous behavior.*
+- **Are JavaScript classes just syntax over prototypes?** Mostly: methods live on the prototype. But they add strict mode, required `new`, fields and real `#private` members.
+- **Why doesn't `JSON.stringify` include private fields or getters?** It serialises own enumerable properties only; define `toJSON` to control the output.
+- **How are `#private` fields different from `_underscore` or TypeScript `private`?** They're enforced at run time and invisible outside the class.
+- **What does `#field in obj` do?** Checks whether `obj` has that private field, meaning it was built by the class.
+- **Why must `super()` come first in a subclass constructor?** The parent creates and initialises `this`; using it earlier throws.
+- **What is a static block?** Code that runs once when the class is defined, for complex static initialisation.
+- **When would you avoid classes?** For plain data and single operations, where objects and functions are simpler.
