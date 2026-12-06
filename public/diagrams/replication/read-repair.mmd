@@ -1,0 +1,12 @@
+sequenceDiagram
+    participant C as Client
+    participant A as Replica A
+    participant B as Replica B
+    participant N as Replica C
+    C->>A: read key (R = 2 of 3)
+    C->>B: read key
+    A-->>C: version 7
+    B-->>C: version 6
+    Note over C: Newest wins, the client gets version 7
+    C->>B: write version 7 back (read repair)
+    Note over N: Replicas nobody reads get fixed by background anti-entropy using Merkle trees

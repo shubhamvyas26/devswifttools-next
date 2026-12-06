@@ -1,0 +1,8 @@
+flowchart TD
+    H[Leader misses heartbeats for the timeout] --> D{Really dead, or just slow or cut off?}
+    D -->|Cannot tell for sure| E[Majority of nodes agrees to replace it]
+    E --> P[Promote the most caught-up follower]
+    P --> F[Fence the old leader: revoke its lease, block its writes]
+    F --> R[Point clients at the new leader]
+    R --> O{Old leader comes back}
+    O --> X[It rejoins as a follower and discards writes it never replicated]
