@@ -41,6 +41,13 @@
     - binary-search
     - search-in-rotated-sorted-array
     - koko-eating-bananas
+- id: linked-lists
+  title: Linked Lists
+  lessons:
+    - reverse-linked-list
+    - merge-two-sorted-lists
+    - linked-list-cycle
+    - lru-cache
 - id: patterns
   title: Patterns
   lessons:
