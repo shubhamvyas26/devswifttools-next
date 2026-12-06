@@ -364,7 +364,7 @@ dialog.pal[open]{animation:dst-pop .22s var(--ease)}
   .cat{gap:72px}
   .cat-nav{position:static}
   .facts,.verify{grid-template-columns:1fr}
-  .rows a{grid-template-columns:1fr;gap:8px;padding:22px 20px}
+.rows a{grid-template-columns:1fr;gap:8px;padding:22px 20px}
   .go{justify-self:start;margin-top:6px}
   .facts{gap:4px}
   .verify{padding:22px;gap:28px}
