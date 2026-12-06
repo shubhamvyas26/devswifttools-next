@@ -46,53 +46,106 @@ Version vectors with one entry per client grow without limit. **Dotted version v
 
 Once you have siblings, or the old and two new versions, you can merge with knowledge of the data.
 
-**Field-level three-way merge.** Compare each side with the common ancestor. Take each field from whichever side changed it, and flag a true conflict only when both sides changed the same field:
+**Field-level three-way merge.** Compare each side with the common ancestor. Take each field from whichever side changed it, and flag a true conflict only when both sides changed the same field. The tests merge a contact edited on two devices: one changed the city, the other the phone, and both changed the name differently.
+
 
 ```go
-// base is the common ancestor; a and b are the concurrent versions.
+package main
+
+import (
+	"fmt"
+	"maps"
+	"slices"
+)
+
+// Merge: base is the common ancestor; a and b are the concurrent versions.
+// A conflicting field keeps a's value and is reported for a person or a rule to decide.
 func Merge(base, a, b map[string]string) (merged map[string]string, conflicts []string) {
-    merged = map[string]string{}
-    for _, k := range keys(base, a, b) { // keys returns the union of the maps' keys
-        switch {
-        case a[k] == b[k]:
-            merged[k] = a[k]
-        case a[k] == base[k]:
-            merged[k] = b[k] // only b changed it
-        case b[k] == base[k]:
-            merged[k] = a[k] // only a changed it
-        default:
-            merged[k] = a[k]
-            conflicts = append(conflicts, k) // both changed it differently
-        }
-    }
-    return merged, conflicts
+	merged = map[string]string{}
+	keys := slices.Concat(slices.Collect(maps.Keys(base)), slices.Collect(maps.Keys(a)), slices.Collect(maps.Keys(b)))
+	slices.Sort(keys)
+	for _, k := range slices.Compact(keys) {
+		switch {
+		case a[k] == b[k]:
+			merged[k] = a[k]
+		case a[k] == base[k]:
+			merged[k] = b[k] // only b changed it
+		case b[k] == base[k]:
+			merged[k] = a[k] // only a changed it
+		default:
+			merged[k] = a[k]
+			conflicts = append(conflicts, k) // both changed it differently
+		}
+	}
+	return merged, conflicts
+}
+
+// --- tests ---
+func main() {
+	base := map[string]string{"name": "Asha", "city": "Pune", "phone": "98200 00001"}
+	phone := map[string]string{"name": "Asha K", "city": "Mumbai", "phone": "98200 00001"}
+	laptop := map[string]string{"name": "Asha Kumar", "city": "Pune", "phone": "98200 00002"}
+	merged, conflicts := Merge(base, phone, laptop)
+	if merged["city"] != "Mumbai" || merged["phone"] != "98200 00002" || fmt.Sprint(conflicts) != "[name]" {
+		panic(fmt.Sprint(merged, conflicts))
+	}
+	fmt.Println("ok")
 }
 ```
 
 ```java
-// base is the common ancestor; a and b are the concurrent versions.
-static Map<String, String> merge(Map<String, String> base, Map<String, String> a,
-                                 Map<String, String> b, List<String> conflicts) {
-    var merged = new HashMap<String, String>();
-    var keys = new HashSet<String>(base.keySet());
-    keys.addAll(a.keySet());
-    keys.addAll(b.keySet());
-    for (String k : keys) {
-        String av = a.get(k), bv = b.get(k), base0 = base.get(k);
-        if (Objects.equals(av, bv)) merged.put(k, av);
-        else if (Objects.equals(av, base0)) merged.put(k, bv);   // only b changed it
-        else if (Objects.equals(bv, base0)) merged.put(k, av);   // only a changed it
-        else { merged.put(k, av); conflicts.add(k); }            // both changed it differently
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.TreeSet;
+
+class ThreeWay {
+    record Result(Map<String, String> merged, List<String> conflicts) {}
+
+    /** base is the common ancestor; a and b are the concurrent versions. */
+    static Result merge(Map<String, String> base, Map<String, String> a, Map<String, String> b) {
+        Map<String, String> merged = new HashMap<>();
+        List<String> conflicts = new ArrayList<>();
+        TreeSet<String> keys = new TreeSet<>(base.keySet());
+        keys.addAll(a.keySet());
+        keys.addAll(b.keySet());
+        for (String k : keys) {
+            String av = a.get(k), bv = b.get(k), orig = base.get(k);
+            if (Objects.equals(av, bv)) merged.put(k, av);
+            else if (Objects.equals(av, orig)) merged.put(k, bv); // only b changed it
+            else if (Objects.equals(bv, orig)) merged.put(k, av); // only a changed it
+            else {
+                merged.put(k, av);
+                conflicts.add(k); // both changed it differently
+            }
+        }
+        return new Result(merged, conflicts);
     }
-    return merged;
+}
+
+// --- tests ---
+class Main {
+    public static void main(String[] args) {
+        var base = Map.of("name", "Asha", "city", "Pune", "phone", "98200 00001");
+        var phone = Map.of("name", "Asha K", "city", "Mumbai", "phone", "98200 00001");
+        var laptop = Map.of("name", "Asha Kumar", "city", "Pune", "phone", "98200 00002");
+        var r = ThreeWay.merge(base, phone, laptop);
+        if (!r.merged().get("city").equals("Mumbai") || !r.merged().get("phone").equals("98200 00002")
+            || !r.conflicts().equals(List.of("name"))) {
+            throw new RuntimeException(r.toString());
+        }
+        System.out.println("ok");
+    }
 }
 ```
 
 ```python
-# base is the common ancestor; a and b are the concurrent versions.
 def merge(base, a, b):
+    """base is the common ancestor; a and b are the concurrent versions."""
     merged, conflicts = {}, []
-    for k in base.keys() | a.keys() | b.keys():
+    for k in sorted(base.keys() | a.keys() | b.keys()):
         av, bv, orig = a.get(k), b.get(k), base.get(k)
         if av == bv:
             merged[k] = av
@@ -104,21 +157,42 @@ def merge(base, a, b):
             merged[k] = av
             conflicts.append(k)  # both changed it differently
     return merged, conflicts
+
+# --- tests ---
+base = {"name": "Asha", "city": "Pune", "phone": "98200 00001"}
+phone = {"name": "Asha K", "city": "Mumbai", "phone": "98200 00001"}
+laptop = {"name": "Asha Kumar", "city": "Pune", "phone": "98200 00002"}
+merged, conflicts = merge(base, phone, laptop)
+assert merged["city"] == "Mumbai" and merged["phone"] == "98200 00002"
+assert conflicts == ["name"]
+print("ok")
 ```
 
 ```javascript
 // base is the common ancestor; a and b are the concurrent versions.
 function merge(base, a, b) {
-  const merged = {};
-  const conflicts = [];
-  for (const k of new Set([...Object.keys(base), ...Object.keys(a), ...Object.keys(b)])) {
-    if (a[k] === b[k]) merged[k] = a[k];
-    else if (a[k] === base[k]) merged[k] = b[k]; // only b changed it
-    else if (b[k] === base[k]) merged[k] = a[k]; // only a changed it
-    else { merged[k] = a[k]; conflicts.push(k); } // both changed it differently
+  const merged = {}, conflicts = [];
+  const keys = [...new Set([...Object.keys(base), ...Object.keys(a), ...Object.keys(b)])].sort();
+  for (const k of keys) {
+    const [av, bv, orig] = [a[k], b[k], base[k]];
+    if (av === bv) merged[k] = av;
+    else if (av === orig) merged[k] = bv; // only b changed it
+    else if (bv === orig) merged[k] = av; // only a changed it
+    else {
+      merged[k] = av;
+      conflicts.push(k); // both changed it differently
+    }
   }
   return { merged, conflicts };
 }
+
+// --- tests ---
+const base = { name: 'Asha', city: 'Pune', phone: '98200 00001' };
+const phone = { name: 'Asha K', city: 'Mumbai', phone: '98200 00001' };
+const laptop = { name: 'Asha Kumar', city: 'Pune', phone: '98200 00002' };
+const { merged, conflicts } = merge(base, phone, laptop);
+if (merged.city !== 'Mumbai' || merged.phone !== '98200 00002' || conflicts.join() !== 'name') throw new Error('merge');
+console.log('ok');
 ```
 
 A phone number changed on one device and an address changed on another merge cleanly. Two different new phone numbers are a real conflict.
