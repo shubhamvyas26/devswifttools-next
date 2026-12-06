@@ -37,6 +37,7 @@
   title: Engine and performance
   lessons:
     - javascript-engines
+    - memory-management
     - performance-optimization
 - id: practice
   title: In practice

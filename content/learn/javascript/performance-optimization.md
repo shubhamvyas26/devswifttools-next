@@ -1,747 +1,101 @@
 ---
-title: Performance Optimization
+title: Performance
 summary: >-
-  Profiling, optimization techniques, Web Vitals, and best practices for
-  high-performance JavaScript
-status: draft
+  Making JavaScript apps fast where users notice: Core Web Vitals (LCP,
+  INP, CLS), measuring before changing, long tasks and yielding, layout
+  thrashing, shipping less JavaScript, network and caching, efficient
+  algorithms and data structures, and Node-side performance basics.
+status: published
 updated: '2026-12-06'
-level: intermediate
+level: advanced
 ---
 
-# Performance Optimization
+# Performance
 
-## Writing Fast, Efficient JavaScript
+A list lets users expand all rows at once. Each row's height is set to match its content:
 
----
-
-## Measuring Performance
-
-### Performance API
-
-```javascript
-// High-resolution timing
-const start = performance.now();
-heavyOperation();
-const end = performance.now();
-console.log(`Operation took ${end - start}ms`);
-
-// Performance marks and measures
-performance.mark('start-process');
-processData();
-performance.mark('end-process');
-
-performance.measure('process-data', 'start-process', 'end-process');
-
-const measures = performance.getEntriesByType('measure');
-console.log(measures[0].duration);
-
-// Clear marks and measures
-performance.clearMarks();
-performance.clearMeasures();
-
-// Resource timing
-const resources = performance.getEntriesByType('resource');
-resources.forEach(resource => {
-    console.log(`${resource.name}: ${resource.duration}ms`);
-});
-
-// Navigation timing
-const navigation = performance.getEntriesByType('navigation')[0];
-console.log('DOM Content Loaded:', navigation.domContentLoadedEventEnd);
-console.log('Page Load:', navigation.loadEventEnd);
-```
-
-### Console Timing
-
-```javascript
-// Simple timing
-console.time('myOperation');
-for (let i = 0; i < 1000000; i++) {
-    // work
-}
-console.timeEnd('myOperation');  // myOperation: 15.234ms
-
-// Nested timing
-console.time('total');
-console.time('part1');
-part1();
-console.timeEnd('part1');
-console.time('part2');
-part2();
-console.timeEnd('part2');
-console.timeEnd('total');
-```
-
-### Benchmarking
-
-```javascript
-function benchmark(name, fn, iterations = 1000) {
-    // Warmup
-    for (let i = 0; i < 100; i++) fn();
-
-    const times = [];
-    for (let i = 0; i < iterations; i++) {
-        const start = performance.now();
-        fn();
-        times.push(performance.now() - start);
-    }
-
-    times.sort((a, b) => a - b);
-    const median = times[Math.floor(times.length / 2)];
-    const mean = times.reduce((a, b) => a + b) / times.length;
-    const min = times[0];
-    const max = times[times.length - 1];
-
-    console.log(`${name}:`);
-    console.log(`  Min: ${min.toFixed(3)}ms`);
-    console.log(`  Max: ${max.toFixed(3)}ms`);
-    console.log(`  Mean: ${mean.toFixed(3)}ms`);
-    console.log(`  Median: ${median.toFixed(3)}ms`);
-}
-
-// Compare implementations
-benchmark('Array.forEach', () => {
-    [1,2,3,4,5].forEach(x => x * 2);
-});
-
-benchmark('for loop', () => {
-    const arr = [1,2,3,4,5];
-    for (let i = 0; i < arr.length; i++) {
-        arr[i] * 2;
-    }
-});
-```
-
----
-
-## JavaScript Optimization
-
-### Avoid Unnecessary Work
-
-```javascript
-// BAD: Recalculating in loop
-for (let i = 0; i < items.length; i++) {
-    // items.length checked every iteration
-}
-
-// GOOD: Cache length
-const len = items.length;
-for (let i = 0; i < len; i++) {
-    // Length cached
-}
-
-// BAD: Repeated DOM queries
-for (let i = 0; i < 100; i++) {
-    document.getElementById('output').innerHTML += i;
-}
-
-// GOOD: Cache reference and batch
-const output = document.getElementById('output');
-let html = '';
-for (let i = 0; i < 100; i++) {
-    html += i;
-}
-output.innerHTML = html;
-```
-
-### Optimize Loops
-
-```javascript
-// Loop unrolling (for very hot loops)
-// Before
-for (let i = 0; i < n; i++) {
-    process(arr[i]);
-}
-
-// After (process 4 at a time)
-const remainder = n % 4;
-let i = 0;
-while (i < remainder) {
-    process(arr[i++]);
-}
-while (i < n) {
-    process(arr[i++]);
-    process(arr[i++]);
-    process(arr[i++]);
-    process(arr[i++]);
-}
-
-// Early exit
-function findItem(arr, predicate) {
-    for (const item of arr) {
-        if (predicate(item)) {
-            return item;  // Exit as soon as found
-        }
-    }
-    return null;
-}
-
-// Use appropriate method
-// some() for existence check (exits early)
-const hasNegative = numbers.some(n => n < 0);
-
-// find() for first match (exits early)
-const firstNegative = numbers.find(n => n < 0);
-```
-
-### Optimize Objects
-
-```javascript
-// Initialize all properties upfront
-// BAD: Dynamic property addition
-function createUser(name) {
-    const user = {};
-    user.name = name;
-    if (name.length > 10) {
-        user.longName = true;  // Changes object shape
-    }
-    return user;
-}
-
-// GOOD: Consistent shape
-function createUser(name) {
-    return {
-        name,
-        longName: name.length > 10
-    };
-}
-
-// Avoid deleting properties
-// BAD: delete changes hidden class
-delete obj.property;
-
-// GOOD: Set to undefined or use Map
-obj.property = undefined;
-
-// Use Maps for dynamic keys
-const map = new Map();
-map.set(dynamicKey, value);
-```
-
-### Optimize Arrays
-
-```javascript
-// Pre-allocate when size is known
-// BAD
-const arr = [];
-for (let i = 0; i < 10000; i++) {
-    arr.push(i);
-}
-
-// GOOD
-const arr = new Array(10000);
-for (let i = 0; i < 10000; i++) {
-    arr[i] = i;
-}
-
-// Use typed arrays for numbers
-const numbers = new Float64Array(10000);
-for (let i = 0; i < 10000; i++) {
-    numbers[i] = Math.random();
-}
-
-// Avoid holes in arrays
-// BAD: Sparse array
-const sparse = [];
-sparse[0] = 1;
-sparse[1000] = 2;  // Hole between 1 and 1000
-
-// GOOD: Dense array
-const dense = [1];
-// ... fill sequentially
-```
-
-### String Optimization
-
-```javascript
-// Use template literals for complex strings
-// BAD: Multiple concatenations
-const str = 'Hello ' + name + '! You have ' + count + ' messages.';
-
-// GOOD: Template literal
-const str = `Hello ${name}! You have ${count} messages.`;
-
-// Join for building from array
-const parts = ['Hello', name, 'welcome', 'back'];
-const str = parts.join(' ');
-
-// For many concatenations, use array + join
-const builder = [];
-for (let i = 0; i < 1000; i++) {
-    builder.push(`Item ${i}`);
-}
-const result = builder.join('\n');
-```
-
----
-
-## Memory Optimization
-
-### Avoid Memory Leaks
-
-```javascript
-// 1. Forgotten timers
-// BAD: Timer keeps reference
-const data = loadHugeData();
-setInterval(() => {
-    console.log(data.length);  // data never released
-}, 1000);
-
-// GOOD: Clear timer when done
-const intervalId = setInterval(...);
-// Later:
-clearInterval(intervalId);
-
-// 2. Detached DOM nodes
-// BAD: Reference keeps node in memory
-const button = document.getElementById('button');
-document.body.removeChild(button);
-// button still references the node!
-
-// GOOD: Null the reference
-const button = document.getElementById('button');
-document.body.removeChild(button);
-button = null;
-
-// 3. Closures holding references
-// BAD: Closure captures large object
-function createHandler(largeData) {
-    return function() {
-        // Only uses length but captures entire largeData
-        console.log(largeData.length);
-    };
-}
-
-// GOOD: Only capture what's needed
-function createHandler(largeData) {
-    const length = largeData.length;
-    return function() {
-        console.log(length);
-    };
-}
-
-// 4. Event listeners
-// BAD: Listener not removed
-element.addEventListener('click', handler);
-// element removed but handler keeps references
-
-// GOOD: Remove listener
-element.removeEventListener('click', handler);
-```
-
-### Reduce Allocations
-
-```javascript
-// Object pooling for frequently created objects
-class ObjectPool {
-    constructor(createFn, resetFn, initialSize = 10) {
-        this.createFn = createFn;
-        this.resetFn = resetFn;
-        this.pool = [];
-
-        for (let i = 0; i < initialSize; i++) {
-            this.pool.push(createFn());
-        }
-    }
-
-    acquire() {
-        return this.pool.length > 0
-            ? this.pool.pop()
-            : this.createFn();
-    }
-
-    release(obj) {
-        this.resetFn(obj);
-        this.pool.push(obj);
-    }
-}
-
-// Usage for particles
-const particlePool = new ObjectPool(
-    () => ({ x: 0, y: 0, vx: 0, vy: 0 }),
-    (p) => { p.x = p.y = p.vx = p.vy = 0; }
-);
-
-// Reuse objects instead of creating new ones
-function updatePosition(point, dx, dy) {
-    point.x += dx;
-    point.y += dy;
-    return point;  // Return same object
+```js
+for (const row of rows) {
+  row.classList.add("expanded");         // write: changes layout
+  row.style.height = row.scrollHeight + "px"; // read: needs up-to-date layout
 }
 ```
 
-### WeakMap and WeakSet
+With 500 rows, clicking "expand all" freezes the page for over a second. Each `scrollHeight` read forces the browser to recalculate the layout of the whole page, because the previous line changed it. Five hundred writes interleaved with five hundred reads means five hundred full layouts. This is **layout thrashing**. Batch the reads and the writes:
 
-```javascript
-// Store metadata without preventing garbage collection
-const metadata = new WeakMap();
-
-function processElement(element) {
-    if (!metadata.has(element)) {
-        metadata.set(element, {
-            processed: true,
-            timestamp: Date.now()
-        });
-    }
-    // When element is removed from DOM, metadata is also collected
-}
-
-// Cache with automatic cleanup
-const cache = new WeakMap();
-
-function expensiveOperation(obj) {
-    if (cache.has(obj)) {
-        return cache.get(obj);
-    }
-    const result = /* expensive computation */;
-    cache.set(obj, result);
-    return result;
-}
+```js
+for (const row of rows) row.classList.add("expanded");     // all writes
+const heights = rows.map(row => row.scrollHeight);         // one layout, all reads
+rows.forEach((row, i) => (row.style.height = heights[i] + "px")); // all writes
 ```
 
----
-
-## DOM Optimization
-
-### Minimize Reflows
-
-```javascript
-// BAD: Multiple reflows
-element.style.width = '100px';
-element.style.height = '100px';
-element.style.margin = '10px';
-
-// GOOD: Batch style changes
-element.style.cssText = 'width: 100px; height: 100px; margin: 10px';
-// Or use class
-element.className = 'styled';
-
-// BAD: Read-write-read-write pattern
-const width = element.offsetWidth;  // Read (triggers layout)
-element.style.width = width + 10 + 'px';  // Write
-const height = element.offsetHeight;  // Read (another layout!)
-element.style.height = height + 10 + 'px';  // Write
-
-// GOOD: Batch reads, then batch writes
-const width = element.offsetWidth;
-const height = element.offsetHeight;
-element.style.width = width + 10 + 'px';
-element.style.height = height + 10 + 'px';
-```
-
-### Use Document Fragments
-
-```javascript
-// BAD: Multiple DOM insertions
-const list = document.getElementById('list');
-for (let i = 0; i < 1000; i++) {
-    const item = document.createElement('li');
-    item.textContent = `Item ${i}`;
-    list.appendChild(item);  // 1000 reflows!
-}
-
-// GOOD: Use fragment
-const list = document.getElementById('list');
-const fragment = document.createDocumentFragment();
-for (let i = 0; i < 1000; i++) {
-    const item = document.createElement('li');
-    item.textContent = `Item ${i}`;
-    fragment.appendChild(item);
-}
-list.appendChild(fragment);  // Single reflow
-```
-
-### Virtual DOM Concepts
-
-```javascript
-// Diffing and patching (simplified)
-function diff(oldNode, newNode) {
-    // If nodes are different types, replace
-    if (oldNode.type !== newNode.type) {
-        return { type: 'REPLACE', node: newNode };
-    }
-
-    // If text nodes with different content
-    if (typeof oldNode === 'string' && oldNode !== newNode) {
-        return { type: 'TEXT', content: newNode };
-    }
-
-    // Check props
-    const propPatches = diffProps(oldNode.props, newNode.props);
-
-    // Check children
-    const childPatches = diffChildren(oldNode.children, newNode.children);
-
-    return { propPatches, childPatches };
-}
-
-// Apply only necessary changes
-function patch(element, patches) {
-    if (patches.type === 'REPLACE') {
-        element.replaceWith(createElement(patches.node));
-    } else if (patches.type === 'TEXT') {
-        element.textContent = patches.content;
-    }
-    // ... apply prop and child patches
-}
-```
-
----
-
-## Async Optimization
-
-### Debouncing and Throttling
-
-```javascript
-// Debounce: Wait until activity stops
-function debounce(fn, delay) {
-    let timeoutId;
-    return function(...args) {
-        clearTimeout(timeoutId);
-        timeoutId = setTimeout(() => fn.apply(this, args), delay);
-    };
-}
-
-// Usage: Search input
-const search = debounce(async (query) => {
-    const results = await fetchResults(query);
-    displayResults(results);
-}, 300);
-
-input.addEventListener('input', (e) => search(e.target.value));
-
-// Throttle: Limit call frequency
-function throttle(fn, limit) {
-    let lastCall = 0;
-    return function(...args) {
-        const now = Date.now();
-        if (now - lastCall >= limit) {
-            lastCall = now;
-            fn.apply(this, args);
-        }
-    };
-}
-
-// Usage: Scroll handler
-const handleScroll = throttle(() => {
-    updateScrollPosition();
-}, 100);
-
-window.addEventListener('scroll', handleScroll);
-```
-
-### Web Workers
-
-```javascript
-// Main thread
-const worker = new Worker('worker.js');
-
-worker.postMessage({ type: 'PROCESS', data: largeArray });
-
-worker.onmessage = (event) => {
-    const { result } = event.data;
-    updateUI(result);
-};
-
-// worker.js
-self.onmessage = (event) => {
-    const { type, data } = event.data;
-
-    if (type === 'PROCESS') {
-        const result = heavyComputation(data);
-        self.postMessage({ result });
-    }
-};
-
-function heavyComputation(data) {
-    // CPU-intensive work that won't block main thread
-    return data.map(x => complexTransform(x));
-}
-```
-
-### Request Animation Frame
-
-```javascript
-// Smooth animations
-function animate(element, property, start, end, duration) {
-    const startTime = performance.now();
-
-    function frame(currentTime) {
-        const elapsed = currentTime - startTime;
-        const progress = Math.min(elapsed / duration, 1);
-
-        // Easing function
-        const eased = easeOutCubic(progress);
-        const value = start + (end - start) * eased;
-
-        element.style[property] = value + 'px';
-
-        if (progress < 1) {
-            requestAnimationFrame(frame);
-        }
-    }
-
-    requestAnimationFrame(frame);
-}
-
-function easeOutCubic(t) {
-    return 1 - Math.pow(1 - t, 3);
-}
-```
-
----
-
-## Web Vitals
-
-### Core Web Vitals
-
-```
-Core Web Vitals:
-
-┌─────────────────────────────────────────────────────────────┐
-│  LCP (Largest Contentful Paint)                             │
-│  - Measures loading performance                             │
-│  - Target: < 2.5 seconds                                    │
-├─────────────────────────────────────────────────────────────┤
-│  FID (First Input Delay) / INP (Interaction to Next Paint) │
-│  - Measures interactivity                                   │
-│  - Target: < 100ms (FID) / < 200ms (INP)                   │
-├─────────────────────────────────────────────────────────────┤
-│  CLS (Cumulative Layout Shift)                              │
-│  - Measures visual stability                                │
-│  - Target: < 0.1                                            │
-└─────────────────────────────────────────────────────────────┘
-```
-
-### Measuring Web Vitals
-
-```javascript
-// Using web-vitals library
-import { getLCP, getFID, getCLS, getTTFB, getINP } from 'web-vitals';
-
-function sendToAnalytics(metric) {
-    console.log(metric.name, metric.value);
-    // Send to your analytics service
-}
-
-getLCP(sendToAnalytics);
-getFID(sendToAnalytics);
-getCLS(sendToAnalytics);
-getTTFB(sendToAnalytics);
-getINP(sendToAnalytics);
-
-// Using Performance Observer
-const observer = new PerformanceObserver((list) => {
-    for (const entry of list.getEntries()) {
-        console.log(entry.name, entry.startTime, entry.duration);
-    }
-});
-
-observer.observe({ entryTypes: ['largest-contentful-paint', 'layout-shift'] });
-```
+One layout instead of five hundred. Performance problems in JavaScript are rarely about the speed of the language itself. They're about doing work at the wrong time, doing it too often, or shipping and running more code than needed.
 
-### Improving LCP
+## Measure what users feel
 
-```javascript
-// Preload critical resources
-// <link rel="preload" href="hero-image.jpg" as="image">
+Google's **Core Web Vitals** are the standard user-centred metrics:
 
-// Lazy load non-critical images
-const images = document.querySelectorAll('img[data-src]');
-const imageObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            const img = entry.target;
-            img.src = img.dataset.src;
-            imageObserver.unobserve(img);
-        }
-    });
-});
+| Metric | Measures | Good |
+|---|---|---|
+| **LCP**, Largest Contentful Paint | When the main content appears | ≤ 2.5 s |
+| **INP**, Interaction to Next Paint | How quickly the page responds to clicks, taps and keys | ≤ 200 ms |
+| **CLS**, Cumulative Layout Shift | How much content jumps around while loading | ≤ 0.1 |
 
-images.forEach(img => imageObserver.observe(img));
+Measure in the lab with Chrome DevTools' Performance panel and Lighthouse, and in the field with real-user monitoring (the `web-vitals` library sends them to your analytics). Field data matters more: your laptop and fast network are not your users'.
 
-// Optimize critical rendering path
-// - Inline critical CSS
-// - Defer non-critical JS
-// - Remove render-blocking resources
-```
+For code-level timing, `performance.now()` gives high-resolution timestamps, and `performance.mark()` with `performance.measure()` puts named spans into the DevTools timeline. Profile before changing anything; intuition about what's slow is usually wrong.
 
-### Improving CLS
+## Keep the main thread free
 
-```javascript
-// Reserve space for dynamic content
-// CSS: .image-container { aspect-ratio: 16 / 9; }
+The main thread runs your JavaScript, handles input and renders, one at a time ([event loop](/learn/javascript/event-loop-and-call-stack)). Any task over 50 ms is a **long task** and delays the next interaction, which is what INP measures.
 
-// Don't insert content above existing content
-// BAD
-document.body.insertBefore(newElement, document.body.firstChild);
+- **Break up long work** and yield between chunks with `scheduler.yield()` or `setTimeout`.
+- **Move heavy computation to a Web Worker**: parsing large files, image processing, search indexing.
+- **Debounce** handlers for rapid input such as typing and resizing ([higher-order functions](/learn/javascript/higher-order-functions)).
+- **Do visual updates in `requestAnimationFrame`**, and animate `transform` and `opacity`, which the compositor handles without layout.
+- **Render less**: virtualise long lists so only visible rows exist in the DOM.
 
-// GOOD: Add below fold or reserve space
-const container = document.getElementById('banner-container');
-container.appendChild(newElement);
+## Ship less JavaScript
 
-// Use transform for animations (doesn't cause layout)
-// BAD
-element.style.top = newPosition + 'px';
+Every kilobyte of JavaScript must be downloaded, parsed, compiled and executed, which costs far more on a mid-range phone than on a developer machine.
 
-// GOOD
-element.style.transform = `translateY(${newPosition}px)`;
-```
+- **Code-split** with dynamic `import()` so each route loads only its own code ([modules](/learn/javascript/modules)).
+- **Check what you ship** with a bundle analyser. One date library or icon set imported wholesale can outweigh your own code.
+- **Prefer the platform**: `Intl` for formatting, `fetch`, native `<dialog>`, CSS for animations, `structuredClone`, Temporal.
+- **Use ES modules and named imports**, so bundlers can remove unused code.
+- **Load third-party scripts** (analytics, chat widgets) with `async`/`defer`, or after the page is interactive.
 
----
+## Network and caching
 
-## Summary
+- Serve compressed (Brotli or gzip) assets over HTTP/2 or HTTP/3.
+- Cache static files long-term with content hashes in their names, and `Cache-Control: max-age=31536000, immutable`.
+- `<link rel="preload">` the hero image and critical fonts; `preconnect` to third-party origins you'll need.
+- Size images correctly, use modern formats (AVIF, WebP), lazy-load below-the-fold images with `loading="lazy"`, and always set `width` and `height` to avoid layout shifts.
 
-Measuring performance:
-- `performance.now()` for high-resolution timing
-- Performance marks and measures for complex timing
-- Console timing for quick measurements
+## Algorithms and data structures still matter
 
-JavaScript optimization:
-- Cache repeated calculations
-- Optimize hot loops
-- Maintain consistent object shapes
-- Pre-allocate arrays when size is known
+The engine is fast, but it can't fix a quadratic algorithm:
 
-Memory optimization:
-- Avoid memory leaks (timers, closures, event listeners)
-- Use object pooling for frequent allocations
-- Use WeakMap/WeakSet for metadata
+| Slow | Faster |
+|---|---|
+| `array.includes(x)` inside a loop (O(n²)) | Build a `Set` once, then `set.has(x)` |
+| `array.find` by ID repeatedly | A `Map` keyed by ID |
+| String concatenation in a huge loop | Collect parts in an array and `join` |
+| Re-sorting on every render | Sort once, or memoise |
+| Deep-cloning large state on every change | Structural sharing: copy only the changed path |
 
-DOM optimization:
-- Batch DOM operations
-- Use document fragments
-- Minimize reflows with batched reads/writes
+Write code engines like: consistent object shapes, stable types, no `delete` on hot objects ([engines](/learn/javascript/javascript-engines)). And keep memory flat, since garbage collection work grows with live heap size ([memory](/learn/javascript/memory-management)).
 
-Web Vitals:
-- LCP: Optimize largest content load time
-- FID/INP: Keep main thread responsive
-- CLS: Reserve space for dynamic content
+## On the server
 
----
+In Node, the same single thread serves every request, so CPU-heavy work in a handler delays everyone. Use streaming instead of buffering large payloads, worker threads for CPU-bound tasks, connection pooling for databases, and caching for repeated work. Profile with `node --cpu-prof` or `--inspect`, and load-test before guessing. The [Node.js course](/learn/nodejs) covers this in depth.
 
-## Questions to Think About
+## Questions interviewers ask
 
-1. **When should you optimize?**
-
-Measure first. Premature optimization wastes time on non-problems. Profile to find actual bottlenecks. The 80/20 rule applies - most time is spent in a small portion of code.
-
-2. **How do you identify memory leaks?**
-
-Use Chrome DevTools Memory panel. Take heap snapshots before and after operations. Look for growing memory over time. Check for detached DOM trees and objects that should have been collected.
-
-3. **Why does DOM manipulation cause performance issues?**
-
-DOM operations trigger style calculations, layout (reflow), and paint. These are expensive. Batch operations to minimize recalculations. Read properties, then write - don't interleave.
-
-4. **When should you use Web Workers?**
-
-For CPU-intensive tasks that would block the main thread (parsing large JSON, complex calculations, image processing). Not for I/O operations which are already async.
-
-5. **How do Core Web Vitals affect users?**
-
-LCP affects perceived load speed. FID/INP affects responsiveness to user input. CLS affects visual stability and user frustration. These correlate strongly with user satisfaction and SEO rankings.
-
----
-
-*Next: Part 38 - Security Best Practices, where we explore XSS, CSRF, CSP, and secure coding.*
+- **What are the Core Web Vitals?** LCP (loading), INP (responsiveness) and CLS (visual stability).
+- **What is layout thrashing?** Interleaving DOM writes with layout reads, forcing repeated synchronous layouts; batch reads and writes.
+- **What is a long task and why does it matter?** A main-thread task over 50 ms; it delays input handling and hurts INP.
+- **How do you reduce JavaScript bundle size?** Code splitting, tree shaking, removing heavy dependencies, and using platform APIs.
+- **When would you use a Web Worker?** For CPU-heavy work that would otherwise block the main thread.
+- **Why does `array.includes` in a loop get slow?** It's O(n) per call, making the loop O(n²); use a `Set`.
+- **How do you prevent layout shift from images?** Set explicit `width` and `height` (or `aspect-ratio`).
