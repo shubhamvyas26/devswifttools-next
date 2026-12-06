@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant A as Node A
+    participant C as Node C
+    participant D as Node D
+    participant B as Node B
+    A->>B: ping
+    Note over A: No ack within 200 ms
+    A->>C: ping-req: please ping B
+    A->>D: ping-req: please ping B
+    C->>B: ping
+    D->>B: ping
+    Note over A,B: No ack via C or D either
+    A->>A: mark B suspect, gossip "B suspect"
+    Note over B: If B hears it, B gossips "alive" with a higher incarnation number
+    Note over A: Still suspect after the timeout: gossip "B dead"
