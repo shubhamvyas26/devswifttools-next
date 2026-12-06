@@ -1,673 +1,137 @@
 ---
-title: Go Reflection - When Your Code Needs to Examine Itself
+title: Reflection in Go
 summary: >-
-  Master Go reflection with the reflect package. Learn Type, Value, and
-  practical use cases like JSON marshaling, ORM mapping, and validation.
-status: draft
+  The reflect package lets code inspect and change values whose types it
+  doesn't know until run time. How encoding/json and validators use it, the
+  rules for setting values, the newer iterator APIs, and why most code should
+  stay away from it.
+status: published
 updated: '2026-12-06'
-level: intermediate
+level: advanced
 ---
 
-# Go Reflection - When Your Code Needs to Examine Itself
+# Reflection in Go
 
----
+`json.Marshal` turns a `User` struct into `{"name":"Alice","age":30}`. It was written years before your `User` existed, and it doesn't take a `User` parameter: it takes `any`. Yet it finds your fields, reads their `json:"name"` tags, skips unexported ones and formats each value correctly. It does that with reflection: code that looks at a value's type and contents while the program runs.
 
-## Introduction
+Reflection is how libraries handle types they've never seen: encoders, ORMs, validators, dependency injection, `fmt.Printf("%v")`. In application code it's rarely the right tool. This lesson covers both how it works and how to tell when to avoid it.
 
-You're building a JSON library. Users pass you arbitrary structs. You need to read their fields, check their types, convert values to JSON format. But at compile time, you don't know what structs users will create. The type isn't defined in your code.
+## Type and Value
 
-Or you're building a validation framework. Users tag struct fields with rules like `validate:"required,min=5"`. You need to read those tags at runtime and enforce the rules. At compile time, you have no idea what fields or tags exist.
-
-This is where **reflection** enters. It lets your code examine and manipulate itself at runtime inspecting types, reading fields, invoking methods, all without knowing the concrete types in advance.
-
-**Why reflection matters in real-world Go:**
-
-- **Serialization libraries**: `encoding/json`, `encoding/xml` read struct fields dynamically
-- **ORM frameworks**: Map database rows to struct fields automatically
-- **Validation libraries**: Read tags and validate field values
-- **Dependency injection**: Wire dependencies based on types
-- **Testing utilities**: Compare complex structures, mock interfaces
-
-Reflection is powerful but comes with costs. This chapter teaches you when and how to wield it effectively.
-
----
-
-## Core Concepts
-
-![Go blog diagram 1](/diagrams/go-blogs/reflection/diagram-01.svg)
-
-### The Static Typing Challenge
-
-Go is statically typed. The compiler knows every type at compile time. This provides safety and performance but creates a challenge: how do you write code that handles *any* type?
-
-Consider a print function that handles multiple types:
+Everything in `reflect` starts from two functions:
 
 ```go
-func PrintAnything(v interface{}) {
-    // What is v? An int? A string? A struct?
-    // How many fields does it have? What are their names?
-}
+u := User{Name: "Alice", Age: 30}
+
+t := reflect.TypeOf(u)  // describes the type: name, kind, fields, methods
+v := reflect.ValueOf(u) // holds the value: read it, and sometimes change it
 ```
 
-With `interface{}`, you can accept any value, but you can't *do* anything with it without knowing its type. Reflection bridges this gap.
-
-### The Mirror Analogy
-
-Think of reflection as looking in a mirror to examine yourself. Normally, you just act you walk, talk, move. With a mirror, you can see what you look like, count your fingers, check your clothes. You gain self-awareness.
-
-Reflection lets your code do the same. Instead of just working with values, it can step back and ask:
-- "What type is this?"
-- "What fields does this struct have?"
-- "What methods can I call?"
-- "What's the value of this field?"
-
-### The Two Pillars: Type and Value
-
-Everything in reflection revolves around two concepts:
-
-**reflect.Type**: Describes *what kind of thing* something is
-- Name, kind (struct, int, slice, etc.)
-- For structs: field names, types, tags
-- For functions: parameter and return types
-
-**reflect.Value**: Represents *the actual data*
-- The value contained in a variable
-- Methods to read and (sometimes) modify the data
+When you know the type at compile time but want its `reflect.Type`, Go 1.22 added a shorter, allocation-free form:
 
 ```go
-import "reflect"
-
-var x int = 42
-
-t := reflect.TypeOf(x)   // Information about int type
-v := reflect.ValueOf(x)  // The value 42
-
-fmt.Println(t)           // int
-fmt.Println(v)           // 42
+t := reflect.TypeFor[User]()
 ```
 
----
-
-## Detailed Explanation: reflect.TypeOf
-
-![Go blog diagram 2](/diagrams/go-blogs/reflection/diagram-02.svg)
-
-### Basic Type Inspection
+Two words need keeping apart. The **type** is the exact named type, like `main.ID`. The **kind** is the basic category it's built from, like `int`:
 
 ```go
-// Filename: type_inspection.go
-package main
-
-import (
-    "fmt"
-    "reflect"
-)
-
-type Person struct {
-    Name string
-    Age  int
-}
-
-func main() {
-    p := Person{Name: "Alice", Age: 30}
-
-    t := reflect.TypeOf(p)
-
-    fmt.Println("Type:", t)           // main.Person
-    fmt.Println("Name:", t.Name())    // Person
-    fmt.Println("Kind:", t.Kind())    // struct
-    fmt.Println("Package:", t.PkgPath())  // main
-
-    // Check the kind for conditional logic
-    switch t.Kind() {
-    case reflect.Struct:
-        fmt.Println("It's a struct!")
-    case reflect.Int:
-        fmt.Println("It's an int!")
-    }
-}
+type ID int
+reflect.TypeFor[ID]().Name() // "ID"
+reflect.TypeFor[ID]().Kind() // reflect.Int
 ```
 
-### Kind vs Type
+Libraries usually switch on the kind. An encoder doesn't care that you called it `ID`; it cares that it's an integer.
 
-This distinction is crucial:
+## Walking a struct
 
-- **Type**: The specific named type (`main.Person`, `MyInt`)
-- **Kind**: The underlying category (`struct`, `int`, `slice`)
+Struct fields are where most reflection happens. Since Go 1.26, `Type.Fields` and `Value.Fields` are iterators, so you can range over them directly. Here's a tiny validator that reports empty fields tagged `validate:"required"`:
 
 ```go
-// Filename: kind_vs_type.go
-package main
-
-import (
-    "fmt"
-    "reflect"
-)
-
-type MyInt int
-type MyString string
-
-func main() {
-    var a MyInt = 42
-    var b MyString = "hello"
-    var c int = 42
-    var d []int = []int{1, 2, 3}
-
-    // MyInt: Type is MyInt, Kind is int
-    ta := reflect.TypeOf(a)
-    fmt.Printf("MyInt:    Type=%v, Kind=%v\n", ta, ta.Kind())
-
-    // MyString: Type is MyString, Kind is string
-    tb := reflect.TypeOf(b)
-    fmt.Printf("MyString: Type=%v, Kind=%v\n", tb, tb.Kind())
-
-    // int: Type is int, Kind is int
-    tc := reflect.TypeOf(c)
-    fmt.Printf("int:      Type=%v, Kind=%v\n", tc, tc.Kind())
-
-    // []int: Type is []int, Kind is slice
-    td := reflect.TypeOf(d)
-    fmt.Printf("[]int:    Type=%v, Kind=%v\n", td, td.Kind())
-}
-```
-
-**Output:**
-```
-MyInt:    Type=main.MyInt, Kind=int
-MyString: Type=main.MyString, Kind=string
-int:      Type=int, Kind=int
-[]int:    Type=[]int, Kind=slice
-```
-
-### Exploring Struct Fields
-
-```go
-// Filename: struct_fields.go
-package main
-
-import (
-    "fmt"
-    "reflect"
-)
-
 type User struct {
-    ID       int    `json:"id" db:"user_id"`
-    Name     string `json:"name" validate:"required,min=2"`
-    Email    string `json:"email" validate:"required,email"`
-    Password string `json:"-"` // Ignored in JSON
+	Name  string `validate:"required"`
+	Email string `validate:"required"`
+	Age   int
 }
 
-func main() {
-    t := reflect.TypeOf(User{})
-
-    fmt.Printf("Type: %s\n", t.Name())
-    fmt.Printf("Number of fields: %d\n\n", t.NumField())
-
-    for i := 0; i < t.NumField(); i++ {
-        field := t.Field(i)
-
-        fmt.Printf("Field %d: %s\n", i, field.Name)
-        fmt.Printf("  Type:     %s\n", field.Type)
-        fmt.Printf("  Kind:     %s\n", field.Type.Kind())
-        fmt.Printf("  Tag:      %s\n", field.Tag)
-        fmt.Printf("  json tag: %s\n", field.Tag.Get("json"))
-        fmt.Printf("  validate: %s\n", field.Tag.Get("validate"))
-        fmt.Println()
-    }
+func missing(v any) []string {
+	rv := reflect.ValueOf(v)
+	if rv.Kind() == reflect.Pointer {
+		rv = rv.Elem()
+	}
+	var out []string
+	for f, fv := range rv.Fields() {
+		if f.Tag.Get("validate") == "required" && fv.IsZero() {
+			out = append(out, f.Name)
+		}
+	}
+	return out
 }
+
+missing(User{Name: "Alice"}) // [Email]
 ```
 
-**Output:**
-```
-Type: User
-Number of fields: 4
+Each step is something a real library does. It follows a pointer with `Elem`, reads the field's tag with `f.Tag.Get`, and asks the value whether it's the zero value with `IsZero`. On Go versions before 1.26, you'd write the same loop with an index: `for i := 0; i < rv.NumField(); i++`, `rv.Type().Field(i)` and `rv.Field(i)`.
 
-Field 0: ID
-  Type:     int
-  Kind:     int
-  Tag:      json:"id" db:"user_id"
-  json tag: id
-  validate:
+Struct tags are plain strings that reflection parses. A typo like `json:"name,omitemty"` compiles fine and silently does nothing. `go vet` catches malformed tags, which is a good reason to run it in CI.
 
-Field 1: Name
-  Type:     string
-  Kind:     string
-  Tag:      json:"name" validate:"required,min=2"
-  json tag: name
-  validate: required,min=2
+## Changing values
 
-...
-```
+Reading is the easy half. To set a value through reflection, you need a `Value` that refers to the original, not a copy:
 
----
-
-## Detailed Explanation: reflect.ValueOf
-
-![Go blog diagram 3](/diagrams/go-blogs/reflection/diagram-03.svg)
-
-### Reading Values
+![reflect.ValueOf on a struct gives a read-only copy: CanSet is false. reflect.ValueOf on a pointer, followed by Elem, gives the original struct, where CanSet is true and SetString, SetInt and friends work.](/diagrams/go-blogs/reflection/diagram-03.svg)
 
 ```go
-// Filename: read_values.go
-package main
+u := User{Name: "Alice"}
 
-import (
-    "fmt"
-    "reflect"
-)
-
-type Person struct {
-    Name string
-    Age  int
-}
-
-func main() {
-    p := Person{Name: "Alice", Age: 30}
-
-    v := reflect.ValueOf(p)
-
-    fmt.Println("Value:", v)
-    fmt.Println("Type:", v.Type())
-    fmt.Println("Kind:", v.Kind())
-
-    // Access field values
-    for i := 0; i < v.NumField(); i++ {
-        fieldValue := v.Field(i)
-        fieldType := v.Type().Field(i)
-
-        fmt.Printf("%s = %v\n", fieldType.Name, fieldValue)
-    }
-
-    // Access by name
-    nameField := v.FieldByName("Name")
-    fmt.Println("Name field:", nameField.String())
-
-    ageField := v.FieldByName("Age")
-    fmt.Println("Age field:", ageField.Int())
-}
+v := reflect.ValueOf(&u).Elem() // the User that &u points at
+v.FieldByName("Name").SetString("Bob")
+fmt.Println(u.Name)             // Bob
 ```
 
-### Modifying Values
+`reflect.ValueOf(u)` copies `u`, exactly as passing it to any function would. Setting a field on that copy would change nothing, so reflect refuses with a panic. Pass a pointer and call `Elem()` to reach the original. That's why `json.Unmarshal(data, &u)` needs the `&`.
 
-To modify values, you must:
-1. Pass a pointer to `ValueOf`
-2. Use `Elem()` to get the pointed-to value
-3. Check `CanSet()` before setting
+A field also has to be exported to be set. Reflection can see unexported fields but not change them. Before calling a setter on data you don't control, check `CanSet()`, because the alternative is a panic.
+
+## Getting a plain value back out
+
+`v.Interface()` returns the value as an `any`, which you then type-assert. Go 1.25 added a direct form that avoids the allocation `Interface` can cause:
 
 ```go
-// Filename: modify_values.go
-package main
-
-import (
-    "fmt"
-    "reflect"
-)
-
-type Config struct {
-    Host string
-    Port int
-}
-
-func main() {
-    cfg := Config{Host: "localhost", Port: 8080}
-    fmt.Println("Before:", cfg)
-
-    // Must use pointer to modify
-    v := reflect.ValueOf(&cfg).Elem()
-
-    // Check if we can modify
-    fmt.Println("CanSet:", v.CanSet())
-
-    // Modify fields
-    hostField := v.FieldByName("Host")
-    if hostField.CanSet() {
-        hostField.SetString("production.example.com")
-    }
-
-    portField := v.FieldByName("Port")
-    if portField.CanSet() {
-        portField.SetInt(443)
-    }
-
-    fmt.Println("After:", cfg)
-}
+name, ok := reflect.TypeAssert[string](v.Field(0))
 ```
 
-**Output:**
-```
-Before: {localhost 8080}
-CanSet: true
-After: {production.example.com 443}
-```
+The same iterator style covers collections and methods. `Value.Seq` and `Value.Seq2` (Go 1.23) range over slices, maps and other iterable values, and `Type.Methods`, `Type.Ins` and `Type.Outs` (Go 1.26) range over methods and function signatures.
 
-### Why Elem() Is Required
+## The costs
 
-`reflect.ValueOf(&cfg)` gives you a Value representing the *pointer*, not the *struct*. `Elem()` dereferences the pointer to get the struct value.
+Reflection gives up the three things Go normally guarantees:
 
-```go
-ptr := reflect.ValueOf(&cfg)  // Value holding *Config
-elem := ptr.Elem()            // Value holding Config (addressable)
+- **Type checking.** A wrong field name or kind is a run-time panic, not a compile error. `FieldByName("Nmae")` returns an invalid `Value`, and the next call on it panics.
+- **Speed.** Every field access goes through type descriptors and checks. Reflective code is commonly 10 to 100 times slower than direct access, and it allocates more. That's fine for parsing a config once at startup, but it shows in a hot loop.
+- **Readability.** Reflective code is hard to follow and hard to refactor. Rename a field, and nothing tells you which reflection strings relied on it.
 
-// Without Elem():
-// ptr.FieldByName("Host") would panic - pointers don't have fields
-```
+Libraries that use reflection in hot paths cache the expensive part: they inspect a type once and remember which fields, tags and offsets it has. `encoding/json` does exactly this per type.
 
----
+## Before you reach for it
 
-## Practical Applications
+Most things that look like they need reflection have a cheaper answer:
 
-### Simple Validator
+| You want to | Try first |
+|---|---|
+| Handle several known types | A type switch, or an interface they all satisfy |
+| Write one function for many types | Generics with a constraint |
+| Read config or JSON into a struct | `encoding/json` (or another decoder), which already does the reflection |
+| Generate repetitive code | `go generate` with a code generator, checked at compile time |
+| Call methods by name from user input | A `map[string]func(...)` you fill in yourself |
 
-```go
-// Filename: validator.go
-package main
+Reflection is the right tool when you're writing the library: an encoder, a validator, an ORM, a test helper that compares arbitrary structs. Even then, keep it at the edges. Do the reflection once, turn the result into ordinary typed data, and let the rest of the code be plain Go.
 
-import (
-    "fmt"
-    "reflect"
-    "strings"
-)
+## Questions interviewers ask
 
-// Validate checks struct fields against their validate tags
-func Validate(v interface{}) []string {
-    var errors []string
-
-    val := reflect.ValueOf(v)
-    typ := reflect.TypeOf(v)
-
-    // Handle pointers
-    if val.Kind() == reflect.Ptr {
-        val = val.Elem()
-        typ = typ.Elem()
-    }
-
-    for i := 0; i < typ.NumField(); i++ {
-        field := typ.Field(i)
-        value := val.Field(i)
-        tag := field.Tag.Get("validate")
-
-        if tag == "" {
-            continue
-        }
-
-        rules := strings.Split(tag, ",")
-        for _, rule := range rules {
-            if rule == "required" && isZero(value) {
-                errors = append(errors,
-                    fmt.Sprintf("%s is required", field.Name))
-            }
-
-            if strings.HasPrefix(rule, "min=") {
-                var minLen int
-                fmt.Sscanf(rule, "min=%d", &minLen)
-
-                if value.Kind() == reflect.String && value.Len() < minLen {
-                    errors = append(errors,
-                        fmt.Sprintf("%s must be at least %d characters", field.Name, minLen))
-                }
-            }
-        }
-    }
-
-    return errors
-}
-
-func isZero(v reflect.Value) bool {
-    switch v.Kind() {
-    case reflect.String:
-        return v.Len() == 0
-    case reflect.Int, reflect.Int64:
-        return v.Int() == 0
-    case reflect.Bool:
-        return !v.Bool()
-    case reflect.Ptr, reflect.Interface:
-        return v.IsNil()
-    default:
-        return false
-    }
-}
-
-type User struct {
-    Name  string `validate:"required,min=2"`
-    Email string `validate:"required"`
-    Age   int    `validate:"required"`
-}
-
-func main() {
-    user1 := User{Name: "Alice", Email: "alice@example.com", Age: 30}
-    errors := Validate(user1)
-    fmt.Println("User1 errors:", errors)
-
-    user2 := User{Name: "A", Email: "", Age: 0}
-    errors = Validate(user2)
-    fmt.Println("User2 errors:", errors)
-}
-```
-
-### Calling Methods Dynamically
-
-![Go blog diagram 4](/diagrams/go-blogs/reflection/diagram-04.svg)
-
-```go
-// Filename: call_methods.go
-package main
-
-import (
-    "fmt"
-    "reflect"
-)
-
-type Calculator struct {
-    Value int
-}
-
-func (c *Calculator) Add(n int) int {
-    c.Value += n
-    return c.Value
-}
-
-func (c *Calculator) Multiply(n int) int {
-    c.Value *= n
-    return c.Value
-}
-
-func main() {
-    calc := &Calculator{Value: 10}
-    v := reflect.ValueOf(calc)
-
-    // Find the Add method
-    addMethod := v.MethodByName("Add")
-
-    // Call Add(5)
-    args := []reflect.Value{reflect.ValueOf(5)}
-    result := addMethod.Call(args)
-
-    fmt.Println("After Add(5):", result[0].Int())  // 15
-
-    // Call Multiply(3)
-    multMethod := v.MethodByName("Multiply")
-    result = multMethod.Call([]reflect.Value{reflect.ValueOf(3)})
-
-    fmt.Println("After Multiply(3):", result[0].Int())  // 45
-}
-```
-
-### Creating Values Dynamically
-
-```go
-// Filename: create_dynamically.go
-package main
-
-import (
-    "fmt"
-    "reflect"
-)
-
-type Person struct {
-    Name string
-    Age  int
-}
-
-func main() {
-    // Get the type
-    personType := reflect.TypeOf(Person{})
-
-    // Create a new instance
-    newPerson := reflect.New(personType).Elem()
-
-    // Set field values
-    newPerson.FieldByName("Name").SetString("Bob")
-    newPerson.FieldByName("Age").SetInt(25)
-
-    // Convert to concrete type
-    person := newPerson.Interface().(Person)
-    fmt.Printf("Created: %+v\n", person)
-}
-```
-
----
-
-## Performance Considerations
-
-Reflection is slow compared to direct access:
-
-| Operation | Direct | Reflection | Slowdown |
-|-----------|--------|------------|----------|
-| Field read | ~1ns | ~50-100ns | 50-100x |
-| Method call | ~2ns | ~100-200ns | 50-100x |
-| New instance | ~5ns | ~200-500ns | 40-100x |
-
-### When to Use Reflection
-
-**Good use cases:**
-- Framework code (JSON marshaling, ORM, validation)
-- One-time initialization
-- Testing utilities
-- Configuration loading
-
-**Avoid reflection for:**
-- Hot paths (tight loops, high-frequency calls)
-- Code where generics or interfaces work
-- Simple type-specific logic
-
-### Optimization Strategies
-
-1. **Cache type information**: Parse struct metadata once, reuse
-2. **Avoid in hot paths**: Do reflection at startup, not per request
-3. **Consider code generation**: For truly performance-critical paths
-
----
-
-## Common Mistakes and Misconceptions
-
-### Mistake 1: Forgetting Elem() for Modification
-
-```go
-// BROKEN: Can't modify, not addressable
-v := reflect.ValueOf(myStruct)
-v.FieldByName("Name").SetString("new")  // Panic!
-
-// CORRECT: Use pointer and Elem()
-v := reflect.ValueOf(&myStruct).Elem()
-v.FieldByName("Name").SetString("new")  // Works
-```
-
-### Mistake 2: Not Checking CanSet()
-
-```go
-// RISKY: Might panic
-field.SetString("value")
-
-// SAFE: Check first
-if field.CanSet() {
-    field.SetString("value")
-}
-```
-
-### Mistake 3: Wrong Type Assertions
-
-```go
-// RISKY: Panics if wrong type
-value := v.Interface().(string)
-
-// SAFE: Use comma-ok idiom
-if str, ok := v.Interface().(string); ok {
-    // Use str
-} else {
-    // Handle error
-}
-```
-
-### Mistake 4: Using Reflection When Interfaces Suffice
-
-```go
-// OVER-ENGINEERED: Using reflection for known interface
-func PrintName(v interface{}) {
-    val := reflect.ValueOf(v)
-    name := val.FieldByName("Name")
-    fmt.Println(name.String())
-}
-
-// SIMPLER: Use an interface
-type Named interface {
-    GetName() string
-}
-
-func PrintName(n Named) {
-    fmt.Println(n.GetName())
-}
-```
-
----
-
-## Summary
-
-**Key takeaways from this chapter:**
-
-- **reflect.TypeOf provides metadata**: Field names, types, tags, methods
-
-- **reflect.ValueOf provides data access**: Read and modify values
-
-- **Elem() dereferences pointers**: Required for modification
-
-- **CanSet() prevents panics**: Always check before setting
-
-- **Reflection is slow**: 50-100x slower than direct access
-
-- **Struct tags require reflection**: The only way to read them at runtime
-
-- **Use sparingly**: Prefer interfaces and generics when possible
-
----
-
-## Interview Questions
-
-1. Explain the difference between `reflect.Type` and `reflect.Value`. When would you use each?
-
-2. What is the difference between `Kind()` and `Type()` in reflection?
-
-3. Why must you pass a pointer and call `Elem()` to modify values with reflection?
-
-4. What does `CanSet()` check? Give an example where it returns false.
-
-5. How do struct tags work? Why is reflection the only way to read them at runtime?
-
-6. Write a function that copies all fields from one struct to another using reflection.
-
-7. What is the performance overhead of reflection compared to direct field access?
-
-8. When would you choose reflection over generics? When would you choose generics?
-
-9. Explain how `encoding/json` uses reflection to marshal structs.
-
-10. How would you invoke a method by name on an unknown type using reflection?
-
-11. What happens if you call `reflect.ValueOf(nil)`?
-
-12. How would you create a new instance of a type known only at runtime?
-
-13. Explain the relationship between interfaces and reflection in Go.
-
-14. What are some strategies for reducing reflection overhead in performance-critical code?
-
-15. Write a simple dependency injection container using reflection.
+- **What's the difference between `reflect.Type` and `reflect.Value`?** `Type` describes the type (name, kind, fields, methods); `Value` holds a specific value you can read and sometimes set.
+- **What's the difference between a type and its kind?** The type is the exact named type (`main.ID`); the kind is the underlying category (`int`).
+- **Why does `reflect.ValueOf(x).SetInt(1)` panic?** `x` was copied, so the value isn't settable. Pass `&x` and call `Elem()`.
+- **Can reflection change unexported fields?** It can read them, but it can't set them.
+- **How does `encoding/json` find field names?** Reflection over the struct's fields and their `json` tags, cached per type.
+- **When should you use reflection?** When writing general-purpose libraries over unknown types. In application code, prefer interfaces, generics or code generation.
