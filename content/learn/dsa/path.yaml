@@ -48,6 +48,14 @@
     - merge-two-sorted-lists
     - linked-list-cycle
     - lru-cache
+- id: trees
+  title: Trees
+  lessons:
+    - invert-binary-tree
+    - maximum-depth-of-binary-tree
+    - level-order-traversal
+    - validate-bst
+    - lowest-common-ancestor
 - id: patterns
   title: Patterns
   lessons:
