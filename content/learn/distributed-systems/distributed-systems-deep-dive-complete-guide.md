@@ -8,9 +8,6 @@ status: published
 updated: '2026-12-06'
 level: intermediate
 ---
-
-# Distributed Systems: Why, How, and When
-
 It's 2:47 in the morning and payments are failing. The server you log into looks fine: CPU at 12%, memory normal, nothing in the logs. The problem is somewhere else, in one of the services, databases, queues and caches that sit between a user and their money.
 
 That's the everyday experience of distributed systems: the failure is rarely where you're looking. This post is the whole subject at speed. Each section links to the post in the series that goes deeper.

@@ -8,9 +8,6 @@ status: published
 updated: '2026-12-06'
 level: intermediate
 ---
-
-# Partitioning and Sharding at Scale
-
 ## When replicas aren't enough
 
 500 million users, each with about 150 KB of profile, activity and preferences, comes to roughly 75 TB. Read replicas spread the reads, but every replica still holds all 75 TB, and every write still goes through one primary. If the primary tops out at 10,000 writes a second and you need 50,000, more replicas don't help.

@@ -10,9 +10,6 @@ status: published
 updated: '2026-12-06'
 level: intermediate
 ---
-
-# Introduction to Distributed Systems: Why Everything Breaks and How We Build Anyway
-
 ## The day one server wasn't enough
 
 We ran a monolithic e-commerce application on a single large server. For three years it worked. Then a marketing campaign took us from 10,000 users to 500,000 in eight months.

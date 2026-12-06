@@ -9,9 +9,6 @@ status: published
 updated: '2026-12-06'
 level: intermediate
 ---
-
-# Distributed Transactions: 2PC, 3PC, and the Saga Pattern
-
 ## Charged, but nothing to ship
 
 An order comes in. The payment service charges ₹5,000 to the customer's card. Then the inventory service tries to reserve the item and finds it's out of stock. The money is taken and there's nothing to send. Someone has to notice, refund, and explain.

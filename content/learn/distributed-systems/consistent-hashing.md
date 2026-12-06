@@ -8,9 +8,6 @@ status: published
 updated: '2026-12-06'
 level: intermediate
 ---
-
-# Consistent Hashing: Distributing Data with Minimal Disruption
-
 ## The problem with hash mod N
 
 A cache cluster has three servers. To find a key's server you compute `hash(key) % 3`. It's fast, even and stateless, until you add a fourth server. Now it's `hash(key) % 4`, and about 75% of keys map to a different server. The cache is suddenly mostly empty, every miss goes to the database, and the database falls over during what should have been a routine capacity increase. Removing a failed server does the same.

@@ -8,9 +8,6 @@ status: published
 updated: '2026-12-06'
 level: intermediate
 ---
-
-# Distributed Systems: How to Read This Series
-
 A distributed system is any system whose parts run on separate machines and talk over a network. Most backends become one by accident: a second server for load, a replica for safety, a queue for slow work. Each step adds failures that a single machine never had.
 
 This series explains those failures and the techniques built to survive them. The posts are written to be read in order, each one building on the last, but each also stands on its own if you need one topic.

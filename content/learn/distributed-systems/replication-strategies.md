@@ -8,9 +8,6 @@ status: published
 updated: '2026-12-06'
 level: intermediate
 ---
-
-# Replication Strategies in Distributed Systems
-
 ## Three ways to lose data
 
 At 3 a.m. the database disk dies. You restore last night's backup and lose seven hours of orders.

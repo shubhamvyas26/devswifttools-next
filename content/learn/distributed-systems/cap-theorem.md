@@ -8,9 +8,6 @@ status: published
 updated: '2026-12-06'
 level: intermediate
 ---
-
-# CAP Theorem and Beyond: PACELC Explained
-
 ## Everyone wants everything
 
 The product manager wants the system always available: no user should ever see an error. The risk team wants it always correct: no user should ever see stale or conflicting data. The infrastructure team points out that it runs in three regions, and the links between regions fail every month or so.

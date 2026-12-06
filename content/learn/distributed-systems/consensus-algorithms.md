@@ -8,9 +8,6 @@ status: published
 updated: '2026-12-06'
 level: intermediate
 ---
-
-# Consensus Algorithms: Paxos and Raft Explained
-
 ## Two leaders is worse than none
 
 Five database servers agree that A is the leader, and A accepts writes. Then the network splits: A and B on one side, C, D and E on the other.

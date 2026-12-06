@@ -8,9 +8,6 @@ status: published
 updated: '2026-12-06'
 level: intermediate
 ---
-
-# Conflict Resolution in Distributed Systems
-
 ## Both writes succeeded
 
 A user edits their shopping list on their phone while on a train with no signal, adding bread. Meanwhile, on their laptop, they add eggs. The phone reconnects and syncs. Both writes were accepted, each by a different replica, and each was based on the same old version `{milk}`.

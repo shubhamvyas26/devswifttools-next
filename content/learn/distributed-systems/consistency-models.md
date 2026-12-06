@@ -8,9 +8,6 @@ status: published
 updated: '2026-12-06'
 level: intermediate
 ---
-
-# Consistency Models in Distributed Systems
-
 ## "I saved it, so why is it back?"
 
 A user changes their name from "Bob" to "Robert", sees "Saved", refreshes, and sees "Bob". They save again, and now it says "Robert". They ask a friend to check, and the friend sees "Bob".

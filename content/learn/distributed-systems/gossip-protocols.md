@@ -9,9 +9,6 @@ status: published
 updated: '2026-12-06'
 level: intermediate
 ---
-
-# Gossip Protocols: Epidemic Communication in Distributed Systems
-
 ## Who is in the cluster?
 
 A cluster of 1,000 nodes needs every node to know which others exist and which are alive. The obvious designs strain at that size:

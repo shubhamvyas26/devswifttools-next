@@ -8,9 +8,6 @@ status: published
 updated: '2026-12-06'
 level: intermediate
 ---
-
-# Bloom Filters: Probabilistic Membership in Very Little Memory
-
 ## Avoiding work that would find nothing
 
 A database stores data in many immutable files on disk (an LSM tree, as in Cassandra or RocksDB). To read a key, it may have to check a dozen files, each check costing a disk read, and most of those files don't contain the key at all. A complete index of every key in memory would be too large.

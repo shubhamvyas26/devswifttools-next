@@ -10,9 +10,6 @@ status: published
 updated: '2026-12-06'
 level: intermediate
 ---
-
-# Network Fundamentals for Distributed Systems: The Unreliable Pipe That Connects Everything
-
 ## Clean arrows, messy network
 
 We split a monolith into 12 services, each with one job, one team and its own deploys. On the architecture diagram, the arrows between them looked simple. In production, the arrows were where everything went wrong.

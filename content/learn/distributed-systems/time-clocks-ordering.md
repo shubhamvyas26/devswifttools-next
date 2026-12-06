@@ -8,9 +8,6 @@ status: published
 updated: '2026-12-06'
 level: intermediate
 ---
-
-# Time, Clocks, and Ordering in Distributed Systems
-
 ## When "last write wins" picks the wrong write
 
 The payment service processes a withdrawal and stamps it 10:00:00.000. The balance service processes a deposit and stamps it 09:59:59.995. By the timestamps, the deposit came first. In reality the withdrawal did: the balance service's clock was simply a few milliseconds behind.
@@ -68,48 +65,104 @@ The guarantee runs one way: if A → B, then L(A) < L(B). The reverse doesn't ho
 That's enough for a **total order** everyone agrees on: sort by counter and break ties by process ID. It isn't enough to tell whether two updates conflicted. The whole implementation fits in a few lines:
 
 ```go
+package main
+
+import (
+	"fmt"
+	"sync"
+)
+
 type Lamport struct {
-    mu sync.Mutex
-    t  uint64
+	mu sync.Mutex
+	t  uint64
 }
 
 func (l *Lamport) Tick() uint64 { // local event or send
-    l.mu.Lock(); defer l.mu.Unlock()
-    l.t++
-    return l.t
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.t++
+	return l.t
 }
 
 func (l *Lamport) Receive(remote uint64) uint64 {
-    l.mu.Lock(); defer l.mu.Unlock()
-    l.t = max(l.t, remote) + 1
-    return l.t
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.t = max(l.t, remote) + 1
+	return l.t
+}
+
+// --- tests: the diagram above ---
+func main() {
+	var a, b, c Lamport
+	a.Tick()         // A's local event: 1
+	sent := a.Tick() // A sends, stamped 2
+	if b.Receive(sent) != 3 || a.Tick() != 3 {
+		panic("B receives at 3; A's next event is also 3")
+	}
+	if c.Receive(b.Tick()) != 5 {
+		panic("B sends at 4; C moves to 5")
+	}
+
+	var d Lamport
+	seen := sync.Map{}
+	var wg sync.WaitGroup
+	for range 1_000 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if _, dup := seen.LoadOrStore(d.Tick(), true); dup {
+				panic("two goroutines got the same value")
+			}
+		}()
+	}
+	wg.Wait()
+	fmt.Println("ok")
 }
 ```
 
 ```java
 class Lamport {
-    private long t = 0;
+    private long t;
 
-    synchronized long tick() {        // local event or send
-        return ++t;
-    }
+    synchronized long tick() { return ++t; } // local event or send
 
     synchronized long receive(long remote) {
         t = Math.max(t, remote) + 1;
         return t;
     }
 }
+
+// --- tests: the diagram above ---
+class Main {
+    public static void main(String[] args) throws Exception {
+        Lamport a = new Lamport(), b = new Lamport(), c = new Lamport();
+        a.tick();               // A's local event: 1
+        long sent = a.tick();   // A sends, stamped 2
+        if (b.receive(sent) != 3 || a.tick() != 3) throw new RuntimeException("B receives at 3; A's next is 3");
+        if (c.receive(b.tick()) != 5) throw new RuntimeException("B sends at 4; C moves to 5");
+
+        Lamport d = new Lamport();
+        var seen = java.util.concurrent.ConcurrentHashMap.<Long>newKeySet();
+        Thread[] ts = new Thread[1_000];
+        for (int i = 0; i < ts.length; i++) ts[i] = Thread.ofVirtual().start(() -> seen.add(d.tick()));
+        for (Thread th : ts) th.join();
+        if (seen.size() != 1_000) throw new RuntimeException("two threads got the same value");
+        System.out.println("ok");
+    }
+}
 ```
 
 ```python
 import threading
+from concurrent.futures import ThreadPoolExecutor
+
 
 class Lamport:
     def __init__(self):
         self.t = 0
         self._lock = threading.Lock()
 
-    def tick(self):                   # local event or send
+    def tick(self):  # local event or send
         with self._lock:
             self.t += 1
             return self.t
@@ -118,25 +171,44 @@ class Lamport:
         with self._lock:
             self.t = max(self.t, remote) + 1
             return self.t
+
+# --- tests: the diagram above ---
+a, b, c = Lamport(), Lamport(), Lamport()
+a.tick()           # A's local event: 1
+sent = a.tick()    # A sends, stamped 2
+assert b.receive(sent) == 3 and a.tick() == 3, "B receives at 3; A's next event is also 3"
+assert c.receive(b.tick()) == 5, "B sends at 4; C moves to 5"
+
+d = Lamport()
+with ThreadPoolExecutor(16) as ex:
+    values = list(ex.map(lambda _: d.tick(), range(1_000)))
+assert len(set(values)) == 1_000, "two threads got the same value"
+print("ok")
 ```
 
 ```javascript
-// Node runs this on one thread, so no lock is needed.
+// One thread, so no lock is needed: each method runs to completion.
 class Lamport {
   t = 0;
-
-  tick() {            // local event or send
-    return ++this.t;
+  tick() {
+    return ++this.t; // local event or send
   }
-
   receive(remote) {
     this.t = Math.max(this.t, remote) + 1;
     return this.t;
   }
 }
+
+// --- tests: the diagram above ---
+const a = new Lamport(), b = new Lamport(), c = new Lamport();
+a.tick(); // A's local event: 1
+const sent = a.tick(); // A sends, stamped 2
+if (b.receive(sent) !== 3 || a.tick() !== 3) throw new Error("B receives at 3; A's next event is also 3");
+if (c.receive(b.tick()) !== 5) throw new Error('B sends at 4; C moves to 5');
+console.log('ok');
 ```
 
-The lock in the Go, Java and Python versions matters: without it, two threads could hand out the same value.
+The lock in the Go, Java and Python versions matters: without it, two threads could hand out the same value. The last test in each checks that 1,000 concurrent ticks all get different values.
 
 ## Vector clocks
 
@@ -156,26 +228,48 @@ Comparing two vectors gives one of three answers:
 | Every entry ≥, at least one > | Happened after | [2,2,1] after [2,1,0] |
 | Some entries bigger, some smaller | Concurrent | [3,0,0] and [2,1,0] |
 
-The comparison is the useful part:
+The comparison is the useful part. The tests use the examples from the table:
 
 ```go
-// -1: a happened before b, 1: after, 0: concurrent or equal
+package main
+
+import "fmt"
+
+// Compare returns -1 if a happened before b, 1 if after, 0 if concurrent or equal.
 func Compare(a, b map[string]uint64) int {
-    less, greater := false, false
-    for k, av := range a {
-        if av < b[k] { less = true }
-        if av > b[k] { greater = true }
-    }
-    for k, bv := range b {
-        if a[k] < bv { less = true } // keys only in b
-    }
-    switch {
-    case less && !greater:
-        return -1
-    case greater && !less:
-        return 1
-    }
-    return 0
+	less, greater := false, false
+	for k, av := range a {
+		if av < b[k] {
+			less = true
+		}
+		if av > b[k] {
+			greater = true
+		}
+	}
+	for k, bv := range b {
+		if a[k] < bv { // keys only in b
+			less = true
+		}
+	}
+	switch {
+	case less && !greater:
+		return -1
+	case greater && !less:
+		return 1
+	}
+	return 0
+}
+
+// --- tests ---
+func main() {
+	v := func(a, b, c uint64) map[string]uint64 { return map[string]uint64{"A": a, "B": b, "C": c} }
+	if Compare(v(2, 0, 0), v(2, 1, 0)) != -1 || Compare(v(2, 2, 1), v(2, 1, 0)) != 1 || Compare(v(3, 0, 0), v(2, 1, 0)) != 0 {
+		panic("before, after, concurrent")
+	}
+	if Compare(map[string]uint64{"A": 1}, map[string]uint64{"A": 1, "B": 1}) != -1 {
+		panic("a missing entry counts as zero")
+	}
+	fmt.Println("ok")
 }
 ```
 
@@ -192,42 +286,75 @@ A **hybrid logical clock** (Kulkarni and others, 2014) stores a pair: the larges
 - When the local wall clock has moved past everything seen, use it and reset the counter to 0.
 - Otherwise, whether because the clock stalled, went backwards, or a message arrived from a node whose clock is ahead, keep the larger time and increment the counter.
 
+The clock is a field here so the tests can make it stall, jump and run behind; in production it would be `time.Now().UnixMilli`.
+
 ```go
-type HLC struct {
-    mu      sync.Mutex
-    wall    int64  // milliseconds, the largest wall time seen
-    logical uint32
-}
+package main
+
+import (
+	"fmt"
+	"sync"
+)
 
 type Timestamp struct {
-    Wall    int64
-    Logical uint32
+	Wall    int64 // milliseconds, the largest wall time seen
+	Logical uint32
+}
+
+type HLC struct {
+	mu      sync.Mutex
+	clock   func() int64 // time.Now().UnixMilli in production
+	wall    int64
+	logical uint32
 }
 
 func (h *HLC) Now() Timestamp { // local event or send
-    h.mu.Lock(); defer h.mu.Unlock()
-    if pt := time.Now().UnixMilli(); pt > h.wall {
-        h.wall, h.logical = pt, 0
-    } else {
-        h.logical++
-    }
-    return Timestamp{h.wall, h.logical}
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if pt := h.clock(); pt > h.wall {
+		h.wall, h.logical = pt, 0
+	} else {
+		h.logical++
+	}
+	return Timestamp{h.wall, h.logical}
 }
 
 func (h *HLC) Receive(m Timestamp) Timestamp {
-    h.mu.Lock(); defer h.mu.Unlock()
-    pt := time.Now().UnixMilli()
-    switch {
-    case pt > h.wall && pt > m.Wall:
-        h.wall, h.logical = pt, 0
-    case h.wall > m.Wall:
-        h.logical++
-    case m.Wall > h.wall:
-        h.wall, h.logical = m.Wall, m.Logical+1
-    default: // equal wall times
-        h.logical = max(h.logical, m.Logical) + 1
-    }
-    return Timestamp{h.wall, h.logical}
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	pt := h.clock()
+	switch {
+	case pt > h.wall && pt > m.Wall:
+		h.wall, h.logical = pt, 0
+	case h.wall > m.Wall:
+		h.logical++
+	case m.Wall > h.wall:
+		h.wall, h.logical = m.Wall, m.Logical+1
+	default: // equal wall times
+		h.logical = max(h.logical, m.Logical) + 1
+	}
+	return Timestamp{h.wall, h.logical}
+}
+
+// --- tests ---
+func main() {
+	now := int64(1_000)
+	h := &HLC{clock: func() int64 { return now }}
+	if h.Now() != (Timestamp{1_000, 0}) || h.Now() != (Timestamp{1_000, 1}) {
+		panic("a stalled clock bumps the counter")
+	}
+	now = 900 // the system clock steps backwards
+	if h.Now() != (Timestamp{1_000, 2}) {
+		panic("timestamps never go backwards")
+	}
+	if got := h.Receive(Timestamp{5_000, 7}); got != (Timestamp{5_000, 8}) {
+		panic(fmt.Sprint("a message from a node ahead moves us forward: ", got))
+	}
+	now = 6_000
+	if h.Now() != (Timestamp{6_000, 0}) {
+		panic("once real time passes, it's used again")
+	}
+	fmt.Println("ok")
 }
 ```
 

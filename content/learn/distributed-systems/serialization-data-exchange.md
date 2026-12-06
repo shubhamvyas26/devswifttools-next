@@ -8,9 +8,6 @@ status: published
 updated: '2026-12-06'
 level: intermediate
 ---
-
-# Serialization and Data Exchange: The Hidden Tax on Every Distributed System
-
 ## Where the CPU went
 
 We had moved from a monolith to 47 services talking REST with JSON. It worked in development. At 3,000 requests a second in production, CPU on the core user service hit 85%.

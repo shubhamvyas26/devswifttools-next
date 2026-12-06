@@ -8,9 +8,6 @@ status: published
 updated: '2026-12-06'
 level: intermediate
 ---
-
-# Distributed Locks: Coordination Across Machines
-
 ## Five instances, five batches
 
 A payment service ran five instances. Someone added an hourly job: collect pending transfers and send them to the bank as one batch. It was scheduled on every instance. At 2 a.m., all five woke up together and sent the same batch five times.

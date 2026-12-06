@@ -8,9 +8,6 @@ status: published
 updated: '2026-12-06'
 level: intermediate
 ---
-
-# CRDTs: Conflict-Free Replicated Data Types
-
 ## Merging without asking anyone
 
 A "like" counter runs in three regions. Each region accepts likes locally for speed, and they sync in the background. If each region stores a single number and sync uses last-write-wins, then when Mumbai says 100 and Frankfurt says 97, one region's recent likes vanish. If sync adds the numbers, a repeated sync message counts the same likes twice.
