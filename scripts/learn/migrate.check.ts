@@ -24,7 +24,8 @@ const MAP = path.join(process.cwd(), 'data/learn-url-map.json');
 if (fs.existsSync(MAP)) {
   const map: Record<string, { subject: string; slug: string }> = JSON.parse(fs.readFileSync(MAP, 'utf8'));
   for (const [from, to] of Object.entries(map))
-    assert.ok(fs.existsSync(path.join(process.cwd(), 'content/learn', to.subject, `${to.slug}.md`)), `${from} -> ${to.subject}/${to.slug} has no file`);
+    // An empty slug means the lesson was retired: the old URL lands on the subject page.
+    assert.ok(to.slug === "" || fs.existsSync(path.join(process.cwd(), "content/learn", to.subject, `${to.slug}.md`)), `${from} -> ${to.subject}/${to.slug} has no file`);
   assert.ok(Object.keys(map).every((k) => k.startsWith('/blogs/') || k.startsWith('/interview/')));
 }
 console.log('migrate ok');

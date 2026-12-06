@@ -1,26 +1,31 @@
-- id: go
-  title: Go
+- id: core
+  title: Language core
+  lessons:
+    - pointers
+    - error-handling
+    - interfaces
+    - generics
+    - reflection
+- id: concurrency
+  title: Concurrency
   lessons:
     - go-concurrency
     - goroutine-communication
     - sync-package
-    - crypto-package
-    - garbage-collector
-    - generics
-    - go-interfaces-deep-dive
-    - reflection
-    - interfaces
-    - solid-principles
-    - concurrency-patterns
-    - go-scheduler
-    - error-handling
-    - goroutine-leaks
     - context-package
-    - pointers
+    - concurrency-patterns
+    - goroutine-leaks
+- id: runtime
+  title: Runtime
+  lessons:
+    - go-scheduler
+    - memory-management
+    - garbage-collector
     - profiling-optimization
-    - metrics-instrumentation
-    - distributed-tracing
+- id: production
+  title: Go in production
+  lessons:
     - testing-strategies
     - grpc-protobuf
-    - memory-management
-    - go-mastery-guide
+    - metrics-instrumentation
+    - distributed-tracing

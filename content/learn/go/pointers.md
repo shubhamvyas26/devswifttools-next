@@ -1,500 +1,208 @@
 ---
-title: 'Go Pointers - When, Why, and How to Use Them'
+title: Pointers in Go
 summary: >-
-  Understand Go pointers from the ground up. Learn when to use *string,
-  performance implications, and avoid common pointer mistakes.
+  Go copies everything you pass around. Pointers are how you opt out of the
+  copy: when you need it, when you don't, and the mistakes that cost you a
+  panic in production.
 status: draft
 updated: '2026-12-06'
-level: intermediate
+level: beginner
 ---
 
-# Go Pointers - When, Why, and How to Use Them
+# Pointers in Go
 
----
+You write a function that renames a user. You call it, print the user, and the old name is still there. The function ran, the assignment ran, and nothing changed.
 
-## Introduction
+The function changed a copy. Go passes every argument by value: the function gets its own copy of whatever you hand it, and the caller's variable is never touched. A pointer is how you hand over the original instead.
 
-You write a function to update a user's name. You call it. You print the user. The name is unchanged. You stare at the code. The logic is correct. The function runs. But the change doesn't stick.
+That is most of what pointers are for in Go. There is no pointer arithmetic, no manual freeing, and the garbage collector cleans up after you. What's left is one decision you make over and over: does this code need the original, or is a copy fine?
 
-This is the classic "pass by value" confusion. Go copies values when passing to functions. Your function updated a copy, not the original. The original never knew.
+## What a pointer holds
 
-Understanding pointers is understanding *when you want the original* and *when a copy is fine*. It's about control: who owns the data, and who can modify it.
+A pointer holds the address of a value instead of the value. Two operators do all the work:
 
-**Why pointer knowledge is essential:**
-
-- **Modifying data**: Change the original, not a copy
-- **Efficiency**: Avoid copying large structures
-- **Optional fields**: Distinguish "not set" from "empty value"
-- **Memory management**: Understand stack vs heap allocation
-- **API design**: Signal intent through parameter types
-
----
-
-## Core Concepts
-
-![Go blog diagram 1](/diagrams/go-blogs/pointers/diagram-01.svg)
-
-### What Is a Pointer?
-
-A pointer is a variable that stores the memory address of another variable. Instead of holding a value directly, it holds the *location* where a value lives.
+- `&x` gives you the address of `x`.
+- `*p` follows the address in `p` and gives you the value there.
 
 ```go
-name := "Alice"    // name holds "Alice"
-ptr := &name       // ptr holds the address of name
+name := "Alice"
+p := &name       // p is a *string: the address of name
 
-fmt.Println(name)  // "Alice"
-fmt.Println(ptr)   // 0x14000102050 (memory address)
-fmt.Println(*ptr)  // "Alice" (value at that address)
+fmt.Println(*p)  // Alice
+*p = "Bob"       // write through the pointer
+fmt.Println(name) // Bob
 ```
 
-**Key operators:**
-- `&` (address-of): Gets the memory address of a variable
-- `*` (dereference): Gets the value at a memory address
+`p` has type `*string`, read as "pointer to string". Writing `*p = "Bob"` doesn't change `p`; it changes the string `p` points at, which is `name`.
 
-### The Home Address Analogy
+The zero value of any pointer type is `nil`: a pointer that points at nothing. Hold on to that, it comes back later.
 
-When you give someone your home address instead of a photo of your house, they can visit and make changes. If you give them just a photo (a copy), they can look but can't change your actual house.
+## Go copies by default
 
-- **Pointer**: Like giving your address changes affect the real thing
-- **Value**: Like giving a photo changes only affect the copy
-
----
-
-## Detailed Explanation: Pass by Value
-
-### Go's Default Behavior
-
-Go passes everything by value. When you call a function with a variable, the function receives a *copy*.
+Here is the rename bug from the start:
 
 ```go
-// Filename: pass_by_value.go
-package main
-
-import "fmt"
-
 type User struct {
-    Name  string
-    Email string
+	Name  string
+	Email string
 }
 
-// This receives a COPY of the user
-func updateNameValue(u User, newName string) {
-    u.Name = newName
-    fmt.Println("Inside function:", u.Name)
+func rename(u User, name string) {
+	u.Name = name // changes the function's copy
 }
 
 func main() {
-    user := User{Name: "Alice", Email: "alice@example.com"}
-
-    updateNameValue(user, "Bob")
-
-    // Original UNCHANGED!
-    fmt.Println("After function:", user.Name)
+	u := User{Name: "Alice"}
+	rename(u, "Bob")
+	fmt.Println(u.Name) // Alice
 }
 ```
 
-**Output:**
-```
-Inside function: Bob
-After function: Alice
-```
-
-The function modified its copy. The original `user` was never touched.
-
----
-
-## Detailed Explanation: Pass by Pointer
-
-![Go blog diagram 2](/diagrams/go-blogs/pointers/diagram-02.svg)
-
-### Modifying the Original
-
-To modify the original, pass a pointer:
+`rename` receives a fresh `User` with the same field values. It updates that copy, returns, and the copy is thrown away. Change the parameter to a pointer and the function works on the caller's struct:
 
 ```go
-// Filename: pass_by_pointer.go
-package main
-
-import "fmt"
-
-type User struct {
-    Name  string
-    Email string
+func rename(u *User, name string) {
+	u.Name = name // same as (*u).Name = name
 }
 
-// This receives a pointer to the user
-func updateNamePointer(u *User, newName string) {
-    u.Name = newName  // Go automatically dereferences for struct fields
-    fmt.Println("Inside function:", u.Name)
-}
-
-func main() {
-    user := User{Name: "Alice", Email: "alice@example.com"}
-
-    updateNamePointer(&user, "Bob")
-
-    // Original CHANGED!
-    fmt.Println("After function:", user.Name)
-}
+rename(&u, "Bob")
+fmt.Println(u.Name) // Bob
 ```
 
-**Output:**
-```
-Inside function: Bob
-After function: Bob
-```
+![On the left, a User passed by value: the function gets a copy, sets Name to Bob, and the original keeps Alice. On the right, a User passed by pointer: the function follows the address and the original's Name becomes Bob.](/diagrams/go-blogs/pointers/diagram-02.svg)
 
-The function received a pointer to the original user. Modifications affected the real struct.
+Notice that `u.Name` works on a pointer without writing `(*u).Name`. Go follows the pointer for you when you access a field or call a method. It's only a convenience: the parameter is still an address, and a `nil` address still has nothing behind it.
 
-### Automatic Dereferencing
+The pointer itself is copied too. `rename` gets its own copy of the address. Both copies point at the same struct, which is the whole trick.
 
-Go automatically dereferences pointers for struct fields:
+## Slices, maps and channels already share
+
+Some types carry a pointer inside them, so passing them by value still shares the data underneath:
+
+| Type | What gets copied | Is the data shared? |
+|---|---|---|
+| Slice | A small header: pointer to the array, length, capacity | Yes, the elements |
+| Map | A pointer to the map's internal table | Yes |
+| Channel | A pointer to the channel | Yes |
+| String | A pointer and a length | Strings can't be changed, so it never matters |
+| Struct, array, number, bool | All of it | No |
+
+So a function that sets `items[0] = 9` changes the caller's slice, with no pointer in sight. The one catch is `append`. If `append` has to grow the slice, it allocates a new array, and only the function's copy of the header learns about it. That's why `append` returns the new slice and you write `items = append(items, x)`. To grow a caller's slice inside a function, return the new slice. Don't reach for a `*[]int`.
+
+## When to use a pointer
+
+![A flowchart: if the function needs to change the original, use a pointer. If not, and the struct is large, use a pointer. If not, and nil needs to mean "not set", use a pointer. Otherwise use a value.](/diagrams/go-blogs/pointers/diagram-03.svg)
+
+Three reasons cover nearly every pointer in real Go code.
+
+**The code needs to change the original.** That's the rename case, and it's the most common reason by far.
+
+**The value is big enough that copying it shows up.** Copying a struct with three fields costs next to nothing. Copying a struct that holds a 4 KB array, on every call in a hot loop, does cost something. There's no magic byte count where pointers start winning. Pass values by default, and switch when a profile shows the copies costing time.
+
+**`nil` needs to mean something.** A `string` can't tell you the difference between "set to empty" and "never set": both are `""`. A `*string` can, because it can be `nil`:
 
 ```go
-u.Name = newName     // Automatic
-(*u).Name = newName  // Explicit (same thing)
+type Patch struct {
+	Name  *string `json:"name,omitempty"`
+	Email *string `json:"email,omitempty"`
+}
 ```
 
-Both lines do the same thing. Go's automatic dereferencing makes pointer syntax cleaner.
+When a client sends `{"name": ""}` in a PATCH request, `Name` points at an empty string, so you clear the name. When the client leaves `name` out, `Name` is `nil`, so you leave it alone. The same idea shows up with nullable database columns, which is why `database/sql` has `sql.NullString`.
 
----
+Outside those three, use a value. Values can't be `nil`, so there's no nil check to forget, and nothing else can change them while you're reading them.
 
-## The *string Question
+## Method receivers
 
-![Go blog diagram 3](/diagrams/go-blogs/pointers/diagram-03.svg)
-
-### When Pointer Types Make Sense
-
-One common confusion: when should a field be `*string` instead of `string`?
-
-**The problem with plain strings:**
+Methods have the same choice. A pointer receiver can change the struct; a value receiver gets a copy:
 
 ```go
-type Config struct {
-    Host    string
-    Timeout string  // Is "" intentional or not set?
-}
+type Counter struct{ n int }
 
-cfg := Config{Host: "localhost"}
-// cfg.Timeout is "" - is that "use default" or "disable timeout"?
+func (c *Counter) Inc()     { c.n++ }
+func (c Counter) Value() int { return c.n }
 ```
 
-**The solution with pointer strings:**
+`Inc` has to take a pointer, or it would increment a copy. `Value` only reads, so a value receiver works.
+
+In practice, once any method on a type needs a pointer receiver, give all of its methods pointer receivers. Mixing the two makes it easy to call a method on a copy without noticing. It also affects interfaces: a `Counter` value doesn't satisfy an interface that needs `Inc`, because Go can't take the address of a copy. Only `*Counter` does.
+
+Types that act like small values, such as `time.Time` or a `Point{X, Y}`, use value receivers throughout. The standard library is a good guide here.
+
+## Stack, heap and escape analysis
+
+A pointer can safely outlive the function that created its target:
 
 ```go
-type Config struct {
-    Host    string
-    Timeout *string  // nil = not set, "" = explicitly empty
-}
-
-cfg := Config{Host: "localhost"}
-if cfg.Timeout == nil {
-    fmt.Println("Timeout not set, use default")
-} else if *cfg.Timeout == "" {
-    fmt.Println("Timeout explicitly disabled")
-} else {
-    fmt.Println("Timeout:", *cfg.Timeout)
+func newUser(name string) *User {
+	u := User{Name: name}
+	return &u // fine in Go
 }
 ```
 
-### JSON with Optional Fields
+In C this would hand back the address of a dead stack variable. In Go the compiler sees that `u` is still reachable after `newUser` returns and puts it on the heap instead. That decision is called escape analysis. You can watch it make the call:
 
-```go
-// Filename: json_optional.go
-package main
-
-import (
-    "encoding/json"
-    "fmt"
-)
-
-type User struct {
-    Name     string  `json:"name"`
-    Nickname *string `json:"nickname,omitempty"`  // Omitted if nil
-    Age      *int    `json:"age,omitempty"`
-}
-
-func main() {
-    // Without optional fields
-    u1 := User{Name: "Alice"}
-    data1, _ := json.Marshal(u1)
-    fmt.Println(string(data1))  // {"name":"Alice"}
-
-    // With optional fields
-    nickname := "Ally"
-    age := 30
-    u2 := User{Name: "Alice", Nickname: &nickname, Age: &age}
-    data2, _ := json.Marshal(u2)
-    fmt.Println(string(data2))  // {"name":"Alice","nickname":"Ally","age":30}
-}
-```
-
----
-
-## Performance Considerations
-
-### Small Structs: Value Often Wins
-
-For small structs, copying is cheap and cache-friendly:
-
-```go
-// Small struct (24 bytes on 64-bit)
-type Point struct {
-    X, Y, Z float64
-}
-
-// Value receiver: no indirection, cache-friendly
-func (p Point) Distance() float64 {
-    return p.X*p.X + p.Y*p.Y + p.Z*p.Z
-}
-
-// Pointer receiver: indirection, potential cache miss
-func (p *Point) DistancePtr() float64 {
-    return p.X*p.X + p.Y*p.Y + p.Z*p.Z
-}
-```
-
-For structs under ~64 bytes, value receivers often perform better:
-- No heap allocation
-- No pointer dereferencing
-- Better cache locality
-
-### Large Structs: Pointer Avoids Copying
-
-```go
-// Large struct
-type BigData struct {
-    Records [1000]Record
-    Index   map[string]int
-}
-
-// INEFFICIENT: Copies entire struct (~MB)
-func ProcessValue(b BigData) { ... }
-
-// EFFICIENT: Only copies 8 bytes (pointer)
-func ProcessPointer(b *BigData) { ... }
-```
-
-### Decision Guide
-
-| Scenario | Recommendation |
-|----------|----------------|
-| Modify original | Use pointer |
-| Large struct (>64 bytes) | Use pointer |
-| Optional field (nil matters) | Use pointer |
-| Small struct, read-only | Use value |
-| Primitives (int, bool) | Usually value |
-| Slice, map, channel | Already reference types |
-
----
-
-## Nil Pointer Danger
-
-### The Panic
-
-Dereferencing a nil pointer crashes your program:
-
-```go
-var u *User  // nil pointer
-
-fmt.Println(u.Name)  // PANIC: nil pointer dereference
-```
-
-### Safe Access Patterns
-
-```go
-// Check before accessing
-if u != nil {
-    fmt.Println(u.Name)
-}
-
-// Getter method with nil check
-func (u *User) GetName() string {
-    if u == nil {
-        return ""
-    }
-    return u.Name
-}
-```
-
----
-
-## Pointer vs Value Receivers
-
-### Choosing Receiver Type
-
-```go
-type Counter struct {
-    count int
-}
-
-// Value receiver: doesn't modify original
-func (c Counter) GetCount() int {
-    return c.count
-}
-
-// Pointer receiver: modifies original
-func (c *Counter) Increment() {
-    c.count++
-}
-```
-
-### Guidelines
-
-1. **If any method needs pointer receiver, use pointer for all** (consistency)
-2. **If method modifies receiver, use pointer**
-3. **If struct is large, use pointer** (avoid copying)
-4. **For small, immutable structs, value is fine**
-
----
-
-## Escape Analysis
-
-Go's compiler decides whether variables live on stack (fast) or heap (GC'd):
-
-```go
-// Returns pointer to local - escapes to heap
-func createOnHeap() *User {
-    u := User{Name: "Alice"}  // Escapes to heap
-    return &u
-}
-
-// Returns value - stays on stack
-func createOnStack() User {
-    u := User{Name: "Bob"}  // Stays on stack
-    return u
-}
-```
-
-**Check with:**
 ```bash
-go build -gcflags="-m" main.go
-# Output: ./main.go:5:2: moved to heap: u
+go build -gcflags=-m ./...
+# ./user.go:8:2: moved to heap: u
 ```
 
-**Implications:**
-- Heap allocation requires garbage collection
-- Stack is faster (automatic cleanup)
-- Returning pointers forces heap allocation
+Heap memory is more expensive than stack memory: it has to be allocated, and the garbage collector has to find and free it later. That's the real cost of a pointer, and it's the reverse of what many people expect. Returning a small struct by value is often cheaper than returning a pointer to it, because the value can stay on the stack.
 
----
+This only matters on hot paths, and the [runtime module](/learn/go/memory-management) covers it properly. For everyday code, choose based on meaning (does this need to change, can it be nil) and let a profile tell you if allocations hurt.
 
-![Go blog diagram 4](/diagrams/go-blogs/pointers/diagram-04.svg)
+## Mistakes that bite
 
-## Common Mistakes
+### Following a nil pointer
 
-### Mistake 1: Loop Variable Capture
+Reading or writing through a `nil` pointer panics:
 
 ```go
-// WRONG: All pointers point to same memory
-var users []*User
-for _, u := range userList {
-    users = append(users, &u)  // u is reused!
-}
-
-// RIGHT: Create local copy
-var users []*User
-for _, u := range userList {
-    u := u  // Shadow with local copy
-    users = append(users, &u)
-}
+var u *User
+fmt.Println(u.Name) // panic: runtime error: invalid memory address or nil pointer dereference
 ```
 
-### Mistake 2: Nil Pointer on Optional Field
+This is the most common Go crash in production, and it usually comes from a nested optional field such as `order.Customer.Address.City`, where one link in the chain was never set. Check the pointers you don't control before you use them: values from JSON, from a database, or from another package's constructor that can return `nil`.
+
+A method can also be called on a `nil` pointer, and it runs. Some types use that on purpose:
 
 ```go
-// DANGEROUS: Panics if Address is nil
-func PrintCity(u *User) {
-    fmt.Println(u.Address.City)
-}
-
-// SAFE: Check for nil
-func PrintCity(u *User) {
-    if u != nil && u.Address != nil {
-        fmt.Println(u.Address.City)
-    }
+func (u *User) DisplayName() string {
+	if u == nil {
+		return "guest"
+	}
+	return u.Name
 }
 ```
 
-### Mistake 3: Pointer to Interface
+Use this sparingly. It's convenient, but it hides the place where the `nil` came from.
+
+### Pointers to interfaces
+
+An interface value already holds a pointer to its contents, so you almost never want `*io.Reader`. Take `io.Reader` and pass `*os.File`, `*bytes.Buffer` or anything else that implements it. If you see `*SomeInterface` in a function signature, it's nearly always a mistake.
+
+### Taking the address of a loop variable (before Go 1.22)
+
+Older code is full of this guard:
 
 ```go
-// WRONG: Interface already contains pointer
-func process(r *io.Reader) { ... }
-
-// RIGHT: Interface directly
-func process(r io.Reader) { ... }
-```
-
-Interfaces have internal pointer semantics. Pointer-to-interface is rarely needed.
-
-### Mistake 4: Unnecessary Pointer for Slices
-
-```go
-// WRONG: Slice header is already small
-func processSlice(items *[]int) { ... }
-
-// RIGHT: Pass slice directly
-func processSlice(items []int) { ... }
-
-// EXCEPTION: Need to grow slice in function
-func appendItem(items *[]int, item int) {
-    *items = append(*items, item)
+for _, u := range users {
+	u := u // needed before Go 1.22
+	ptrs = append(ptrs, &u)
 }
 ```
 
----
+Before Go 1.22, `u` was one variable reused on every pass of the loop, so every `&u` pointed at the same place, and after the loop all of them held the last user. Since Go 1.22, each pass gets its own `u`, so the bug is gone. If your `go.mod` says `go 1.22` or later, delete the `u := u` lines. If you maintain code for an older version, keep them, and expect interviewers to ask about the old behaviour.
 
-## Summary
+### Sharing by accident
 
-**Key takeaways from this chapter:**
+A pointer means two parts of the program see the same value. That's the point, until one of them changes it while the other is still reading. With goroutines involved, it becomes a data race, which you'll meet in the [concurrency module](/learn/go/go-concurrency). Before storing a pointer you were given, ask yourself whether the caller expects to keep changing the thing it points at.
 
-- **Pointers store addresses**: `&` gets address, `*` dereferences
+## Questions interviewers ask
 
-- **Go passes by value**: Functions get copies unless you use pointers
-
-- **\*string distinguishes nil from empty**: Useful for optional fields
-
-- **Small structs copy cheaply**: Pointers aren't always faster
-
-- **Large structs should use pointers**: Avoid copying overhead
-
-- **Nil pointers panic on dereference**: Always check before accessing
-
-- **Consistency in receiver types**: Mix pointer/value receivers cautiously
-
-- **Escape analysis determines allocation**: Returning pointers forces heap
-
----
-
-## Interview Questions
-
-1. What is a pointer? Explain the `&` and `*` operators.
-
-2. Go is "pass by value." What does this mean? How do pointers change this?
-
-3. When would you use `*string` instead of `string` for a struct field?
-
-4. Explain the performance trade-offs between pointer and value receivers.
-
-5. What happens when you dereference a nil pointer?
-
-6. How does Go's escape analysis determine stack vs heap allocation?
-
-7. Explain the loop variable capture bug with pointers.
-
-8. Why should you not typically use `*[]int` or `*map[string]int`?
-
-9. When would all methods on a type use pointer receivers?
-
-10. What's wrong with `*io.Reader` as a function parameter?
-
-11. How do you safely access a potentially nil pointer?
-
-12. Explain why returning a pointer from a function causes heap allocation.
-
-13. What's the typical size threshold for choosing pointer vs value receivers?
-
-14. How does `omitempty` behave differently for pointers in JSON?
-
-15. Design a struct where some fields should be pointers and explain why.
+- **Is Go pass by value or pass by reference?** Always by value. A pointer argument is also passed by value: the address is copied, and both copies point at the same thing.
+- **Why can a function change my slice's elements but not its length?** The slice header is copied. The copy points at the same array, so element writes are shared, but the length lives in the copy.
+- **When is `*string` better than `string`?** When "not set" and "empty" mean different things, as in PATCH requests, optional config and nullable columns.
+- **Is a pointer always faster than a value?** No. A pointer can push its target onto the heap, which costs an allocation and garbage collector work. Small values are usually cheaper to copy.
+- **How does Go decide stack or heap?** Escape analysis at compile time. You can see its decisions with `go build -gcflags=-m`.
+- **What changed about loop variables in Go 1.22?** Each pass of the loop now gets a new variable, so taking its address or capturing it in a closure no longer shares one variable across passes.

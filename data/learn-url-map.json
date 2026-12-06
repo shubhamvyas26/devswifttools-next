@@ -372,7 +372,7 @@
   "slug": "sync-package"
  },
  "/blogs/programming-languages/go/04-crypto-package": {
-  "subject": "go",
+  "subject": "security",
   "slug": "crypto-package"
  },
  "/blogs/programming-languages/go/05-garbage-collector": {
@@ -385,7 +385,7 @@
  },
  "/blogs/programming-languages/go/06-go-interfaces-deep-dive": {
   "subject": "go",
-  "slug": "go-interfaces-deep-dive"
+  "slug": "interfaces"
  },
  "/blogs/programming-languages/go/07-reflection": {
   "subject": "go",
@@ -396,7 +396,7 @@
   "slug": "interfaces"
  },
  "/blogs/programming-languages/go/09-solid-principles": {
-  "subject": "go",
+  "subject": "lld",
   "slug": "solid-principles"
  },
  "/blogs/programming-languages/go/10-concurrency-patterns": {
@@ -449,7 +449,7 @@
  },
  "/blogs/programming-languages/go/go-mastery-guide": {
   "subject": "go",
-  "slug": "go-mastery-guide"
+  "slug": ""
  },
  "/blogs/programming-languages/javascript/00-course-overview": {
   "subject": "javascript",
@@ -824,7 +824,7 @@
   "slug": "sync-package"
  },
  "/blogs/Programming/Go/04-crypto-package": {
-  "subject": "go",
+  "subject": "security",
   "slug": "crypto-package"
  },
  "/blogs/Programming/Go/05-garbage-collector": {
@@ -848,7 +848,7 @@
   "slug": "interfaces"
  },
  "/blogs/Programming/Go/09-solid-principles": {
-  "subject": "go",
+  "subject": "lld",
   "slug": "solid-principles"
  },
  "/blogs/Programming/Go/10-concurrency-patterns": {
@@ -901,7 +901,7 @@
  },
  "/blogs/Programming/Go/go-mastery-guide": {
   "subject": "go",
-  "slug": "go-mastery-guide"
+  "slug": ""
  },
  "/blogs/Programming/JavaScript/00-course-overview": {
   "subject": "javascript",
@@ -1481,7 +1481,7 @@
  },
  "/blogs/lLD/design_principal/06-go-interfaces-deep-dive": {
   "subject": "go",
-  "slug": "go-interfaces-deep-dive"
+  "slug": "interfaces"
  },
  "/blogs/networking/application_transport_protocols/http1.1-complete-guide": {
   "subject": "networking",
