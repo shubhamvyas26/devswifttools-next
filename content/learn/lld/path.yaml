@@ -39,6 +39,7 @@
     - elevator
     - library-management
     - logger
+    - in-memory-kv-store
 - id: concurrency
   title: Concurrency in designs
   lessons:
