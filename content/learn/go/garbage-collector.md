@@ -1,593 +1,109 @@
 ---
-title: Go Garbage Collector - How Go Cleans Up After Your Code
+title: The garbage collector
 summary: >-
-  Understand Go's garbage collector from the inside. Learn tricolor marking, GC
-  tuning, and how to write GC-friendly code for better performance.
-status: draft
+  How Go's concurrent tri-color collector finds garbage while your code
+  runs, what the write barrier and mark assists do, tuning with GOGC and
+  GOMEMLIMIT, and Green Tea, the new default collector since Go 1.26.
+status: published
 updated: '2026-12-06'
-level: intermediate
+level: advanced
 ---
 
-# Go Garbage Collector - How Go Cleans Up After Your Code
+# The garbage collector
 
----
+A service runs in a container with a 1 GB memory limit. It holds about 600 MB of live data and gets OOM-killed every few hours. The heap never *needs* more than 600 MB. But with the default settings, Go lets the heap grow to roughly double the live data before collecting again: a target of about 1.2 GB, past the container's limit. The kernel kills the process before the collector ever runs.
 
-## Introduction
+One environment variable fixes it: `GOMEMLIMIT=900MiB`. Knowing why it works means knowing when Go's collector runs, what it does while it runs, and what it costs.
 
-Your Go service starts with 100MB of memory. A week later, it consumes 4GB. Nothing changed in the code. Memory profiling shows minimal heap usage, yet memory keeps growing. Users complain about sluggish responses. Your monitoring alerts fire. You restart the service daily as a band-aid.
+## What counts as garbage
 
-This scenario haunts many developers who don't understand Go's garbage collector. The GC isn't broken it's doing exactly what it's designed to do. You're simply not speaking its language.
+A heap object is garbage when no chain of pointers leads to it from a **root**: a global variable, or a local variable on some goroutine's stack. Finding everything reachable from the roots is the collector's whole job; everything else can be freed.
 
-Understanding the garbage collector transforms you from someone who fights memory management into someone who works *with* it. This chapter pulls back the curtain on one of Go's most sophisticated systems.
+Go's collector is:
 
-**Why garbage collection knowledge matters:**
+- **Mark and sweep**: first mark every reachable object, then sweep memory and reuse what wasn't marked.
+- **Concurrent**: marking and sweeping run alongside your goroutines. Only two very short pauses stop everything.
+- **Non-moving**: objects never change address, which keeps pointers into C and `unsafe` code simple.
+- **Non-generational**: it doesn't separate young objects from old ones, unlike the JVM's collectors.
 
-- **Performance optimization**: Reducing GC overhead can cut response latency significantly
-- **Resource planning**: Understanding memory behavior enables accurate capacity planning
-- **Debugging memory issues**: Diagnosing leaks and bloat requires GC understanding
-- **Writing efficient code**: GC-friendly patterns prevent unnecessary work
+## Tri-color marking
 
----
+To mark while your code keeps running, the collector puts every object in one of three sets:
 
-## Core Concepts
+![Marking progresses from the roots: grey objects are found but not yet scanned, black objects are scanned and kept, and white objects that are never reached, like an orphan, are swept.](/diagrams/go-blogs/garbage-collector/diagram-03.svg)
 
-![Go blog diagram 1](/diagrams/go-blogs/garbage-collector/diagram-01.svg)
+1. Everything starts **white**: not seen yet.
+2. Objects the roots point to become **grey**: found, but their own pointers not yet followed.
+3. Repeatedly take a grey object, colour everything white it points to grey, then colour it **black**: scanned and kept.
+4. When no grey objects remain, black objects are live and white ones are garbage.
 
-### The Manual Memory Management Problem
+This is correct as long as a black object never points to a white one that nothing grey leads to. But your program changes pointers in the middle of marking, and could store a white object into a black one and drop the last grey path to it.
 
-In languages like C, you manage memory explicitly:
+### The write barrier
 
-```c
-char* buffer = malloc(1024);  // Allocate
-// ... use buffer ...
-free(buffer);                  // You must remember to free!
-buffer = NULL;                 // Prevent use-after-free (hopefully)
+While marking runs, the compiler-inserted **write barrier** runs a few extra instructions on every pointer write to the heap. Go's hybrid barrier (since Go 1.8) shades both the old pointer being overwritten and the new one being stored, so nothing can hide. Because of it, stacks don't need to be scanned again at the end of marking, which is what brought Go's pauses well under a millisecond. Objects allocated during marking start out black.
+
+## One cycle
+
+![A GC cycle: a short stop-the-world sweep termination, concurrent marking while the program runs with the write barrier on, a short stop-the-world mark termination, then concurrent sweeping.](/diagrams/go-blogs/garbage-collector/diagram-04.svg)
+
+| Phase | Stops the world? | What happens |
+|---|---|---|
+| Sweep termination | Yes, very briefly | Bring goroutines to a safe point; finish leftover sweeping. |
+| Mark | No | Turn on the write barrier, scan stacks and globals, drain the grey list. Uses about 25% of `GOMAXPROCS`, plus idle processors. |
+| Mark termination | Yes, very briefly | Confirm marking is done, turn off the barrier, set the next heap target. |
+| Sweep | No | Unmarked slots go back to the allocator, lazily as allocation needs them and in the background. |
+
+Pauses are typically tens to a few hundred microseconds. When the GC shows up in your request latency, it's rarely the pauses. It's two other things:
+
+- **Mark assists.** If a goroutine allocates faster than the background workers can mark, it's made to do some marking itself before its allocation proceeds. That keeps the heap from outrunning the collector, and it lands on whatever request happened to allocate.
+- **CPU.** The 25% the collector uses during marking is CPU your code wanted.
+
+Objects that contain no pointers, such as `[]byte` and `[]int`, are marked "noscan" and never scanned. A 100 MB byte buffer costs the collector almost nothing to mark; a 100 MB tree of small structs full of pointers costs a lot.
+
+## When a cycle starts: GOGC and GOMEMLIMIT
+
+The **pacer** starts each cycle so that marking finishes just as the heap reaches its target. The target comes from `GOGC`:
+
+```text
+target ≈ live heap + (live heap + roots) × GOGC / 100
 ```
 
-This approach leads to:
-- **Memory leaks**: Forgetting to free allocated memory
-- **Double-free bugs**: Freeing the same memory twice (crash/corruption)
-- **Use-after-free**: Using memory after freeing it (security vulnerability)
-- **Dangling pointers**: References to freed memory
+With the default `GOGC=100`, the GC runs when the heap has roughly doubled since the last cycle. `GOGC=200` collects less often and uses more memory; `GOGC=50` the opposite; `GOGC=off` disables the collector. A cycle also starts if two minutes pass without one.
 
-These bugs are notoriously difficult to find and fix. Entire categories of security vulnerabilities stem from manual memory management errors.
+`GOGC` alone knows nothing about how much memory you have, which is the opening bug. **`GOMEMLIMIT`** (Go 1.19) is a soft limit on the runtime's total memory. As memory approaches it, the GC runs more often, whatever `GOGC` says:
 
-### Go's Automatic Approach
+![Without GOMEMLIMIT the heap grows until the container is OOM-killed. With it, as the heap nears the limit the GC collects more aggressively and memory stays under the limit.](/diagrams/go-blogs/garbage-collector/diagram-06.svg)
 
-![Go blog diagram 2](/diagrams/go-blogs/garbage-collector/diagram-02.svg)
+It's soft on purpose. If live data really exceeds the limit, collecting constantly wouldn't help, so the GC caps itself at about 50% of CPU and lets memory go over rather than grinding the program to a halt. Both can be changed at run time with `debug.SetGCPercent` and `debug.SetMemoryLimit`.
 
-Go eliminates these problems through automatic garbage collection:
+## Tuning, in order
 
-```go
-func process() {
-    data := make([]byte, 1024)  // Allocate
-    // ... use data ...
-    // No need to free! GC handles it when data is no longer reachable
-}
-```
+1. **Measure.** `GODEBUG=gctrace=1` prints a line per cycle: heap before and after, pause times, CPU used. `go tool pprof -sample_index=alloc_space` shows who allocates.
+2. **Allocate less.** Garbage you never create beats every setting. See [memory management](/learn/go/memory-management).
+3. **In a container, set `GOMEMLIMIT` to 80–90% of the memory limit.** The GC then uses the memory you have instead of collecting eagerly, and works harder only when it must.
+4. **Raise `GOGC`** (200–400) if you have spare memory and want less GC CPU. With `GOMEMLIMIT` as the safety net, some services run `GOGC=off` and let the limit drive collection.
+5. **Don't call `runtime.GC()` in production, and drop any "heap ballast".** `GOMEMLIMIT` replaced that trick.
 
-The garbage collector automatically:
-1. Tracks all allocated memory
-2. Determines which allocations are still reachable
-3. Reclaims unreachable memory for reuse
+## Green Tea (default since Go 1.26)
 
-You allocate; you forget. The GC figures out when memory is safe to reclaim.
+Go 1.26 made the **Green Tea** collector the default, the biggest change to Go's GC in years. The algorithm above is unchanged: still concurrent, tri-color, mark and sweep, with the same write barrier, `GOGC` and `GOMEMLIMIT`. What changed is the *order* memory is visited in.
 
-### The Cleaning Crew Analogy
+The classic marker followed pointers object by object, jumping all over the heap. On big machines, most of its time went into waiting for memory to arrive from RAM. Green Tea queues work by page instead: for small objects, when it finds a pointer into an 8 KB span, it notes the object in the span's metadata and queues the span. By the time the span comes up, several of its objects usually need scanning, and they're scanned together in one sequential pass.
 
-Think of Go's garbage collector as a cleaning crew in an office building:
+The Go team expects 10–40% less GC CPU in programs that use the GC heavily, and about 10% more on recent x86 CPUs where span scanning uses AVX-512 vector instructions. Services with many small, pointer-rich objects on many cores gain most; programs with small heaps or mostly big byte buffers see little change. You don't need to change anything. It can be switched off at build time with `GOEXPERIMENT=nogreenteagc`, an escape hatch the Go team plans to remove.
 
-- The crew doesn't enter occupied offices (goroutines actively using memory)
-- They identify empty offices (unreachable memory)
-- They clean empty offices during work hours (concurrent collection)
-- Work continues uninterrupted in occupied offices (low pause times)
-- The crew coordinates to avoid disrupting workers (sophisticated scheduling)
+## Finalizers, cleanups and weak pointers
 
-This "concurrent" approach garbage collection happening alongside program execution is Go's key innovation.
+`runtime.SetFinalizer` is legacy: unpredictable timing, one per object, it delays freeing by a cycle, and cycles of finalized objects never get freed. Use `runtime.AddCleanup` (Go 1.24), and `weak.Pointer` for caches that shouldn't keep objects alive. Both are covered in [memory management](/learn/go/memory-management). Neither replaces an explicit `Close`.
 
----
+## Questions interviewers ask
 
-## Detailed Explanation: The Tricolor Algorithm
-
-![Go blog diagram 3](/diagrams/go-blogs/garbage-collector/diagram-03.svg)
-
-### The Three Colors
-
-Go uses a **tricolor mark-and-sweep** algorithm. Every object in memory is conceptually assigned one of three colors:
-
-| Color | Meaning | State |
-|-------|---------|-------|
-| **White** | Unknown/potentially garbage | Not yet examined |
-| **Gray** | In progress | Reachable, but references not yet scanned |
-| **Black** | Complete | Reachable, all references scanned |
-
-At the end of collection, white objects are garbage; black objects are live.
-
-### The Algorithm Step by Step
-
-![Go blog diagram 4](/diagrams/go-blogs/garbage-collector/diagram-04.svg)
-
-**Phase 1: Initialize**
-All objects start as white. Root set (stack variables, globals) are colored gray.
-
-**Phase 2: Mark (Concurrent)**
-While gray objects exist:
-1. Take a gray object
-2. Scan its references, coloring referenced white objects gray
-3. Color the original object black
-
-**Phase 3: Sweep (Concurrent)**
-Reclaim all white objects they're unreachable.
-
-```go
-// Filename: gc_concept.go
-package main
-
-// Visualizing the algorithm with a linked list
-
-type Node struct {
-    Value int
-    Next  *Node
-}
-
-func main() {
-    // Build a chain
-    root := &Node{Value: 1}           // Initially white
-    root.Next = &Node{Value: 2}       // Initially white
-    root.Next.Next = &Node{Value: 3}  // Initially white
-
-    // This node has no reference from root
-    orphan := &Node{Value: 999}       // Initially white
-    _ = orphan                        // Compiler satisfaction
-
-    // When GC runs:
-    // 1. root → gray (reachable from stack)
-    // 2. root → black, root.Next → gray
-    // 3. root.Next → black, root.Next.Next → gray
-    // 4. root.Next.Next → black
-    // 5. orphan remains white (unreachable)
-    // 6. Sweep: orphan's memory reclaimed
-}
-```
-
-### Why Tricolor Works Concurrently
-
-![Go blog diagram 5](/diagrams/go-blogs/garbage-collector/diagram-05.svg)
-
-The key insight: while the GC scans, your program keeps running and modifying references. The tricolor invariant maintains correctness:
-
-**Invariant**: A black object never points directly to a white object.
-
-If your program creates such a reference while GC is running, Go uses a **write barrier** a small piece of code that runs on pointer writes to maintain the invariant by coloring objects appropriately.
-
----
-
-## Detailed Explanation: GC Phases
-
-![Go blog diagram 6](/diagrams/go-blogs/garbage-collector/diagram-06.svg)
-
-### Phase Breakdown
-
-Go's GC operates in distinct phases:
-
-**1. Mark Setup (Stop-the-World)**
-- Brief pause to prepare for marking
-- Enable write barriers
-- Typically microseconds
-
-**2. Concurrent Marking**
-- GC goroutines scan the heap alongside application goroutines
-- Uses ~25% of available CPU by default (configurable)
-- Application continues running
-
-**3. Mark Termination (Stop-the-World)**
-- Brief pause to finish marking
-- Handle objects modified during concurrent marking
-- Disable write barriers
-
-**4. Concurrent Sweeping**
-- Reclaim white objects
-- Entirely concurrent with application
-- Memory becomes available for new allocations
-
-### Visualizing the Phases
-
-```
-Application: |=====|  |========================================|  |=====|
-             executing  executing (with write barrier)          executing
-
-GC Work:          |STW|  |-------- concurrent mark -----------|  |STW|  |sweep|
-                   1ms                 varies                     0.5ms  varies
-
-Timeline:    --------------------------------------------------------------------->
-```
-
-The stop-the-world (STW) pauses are typically under 1 millisecond in modern Go, regardless of heap size.
-
----
-
-## Detailed Explanation: Tuning Parameters
-
-### GOGC: Controlling Collection Frequency
-
-`GOGC` (Go Garbage Collection) controls how often GC runs. The default is 100, meaning GC triggers when the heap doubles since the last collection.
-
-```
-Current heap: 100MB
-GOGC = 100 → GC triggers at 200MB (100% growth)
-GOGC = 50  → GC triggers at 150MB (50% growth)
-GOGC = 200 → GC triggers at 300MB (200% growth)
-GOGC = off → GC disabled (dangerous!)
-```
-
-**Trade-offs:**
-
-| Lower GOGC | Higher GOGC |
-|------------|-------------|
-| More frequent GC | Less frequent GC |
-| Lower memory usage | Higher memory usage |
-| More CPU spent on GC | Less CPU spent on GC |
-| Shorter individual pauses | Longer individual pauses |
-
-```go
-// Filename: gogc_example.go
-package main
-
-import (
-    "fmt"
-    "runtime"
-    "runtime/debug"
-)
-
-func main() {
-    // Check current setting
-    current := debug.SetGCPercent(100)  // Set to 100, returns previous
-    fmt.Printf("Previous GOGC: %d\n", current)
-
-    // Set new value
-    debug.SetGCPercent(50)  // More frequent GC
-
-    // Read memory stats
-    var stats runtime.MemStats
-    runtime.ReadMemStats(&stats)
-
-    fmt.Printf("Heap Allocated: %d MB\n", stats.HeapAlloc/1024/1024)
-    fmt.Printf("GC Cycles: %d\n", stats.NumGC)
-    fmt.Printf("Total GC Pause: %v\n", stats.PauseTotalNs)
-}
-```
-
-### GOMEMLIMIT: Soft Memory Limit (Go 1.19+)
-
-Go 1.19 introduced `GOMEMLIMIT`, a soft memory limit that prevents OOM (out of memory) kills:
-
-```go
-// Set soft limit to 1GB
-debug.SetMemoryLimit(1 << 30)  // 1GB in bytes
-
-// Or via environment variable:
-// GOMEMLIMIT=1GiB ./myapp
-```
-
-When approaching the limit, Go runs GC more aggressively. This is particularly useful in containerized environments with hard memory limits.
-
-**How GOMEMLIMIT changes behavior:**
-
-Without limit:
-- Heap grows based on GOGC
-- OOM if container limit exceeded
-
-With limit:
-- GC runs more frequently as heap approaches limit
-- Graceful degradation instead of OOM kill
-
----
-
-## Writing GC-Friendly Code
-
-### Reduce Allocations
-
-Every allocation creates work for the GC. Fewer allocations = less GC pressure.
-
-**Pattern: Pre-allocate slices**
-
-```go
-// INEFFICIENT: Grows and reallocates repeatedly
-func buildSliceBad(n int) []int {
-    var result []int
-    for i := 0; i < n; i++ {
-        result = append(result, i)  // May reallocate each time
-    }
-    return result
-}
-
-// EFFICIENT: Single allocation
-func buildSliceGood(n int) []int {
-    result := make([]int, 0, n)  // Pre-allocate capacity
-    for i := 0; i < n; i++ {
-        result = append(result, i)  // No reallocation
-    }
-    return result
-}
-```
-
-**Pattern: Use strings.Builder**
-
-```go
-// INEFFICIENT: Creates new string each iteration
-func concatBad(parts []string) string {
-    result := ""
-    for _, p := range parts {
-        result += p  // Allocates new string each time!
-    }
-    return result
-}
-
-// EFFICIENT: Minimizes allocations
-func concatGood(parts []string) string {
-    var builder strings.Builder
-    for _, p := range parts {
-        builder.WriteString(p)  // Appends in place
-    }
-    return builder.String()
-}
-```
-
-### Use sync.Pool for Temporary Objects
-
-Reuse expensive temporary objects instead of creating new ones:
-
-```go
-// Filename: pool_usage.go
-package main
-
-import (
-    "bytes"
-    "sync"
-)
-
-var bufferPool = sync.Pool{
-    New: func() interface{} {
-        return new(bytes.Buffer)
-    },
-}
-
-func processRequest(data []byte) string {
-    // Get buffer from pool (or create new if empty)
-    buf := bufferPool.Get().(*bytes.Buffer)
-    buf.Reset()  // Clear previous contents
-
-    // Use buffer
-    buf.Write(data)
-    result := buf.String()
-
-    // Return to pool for reuse
-    bufferPool.Put(buf)
-
-    return result
-}
-```
-
-### Minimize Pointer Density
-
-The GC must trace every pointer. More pointers = more work.
-
-```go
-// HIGH GC OVERHEAD: Many pointers to trace
-type BadStruct struct {
-    Name    *string
-    Age     *int
-    Active  *bool
-    Created *time.Time
-}
-
-// LOW GC OVERHEAD: Values instead of pointers
-type GoodStruct struct {
-    Name    string
-    Age     int
-    Active  bool
-    Created time.Time
-}
-```
-
-Only use pointers when necessary (shared references, optional fields, large values).
-
-### Understand Escape Analysis
-
-Go's compiler decides whether variables live on the stack (cheap) or heap (requires GC):
-
-- **Stack**: Automatic cleanup when function returns no GC involvement
-- **Heap**: Tracked by GC, more expensive
-
-```go
-// Likely heap allocation (escapes to caller)
-func newUserHeap() *User {
-    u := User{Name: "Alice"}
-    return &u  // Pointer escapes function
-}
-
-// Likely stack allocation (no escape)
-func useUserStack() string {
-    u := User{Name: "Bob"}
-    return u.Name  // Only value escapes, struct stays on stack
-}
-```
-
-**Analyze with:**
-```bash
-go build -gcflags="-m" main.go
-# Output shows escape analysis decisions
-```
-
----
-
-## Monitoring GC Performance
-
-### Runtime Memory Statistics
-
-```go
-// Filename: gc_monitoring.go
-package main
-
-import (
-    "fmt"
-    "runtime"
-    "time"
-)
-
-func printGCStats() {
-    var stats runtime.MemStats
-    runtime.ReadMemStats(&stats)
-
-    fmt.Printf("=== Memory Statistics ===\n")
-    fmt.Printf("Heap Allocated:   %d MB\n", stats.HeapAlloc/1024/1024)
-    fmt.Printf("Heap System:      %d MB\n", stats.HeapSys/1024/1024)
-    fmt.Printf("Heap Objects:     %d\n", stats.HeapObjects)
-    fmt.Printf("GC Cycles:        %d\n", stats.NumGC)
-    fmt.Printf("Last GC Pause:    %v\n", time.Duration(stats.PauseNs[(stats.NumGC+255)%256]))
-    fmt.Printf("Total GC Pause:   %v\n", time.Duration(stats.PauseTotalNs))
-    fmt.Printf("GC CPU Fraction:  %.2f%%\n", stats.GCCPUFraction*100)
-}
-
-func main() {
-    printGCStats()
-}
-```
-
-### GODEBUG Environment Variable
-
-Enable GC tracing for detailed insights:
-
-```bash
-GODEBUG=gctrace=1 ./myapp
-```
-
-**Sample output:**
-```
-gc 1 @0.012s 2%: 0.018+1.2+0.003 ms clock, 0.14+0.52/1.8/0+0.024 ms cpu, 4->4->1 MB, 5 MB goal, 8 P
-```
-
-Breakdown:
-- `gc 1`: GC cycle number
-- `@0.012s`: Time since program start
-- `2%`: Percentage of CPU used by GC
-- `0.018+1.2+0.003 ms`: STW pause + concurrent + STW pause
-- `4->4->1 MB`: Heap before → after → live data
-- `5 MB goal`: Target heap size
-- `8 P`: Number of processors
-
----
-
-## GC Tuning Strategies
-
-![Go blog diagram 7](/diagrams/go-blogs/garbage-collector/diagram-07.svg)
-
-### By Workload Type
-
-| Workload | GOGC | GOMEMLIMIT | Rationale |
-|----------|------|------------|-----------|
-| Latency-sensitive (API) | 25-50 | Set based on container | Frequent, smaller pauses |
-| Throughput-focused (batch) | 200-400 | High | Minimize GC interruptions |
-| Memory-constrained | 100 | Set to limit | Balance within constraints |
-| Burst processing | 400+ | High | Let heap grow, GC between bursts |
-
-### Practical Guidelines
-
-1. **Start with defaults**: GOGC=100 works well for most applications
-2. **Measure before tuning**: Use profiling, not intuition
-3. **Set GOMEMLIMIT in containers**: Prevents OOM kills
-4. **Monitor GC metrics**: Track pause times, frequency, CPU usage
-5. **Avoid forcing GC**: `runtime.GC()` is rarely helpful
-
----
-
-## Common Mistakes and Misconceptions
-
-### Mistake 1: Manually Calling runtime.GC()
-
-```go
-// WRONG: Forcing GC rarely helps
-func processRequest() {
-    // do work
-    runtime.GC()  // Wastes CPU, doesn't improve anything
-}
-
-// RIGHT: Trust the automatic GC
-func processRequest() {
-    // do work
-    // GC runs when it determines it's needed
-}
-```
-
-### Mistake 2: Thinking More Goroutines = More GC Problems
-
-Goroutines themselves are cheap (~2KB stack). The allocations *within* goroutines cause GC work. 10,000 goroutines doing no allocations create less GC pressure than 10 goroutines allocating heavily.
-
-### Mistake 3: Expecting Seconds-Long Pauses
-
-Modern Go (1.5+) has sub-millisecond pauses. If you're seeing long pauses, investigate:
-- Huge heap with many pointers
-- Finalizers blocking collection
-- Non-GC issues (OS memory pressure, CPU contention)
-
-### Mistake 4: Over-Tuning
-
-Don't tune GOGC/GOMEMLIMIT without measurement. Profile first, tune second, measure results.
-
----
-
-## Summary
-
-**Key takeaways from this chapter:**
-
-- **Go's GC is concurrent**: Most work happens alongside your program
-
-- **Tricolor marking identifies live objects**: White (garbage), gray (pending), black (live)
-
-- **STW pauses are brief**: Typically under 1ms
-
-- **GOGC controls frequency**: Higher = less frequent, more memory; lower = opposite
-
-- **GOMEMLIMIT prevents OOM**: Soft limit triggers aggressive GC near threshold
-
-- **Reduce allocations**: Fewer allocations mean less GC work
-
-- **Reuse objects with sync.Pool**: Avoids repeated allocation/deallocation
-
-- **Minimize pointer density**: Fewer pointers = less tracing work
-
-- **Stack vs heap**: Escape analysis determines; stack is cheaper
-
----
-
-## Interview Questions
-
-1. Explain Go's tricolor mark-and-sweep algorithm. What do the three colors represent?
-
-2. What are the main phases of Go's garbage collection cycle? Which are stop-the-world?
-
-3. How does the GOGC environment variable affect garbage collection behavior? What are the trade-offs of different values?
-
-4. Explain the purpose of GOMEMLIMIT introduced in Go 1.19. When would you use it?
-
-5. What is a "write barrier" and why does Go's GC need one?
-
-6. Describe the difference between stack allocation and heap allocation. How does escape analysis determine which is used?
-
-7. Why might calling `runtime.GC()` explicitly hurt performance rather than help?
-
-8. How does sync.Pool help reduce GC pressure? What happens to pooled objects during GC?
-
-9. A service's memory usage keeps growing even though pprof shows no obvious leaks. What GC-related causes would you investigate?
-
-10. Explain the trade-off between GC pause time and GC CPU overhead.
-
-11. How would you diagnose excessive GC overhead in a production service?
-
-12. What's the relationship between pointer density in data structures and GC performance?
-
-13. Why is pre-allocating slice capacity better than growing slices incrementally?
-
-14. Describe how Go's concurrent GC maintains correctness while the application modifies memory.
-
-15. How does containerization (Docker/Kubernetes) affect GC tuning decisions?
+- **What kind of garbage collector does Go have?** Concurrent, tri-color, mark and sweep; non-moving and non-generational.
+- **Explain tri-color marking.** White is unseen, grey is found but not scanned, black is scanned. Scan grey objects until none remain; white objects are garbage.
+- **Why does Go need a write barrier?** So your code can't hide a white object behind a black one while marking runs concurrently.
+- **Where does GC latency really come from?** Mostly mark assists and CPU contention during marking, not the stop-the-world pauses.
+- **What does `GOGC` control?** How much the heap may grow past the live data before the next cycle. 100 means about double.
+- **What is `GOMEMLIMIT`, and why is it soft?** A memory target that makes the GC work harder as it's approached. It's soft so a program over the limit doesn't thrash.
+- **How should you configure the GC in a container?** Set `GOMEMLIMIT` to 80–90% of the memory limit, then tune `GOGC` for CPU.
+- **What is Green Tea?** The default collector since Go 1.26: same algorithm, but it marks small objects span by span for better memory locality, cutting GC CPU by 10–40% in GC-heavy programs.

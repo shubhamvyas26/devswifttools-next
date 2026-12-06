@@ -47,6 +47,8 @@
   title: Memory and garbage collection
   lessons:
     - garbage-collector
+    - allocator-internals
+    - stack-internals
 - id: backend
   title: Networking and backend
   lessons:
