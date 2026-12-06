@@ -21,6 +21,7 @@
     - file-storage
     - video-streaming
     - ride-hailing
+    - search-autocomplete
 - id: scenarios
   title: Scenarios
   lessons:
