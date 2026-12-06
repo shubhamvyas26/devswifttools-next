@@ -1,0 +1,13 @@
+sequenceDiagram
+    participant O as Orchestrator
+    participant DB as Saga store
+    participant P as Payment service
+    O->>DB: saga 77: step charge_card STARTED
+    O->>P: charge ₹5,000 (idempotency key saga-77-charge)
+    P-->>O: charged
+    Note over O: Orchestrator crashes before saving the result
+    Note over O: A new instance picks up unfinished sagas
+    O->>DB: load saga 77: charge_card STARTED
+    O->>P: charge again, same key saga-77-charge
+    P-->>O: already charged, here is the original result
+    O->>DB: charge_card DONE, next step book_shipment
