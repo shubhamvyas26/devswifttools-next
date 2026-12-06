@@ -55,6 +55,7 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
+	"strconv"
 	"strings"
 )
 
@@ -74,7 +75,8 @@ func Parse(h string) (Context, error) {
 	if m == nil || m[1] == "ff" || strings.Trim(m[2], "0") == "" || strings.Trim(m[3], "0") == "" {
 		return Context{}, ErrInvalid // malformed, reserved version, or an all-zero id
 	}
-	return Context{TraceID: m[2], SpanID: m[3], Sampled: m[4][1]&1 == 1}, nil
+	flags, _ := strconv.ParseUint(m[4], 16, 8)
+	return Context{TraceID: m[2], SpanID: m[3], Sampled: flags&1 == 1}, nil
 }
 
 // Child is the header to send downstream: same trace, our span as the parent.
@@ -98,6 +100,9 @@ func main() {
 	}
 	if c, _ := Parse("00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-00"); c.Sampled {
 		panic("flag 00 is not sampled")
+	}
+	if c, _ := Parse("00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-0b"); !c.Sampled {
+		panic("0b has the sampled bit set")
 	}
 	for _, bad := range []string{
 		"",
@@ -152,6 +157,9 @@ class Main {
         if (TraceContext.parse("00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-00").orElseThrow().sampled()) {
             throw new RuntimeException("flag 00 is not sampled");
         }
+        if (!TraceContext.parse("00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-0b").orElseThrow().sampled()) {
+            throw new RuntimeException("0b has the sampled bit set");
+        }
         for (String bad : List.of(
                 "",
                 "00-4BF92F3577B34DA6A3CE929D0E0E4736-00f067aa0ba902b7-01",
@@ -199,6 +207,7 @@ ctx = parse("00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01")
 assert ctx == ("4bf92f3577b34da6a3ce929d0e0e4736", "00f067aa0ba902b7", True)
 assert ctx.child("b7ad6b7169203331") == "00-4bf92f3577b34da6a3ce929d0e0e4736-b7ad6b7169203331-01"
 assert not parse("00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-00").sampled
+assert parse("00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-0b").sampled
 for bad in [
     "",
     "00-4BF92F3577B34DA6A3CE929D0E0E4736-00f067aa0ba902b7-01",
@@ -232,6 +241,7 @@ const ctx = parse('00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01');
 if (ctx.traceId !== '4bf92f3577b34da6a3ce929d0e0e4736' || !ctx.sampled) throw new Error('parse');
 if (child(ctx, 'b7ad6b7169203331') !== '00-4bf92f3577b34da6a3ce929d0e0e4736-b7ad6b7169203331-01') throw new Error('child');
 if (parse('00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-00').sampled) throw new Error('flag 00 is not sampled');
+if (!parse('00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-0b').sampled) throw new Error('0b is sampled');
 for (const bad of [
   '',
   '00-4BF92F3577B34DA6A3CE929D0E0E4736-00f067aa0ba902b7-01',
