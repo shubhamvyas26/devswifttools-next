@@ -29,6 +29,12 @@
     - longest-substring-without-repeating-characters
     - longest-repeating-character-replacement
     - minimum-window-substring
+- id: stack
+  title: Stack
+  lessons:
+    - valid-parentheses
+    - min-stack
+    - daily-temperatures
 - id: patterns
   title: Patterns
   lessons:
