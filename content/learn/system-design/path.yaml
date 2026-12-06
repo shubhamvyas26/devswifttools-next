@@ -19,6 +19,7 @@
     - news-feed
     - chat-system
     - file-storage
+    - video-streaming
 - id: scenarios
   title: Scenarios
   lessons:
