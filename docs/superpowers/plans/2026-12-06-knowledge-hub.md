@@ -11,7 +11,7 @@
 **Spec:** `docs/superpowers/specs/2026-12-06-knowledge-hub-design.md`
 
 ## Global Constraints
-- Do not shorten posts or drop code/technical detail in rewrites.
+- Do not cut technical depth from prose. Code: keep only teaching snippets (≈10–30 lines); kept examples become `code-tabs` in Go, Java, Python, JavaScript; SQL/bash/YAML/config stay single.
 - No `/blogs/...` URL changes; folder names stay as they are.
 - Prep engine code and `content/interview` stay in the repo (`prebuild` still runs `prep:check`).
 - Mermaid is never shipped to the browser; diagrams are committed SVGs.
@@ -71,7 +71,8 @@
 
 **Interfaces:**
 - Produces: `fixText(md: string): string` (exported) — strips emoji from headings and prose outside fenced/inline code; normalises frontmatter keys to `title, description, date, readtime, tags`.
-- Produces: `score(md: string): { phrases: number; ascii: number; noAlt: number; total: number }`.
+- Produces: `score(md: string): { phrases: number; ascii: number; noAlt: number; codeHeavy: number; total: number }` — `codeHeavy` = 1 when code lines exceed prose lines.
+- Produces: `parseTabs(src: string): { language: string; code: string }[]` in `src/lib/code-tabs.ts` — JSON array (legacy) or nested ``` fences; renderer uses it for `code-tabs` blocks.
 - CLI: `node scripts/blog-lint.mjs --fix` rewrites files with `fixText`; `node scripts/blog-lint.mjs --report` writes `total<TAB>path`, worst first, to `docs/blog-queue.tsv`.
 
 - [ ] Step 1: write `docs/blog-style.md` (≤1 page): voice, heading pattern, callout syntax, frontmatter, diagram rule (Mermaid `.mmd` → SVG, never ASCII), banned phrases in a fenced `banned` block (e.g. "Let's dive in", "In conclusion", "In today's fast-paced", "delve", "game-changer", "It's worth noting", "Whether you're", "seamless", "robust"). The script reads that block.
@@ -90,7 +91,7 @@
 ### Task 6..N: Rewrite batches (one task per topic: HLD, LLD, database, then the rest)
 **Files:** posts in that topic listed in `docs/blog-queue.tsv` with `total > 0`; new `.mmd`/`.svg` for replaced ASCII diagrams.
 
-- [ ] Step 1: for each queued post: rewrite prose to `docs/blog-style.md`; keep every heading's substance, all code blocks unchanged, word count within ±10% (`wc -w` before/after).
+- [ ] Step 1: for each queued post: rewrite prose to `docs/blog-style.md`; keep every heading's substance, prose word count within ±10% (`wc -w` outside fences); trim code to teaching snippets and convert each to a `code-tabs` block (Go, Java, Python, JavaScript).
 - [ ] Step 2: replace each ASCII diagram with a `.mmd` + rendered `.svg` and an image with alt text.
 - [ ] Step 3: `node scripts/blog-lint.mjs --report` shows the topic's posts at `total 0` (or listed exceptions). Dev server renders each changed post.
 - [ ] Step 4: commit `content(<topic>): rewrite to house style`. Stop and report token use after each topic.

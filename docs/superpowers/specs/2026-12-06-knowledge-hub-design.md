@@ -3,7 +3,7 @@
 ## Why
 The interview-prep engine moves to PrepKiln (paid product). DevSwiftTools keeps the free
 Knowledge Hub (184 detailed posts in `data/blogs/`). The posts are inconsistent, diagrams
-are off, and many read as AI-written. Length is intentional and must not shrink.
+are off, many read as AI-written, and they carry too much code. Length is intentional and must not shrink.
 Token budget is tight: spend model effort only where a script can't do the job.
 
 ## Goals
@@ -11,13 +11,14 @@ Token budget is tight: spend model effort only where a script can't do the job.
 2. Blog list, category and article pages restyled to the site's `dst` look.
 3. Every post follows one house style; diagrams are consistent and work in light/dark.
 4. AI-sounding posts rewritten in a human voice, same depth.
+5. Code only where it teaches; kept examples shown in Go, Java, Python, JavaScript tabs (user pick A, 2026-12-06). SQL/bash/YAML/config stay single. Language-specific series keep their language as first tab.
 
 ## Non-goals
 - Shortening posts, adding new posts, changing URLs of existing posts.
 - Deleting the prep engine code (it stays in the repo; PrepKiln reuses it).
 
 ## Anti-goals
-- Posts that lose technical detail or code in the rewrite.
+- Posts that lose technical depth in the prose. (Trimming boilerplate code is wanted.)
 - Breaking existing `/blogs/...` URLs (SEO).
 
 ## Approach (picked: A)
