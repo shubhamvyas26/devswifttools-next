@@ -67,126 +67,54 @@ Let me show you the worker pool we built after that incident. It's been running 
 
 ### The Core Structure
 
-```go
-type WorkerPool struct {
-    workers    int
-    taskQueue  chan Task
-    resultChan chan Result
-    wg         sync.WaitGroup
-    ctx        context.Context
-    cancel     context.CancelFunc
-
-    // Metrics for observability
-    metrics    *PoolMetrics
-}
-
-type PoolMetrics struct {
-    tasksProcessed  atomic.Int64
-    tasksFailed     atomic.Int64
-    activeWorkers   atomic.Int32
-    queueDepth      atomic.Int32
-}
-```
-
-**Why these specific fields?**
-
-- `workers`: Fixed count prevents unbounded growth
-- `taskQueue`: Bounded channel provides backpressure
-- `ctx/cancel`: Enables graceful shutdown
-- `metrics`: You can't debug what you can't measure
-
-### Starting the Pool
+A fixed number of goroutines read from one bounded channel. That's the whole idea; everything else is metrics and shutdown.
 
 ```go
-func NewWorkerPool(workers, queueSize int) *WorkerPool {
-    ctx, cancel := context.WithCancel(context.Background())
+type Pool struct {
+    tasks chan Task      // bounded: this is the backpressure
+    wg    sync.WaitGroup
+    ctx   context.Context
+}
 
-    p := &WorkerPool{
-        workers:    workers,
-        taskQueue:  make(chan Task, queueSize),
-        resultChan: make(chan Result, queueSize),
-        ctx:        ctx,
-        cancel:     cancel,
-        metrics:    &PoolMetrics{},
-    }
-
+func NewPool(workers, queue int) *Pool {
+    p := &Pool{tasks: make(chan Task, queue), ctx: context.Background()}
     for i := 0; i < workers; i++ {
         p.wg.Add(1)
-        go p.worker(i)
+        go func() {
+            defer p.wg.Done()
+            for task := range p.tasks { // exits when tasks is closed
+                task.Run(p.ctx)
+            }
+        }()
     }
-
     return p
 }
-
-func (p *WorkerPool) worker(id int) {
-    defer p.wg.Done()
-
-    for {
-        select {
-        case task, ok := <-p.taskQueue:
-            if !ok {
-                return  // Channel closed, shutdown
-            }
-
-            p.metrics.activeWorkers.Add(1)
-            p.metrics.queueDepth.Add(-1)
-
-            result := p.processTask(task)
-
-            p.metrics.activeWorkers.Add(-1)
-
-            if result.Err != nil {
-                p.metrics.tasksFailed.Add(1)
-            } else {
-                p.metrics.tasksProcessed.Add(1)
-            }
-
-            // Non-blocking send to result channel
-            select {
-            case p.resultChan <- result:
-            default:
-                // Result channel full, log and continue
-            }
-
-        case <-p.ctx.Done():
-            return
-        }
-    }
-}
 ```
+
+- **Fixed worker count:** goroutines can't grow with traffic.
+- **Bounded channel:** when it's full, callers find out immediately (next section).
+- **`range` over the channel:** closing the channel is the shutdown signal.
+
+In production we also keep atomic counters for processed, failed, active workers and queue depth, and export them as metrics. You can't debug what you can't measure.
 
 ![Worker Sequence](/diagrams/system-design-part3/02-worker-sequence.svg)
 
 ### Submitting Tasks with Backpressure
 
-Here's the critical part that prevents overload:
+Here's the critical part that prevents overload. A `select` with a `default` case never blocks:
 
 ```go
-func (p *WorkerPool) Submit(ctx context.Context, task Task) error {
+func (p *Pool) TrySubmit(t Task) error {
     select {
-    case p.taskQueue <- task:
-        p.metrics.queueDepth.Add(1)
-        return nil
-
-    case <-ctx.Done():
-        return ctx.Err()
-
-    case <-p.ctx.Done():
-        return ErrPoolShutdown
-    }
-}
-
-// Non-blocking variant for APIs that need immediate response
-func (p *WorkerPool) TrySubmit(task Task) error {
-    select {
-    case p.taskQueue <- task:
-        p.metrics.queueDepth.Add(1)
+    case p.tasks <- t:
         return nil
     default:
-        return ErrQueueFull  // Caller should return 503
+        return ErrQueueFull // the HTTP handler turns this into 503 + Retry-After
     }
 }
 ```
+
+For background jobs that can wait, a blocking variant adds `case <-ctx.Done(): return ctx.Err()` instead of `default`, so the caller waits for space but still respects its deadline.
 
 **The key insight:** When the queue is full, `TrySubmit` returns immediately with `ErrQueueFull`. The HTTP handler converts this to a 503 with `Retry-After` header. The client backs off. The system stays healthy.
 
@@ -312,29 +240,11 @@ func backoff(attempt int) time.Duration {
 
 ### Detecting Leaks in Tests
 
-We now run this in every test:
+We now run this in every test package, using Uber's `goleak`. It fails the test run if any goroutine started by the tests is still running at the end, and prints its stack:
 
 ```go
 func TestMain(m *testing.M) {
     goleak.VerifyTestMain(m)
-}
-
-// Or manually:
-func TestNoLeaks(t *testing.T) {
-    before := runtime.NumGoroutine()
-
-    // Run your code
-    doSomething()
-
-    // Give goroutines time to clean up
-    time.Sleep(100 * time.Millisecond)
-
-    after := runtime.NumGoroutine()
-    if after > before+1 {  // Allow small variance
-        buf := make([]byte, 1024*1024)
-        n := runtime.Stack(buf, true)
-        t.Fatalf("Goroutine leak: %d -> %d\n%s", before, after, buf[:n])
-    }
 }
 ```
 
@@ -474,35 +384,19 @@ Context is Go's mechanism for cancellation, deadlines, and request-scoped values
 
 ### Pattern 1: Timeout for External Calls
 
-Every external call needs a timeout. Period.
+Every external call needs a timeout. Wrap the caller's context, always `defer cancel()`, and build the request with that context so the HTTP client aborts when time runs out:
 
 ```go
-func (c *Client) FetchUser(ctx context.Context, id string) (*User, error) {
-    // Add timeout if caller didn't provide one
-    ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
-    defer cancel()  // Always cancel to release resources
+ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+defer cancel() // releases the timer even when the call finishes early
 
-    req, err := http.NewRequestWithContext(ctx, "GET",
-        c.baseURL+"/users/"+id, nil)
-    if err != nil {
-        return nil, err
-    }
-
-    resp, err := c.httpClient.Do(req)
-    if err != nil {
-        if ctx.Err() == context.DeadlineExceeded {
-            return nil, ErrTimeout  // More specific error
-        }
-        return nil, err
-    }
-    defer resp.Body.Close()
-
-    var user User
-    if err := json.NewDecoder(resp.Body).Decode(&user); err != nil {
-        return nil, err
-    }
-
-    return &user, nil
+req, err := http.NewRequestWithContext(ctx, "GET", c.baseURL+"/users/"+id, nil)
+if err != nil {
+    return nil, err
+}
+resp, err := c.http.Do(req)
+if errors.Is(err, context.DeadlineExceeded) {
+    return nil, ErrTimeout // a specific error the caller can act on
 }
 ```
 
@@ -510,39 +404,16 @@ func (c *Client) FetchUser(ctx context.Context, id string) (*User, error) {
 
 ### Pattern 2: First Error Cancels All
 
-When fetching multiple resources, fail fast:
+When fetching multiple resources, fail fast. `errgroup.WithContext` cancels the shared context as soon as one goroutine returns an error, so the other calls stop instead of finishing work nobody will use:
 
 ```go
-func (s *Service) GetDashboard(ctx context.Context, userID string) (*Dashboard, error) {
-    g, ctx := errgroup.WithContext(ctx)
-
-    var user *User
-    var orders []*Order
-    var recommendations []*Product
-
-    g.Go(func() error {
-        var err error
-        user, err = s.users.Get(ctx, userID)
-        return err
-    })
-
-    g.Go(func() error {
-        var err error
-        orders, err = s.orders.Recent(ctx, userID, 10)
-        return err
-    })
-
-    g.Go(func() error {
-        var err error
-        recommendations, err = s.recommender.ForUser(ctx, userID)
-        return err  // If this fails, cancel the others
-    })
-
-    if err := g.Wait(); err != nil {
-        return nil, err
-    }
-
-    return &Dashboard{user, orders, recommendations}, nil
+g, ctx := errgroup.WithContext(ctx)
+var user *User
+var orders []*Order
+g.Go(func() (err error) { user, err = s.users.Get(ctx, userID); return })
+g.Go(func() (err error) { orders, err = s.orders.Recent(ctx, userID, 10); return })
+if err := g.Wait(); err != nil {
+    return nil, err // first error wins; the other call saw ctx cancelled
 }
 ```
 
@@ -598,53 +469,24 @@ At 100,000 requests per second, small inefficiencies become catastrophic:
 
 #### 1. Slice Growth
 
-```go
-// Bad: Multiple allocations as slice grows
-func collectIDs(users []*User) []string {
-    var ids []string  // Starts at cap 0
-    for _, u := range users {
-        ids = append(ids, u.ID)  // Reallocates at 0, 1, 2, 4, 8, 16...
-    }
-    return ids
-}
+`append` on an empty slice reallocates and copies at capacity 1, 2, 4, 8, 16… If you know the final length, allocate once:
 
-// Good: Single allocation
-func collectIDs(users []*User) []string {
-    ids := make([]string, 0, len(users))  // Pre-allocate
-    for _, u := range users {
-        ids = append(ids, u.ID)  // No reallocation
-    }
-    return ids
+```go
+ids := make([]string, 0, len(users)) // one allocation instead of ~log2(n)
+for _, u := range users {
+    ids = append(ids, u.ID)
 }
 ```
 
 #### 2. String Concatenation
 
-```go
-// Bad: O(n²) allocations—new string for each +
-func buildQuery(conditions []string) string {
-    query := "SELECT * FROM users WHERE "
-    for i, cond := range conditions {
-        if i > 0 {
-            query += " AND "
-        }
-        query += cond
-    }
-    return query
-}
+`s += part` in a loop creates a new string every time, copying everything so far: O(n²) bytes copied. `strings.Builder` grows one buffer:
 
-// Good: O(1) allocations
-func buildQuery(conditions []string) string {
-    var b strings.Builder
-    b.WriteString("SELECT * FROM users WHERE ")
-    for i, cond := range conditions {
-        if i > 0 {
-            b.WriteString(" AND ")
-        }
-        b.WriteString(cond)
-    }
-    return b.String()
-}
+```go
+var b strings.Builder
+b.WriteString("SELECT * FROM users WHERE ")
+b.WriteString(strings.Join(conditions, " AND "))
+query := b.String()
 ```
 
 #### 3. Object Pooling for Hot Paths
@@ -730,35 +572,7 @@ Everyone assumes RWMutex is always better for read-heavy workloads. Our benchmar
 - Atomic: Single values (counters, flags)
 - Channel: Coordination between goroutines
 
-```go
-// Cache with slow operations → RWMutex
-type Cache struct {
-    mu   sync.RWMutex
-    data map[string]*CachedItem
-}
-
-func (c *Cache) Get(key string) *CachedItem {
-    c.mu.RLock()
-    defer c.mu.RUnlock()
-    return c.data[key]
-}
-
-// Counter → Atomic (no lock needed)
-type Counter struct {
-    value atomic.Int64
-}
-
-func (c *Counter) Increment() int64 {
-    return c.value.Add(1)
-}
-
-// Rate limiter (read + write every call) → Mutex
-type RateLimiter struct {
-    mu     sync.Mutex
-    tokens int
-    last   time.Time
-}
-```
+In practice: a cache whose reads do real work gets `sync.RWMutex`, a request counter gets `atomic.Int64`, and a rate limiter, which reads and writes on every call, gets a plain `sync.Mutex`.
 
 ---
 
@@ -823,38 +637,22 @@ func handleSearch(w http.ResponseWriter, r *http.Request) {
 }
 ```
 
-**Defense in depth:**
+**Defense in depth:** cap the input, then cap concurrency across all requests with a semaphore (a buffered channel):
 
 ```go
-const maxSearchTerms = 10
-const maxConcurrentSearches = 100
+var searchSem = make(chan struct{}, 100) // at most 100 searches in flight, server-wide
 
-var searchSem = make(chan struct{}, maxConcurrentSearches)
-
-func handleSearch(w http.ResponseWriter, r *http.Request) {
-    terms := r.URL.Query()["q"]
-
-    // Limit 1: Cap input size
-    if len(terms) > maxSearchTerms {
-        http.Error(w, "Too many search terms", http.StatusBadRequest)
+if len(terms) > 10 {
+    http.Error(w, "too many search terms", http.StatusBadRequest)
+    return
+}
+for _, term := range terms {
+    select {
+    case searchSem <- struct{}{}:
+        go func(t string) { defer func() { <-searchSem }(); searchIndex(t, results) }(term)
+    case <-r.Context().Done(): // client gave up: stop starting work
         return
     }
-
-    results := make(chan string, len(terms))
-
-    for _, term := range terms {
-        // Limit 2: Global concurrency cap
-        select {
-        case searchSem <- struct{}{}:
-            go func(t string) {
-                defer func() { <-searchSem }()
-                searchIndex(t, results)
-            }(term)
-        case <-r.Context().Done():
-            return
-        }
-    }
-    // ...
 }
 ```
 
@@ -871,27 +669,12 @@ func (s *Service) ProcessEvents(events <-chan Event) {
 }
 ```
 
-**Defense:**
+**Defense:** give each event a processing timeout on the consumer side, and never let the producer block. When the buffer is full, drop the event and count it, so you see the overload in metrics instead of as a hung service:
 
 ```go
-func (s *Service) ProcessEvents(events <-chan Event) {
-    // Timeout prevents indefinite blocking
-    for {
-        select {
-        case event := <-events:
-            ctx, cancel := context.WithTimeout(context.Background(), time.Second)
-            s.processEvent(ctx, event)
-            cancel()
-        case <-s.shutdown:
-            return
-        }
-    }
-}
-
-// Producer side: Non-blocking with metrics
-func (s *Service) Emit(event Event) error {
+func (s *Service) Emit(ev Event) error {
     select {
-    case s.events <- event:
+    case s.events <- ev:
         return nil
     default:
         s.metrics.droppedEvents.Inc()
@@ -923,23 +706,7 @@ func (c *SecretCache) Get(key string) (string, bool) {
 
 An attacker can determine which keys are cached by measuring response times.
 
-**Mitigation:**
-
-```go
-func (c *SecretCache) Get(key string) (string, bool) {
-    c.mu.RLock()
-    val, ok := c.cache[key]
-    c.mu.RUnlock()
-
-    if ok {
-        // Add jitter to mask timing
-        time.Sleep(time.Duration(rand.Intn(1000)) * time.Microsecond)
-        return val, true
-    }
-
-    // ... fetch and cache
-}
-```
+**Mitigation:** random sleeps only add noise; with enough requests an attacker averages it away. Better options: don't make a secret's existence observable through a shared cache at all (scope cache keys per tenant or user), rate-limit lookups so timing can't be sampled thousands of times, and for secret comparisons use constant-time functions such as `subtle.ConstantTimeCompare`.
 
 ---
 
