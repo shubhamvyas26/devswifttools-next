@@ -1,716 +1,201 @@
 ---
-title: 'Go Generics - Write Once, Use With Any Type'
+title: Generics in Go
 summary: >-
-  Master Go generics from the ground up. Learn type parameters, constraints, and
-  when generics actually make sense for your code.
-status: draft
+  Type parameters let one function or type work for many types without giving
+  up type checking. Constraints, generic types, the iterator helpers in the
+  standard library, what changed up to Go 1.27, and when not to bother.
+status: published
 updated: '2026-12-06'
 level: intermediate
 ---
 
-# Go Generics - Write Once, Use With Any Type
+# Generics in Go
 
----
+Before Go 1.18, writing "find the largest value in a slice" for both `[]int` and `[]float64` meant one of three bad options. You wrote it twice. You took `[]any`, lost type checking and converted at every call site. Or you generated code. Every Go codebase had a `utils` package full of near-identical functions like `ContainsString`, `ContainsInt` and `ContainsInt64`.
 
-## Introduction
+Generics fix that one problem: the same logic for different types, with the compiler still checking everything. They're not meant to replace interfaces, and most Go code still doesn't need them.
 
-You write a function to find the maximum value in a slice of integers. It works perfectly. The next week, you need the same logic for floats. You copy, paste, and change `int` to `float64`. A month later, strings. Copy, paste again.
-
-Now you have three nearly identical functions. A bug lurks in one version the fix you applied to the int version never made it to the others. Duplicated code is a maintenance nightmare waiting to happen.
-
-This is the problem generics solve. One function. Any type. Zero duplication.
-
-**Why generics matter in real Go systems:**
-
-- **Data structures**: Stacks, queues, trees that work with any element type
-- **Utility functions**: Map, filter, reduce operations across different collections
-- **Type-safe containers**: Caches, pools, registries without `interface{}` casts
-- **Algorithm libraries**: Sorting, searching, transforming for multiple types
-
-Before Go 1.18, developers chose between code duplication and type safety. Generics eliminate that false choice.
-
----
-
-## Core Concepts
-
-![Go blog diagram 1](/diagrams/go-blogs/generics/diagram-01.svg)
-
-### Life Before Generics
-
-Pre-1.18 Go developers had two options for type-flexible code:
-
-**Option 1: The `interface{}` approach**
-```go
-func Max(a, b interface{}) interface{} {
-    // How do you compare interface{} values?
-    // Type assertions everywhere, panics at runtime
-    switch av := a.(type) {
-    case int:
-        if bv, ok := b.(int); ok {
-            if av > bv {
-                return av
-            }
-            return bv
-        }
-    // ... repeat for every type ...
-    }
-    return nil
-}
-```
-
-Problems:
-- No compile-time type safety
-- Runtime panics on type mismatches
-- Verbose, error-prone code
-- Performance overhead from type assertions
-
-**Option 2: Code generation**
-```go
-//go:generate genny -in=max.go -out=max_int.go gen "T=int"
-//go:generate genny -in=max.go -out=max_float64.go gen "T=float64"
-```
-
-Problems:
-- Complex build process
-- Bloated binaries
-- Harder to maintain
-- External tooling required
-
-### The Generic Solution
-
-![Go blog diagram 2](/diagrams/go-blogs/generics/diagram-02.svg)
-
-Generics let you write type-parameterized code that the compiler specializes for each type used:
+## A first generic function
 
 ```go
-func Max[T int | float64 | string](a, b T) T {
-    if a > b {
-        return a
-    }
-    return b
+func Max[T cmp.Ordered](a, b T) T {
+	if a > b {
+		return a
+	}
+	return b
 }
 
-// Usage:
-maxInt := Max(10, 20)           // Compiler infers T = int
-maxFloat := Max(3.14, 2.71)     // Compiler infers T = float64
-maxString := Max("abc", "xyz")  // Compiler infers T = string
+Max(3, 7)           // 7, T is int
+Max("apple", "fig") // "fig", T is string
+Max[float64](2, 2.5) // T given explicitly
 ```
 
-**Benefits:**
-- Type safety at compile time
-- No runtime overhead (types resolved at compile time)
-- Single implementation for multiple types
-- Clear, readable code
+`[T cmp.Ordered]` is the type parameter list. `T` is a placeholder for a type, and `cmp.Ordered` is its constraint: the set of types `T` is allowed to be. Inside the function you can only do what the constraint allows. `cmp.Ordered` covers integers, floats and strings, which all support `>`, so `a > b` compiles.
 
----
+You rarely write `[int]` at the call site. The compiler infers `T` from the arguments. You only spell it out when there's nothing to infer from, as with `Max[float64](2, 2.5)`, where the untyped constants would otherwise make `T` an `int`.
 
-## Detailed Explanation: Type Parameters
+## Constraints are interfaces
 
-### Anatomy of a Generic Function
+A constraint is an ordinary interface, used in a type parameter list. Besides methods, it can list types:
 
 ```go
-func FunctionName[TypeParam Constraint](regularParams) ReturnType {
-    // function body
-}
-```
-
-- **Square brackets `[]`**: Contain type parameters
-- **Type parameter**: A placeholder for a concrete type (commonly `T`, `K`, `V`)
-- **Constraint**: Specifies what types are allowed
-
-### Your First Generic Function
-
-```go
-// Filename: first_generic.go
-package main
-
-import "fmt"
-
-// Max returns the larger of two ordered values.
-// T is a type parameter constrained to types that support comparison.
-func Max[T int | float64 | string](a, b T) T {
-    if a > b {
-        return a
-    }
-    return b
-}
-
-func main() {
-    // The compiler infers T from the arguments
-    fmt.Println("Max int:", Max(10, 20))
-    fmt.Println("Max float:", Max(3.14, 2.71))
-    fmt.Println("Max string:", Max("apple", "banana"))
-
-    // Explicit type parameter (rarely needed)
-    fmt.Println("Explicit:", Max[int](5, 3))
-}
-```
-
-**Output:**
-```
-Max int: 20
-Max float: 3.14
-Max string: banana
-Explicit: 5
-```
-
-### Understanding Type Inference
-
-Go usually infers type parameters from arguments:
-
-```go
-// These are equivalent:
-result := Max(10, 20)       // T inferred as int
-result := Max[int](10, 20)  // T explicit
-
-// Sometimes explicit is needed:
-var x interface{} = 10
-var y interface{} = 20
-// Max(x, y) won't compile - can't infer T from interface{}
-```
-
----
-
-## Detailed Explanation: Constraints
-
-### What Are Constraints?
-
-A constraint is an interface that specifies what a type parameter must support. The type argument must implement the constraint.
-
-### Built-in Constraints
-
-Go provides several built-in constraints:
-
-```go
-import "golang.org/x/exp/constraints"
-
-// any - allows any type
-func Print[T any](v T) { fmt.Println(v) }
-
-// comparable - types that support == and !=
-func Contains[T comparable](slice []T, target T) bool {
-    for _, v := range slice {
-        if v == target {
-            return true
-        }
-    }
-    return false
-}
-
-// constraints.Ordered - types that support < > <= >=
-func Min[T constraints.Ordered](a, b T) T {
-    if a < b {
-        return a
-    }
-    return b
-}
-
-// constraints.Integer - all integer types
-// constraints.Float - all float types
-// constraints.Signed - signed integers
-// constraints.Unsigned - unsigned integers
-```
-
-### Constraint Reference Table
-
-| Constraint | Description | Example Types |
-|------------|-------------|---------------|
-| `any` | Any type | Everything |
-| `comparable` | Supports `==`, `!=` | int, string, pointers, arrays |
-| `constraints.Ordered` | Supports `<`, `>`, `<=`, `>=` | int, float64, string |
-| `constraints.Integer` | All integer types | int, int8, int16, uint, etc. |
-| `constraints.Float` | All float types | float32, float64 |
-| `constraints.Complex` | Complex numbers | complex64, complex128 |
-
-### Creating Custom Constraints
-
-Define constraints as interfaces with type elements:
-
-```go
-// Filename: custom_constraints.go
-package main
-
-import "fmt"
-
-// Number allows any numeric type
 type Number interface {
-    int | int8 | int16 | int32 | int64 |
-    uint | uint8 | uint16 | uint32 | uint64 |
-    float32 | float64
+	~int | ~int64 | ~float64
 }
 
-// Sum adds all numbers in a slice
-func Sum[T Number](values []T) T {
-    var total T
-    for _, v := range values {
-        total += v
-    }
-    return total
-}
-
-// Stringer constraint using method
-type Stringer interface {
-    String() string
-}
-
-// PrintAll prints items that have a String method
-func PrintAll[T Stringer](items []T) {
-    for _, item := range items {
-        fmt.Println(item.String())
-    }
-}
-
-// Combined constraint: both comparable and has method
-type ComparableStringer interface {
-    comparable
-    String() string
-}
-
-func main() {
-    ints := []int{1, 2, 3, 4, 5}
-    fmt.Println("Sum of ints:", Sum(ints))
-
-    floats := []float64{1.1, 2.2, 3.3}
-    fmt.Println("Sum of floats:", Sum(floats))
+func Sum[T Number](xs []T) T {
+	var total T
+	for _, x := range xs {
+		total += x
+	}
+	return total
 }
 ```
 
-### The Tilde (~) Operator
-
-The `~` operator includes types whose underlying type matches:
+`|` means "any of these". `~int` means "int, or any type whose underlying type is int". The tilde matters more than it looks: with it, `Sum` works on your own types too.
 
 ```go
-type MyInt int
+type Celsius float64
+Sum([]Celsius{1.5, 2}) // 3.5, because Celsius's underlying type is float64
+```
 
-// Without ~: MyInt is NOT allowed
-type IntOnly interface {
-    int
-}
+Without `~`, `Celsius` would be rejected even though it's a `float64` underneath.
 
-// With ~: MyInt IS allowed (its underlying type is int)
-type IntLike interface {
-    ~int
-}
+The constraints you'll use most:
 
-func Double[T IntLike](v T) T {
-    return v * 2
-}
+| Constraint | Allows | Where it lives |
+|---|---|---|
+| `any` | every type; you can only assign, pass and return it | built in |
+| `comparable` | types that support `==` and `!=`, so they can be map keys | built in |
+| `cmp.Ordered` | types that support `<` `>`: integers, floats, strings | `cmp` (Go 1.21) |
+| your own | a union like `Number`, or a set of methods, or both | your package |
 
-func main() {
-    var x MyInt = 5
-    result := Double(x)  // Works! MyInt has underlying type int
-    fmt.Println(result)  // 10
+An interface with a type union, like `Number`, can only be used as a constraint. You can't declare a variable of type `Number`.
+
+A constraint can also refer to the type being constrained. Since Go 1.26, this is allowed:
+
+```go
+type Lesser[T any] interface{ Less(T) bool }
+
+func Smallest[T Lesser[T]](xs []T) T {
+	m := xs[0]
+	for _, x := range xs[1:] {
+		if x.Less(m) {
+			m = x
+		}
+	}
+	return m
 }
 ```
 
----
+`T Lesser[T]` reads "T must have a `Less` method that takes another T". Any type you define with `func (a Version) Less(b Version) bool` now works with `Smallest`.
 
-## Detailed Explanation: Generic Types
+## Generic types
 
-### Generic Structs
-
-Create data structures that work with any type:
+Types take parameters too. A stack that holds one kind of thing:
 
 ```go
-// Filename: generic_stack.go
-package main
-
-import "fmt"
-
-// Stack is a generic LIFO data structure
 type Stack[T any] struct {
-    items []T
+	items []T
 }
 
-// Push adds an item to the top
-func (s *Stack[T]) Push(item T) {
-    s.items = append(s.items, item)
-}
+func (s *Stack[T]) Push(v T) { s.items = append(s.items, v) }
 
-// Pop removes and returns the top item
 func (s *Stack[T]) Pop() (T, bool) {
-    if len(s.items) == 0 {
-        var zero T  // Zero value for type T
-        return zero, false
-    }
-
-    index := len(s.items) - 1
-    item := s.items[index]
-    s.items = s.items[:index]
-    return item, true
-}
-
-// Peek returns the top item without removing
-func (s *Stack[T]) Peek() (T, bool) {
-    if len(s.items) == 0 {
-        var zero T
-        return zero, false
-    }
-    return s.items[len(s.items)-1], true
-}
-
-// Len returns the number of items
-func (s *Stack[T]) Len() int {
-    return len(s.items)
-}
-
-func main() {
-    // Stack of integers
-    intStack := Stack[int]{}
-    intStack.Push(1)
-    intStack.Push(2)
-    intStack.Push(3)
-
-    if val, ok := intStack.Pop(); ok {
-        fmt.Println("Popped:", val)  // 3
-    }
-
-    // Stack of strings
-    stringStack := Stack[string]{}
-    stringStack.Push("hello")
-    stringStack.Push("world")
-
-    if val, ok := stringStack.Peek(); ok {
-        fmt.Println("Peek:", val)  // world
-    }
+	var zero T
+	if len(s.items) == 0 {
+		return zero, false
+	}
+	v := s.items[len(s.items)-1]
+	s.items = s.items[:len(s.items)-1]
+	return v, true
 }
 ```
 
-### Generic Maps and Caches
+`var zero T` is how you get the zero value of an unknown type. A `Stack[int]` and a `Stack[string]` are different types, and the compiler won't let you push a string onto the first.
 
-![Go blog diagram 3](/diagrams/go-blogs/generics/diagram-03.svg)
+Until Go 1.27, a method could only use the type parameters of its type. Now a method can declare its own:
 
 ```go
-// Filename: generic_cache.go
-package main
-
-import (
-    "sync"
-    "time"
-)
-
-// Cache is a generic thread-safe cache
-type Cache[K comparable, V any] struct {
-    mu    sync.RWMutex
-    items map[K]cacheItem[V]
-}
-
-type cacheItem[V any] struct {
-    value     V
-    expiresAt time.Time
-}
-
-// NewCache creates an empty cache
-func NewCache[K comparable, V any]() *Cache[K, V] {
-    return &Cache[K, V]{
-        items: make(map[K]cacheItem[V]),
-    }
-}
-
-// Set adds or updates an item with a TTL
-func (c *Cache[K, V]) Set(key K, value V, ttl time.Duration) {
-    c.mu.Lock()
-    defer c.mu.Unlock()
-
-    c.items[key] = cacheItem[V]{
-        value:     value,
-        expiresAt: time.Now().Add(ttl),
-    }
-}
-
-// Get retrieves an item if not expired
-func (c *Cache[K, V]) Get(key K) (V, bool) {
-    c.mu.RLock()
-    defer c.mu.RUnlock()
-
-    item, exists := c.items[key]
-    if !exists {
-        var zero V
-        return zero, false
-    }
-
-    if time.Now().After(item.expiresAt) {
-        var zero V
-        return zero, false
-    }
-
-    return item.value, true
+func (s *Stack[T]) Map[U any](f func(T) U) []U {
+	out := make([]U, 0, len(s.items))
+	for _, v := range s.items {
+		out = append(out, f(v))
+	}
+	return out
 }
 ```
 
----
+Methods in an interface still can't have type parameters, so a generic method doesn't count towards satisfying an interface.
 
-## Common Patterns
-
-### Pattern 1: Map/Transform
-
-Transform each element of a slice:
+Type aliases can be generic as well, since Go 1.24:
 
 ```go
-// Map applies a function to each element
-func Map[T, U any](slice []T, fn func(T) U) []U {
-    result := make([]U, len(slice))
-    for i, v := range slice {
-        result[i] = fn(v)
-    }
-    return result
-}
-
-// Usage:
-numbers := []int{1, 2, 3, 4, 5}
-squared := Map(numbers, func(n int) int { return n * n })
-// [1, 4, 9, 16, 25]
-
-strings := Map(numbers, func(n int) string { return fmt.Sprintf("%d", n) })
-// ["1", "2", "3", "4", "5"]
+type Set[T comparable] = map[T]struct{}
 ```
 
-### Pattern 2: Filter
+An alias is another name for the same type, so a `Set[string]` is a `map[string]struct{}`, with all the map operations and none of the conversions.
 
-Keep elements matching a predicate:
+## Use the standard library first
+
+Before you write a generic helper, check whether Go already has it. Since 1.21 and 1.23, most of the old `utils` functions are in the standard library:
 
 ```go
-// Filter keeps elements where predicate returns true
-func Filter[T any](slice []T, predicate func(T) bool) []T {
-    result := make([]T, 0)
-    for _, v := range slice {
-        if predicate(v) {
-            result = append(result, v)
-        }
-    }
-    return result
-}
-
-// Usage:
-numbers := []int{1, 2, 3, 4, 5, 6}
-evens := Filter(numbers, func(n int) bool { return n%2 == 0 })
-// [2, 4, 6]
+slices.Contains(names, "go")
+slices.Index(names, "go")
+slices.Sort(nums)
+slices.Max(nums)
+keys := slices.Sorted(maps.Keys(m)) // sorted map keys, Go 1.23
 ```
 
-### Pattern 3: Reduce
-
-Combine all elements into a single value:
+Go 1.23 added iterators: functions you can `range` over, described by `iter.Seq[V]` and `iter.Seq2[K, V]`. `maps.Keys` returns an `iter.Seq`, so the keys stream straight into `slices.Sorted` without an intermediate slice. You write your own the same way:
 
 ```go
-// Reduce combines elements using a function
-func Reduce[T, U any](slice []T, initial U, fn func(U, T) U) U {
-    result := initial
-    for _, v := range slice {
-        result = fn(result, v)
-    }
-    return result
+func Filter[V any](seq iter.Seq[V], keep func(V) bool) iter.Seq[V] {
+	return func(yield func(V) bool) {
+		for v := range seq {
+			if keep(v) && !yield(v) {
+				return
+			}
+		}
+	}
 }
-
-// Usage:
-numbers := []int{1, 2, 3, 4, 5}
-sum := Reduce(numbers, 0, func(acc, n int) int { return acc + n })
-// 15
-
-product := Reduce(numbers, 1, func(acc, n int) int { return acc * n })
-// 120
 ```
 
-### Pattern 4: Keys and Values
+The `!yield(v)` check stops early when the caller `break`s out of their loop. Forget it and your iterator panics when the loop ends early.
 
-Extract keys or values from maps:
+## Passing generic functions around
+
+A generic function has to be instantiated before it's a value, but you rarely write the instantiation yourself. Since Go 1.21 you can pass `Max` where a `func(int, int) int` is expected and the compiler works out `T`. Go 1.27 extends that inference to every place a generic function is assigned or converted to a function type:
 
 ```go
-// Keys returns all keys from a map
-func Keys[K comparable, V any](m map[K]V) []K {
-    keys := make([]K, 0, len(m))
-    for k := range m {
-        keys = append(keys, k)
-    }
-    return keys
-}
-
-// Values returns all values from a map
-func Values[K comparable, V any](m map[K]V) []V {
-    values := make([]V, 0, len(m))
-    for _, v := range m {
-        values = append(values, v)
-    }
-    return values
-}
+var pick func(string, string) string = Max // T inferred as string
 ```
 
----
+## When to reach for generics
 
-![Go blog diagram 4](/diagrams/go-blogs/generics/diagram-04.svg)
+Use them when:
 
-## When to Use Generics
+- The **logic is identical** for every type and only the element type changes: containers, `Map`/`Filter`, caches, `Max`, a set.
+- You'd otherwise use **`any` and type assertions** to fake it, and lose compile-time checks.
 
-### Good Use Cases
+Skip them when:
 
-1. **Data structures**: Lists, trees, stacks, queues
-2. **Collection utilities**: Map, filter, reduce, find
-3. **Type-safe containers**: Caches, pools, registries
-4. **Algorithm libraries**: Sorting, searching
-5. **Result/Option types**: Generic error handling patterns
+- Different types need **different behaviour**. That's an interface: `func Save(w io.Writer)` beats `func Save[W io.Writer](w W)`, which only adds noise.
+- There's **only one type** today. Write the concrete function and make it generic when a second type actually shows up.
+- The type parameter makes the signature **harder to read than the duplication** it removes.
 
-### When to Avoid Generics
+A good test: if every type parameter in a signature could be replaced by an interface without losing anything, use the interface.
 
-1. **Single concrete type**: If you only ever need `int`, just use `int`
-2. **Simple functions**: Don't over-engineer simple code
-3. **When interfaces suffice**: If behavior (methods) matters more than types
-4. **Reading/writing specific types**: IO operations are type-specific
+## How it compiles, briefly
 
-### Decision Framework
+Go doesn't generate a fully separate copy of a function for every type (C++'s approach), and it doesn't erase types (Java's). It groups types by their memory shape: all pointer types share one copy, `int` gets its own, and so on. A hidden dictionary argument supplies the type-specific details. The practical result is that generic code is usually as fast as hand-written code for plain values, but calling methods through a type parameter can cost a little more than calling the concrete type. Measure before rewriting hot paths around this.
 
-```
-Do I need the same logic for multiple types?
-├── No → Use concrete types
-└── Yes → Continue
+## Questions interviewers ask
 
-Do the types share behavior (methods)?
-├── Yes → Consider interfaces first
-└── No → Continue
-
-Do I need compile-time type safety?
-├── Yes → Use generics
-└── No → interface{} might be acceptable
-```
-
----
-
-## Common Mistakes and Misconceptions
-
-### Mistake 1: Overusing Generics
-
-```go
-// OVERKILL: Only one type needed
-func ProcessUsers[T User](users []T) { ... }
-
-// SIMPLER: Just use the concrete type
-func ProcessUsers(users []User) { ... }
-```
-
-### Mistake 2: Wrong Constraint
-
-```go
-// BROKEN: any doesn't support +
-func Sum[T any](a, b T) T {
-    return a + b  // Compile error!
-}
-
-// FIXED: Proper numeric constraint
-func Sum[T constraints.Integer | constraints.Float](a, b T) T {
-    return a + b
-}
-```
-
-### Mistake 3: Confusing Type Parameter Names
-
-```go
-// CONFUSING: What do these mean?
-func Process[A, B, C, D any](...) { ... }
-
-// CLEARER: Conventional or descriptive names
-func Process[K comparable, V any](...) { ... }  // For map-like structures
-func Transform[In, Out any](input In) Out { ... }  // For transformations
-```
-
-### Mistake 4: Forgetting Zero Values
-
-```go
-// PROBLEMATIC: What to return when empty?
-func First[T any](slice []T) T {
-    if len(slice) == 0 {
-        // Can't return nil for non-pointer T!
-    }
-    return slice[0]
-}
-
-// BETTER: Return (value, ok) pattern
-func First[T any](slice []T) (T, bool) {
-    if len(slice) == 0 {
-        var zero T
-        return zero, false
-    }
-    return slice[0], true
-}
-```
-
----
-
-## Performance Considerations
-
-### Compilation
-
-The Go compiler generates specialized code for each type combination used. This means:
-
-- No runtime type assertions (unlike `interface{}`)
-- Type-specific optimizations apply
-- Binary size may increase with many instantiations
-
-### Runtime
-
-```go
-// Generics: Compiled to specialized code
-func Sum[T constraints.Integer](values []T) T { ... }
-Sum([]int{1, 2, 3})  // Uses int-specialized code
-
-// interface{}: Runtime type assertions
-func SumInterface(values []interface{}) interface{} { ... }
-// Slower due to boxing/unboxing
-```
-
-| Approach | Type Safety | Runtime Cost | Memory |
-|----------|-------------|--------------|--------|
-| Generics | Compile-time | Minimal | Normal |
-| interface{} | Runtime | Higher (assertions) | Higher (boxing) |
-| Code generation | Compile-time | Minimal | Higher (code duplication) |
-
----
-
-## Summary
-
-**Key takeaways from this chapter:**
-
-- **Type parameters use square brackets**: `func Name[T Constraint]()`
-
-- **Constraints define allowed types**: Use `any`, `comparable`, or custom interfaces
-
-- **Generics work with structs too**: `type Stack[T any] struct {...}`
-
-- **Type inference reduces verbosity**: Often don't need explicit type arguments
-
-- **The ~ operator includes derived types**: `~int` includes `type MyInt int`
-
-- **Use generics for reusable logic**: Data structures, utilities, transformations
-
-- **Don't overuse**: Concrete types and interfaces are still valuable
-
----
-
-## Interview Questions
-
-1. What problem do generics solve in Go? Why were they added in Go 1.18?
-
-2. Explain the difference between a type parameter and a constraint.
-
-3. What is the `any` constraint and when would you use it versus more specific constraints?
-
-4. Write a generic function that finds the index of an element in a slice. What constraint do you need?
-
-5. Explain the difference between `int` and `~int` in a constraint. When would you use each?
-
-6. How do generics differ from using `interface{}` for type flexibility? What are the trade-offs?
-
-7. Can generic functions have methods? Can generic types?
-
-8. How does the Go compiler handle generics? Are they implemented through type erasure or monomorphization?
-
-9. Write a generic `Result[T]` type that can hold either a value or an error.
-
-10. When would you choose an interface over generics? Give an example.
-
-11. Explain why you can't use `<` operator with the `comparable` constraint.
-
-12. How would you implement a generic set data structure?
-
-13. What happens when you create a zero value for a generic type?
-
-14. Can you have multiple type parameters? How would you constrain them differently?
-
-15. Describe a scenario where generics would make code worse, not better.
+- **What does a constraint do?** It defines which types a type parameter may be, and so which operations the generic code can use on it.
+- **What does `~` mean in `~int`?** Any type whose underlying type is `int`, including named types like `type ID int`.
+- **What's the difference between `any` and `comparable`?** `any` allows every type but no `==`; `comparable` allows only types that support `==`, which is what map keys need.
+- **Can a method have its own type parameters?** Since Go 1.27, yes, on concrete types. Interface methods still can't.
+- **Generics or an interface?** Interface when types behave differently behind the same methods; generics when the same code runs unchanged for many types.
+- **What are `iter.Seq` and range-over-func?** Since Go 1.23, a function of the right shape can be used in a `for range` loop. `iter.Seq[V]` names that shape, and `slices` and `maps` return and accept them.
