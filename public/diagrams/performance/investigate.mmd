@@ -1,0 +1,9 @@
+flowchart TD
+    S[p99 is too slow] --> T[Open a trace of a slow request]
+    T --> W{Where is the time?}
+    W -->|In our code| P[CPU or allocation profile: pprof, async-profiler, py-spy, clinic]
+    W -->|Waiting on the database| D[Slow query log and EXPLAIN ANALYZE]
+    W -->|Waiting on another service| N[Repeat on that service, check its saturation]
+    W -->|Waiting for a pool, lock or thread| Q[Saturation: pool wait time, queue depth, lock contention]
+    W -->|Gaps between spans| G[GC pauses, CPU throttling, network retransmits]
+    P & D & N & Q & G --> F[Fix one thing, load test, compare p50, p99 and throughput]

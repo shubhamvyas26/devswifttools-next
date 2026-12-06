@@ -1,0 +1,6 @@
+stateDiagram-v2
+    [*] --> Closed
+    Closed --> Open: failures pass the threshold
+    Open --> HalfOpen: cool-down timer ends
+    HalfOpen --> Closed: trial requests succeed
+    HalfOpen --> Open: a trial request fails

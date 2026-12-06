@@ -1,0 +1,13 @@
+flowchart LR
+    subgraph Queue: work shared out
+        P1[Producer] --> Q[(resize-images)]
+        Q --> W1[Worker 1]
+        Q --> W2[Worker 2]
+        Q --> W3[Worker 3]
+    end
+    subgraph Topic: every subscriber gets a copy
+        P2[Order service] --> T{{order-placed}}
+        T --> E[Email]
+        T --> A[Analytics]
+        T --> F[Fraud checks]
+    end

@@ -2,30 +2,14 @@ sequenceDiagram
     participant R1 as Request 1
     participant R2 as Request 2
     participant R3 as Request 3
-    participant Singleflight
-    participant Cache
-    participant DB
-
-    Note over Cache: Cache expires!
-
-    R1->>Singleflight: GET product
-    Singleflight->>Singleflight: Acquire lock
-
-    R2->>Singleflight: GET product
-    Singleflight-->>R2: Wait... (someone else is fetching)
-
-    R3->>Singleflight: GET product
-    Singleflight-->>R3: Wait... (someone else is fetching)
-
-    Singleflight->>Cache: GET product
-    Cache-->>Singleflight: MISS
-
-    Singleflight->>DB: SELECT * FROM products
-    DB-->>Singleflight: Data
-
-    Singleflight->>Cache: SET product
-    Singleflight-->>R1: Data
-    Singleflight-->>R2: Data
-    Singleflight-->>R3: Data
-
-    Note over DB: Only 1 query!
+    participant SF as Single-flight group
+    participant DB as Database
+    R1->>SF: load product:123
+    R2->>SF: load product:123
+    R3->>SF: load product:123
+    Note over SF: R1 runs the load, R2 and R3 wait on it
+    SF->>DB: one query
+    DB-->>SF: row
+    SF-->>R1: row
+    SF-->>R2: same row
+    SF-->>R3: same row

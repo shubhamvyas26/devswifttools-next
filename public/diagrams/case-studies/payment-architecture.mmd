@@ -1,0 +1,10 @@
+flowchart TD
+    C[Merchant checkout] -->|POST /payments with Idempotency-Key| G[API gateway]
+    G --> O[Payment orchestrator]
+    O --> I[(Idempotency records)]
+    O --> F[Fraud scoring]
+    O --> PA[Processor adapter: card networks, UPI]
+    O --> L[(Double-entry ledger, PostgreSQL)]
+    O -->|events via outbox| K[[Kafka]]
+    K --> REC[Nightly reconciliation against processor files]
+    REC -->|mismatch| Q[Review queue]

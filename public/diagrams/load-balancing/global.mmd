@@ -1,0 +1,8 @@
+flowchart TD
+    U[User in Mumbai] --> DNS{GeoDNS or anycast}
+    DNS -->|nearest healthy region| AP[Mumbai region load balancer]
+    DNS -.->|if Mumbai fails its health checks| SG[Singapore region load balancer]
+    AP --> L4[Layer 4: spreads TCP connections]
+    L4 --> L7[Layer 7 proxies: TLS, routing by path and header, retries]
+    L7 --> A[Orders service instances]
+    L7 --> B[Search service instances]

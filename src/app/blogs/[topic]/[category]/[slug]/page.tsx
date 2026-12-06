@@ -1,4 +1,7 @@
-import { getBlogPost, getAllBlogPaths, extractHeadings, formatName } from '@/lib/blog-utils'
+import { getBlogPost, getAllBlogPaths, extractHeadings, getAllBlogs } from '@/lib/blog-utils'
+import { neighbors } from '@/lib/blog-nav'
+import ReadMarker from '@/components/blog/ReadMarker'
+import { label as formatName } from '@/lib/blog-labels'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { PageHead, PageFrame } from '@/components/common/PageHead'
@@ -60,10 +63,12 @@ export default async function BlogPage({ params }: BlogPageProps) {
   const body = post.content.replace(/^\s*#\s+[^\n]*\n/, '')
   const cat = category.split('/').map((part) => formatName(part)).join(' / ')
   const hasToc = headings.filter((h) => h.level === 2).length > 2
+  const { prev, next } = neighbors(getAllBlogs(), topic, category, slug)
 
   return (
     <div className="dst">
       <PageFrame>
+        <div className="post-head">
         <PageHead
           crumbs={[
             { href: '/blogs', label: 'Knowledge Hub' },
@@ -75,15 +80,18 @@ export default async function BlogPage({ params }: BlogPageProps) {
         <p className="meta-line" style={{ marginTop: 18 }}>
           {post.metadata.date && <span>{new Date(post.metadata.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</span>}
           <span>{readingTime} min read</span>
-          {post.metadata.tags?.map((t) => <span key={t}>#{t}</span>)}
+          {post.metadata.tags?.slice(0, 4).map((t) => <span key={t} className="tag">{t}</span>)}
         </p>
+        </div>
 
         <div className={hasToc ? 'read' : 'read solo'} style={{ marginTop: 48 }}>
           {hasToc && <TableOfContents headings={headings} />}
           <article>
             <BlogMarkdownRenderer content={body} topic={topic} category={category} slug={slug} />
-            <nav className="pager" aria-label="Knowledge Hub">
-              <Link href="/blogs">All articles</Link>
+            <ReadMarker path={`/blogs/${topic}/${category}/${slug}`} />
+            <nav className="pager" aria-label="More articles">
+              {prev ? <Link href={prev.href} rel="prev"><small>← Previous</small>{prev.title}</Link> : <Link href="/blogs"><small>←</small>All articles</Link>}
+              {next ? <Link href={next.href} rel="next" className="next"><small>Next →</small>{next.title}</Link> : <Link href="/blogs" className="next"><small>→</small>All articles</Link>}
             </nav>
           </article>
         </div>

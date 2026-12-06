@@ -48,3 +48,5 @@ Thumbs.db
 
 # Environment files
 .env*.local
+# brainstorm mockups and plan workspaces
+.superpowers/

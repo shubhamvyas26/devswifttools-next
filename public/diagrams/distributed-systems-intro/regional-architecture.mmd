@@ -1,0 +1,13 @@
+flowchart TD
+    U[Users worldwide] --> CDN[CDN: static files, TLS, DDoS filtering]
+    CDN -->|nearest region| LB[Regional load balancer]
+    LB --> GW[API gateway: auth, rate limits, routing]
+    GW --> US[User service x3]
+    GW --> PS[Product service x5]
+    GW --> OS[Order service x4]
+    OS --> PAY[Payment service x2]
+    US --> PG[(PostgreSQL primary + replicas)]
+    PS --> ES[(Elasticsearch)]
+    OS -->|order.created| K[[Kafka]]
+    K --> N[Notification service x2]
+    K -.->|replicated| R2[Other regions]

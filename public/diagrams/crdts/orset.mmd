@@ -1,0 +1,9 @@
+sequenceDiagram
+    participant A as Replica A
+    participant B as Replica B
+    Note over A,B: Both hold "eggs" with tag t1
+    A->>A: remove "eggs": tombstone t1
+    B->>B: add "eggs" again: new tag t2
+    A->>B: sync
+    B->>A: sync
+    Note over A,B: t1 is removed but t2 was never seen by the remove, so "eggs" stays (add wins)

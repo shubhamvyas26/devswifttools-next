@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant C as Client
+    participant L as Leader (term 4)
+    participant F1 as Follower 1
+    participant F2 as Follower 2
+    C->>L: SET x = 5
+    L->>L: append at index 8
+    L->>F1: AppendEntries(prev 7 in term 4, entry 8)
+    L->>F2: AppendEntries(prev 7 in term 4, entry 8)
+    F1-->>L: ok, log matches up to 8
+    Note over L: Leader plus F1 is 2 of 3, a majority. Entry 8 is committed
+    L->>L: apply x = 5
+    L-->>C: ok
+    F2-->>L: ok (late, harmless)
+    Note over F1,F2: The next heartbeat carries commit index 8, so followers apply it too

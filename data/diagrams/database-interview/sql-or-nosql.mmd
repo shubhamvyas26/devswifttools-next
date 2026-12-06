@@ -1,0 +1,9 @@
+flowchart TD
+    A{Must several records change together, all or nothing?} -->|yes| SQL[Relational: PostgreSQL, MySQL]
+    A -->|no| B{Do you query across relationships, or run ad-hoc reports?}
+    B -->|yes| SQL
+    B -->|no| C{More writes than one well-sized server can take?}
+    C -->|yes| WC[Wide-column or key-value: Cassandra, DynamoDB]
+    C -->|no| D{Records with very different shapes, read whole by ID?}
+    D -->|yes| DOC[Document store: MongoDB]
+    D -->|no| SQL

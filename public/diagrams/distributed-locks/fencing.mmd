@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant A as Worker A
+    participant L as Lock service
+    participant B as Worker B
+    participant S as Storage
+    A->>L: acquire lock, lease 10 s
+    L-->>A: granted, token 33
+    Note over A: Long GC pause, 15 s
+    Note over L: Lease expires
+    B->>L: acquire lock
+    L-->>B: granted, token 34
+    B->>S: write, token 34
+    S-->>B: ok, highest token seen is 34
+    Note over A: Wakes up, still believes it holds the lock
+    A->>S: write, token 33
+    S-->>A: rejected: 33 is older than 34

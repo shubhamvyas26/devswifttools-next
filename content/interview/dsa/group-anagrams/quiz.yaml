@@ -1,0 +1,21 @@
+- q: In the first approach, why does every word in a family of anagrams end up with the same key?
+  options:
+    - The map compares each new word with the words already sitting in every group
+    - Words with the same first letter are stored under the same key
+    - Sorting the letters of anagrams always gives the same string
+  answer: 2
+  why: "No word is ever compared with another word: each one only computes its own key, which is what makes the approach fast. The first letter isn't enough either: \"tan\" and \"tea\" both start with t but are not anagrams. Sorting throws away only the order of the letters, so \"eat\", \"tea\" and \"ate\" all become \"aet\" and nothing else does."
+- q: "With 10,000 words of 100 letters each, why is the counting key faster to build than the sorted key?"
+  options:
+    - Counting reads each word once, while sorting 100 letters takes about 700 comparisons
+    - Counting skips the letters that appear more than once, so it reads fewer letters per word
+    - The counting key is shorter, so the map has to keep fewer words in each of its groups
+  answer: 0
+  why: "Counting reads every letter, repeated ones included, so nothing is skipped. And the key doesn't change how many words share a group: both approaches produce exactly the same groups. The difference is the work per word: about 100 + 26 steps for the tally against roughly 100 × log₂ 100, about 700, comparisons for a sort."
+- q: In C++ the counting key is built as each count followed by a "#". What goes wrong if the "#" is left out?
+  options:
+    - Nothing changes, because the separator is only there to make the key easier for people to read
+    - "\"abbbbbbbbbbb\" and \"aaaaaaaaaaab\" get the same key"
+    - Words of different lengths could then no longer end up in the same group
+  answer: 1
+  why: "Without a separator, the counts 1 then 11 and the counts 11 then 1 both turn into \"111\", followed by the same zeros, so the two words collide even though they are not anagrams. The first word has one a and eleven b's, the second eleven a's and one b, so grouping them is a wrong answer, not a cosmetic problem. Words of different lengths never belong in the same group anyway, with or without the separator."

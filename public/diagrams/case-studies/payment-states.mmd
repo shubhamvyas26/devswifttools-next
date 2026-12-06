@@ -1,0 +1,10 @@
+stateDiagram-v2
+    [*] --> Created
+    Created --> Rejected: fraud check fails
+    Created --> Authorized: card network approves the hold
+    Created --> Declined: card network declines
+    Authorized --> Captured: goods ship, money is taken
+    Authorized --> Voided: order cancelled before capture
+    Captured --> Settled: funds arrive from the processor
+    Captured --> Refunded: refund issued
+    Settled --> Refunded: refund issued

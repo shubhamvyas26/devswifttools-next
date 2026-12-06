@@ -1,0 +1,5 @@
+flowchart LR
+    A["add 'alice': hashes to bits 2, 9, 13"] --> B["Bit array: bits 2, 5, 9, 11, 13 set"]
+    C["add 'bob': hashes to bits 5, 9, 11"] --> B
+    B --> Q1["check 'carol': bits 2, 7, 11. Bit 7 is 0, so definitely absent"]
+    B --> Q2["check 'dave': bits 5, 11, 13. All set, so maybe present, though it was never added"]

@@ -1,0 +1,8 @@
+flowchart TD
+    S[Three Sentinel processes watch the primary] --> Q{Primary answering?}
+    Q -->|yes| S
+    Q -->|no, for 5 seconds| V{Do 2 of 3 Sentinels agree it is down?}
+    V -->|no| S
+    V -->|yes| P[Promote the most up-to-date replica]
+    P --> R[Point the other replicas at the new primary]
+    R --> C[Clients ask Sentinel for the new address and reconnect]

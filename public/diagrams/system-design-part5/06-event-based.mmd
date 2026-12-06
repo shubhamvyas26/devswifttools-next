@@ -1,20 +1,7 @@
 flowchart LR
-    subgraph Source["Data Source"]
-        DB[(Database)]
-        CDC[CDC/Triggers]
-    end
-
-    subgraph Events["Event Bus"]
-        Kafka[Kafka]
-    end
-
-    subgraph Caches["Cache Layer"]
-        C1[Cache Node 1]
-        C2[Cache Node 2]
-        C3[Cache Node 3]
-    end
-
-    DB --> CDC --> Kafka
-    Kafka --> C1
-    Kafka --> C2
-    Kafka --> C3
+    W[Product service writes price] --> DB[(Database)]
+    DB -->|change data capture| K[Kafka topic: product changes]
+    K --> I1[Invalidator on server 1]
+    K --> I2[Invalidator on server 2]
+    I1 -->|DEL product:123| C[(Redis)]
+    I2 -->|evict local copy| L[In-process cache]

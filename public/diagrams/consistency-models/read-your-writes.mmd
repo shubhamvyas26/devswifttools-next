@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant U as User session
+    participant API as API
+    participant P as Primary
+    participant R as Replica
+    U->>API: update profile
+    API->>P: write
+    P-->>API: ok at log position 1042
+    API-->>U: saved, session remembers 1042
+    U->>API: load profile (carries 1042)
+    API->>R: how far have you applied?
+    R-->>API: position 1038
+    API->>P: replica is behind, read from primary
+    P-->>API: new profile
+    API-->>U: shows the user's own change

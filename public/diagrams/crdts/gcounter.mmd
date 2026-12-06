@@ -1,0 +1,4 @@
+flowchart LR
+    A["Replica A: A=3, B=0  (value 3)"] -->|sends its state| M
+    B["Replica B: A=1, B=2  (value 3)"] -->|sends its state| M
+    M["Merge: per-replica maximum, A=3, B=2"] --> R["Both replicas now hold A=3, B=2  (value 5)"]

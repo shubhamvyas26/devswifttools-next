@@ -1,0 +1,9 @@
+flowchart LR
+    subgraph Majority side
+        A[Node A] --- B[Node B]
+        B --- C[Node C]
+    end
+    subgraph Minority side
+        D[Node D] --- E[Node E]
+    end
+    C -. link down .- D

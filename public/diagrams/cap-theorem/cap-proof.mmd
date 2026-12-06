@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant A as Client A
+    participant S1 as Server 1
+    participant S2 as Server 2
+    participant B as Client B
+    Note over S1,S2: The link between the servers is down. Both hold x = 0
+    A->>S1: write x = 1
+    S1-->>A: ok
+    S1--xS2: replicate x = 1 (lost)
+    B->>S2: read x
+    alt Stay available
+        S2-->>B: 0, stale: not consistent
+    else Stay consistent
+        S2-->>B: error or wait: not available
+    end

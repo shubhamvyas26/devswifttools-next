@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant B as Browser
+    participant R as Resolver
+    participant Root as Root server
+    participant TLD as .com server
+    participant Auth as example.com server
+    B->>R: api.example.com?
+    R->>Root: api.example.com?
+    Root-->>R: ask the .com servers
+    R->>TLD: api.example.com?
+    TLD-->>R: ask ns1.example.com
+    R->>Auth: api.example.com?
+    Auth-->>R: 192.0.2.1, TTL 60 s
+    R-->>B: 192.0.2.1
+    Note over R: The resolver caches each answer for its TTL

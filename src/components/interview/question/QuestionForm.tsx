@@ -107,7 +107,7 @@ export default function QuestionForm() {
       }
 
       toast.success("Question submitted for review!");
-      router.push("/interview/community");
+      router.push("/community/community");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Failed to submit");
       console.error(error);

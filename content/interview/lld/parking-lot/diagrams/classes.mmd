@@ -1,0 +1,48 @@
+classDiagram
+  direction LR
+  class Size {
+    <<enumeration>>
+    SMALL
+    MEDIUM
+    LARGE
+  }
+  class Vehicle {
+    plate
+    size
+  }
+  class Spot {
+    id
+    floor
+    size
+    vehicle
+  }
+  class Ticket {
+    id
+    vehicle
+    spot
+    entryMinute
+  }
+  class FeePolicy {
+    <<interface>>
+    fee(ticket, exitMinute)
+  }
+  class HourlyFee {
+    rates
+    fee(ticket, exitMinute)
+  }
+  class ParkingLot {
+    free spots by size
+    tickets by id
+    park(vehicle, minute)
+    unpark(ticketId, minute)
+    freeCount(size)
+  }
+  ParkingLot o-- Spot : holds many
+  ParkingLot o-- Ticket : holds open
+  ParkingLot --> FeePolicy : asks for the price
+  HourlyFee ..|> FeePolicy
+  Ticket --> Spot
+  Ticket --> Vehicle
+  Spot --> Size
+  Vehicle --> Size
+  Spot --> Vehicle

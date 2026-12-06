@@ -1,0 +1,12 @@
+sequenceDiagram
+    participant U as User
+    participant App
+    participant P as Primary
+    participant R as Replica, 2 s behind
+    U->>App: Save new display name
+    App->>P: UPDATE users SET name = 'Asha'
+    U->>App: Reload profile
+    App->>R: SELECT name
+    R-->>App: old name
+    Note over U,R: The user thinks the save failed
+    Note over App,P: Fix: for a few seconds after a write, read this user from the primary

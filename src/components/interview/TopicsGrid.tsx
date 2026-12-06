@@ -81,7 +81,7 @@ export default function TopicsGrid({ topics }: TopicsGridProps) {
           {filteredTopics.map((topic) => (
             <Link
               key={topic.slug}
-              href={`/interview/community?topic=${topic.slug}`}
+              href={`/community/community?topic=${topic.slug}`}
               className="group relative flex flex-col p-4
                 bg-white dark:bg-slate-900
                 rounded-lg

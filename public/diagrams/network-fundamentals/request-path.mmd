@@ -1,0 +1,10 @@
+flowchart TD
+    BR[Browser] -->|HTTP/3, or HTTP/2 fallback| CDN[CDN edge: TLS, DDoS, cache]
+    CDN -->|pooled TLS 1.3 connections| LB[Load balancer: least connections, draining]
+    LB -->|HTTP/2| GW[API gateway: 100 pooled connections per backend]
+    GW -->|gRPC, 10 s deadline| OS[Order service]
+    OS -->|gRPC, 5 s deadline| US[User service]
+    OS -->|gRPC, 30 s deadline| PS[Payment service]
+    OS -->|pool of 20-50| ODB[(Orders PostgreSQL)]
+    US -->|pool of 20-50| UDB[(Users PostgreSQL)]
+    PS -->|HTTPS| STRIPE[Stripe API]

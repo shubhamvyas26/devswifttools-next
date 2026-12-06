@@ -1,0 +1,8 @@
+flowchart TD
+    Q{What must survive a region failure, and how fast?} -->|Data only, hours of downtime OK| BR[Backup and restore in another region]
+    Q -->|Service back in tens of minutes| PL[Pilot light: data replicated, minimal compute ready to scale]
+    Q -->|Service back in minutes| WS[Warm standby: smaller full copy running, promote on failure]
+    Q -->|No visible outage, low latency everywhere| AA[Active-active: every region serves traffic]
+    AA --> H{Can each record have a home region?}
+    H -->|Yes| HR[Route writes to the home region, read locally]
+    H -->|No| MW[Multi-region writes: consensus database or conflict merging]

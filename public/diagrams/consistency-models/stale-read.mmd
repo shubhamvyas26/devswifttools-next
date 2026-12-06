@@ -1,0 +1,14 @@
+sequenceDiagram
+    participant A as Alice
+    participant P as Primary
+    participant R1 as Replica 1
+    participant R2 as Replica 2
+    participant B as Bob
+    A->>P: write name = Robert
+    P-->>A: saved
+    P->>R1: replicate
+    B->>R1: read name
+    R1-->>B: Robert
+    A->>R2: read name (refresh)
+    R2-->>A: Bob (replication not there yet)
+    Note over A,B: Bob saw the new value, then Alice saw the old one. Not linearizable, and Alice does not even read her own write

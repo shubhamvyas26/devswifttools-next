@@ -1,0 +1,14 @@
+flowchart LR
+    U[Mobile and web clients] --> G[API gateway: auth, rate limits]
+    G --> T[Tweet service]
+    G --> F[Feed service]
+    G --> S[Search service]
+    T --> TDB[(Tweets, sharded by user)]
+    T --> K[[Kafka: new tweets]]
+    K --> W[Fan-out workers]
+    W --> FC[(Feed cache in Redis)]
+    K --> ES[(Search index)]
+    K --> N[Notifications]
+    F --> FC
+    F --> TDB
+    S --> ES

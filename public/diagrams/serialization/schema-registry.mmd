@@ -1,0 +1,12 @@
+sequenceDiagram
+    participant P as Producer
+    participant SR as Schema registry
+    participant K as Kafka topic
+    participant C as Consumer
+    P->>SR: register schema for orders-value
+    SR-->>P: compatible, schema ID 42
+    P->>K: [magic byte][ID 42][Avro bytes]
+    K->>C: [magic byte][ID 42][Avro bytes]
+    C->>SR: schema 42? (first time only)
+    SR-->>C: schema JSON, cached from now on
+    Note over C: Decode the writer's bytes with schema 42, then map to the reader's own schema

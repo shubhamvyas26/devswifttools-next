@@ -1,0 +1,11 @@
+call: product_except_self
+trace:
+  args: [[2, 3, 4, 5]]
+cases:
+  - { args: [[2, 3, 4, 5]], expect: [60, 40, 30, 24] }
+  - { args: [[3, 7]], expect: [7, 3] }
+  - { args: [[1, 2, 0, 4]], expect: [0, 0, 8, 0] }
+  - { args: [[0, 4, 0]], expect: [0, 0, 0] }
+  - { args: [[-2, 3, -4]], expect: [-12, 8, -6] }
+  - { args: [[-1, 1, 0, -3, 3]], expect: [0, 0, 9, 0, 0] }
+  - { args: [[2, 2, 2]], expect: [4, 4, 4] }

@@ -1,0 +1,7 @@
+flowchart TD
+    P[What should a failed check do?] --> L{Is the process stuck and only a restart helps?}
+    L -->|Yes| LV["Liveness: restart it. Check only the process itself, never its dependencies"]
+    L -->|No| R{Should it stop getting traffic for now?}
+    R -->|Yes: warming up, overloaded, dependency down| RD["Readiness: remove from the load balancer, keep running"]
+    R -->|No| S["Report it in metrics and alerts only"]
+    LV --> W["A liveness check that pings the database restarts every instance when the database blips"]

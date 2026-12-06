@@ -1,0 +1,10 @@
+call: is_anagram
+trace:
+  args: ["anagram", "nagaram"]
+cases:
+  - { args: ["anagram", "nagaram"], expect: true }
+  - { args: ["rat", "car"], expect: false }
+  - { args: ["a", "a"], expect: true }
+  - { args: ["ab", "a"], expect: false }
+  - { args: ["aacc", "ccac"], expect: false }
+  - { args: ["listen", "silent"], expect: true }

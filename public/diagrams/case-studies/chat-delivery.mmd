@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant A as Asha's phone
+    participant GA as Gateway 1
+    participant MS as Message service
+    participant P as Presence (Redis)
+    participant GB as Gateway 2
+    participant B as Ben's laptop
+    A->>GA: send "on my way" (client ID c-77)
+    GA->>MS: forward
+    MS->>MS: assign sequence 1042 in the conversation, store it
+    MS-->>A: ack c-77 → seq 1042
+    MS->>P: where is Ben connected?
+    P-->>MS: Gateway 2
+    MS->>GB: deliver seq 1042
+    GB->>B: "on my way"
+    B-->>GB: delivered up to 1042
+    Note over MS,B: If Ben is offline, send a push notification, and his app fetches everything after its last sequence on reconnect

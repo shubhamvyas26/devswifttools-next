@@ -32,7 +32,6 @@ type Block = { label: string; hits: Hit[] };
 const PAGES: Hit[] = [
   { name: "All tools", href: "/#tools", sub: "Every tool, by category" },
   { name: "Knowledge Hub", href: "/blogs", sub: "Engineering articles" },
-  { name: "Interview", href: "/interview", sub: "Community interview questions" },
   { name: "Resume builder", href: "/tools/resume-builder", sub: "ATS-friendly resumes, PDF and Word" },
   { name: "Diffchecker", href: "/tools/diffchecker", sub: "Compare two texts side by side" },
   { name: "Docs", href: "/docs", sub: "How the tools work" },
@@ -151,7 +150,7 @@ export function Navbar({ articles = [] }: { articles?: Article[] }) {
           </Link>
           <nav className="nav" aria-label="Primary">
             <ToolsMenu />
-            <Link href="/interview">Interview</Link><Link href="/tools/resume-builder">Resume builder</Link><Link href="/tools/diffchecker">Diffchecker</Link>
+            <Link href="/blogs">Knowledge Hub</Link><Link href="/tools/resume-builder">Resume builder</Link><Link href="/tools/diffchecker">Diffchecker</Link>
           </nav>
           <div className="end">
             <button ref={searchBtn} className="search-btn" type="button" aria-label="Search tools, articles and pages" onClick={openPal}>
@@ -168,7 +167,7 @@ export function Navbar({ articles = [] }: { articles?: Article[] }) {
             <details className="menu">
               <summary>Menu</summary>
               <nav aria-label="Mobile">
-                <Link href="/#tools">All tools</Link><Link href="/interview">Interview</Link><Link href="/tools/resume-builder">Resume builder</Link><Link href="/tools/diffchecker">Diffchecker</Link><Link href="/docs">Docs</Link><Link href="/feedback">Feedback</Link><a href={COFFEE_URL} target="_blank" rel="noopener noreferrer">Buy me a coffee</a>
+                <Link href="/#tools">All tools</Link><Link href="/blogs">Knowledge Hub</Link><Link href="/tools/resume-builder">Resume builder</Link><Link href="/tools/diffchecker">Diffchecker</Link><Link href="/docs">Docs</Link><Link href="/feedback">Feedback</Link><a href={COFFEE_URL} target="_blank" rel="noopener noreferrer">Buy me a coffee</a>
               </nav>
             </details>
           </div>
