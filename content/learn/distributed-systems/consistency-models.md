@@ -49,7 +49,7 @@ Getting linearizability means coordinating:
 
 1. **One leader serves everything**, reads included, so there is one place where order is decided. Simple, but limited by one machine.
 2. **Consensus** (Raft, Paxos): writes and linearizable reads go through a majority. Cross-region, that's 100 to 300 ms per operation.
-3. **Bounded clocks**, as in Spanner, which waits out clock uncertainty before committing. See [time and clocks](/blogs/distributed-systems/foundations/04-time-clocks-ordering).
+3. **Bounded clocks**, as in Spanner, which waits out clock uncertainty before committing. See [time and clocks](/learn/distributed-systems/time-clocks-ordering).
 
 Use it where correctness depends on a single truth:
 
@@ -157,7 +157,7 @@ Concurrent writes need a resolution rule:
 |---|---|---|
 | Last write wins | Keep the write with the highest timestamp | The other write is silently lost, and clock skew decides the "winner" |
 | Keep both (siblings) | Store all concurrent versions and let the application merge them | Every reader must handle several versions, as in Dynamo's shopping cart |
-| CRDTs | Data types whose merges always converge, such as union for sets or per-node counters summed | Only some data fits; see [CRDTs](/blogs/distributed-systems/data/34-crdts) |
+| CRDTs | Data types whose merges always converge, such as union for sets or per-node counters summed | Only some data fits; see [CRDTs](/learn/distributed-systems/crdts) |
 | Domain rules | Take the minimum stock, merge document edits, or ask the user | You have to design one for each case |
 
 **Strong eventual consistency** adds a promise: replicas that have received the same set of updates, in any order, are in the same state. CRDTs give you this.
@@ -220,4 +220,4 @@ Start with session guarantees for everything user-facing, raise to linearizable 
 9. **A team wants Spanner for everything. Any concern?** They pay commit latency and coordination for data that doesn't need it.
 10. **Read-your-writes is implemented, but a user still sees stale data. Where would you look?** The session position being lost between requests or tabs, routing code that doesn't check the replica's position, or a position taken from a client clock instead of the database.
 
-Next: [the CAP theorem and PACELC](/blogs/distributed-systems/data/06-cap-theorem).
+Next: [the CAP theorem and PACELC](/learn/distributed-systems/cap-theorem).

@@ -87,7 +87,7 @@ Ways to resolve them:
 | Rule | How it works | Where you see it |
 |---|---|---|
 | Last write wins | Highest timestamp wins, and the other write is silently lost | Cassandra, DynamoDB global tables |
-| Merge | Combine both: union of cart items, sum of counter increments | CRDTs; see [CRDTs](/blogs/distributed-systems/data/34-crdts) |
+| Merge | Combine both: union of cart items, sum of counter increments | CRDTs; see [CRDTs](/learn/distributed-systems/crdts) |
 | Keep both | Store both versions and let the application or user choose | CouchDB, Riak siblings |
 | Custom code | A function you supply decides | Many replication tools offer a hook |
 | Avoid conflicts | Route each record's writes to one home leader, for example by the user's region | The most common approach in practice |
@@ -100,7 +100,7 @@ The safest multi-leader setup is one where conflicts can't happen: each user, te
 
 **Leaderless** systems (Dynamo, Cassandra, Riak, ScyllaDB) have no special node. The client, or a coordinator node acting for it, sends each write to all N replicas of a key and waits for W of them to confirm. Reads ask R replicas and take the newest answer.
 
-When **W + R > N**, the replicas a read asks always include at least one that confirmed the last completed write. The [consistency models](/blogs/distributed-systems/data/05-consistency-models) post has a diagram and the usual settings. N = 3, W = 2, R = 2 is the standard balance, and it tolerates one replica down for both reads and writes.
+When **W + R > N**, the replicas a read asks always include at least one that confirmed the last completed write. The [consistency models](/learn/distributed-systems/consistency-models) post has a diagram and the usual settings. N = 3, W = 2, R = 2 is the standard balance, and it tolerates one replica down for both reads and writes.
 
 Copies drift when replicas miss writes. Two mechanisms bring them back:
 
@@ -143,6 +143,6 @@ Start with a single leader and semi-synchronous replication. Add read replicas f
 3. **Two leaders accept different email addresses for the same user. Which should win?** Probably neither automatically. Give each user a home region for writes, or flag the conflict for the user to resolve.
 4. **With N = 3, W = 2, R = 2, can a read return stale data?** Yes, during an in-progress write, after a sloppy-quorum write, or when last-write-wins picks the wrong winner because of clock skew.
 5. **Why use a Merkle tree for anti-entropy?** Two replicas with millions of keys can find their few differences by comparing a handful of hashes.
-6. **How would you add a read replica without breaking "I just saved it" pages?** Track each session's last write position and read from the leader until the replica has caught up. See [consistency models](/blogs/distributed-systems/data/05-consistency-models).
+6. **How would you add a read replica without breaking "I just saved it" pages?** Track each session's last write position and read from the leader until the replica has caught up. See [consistency models](/learn/distributed-systems/consistency-models).
 
-Next: [partitioning and sharding](/blogs/distributed-systems/data/08-partitioning-sharding).
+Next: [partitioning and sharding](/learn/distributed-systems/partitioning-sharding).

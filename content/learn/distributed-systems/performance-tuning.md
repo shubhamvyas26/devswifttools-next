@@ -37,7 +37,7 @@ That's the tension between latency and throughput: batching, larger queues and h
 
 ![Flowchart: when p99 is too slow, open a trace of a slow request and see where the time is: our code calls for a CPU or allocation profile, the database for the slow query log and EXPLAIN ANALYZE, another service for repeating the analysis there, a pool or lock for saturation metrics, and gaps between spans for GC pauses, CPU throttling or network retransmits; then fix one thing and load test](/diagrams/performance/investigate.svg)
 
-**Start with a trace** of a slow request, not a fast one. Most tracing tools let you filter by duration. The trace shows which hop and which span hold the time. See [distributed tracing](/blogs/distributed-systems/operations/29-distributed-tracing).
+**Start with a trace** of a slow request, not a fast one. Most tracing tools let you filter by duration. The trace shows which hop and which span hold the time. See [distributed tracing](/learn/distributed-systems/distributed-tracing).
 
 **Then profile that service** under realistic load:
 
@@ -60,19 +60,19 @@ Profile in production or a production-like environment. Laptops have different C
 
 **Chatty calls.** Ten sequential calls at 20 ms each cost 200 ms. Run independent calls in parallel, batch them (one call for 50 IDs, not 50 calls), or fetch the data once and cache it.
 
-**Serialization.** Large JSON payloads cost CPU on both ends. Trim fields, paginate, compress, or use a binary format between services (see [serialization](/blogs/distributed-systems/foundations/03-serialization-data-exchange)).
+**Serialization.** Large JSON payloads cost CPU on both ends. Trim fields, paginate, compress, or use a binary format between services (see [serialization](/learn/distributed-systems/serialization-data-exchange)).
 
 **Garbage collection.** Pauses appear as gaps in traces and as p99 spikes. Reduce allocations in hot paths first (reuse buffers, avoid boxing, stream instead of loading everything), then tune the collector (G1 or ZGC in Java, `GOGC` and `GOMEMLIMIT` in Go).
 
 **Containers.** CPU limits that are too tight cause throttling: the process is paused for the rest of each scheduling period, which looks like random latency. Check the throttling metrics.
 
-**Connection setup.** New TCP and TLS connections on every call add round trips. Reuse connections with keep-alive and pools (see [network fundamentals](/blogs/distributed-systems/foundations/02-network-fundamentals)).
+**Connection setup.** New TCP and TLS connections on every call add round trips. Reuse connections with keep-alive and pools (see [network fundamentals](/learn/distributed-systems/network-fundamentals)).
 
 ## Cutting the tail
 
 - **Timeouts and deadlines** that match the budget, so slow calls are abandoned rather than holding resources.
 - **Hedged requests**: after the p95 latency passes with no answer, send a second request to another replica and use whichever answers first. Use this only for idempotent reads, and cap the extra load.
-- **Isolate slow work**: separate pools for slow endpoints or tenants, so they can't take capacity from fast ones (see [bulkheads](/blogs/distributed-systems/resilience/25-bulkhead-pattern)).
+- **Isolate slow work**: separate pools for slow endpoints or tenants, so they can't take capacity from fast ones (see [bulkheads](/learn/distributed-systems/bulkhead-pattern)).
 - **Cache** hot, slow reads, with stampede protection.
 - **Do less while the user waits.** Move work that isn't needed for the response onto a queue.
 

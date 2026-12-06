@@ -35,7 +35,7 @@ Four properties set it apart from a program on one machine.
 
 **Things happen at the same time.** The user service in Virginia authenticates one person while the product service in Tokyo loads a page for another and the order service in Frankfurt takes a payment for a third. That concurrency is where the scale comes from, and it's also why shared data needs careful coordination.
 
-**There is no shared clock.** Every machine has its own clock, and they drift. Machine A says 10:00:00.000, B says 10:00:00.037 and C says 09:59:59.982. If A writes at 10:00:00.000 and B writes at 10:00:00.001 by their own clocks, you can't tell which write came first. This is why distributed systems order events with logical clocks instead of wall time, covered in [Time, clocks and ordering](/blogs/distributed-systems/foundations/04-time-clocks-ordering).
+**There is no shared clock.** Every machine has its own clock, and they drift. Machine A says 10:00:00.000, B says 10:00:00.037 and C says 09:59:59.982. If A writes at 10:00:00.000 and B writes at 10:00:00.001 by their own clocks, you can't tell which write came first. This is why distributed systems order events with logical clocks instead of wall time, covered in [Time, clocks and ordering](/learn/distributed-systems/time-clocks-ordering).
 
 **Parts fail independently.** One machine either works or doesn't. In a distributed system, A can crash while B keeps running, or the link between them can fail while both are healthy, or A can reach B while B can't reach A. A request that worked a second ago can fail now, and a request that "failed" may have succeeded with only the reply lost.
 
@@ -129,7 +129,7 @@ Distribution bought us scale, resilience and speed. It also cost a lot.
 
 **Money.** Three instances of five services in three regions is 45 instances before load balancers, databases, caches, queues and cross-region traffic. Where a well-tuned single server might cost $500 a month, the distributed version can cost $15,000, plus the people to run it.
 
-**Consistency.** With one database, "create the order and decrement stock" is one transaction. With separate order and inventory databases, it can't be. If the order is saved and the stock update fails, the data disagrees, and you need sagas with compensating steps, eventual consistency, or expensive distributed transactions. See [Distributed transactions](/blogs/distributed-systems/data/10-distributed-transactions).
+**Consistency.** With one database, "create the order and decrement stock" is one transaction. With separate order and inventory databases, it can't be. If the order is saved and the stock update fails, the data disagrees, and you need sagas with compensating steps, eventual consistency, or expensive distributed transactions. See [Distributed transactions](/learn/distributed-systems/distributed-transactions).
 
 **Latency between services.** Each call inside a data centre adds 1 to 10 ms. Five calls in sequence is 5 to 50 ms that the monolith never paid. Parallel calls, caching and better service boundaries reduce it, but it never reaches zero.
 

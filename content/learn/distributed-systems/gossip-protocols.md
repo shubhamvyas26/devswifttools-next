@@ -51,7 +51,7 @@ Heartbeat gossip ("I'm alive, counter 812") works, but every node's heartbeats m
 
 Membership changes (joined, suspect, alive, dead) **piggyback** on the ping and ack messages already being sent, so spreading them costs almost nothing extra.
 
-Production refinements, such as those in HashiCorp's Lifeguard extensions, make the timeouts adapt to a node's own health: a node that's slow itself (CPU-starved, paused) waits longer before accusing others, which cuts false positives sharply. See [failure detection](/blogs/distributed-systems/resilience/22-failure-detection) for the broader picture.
+Production refinements, such as those in HashiCorp's Lifeguard extensions, make the timeouts adapt to a node's own health: a node that's slow itself (CPU-starved, paused) waits longer before accusing others, which cuts false positives sharply. See [failure detection](/learn/distributed-systems/failure-detection) for the broader picture.
 
 ## Anti-entropy
 

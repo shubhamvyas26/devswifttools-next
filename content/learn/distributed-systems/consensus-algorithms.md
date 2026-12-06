@@ -119,7 +119,7 @@ For a new system, use Raft, and almost certainly use an existing implementation:
 - **Keep it small and dedicated.** Consensus clusters store coordination data (leaders, locks, configuration), not your main dataset. etcd's default storage limit is 2 GB for a reason.
 - **Fast disks matter.** Every committed entry is written to disk with `fsync` on a majority. Slow disks cause missed heartbeats and unnecessary elections.
 - **Reads need care too.** A leader that has been cut off doesn't know it yet. Linearizable reads must confirm leadership, by checking with a majority (etcd's ReadIndex) or by relying on a time-bound lease, or else accept that reads may be stale.
-- **Use fencing tokens for locks.** The term or revision number from the consensus store goes with every write to the protected resource, so a client that paused while holding an expired lock gets rejected. See [distributed locks](/blogs/distributed-systems/data/33-distributed-locks).
+- **Use fencing tokens for locks.** The term or revision number from the consensus store goes with every write to the protected resource, so a client that paused while holding an expired lock gets rejected. See [distributed locks](/learn/distributed-systems/distributed-locks).
 
 ## Key takeaways
 
@@ -141,4 +141,4 @@ For a new system, use Raft, and almost certainly use an existing implementation:
 7. **You go from 5 nodes to 6. What's the risk, and what do you gain?** During the change, majorities of the old and new configurations must overlap. Afterwards you need 4 votes instead of 3 and still survive only 2 failures.
 8. **How should a Raft key-value store serve reads?** Through the log (slow), with ReadIndex confirmation (one round of heartbeats), with leases (fast, but they depend on clocks), or from followers if stale reads are acceptable.
 
-Next: [distributed transactions](/blogs/distributed-systems/data/10-distributed-transactions).
+Next: [distributed transactions](/learn/distributed-systems/distributed-transactions).

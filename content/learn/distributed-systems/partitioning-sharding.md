@@ -15,7 +15,7 @@ level: intermediate
 
 500 million users, each with about 150 KB of profile, activity and preferences, comes to roughly 75 TB. Read replicas spread the reads, but every replica still holds all 75 TB, and every write still goes through one primary. If the primary tops out at 10,000 writes a second and you need 50,000, more replicas don't help.
 
-**Partitioning** (called **sharding** when the partitions live on different machines) splits the data so each machine holds a subset. Ten machines hold 7.5 TB each and share the writes. Partitioning usually goes together with replication: each partition is also copied to a few machines for safety. See [replication](/blogs/distributed-systems/data/07-replication-strategies).
+**Partitioning** (called **sharding** when the partitions live on different machines) splits the data so each machine holds a subset. Ten machines hold 7.5 TB each and share the writes. Partitioning usually goes together with replication: each partition is also copied to a few machines for safety. See [replication](/learn/distributed-systems/replication-strategies).
 
 The hard questions: which data goes where, what happens when some data is much busier than the rest, how to add machines without copying everything, and how to answer queries that need many partitions.
 
@@ -30,7 +30,7 @@ The hard questions: which data goes where, what happens when some data is much b
 
 Time-ordered keys are the classic range trap. Partition events by timestamp, and every write today hits the same partition while the rest sit idle. Range partitioning by time works for archives and analytics, with today's partition expected to be hot. For write-heavy current data, hash something else first.
 
-Don't use `hash(key) % N` with N being the number of machines. Changing N moves almost every key. Either use [consistent hashing](/blogs/distributed-systems/data/36-consistent-hashing), or hash into a large, fixed number of partitions and move whole partitions between machines (below).
+Don't use `hash(key) % N` with N being the number of machines. Changing N moves almost every key. Either use [consistent hashing](/learn/distributed-systems/consistent-hashing), or hash into a large, fixed number of partitions and move whole partitions between machines (below).
 
 ## Choosing the partition key
 
@@ -99,7 +99,7 @@ Partitioning makes single-key work fast and cross-partition work expensive:
 
 - **Joins** across shards must happen in the application or a query layer. Co-locate data that's joined together (same partition key), or denormalise.
 - **Aggregates** (counts, sums over everything) scatter to every partition and gather. Precompute them in a separate store.
-- **Transactions** across partitions need a database that supports them (Spanner, CockroachDB) or a [saga](/blogs/distributed-systems/messaging/31-saga-pattern).
+- **Transactions** across partitions need a database that supports them (Spanner, CockroachDB) or a [saga](/learn/distributed-systems/saga-pattern).
 - **Unique constraints** across partitions (unique email) need a lookup table owned by one partition, or a global index.
 
 ## Before you shard

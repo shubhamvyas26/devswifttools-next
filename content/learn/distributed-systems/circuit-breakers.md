@@ -122,9 +122,9 @@ Avoid fallbacks that call another fragile service, which just moves the problem.
 A breaker is one layer. From the inside out:
 
 1. **Timeout** on every call, so no single call can wait forever.
-2. **Retries** with backoff for transient failures, but few of them, and not when the breaker is open. See [retry strategies](/blogs/distributed-systems/resilience/24-retry-strategies).
+2. **Retries** with backoff for transient failures, but few of them, and not when the breaker is open. See [retry strategies](/learn/distributed-systems/retry-strategies).
 3. **Circuit breaker** to stop calling a dependency that's clearly unhealthy.
-4. **Bulkhead** so even a slow dependency can only take its own share of threads or connections. See [bulkheads](/blogs/distributed-systems/resilience/25-bulkhead-pattern).
+4. **Bulkhead** so even a slow dependency can only take its own share of threads or connections. See [bulkheads](/learn/distributed-systems/bulkhead-pattern).
 5. **Fallback** for what the user sees.
 
 Retries belong inside the breaker, so the breaker sees one outcome per logical call and retries stop once the circuit is open.
@@ -133,7 +133,7 @@ Retries belong inside the breaker, so the breaker sees one outcome per logical c
 
 - Export breaker state and transitions as metrics, and alert when a breaker opens. It's an early warning about a dependency.
 - Log the reason (failure rate or slow-call rate) when it opens.
-- Test it: inject latency and errors in staging or with chaos experiments, and check that the circuit opens, the fallback works and recovery closes it again. See [chaos engineering](/blogs/distributed-systems/resilience/32-chaos-engineering).
+- Test it: inject latency and errors in staging or with chaos experiments, and check that the circuit opens, the fallback works and recovery closes it again. See [chaos engineering](/learn/distributed-systems/chaos-engineering).
 
 ## Key takeaways
 

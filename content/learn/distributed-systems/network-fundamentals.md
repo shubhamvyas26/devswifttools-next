@@ -173,7 +173,7 @@ and `protoc` generates typed stubs in Go, Java, Python, JavaScript and more. Wha
 | Debugging | Needs tools like grpcurl | curl and a text editor |
 | Contract | Enforced by the `.proto` schema | By convention and documentation |
 
-The usual split is gRPC between your own services and REST (or GraphQL) for public and browser-facing APIs. See also [gRPC explained](/blogs/apis/api-styles/grpc-high-performance-rpc-framework).
+The usual split is gRPC between your own services and REST (or GraphQL) for public and browser-facing APIs. See also [gRPC explained](/learn/web/grpc-high-performance-rpc-framework).
 
 ## Network partitions
 
@@ -191,7 +191,7 @@ A system must decide in advance what each side does:
 | Accept writes everywhere | Both sides keep writing; conflicts are merged when the link returns, by last-write-wins, version vectors or CRDTs | Cassandra, DynamoDB, CouchDB |
 | Fixed primary | Only the primary's side accepts writes; the others become read-only | MySQL replication, Redis Sentinel |
 
-The first choice gives up availability on the minority side to stay consistent. The second gives up consistency to stay available. The third is the simplest to reason about, but writes depend on one location. The [CAP theorem](/blogs/distributed-systems/data/06-cap-theorem) post goes into this trade-off.
+The first choice gives up availability on the minority side to stay consistent. The second gives up consistency to stay available. The third is the simplest to reason about, but writes depend on one location. The [CAP theorem](/learn/distributed-systems/cap-theorem) post goes into this trade-off.
 
 ## DNS
 
@@ -217,7 +217,7 @@ TLS encrypts traffic and proves the server's identity with a certificate. TLS 1.
 - traffic is encrypted even inside "trusted" networks;
 - authorisation rules can say "only the order service may call payments" and actually enforce it.
 
-Certificate management is the hard part. Service meshes such as Istio and Linkerd issue short-lived certificates to each service and rotate them automatically, which is why mutual TLS is usually rolled out with a mesh. See [TLS and mTLS explained](/blogs/networking/secure-transport/tls-mtls-securing-internet-communication).
+Certificate management is the hard part. Service meshes such as Istio and Linkerd issue short-lived certificates to each service and rotate them automatically, which is why mutual TLS is usually rolled out with a mesh. See [TLS and mTLS explained](/learn/networking/tls-mtls-securing-internet-communication).
 
 ## Linux settings worth knowing
 

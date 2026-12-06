@@ -96,7 +96,7 @@ function pick(servers) {
 
 ### Consistent hashing
 
-Sometimes the same key should reach the same server: a cache shard, a user's in-memory session, a chat room's state. Plain `hash(key) % N` reshuffles almost every key when N changes. **Consistent hashing** places servers and keys on a ring, and each key goes to the next server clockwise, so adding or removing one server moves only about 1/N of the keys. Virtual nodes (many points per server) smooth out the distribution. Variants include rendezvous hashing, Google's Maglev hashing, and "bounded load" consistent hashing, which caps how far over average any server can go. See [consistent hashing](/blogs/distributed-systems/data/36-consistent-hashing).
+Sometimes the same key should reach the same server: a cache shard, a user's in-memory session, a chat room's state. Plain `hash(key) % N` reshuffles almost every key when N changes. **Consistent hashing** places servers and keys on a ring, and each key goes to the next server clockwise, so adding or removing one server moves only about 1/N of the keys. Virtual nodes (many points per server) smooth out the distribution. Variants include rendezvous hashing, Google's Maglev hashing, and "bounded load" consistent hashing, which caps how far over average any server can go. See [consistent hashing](/learn/distributed-systems/consistent-hashing).
 
 ### Which one?
 

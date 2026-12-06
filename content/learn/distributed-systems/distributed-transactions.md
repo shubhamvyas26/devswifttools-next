@@ -94,7 +94,7 @@ Workflow engines such as Temporal and AWS Step Functions make orchestration dura
 - **Hide half-finished state.** With no isolation between steps, mark records as pending (an order in `PENDING_PAYMENT`, stock as `RESERVED` rather than deducted) so other code treats them with care. This is sometimes called a *semantic lock*.
 - **Make every step idempotent.** Messages get redelivered. Each step should record the saga ID and step it processed, and ignore duplicates.
 
-The [saga pattern](/blogs/distributed-systems/messaging/31-saga-pattern) post goes deeper on state machines and failure handling.
+The [saga pattern](/learn/distributed-systems/saga-pattern) post goes deeper on state machines and failure handling.
 
 ## The glue: outbox and idempotency
 
@@ -137,4 +137,4 @@ The same rule applies at the edge. Clients retry when a response is lost, so ope
 6. **Why not just publish the event right after committing?** A crash between the two loses the event for good. The outbox makes the event part of the same commit.
 7. **Can the outbox relay deliver an event twice? What do consumers need?** Yes. Consumers store processed event IDs and skip duplicates.
 
-Next: [conflict resolution](/blogs/distributed-systems/data/12-conflict-resolution).
+Next: [conflict resolution](/learn/distributed-systems/conflict-resolution).

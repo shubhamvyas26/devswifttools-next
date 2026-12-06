@@ -131,7 +131,7 @@ async function handle(client, msg) {
 
 Acknowledge the message only after the transaction commits. Where you can't share a transaction (for example, calling an external API), pass the message ID as that API's idempotency key.
 
-On the producer side, use the [transactional outbox](/blogs/distributed-systems/data/10-distributed-transactions) so a message is published if and only if the database change committed.
+On the producer side, use the [transactional outbox](/learn/distributed-systems/distributed-transactions) so a message is published if and only if the database change committed.
 
 ## Ordering
 
@@ -164,7 +164,7 @@ A queue absorbs spikes, but it doesn't make capacity appear. If messages arrive 
 | Run it | Self-hosted or managed | Fully managed (AWS) | Wherever Redis runs | Self-hosted or managed; the most to operate |
 | Good for | Task queues and flexible routing | AWS workloads with no operations team | Light streaming when you already run Redis | Event streams, many consumers, replay |
 
-For a background job queue in AWS, start with SQS. For routing-heavy messaging, use RabbitMQ. When many independent consumers need the same events, or you need to replay history, use Kafka (see [Kafka](/blogs/distributed-systems/messaging/11-kafka-deep-dive)).
+For a background job queue in AWS, start with SQS. For routing-heavy messaging, use RabbitMQ. When many independent consumers need the same events, or you need to replay history, use Kafka (see [Kafka](/learn/distributed-systems/kafka-deep-dive)).
 
 ## When not to use a queue
 

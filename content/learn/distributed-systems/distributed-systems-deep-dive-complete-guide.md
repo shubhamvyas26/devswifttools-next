@@ -36,14 +36,14 @@ A bigger machine is often the cheapest answer. Servers with hundreds of cores an
 A distributed system is a set of machines that work together over a network and look like one system to their users. Three properties make that hard:
 
 - **No shared memory.** Machines learn about each other only through messages, and messages can be delayed, lost, duplicated or reordered.
-- **No shared clock.** Each machine has its own idea of the time, so "which happened first?" has no simple answer. See [time, clocks and ordering](/blogs/distributed-systems/foundations/04-time-clocks-ordering).
+- **No shared clock.** Each machine has its own idea of the time, so "which happened first?" has no simple answer. See [time, clocks and ordering](/learn/distributed-systems/time-clocks-ordering).
 - **Partial failure.** Some parts fail while others keep running, and the ones still running often can't tell which is which.
 
 The last one is the hardest. When a call times out, the caller can't know whether the request never arrived, failed, or succeeded with a lost reply:
 
 ![Sequence diagram: a client's request times out and the client cannot tell whether the server never got it, crashed while working, or finished and the reply was lost](/diagrams/distributed-systems-intro/timeout-ambiguity.svg)
 
-Every technique in this field is a way to make progress anyway. The classic list of wrong assumptions, the **fallacies of distributed computing**, is a good checklist: the network is reliable, latency is zero, bandwidth is infinite, the network is secure, topology doesn't change, there is one administrator, transport cost is zero, the network is homogeneous. Every one of them is false in production. The [introduction](/blogs/distributed-systems/foundations/01-introduction-to-distributed-systems) walks through them.
+Every technique in this field is a way to make progress anyway. The classic list of wrong assumptions, the **fallacies of distributed computing**, is a good checklist: the network is reliable, latency is zero, bandwidth is infinite, the network is secure, topology doesn't change, there is one administrator, transport cost is zero, the network is homogeneous. Every one of them is false in production. The [introduction](/learn/distributed-systems/introduction-to-distributed-systems) walks through them.
 
 ## How services talk
 
@@ -51,7 +51,7 @@ Every technique in this field is a way to make progress anyway. The classic list
 
 **Asynchronous messages** (a queue or a log such as Kafka) decouple the two sides. The producer records an event and moves on, and consumers process it when they can. You get resilience and absorb bursts. You pay with eventual consistency and harder debugging, because the effects of a request show up later and somewhere else.
 
-Most systems use both: synchronous for what the user waits on, asynchronous for everything else. The details are in [network fundamentals](/blogs/distributed-systems/foundations/02-network-fundamentals) and [message queues](/blogs/distributed-systems/messaging/18-message-queues).
+Most systems use both: synchronous for what the user waits on, asynchronous for everything else. The details are in [network fundamentals](/learn/distributed-systems/network-fundamentals) and [message queues](/learn/distributed-systems/message-queues).
 
 ## Keeping copies of data
 
@@ -65,7 +65,7 @@ Most systems use both: synchronous for what the user waits on, asynchronous for 
 
 **Partitioning** (sharding) splits data across machines so each holds a part. The hard parts are picking a key that spreads load evenly and handling queries that need several partitions.
 
-Read more in [replication](/blogs/distributed-systems/data/07-replication-strategies) and [partitioning](/blogs/distributed-systems/data/08-partitioning-sharding).
+Read more in [replication](/learn/distributed-systems/replication-strategies) and [partitioning](/learn/distributed-systems/partitioning-sharding).
 
 ## Consistency and CAP
 
@@ -75,13 +75,13 @@ The **CAP theorem** says that while the network is partitioned, a system must ch
 
 ![Flowchart: nodes A, B and C on one side of a broken link and D and E on the other](/diagrams/network-fundamentals/partition.svg)
 
-The minority side either refuses writes (consistent, unavailable) or accepts them and merges later (available, inconsistent). **PACELC** adds the everyday case: even without a partition, stronger consistency costs latency. See [consistency models](/blogs/distributed-systems/data/05-consistency-models) and [CAP and PACELC](/blogs/distributed-systems/data/06-cap-theorem).
+The minority side either refuses writes (consistent, unavailable) or accepts them and merges later (available, inconsistent). **PACELC** adds the everyday case: even without a partition, stronger consistency costs latency. See [consistency models](/learn/distributed-systems/consistency-models) and [CAP and PACELC](/learn/distributed-systems/cap-theorem).
 
 ## Agreement: leaders and consensus
 
 Many systems need exactly one node in charge: one leader for a database, one owner of a lock, one scheduler. Electing it safely despite crashes and partitions is the **consensus** problem.
 
-Raft and Paxos solve it with majorities. A leader needs votes from more than half the nodes, and a write counts only once a majority has stored it. Two majorities always overlap, so two leaders can never both make progress, and a 5-node cluster keeps working with 2 nodes down. Most teams don't implement this themselves: they use etcd, ZooKeeper or Consul, or a database that has it built in. See [consensus algorithms](/blogs/distributed-systems/data/09-consensus-algorithms).
+Raft and Paxos solve it with majorities. A leader needs votes from more than half the nodes, and a write counts only once a majority has stored it. Two majorities always overlap, so two leaders can never both make progress, and a 5-node cluster keeps working with 2 nodes down. Most teams don't implement this themselves: they use etcd, ZooKeeper or Consul, or a database that has it built in. See [consensus algorithms](/learn/distributed-systems/consensus-algorithms).
 
 ## Work that spans services
 
@@ -97,7 +97,7 @@ Two habits make either approach safe in practice:
 - **Idempotency.** Every operation that might be retried takes a key, so repeating it does nothing new. Without this, a retry after a lost reply charges a customer twice.
 - **The outbox pattern.** Write the event to a table in the same transaction as the data change, and publish it from there, so "saved but never announced" can't happen.
 
-See the [saga pattern](/blogs/distributed-systems/messaging/31-saga-pattern) and [distributed transactions](/blogs/distributed-systems/data/10-distributed-transactions). Related patterns: [event sourcing](/blogs/distributed-systems/messaging/19-event-sourcing), which keeps every change as an event, and [CQRS](/blogs/distributed-systems/messaging/20-cqrs-pattern), which serves reads from separate models built from those events.
+See the [saga pattern](/learn/distributed-systems/saga-pattern) and [distributed transactions](/learn/distributed-systems/distributed-transactions). Related patterns: [event sourcing](/learn/distributed-systems/event-sourcing), which keeps every change as an event, and [CQRS](/learn/distributed-systems/cqrs-pattern), which serves reads from separate models built from those events.
 
 ## Surviving failure
 
@@ -113,7 +113,7 @@ Assume every dependency will be slow or down at some point, and decide in advanc
 - **Backpressure and load shedding**: bound every queue, and reject work early with a clear error rather than accept it and time out later.
 - **Graceful degradation**: show the product page without recommendations, and accept the order without the loyalty points, then catch up later.
 
-The resilience group covers each of these: [circuit breakers](/blogs/distributed-systems/resilience/23-circuit-breakers), [retries](/blogs/distributed-systems/resilience/24-retry-strategies), [bulkheads](/blogs/distributed-systems/resilience/25-bulkhead-pattern) and [rate limiting](/blogs/distributed-systems/resilience/26-rate-limiting).
+The resilience group covers each of these: [circuit breakers](/learn/distributed-systems/circuit-breakers), [retries](/learn/distributed-systems/retry-strategies), [bulkheads](/learn/distributed-systems/bulkhead-pattern) and [rate limiting](/learn/distributed-systems/rate-limiting).
 
 ## Seeing what's happening
 
@@ -123,9 +123,9 @@ On one machine you read one log. Across many you need three things, tied togethe
 - **Metrics**: request rate, error rate and latency percentiles for every service and dependency.
 - **Traces** that show one request's path through every service, with the time spent at each hop.
 
-When something breaks at 2:47 a.m., the trace tells you which hop was slow, the metrics tell you since when, and the logs tell you why. See [distributed tracing](/blogs/distributed-systems/operations/29-distributed-tracing).
+When something breaks at 2:47 a.m., the trace tells you which hop was slow, the metrics tell you since when, and the logs tell you why. See [distributed tracing](/learn/distributed-systems/distributed-tracing).
 
-Then break things on purpose. **Chaos testing** (killing instances, adding latency, filling disks) in a controlled way shows whether your timeouts, retries and fallbacks actually work before an outage tests them for you. See [chaos engineering](/blogs/distributed-systems/resilience/32-chaos-engineering).
+Then break things on purpose. **Chaos testing** (killing instances, adding latency, filling disks) in a controlled way shows whether your timeouts, retries and fallbacks actually work before an outage tests them for you. See [chaos engineering](/learn/distributed-systems/chaos-engineering).
 
 ## Putting it together
 
@@ -140,7 +140,7 @@ A payment flow uses most of these ideas at once:
 - The ledger database uses **single-leader replication** with synchronous copies inside the region, because losing a committed payment is not acceptable.
 - Every step carries one **trace ID**, so a failed payment can be followed end to end.
 
-The [case studies](/blogs/system-design/case-studies/42-system-design-case-studies) work through this design and others in detail.
+The [case studies](/learn/system-design/how-a-system-design-interview-runs) work through this design and others in detail.
 
 ## Key takeaways
 

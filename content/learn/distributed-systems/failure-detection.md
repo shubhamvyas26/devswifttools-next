@@ -43,7 +43,7 @@ A φ that sits at an elevated level for a long time is itself a signal: the node
 
 ## Detection at scale: gossip
 
-In a large cluster, every node monitoring every other is too much traffic, and one monitor's broken network shouldn't evict a healthy node. **SWIM** probes one random member per interval, asks a few others to probe indirectly before suspecting, gives the suspect a chance to refute, and spreads verdicts by gossip. See [gossip protocols](/blogs/distributed-systems/data/35-gossip-protocols) for the full mechanism. Consul, Serf and Nomad detect failures this way. Cassandra combines gossip with phi accrual.
+In a large cluster, every node monitoring every other is too much traffic, and one monitor's broken network shouldn't evict a healthy node. **SWIM** probes one random member per interval, asks a few others to probe indirectly before suspecting, gives the suspect a chance to refute, and spreads verdicts by gossip. See [gossip protocols](/learn/distributed-systems/gossip-protocols) for the full mechanism. Consul, Serf and Nomad detect failures this way. Cassandra combines gossip with phi accrual.
 
 ## Health checks that don't cause outages
 
@@ -88,8 +88,8 @@ Heartbeats measure "the process can send a packet", not "the service works". Cat
 
 Because detection can be wrong, the action taken must be safe when it is:
 
-- **Fence** a node declared dead before giving its work to someone else, using leases, fencing tokens or revoked credentials. See [distributed locks](/blogs/distributed-systems/data/33-distributed-locks).
-- **Use a majority** for decisions like electing a new leader, so a minority that's cut off can't act on its own view. See [consensus](/blogs/distributed-systems/data/09-consensus-algorithms).
+- **Fence** a node declared dead before giving its work to someone else, using leases, fencing tokens or revoked credentials. See [distributed locks](/learn/distributed-systems/distributed-locks).
+- **Use a majority** for decisions like electing a new leader, so a minority that's cut off can't act on its own view. See [consensus](/learn/distributed-systems/consensus-algorithms).
 - **Rate-limit evictions.** If a third of the cluster suddenly looks dead, the more likely explanation is a network or monitoring problem. Stop evicting and alert.
 - **Let nodes rejoin cleanly**, with incarnation numbers or new identities so stale verdicts don't stick.
 

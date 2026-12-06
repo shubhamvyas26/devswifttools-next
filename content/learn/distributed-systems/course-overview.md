@@ -21,64 +21,64 @@ You'll get the most out of it if you're comfortable with one backend language, b
 
 Why distribution is hard, and the basic facts every later post relies on.
 
-1. [Introduction to distributed systems](/blogs/distributed-systems/foundations/01-introduction-to-distributed-systems): partial failure, the fallacies of distributed computing, why we distribute anyway
-2. [Network fundamentals](/blogs/distributed-systems/foundations/02-network-fundamentals): TCP, UDP, HTTP/2 and 3, gRPC, and what a network partition really looks like
-3. [Serialization](/blogs/distributed-systems/foundations/03-serialization-data-exchange): JSON, Protocol Buffers, Avro, and changing schemas without breaking clients
-4. [Time, clocks and ordering](/blogs/distributed-systems/foundations/04-time-clocks-ordering): why wall clocks lie, and Lamport, vector and hybrid logical clocks
+1. [Introduction to distributed systems](/learn/distributed-systems/introduction-to-distributed-systems): partial failure, the fallacies of distributed computing, why we distribute anyway
+2. [Network fundamentals](/learn/distributed-systems/network-fundamentals): TCP, UDP, HTTP/2 and 3, gRPC, and what a network partition really looks like
+3. [Serialization](/learn/distributed-systems/serialization-data-exchange): JSON, Protocol Buffers, Avro, and changing schemas without breaking clients
+4. [Time, clocks and ordering](/learn/distributed-systems/time-clocks-ordering): why wall clocks lie, and Lamport, vector and hybrid logical clocks
 
-If you want a single long read instead, [Distributed systems: why, how and when](/blogs/distributed-systems/foundations/distributed-systems-deep-dive-complete-guide) covers the whole field at a faster pace.
+If you want a single long read instead, [Distributed systems: why, how and when](/learn/distributed-systems/distributed-systems-deep-dive-complete-guide) covers the whole field at a faster pace.
 
 ## Data
 
 Keeping copies of data on several machines, and keeping them in agreement.
 
-- [Consistency models](/blogs/distributed-systems/data/05-consistency-models) and [the CAP theorem and PACELC](/blogs/distributed-systems/data/06-cap-theorem)
-- [Replication](/blogs/distributed-systems/data/07-replication-strategies) and [partitioning and sharding](/blogs/distributed-systems/data/08-partitioning-sharding)
-- [Consensus: Paxos and Raft](/blogs/distributed-systems/data/09-consensus-algorithms) and [distributed transactions](/blogs/distributed-systems/data/10-distributed-transactions)
-- [Conflict resolution](/blogs/distributed-systems/data/12-conflict-resolution) and [CRDTs](/blogs/distributed-systems/data/34-crdts)
-- Building blocks: [distributed locks](/blogs/distributed-systems/data/33-distributed-locks), [gossip protocols](/blogs/distributed-systems/data/35-gossip-protocols), [consistent hashing](/blogs/distributed-systems/data/36-consistent-hashing), [Bloom filters](/blogs/distributed-systems/data/37-bloom-filters)
+- [Consistency models](/learn/distributed-systems/consistency-models) and [the CAP theorem and PACELC](/learn/distributed-systems/cap-theorem)
+- [Replication](/learn/distributed-systems/replication-strategies) and [partitioning and sharding](/learn/distributed-systems/partitioning-sharding)
+- [Consensus: Paxos and Raft](/learn/distributed-systems/consensus-algorithms) and [distributed transactions](/learn/distributed-systems/distributed-transactions)
+- [Conflict resolution](/learn/distributed-systems/conflict-resolution) and [CRDTs](/learn/distributed-systems/crdts)
+- Building blocks: [distributed locks](/learn/distributed-systems/distributed-locks), [gossip protocols](/learn/distributed-systems/gossip-protocols), [consistent hashing](/learn/distributed-systems/consistent-hashing), [Bloom filters](/learn/distributed-systems/bloom-filters)
 
 ## Messaging
 
 Moving work and events between services without losing them.
 
-- [Message queues](/blogs/distributed-systems/messaging/18-message-queues) and [Kafka](/blogs/distributed-systems/messaging/11-kafka-deep-dive)
-- [Event sourcing](/blogs/distributed-systems/messaging/19-event-sourcing) and [CQRS](/blogs/distributed-systems/messaging/20-cqrs-pattern)
-- [Stream processing](/blogs/distributed-systems/messaging/21-stream-processing)
-- [The saga pattern](/blogs/distributed-systems/messaging/31-saga-pattern) for transactions that span services
+- [Message queues](/learn/distributed-systems/message-queues) and [Kafka](/learn/distributed-systems/kafka-deep-dive)
+- [Event sourcing](/learn/distributed-systems/event-sourcing) and [CQRS](/learn/distributed-systems/cqrs-pattern)
+- [Stream processing](/learn/distributed-systems/stream-processing)
+- [The saga pattern](/learn/distributed-systems/saga-pattern) for transactions that span services
 
 ## Scaling
 
 Serving more traffic, from more places, faster.
 
-- [Horizontal and vertical scaling](/blogs/distributed-systems/scaling/13-horizontal-vertical-scaling)
-- [Load balancing](/blogs/distributed-systems/scaling/14-load-balancing)
-- [Caching](/blogs/system-design/scenarios/system-design-part5-caching) and [CDNs and edge computing](/blogs/distributed-systems/scaling/16-cdn-edge-computing)
-- [Multi-region architecture](/blogs/distributed-systems/scaling/17-multi-region-architecture)
-- [Performance tuning](/blogs/distributed-systems/scaling/40-performance-tuning)
+- [Horizontal and vertical scaling](/learn/distributed-systems/horizontal-vertical-scaling)
+- [Load balancing](/learn/distributed-systems/load-balancing)
+- [Caching](/learn/system-design/caching-strategies) and [CDNs and edge computing](/learn/distributed-systems/cdn-edge-computing)
+- [Multi-region architecture](/learn/distributed-systems/multi-region-architecture)
+- [Performance tuning](/learn/distributed-systems/performance-tuning)
 
 ## Resilience
 
 Staying up while parts of the system fail.
 
-- [Failure detection](/blogs/distributed-systems/resilience/22-failure-detection)
-- [Circuit breakers](/blogs/distributed-systems/resilience/23-circuit-breakers), [retries with backoff](/blogs/distributed-systems/resilience/24-retry-strategies) and [bulkheads](/blogs/distributed-systems/resilience/25-bulkhead-pattern)
-- [Rate limiting](/blogs/distributed-systems/resilience/26-rate-limiting)
-- [Chaos engineering](/blogs/distributed-systems/resilience/32-chaos-engineering)
+- [Failure detection](/learn/distributed-systems/failure-detection)
+- [Circuit breakers](/learn/distributed-systems/circuit-breakers), [retries with backoff](/learn/distributed-systems/retry-strategies) and [bulkheads](/learn/distributed-systems/bulkhead-pattern)
+- [Rate limiting](/learn/distributed-systems/rate-limiting)
+- [Chaos engineering](/learn/distributed-systems/chaos-engineering)
 
 ## Operations
 
 Running it day to day, and finding out what went wrong.
 
-- [Logging](/blogs/distributed-systems/operations/44-logging-log-aggregation), [metrics](/blogs/distributed-systems/operations/45-metrics-monitoring) and [distributed tracing](/blogs/distributed-systems/operations/29-distributed-tracing)
-- [Service discovery](/blogs/distributed-systems/operations/46-service-discovery), [configuration management](/blogs/distributed-systems/operations/47-configuration-management) and [service meshes](/blogs/distributed-systems/operations/28-service-mesh)
-- [Deployment strategies](/blogs/distributed-systems/operations/38-deployment-strategies) and [incident response](/blogs/distributed-systems/operations/39-incident-response)
-- [Security](/blogs/distributed-systems/operations/41-security) and [a production-ready service, end to end](/blogs/distributed-systems/operations/30-production-ready-systems)
+- [Logging](/learn/distributed-systems/logging-log-aggregation), [metrics](/learn/distributed-systems/metrics-monitoring) and [distributed tracing](/learn/distributed-systems/distributed-tracing)
+- [Service discovery](/learn/distributed-systems/service-discovery), [configuration management](/learn/distributed-systems/configuration-management) and [service meshes](/learn/distributed-systems/service-mesh)
+- [Deployment strategies](/learn/distributed-systems/deployment-strategies) and [incident response](/learn/distributed-systems/incident-response)
+- [Security](/learn/distributed-systems/security) and [a production-ready service, end to end](/learn/distributed-systems/production-ready-systems)
 
 ## Where to start
 
 - **New to the subject:** read the four foundations posts in order, then consistency models and CAP.
-- **Preparing for system design interviews:** foundations, then the Data and Resilience groups, then the [interview framework](/blogs/system-design/interview-guides/43-interview-preparation) and [case studies](/blogs/system-design/case-studies/42-system-design-case-studies).
+- **Preparing for system design interviews:** foundations, then the Data and Resilience groups, then the [interview framework](/learn/system-design/how-a-system-design-interview-runs) and [case studies](/learn/system-design/how-a-system-design-interview-runs).
 - **On call for a system that keeps breaking:** start with Resilience and Operations, and read the rest as questions come up.
 
 ## A rough guide to when each technique shows up

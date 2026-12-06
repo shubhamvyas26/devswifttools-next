@@ -46,7 +46,7 @@ Stateless services are easy to run everywhere. Data is the hard part, and the ke
 3. **Writes anywhere, with consensus.** A database like Spanner, CockroachDB or YugabyteDB uses majority replication across regions. It's consistent and survives a region loss with no data loss, but every write waits for a cross-region majority (tens of milliseconds or more).
 4. **Writes anywhere, with merging.** DynamoDB global tables, Cassandra, or a multi-leader setup: local writes everywhere, with conflicts resolved by last-write-wins or custom merges. It's fast and always available, and correct only for data where merging is acceptable.
 
-See [replication](/blogs/distributed-systems/data/07-replication-strategies) and [CAP and PACELC](/blogs/distributed-systems/data/06-cap-theorem) for the trade-offs underneath.
+See [replication](/learn/distributed-systems/replication-strategies) and [CAP and PACELC](/learn/distributed-systems/cap-theorem) for the trade-offs underneath.
 
 ## Replication lag across regions
 

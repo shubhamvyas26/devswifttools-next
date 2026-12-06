@@ -14,7 +14,7 @@ level: intermediate
 
 ## When a queue isn't enough
 
-An order platform handles 10,000 orders a minute, and each order fans out to inventory, payments, email, analytics, the warehouse and recommendations. A queue fixes the coupling (see [message queues](/blogs/distributed-systems/messaging/18-message-queues)), but new needs keep coming:
+An order platform handles 10,000 orders a minute, and each order fans out to inventory, payments, email, analytics, the warehouse and recommendations. A queue fixes the coupling (see [message queues](/learn/distributed-systems/message-queues)), but new needs keep coming:
 
 - On Black Friday volume jumps a hundredfold, and one queue on one broker can't keep up.
 - Analytics wants to reprocess last month's orders with a new model.
@@ -168,7 +168,7 @@ It doesn't cover side effects outside Kafka. A consumer that writes to PostgreSQ
 - **Size partitions for peak parallelism.** Enough for the consumer count you'll need, without going overboard: each partition costs files, memory and recovery time. Tens to low hundreds per topic is common.
 - **Spread replicas across availability zones** (`broker.rack`), so losing a zone loses one replica per partition, not all of them.
 - **Monitor consumer lag** in both records and time per group, under-replicated partitions, offline partitions, ISR shrinks and request latency.
-- **Use a schema registry** so producers can't break consumers. See [serialization](/blogs/distributed-systems/foundations/03-serialization-data-exchange).
+- **Use a schema registry** so producers can't break consumers. See [serialization](/learn/distributed-systems/serialization-data-exchange).
 - **Consider a managed service** (Confluent Cloud, Amazon MSK, Aiven) unless you have people to own brokers, upgrades and rebalancing.
 
 ## When to use Kafka

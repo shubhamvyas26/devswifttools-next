@@ -113,7 +113,7 @@ class GCounter {
 A register holds one value.
 
 - **Last-writer-wins register**: keep the value with the highest timestamp, breaking ties by replica ID. It always converges, but it discards concurrent writes. Use it only where that's acceptable.
-- **Multi-value register**: keep all concurrent values (tracked with version vectors) and let the reader resolve them, like Dynamo's siblings. See [conflict resolution](/blogs/distributed-systems/data/12-conflict-resolution).
+- **Multi-value register**: keep all concurrent values (tracked with version vectors) and let the reader resolve them, like Dynamo's siblings. See [conflict resolution](/learn/distributed-systems/conflict-resolution).
 
 ## Sets
 

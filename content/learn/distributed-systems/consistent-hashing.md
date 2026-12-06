@@ -97,7 +97,7 @@ The cost is a larger lookup table and more metadata to share, which is negligibl
 
 ## Replicas on the ring
 
-To store each key on several servers, walk clockwise from the key and take the first *R* distinct physical servers, skipping extra virtual nodes of a server you've already chosen. Dynamo and Cassandra do this, and Cassandra can also skip servers in the same rack or zone so replicas don't fail together. See [replication](/blogs/distributed-systems/data/07-replication-strategies).
+To store each key on several servers, walk clockwise from the key and take the first *R* distinct physical servers, skipping extra virtual nodes of a server you've already chosen. Dynamo and Cassandra do this, and Cassandra can also skip servers in the same rack or zone so replicas don't fail together. See [replication](/learn/distributed-systems/replication-strategies).
 
 ## Alternatives
 
@@ -110,7 +110,7 @@ To store each key on several servers, walk clockwise from the key and take the f
 | Bounded-load consistent hashing (Google, 2016) | A ring where a server above its capacity cap passes keys on to the next | Caps hot spots | Somewhat more movement when loads shift |
 | Fixed hash slots | Hash to one of many fixed slots (Redis Cluster's 16,384); a table maps slots to servers | Explicit, controllable moves; simple clients | Needs a table that's kept up to date |
 
-Fixed slots are what many databases actually use: they give consistent hashing's minimal movement while letting operators decide exactly which slots move, and when. See [partitioning and sharding](/blogs/distributed-systems/data/08-partitioning-sharding).
+Fixed slots are what many databases actually use: they give consistent hashing's minimal movement while letting operators decide exactly which slots move, and when. See [partitioning and sharding](/learn/distributed-systems/partitioning-sharding).
 
 ## Where it's used
 
@@ -122,7 +122,7 @@ Fixed slots are what many databases actually use: they give consistent hashing's
 ## Limits to remember
 
 - **Hot keys** still overload one server. Consistent hashing spreads keys, not load per key. Cache, replicate or split hot keys.
-- **Membership must agree.** Clients with different server lists route the same key to different servers. Spread membership through gossip or a coordination service, and tolerate brief disagreement (see [gossip](/blogs/distributed-systems/data/35-gossip-protocols)).
+- **Membership must agree.** Clients with different server lists route the same key to different servers. Spread membership through gossip or a coordination service, and tolerate brief disagreement (see [gossip](/learn/distributed-systems/gossip-protocols)).
 - **Moving keys still costs.** Fewer keys move, but they still move: cold caches, data transfer and rebalancing load. Add capacity before you need it.
 
 ## Key takeaways

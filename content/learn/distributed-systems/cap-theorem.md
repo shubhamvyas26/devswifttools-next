@@ -86,7 +86,7 @@ Choose AP when no answer costs more than a temporarily wrong one:
 - likes, views, feeds and comments;
 - metrics, logs and sensor readings, where losing data is worse than duplicates you can remove later.
 
-AP doesn't mean "no consistency". It means eventual consistency plus a rule for merging, and that rule must be designed. See [conflict resolution](/blogs/distributed-systems/data/12-conflict-resolution) and [CRDTs](/blogs/distributed-systems/data/34-crdts).
+AP doesn't mean "no consistency". It means eventual consistency plus a rule for merging, and that rule must be designed. See [conflict resolution](/learn/distributed-systems/conflict-resolution) and [CRDTs](/learn/distributed-systems/crdts).
 
 ## PACELC: the trade-off you pay every day
 
@@ -167,7 +167,7 @@ Often each choice maps to a different store: a key-value store for carts and cat
 
 ## Questions to think about
 
-1. **Payment and inventory live in separate databases. How do you avoid charging without reserving, or reserving without charging?** CAP doesn't answer that, because it's about one replicated system. Use a saga with compensations, idempotency keys, and an outbox. See the [saga pattern](/blogs/distributed-systems/messaging/31-saga-pattern).
+1. **Payment and inventory live in separate databases. How do you avoid charging without reserving, or reserving without charging?** CAP doesn't answer that, because it's about one replicated system. Use a saga with compensations, idempotency keys, and an outbox. See the [saga pattern](/learn/distributed-systems/saga-pattern).
 2. **Users in New York, London and Tokyo want fast reads and consistent data. What are your options?** Pay cross-region latency on writes and read locally (Spanner-style), give each user a home region for their data, use session guarantees, or accept eventual consistency where it's harmless.
 3. **"We use CRDTs, so CAP doesn't apply." True?** CRDTs make AP merges safe and automatic. Reads can still be stale, so you're still AP.
 4. **Majority quorum reads and writes: CP or AP?** CP. The minority side can't form a quorum. Sloppy quorums with hinted handoff move it towards AP.
@@ -177,4 +177,4 @@ Often each choice maps to a different store: a key-value store for carts and cat
 8. **Why is last-write-wins risky in an AP system?** It silently discards one of two concurrent writes, and the winner is chosen by clock skew.
 9. **Why do people say Spanner is "effectively CA"?** Because partitions on Google's network are rare and short. Formally it's CP, and it pays latency (EC) on every write for that consistency.
 
-Next: [replication strategies](/blogs/distributed-systems/data/07-replication-strategies).
+Next: [replication strategies](/learn/distributed-systems/replication-strategies).

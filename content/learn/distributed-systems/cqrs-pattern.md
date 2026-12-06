@@ -30,7 +30,7 @@ Writing and reading want different things:
 
 ![Flowchart: the app sends commands to handlers that update a normalised, transactional write model; changes flow as events through an outbox or event store to projections that maintain a denormalised order-list table, a search index and an analytics store; queries are served from those read stores](/diagrams/cqrs/cqrs-flow.svg)
 
-- **Command side.** Validates, applies business rules, saves the change in one transaction, and records an event (via the [outbox](/blogs/distributed-systems/data/10-distributed-transactions), or as the stored event itself with [event sourcing](/blogs/distributed-systems/messaging/19-event-sourcing)). It returns success or failure, and at most an ID, not a view.
+- **Command side.** Validates, applies business rules, saves the change in one transaction, and records an event (via the [outbox](/learn/distributed-systems/distributed-transactions), or as the stored event itself with [event sourcing](/learn/distributed-systems/event-sourcing)). It returns success or failure, and at most an ID, not a view.
 - **Projections.** Consume events and update read stores. Each read store serves one purpose.
 - **Query side.** Simple lookups against read stores, with no business logic and no joins across services.
 

@@ -17,7 +17,7 @@ A user edits their shopping list on their phone while on a train with no signal,
 
 What should the list be? Obviously `{milk, eggs, bread}`. But a system using "last write wins" keeps whichever write has the later timestamp, and silently throws the other away.
 
-Conflicts arise whenever more than one place accepts writes to the same data without coordinating: multi-leader replication across regions, leaderless stores like Cassandra and Riak, offline-capable mobile apps, and collaborative editors. See [replication](/blogs/distributed-systems/data/07-replication-strategies) for where they come from. This post is about what to do with them.
+Conflicts arise whenever more than one place accepts writes to the same data without coordinating: multi-leader replication across regions, leaderless stores like Cassandra and Riak, offline-capable mobile apps, and collaborative editors. See [replication](/learn/distributed-systems/replication-strategies) for where they come from. This post is about what to do with them.
 
 ![Flowchart: when replicas change the same data concurrently, first ask whether it can be prevented by giving each record one home; if losing one change is acceptable use last-write-wins on a hybrid clock; otherwise use a CRDT or operational transformation for counters, sets and text, a field-level three-way merge when different fields changed, or keep both and ask a person when the same field matters on both sides](/diagrams/conflict-resolution/choose.svg)
 
@@ -25,7 +25,7 @@ Conflicts arise whenever more than one place accepts writes to the same data wit
 
 Attach a timestamp to each write, and on conflict keep the highest. It's simple, it always converges, and Cassandra and DynamoDB global tables use it by default.
 
-It loses data, silently. The losing write was acknowledged to its user and then vanished. And "last" is decided by clocks, so a replica whose clock runs fast wins every conflict, even against writes that really happened later. A hybrid logical clock makes the ordering causally sensible but still discards one side (see [time and clocks](/blogs/distributed-systems/foundations/04-time-clocks-ordering)).
+It loses data, silently. The losing write was acknowledged to its user and then vanished. And "last" is decided by clocks, so a replica whose clock runs fast wins every conflict, even against writes that really happened later. A hybrid logical clock makes the ordering causally sensible but still discards one side (see [time and clocks](/learn/distributed-systems/time-clocks-ordering)).
 
 Last write wins is fine where losing a concurrent update doesn't matter: caches, "last seen" times, presence, values that are overwritten wholesale. It's wrong for anything users add to over time.
 
@@ -135,7 +135,7 @@ A phone number changed on one device and an address changed on another merge cle
 - **Sets** where concurrent add and remove resolve by a fixed rule (observed-remove sets, which let add win);
 - **Registers, maps and sequences**, the last of which underlie collaborative text editing (Automerge, Yjs).
 
-The shopping list above, as an observed-remove set, would have merged to `{milk, eggs, bread}` automatically. See [CRDTs](/blogs/distributed-systems/data/34-crdts) for how they work and what they cost.
+The shopping list above, as an observed-remove set, would have merged to `{milk, eggs, bread}` automatically. See [CRDTs](/learn/distributed-systems/crdts) for how they work and what they cost.
 
 Collaborative editors such as Google Docs historically use **operational transformation**, which transforms concurrent edits against each other through a central server. CRDTs do the same without needing one.
 

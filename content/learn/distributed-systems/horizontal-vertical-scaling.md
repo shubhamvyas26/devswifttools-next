@@ -64,10 +64,10 @@ Stateless app servers scale out easily. The database usually doesn't, and it's w
 ![Flowchart: when the database is the bottleneck, first fix slow queries and indexes; if the load is mostly reads, add caching and read replicas; otherwise scale the primary up if a bigger instance covers two or more years of growth, and only then split tables into separate databases and shard by key; separately, use a connection pooler if there are too many connections](/diagrams/scaling/database-ladder.svg)
 
 1. **Fix queries and indexes.** One missing index can cost more than any hardware.
-2. **Cache and add read replicas** for read-heavy load. Route reads that must be fresh to the primary (see [consistency models](/blogs/distributed-systems/data/05-consistency-models)).
+2. **Cache and add read replicas** for read-heavy load. Route reads that must be fresh to the primary (see [consistency models](/learn/distributed-systems/consistency-models)).
 3. **Scale the primary up.** For writes, a bigger machine is the cheapest next step.
 4. **Split by function**: move independent areas (search, analytics, sessions) to their own databases.
-5. **Shard** by a key such as customer or tenant when one primary can't take the writes. See [partitioning and sharding](/blogs/distributed-systems/data/08-partitioning-sharding).
+5. **Shard** by a key such as customer or tenant when one primary can't take the writes. See [partitioning and sharding](/learn/distributed-systems/partitioning-sharding).
 
 Watch connections too. Scaling app instances from 10 to 100, each with a pool of 20, means 2,000 database connections, beyond what PostgreSQL handles well. Put a pooler such as PgBouncer or RDS Proxy in between, and size pools for the largest instance count you'll reach.
 

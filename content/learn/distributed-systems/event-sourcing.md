@@ -129,7 +129,7 @@ class Account {
 
 ## Projections
 
-Replaying events to answer "show me all accounts over ₹1 lakh" would be absurd, so reads go to **projections**: ordinary tables, caches or search indexes kept up to date by consuming events. You can have as many as you like, each shaped for one screen or report, and this is where [CQRS](/blogs/distributed-systems/messaging/20-cqrs-pattern) comes from.
+Replaying events to answer "show me all accounts over ₹1 lakh" would be absurd, so reads go to **projections**: ordinary tables, caches or search indexes kept up to date by consuming events. You can have as many as you like, each shaped for one screen or report, and this is where [CQRS](/learn/distributed-systems/cqrs-pattern) comes from.
 
 - Projections are **eventually consistent**. After a write, the read model catches up a moment later. Show users their own change from the command result, or wait until the projection reaches the version you wrote.
 - Projection handlers must be **idempotent** and track the last event position they processed, because they'll see some events twice.
@@ -148,7 +148,7 @@ Events are stored forever, but your code changes. The rules:
 - **Add fields with defaults**, so old events still load.
 - **Don't change the meaning** of an existing event type. Introduce a new type (`MoneyWithdrawnV2`, or better, a better-named event) and handle both.
 - **Upcast on read**: convert old event shapes to the current one when loading, instead of rewriting stored history.
-- Use a schema format and registry if many services read the events (see [serialization](/blogs/distributed-systems/foundations/03-serialization-data-exchange)).
+- Use a schema format and registry if many services read the events (see [serialization](/learn/distributed-systems/serialization-data-exchange)).
 
 ## Deleting personal data
 

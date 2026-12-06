@@ -303,4 +303,4 @@ And some practical rules:
 9. **For a collaborative editor, which clocks would you use?** Something that captures concurrency (vectors, or a CRDT's own version metadata) to merge simultaneous edits, and wall-clock time only for showing people when edits happened.
 10. **How do you make a system safe across a leap second?** Use smeared time (as Google and AWS time services do), use the monotonic clock for durations, and test what your code does at 23:59:60.
 
-Next in the series: [consistency models](/blogs/distributed-systems/data/05-consistency-models), from linearizability down to eventual consistency.
+Next in the series: [consistency models](/learn/distributed-systems/consistency-models), from linearizability down to eventual consistency.

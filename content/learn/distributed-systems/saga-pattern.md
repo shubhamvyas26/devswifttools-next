@@ -15,7 +15,7 @@ level: intermediate
 
 In the monolith, placing an order was one transaction: insert the order, decrement stock, record the payment, create the shipment, then `COMMIT`. If anything failed, `ROLLBACK` undid it all.
 
-After the split, orders, inventory, payments and shipping each own a database. There's no transaction that spans them, and two-phase commit across services blocks whenever its coordinator is down (see [distributed transactions](/blogs/distributed-systems/data/10-distributed-transactions)). A **saga** replaces the one big transaction with a sequence of local ones, each paired with a **compensation** that undoes it if a later step fails.
+After the split, orders, inventory, payments and shipping each own a database. There's no transaction that spans them, and two-phase commit across services blocks whenever its coordinator is down (see [distributed transactions](/learn/distributed-systems/distributed-transactions)). A **saga** replaces the one big transaction with a sequence of local ones, each paired with a **compensation** that undoes it if a later step fails.
 
 That post covers the idea and the orchestration-versus-choreography choice. This one covers what it takes to make a saga survive production: crashes, timeouts, duplicates and the moments in between.
 
