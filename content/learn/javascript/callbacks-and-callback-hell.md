@@ -1,373 +1,146 @@
 ---
-title: Callbacks and Callback Hell
+title: Callbacks
 summary: >-
-  Understanding asynchronous patterns, error handling, and solutions to callback
-  hell
-status: draft
+  The original way JavaScript handled asynchronous work: callbacks and
+  Node's error-first convention, the bugs they invite (calling twice,
+  never calling, mixing sync and async), callback hell, and converting
+  callback APIs to promises with promisify.
+status: published
 updated: '2026-12-06'
 level: intermediate
 ---
 
-# Callbacks and Callback Hell
+# Callbacks
 
-## Asynchronous Patterns and Their Pitfalls
+An Express handler loads a user with a callback-based database driver:
 
----
-
-## What Are Callbacks?
-
-A callback is a function passed as an argument to another function, to be executed later.
-
-```javascript
-// Simple callback
-function greet(name, callback) {
-    console.log(`Hello, ${name}!`);
-    callback();
-}
-
-greet('Alice', function() {
-    console.log('Greeting complete');
-});
-
-// Callback with data
-function processArray(arr, callback) {
-    const results = [];
-    for (const item of arr) {
-        results.push(callback(item));
-    }
-    return results;
-}
-
-const doubled = processArray([1, 2, 3], x => x * 2);
-console.log(doubled);  // [2, 4, 6]
-```
-
----
-
-## Asynchronous Callbacks
-
-```javascript
-// setTimeout callback
-console.log('Start');
-
-setTimeout(() => {
-    console.log('After 1 second');
-}, 1000);
-
-console.log('End');
-// Output: Start, End, After 1 second
-
-// Event listener callback
-document.addEventListener('click', (event) => {
-    console.log('Clicked at', event.clientX, event.clientY);
-});
-
-// Node.js style callback
-const fs = require('fs');
-
-fs.readFile('file.txt', 'utf8', (error, data) => {
-    if (error) {
-        console.error('Error reading file:', error);
-        return;
-    }
-    console.log('File contents:', data);
-});
-```
-
----
-
-## Error-First Callbacks
-
-Node.js established the error-first callback pattern.
-
-```javascript
-// Error-first pattern
-function fetchData(callback) {
-    setTimeout(() => {
-        const success = Math.random() > 0.5;
-        if (success) {
-            callback(null, { data: 'Success!' });
-        } else {
-            callback(new Error('Failed to fetch'), null);
-        }
-    }, 1000);
-}
-
-// Using error-first callback
-fetchData((error, result) => {
-    if (error) {
-        console.error('Error:', error.message);
-        return;
-    }
-    console.log('Result:', result.data);
-});
-
-// Creating error-first functions
-function readConfig(path, callback) {
-    fs.readFile(path, 'utf8', (err, data) => {
-        if (err) {
-            callback(err, null);
-            return;
-        }
-        try {
-            const config = JSON.parse(data);
-            callback(null, config);
-        } catch (parseError) {
-            callback(parseError, null);
-        }
-    });
-}
-```
-
----
-
-## Callback Hell
-
-Nested callbacks create deeply indented, hard-to-read code.
-
-```javascript
-// Callback hell (Pyramid of Doom)
-getUser(userId, (err, user) => {
+```js
+app.get("/users/:id", (req, res) => {
+  db.findUser(req.params.id, (err, user) => {
     if (err) {
-        handleError(err);
-        return;
+      res.status(500).send("error");
     }
-    getOrders(user.id, (err, orders) => {
-        if (err) {
-            handleError(err);
-            return;
-        }
-        getOrderDetails(orders[0].id, (err, details) => {
-            if (err) {
-                handleError(err);
-                return;
-            }
-            getShippingInfo(details.shippingId, (err, shipping) => {
-                if (err) {
-                    handleError(err);
-                    return;
-                }
-                displayOrderWithShipping(user, orders[0], details, shipping);
-            });
-        });
-    });
+    res.json(user);
+  });
 });
 ```
 
-### Problems with Callback Hell
+When the database fails, the server logs `Error [ERR_HTTP_HEADERS_SENT]: Cannot set headers after they are sent to the client`. The error branch sends a response and then, with no `return`, falls through and tries to send a second one. With callbacks, nothing stops a function from continuing after it has "finished"; every exit path is your responsibility.
 
-1. **Readability**: Hard to follow the flow
-2. **Error handling**: Repetitive error checks
-3. **Debugging**: Difficult stack traces
-4. **Maintainability**: Hard to modify or extend
+Callbacks were how JavaScript did asynchronous work for its first twenty years, and you'll still meet them in event listeners, older libraries and Node's core APIs. Promises and `async`/`await` replaced them for most code. This lesson covers how they work, why they were replaced, and how to bridge old callback APIs into promise code.
 
----
+## A callback is a function called later
 
-## Solutions to Callback Hell
-
-### 1. Named Functions
-
-```javascript
-// Extract named functions
-function handleShipping(user, order, details) {
-    return (err, shipping) => {
-        if (err) return handleError(err);
-        displayOrderWithShipping(user, order, details, shipping);
-    };
-}
-
-function handleDetails(user, order) {
-    return (err, details) => {
-        if (err) return handleError(err);
-        getShippingInfo(details.shippingId, handleShipping(user, order, details));
-    };
-}
-
-function handleOrders(user) {
-    return (err, orders) => {
-        if (err) return handleError(err);
-        getOrderDetails(orders[0].id, handleDetails(user, orders[0]));
-    };
-}
-
-function handleUser(err, user) {
-    if (err) return handleError(err);
-    getOrders(user.id, handleOrders(user));
-}
-
-// Cleaner entry point
-getUser(userId, handleUser);
+```js
+setTimeout(() => console.log("later"), 1000);
+button.addEventListener("click", onClick);
+fs.readFile("config.json", "utf8", (err, text) => { … });
 ```
 
-### 2. Control Flow Libraries
+The function you pass is called by someone else, at some later time. That's fine for events that happen repeatedly, like clicks. For one-off results, such as "read this file", it has problems.
 
-```javascript
-// Using async.js library (concept)
-async.waterfall([
-    (callback) => getUser(userId, callback),
-    (user, callback) => getOrders(user.id, (err, orders) =>
-        callback(err, user, orders)),
-    (user, orders, callback) => getOrderDetails(orders[0].id, (err, details) =>
-        callback(err, user, orders, details)),
-    (user, orders, details, callback) =>
-        getShippingInfo(details.shippingId, (err, shipping) =>
-            callback(err, user, orders, details, shipping))
-], (err, user, orders, details, shipping) => {
-    if (err) return handleError(err);
-    displayOrderWithShipping(user, orders[0], details, shipping);
+## Node's error-first convention
+
+Node's callback APIs pass an error (or `null`) as the first argument and results after:
+
+```js
+fs.readFile(path, "utf8", (err, text) => {
+  if (err) return handle(err); // return, so nothing below runs
+  use(text);
 });
 ```
 
-### 3. Promises (Modern Solution)
+`return` after handling the error, every time. That's the opening bug.
 
-```javascript
-// Convert to promises
-getUser(userId)
-    .then(user => getOrders(user.id).then(orders => ({ user, orders })))
-    .then(({ user, orders }) =>
-        getOrderDetails(orders[0].id).then(details => ({ user, orders, details })))
-    .then(({ user, orders, details }) =>
-        getShippingInfo(details.shippingId).then(shipping =>
-            ({ user, orders, details, shipping })))
-    .then(({ user, orders, details, shipping }) => {
-        displayOrderWithShipping(user, orders[0], details, shipping);
-    })
-    .catch(handleError);
+## What goes wrong with callbacks
+
+| Problem | What happens |
+|---|---|
+| Called twice | Double responses, double charges, corrupted state |
+| Never called | The operation hangs silently; nothing times out by itself |
+| Errors thrown inside | Thrown on a later turn, so no surrounding `try`/`catch` sees them |
+| Sync sometimes, async other times | Code after the call runs in a different order depending on the path |
+| Nesting | Each dependent step indents further: callback hell |
+
+The fourth one is subtle. Here a function calls back synchronously when it has a cached value:
+
+```js
+function getUser(id, cb) {
+  if (cache.has(id)) return cb(null, cache.get(id)); // synchronous
+  db.load(id, cb);                                   // asynchronous
+}
+
+getUser(id, () => console.log("callback"));
+console.log("after");
+// cached: "callback", "after". Not cached: "after", "callback".
 ```
 
-### 4. Async/Await (Best Solution)
+Code that depends on the order now behaves differently depending on the cache. The rule is that an asynchronous API must *always* be asynchronous: defer the cached path with `queueMicrotask` or `process.nextTick`. Promises enforce this automatically.
 
-```javascript
-async function getOrderWithShipping(userId) {
-    try {
-        const user = await getUser(userId);
-        const orders = await getOrders(user.id);
-        const details = await getOrderDetails(orders[0].id);
-        const shipping = await getShippingInfo(details.shippingId);
+## Callback hell
 
-        displayOrderWithShipping(user, orders[0], details, shipping);
-    } catch (error) {
-        handleError(error);
-    }
-}
-```
+When each step needs the previous result, callbacks nest:
 
----
-
-## Converting Callbacks to Promises
-
-```javascript
-// Manual promisification
-function promisify(fn) {
-    return function(...args) {
-        return new Promise((resolve, reject) => {
-            fn(...args, (error, result) => {
-                if (error) reject(error);
-                else resolve(result);
-            });
-        });
-    };
-}
-
-// Usage
-const readFileAsync = promisify(fs.readFile);
-
-readFileAsync('file.txt', 'utf8')
-    .then(data => console.log(data))
-    .catch(err => console.error(err));
-
-// Node.js built-in
-const { promisify } = require('util');
-const readFile = promisify(fs.readFile);
-
-// fs promises API
-const fsPromises = require('fs').promises;
-await fsPromises.readFile('file.txt', 'utf8');
-```
-
----
-
-## Best Practices
-
-```javascript
-// 1. Always handle errors
-function fetchData(callback) {
-    fetch(url)
-        .then(res => res.json())
-        .then(data => callback(null, data))
-        .catch(err => callback(err, null));
-}
-
-// 2. Return early on errors
-function process(data, callback) {
-    if (!data) {
-        callback(new Error('No data'));
-        return;  // Important!
-    }
-    // Continue processing
-}
-
-// 3. Don't call callback multiple times
-function fetchOnce(callback) {
-    let called = false;
-    doAsync((err, data) => {
-        if (called) return;
-        called = true;
-        callback(err, data);
+```js
+getUser(id, (err, user) => {
+  if (err) return done(err);
+  getOrders(user, (err, orders) => {
+    if (err) return done(err);
+    getInvoice(orders[0], (err, invoice) => {
+      if (err) return done(err);
+      done(null, invoice);
     });
-}
+  });
+});
+```
 
-// 4. Use async/await for new code
-async function modernApproach() {
-    const data = await fetchData();
-    return processData(data);
+Error handling repeats at every level, running steps in parallel or with a limit needs hand-written counters, and the code drifts right. The same logic with promises:
+
+```js
+const user = await getUser(id);
+const orders = await getOrders(user);
+return getInvoice(orders[0]);
+```
+
+## Converting to promises
+
+Node's `util.promisify` wraps any error-first callback function:
+
+```js
+import { promisify } from "node:util";
+const sleep = promisify(setTimeout);
+const findUser = promisify(db.findUser.bind(db));
+const user = await findUser(id);
+```
+
+Most Node core modules have promise versions already: `node:fs/promises`, `node:timers/promises`, `node:dns/promises`, `node:stream/promises`. Prefer those.
+
+For anything else, wrap it by hand:
+
+```js
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error(`failed to load ${src}`));
+    img.src = src;
+  });
 }
 ```
 
----
+A promise can only settle once, so the "called twice" bug disappears: extra `resolve` or `reject` calls are ignored.
 
-## Summary
+## When callbacks are still right
 
-Callbacks:
-- Functions passed to be executed later
-- Foundation of async JavaScript
-- Error-first pattern for consistency
+- **Events that fire many times**: `addEventListener`, `stream.on("data")`, `EventEmitter`. A promise represents one result, not a series. Async iterators are the alternative for streams.
+- **Hooks you hand to a library**: `array.map(fn)`, comparators, middleware, React's `onClick`. These are synchronous callbacks, which have none of the async problems.
 
-Callback hell:
-- Deeply nested callbacks
-- Hard to read and maintain
-- Difficult error handling
+## Questions interviewers ask
 
-Solutions:
-- Named functions reduce nesting
-- Control flow libraries help organize
-- Promises provide better composition
-- Async/await is the modern solution
-
----
-
-## Questions to Think About
-
-1. **When are callbacks still useful?**
-
-For simple one-off async operations, event handlers, and array methods. Also when working with APIs that don't support Promises.
-
-2. **Why is the error-first pattern important?**
-
-It provides consistency across APIs. You always know the first parameter is the error. Makes error handling patterns predictable.
-
-3. **What's the main advantage of Promises over callbacks?**
-
-Promises are values representing future results. They can be returned, stored, and composed. Error handling is centralized with `.catch()`.
-
-4. **Why prefer async/await over Promise chains?**
-
-More readable, synchronous-looking code. Easier debugging with clear stack traces. Try/catch works naturally for error handling.
-
-5. **How do you handle parallel operations with callbacks?**
-
-It's complex - you need to track completion of all operations manually. Promises with `Promise.all()` make this much easier.
-
----
-
-*Next: Part 17 - Promises In-Depth, where we explore Promise states, chaining, and combinators.*
+- **What is the error-first callback convention?** Node callbacks receive an error or `null` first, then the results.
+- **Why `return` after calling a callback with an error?** Otherwise execution continues and may call the callback again.
+- **What is callback hell?** Deeply nested callbacks for sequential async steps, with repeated error handling.
+- **Why must an async API never call back synchronously?** Callers would see a different execution order depending on the path, which causes order-dependent bugs.
+- **How do you convert a callback API to promises?** `util.promisify` for error-first functions, or wrap it in `new Promise`.
+- **What callback problems do promises fix?** Settling twice, inconsistent sync/async timing, and scattered error handling.
+- **When are callbacks still the right tool?** Repeated events, and synchronous hooks like array callbacks.

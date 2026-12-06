@@ -1,688 +1,124 @@
 ---
-title: Promises In-Depth
+title: Promises
 summary: >-
-  Mastering Promise states, chaining, error handling, combinators, and advanced
-  patterns
-status: draft
+  How promises work: states, chaining and why every then must return,
+  error propagation and catch, finally, the combinators all, allSettled,
+  any and race, Promise.withResolvers and Promise.try, thenables, and
+  unhandled rejections.
+status: published
 updated: '2026-12-06'
 level: intermediate
 ---
 
-# Promises In-Depth
+# Promises
 
-## Managing Asynchronous Operations with Promises
+A function loads a user and then their permissions:
 
----
-
-## What Are Promises?
-
-A Promise is an object representing the eventual completion or failure of an asynchronous operation. It's a proxy for a value that may not be known when the promise is created.
-
-```javascript
-// Creating a promise
-const promise = new Promise((resolve, reject) => {
-    // Async operation
-    setTimeout(() => {
-        const success = Math.random() > 0.5;
-        if (success) {
-            resolve('Operation succeeded!');
-        } else {
-            reject(new Error('Operation failed!'));
-        }
-    }, 1000);
-});
-
-// Consuming the promise
-promise
-    .then(result => console.log(result))
-    .catch(error => console.error(error.message));
-```
-
----
-
-## Promise States
-
-A Promise is always in one of three states:
-
-```
-Promise States:
-
-┌─────────────┐
-│   pending   │  Initial state
-└──────┬──────┘
-       │
-       │ (async operation completes)
-       │
-   ┌───┴───┐
-   ▼       ▼
-┌──────┐  ┌──────────┐
-│ ful- │  │ rejected │  Final states (settled)
-│filled│  │          │
-└──────┘  └──────────┘
-
-Once settled, a promise cannot change state.
-```
-
-```javascript
-// Pending - initial state
-const pending = new Promise(() => {});
-console.log(pending);  // Promise { <pending> }
-
-// Fulfilled - operation completed successfully
-const fulfilled = Promise.resolve('success');
-console.log(fulfilled);  // Promise { 'success' }
-
-// Rejected - operation failed
-const rejected = Promise.reject(new Error('failure'));
-console.log(rejected);  // Promise { <rejected> Error: failure }
-```
-
----
-
-## Creating Promises
-
-### The Promise Constructor
-
-```javascript
-// Basic pattern
-function fetchData(url) {
-    return new Promise((resolve, reject) => {
-        // Simulate network request
-        setTimeout(() => {
-            if (url.startsWith('http')) {
-                resolve({ data: 'Some data from ' + url });
-            } else {
-                reject(new Error('Invalid URL'));
-            }
-        }, 1000);
-    });
-}
-
-// The executor runs immediately
-new Promise((resolve, reject) => {
-    console.log('Executor runs synchronously');
-    resolve('done');
-});
-console.log('After promise creation');
-// Output:
-// Executor runs synchronously
-// After promise creation
-```
-
-### Static Methods for Creation
-
-```javascript
-// Immediately fulfilled promise
-const resolved = Promise.resolve(42);
-
-// Immediately rejected promise
-const rejected = Promise.reject(new Error('Oops'));
-
-// Resolve with another promise (unwrapped)
-const inner = Promise.resolve('inner value');
-const outer = Promise.resolve(inner);
-outer.then(value => console.log(value));  // 'inner value'
-
-// Thenable conversion
-const thenable = {
-    then(resolve) {
-        resolve('from thenable');
-    }
-};
-Promise.resolve(thenable).then(console.log);  // 'from thenable'
-```
-
----
-
-## Consuming Promises
-
-### then, catch, finally
-
-```javascript
-const promise = fetchData('https://api.example.com');
-
-// .then() handles fulfillment
-promise.then(result => {
-    console.log('Success:', result);
-});
-
-// .catch() handles rejection
-promise.catch(error => {
-    console.error('Error:', error.message);
-});
-
-// .finally() runs regardless of outcome
-promise.finally(() => {
-    console.log('Cleanup');
-});
-
-// Combined
-promise
-    .then(result => console.log(result))
-    .catch(error => console.error(error))
-    .finally(() => console.log('Done'));
-
-// .then() with both handlers
-promise.then(
-    result => console.log('Success:', result),
-    error => console.error('Error:', error)
-);
-```
-
-### Chaining
-
-```javascript
-// Each .then() returns a new promise
-fetchUser(userId)
+```js
+function loadAccess(id) {
+  return getUser(id)
     .then(user => {
-        console.log('Got user:', user.name);
-        return fetchPosts(user.id);  // Return promise
+      getPermissions(user);
     })
-    .then(posts => {
-        console.log('Got posts:', posts.length);
-        return posts.filter(p => p.published);  // Return value
-    })
-    .then(publishedPosts => {
-        console.log('Published:', publishedPosts.length);
-    })
-    .catch(error => {
-        // Catches any error in the chain
-        console.error('Error:', error);
-    });
-
-// Return value becomes next promise's resolution
-Promise.resolve(1)
-    .then(x => x + 1)   // 2
-    .then(x => x * 2)   // 4
-    .then(x => x + 10)  // 14
-    .then(console.log); // logs 14
-```
-
----
-
-## Error Handling
-
-### Catching Errors
-
-```javascript
-// Error propagates down the chain
-Promise.resolve()
-    .then(() => {
-        throw new Error('Error in first then');
-    })
-    .then(() => {
-        console.log('Never runs');
-    })
-    .catch(error => {
-        console.log('Caught:', error.message);
-        return 'recovered';  // Can recover
-    })
-    .then(value => {
-        console.log('Continues with:', value);
-    });
-// Output:
-// Caught: Error in first then
-// Continues with: recovered
-```
-
-### Rethrowing Errors
-
-```javascript
-fetchData(url)
-    .catch(error => {
-        // Log and rethrow
-        console.error('Logging error:', error);
-        throw error;  // Propagates to next catch
-    })
-    .then(data => processData(data))
-    .catch(error => {
-        // Final catch handles all errors
-        showErrorUI(error);
-    });
-```
-
-### Error Types
-
-```javascript
-function fetchUserData(userId) {
-    return fetch(`/api/users/${userId}`)
-        .then(response => {
-            if (!response.ok) {
-                if (response.status === 404) {
-                    throw new NotFoundError(`User ${userId} not found`);
-                }
-                if (response.status === 401) {
-                    throw new UnauthorizedError('Please log in');
-                }
-                throw new Error(`HTTP error: ${response.status}`);
-            }
-            return response.json();
-        });
+    .then(perms => render(perms)); // perms is undefined
 }
-
-// Handle specific errors
-fetchUserData(123)
-    .then(user => displayUser(user))
-    .catch(error => {
-        if (error instanceof NotFoundError) {
-            showNotFound();
-        } else if (error instanceof UnauthorizedError) {
-            redirectToLogin();
-        } else {
-            showGenericError();
-        }
-    });
 ```
 
----
+`render` receives `undefined`, and it also runs *before* the permissions have loaded. The arrow function in the first `then` has braces, so it needs an explicit `return`. Without one it returns `undefined`, and the chain moves on immediately with that value, while `getPermissions` runs unwatched. If it fails, the rejection is unhandled.
 
-## Promise Combinators
+```js
+.then(user => getPermissions(user)) // returns the promise: the chain waits for it
+```
 
-### Promise.all()
+A promise is an object representing a result that isn't ready yet. Chaining, error handling and the combinators all follow from a few rules, and the most important one is that each step must return what the next step needs.
 
-Waits for all promises to fulfill, or rejects on first rejection.
+## States
 
-```javascript
-const promise1 = fetch('/api/users');
-const promise2 = fetch('/api/posts');
-const promise3 = fetch('/api/comments');
+A promise is **pending**, then **settles** once, permanently: either **fulfilled** with a value or **rejected** with a reason (an error). Calling `resolve` or `reject` again is ignored.
 
-Promise.all([promise1, promise2, promise3])
-    .then(([users, posts, comments]) => {
-        // All succeeded
-        console.log('Users:', users);
-        console.log('Posts:', posts);
-        console.log('Comments:', comments);
-    })
-    .catch(error => {
-        // Any one failed
-        console.error('At least one request failed:', error);
-    });
-
-// With different value types
-Promise.all([
-    Promise.resolve(1),
-    Promise.resolve('two'),
-    Promise.resolve({ three: 3 })
-])
-.then(([num, str, obj]) => {
-    console.log(num, str, obj);  // 1 'two' { three: 3 }
-});
-
-// Empty array resolves immediately
-Promise.all([]).then(results => {
-    console.log(results);  // []
+```js
+const p = new Promise((resolve, reject) => {
+  setTimeout(() => resolve("done"), 100);
 });
 ```
 
-### Promise.allSettled()
+The function passed to `new Promise` (the executor) runs immediately and synchronously. If it throws, the promise rejects. Most of the time you don't construct promises; you get them from `fetch`, `fs/promises` or `async` functions. `new Promise` is for wrapping callback APIs ([callbacks](/learn/javascript/callbacks-and-callback-hell)).
 
-Waits for all promises to settle (fulfill or reject).
+## Chaining
 
-```javascript
-const promises = [
-    Promise.resolve('success'),
-    Promise.reject(new Error('failure')),
-    Promise.resolve('another success')
-];
+`then` returns a **new** promise, settled by what its callback does:
 
-Promise.allSettled(promises).then(results => {
-    results.forEach((result, index) => {
-        if (result.status === 'fulfilled') {
-            console.log(`Promise ${index}: ${result.value}`);
-        } else {
-            console.log(`Promise ${index}: ${result.reason.message}`);
-        }
-    });
-});
-// Promise 0: success
-// Promise 1: failure
-// Promise 2: another success
+| Callback | The new promise |
+|---|---|
+| Returns a value | Fulfils with that value |
+| Returns a promise (or thenable) | Waits for it and adopts its result |
+| Throws | Rejects with the error |
+| Returns nothing | Fulfils with `undefined` |
 
-// Useful for batch operations where partial success is OK
-async function sendNotifications(users) {
-    const results = await Promise.allSettled(
-        users.map(user => sendEmail(user.email))
-    );
+So a chain runs steps in order, each receiving the previous result:
 
-    const succeeded = results.filter(r => r.status === 'fulfilled').length;
-    const failed = results.filter(r => r.status === 'rejected').length;
-
-    console.log(`Sent ${succeeded}, failed ${failed}`);
-}
+```js
+fetch("/api/user")
+  .then(res => res.json())
+  .then(user => fetch(`/api/orders?user=${user.id}`))
+  .then(res => res.json())
+  .then(orders => render(orders))
+  .catch(err => showError(err));
 ```
 
-### Promise.race()
+Callbacks always run asynchronously, as microtasks ([event loop](/learn/javascript/event-loop-and-call-stack)), even when the promise is already settled.
 
-Returns the first promise to settle (fulfill or reject).
+## Errors
 
-```javascript
-const fast = new Promise(resolve => setTimeout(() => resolve('fast'), 100));
-const slow = new Promise(resolve => setTimeout(() => resolve('slow'), 500));
+A rejection skips every following `then` until it reaches a `catch` (or the second argument of a `then`). One `catch` at the end handles failures from any step. A `catch` that returns normally *recovers*: the chain continues fulfilled with its return value. Re-throw if the caller should still see the failure.
 
-Promise.race([fast, slow]).then(result => {
-    console.log(result);  // 'fast'
-});
+`finally(fn)` runs on both outcomes for cleanup, and passes the original result or error through unchanged.
 
-// Timeout pattern
-function fetchWithTimeout(url, timeout) {
-    const fetchPromise = fetch(url);
-    const timeoutPromise = new Promise((_, reject) => {
-        setTimeout(() => reject(new Error('Timeout')), timeout);
-    });
+### Unhandled rejections
 
-    return Promise.race([fetchPromise, timeoutPromise]);
-}
+A rejected promise nobody handles is reported as an **unhandled rejection**: logged in browsers, and by default **fatal** in Node, which exits the process. Every promise must be returned to a caller, awaited, or given a `catch`. Starting a promise and dropping it on the floor ("fire and forget") is the usual cause.
 
-fetchWithTimeout('/api/data', 5000)
-    .then(response => response.json())
-    .catch(error => {
-        if (error.message === 'Timeout') {
-            console.log('Request timed out');
-        }
-    });
+## Running promises together
+
+| Combinator | Fulfils when | Rejects when | Use for |
+|---|---|---|---|
+| `Promise.all(ps)` | All fulfil: an array of values in input order | The first rejection | Independent work that must all succeed |
+| `Promise.allSettled(ps)` | All settle: an array of `{ status, value / reason }` | Never | Best-effort batches; report each outcome |
+| `Promise.any(ps)` | The first fulfilment | All reject: an `AggregateError` | Fastest of several mirrors |
+| `Promise.race(ps)` | The first to settle | The first to settle, if it's a rejection | Timeouts |
+
+Two things to know about `all`. The other promises keep running after one rejects; `all` just stops waiting for them. And starting thousands of requests at once can overwhelm a server; limit concurrency with a small pool (see [async/await](/learn/javascript/async-await-mastery)).
+
+For timeouts, prefer an `AbortSignal` that actually cancels the work, such as `fetch(url, { signal: AbortSignal.timeout(5000) })`, over `race`, which only stops waiting.
+
+## Newer helpers
+
+`Promise.withResolvers()` (ES2024) returns a promise together with its `resolve` and `reject`, for when you settle it from elsewhere:
+
+```js
+const { promise, resolve, reject } = Promise.withResolvers();
+socket.once("ready", resolve);
+socket.once("error", reject);
+await promise;
 ```
 
-### Promise.any()
+`Promise.try(fn)` (ES2025) calls `fn` and always returns a promise, turning a synchronous throw into a rejection, so one `catch` handles both:
 
-Returns the first promise to fulfill, rejects if all reject.
-
-```javascript
-const promises = [
-    fetch('https://primary.api.com').then(r => r.json()),
-    fetch('https://fallback1.api.com').then(r => r.json()),
-    fetch('https://fallback2.api.com').then(r => r.json())
-];
-
-Promise.any(promises)
-    .then(result => {
-        console.log('First successful response:', result);
-    })
-    .catch(error => {
-        // AggregateError if all rejected
-        console.log('All failed:', error.errors);
-    });
-
-// Useful for redundancy
-async function fetchFromAnyMirror(mirrors) {
-    try {
-        return await Promise.any(
-            mirrors.map(url => fetch(url).then(r => r.text()))
-        );
-    } catch (error) {
-        throw new Error('All mirrors failed');
-    }
-}
+```js
+Promise.try(() => parse(input)).then(save).catch(report);
 ```
 
----
+## Thenables
 
-## Advanced Patterns
+Promise machinery accepts any object with a `then` method, a **thenable**, and adopts its result. That's how promise libraries interoperate. It also means returning an object that happens to have a `then` property from a `then` callback, or resolving a promise with one, will call that method.
 
-### Sequential Execution
+## Questions interviewers ask
 
-```javascript
-// Process items one at a time
-async function processSequentially(items, processor) {
-    const results = [];
-    for (const item of items) {
-        results.push(await processor(item));
-    }
-    return results;
-}
-
-// Using reduce
-function processSequentially2(items, processor) {
-    return items.reduce(
-        (promise, item) => promise.then(results =>
-            processor(item).then(result => [...results, result])
-        ),
-        Promise.resolve([])
-    );
-}
-```
-
-### Parallel with Limit
-
-```javascript
-async function parallelLimit(items, limit, processor) {
-    const results = [];
-    const executing = new Set();
-
-    for (const [index, item] of items.entries()) {
-        const promise = processor(item).then(result => {
-            executing.delete(promise);
-            return result;
-        });
-
-        executing.add(promise);
-        results[index] = promise;
-
-        if (executing.size >= limit) {
-            await Promise.race(executing);
-        }
-    }
-
-    return Promise.all(results);
-}
-
-// Usage
-const urls = ['url1', 'url2', 'url3', 'url4', 'url5'];
-const results = await parallelLimit(urls, 2, fetch);
-```
-
-### Retry Pattern
-
-```javascript
-function retry(fn, retries = 3, delay = 1000) {
-    return fn().catch(error => {
-        if (retries === 0) {
-            throw error;
-        }
-        return new Promise(resolve => {
-            setTimeout(resolve, delay);
-        }).then(() => retry(fn, retries - 1, delay * 2));
-    });
-}
-
-// Usage
-retry(() => fetch('/api/data'), 3, 1000)
-    .then(response => response.json())
-    .catch(error => console.error('All retries failed:', error));
-
-// With exponential backoff
-function retryWithBackoff(fn, maxRetries = 3) {
-    return fn().catch(error => {
-        if (maxRetries <= 0) throw error;
-
-        const delay = Math.pow(2, 4 - maxRetries) * 1000 + Math.random() * 1000;
-        console.log(`Retrying in ${delay}ms...`);
-
-        return new Promise(r => setTimeout(r, delay))
-            .then(() => retryWithBackoff(fn, maxRetries - 1));
-    });
-}
-```
-
-### Promise Queue
-
-```javascript
-class PromiseQueue {
-    constructor(concurrency = 1) {
-        this.concurrency = concurrency;
-        this.queue = [];
-        this.running = 0;
-    }
-
-    add(fn) {
-        return new Promise((resolve, reject) => {
-            this.queue.push({ fn, resolve, reject });
-            this.process();
-        });
-    }
-
-    process() {
-        while (this.running < this.concurrency && this.queue.length > 0) {
-            const { fn, resolve, reject } = this.queue.shift();
-            this.running++;
-
-            fn()
-                .then(resolve)
-                .catch(reject)
-                .finally(() => {
-                    this.running--;
-                    this.process();
-                });
-        }
-    }
-}
-
-// Usage
-const queue = new PromiseQueue(3);
-
-urls.forEach(url => {
-    queue.add(() => fetch(url)).then(handleResponse);
-});
-```
-
----
-
-## Promisifying Callbacks
-
-```javascript
-// Convert callback-based function to promise
-function promisify(fn) {
-    return function(...args) {
-        return new Promise((resolve, reject) => {
-            fn(...args, (error, result) => {
-                if (error) {
-                    reject(error);
-                } else {
-                    resolve(result);
-                }
-            });
-        });
-    };
-}
-
-// Usage
-const fs = require('fs');
-const readFileAsync = promisify(fs.readFile);
-
-readFileAsync('./file.txt', 'utf8')
-    .then(content => console.log(content))
-    .catch(error => console.error(error));
-
-// Node.js built-in
-const { promisify: nodePromisify } = require('util');
-const readFile = nodePromisify(fs.readFile);
-```
-
----
-
-## Common Mistakes
-
-### Forgetting to Return
-
-```javascript
-// WRONG: Lost promise
-fetchUser(id)
-    .then(user => {
-        fetchPosts(user.id);  // Not returned!
-    })
-    .then(posts => {
-        console.log(posts);  // undefined!
-    });
-
-// CORRECT: Return the promise
-fetchUser(id)
-    .then(user => {
-        return fetchPosts(user.id);
-    })
-    .then(posts => {
-        console.log(posts);  // Actual posts
-    });
-```
-
-### Creating Unnecessary Promises
-
-```javascript
-// WRONG: Promise constructor anti-pattern
-function fetchData() {
-    return new Promise((resolve, reject) => {
-        fetch('/api/data')
-            .then(response => resolve(response.json()))
-            .catch(reject);
-    });
-}
-
-// CORRECT: Just return the promise chain
-function fetchData() {
-    return fetch('/api/data').then(response => response.json());
-}
-```
-
-### Unhandled Rejections
-
-```javascript
-// WRONG: Unhandled rejection
-fetchData().then(processData);
-
-// CORRECT: Always handle errors
-fetchData()
-    .then(processData)
-    .catch(handleError);
-
-// Or with async/await and try/catch
-```
-
----
-
-## Summary
-
-Promise states:
-- **Pending** - initial state
-- **Fulfilled** - operation succeeded
-- **Rejected** - operation failed
-
-Creating promises:
-- `new Promise(executor)`
-- `Promise.resolve()`, `Promise.reject()`
-
-Consuming promises:
-- `.then()`, `.catch()`, `.finally()`
-- Chain for sequential operations
-
-Combinators:
-- `Promise.all()` - all must succeed
-- `Promise.allSettled()` - wait for all, get all results
-- `Promise.race()` - first to settle
-- `Promise.any()` - first to fulfill
-
----
-
-## Questions to Think About
-
-1. **Why do promise callbacks always run asynchronously?**
-
-Even `Promise.resolve().then(fn)` runs `fn` asynchronously. This ensures consistent behavior - you can rely on code after the promise setup running first. It prevents race conditions and makes promises predictable.
-
-2. **When should you use Promise.all vs Promise.allSettled?**
-
-Use `Promise.all` when you need all operations to succeed (fail-fast). Use `Promise.allSettled` when you want results from all operations regardless of individual failures (like sending notifications to multiple users).
-
-3. **What's the difference between Promise.race and Promise.any?**
-
-`race` returns on first settlement (fulfill OR reject). `any` returns on first fulfillment only, rejecting only if ALL promises reject. Use `race` for timeouts, `any` for fallbacks.
-
-4. **How do you handle errors in promise chains?**
-
-Place `.catch()` at the end of chains for centralized handling. For specific handling, catch earlier but re-throw unexpected errors. Always return from catch handlers if continuing the chain.
-
-5. **What are common anti-patterns with promises?**
-
-Forgetting to return promises in chains, the promise constructor anti-pattern (wrapping promises in new Promise), not handling rejections, and creating promises for synchronous values.
-
----
-
-*Next: Part 18 - Async/Await Mastery, where we explore async functions, error handling, and advanced patterns.*
+- **What are a promise's states?** Pending, then settled once as fulfilled or rejected.
+- **What does `then` return?** A new promise, settled by the callback's return value, returned promise, or thrown error.
+- **Why does a chain receive `undefined`?** A callback with braces didn't `return` its value or promise.
+- **Does the executor in `new Promise` run synchronously?** Yes; only the `then` callbacks are asynchronous.
+- **Compare `all`, `allSettled`, `any` and `race`.** `all` needs all to succeed; `allSettled` reports all outcomes; `any` takes the first success; `race` takes the first to settle.
+- **Does `Promise.all` cancel the other promises when one fails?** No, they keep running; it just stops waiting.
+- **What is `Promise.withResolvers` for?** Getting `resolve` and `reject` outside the executor.
+- **What does Node do on an unhandled rejection?** By default it crashes the process.
