@@ -1,39 +1,58 @@
-- id: nodejs
-  title: Node.js
+- id: foundations
+  title: Foundations
   lessons:
-    - course-overview
     - what-is-nodejs
     - nodejs-architecture-deep-dive
+    - event-loop-internals
     - modules-and-packages
     - core-modules
     - asynchronous-programming
-    - event-loop-internals
-    - streams-and-buffers
+    - error-handling-debugging
+- id: io
+  title: Events, streams and files
+  lessons:
     - events-and-eventemitter
+    - streams-and-buffers
     - file-system-operations
     - child-processes-workers
+- id: networking
+  title: Networking and APIs
+  lessons:
     - tcp-udp-networking
     - http-https-fundamentals
     - building-rest-apis
     - express-framework
     - websockets-realtime
+- id: data
+  title: Data
+  lessons:
     - postgresql-integration
     - mongodb-integration
     - redis-caching
-    - sequelize-orm
     - prisma-orm
+- id: security
+  title: Security
+  lessons:
     - authentication-fundamentals
     - oauth-social-auth
     - session-security
     - security-best-practices
+- id: testing
+  title: Testing
+  lessons:
     - unit-testing-jest
     - integration-testing
     - e2e-testing
+- id: production
+  title: Production
+  lessons:
     - performance-optimization
     - clustering-load-balancing
-    - microservices-architecture
-    - message-queues
     - logging-monitoring
-    - error-handling-debugging
     - deployment-cicd
     - containerization-docker
+- id: architecture
+  title: Architecture
+  lessons:
+    - microservices-architecture
+    - message-queues

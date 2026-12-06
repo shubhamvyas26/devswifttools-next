@@ -549,7 +549,7 @@
  },
  "/blogs/programming-languages/nodejs/00-course-overview": {
   "subject": "nodejs",
-  "slug": "course-overview"
+  "slug": "what-is-nodejs"
  },
  "/blogs/programming-languages/nodejs/01-what-is-nodejs": {
   "subject": "nodejs",
@@ -625,7 +625,7 @@
  },
  "/blogs/programming-languages/nodejs/19-sequelize-orm": {
   "subject": "nodejs",
-  "slug": "sequelize-orm"
+  "slug": "prisma-orm"
  },
  "/blogs/programming-languages/nodejs/20-prisma-orm": {
   "subject": "nodejs",
@@ -1001,7 +1001,7 @@
  },
  "/blogs/Programming/NodeJS/00-course-overview": {
   "subject": "nodejs",
-  "slug": "course-overview"
+  "slug": "what-is-nodejs"
  },
  "/blogs/Programming/NodeJS/01-what-is-nodejs": {
   "subject": "nodejs",
@@ -1077,7 +1077,7 @@
  },
  "/blogs/Programming/NodeJS/19-sequelize-orm": {
   "subject": "nodejs",
-  "slug": "sequelize-orm"
+  "slug": "prisma-orm"
  },
  "/blogs/Programming/NodeJS/20-prisma-orm": {
   "subject": "nodejs",
