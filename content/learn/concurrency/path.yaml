@@ -1,0 +1,9 @@
+- id: concurrency-patterns
+  title: Concurrency patterns
+  lessons:
+    - worker-pool-pattern
+    - fan-out-fan-in-pattern
+    - pipeline-pattern
+    - semaphore-pattern
+    - pub-sub-pattern
+    - context-cancellation-pattern

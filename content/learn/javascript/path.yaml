@@ -1,0 +1,27 @@
+- id: javascript
+  title: JavaScript
+  lessons:
+    - course-overview
+    - what-is-javascript
+    - variables-and-data-types
+    - operators-and-expressions
+    - control-flow
+    - functions-fundamentals
+    - objects-deep-dive
+    - arrays-and-iteration
+    - strings-and-regular-expressions
+    - error-handling
+    - scope-and-closures
+    - higher-order-functions
+    - the-this-keyword
+    - prototypes-and-inheritance
+    - es6-classes
+    - event-loop-and-call-stack
+    - callbacks-and-callback-hell
+    - promises-in-depth
+    - async-await-mastery
+    - destructuring-and-spread
+    - javascript-engines
+    - design-patterns
+    - performance-optimization
+    - testing-javascript

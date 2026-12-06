@@ -1,0 +1,20 @@
+- id: sql
+  title: SQL
+  lessons:
+    - sql-mastery-guide-part1-foundations
+    - sql-mastery-guide-part2-joins
+    - sql-mastery-guide-part3-aggregations
+    - sql-mastery-guide-part4-subqueries-ctes
+- id: data-modeling
+  title: Data modeling
+  lessons:
+    - data-modeling-masterclass
+- id: performance
+  title: Performance
+  lessons:
+    - database-optimization-complete-guide
+- id: in-memory-stores
+  title: In-memory stores
+  lessons:
+    - aerospike-architecture-deep-dive
+    - redis-architecture-deep-dive

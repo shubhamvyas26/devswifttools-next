@@ -1,0 +1,1530 @@
+{
+ "/interview/dsa/big-o-in-plain-words": {
+  "subject": "dsa",
+  "slug": "big-o-in-plain-words"
+ },
+ "/interview/dsa/arrays-and-strings": {
+  "subject": "dsa",
+  "slug": "arrays-and-strings"
+ },
+ "/interview/dsa/hash-maps-and-sets": {
+  "subject": "dsa",
+  "slug": "hash-maps-and-sets"
+ },
+ "/interview/dsa/contains-duplicate": {
+  "subject": "dsa",
+  "slug": "contains-duplicate"
+ },
+ "/interview/dsa/valid-anagram": {
+  "subject": "dsa",
+  "slug": "valid-anagram"
+ },
+ "/interview/dsa/two-sum": {
+  "subject": "dsa",
+  "slug": "two-sum"
+ },
+ "/interview/dsa/longest-common-prefix": {
+  "subject": "dsa",
+  "slug": "longest-common-prefix"
+ },
+ "/interview/dsa/group-anagrams": {
+  "subject": "dsa",
+  "slug": "group-anagrams"
+ },
+ "/interview/dsa/top-k-frequent-elements": {
+  "subject": "dsa",
+  "slug": "top-k-frequent-elements"
+ },
+ "/interview/dsa/product-of-array-except-self": {
+  "subject": "dsa",
+  "slug": "product-of-array-except-self"
+ },
+ "/interview/dsa/longest-consecutive-sequence": {
+  "subject": "dsa",
+  "slug": "longest-consecutive-sequence"
+ },
+ "/interview/lld/solid-principles": {
+  "subject": "lld",
+  "slug": "solid-principles"
+ },
+ "/interview/lld/parking-lot": {
+  "subject": "lld",
+  "slug": "parking-lot"
+ },
+ "/interview/hld/how-a-request-travels": {
+  "subject": "system-design",
+  "slug": "how-a-request-travels"
+ },
+ "/blogs/apis/api-styles/graphql-flexible-query-language": {
+  "subject": "web",
+  "slug": "graphql-flexible-query-language"
+ },
+ "/blogs/apis/api-styles/grpc-high-performance-rpc-framework": {
+  "subject": "web",
+  "slug": "grpc-high-performance-rpc-framework"
+ },
+ "/blogs/apis/api-styles/rest-api-architectural-style": {
+  "subject": "web",
+  "slug": "rest-api-architectural-style"
+ },
+ "/blogs/apis/api-styles/soap-simple-object-access-protocol": {
+  "subject": "web",
+  "slug": "soap-simple-object-access-protocol"
+ },
+ "/blogs/apis/building-apis/07-production-rest-api-complete-guide": {
+  "subject": "web",
+  "slug": "production-rest-api-complete-guide"
+ },
+ "/blogs/banking-and-payments/banking-systems/banking-database-design-scale": {
+  "subject": "system-design",
+  "slug": "banking-database-design-scale"
+ },
+ "/blogs/banking-and-payments/banking-systems/banking-system-design-complete-guide": {
+  "subject": "system-design",
+  "slug": "banking-system-design-complete-guide"
+ },
+ "/blogs/banking-and-payments/payments/foriegn_transfer": {
+  "subject": "system-design",
+  "slug": "foriegn_transfer"
+ },
+ "/blogs/banking-and-payments/payments/indian-banking-money-transfer-architecture": {
+  "subject": "system-design",
+  "slug": "indian-banking-money-transfer-architecture"
+ },
+ "/blogs/banking-and-payments/payments/indian-banking-overview": {
+  "subject": "system-design",
+  "slug": "indian-banking-overview"
+ },
+ "/blogs/containers-and-cloud/cloud-networking/why-cloud-networks-are-faster": {
+  "subject": "devops",
+  "slug": "why-cloud-networks-are-faster"
+ },
+ "/blogs/containers-and-cloud/docker/docker-compose-blog": {
+  "subject": "devops",
+  "slug": "docker-compose-blog"
+ },
+ "/blogs/containers-and-cloud/docker/docker-fundamentals-blog": {
+  "subject": "devops",
+  "slug": "docker-fundamentals-blog"
+ },
+ "/blogs/data-structures-and-algorithms/patterns/coding-cheat-sheet": {
+  "subject": "dsa",
+  "slug": "coding-cheat-sheet"
+ },
+ "/blogs/databases/data-modeling/data-modeling-masterclass": {
+  "subject": "databases",
+  "slug": "data-modeling-masterclass"
+ },
+ "/blogs/databases/in-memory-stores/aerospike-architecture-deep-dive": {
+  "subject": "databases",
+  "slug": "aerospike-architecture-deep-dive"
+ },
+ "/blogs/databases/in-memory-stores/redis-architecture-deep-dive": {
+  "subject": "databases",
+  "slug": "redis-architecture-deep-dive"
+ },
+ "/blogs/databases/performance/database-optimization-complete-guide": {
+  "subject": "databases",
+  "slug": "database-optimization-complete-guide"
+ },
+ "/blogs/databases/sql/sql-mastery-guide-part1-foundations": {
+  "subject": "databases",
+  "slug": "sql-mastery-guide-part1-foundations"
+ },
+ "/blogs/databases/sql/sql-mastery-guide-part2-joins": {
+  "subject": "databases",
+  "slug": "sql-mastery-guide-part2-joins"
+ },
+ "/blogs/databases/sql/sql-mastery-guide-part3-aggregations": {
+  "subject": "databases",
+  "slug": "sql-mastery-guide-part3-aggregations"
+ },
+ "/blogs/databases/sql/sql-mastery-guide-part4-subqueries-ctes": {
+  "subject": "databases",
+  "slug": "sql-mastery-guide-part4-subqueries-ctes"
+ },
+ "/blogs/distributed-systems/data/05-consistency-models": {
+  "subject": "distributed-systems",
+  "slug": "consistency-models"
+ },
+ "/blogs/distributed-systems/data/06-cap-theorem": {
+  "subject": "distributed-systems",
+  "slug": "cap-theorem"
+ },
+ "/blogs/distributed-systems/data/07-replication-strategies": {
+  "subject": "distributed-systems",
+  "slug": "replication-strategies"
+ },
+ "/blogs/distributed-systems/data/08-partitioning-sharding": {
+  "subject": "distributed-systems",
+  "slug": "partitioning-sharding"
+ },
+ "/blogs/distributed-systems/data/09-consensus-algorithms": {
+  "subject": "distributed-systems",
+  "slug": "consensus-algorithms"
+ },
+ "/blogs/distributed-systems/data/10-distributed-transactions": {
+  "subject": "distributed-systems",
+  "slug": "distributed-transactions"
+ },
+ "/blogs/distributed-systems/data/12-conflict-resolution": {
+  "subject": "distributed-systems",
+  "slug": "conflict-resolution"
+ },
+ "/blogs/distributed-systems/data/33-distributed-locks": {
+  "subject": "distributed-systems",
+  "slug": "distributed-locks"
+ },
+ "/blogs/distributed-systems/data/34-crdts": {
+  "subject": "distributed-systems",
+  "slug": "crdts"
+ },
+ "/blogs/distributed-systems/data/35-gossip-protocols": {
+  "subject": "distributed-systems",
+  "slug": "gossip-protocols"
+ },
+ "/blogs/distributed-systems/data/36-consistent-hashing": {
+  "subject": "distributed-systems",
+  "slug": "consistent-hashing"
+ },
+ "/blogs/distributed-systems/data/37-bloom-filters": {
+  "subject": "distributed-systems",
+  "slug": "bloom-filters"
+ },
+ "/blogs/distributed-systems/foundations/00-course-overview": {
+  "subject": "distributed-systems",
+  "slug": "course-overview"
+ },
+ "/blogs/distributed-systems/foundations/01-introduction-to-distributed-systems": {
+  "subject": "distributed-systems",
+  "slug": "introduction-to-distributed-systems"
+ },
+ "/blogs/distributed-systems/foundations/02-network-fundamentals": {
+  "subject": "distributed-systems",
+  "slug": "network-fundamentals"
+ },
+ "/blogs/distributed-systems/foundations/03-serialization-data-exchange": {
+  "subject": "distributed-systems",
+  "slug": "serialization-data-exchange"
+ },
+ "/blogs/distributed-systems/foundations/04-time-clocks-ordering": {
+  "subject": "distributed-systems",
+  "slug": "time-clocks-ordering"
+ },
+ "/blogs/distributed-systems/foundations/distributed-systems-deep-dive-complete-guide": {
+  "subject": "distributed-systems",
+  "slug": "distributed-systems-deep-dive-complete-guide"
+ },
+ "/blogs/distributed-systems/messaging/11-kafka-deep-dive": {
+  "subject": "distributed-systems",
+  "slug": "kafka-deep-dive"
+ },
+ "/blogs/distributed-systems/messaging/18-message-queues": {
+  "subject": "distributed-systems",
+  "slug": "message-queues"
+ },
+ "/blogs/distributed-systems/messaging/19-event-sourcing": {
+  "subject": "distributed-systems",
+  "slug": "event-sourcing"
+ },
+ "/blogs/distributed-systems/messaging/20-cqrs-pattern": {
+  "subject": "distributed-systems",
+  "slug": "cqrs-pattern"
+ },
+ "/blogs/distributed-systems/messaging/21-stream-processing": {
+  "subject": "distributed-systems",
+  "slug": "stream-processing"
+ },
+ "/blogs/distributed-systems/messaging/31-saga-pattern": {
+  "subject": "distributed-systems",
+  "slug": "saga-pattern"
+ },
+ "/blogs/distributed-systems/operations/28-service-mesh": {
+  "subject": "distributed-systems",
+  "slug": "service-mesh"
+ },
+ "/blogs/distributed-systems/operations/29-distributed-tracing": {
+  "subject": "distributed-systems",
+  "slug": "distributed-tracing"
+ },
+ "/blogs/distributed-systems/operations/30-production-ready-systems": {
+  "subject": "distributed-systems",
+  "slug": "production-ready-systems"
+ },
+ "/blogs/distributed-systems/operations/38-deployment-strategies": {
+  "subject": "distributed-systems",
+  "slug": "deployment-strategies"
+ },
+ "/blogs/distributed-systems/operations/39-incident-response": {
+  "subject": "distributed-systems",
+  "slug": "incident-response"
+ },
+ "/blogs/distributed-systems/operations/41-security": {
+  "subject": "distributed-systems",
+  "slug": "security"
+ },
+ "/blogs/distributed-systems/operations/44-logging-log-aggregation": {
+  "subject": "distributed-systems",
+  "slug": "logging-log-aggregation"
+ },
+ "/blogs/distributed-systems/operations/45-metrics-monitoring": {
+  "subject": "distributed-systems",
+  "slug": "metrics-monitoring"
+ },
+ "/blogs/distributed-systems/operations/46-service-discovery": {
+  "subject": "distributed-systems",
+  "slug": "service-discovery"
+ },
+ "/blogs/distributed-systems/operations/47-configuration-management": {
+  "subject": "distributed-systems",
+  "slug": "configuration-management"
+ },
+ "/blogs/distributed-systems/resilience/22-failure-detection": {
+  "subject": "distributed-systems",
+  "slug": "failure-detection"
+ },
+ "/blogs/distributed-systems/resilience/23-circuit-breakers": {
+  "subject": "distributed-systems",
+  "slug": "circuit-breakers"
+ },
+ "/blogs/distributed-systems/resilience/24-retry-strategies": {
+  "subject": "distributed-systems",
+  "slug": "retry-strategies"
+ },
+ "/blogs/distributed-systems/resilience/25-bulkhead-pattern": {
+  "subject": "distributed-systems",
+  "slug": "bulkhead-pattern"
+ },
+ "/blogs/distributed-systems/resilience/26-rate-limiting": {
+  "subject": "distributed-systems",
+  "slug": "rate-limiting"
+ },
+ "/blogs/distributed-systems/resilience/32-chaos-engineering": {
+  "subject": "distributed-systems",
+  "slug": "chaos-engineering"
+ },
+ "/blogs/distributed-systems/scaling/13-horizontal-vertical-scaling": {
+  "subject": "distributed-systems",
+  "slug": "horizontal-vertical-scaling"
+ },
+ "/blogs/distributed-systems/scaling/14-load-balancing": {
+  "subject": "distributed-systems",
+  "slug": "load-balancing"
+ },
+ "/blogs/distributed-systems/scaling/16-cdn-edge-computing": {
+  "subject": "distributed-systems",
+  "slug": "cdn-edge-computing"
+ },
+ "/blogs/distributed-systems/scaling/17-multi-region-architecture": {
+  "subject": "distributed-systems",
+  "slug": "multi-region-architecture"
+ },
+ "/blogs/distributed-systems/scaling/40-performance-tuning": {
+  "subject": "distributed-systems",
+  "slug": "performance-tuning"
+ },
+ "/blogs/networking/internet-basics/how-data-travels-across-the-internet": {
+  "subject": "networking",
+  "slug": "how-data-travels-across-the-internet"
+ },
+ "/blogs/networking/internet-basics/tcp-ip-the-foundation-of-internet-communication": {
+  "subject": "networking",
+  "slug": "tcp-ip-the-foundation-of-internet-communication"
+ },
+ "/blogs/networking/internet-basics/udp-when-speed-trumps-reliability": {
+  "subject": "networking",
+  "slug": "udp-when-speed-trumps-reliability"
+ },
+ "/blogs/networking/secure-transport/tls-mtls-securing-internet-communication": {
+  "subject": "networking",
+  "slug": "tls-mtls-securing-internet-communication"
+ },
+ "/blogs/networking/web-protocols/http1.1-complete-guide": {
+  "subject": "networking",
+  "slug": "http1.1-complete-guide"
+ },
+ "/blogs/networking/web-protocols/http2-multiplexing-and-server-push": {
+  "subject": "networking",
+  "slug": "http2-multiplexing-and-server-push"
+ },
+ "/blogs/networking/web-protocols/http3-and-quic-the-future-of-web": {
+  "subject": "networking",
+  "slug": "http3-and-quic-the-future-of-web"
+ },
+ "/blogs/networking/web-protocols/understanding-rpc": {
+  "subject": "networking",
+  "slug": "understanding-rpc"
+ },
+ "/blogs/networking/web-protocols/websocket-real-time-bidirectional-communication": {
+  "subject": "networking",
+  "slug": "websocket-real-time-bidirectional-communication"
+ },
+ "/blogs/programming-languages/go/01-go-concurrency": {
+  "subject": "go",
+  "slug": "go-concurrency"
+ },
+ "/blogs/programming-languages/go/02-goroutine-communication": {
+  "subject": "go",
+  "slug": "goroutine-communication"
+ },
+ "/blogs/programming-languages/go/03-sync-package": {
+  "subject": "go",
+  "slug": "sync-package"
+ },
+ "/blogs/programming-languages/go/04-crypto-package": {
+  "subject": "go",
+  "slug": "crypto-package"
+ },
+ "/blogs/programming-languages/go/05-garbage-collector": {
+  "subject": "go",
+  "slug": "garbage-collector"
+ },
+ "/blogs/programming-languages/go/06-generics": {
+  "subject": "go",
+  "slug": "generics"
+ },
+ "/blogs/programming-languages/go/06-go-interfaces-deep-dive": {
+  "subject": "go",
+  "slug": "go-interfaces-deep-dive"
+ },
+ "/blogs/programming-languages/go/07-reflection": {
+  "subject": "go",
+  "slug": "reflection"
+ },
+ "/blogs/programming-languages/go/08-interfaces": {
+  "subject": "go",
+  "slug": "interfaces"
+ },
+ "/blogs/programming-languages/go/09-solid-principles": {
+  "subject": "go",
+  "slug": "solid-principles"
+ },
+ "/blogs/programming-languages/go/10-concurrency-patterns": {
+  "subject": "go",
+  "slug": "concurrency-patterns"
+ },
+ "/blogs/programming-languages/go/11-go-scheduler": {
+  "subject": "go",
+  "slug": "go-scheduler"
+ },
+ "/blogs/programming-languages/go/12-error-handling": {
+  "subject": "go",
+  "slug": "error-handling"
+ },
+ "/blogs/programming-languages/go/13-goroutine-leaks": {
+  "subject": "go",
+  "slug": "goroutine-leaks"
+ },
+ "/blogs/programming-languages/go/14-context-package": {
+  "subject": "go",
+  "slug": "context-package"
+ },
+ "/blogs/programming-languages/go/15-pointers": {
+  "subject": "go",
+  "slug": "pointers"
+ },
+ "/blogs/programming-languages/go/16-profiling-optimization": {
+  "subject": "go",
+  "slug": "profiling-optimization"
+ },
+ "/blogs/programming-languages/go/17-metrics-instrumentation": {
+  "subject": "go",
+  "slug": "metrics-instrumentation"
+ },
+ "/blogs/programming-languages/go/18-distributed-tracing": {
+  "subject": "go",
+  "slug": "distributed-tracing"
+ },
+ "/blogs/programming-languages/go/19-testing-strategies": {
+  "subject": "go",
+  "slug": "testing-strategies"
+ },
+ "/blogs/programming-languages/go/20-grpc-protobuf": {
+  "subject": "go",
+  "slug": "grpc-protobuf"
+ },
+ "/blogs/programming-languages/go/21-memory-management": {
+  "subject": "go",
+  "slug": "memory-management"
+ },
+ "/blogs/programming-languages/go/go-mastery-guide": {
+  "subject": "go",
+  "slug": "go-mastery-guide"
+ },
+ "/blogs/programming-languages/javascript/00-course-overview": {
+  "subject": "javascript",
+  "slug": "course-overview"
+ },
+ "/blogs/programming-languages/javascript/01-what-is-javascript": {
+  "subject": "javascript",
+  "slug": "what-is-javascript"
+ },
+ "/blogs/programming-languages/javascript/02-variables-and-data-types": {
+  "subject": "javascript",
+  "slug": "variables-and-data-types"
+ },
+ "/blogs/programming-languages/javascript/03-operators-and-expressions": {
+  "subject": "javascript",
+  "slug": "operators-and-expressions"
+ },
+ "/blogs/programming-languages/javascript/04-control-flow": {
+  "subject": "javascript",
+  "slug": "control-flow"
+ },
+ "/blogs/programming-languages/javascript/05-functions-fundamentals": {
+  "subject": "javascript",
+  "slug": "functions-fundamentals"
+ },
+ "/blogs/programming-languages/javascript/06-objects-deep-dive": {
+  "subject": "javascript",
+  "slug": "objects-deep-dive"
+ },
+ "/blogs/programming-languages/javascript/07-arrays-and-iteration": {
+  "subject": "javascript",
+  "slug": "arrays-and-iteration"
+ },
+ "/blogs/programming-languages/javascript/08-strings-and-regular-expressions": {
+  "subject": "javascript",
+  "slug": "strings-and-regular-expressions"
+ },
+ "/blogs/programming-languages/javascript/09-error-handling": {
+  "subject": "javascript",
+  "slug": "error-handling"
+ },
+ "/blogs/programming-languages/javascript/10-scope-and-closures": {
+  "subject": "javascript",
+  "slug": "scope-and-closures"
+ },
+ "/blogs/programming-languages/javascript/11-higher-order-functions": {
+  "subject": "javascript",
+  "slug": "higher-order-functions"
+ },
+ "/blogs/programming-languages/javascript/12-the-this-keyword": {
+  "subject": "javascript",
+  "slug": "the-this-keyword"
+ },
+ "/blogs/programming-languages/javascript/13-prototypes-and-inheritance": {
+  "subject": "javascript",
+  "slug": "prototypes-and-inheritance"
+ },
+ "/blogs/programming-languages/javascript/14-es6-classes": {
+  "subject": "javascript",
+  "slug": "es6-classes"
+ },
+ "/blogs/programming-languages/javascript/15-event-loop-and-call-stack": {
+  "subject": "javascript",
+  "slug": "event-loop-and-call-stack"
+ },
+ "/blogs/programming-languages/javascript/16-callbacks-and-callback-hell": {
+  "subject": "javascript",
+  "slug": "callbacks-and-callback-hell"
+ },
+ "/blogs/programming-languages/javascript/17-promises-in-depth": {
+  "subject": "javascript",
+  "slug": "promises-in-depth"
+ },
+ "/blogs/programming-languages/javascript/18-async-await-mastery": {
+  "subject": "javascript",
+  "slug": "async-await-mastery"
+ },
+ "/blogs/programming-languages/javascript/20-destructuring-and-spread": {
+  "subject": "javascript",
+  "slug": "destructuring-and-spread"
+ },
+ "/blogs/programming-languages/javascript/25-javascript-engines": {
+  "subject": "javascript",
+  "slug": "javascript-engines"
+ },
+ "/blogs/programming-languages/javascript/33-design-patterns": {
+  "subject": "javascript",
+  "slug": "design-patterns"
+ },
+ "/blogs/programming-languages/javascript/37-performance-optimization": {
+  "subject": "javascript",
+  "slug": "performance-optimization"
+ },
+ "/blogs/programming-languages/javascript/40-testing-javascript": {
+  "subject": "javascript",
+  "slug": "testing-javascript"
+ },
+ "/blogs/programming-languages/nodejs/00-course-overview": {
+  "subject": "nodejs",
+  "slug": "course-overview"
+ },
+ "/blogs/programming-languages/nodejs/01-what-is-nodejs": {
+  "subject": "nodejs",
+  "slug": "what-is-nodejs"
+ },
+ "/blogs/programming-languages/nodejs/02-nodejs-architecture-deep-dive": {
+  "subject": "nodejs",
+  "slug": "nodejs-architecture-deep-dive"
+ },
+ "/blogs/programming-languages/nodejs/03-modules-and-packages": {
+  "subject": "nodejs",
+  "slug": "modules-and-packages"
+ },
+ "/blogs/programming-languages/nodejs/04-core-modules": {
+  "subject": "nodejs",
+  "slug": "core-modules"
+ },
+ "/blogs/programming-languages/nodejs/05-asynchronous-programming": {
+  "subject": "nodejs",
+  "slug": "asynchronous-programming"
+ },
+ "/blogs/programming-languages/nodejs/06-event-loop-internals": {
+  "subject": "nodejs",
+  "slug": "event-loop-internals"
+ },
+ "/blogs/programming-languages/nodejs/07-streams-and-buffers": {
+  "subject": "nodejs",
+  "slug": "streams-and-buffers"
+ },
+ "/blogs/programming-languages/nodejs/08-events-and-eventemitter": {
+  "subject": "nodejs",
+  "slug": "events-and-eventemitter"
+ },
+ "/blogs/programming-languages/nodejs/09-file-system-operations": {
+  "subject": "nodejs",
+  "slug": "file-system-operations"
+ },
+ "/blogs/programming-languages/nodejs/10-child-processes-workers": {
+  "subject": "nodejs",
+  "slug": "child-processes-workers"
+ },
+ "/blogs/programming-languages/nodejs/11-tcp-udp-networking": {
+  "subject": "nodejs",
+  "slug": "tcp-udp-networking"
+ },
+ "/blogs/programming-languages/nodejs/12-http-https-fundamentals": {
+  "subject": "nodejs",
+  "slug": "http-https-fundamentals"
+ },
+ "/blogs/programming-languages/nodejs/13-building-rest-apis": {
+  "subject": "nodejs",
+  "slug": "building-rest-apis"
+ },
+ "/blogs/programming-languages/nodejs/14-express-framework": {
+  "subject": "nodejs",
+  "slug": "express-framework"
+ },
+ "/blogs/programming-languages/nodejs/15-websockets-realtime": {
+  "subject": "nodejs",
+  "slug": "websockets-realtime"
+ },
+ "/blogs/programming-languages/nodejs/16-postgresql-integration": {
+  "subject": "nodejs",
+  "slug": "postgresql-integration"
+ },
+ "/blogs/programming-languages/nodejs/17-mongodb-integration": {
+  "subject": "nodejs",
+  "slug": "mongodb-integration"
+ },
+ "/blogs/programming-languages/nodejs/18-redis-caching": {
+  "subject": "nodejs",
+  "slug": "redis-caching"
+ },
+ "/blogs/programming-languages/nodejs/19-sequelize-orm": {
+  "subject": "nodejs",
+  "slug": "sequelize-orm"
+ },
+ "/blogs/programming-languages/nodejs/20-prisma-orm": {
+  "subject": "nodejs",
+  "slug": "prisma-orm"
+ },
+ "/blogs/programming-languages/nodejs/21-authentication-fundamentals": {
+  "subject": "nodejs",
+  "slug": "authentication-fundamentals"
+ },
+ "/blogs/programming-languages/nodejs/22-oauth-social-auth": {
+  "subject": "nodejs",
+  "slug": "oauth-social-auth"
+ },
+ "/blogs/programming-languages/nodejs/23-session-security": {
+  "subject": "nodejs",
+  "slug": "session-security"
+ },
+ "/blogs/programming-languages/nodejs/24-security-best-practices": {
+  "subject": "nodejs",
+  "slug": "security-best-practices"
+ },
+ "/blogs/programming-languages/nodejs/25-unit-testing-jest": {
+  "subject": "nodejs",
+  "slug": "unit-testing-jest"
+ },
+ "/blogs/programming-languages/nodejs/26-integration-testing": {
+  "subject": "nodejs",
+  "slug": "integration-testing"
+ },
+ "/blogs/programming-languages/nodejs/27-e2e-testing": {
+  "subject": "nodejs",
+  "slug": "e2e-testing"
+ },
+ "/blogs/programming-languages/nodejs/28-performance-optimization": {
+  "subject": "nodejs",
+  "slug": "performance-optimization"
+ },
+ "/blogs/programming-languages/nodejs/29-clustering-load-balancing": {
+  "subject": "nodejs",
+  "slug": "clustering-load-balancing"
+ },
+ "/blogs/programming-languages/nodejs/30-microservices-architecture": {
+  "subject": "nodejs",
+  "slug": "microservices-architecture"
+ },
+ "/blogs/programming-languages/nodejs/31-message-queues": {
+  "subject": "nodejs",
+  "slug": "message-queues"
+ },
+ "/blogs/programming-languages/nodejs/32-logging-monitoring": {
+  "subject": "nodejs",
+  "slug": "logging-monitoring"
+ },
+ "/blogs/programming-languages/nodejs/33-error-handling-debugging": {
+  "subject": "nodejs",
+  "slug": "error-handling-debugging"
+ },
+ "/blogs/programming-languages/nodejs/34-deployment-cicd": {
+  "subject": "nodejs",
+  "slug": "deployment-cicd"
+ },
+ "/blogs/programming-languages/nodejs/35-containerization-docker": {
+  "subject": "nodejs",
+  "slug": "containerization-docker"
+ },
+ "/blogs/security/essentials/authentication-authorization-complete-guide": {
+  "subject": "security",
+  "slug": "authentication-authorization-complete-guide"
+ },
+ "/blogs/security/essentials/encryption-deep-dive-complete-guide": {
+  "subject": "security",
+  "slug": "encryption-deep-dive-complete-guide"
+ },
+ "/blogs/software-design/concurrency-patterns/01-worker-pool-pattern": {
+  "subject": "concurrency",
+  "slug": "worker-pool-pattern"
+ },
+ "/blogs/software-design/concurrency-patterns/02-fan-out-fan-in-pattern": {
+  "subject": "concurrency",
+  "slug": "fan-out-fan-in-pattern"
+ },
+ "/blogs/software-design/concurrency-patterns/03-pipeline-pattern": {
+  "subject": "concurrency",
+  "slug": "pipeline-pattern"
+ },
+ "/blogs/software-design/concurrency-patterns/04-semaphore-pattern": {
+  "subject": "concurrency",
+  "slug": "semaphore-pattern"
+ },
+ "/blogs/software-design/concurrency-patterns/05-pub-sub-pattern": {
+  "subject": "concurrency",
+  "slug": "pub-sub-pattern"
+ },
+ "/blogs/software-design/concurrency-patterns/06-context-cancellation-pattern": {
+  "subject": "concurrency",
+  "slug": "context-cancellation-pattern"
+ },
+ "/blogs/software-design/principles/01-solid-principles-complete-guide": {
+  "subject": "lld",
+  "slug": "solid-principles-complete-guide"
+ },
+ "/blogs/software-design/principles/02-kiss-principle-complete-guide": {
+  "subject": "lld",
+  "slug": "kiss-principle-complete-guide"
+ },
+ "/blogs/software-design/principles/03-dry-principle-complete-guide": {
+  "subject": "lld",
+  "slug": "dry-principle-complete-guide"
+ },
+ "/blogs/software-design/principles/04-yagni-principle-complete-guide": {
+  "subject": "lld",
+  "slug": "yagni-principle-complete-guide"
+ },
+ "/blogs/software-design/principles/05-oop-principles-complete-guide": {
+  "subject": "lld",
+  "slug": "oop-principles-complete-guide"
+ },
+ "/blogs/system-design/case-studies/42-system-design-case-studies": {
+  "subject": "system-design",
+  "slug": "system-design-case-studies"
+ },
+ "/blogs/system-design/interview-guides/43-interview-preparation": {
+  "subject": "system-design",
+  "slug": "interview-preparation"
+ },
+ "/blogs/system-design/interview-guides/database-design-interview-guide": {
+  "subject": "system-design",
+  "slug": "database-design-interview-guide"
+ },
+ "/blogs/system-design/scenarios/system-design-part1-banking-high-scale": {
+  "subject": "system-design",
+  "slug": "system-design-part1-banking-high-scale"
+ },
+ "/blogs/system-design/scenarios/system-design-part2-distributed-systems": {
+  "subject": "system-design",
+  "slug": "system-design-part2-distributed-systems"
+ },
+ "/blogs/system-design/scenarios/system-design-part3-golang-concurrency": {
+  "subject": "system-design",
+  "slug": "system-design-part3-golang-concurrency"
+ },
+ "/blogs/system-design/scenarios/system-design-part4-database-storage": {
+  "subject": "system-design",
+  "slug": "system-design-part4-database-storage"
+ },
+ "/blogs/system-design/scenarios/system-design-part5-caching": {
+  "subject": "system-design",
+  "slug": "system-design-part5-caching"
+ },
+ "/blogs/system-design/scenarios/system-design-part6-event-driven-architecture": {
+  "subject": "system-design",
+  "slug": "system-design-part6-event-driven-architecture"
+ },
+ "/blogs/DSA/cheat_sheet/coding-cheat-sheet": {
+  "subject": "dsa",
+  "slug": "coding-cheat-sheet"
+ },
+ "/blogs/dSA/cheat_sheet/coding-cheat-sheet": {
+  "subject": "dsa",
+  "slug": "coding-cheat-sheet"
+ },
+ "/blogs/HLD/scenario_based/system-design-part1-banking-high-scale": {
+  "subject": "system-design",
+  "slug": "system-design-part1-banking-high-scale"
+ },
+ "/blogs/HLD/scenario_based/system-design-part2-distributed-systems": {
+  "subject": "system-design",
+  "slug": "system-design-part2-distributed-systems"
+ },
+ "/blogs/HLD/scenario_based/system-design-part3-golang-concurrency": {
+  "subject": "system-design",
+  "slug": "system-design-part3-golang-concurrency"
+ },
+ "/blogs/HLD/scenario_based/system-design-part4-database-storage": {
+  "subject": "system-design",
+  "slug": "system-design-part4-database-storage"
+ },
+ "/blogs/HLD/scenario_based/system-design-part5-caching": {
+  "subject": "system-design",
+  "slug": "system-design-part5-caching"
+ },
+ "/blogs/HLD/scenario_based/system-design-part6-event-driven-architecture": {
+  "subject": "system-design",
+  "slug": "system-design-part6-event-driven-architecture"
+ },
+ "/blogs/Programming/Go/01-go-concurrency": {
+  "subject": "go",
+  "slug": "go-concurrency"
+ },
+ "/blogs/Programming/Go/02-goroutine-communication": {
+  "subject": "go",
+  "slug": "goroutine-communication"
+ },
+ "/blogs/Programming/Go/03-sync-package": {
+  "subject": "go",
+  "slug": "sync-package"
+ },
+ "/blogs/Programming/Go/04-crypto-package": {
+  "subject": "go",
+  "slug": "crypto-package"
+ },
+ "/blogs/Programming/Go/05-garbage-collector": {
+  "subject": "go",
+  "slug": "garbage-collector"
+ },
+ "/blogs/Programming/Go/06-generics": {
+  "subject": "go",
+  "slug": "generics"
+ },
+ "/blogs/Programming/Go/07-production-rest-api-complete-guide": {
+  "subject": "web",
+  "slug": "production-rest-api-complete-guide"
+ },
+ "/blogs/Programming/Go/07-reflection": {
+  "subject": "go",
+  "slug": "reflection"
+ },
+ "/blogs/Programming/Go/08-interfaces": {
+  "subject": "go",
+  "slug": "interfaces"
+ },
+ "/blogs/Programming/Go/09-solid-principles": {
+  "subject": "go",
+  "slug": "solid-principles"
+ },
+ "/blogs/Programming/Go/10-concurrency-patterns": {
+  "subject": "go",
+  "slug": "concurrency-patterns"
+ },
+ "/blogs/Programming/Go/11-go-scheduler": {
+  "subject": "go",
+  "slug": "go-scheduler"
+ },
+ "/blogs/Programming/Go/12-error-handling": {
+  "subject": "go",
+  "slug": "error-handling"
+ },
+ "/blogs/Programming/Go/13-goroutine-leaks": {
+  "subject": "go",
+  "slug": "goroutine-leaks"
+ },
+ "/blogs/Programming/Go/14-context-package": {
+  "subject": "go",
+  "slug": "context-package"
+ },
+ "/blogs/Programming/Go/15-pointers": {
+  "subject": "go",
+  "slug": "pointers"
+ },
+ "/blogs/Programming/Go/16-profiling-optimization": {
+  "subject": "go",
+  "slug": "profiling-optimization"
+ },
+ "/blogs/Programming/Go/17-metrics-instrumentation": {
+  "subject": "go",
+  "slug": "metrics-instrumentation"
+ },
+ "/blogs/Programming/Go/18-distributed-tracing": {
+  "subject": "go",
+  "slug": "distributed-tracing"
+ },
+ "/blogs/Programming/Go/19-testing-strategies": {
+  "subject": "go",
+  "slug": "testing-strategies"
+ },
+ "/blogs/Programming/Go/20-grpc-protobuf": {
+  "subject": "go",
+  "slug": "grpc-protobuf"
+ },
+ "/blogs/Programming/Go/21-memory-management": {
+  "subject": "go",
+  "slug": "memory-management"
+ },
+ "/blogs/Programming/Go/go-mastery-guide": {
+  "subject": "go",
+  "slug": "go-mastery-guide"
+ },
+ "/blogs/Programming/JavaScript/00-course-overview": {
+  "subject": "javascript",
+  "slug": "course-overview"
+ },
+ "/blogs/Programming/JavaScript/01-what-is-javascript": {
+  "subject": "javascript",
+  "slug": "what-is-javascript"
+ },
+ "/blogs/Programming/JavaScript/02-variables-and-data-types": {
+  "subject": "javascript",
+  "slug": "variables-and-data-types"
+ },
+ "/blogs/Programming/JavaScript/03-operators-and-expressions": {
+  "subject": "javascript",
+  "slug": "operators-and-expressions"
+ },
+ "/blogs/Programming/JavaScript/04-control-flow": {
+  "subject": "javascript",
+  "slug": "control-flow"
+ },
+ "/blogs/Programming/JavaScript/05-functions-fundamentals": {
+  "subject": "javascript",
+  "slug": "functions-fundamentals"
+ },
+ "/blogs/Programming/JavaScript/06-objects-deep-dive": {
+  "subject": "javascript",
+  "slug": "objects-deep-dive"
+ },
+ "/blogs/Programming/JavaScript/07-arrays-and-iteration": {
+  "subject": "javascript",
+  "slug": "arrays-and-iteration"
+ },
+ "/blogs/Programming/JavaScript/08-strings-and-regular-expressions": {
+  "subject": "javascript",
+  "slug": "strings-and-regular-expressions"
+ },
+ "/blogs/Programming/JavaScript/09-error-handling": {
+  "subject": "javascript",
+  "slug": "error-handling"
+ },
+ "/blogs/Programming/JavaScript/10-scope-and-closures": {
+  "subject": "javascript",
+  "slug": "scope-and-closures"
+ },
+ "/blogs/Programming/JavaScript/11-higher-order-functions": {
+  "subject": "javascript",
+  "slug": "higher-order-functions"
+ },
+ "/blogs/Programming/JavaScript/12-the-this-keyword": {
+  "subject": "javascript",
+  "slug": "the-this-keyword"
+ },
+ "/blogs/Programming/JavaScript/13-prototypes-and-inheritance": {
+  "subject": "javascript",
+  "slug": "prototypes-and-inheritance"
+ },
+ "/blogs/Programming/JavaScript/14-es6-classes": {
+  "subject": "javascript",
+  "slug": "es6-classes"
+ },
+ "/blogs/Programming/JavaScript/15-event-loop-and-call-stack": {
+  "subject": "javascript",
+  "slug": "event-loop-and-call-stack"
+ },
+ "/blogs/Programming/JavaScript/16-callbacks-and-callback-hell": {
+  "subject": "javascript",
+  "slug": "callbacks-and-callback-hell"
+ },
+ "/blogs/Programming/JavaScript/17-promises-in-depth": {
+  "subject": "javascript",
+  "slug": "promises-in-depth"
+ },
+ "/blogs/Programming/JavaScript/18-async-await-mastery": {
+  "subject": "javascript",
+  "slug": "async-await-mastery"
+ },
+ "/blogs/Programming/JavaScript/20-destructuring-and-spread": {
+  "subject": "javascript",
+  "slug": "destructuring-and-spread"
+ },
+ "/blogs/Programming/JavaScript/25-javascript-engines": {
+  "subject": "javascript",
+  "slug": "javascript-engines"
+ },
+ "/blogs/Programming/JavaScript/33-design-patterns": {
+  "subject": "javascript",
+  "slug": "design-patterns"
+ },
+ "/blogs/Programming/JavaScript/37-performance-optimization": {
+  "subject": "javascript",
+  "slug": "performance-optimization"
+ },
+ "/blogs/Programming/JavaScript/40-testing-javascript": {
+  "subject": "javascript",
+  "slug": "testing-javascript"
+ },
+ "/blogs/Programming/NodeJS/00-course-overview": {
+  "subject": "nodejs",
+  "slug": "course-overview"
+ },
+ "/blogs/Programming/NodeJS/01-what-is-nodejs": {
+  "subject": "nodejs",
+  "slug": "what-is-nodejs"
+ },
+ "/blogs/Programming/NodeJS/02-nodejs-architecture-deep-dive": {
+  "subject": "nodejs",
+  "slug": "nodejs-architecture-deep-dive"
+ },
+ "/blogs/Programming/NodeJS/03-modules-and-packages": {
+  "subject": "nodejs",
+  "slug": "modules-and-packages"
+ },
+ "/blogs/Programming/NodeJS/04-core-modules": {
+  "subject": "nodejs",
+  "slug": "core-modules"
+ },
+ "/blogs/Programming/NodeJS/05-asynchronous-programming": {
+  "subject": "nodejs",
+  "slug": "asynchronous-programming"
+ },
+ "/blogs/Programming/NodeJS/06-event-loop-internals": {
+  "subject": "nodejs",
+  "slug": "event-loop-internals"
+ },
+ "/blogs/Programming/NodeJS/07-streams-and-buffers": {
+  "subject": "nodejs",
+  "slug": "streams-and-buffers"
+ },
+ "/blogs/Programming/NodeJS/08-events-and-eventemitter": {
+  "subject": "nodejs",
+  "slug": "events-and-eventemitter"
+ },
+ "/blogs/Programming/NodeJS/09-file-system-operations": {
+  "subject": "nodejs",
+  "slug": "file-system-operations"
+ },
+ "/blogs/Programming/NodeJS/10-child-processes-workers": {
+  "subject": "nodejs",
+  "slug": "child-processes-workers"
+ },
+ "/blogs/Programming/NodeJS/11-tcp-udp-networking": {
+  "subject": "nodejs",
+  "slug": "tcp-udp-networking"
+ },
+ "/blogs/Programming/NodeJS/12-http-https-fundamentals": {
+  "subject": "nodejs",
+  "slug": "http-https-fundamentals"
+ },
+ "/blogs/Programming/NodeJS/13-building-rest-apis": {
+  "subject": "nodejs",
+  "slug": "building-rest-apis"
+ },
+ "/blogs/Programming/NodeJS/14-express-framework": {
+  "subject": "nodejs",
+  "slug": "express-framework"
+ },
+ "/blogs/Programming/NodeJS/15-websockets-realtime": {
+  "subject": "nodejs",
+  "slug": "websockets-realtime"
+ },
+ "/blogs/Programming/NodeJS/16-postgresql-integration": {
+  "subject": "nodejs",
+  "slug": "postgresql-integration"
+ },
+ "/blogs/Programming/NodeJS/17-mongodb-integration": {
+  "subject": "nodejs",
+  "slug": "mongodb-integration"
+ },
+ "/blogs/Programming/NodeJS/18-redis-caching": {
+  "subject": "nodejs",
+  "slug": "redis-caching"
+ },
+ "/blogs/Programming/NodeJS/19-sequelize-orm": {
+  "subject": "nodejs",
+  "slug": "sequelize-orm"
+ },
+ "/blogs/Programming/NodeJS/20-prisma-orm": {
+  "subject": "nodejs",
+  "slug": "prisma-orm"
+ },
+ "/blogs/Programming/NodeJS/21-authentication-fundamentals": {
+  "subject": "nodejs",
+  "slug": "authentication-fundamentals"
+ },
+ "/blogs/Programming/NodeJS/22-oauth-social-auth": {
+  "subject": "nodejs",
+  "slug": "oauth-social-auth"
+ },
+ "/blogs/Programming/NodeJS/23-session-security": {
+  "subject": "nodejs",
+  "slug": "session-security"
+ },
+ "/blogs/Programming/NodeJS/24-security-best-practices": {
+  "subject": "nodejs",
+  "slug": "security-best-practices"
+ },
+ "/blogs/Programming/NodeJS/25-unit-testing-jest": {
+  "subject": "nodejs",
+  "slug": "unit-testing-jest"
+ },
+ "/blogs/Programming/NodeJS/26-integration-testing": {
+  "subject": "nodejs",
+  "slug": "integration-testing"
+ },
+ "/blogs/Programming/NodeJS/27-e2e-testing": {
+  "subject": "nodejs",
+  "slug": "e2e-testing"
+ },
+ "/blogs/Programming/NodeJS/28-performance-optimization": {
+  "subject": "nodejs",
+  "slug": "performance-optimization"
+ },
+ "/blogs/Programming/NodeJS/29-clustering-load-balancing": {
+  "subject": "nodejs",
+  "slug": "clustering-load-balancing"
+ },
+ "/blogs/Programming/NodeJS/30-microservices-architecture": {
+  "subject": "nodejs",
+  "slug": "microservices-architecture"
+ },
+ "/blogs/Programming/NodeJS/31-message-queues": {
+  "subject": "nodejs",
+  "slug": "message-queues"
+ },
+ "/blogs/Programming/NodeJS/32-logging-monitoring": {
+  "subject": "nodejs",
+  "slug": "logging-monitoring"
+ },
+ "/blogs/Programming/NodeJS/33-error-handling-debugging": {
+  "subject": "nodejs",
+  "slug": "error-handling-debugging"
+ },
+ "/blogs/Programming/NodeJS/34-deployment-cicd": {
+  "subject": "nodejs",
+  "slug": "deployment-cicd"
+ },
+ "/blogs/Programming/NodeJS/35-containerization-docker": {
+  "subject": "nodejs",
+  "slug": "containerization-docker"
+ },
+ "/blogs/aPI_design_&_application_protocols/protocols/07-production-rest-api-complete-guide": {
+  "subject": "web",
+  "slug": "production-rest-api-complete-guide"
+ },
+ "/blogs/aPI_design_&_application_protocols/protocols/graphql-flexible-query-language": {
+  "subject": "web",
+  "slug": "graphql-flexible-query-language"
+ },
+ "/blogs/aPI_design_&_application_protocols/protocols/grpc-high-performance-rpc-framework": {
+  "subject": "web",
+  "slug": "grpc-high-performance-rpc-framework"
+ },
+ "/blogs/aPI_design_&_application_protocols/protocols/rest-api-architectural-style": {
+  "subject": "web",
+  "slug": "rest-api-architectural-style"
+ },
+ "/blogs/aPI_design_&_application_protocols/protocols/soap-simple-object-access-protocol": {
+  "subject": "web",
+  "slug": "soap-simple-object-access-protocol"
+ },
+ "/blogs/cloud_system/networking/why-cloud-networks-are-faster": {
+  "subject": "devops",
+  "slug": "why-cloud-networks-are-faster"
+ },
+ "/blogs/database/cache/aerospike-architecture-deep-dive": {
+  "subject": "databases",
+  "slug": "aerospike-architecture-deep-dive"
+ },
+ "/blogs/database/cache/redis-architecture-deep-dive": {
+  "subject": "databases",
+  "slug": "redis-architecture-deep-dive"
+ },
+ "/blogs/database/modeling/data-modeling-masterclass": {
+  "subject": "databases",
+  "slug": "data-modeling-masterclass"
+ },
+ "/blogs/database/performance/banking-database-design-scale": {
+  "subject": "system-design",
+  "slug": "banking-database-design-scale"
+ },
+ "/blogs/database/performance/banking-system-design-complete-guide": {
+  "subject": "system-design",
+  "slug": "banking-system-design-complete-guide"
+ },
+ "/blogs/database/performance/database-design-interview-guide": {
+  "subject": "system-design",
+  "slug": "database-design-interview-guide"
+ },
+ "/blogs/database/performance/database-optimization-complete-guide": {
+  "subject": "databases",
+  "slug": "database-optimization-complete-guide"
+ },
+ "/blogs/database/sql/sql-mastery-guide-part1-foundations": {
+  "subject": "databases",
+  "slug": "sql-mastery-guide-part1-foundations"
+ },
+ "/blogs/database/sql/sql-mastery-guide-part2-joins": {
+  "subject": "databases",
+  "slug": "sql-mastery-guide-part2-joins"
+ },
+ "/blogs/database/sql/sql-mastery-guide-part3-aggregations": {
+  "subject": "databases",
+  "slug": "sql-mastery-guide-part3-aggregations"
+ },
+ "/blogs/database/sql/sql-mastery-guide-part4-subqueries-ctes": {
+  "subject": "databases",
+  "slug": "sql-mastery-guide-part4-subqueries-ctes"
+ },
+ "/blogs/domain/banking/foriegn_transfer": {
+  "subject": "system-design",
+  "slug": "foriegn_transfer"
+ },
+ "/blogs/domain/banking/indian-banking-money-transfer-architecture": {
+  "subject": "system-design",
+  "slug": "indian-banking-money-transfer-architecture"
+ },
+ "/blogs/domain/banking/indian-banking-overview": {
+  "subject": "system-design",
+  "slug": "indian-banking-overview"
+ },
+ "/blogs/domain/security/authentication-authorization-complete-guide": {
+  "subject": "security",
+  "slug": "authentication-authorization-complete-guide"
+ },
+ "/blogs/domain/security/encryption-deep-dive-complete-guide": {
+  "subject": "security",
+  "slug": "encryption-deep-dive-complete-guide"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/00-course-overview": {
+  "subject": "distributed-systems",
+  "slug": "course-overview"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/01-introduction-to-distributed-systems": {
+  "subject": "distributed-systems",
+  "slug": "introduction-to-distributed-systems"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/02-network-fundamentals": {
+  "subject": "distributed-systems",
+  "slug": "network-fundamentals"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/03-serialization-data-exchange": {
+  "subject": "distributed-systems",
+  "slug": "serialization-data-exchange"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/04-time-clocks-ordering": {
+  "subject": "distributed-systems",
+  "slug": "time-clocks-ordering"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/05-consistency-models": {
+  "subject": "distributed-systems",
+  "slug": "consistency-models"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/06-cap-theorem": {
+  "subject": "distributed-systems",
+  "slug": "cap-theorem"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/07-replication-strategies": {
+  "subject": "distributed-systems",
+  "slug": "replication-strategies"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/08-partitioning-sharding": {
+  "subject": "distributed-systems",
+  "slug": "partitioning-sharding"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/09-consensus-algorithms": {
+  "subject": "distributed-systems",
+  "slug": "consensus-algorithms"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/10-distributed-transactions": {
+  "subject": "distributed-systems",
+  "slug": "distributed-transactions"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/11-kafka-deep-dive": {
+  "subject": "distributed-systems",
+  "slug": "kafka-deep-dive"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/12-conflict-resolution": {
+  "subject": "distributed-systems",
+  "slug": "conflict-resolution"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/13-horizontal-vertical-scaling": {
+  "subject": "distributed-systems",
+  "slug": "horizontal-vertical-scaling"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/14-load-balancing": {
+  "subject": "distributed-systems",
+  "slug": "load-balancing"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/15-caching-strategies": {
+  "subject": "system-design",
+  "slug": "system-design-part5-caching"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/16-cdn-edge-computing": {
+  "subject": "distributed-systems",
+  "slug": "cdn-edge-computing"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/17-multi-region-architecture": {
+  "subject": "distributed-systems",
+  "slug": "multi-region-architecture"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/18-message-queues": {
+  "subject": "distributed-systems",
+  "slug": "message-queues"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/19-event-sourcing": {
+  "subject": "distributed-systems",
+  "slug": "event-sourcing"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/20-cqrs-pattern": {
+  "subject": "distributed-systems",
+  "slug": "cqrs-pattern"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/21-stream-processing": {
+  "subject": "distributed-systems",
+  "slug": "stream-processing"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/22-failure-detection": {
+  "subject": "distributed-systems",
+  "slug": "failure-detection"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/23-circuit-breakers": {
+  "subject": "distributed-systems",
+  "slug": "circuit-breakers"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/24-retry-strategies": {
+  "subject": "distributed-systems",
+  "slug": "retry-strategies"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/25-bulkhead-pattern": {
+  "subject": "distributed-systems",
+  "slug": "bulkhead-pattern"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/26-rate-limiting": {
+  "subject": "distributed-systems",
+  "slug": "rate-limiting"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/27-load-balancing": {
+  "subject": "distributed-systems",
+  "slug": "load-balancing"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/28-service-mesh": {
+  "subject": "distributed-systems",
+  "slug": "service-mesh"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/29-distributed-tracing": {
+  "subject": "distributed-systems",
+  "slug": "distributed-tracing"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/30-production-ready-systems": {
+  "subject": "distributed-systems",
+  "slug": "production-ready-systems"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/31-saga-pattern": {
+  "subject": "distributed-systems",
+  "slug": "saga-pattern"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/32-chaos-engineering": {
+  "subject": "distributed-systems",
+  "slug": "chaos-engineering"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/33-distributed-locks": {
+  "subject": "distributed-systems",
+  "slug": "distributed-locks"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/34-crdts": {
+  "subject": "distributed-systems",
+  "slug": "crdts"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/35-gossip-protocols": {
+  "subject": "distributed-systems",
+  "slug": "gossip-protocols"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/36-consistent-hashing": {
+  "subject": "distributed-systems",
+  "slug": "consistent-hashing"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/37-bloom-filters": {
+  "subject": "distributed-systems",
+  "slug": "bloom-filters"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/38-deployment-strategies": {
+  "subject": "distributed-systems",
+  "slug": "deployment-strategies"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/39-incident-response": {
+  "subject": "distributed-systems",
+  "slug": "incident-response"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/40-performance-tuning": {
+  "subject": "distributed-systems",
+  "slug": "performance-tuning"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/41-security": {
+  "subject": "distributed-systems",
+  "slug": "security"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/42-system-design-case-studies": {
+  "subject": "system-design",
+  "slug": "system-design-case-studies"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/43-interview-preparation": {
+  "subject": "system-design",
+  "slug": "interview-preparation"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/44-logging-log-aggregation": {
+  "subject": "distributed-systems",
+  "slug": "logging-log-aggregation"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/45-metrics-monitoring": {
+  "subject": "distributed-systems",
+  "slug": "metrics-monitoring"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/46-service-discovery": {
+  "subject": "distributed-systems",
+  "slug": "service-discovery"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/47-configuration-management": {
+  "subject": "distributed-systems",
+  "slug": "configuration-management"
+ },
+ "/blogs/infrastructure_&_distributed_systems/Distributed_systems/distributed-systems-deep-dive-complete-guide": {
+  "subject": "distributed-systems",
+  "slug": "distributed-systems-deep-dive-complete-guide"
+ },
+ "/blogs/infrastructure_&_distributed_systems/containers_&_orchestration/docker-compose-blog": {
+  "subject": "devops",
+  "slug": "docker-compose-blog"
+ },
+ "/blogs/infrastructure_&_distributed_systems/containers_&_orchestration/docker-fundamentals-blog": {
+  "subject": "devops",
+  "slug": "docker-fundamentals-blog"
+ },
+ "/blogs/lLD/concurreny_patterns/01-worker-pool-pattern": {
+  "subject": "concurrency",
+  "slug": "worker-pool-pattern"
+ },
+ "/blogs/lLD/concurreny_patterns/02-fan-out-fan-in-pattern": {
+  "subject": "concurrency",
+  "slug": "fan-out-fan-in-pattern"
+ },
+ "/blogs/lLD/concurreny_patterns/03-pipeline-pattern": {
+  "subject": "concurrency",
+  "slug": "pipeline-pattern"
+ },
+ "/blogs/lLD/concurreny_patterns/04-semaphore-pattern": {
+  "subject": "concurrency",
+  "slug": "semaphore-pattern"
+ },
+ "/blogs/lLD/concurreny_patterns/05-pub-sub-pattern": {
+  "subject": "concurrency",
+  "slug": "pub-sub-pattern"
+ },
+ "/blogs/lLD/concurreny_patterns/06-context-cancellation-pattern": {
+  "subject": "concurrency",
+  "slug": "context-cancellation-pattern"
+ },
+ "/blogs/lLD/design_principal/01-solid-principles-complete-guide": {
+  "subject": "lld",
+  "slug": "solid-principles-complete-guide"
+ },
+ "/blogs/lLD/design_principal/02-kiss-principle-complete-guide": {
+  "subject": "lld",
+  "slug": "kiss-principle-complete-guide"
+ },
+ "/blogs/lLD/design_principal/03-dry-principle-complete-guide": {
+  "subject": "lld",
+  "slug": "dry-principle-complete-guide"
+ },
+ "/blogs/lLD/design_principal/04-yagni-principle-complete-guide": {
+  "subject": "lld",
+  "slug": "yagni-principle-complete-guide"
+ },
+ "/blogs/lLD/design_principal/05-oop-principles-complete-guide": {
+  "subject": "lld",
+  "slug": "oop-principles-complete-guide"
+ },
+ "/blogs/lLD/design_principal/06-go-interfaces-deep-dive": {
+  "subject": "go",
+  "slug": "go-interfaces-deep-dive"
+ },
+ "/blogs/networking/application_transport_protocols/http1.1-complete-guide": {
+  "subject": "networking",
+  "slug": "http1.1-complete-guide"
+ },
+ "/blogs/networking/application_transport_protocols/http2-multiplexing-and-server-push": {
+  "subject": "networking",
+  "slug": "http2-multiplexing-and-server-push"
+ },
+ "/blogs/networking/application_transport_protocols/http3-and-quic-the-future-of-web": {
+  "subject": "networking",
+  "slug": "http3-and-quic-the-future-of-web"
+ },
+ "/blogs/networking/authentication_authorization_layer/tls-mtls-securing-internet-communication": {
+  "subject": "networking",
+  "slug": "tls-mtls-securing-internet-communication"
+ },
+ "/blogs/networking/network_fundamentals/how-data-travels-across-the-internet": {
+  "subject": "networking",
+  "slug": "how-data-travels-across-the-internet"
+ },
+ "/blogs/networking/network_fundamentals/tcp-ip-the-foundation-of-internet-communication": {
+  "subject": "networking",
+  "slug": "tcp-ip-the-foundation-of-internet-communication"
+ },
+ "/blogs/networking/network_fundamentals/udp-when-speed-trumps-reliability": {
+  "subject": "networking",
+  "slug": "udp-when-speed-trumps-reliability"
+ },
+ "/blogs/networking/network_fundamentals/understanding-rpc": {
+  "subject": "networking",
+  "slug": "understanding-rpc"
+ },
+ "/blogs/networking/network_fundamentals/websocket-real-time-bidirectional-communication": {
+  "subject": "networking",
+  "slug": "websocket-real-time-bidirectional-communication"
+ },
+ "/blogs/distributed-systems/scaling/27-load-balancing": {
+  "subject": "distributed-systems",
+  "slug": "load-balancing"
+ },
+ "/blogs/distributed-systems/scaling/15-caching-strategies": {
+  "subject": "system-design",
+  "slug": "system-design-part5-caching"
+ }
+}

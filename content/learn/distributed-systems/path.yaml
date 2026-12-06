@@ -1,0 +1,63 @@
+- id: foundations
+  title: Foundations
+  lessons:
+    - course-overview
+    - introduction-to-distributed-systems
+    - network-fundamentals
+    - serialization-data-exchange
+    - time-clocks-ordering
+    - distributed-systems-deep-dive-complete-guide
+- id: data
+  title: Data
+  lessons:
+    - consistency-models
+    - cap-theorem
+    - replication-strategies
+    - partitioning-sharding
+    - consensus-algorithms
+    - distributed-transactions
+    - conflict-resolution
+    - distributed-locks
+    - crdts
+    - gossip-protocols
+    - consistent-hashing
+    - bloom-filters
+- id: messaging
+  title: Messaging
+  lessons:
+    - kafka-deep-dive
+    - message-queues
+    - event-sourcing
+    - cqrs-pattern
+    - stream-processing
+    - saga-pattern
+- id: scaling
+  title: Scaling
+  lessons:
+    - horizontal-vertical-scaling
+    - load-balancing
+    - cdn-edge-computing
+    - multi-region-architecture
+    - performance-tuning
+- id: resilience
+  title: Resilience
+  lessons:
+    - failure-detection
+    - circuit-breakers
+    - retry-strategies
+    - bulkhead-pattern
+    - rate-limiting
+    - chaos-engineering
+- id: operations
+  title: Operations
+  lessons:
+    - service-mesh
+    - distributed-tracing
+    - production-ready-systems
+    - deployment-strategies
+    - incident-response
+    - security
+    - logging-log-aggregation
+    - metrics-monitoring
+    - service-discovery
+    - configuration-management

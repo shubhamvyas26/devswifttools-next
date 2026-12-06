@@ -1,0 +1,11 @@
+- id: api-styles
+  title: API styles
+  lessons:
+    - graphql-flexible-query-language
+    - grpc-high-performance-rpc-framework
+    - rest-api-architectural-style
+    - soap-simple-object-access-protocol
+- id: building-apis
+  title: Building APIs
+  lessons:
+    - production-rest-api-complete-guide

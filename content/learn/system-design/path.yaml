@@ -1,0 +1,33 @@
+- id: start-here
+  title: Start here
+  lessons:
+    - how-a-request-travels
+- id: scenarios
+  title: Scenarios
+  lessons:
+    - system-design-part1-banking-high-scale
+    - system-design-part2-distributed-systems
+    - system-design-part3-golang-concurrency
+    - system-design-part4-database-storage
+    - system-design-part5-caching
+    - system-design-part6-event-driven-architecture
+- id: case-studies
+  title: Case studies
+  lessons:
+    - system-design-case-studies
+- id: interview-guides
+  title: Interview guides
+  lessons:
+    - interview-preparation
+    - database-design-interview-guide
+- id: payments
+  title: Payments
+  lessons:
+    - foriegn_transfer
+    - indian-banking-money-transfer-architecture
+    - indian-banking-overview
+- id: banking-systems
+  title: Banking systems
+  lessons:
+    - banking-database-design-scale
+    - banking-system-design-complete-guide

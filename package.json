@@ -19,7 +19,7 @@
     "prep:verify": "node --experimental-strip-types scripts/prep/verify.ts",
     "prep:diagrams": "node --experimental-strip-types scripts/prep/diagrams.ts",
     "blog:test": "node --experimental-strip-types src/lib/blog-labels.check.ts && node --experimental-strip-types src/lib/blog-nav.check.ts && node --experimental-strip-types src/lib/topic-map.check.ts && node scripts/blog-lint.check.mjs",
-    "learn:test": "for f in src/lib/learn/*.check.ts; do node --no-warnings --experimental-strip-types $f || exit 1; done"
+    "learn:test": "for f in src/lib/learn/*.check.ts scripts/learn/*.check.ts; do node --no-warnings --experimental-strip-types $f || exit 1; done"
   },
   "dependencies": {
     "@cantoo/pdf-lib": "^2.11.1",

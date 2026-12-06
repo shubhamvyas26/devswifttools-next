@@ -1,0 +1,30 @@
+- id: language
+  title: Your language
+  subjects:
+    - go
+    - javascript
+    - nodejs
+- id: dsa
+  title: DSA
+  subjects:
+    - dsa
+- id: lld
+  title: LLD
+  subjects:
+    - lld
+- id: system-design
+  title: System design
+  subjects:
+    - system-design
+- id: databases
+  title: Databases
+  subjects:
+    - databases
+- id: networking
+  title: Networking basics
+  subjects:
+    - networking
+- id: concurrency
+  title: OS and concurrency basics
+  subjects:
+    - concurrency

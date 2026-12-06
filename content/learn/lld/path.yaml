@@ -1,0 +1,16 @@
+- id: start-here
+  title: Start here
+  lessons:
+    - solid-principles
+- id: first-designs
+  title: First designs
+  lessons:
+    - parking-lot
+- id: principles
+  title: Principles
+  lessons:
+    - solid-principles-complete-guide
+    - kiss-principle-complete-guide
+    - dry-principle-complete-guide
+    - yagni-principle-complete-guide
+    - oop-principles-complete-guide

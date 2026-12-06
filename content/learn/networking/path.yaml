@@ -1,0 +1,18 @@
+- id: internet-basics
+  title: Internet basics
+  lessons:
+    - how-data-travels-across-the-internet
+    - tcp-ip-the-foundation-of-internet-communication
+    - udp-when-speed-trumps-reliability
+- id: web-protocols
+  title: Web protocols
+  lessons:
+    - http1.1-complete-guide
+    - http2-multiplexing-and-server-push
+    - http3-and-quic-the-future-of-web
+    - understanding-rpc
+    - websocket-real-time-bidirectional-communication
+- id: secure-transport
+  title: Secure transport
+  lessons:
+    - tls-mtls-securing-internet-communication

@@ -1,0 +1,5 @@
+- id: essentials
+  title: Essentials
+  lessons:
+    - authentication-authorization-complete-guide
+    - encryption-deep-dive-complete-guide

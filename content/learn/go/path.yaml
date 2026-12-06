@@ -1,0 +1,26 @@
+- id: go
+  title: Go
+  lessons:
+    - go-concurrency
+    - goroutine-communication
+    - sync-package
+    - crypto-package
+    - garbage-collector
+    - generics
+    - go-interfaces-deep-dive
+    - reflection
+    - interfaces
+    - solid-principles
+    - concurrency-patterns
+    - go-scheduler
+    - error-handling
+    - goroutine-leaks
+    - context-package
+    - pointers
+    - profiling-optimization
+    - metrics-instrumentation
+    - distributed-tracing
+    - testing-strategies
+    - grpc-protobuf
+    - memory-management
+    - go-mastery-guide
