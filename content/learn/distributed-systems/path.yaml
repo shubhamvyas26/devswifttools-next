@@ -25,8 +25,8 @@
 - id: messaging
   title: Messaging
   lessons:
-    - kafka-deep-dive
     - message-queues
+    - kafka-deep-dive
     - event-sourcing
     - cqrs-pattern
     - stream-processing
