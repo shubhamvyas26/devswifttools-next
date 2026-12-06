@@ -1,7 +1,0 @@
-# Stops list only articles that have folders; the rest of Arrays & Hashing is added with its articles.
-- id: start-here
-  title: Start here
-  articles: [big-o-in-plain-words, arrays-and-strings, hash-maps-and-sets]
-- id: arrays-and-hashing
-  title: Arrays & Hashing
-  articles: [contains-duplicate, valid-anagram, two-sum, longest-common-prefix, group-anagrams, top-k-frequent-elements, product-of-array-except-self, longest-consecutive-sequence]

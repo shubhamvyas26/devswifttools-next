@@ -1,8 +1,0 @@
-- q: One?
-  options: [a, b]
-  answer: 5
-  why: Because.
-- q: Two?
-  options: [a, b]
-  answer: 1
-  why: Because.

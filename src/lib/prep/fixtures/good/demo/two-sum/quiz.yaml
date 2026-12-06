@@ -1,8 +1,0 @@
-- q: What does the map store?
-  options: [Numbers seen so far, The answer]
-  answer: 0
-  why: It remembers each number and where it was.
-- q: How many passes over the list?
-  options: [One, Two]
-  answer: 0
-  why: Each number is checked once.

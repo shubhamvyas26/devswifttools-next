@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef } from 'react';
-import { markRead } from '@/lib/blog-nav';
+import { markRead } from '@/lib/learn/read';
 import { useRead } from './useRead';
 
 /** Placed at the end of an article: reaching it marks the article read. Shows the state once read. */

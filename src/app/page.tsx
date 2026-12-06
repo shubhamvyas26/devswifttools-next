@@ -87,7 +87,7 @@ export default function Home() {
             <p className="hero-sub">Paste text or drop a file. JSON, CSV, SQL, a PDF, a photo: it&apos;s recognized on the spot and you get the tools that fit. <b>{TOOL_COUNT} tools, free, no account, nothing uploaded.</b></p>
             <div className="cta">
               <a className="btn btn-primary" href="#tools">Browse all tools <ArrowRight /></a>
-              <Link className="btn btn-quiet" href="/blogs">Read the Knowledge Hub</Link>
+              <Link className="btn btn-quiet" href="/learn">Start learning</Link>
             </div>
           </div>
           <PasteBox />
@@ -151,14 +151,19 @@ export default function Home() {
       <section className="band" id="community" aria-labelledby="community-title">
         <div className="wrap">
           <div className="sec-head"><div>
-            <h2 className="title" id="community-title">Engineering articles, written by developers.</h2>
-            <p>Alongside the tools, the Knowledge Hub collects long-form explanations and lessons from real systems.</p>
+            <h2 className="title" id="community-title">Learn it properly, for free.</h2>
+            <p>Alongside the tools: lessons and the best free resources on the web, and a path through everything interviews test.</p>
           </div></div>
           <ul className="rows">
-            <li><Link href="/blogs">
-              <h3>Knowledge Hub</h3>
-              <div><p>Go, Node.js, distributed systems, databases and system design, written to be read end to end.</p><p>Free to read, no account needed.</p></div>
-              <span className="go">Open the Hub <ArrowRight /></span>
+            <li><Link href="/learn">
+              <h3>Learn</h3>
+              <div><p>DSA, system design, Go, JavaScript, networking, databases and more, by subject.</p><p>Free to read, no account needed.</p></div>
+              <span className="go">Open Learn <ArrowRight /></span>
+            </Link></li>
+            <li><Link href="/interview">
+              <h3>Interview path</h3>
+              <div><p>Your language, then DSA, LLD, system design, databases, networking, OS and concurrency.</p><p>Progress stays in your browser.</p></div>
+              <span className="go">Start the path <ArrowRight /></span>
             </Link></li>
           </ul>
         </div>

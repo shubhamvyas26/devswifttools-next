@@ -4,11 +4,9 @@ import "./globals.css";
 import "./site.css";
 import { Providers } from "./providers";
 import { Navbar } from "@/components/common/Navbar";
-import { getArticleIndex } from "@/lib/blog-utils";
+import { siteIndex } from "@/lib/learn/load";
 import { StructuredData } from "@/components/seo/StructuredData";
 import { ToastContainer } from "@/components/common/ToastContainer";
-import { Analytics } from "@vercel/analytics/next";
-import { SpeedInsights } from "@vercel/speed-insights/next"
 // Load fonts with Next.js optimization (better performance than link tags)
 const audiowide = Audiowide({
   weight: "400",
@@ -191,10 +189,8 @@ export default function RootLayout({
         className={`${audiowide.variable} antialiased`}
       >
         <Providers>
-          <Navbar articles={getArticleIndex()} />
+          <Navbar articles={siteIndex()} />
           <main>{children}</main>
-          <Analytics />
-          <SpeedInsights />
           <ToastContainer />
         </Providers>
       </body>

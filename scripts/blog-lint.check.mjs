@@ -1,6 +1,6 @@
 // Self-check: node scripts/blog-lint.check.mjs
 import assert from 'node:assert';
-import { fixText, score, svgLinks } from './blog-lint.mjs';
+import { fixText, fourLangs, score, svgLinks } from './blog-lint.mjs';
 
 const fence = '```';
 assert.equal(fixText(`## 🚀 Intro\n${fence}\n## 🚀 kept\n${fence}\n`), `## Intro\n${fence}\n## 🚀 kept\n${fence}\n`);
@@ -24,3 +24,10 @@ console.log('blog-lint svgLinks ok');
 const tabs = `a\nb\nc\nd\ne\n${fence}go\n1\n2\n${fence}\n\n${fence}java\n1\n2\n${fence}\n${fence}python\n1\n2\n${fence}\n`;
 assert.equal(score(tabs).codeHeavy, 0);
 console.log('blog-lint tabs ok');
+// Code examples come in Go, JavaScript, Python and Java, except in the language subjects.
+const ex = (...langs) => langs.map((l) => `${fence}${l}\nx\n${fence}`).join('\n\n');
+assert.deepEqual(fourLangs(`Intro\n${ex('go', 'javascript', 'python', 'java')}\nOutro`, 'dsa/two-sum.md'), []);
+assert.equal(fourLangs(`Intro\n${ex('go', 'python')}\n`, 'dsa/two-sum.md').length, 1);
+assert.deepEqual(fourLangs(`Intro\n${ex('go')}\n`, 'go/slices.md'), []);
+assert.deepEqual(fourLangs(`Intro\n${ex('bash')}\n\n${ex('sql')}\n`, 'dsa/x.md'), []);
+console.log('blog-lint fourLangs ok');

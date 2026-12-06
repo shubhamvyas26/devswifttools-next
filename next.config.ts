@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { learnRedirects } from './src/lib/learn/redirects.ts';
 import type { NextConfig } from 'next';
 
 // Written by `npm run prep:check`: old blog URLs -> new prep articles.
@@ -102,31 +102,21 @@ const nextConfig: NextConfig = {
     },
   },
 
-  // Interview prep moved to PrepKiln: its code stays, visitors go to the Knowledge Hub.
   async redirects() {
     return [
-      { source: '/community', destination: '/blogs', permanent: true },
-      { source: '/community/:path*', destination: '/blogs', permanent: true },
+      { source: '/tools', destination: '/', permanent: true },
+      { source: '/community', destination: '/learn', permanent: true },
+      { source: '/community/:path*', destination: '/learn', permanent: true },
       // The old resume builder pages now point at the tool.
       { source: '/resume-builder', destination: '/tools/resume-builder', permanent: true },
       { source: '/resume-builder/:path*', destination: '/tools/resume-builder', permanent: true },
       { source: '/resume-builder-console', destination: '/tools/resume-builder', permanent: true },
-      // The old downloads page now lives in the Knowledge Hub.
-      { source: '/resources', destination: '/blogs', permanent: true },
-      // Knowledge Hub posts moved to new topic folders on 2026-12-06 (scripts/blog-reorg.py).
-      ...JSON.parse(readFileSync('data/blog-redirects.json', 'utf8')),
+      { source: '/resources', destination: '/learn', permanent: true },
+      // Old /blogs and /interview URLs, one hop to the lesson or its subject.
+      ...learnRedirects(),
     ];
   },
 
-  // Rewrite rules for diagram images
-  async rewrites() {
-    return [
-      {
-        source: '/diagrams/:path*',
-        destination: '/api/diagrams/:path*',
-      },
-    ];
-  },
 
   // Security headers
   async headers() {

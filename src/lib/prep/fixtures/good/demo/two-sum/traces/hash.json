@@ -1,8 +1,0 @@
-{"approach":"hash","call":"two_sum","args":[[2,7],9],"steps":[
-{"line":2,"depth":0,"vars":{"nums":[2,7],"target":9,"seen":{}},"changed":["seen"]},
-{"line":3,"depth":0,"vars":{"nums":[2,7],"target":9,"seen":{},"i":0,"n":2},"changed":["i","n"]},
-{"line":4,"depth":0,"vars":{"nums":[2,7],"target":9,"seen":{},"i":0,"n":2},"changed":[]},
-{"line":6,"depth":0,"vars":{"nums":[2,7],"target":9,"seen":{"2":0},"i":0,"n":2},"changed":["seen"]},
-{"line":3,"depth":0,"vars":{"nums":[2,7],"target":9,"seen":{"2":0},"i":1,"n":7},"changed":["i","n"]},
-{"line":4,"depth":0,"vars":{"nums":[2,7],"target":9,"seen":{"2":0},"i":1,"n":7},"changed":[]},
-{"line":5,"depth":0,"vars":{"nums":[2,7],"target":9,"seen":{"2":0},"i":1,"n":7},"changed":[],"ret":[0,1]}]}

@@ -31,7 +31,7 @@ export default withAuth(
         if (req.nextUrl.pathname.startsWith('/interview') || req.nextUrl.pathname.startsWith('/community')) {
           return true
         }
-        if (req.nextUrl.pathname.startsWith('/blogs')) {
+        if (req.nextUrl.pathname.startsWith('/learn')) {
           return true
         }
         if (req.nextUrl.pathname === '/') {

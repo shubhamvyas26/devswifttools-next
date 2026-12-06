@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useEffect } from 'react';
-import { markRead } from '@/lib/blog-nav';
+import { markRead } from '@/lib/learn/read';
 import { useRead } from '@/components/blog/useRead';
 import type { Module } from '@/lib/learn/types';
 

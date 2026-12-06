@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { loadRead, READ_EVENT, READ_KEY } from '@/lib/blog-nav';
+import { loadRead, READ_EVENT, READ_KEY } from '@/lib/learn/read';
 
 /** Articles this browser has read, kept in sync across tabs. Empty until mounted (no SSR mismatch). */
 export function useRead(): Record<string, number> {

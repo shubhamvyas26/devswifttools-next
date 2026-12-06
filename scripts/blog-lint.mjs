@@ -55,16 +55,42 @@ export function score(md) {
   return { phrases, ascii, noAlt, codeHeavy, total: phrases + ascii + noAlt + codeHeavy * 5 };
 }
 
+const CODE_LANGS = /^(go|js|javascript|ts|typescript|python|py|java)$/;
+const NEED = [['go'], ['javascript', 'js'], ['python', 'py'], ['java']];
+/** Each tabbed code example (adjacent fences) in a program language needs Go, JS, Python and Java. Language subjects are exempt. */
+export function fourLangs(md, rel) {
+  if (/^(go|javascript|nodejs)\//.test(rel)) return [];
+  const groups = [];
+  let open = null, cur = null, line = 0;
+  for (const l of md.split('\n')) {
+    line++;
+    const m = l.match(FENCE);
+    if (m && !open) {
+      open = m[1];
+      if (!cur) groups.push((cur = { line, langs: [] }));
+      cur.langs.push(l.slice(open.length).trim().split(/\s/)[0].toLowerCase());
+    } else if (m && open && l.trim() === open) open = null;
+    else if (!open && l.trim()) cur = null;
+  }
+  return groups
+    .filter((g) => g.langs.some((x) => CODE_LANGS.test(x)))
+    .map((g) => ({ line: g.line, missing: NEED.filter((alts) => !alts.some((a) => g.langs.includes(a))).map((a) => a[0]) }))
+    .filter((g) => g.missing.length)
+    .map((g) => `line ${g.line}: missing ${g.missing.join(', ')}`);
+}
+
 const posts = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
   e.isDirectory() ? posts(path.join(dir, e.name)) : e.name.endsWith('.md') ? [path.join(dir, e.name)] : []);
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const files = posts(path.join(root, 'data/blogs'));
+  const files = posts(path.join(root, 'content/learn'));
   if (process.argv.includes('--fix')) {
     let n = 0;
     for (const f of files) { const a = fs.readFileSync(f, 'utf8'), b = svgLinks(fixText(a), (p) => ["data/diagrams", "public/diagrams"].some((d) => fs.existsSync(path.join(root, d, p)))); if (a !== b) { fs.writeFileSync(f, b); n++; } }
     console.log(`fixed ${n} of ${files.length}`);
   }
+  const gaps = files.flatMap((f) => { const rel = path.relative(path.join(root, 'content/learn'), f); return fourLangs(fs.readFileSync(f, 'utf8'), rel).map((g) => `${rel} ${g}`); });
+  if (process.argv.includes('--langs')) { gaps.forEach((g) => console.log(g)); console.log(`${gaps.length} examples missing a language`); }
   if (process.argv.includes('--report')) {
     const rows = files.map((f) => ({ f: path.relative(root, f), ...score(fs.readFileSync(f, 'utf8')) })).sort((a, b) => b.total - a.total);
     fs.writeFileSync(path.join(root, 'docs/blog-queue.tsv'),
