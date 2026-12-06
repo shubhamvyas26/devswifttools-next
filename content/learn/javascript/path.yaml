@@ -19,6 +19,13 @@
     - destructuring-and-spread
     - prototypes-and-inheritance
     - es6-classes
+- id: modern
+  title: Modern JavaScript
+  lessons:
+    - modules
+    - iterators-and-generators
+    - collections
+    - dates-and-temporal
 - id: async
   title: Asynchronous JavaScript
   lessons:
