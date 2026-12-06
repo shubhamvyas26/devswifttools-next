@@ -16,11 +16,18 @@
   lessons:
     - factory-method-pattern
     - builder-pattern
+    - singleton-pattern
+- id: structural-patterns
+  title: Patterns for structure
+  lessons:
+    - adapter-pattern
+    - decorator-pattern
 - id: behavioural-patterns
   title: Patterns for behaviour
   lessons:
     - strategy-pattern
     - observer-pattern
+    - state-pattern
 - id: designs
   title: Designs
   lessons:
