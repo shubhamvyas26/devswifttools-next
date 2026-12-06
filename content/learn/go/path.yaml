@@ -70,6 +70,8 @@
   title: Testing and quality
   lessons:
     - testing-strategies
+    - advanced-testing
+    - static-analysis
 - id: production
   title: Production
   lessons:
