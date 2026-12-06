@@ -1,0 +1,9 @@
+flowchart TD
+    A[Database is the bottleneck] --> B{Fixed the slow queries and indexes?}
+    B -->|No| B1[Do that first: often a 10x win]
+    B -->|Yes| C{Mostly reads?}
+    C -->|Yes| D[Cache hot reads, add read replicas]
+    C -->|No| E{Can a bigger instance hold 2+ years of growth?}
+    E -->|Yes| F[Scale the primary up]
+    E -->|No| G[Split: move tables to separate databases, then shard by key]
+    A --> P[Too many connections? Add a pooler such as PgBouncer]
