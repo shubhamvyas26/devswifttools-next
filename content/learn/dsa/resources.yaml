@@ -1,0 +1,160 @@
+- title: TheAlgorithms
+  url: https://github.com/TheAlgorithms
+  format: docs
+  level: beginner
+  coverage: Algorithm implementations across languages
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: JavaScript Algorithms
+  url: https://github.com/trekhleb/javascript-algorithms
+  format: docs
+  level: beginner
+  coverage: Data structures, algorithms, complexity, visualizations
+  licence: MIT
+  reuse: adapt
+  checked: 2026-12-06
+- title: Open Data Structures
+  url: https://opendatastructures.org/
+  format: book
+  level: beginner
+  coverage: Lists, trees, heaps, hashing, analysis
+  licence: unknown
+  reuse: adapt
+  checked: 2026-12-06
+- title: CP-Algorithms
+  url: https://cp-algorithms.com/
+  format: docs
+  level: intermediate
+  coverage: Algorithms, proofs, graph theory, data structures
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Competitive Programmer's Handbook
+  url: https://cses.fi/book/book.pdf
+  format: book
+  level: intermediate
+  coverage: Algorithms, problem solving, competitive programming
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Algorithms by Jeff Erickson
+  url: https://jeffe.cs.illinois.edu/teaching/algorithms/
+  format: course
+  level: intermediate
+  coverage: Algorithm design and analysis
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: VisuAlgo
+  url: https://visualgo.net/
+  format: interactive
+  level: beginner
+  coverage: Visual algorithm and data-structure explanations
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: USACO Guide
+  url: https://usaco.guide/
+  format: course
+  level: beginner
+  coverage: Problem-solving roadmaps and practice
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: CSES Problem Set
+  url: https://cses.fi/problemset/
+  format: practice
+  level: intermediate
+  coverage: Algorithmic problem sets
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Project Euler
+  url: https://projecteuler.net/
+  format: practice
+  level: intermediate
+  coverage: Mathematical programming problems
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: KACTL
+  url: https://github.com/kth-competitive-programming/kactl
+  format: docs
+  level: advanced
+  coverage: Competitive programming library
+  licence: CC0
+  reuse: adapt
+  checked: 2026-12-06
+- title: AtCoder Educational DP Contest
+  url: https://atcoder.jp/contests/dp
+  format: practice
+  level: intermediate
+  coverage: Dynamic programming
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Codeforces EDU
+  url: https://codeforces.com/edu/courses
+  format: course
+  level: intermediate
+  coverage: Algorithms and data structures
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: MIT 6.006 Introduction to Algorithms
+  url: https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/
+  format: course
+  level: intermediate
+  coverage: Algorithms, data structures, complexity
+  licence: MIT
+  reuse: link
+  checked: 2026-12-06
+- title: Stanford Algorithms
+  url: https://web.stanford.edu/class/cs161/
+  format: course
+  level: intermediate
+  coverage: Algorithm design and analysis
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Princeton Algorithms
+  url: https://algs4.cs.princeton.edu/home/
+  format: course
+  level: intermediate
+  coverage: Algorithms and data structures
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Algorithms Illuminated
+  url: https://www.algorithmsilluminated.org/
+  format: course
+  level: intermediate
+  coverage: Algorithm design and analysis
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Problem Solving with Algorithms and Data Structures
+  url: https://runestone.academy/ns/books/published/pythonds3/index.html
+  format: interactive
+  level: beginner
+  coverage: Python-based DSA
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Big-O Cheat Sheet
+  url: https://www.bigocheatsheet.com/
+  format: docs
+  level: beginner
+  coverage: Complexity reference
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Advent of Code
+  url: https://adventofcode.com/
+  format: practice
+  level: beginner
+  coverage: Practical problem solving
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06

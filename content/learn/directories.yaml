@@ -1,0 +1,87 @@
+- title: Awesome Free Resources
+  url: https://github.com/sazardev/awesome-free-resources
+  format: list
+  level: beginner
+  coverage: Large link-verified directory spanning computer science, networking,
+    databases, compilers, DevOps, security, performance, Linux, and more. Treat
+    each destination's licence independently.
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Teach-Ourself-Computer-Science
+  url: https://github.com/icm-ai/Teach-Ourself-Computer-Science
+  format: list
+  level: beginner
+  coverage: Structured self-study curriculum spanning programming, architecture,
+    algorithms, mathematics, OS, networking, databases, compilers, and
+    distributed systems.
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Awesome Academic CS
+  url: https://github.com/mawady/awesome-academic-cs
+  format: list
+  level: beginner
+  coverage: Academic teaching and research resources.
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Learn CS
+  url: https://github.com/fpsvogel/learn-cs
+  format: list
+  level: beginner
+  coverage: Broad curated learning list including concurrency, databases, systems,
+    and computer science.
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Recurse Center Awesome Resources
+  url: https://github.com/emschwartz/awesome-recurse
+  format: list
+  level: beginner
+  coverage: Curated resources for learning programming and computer systems.
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: OpenLib.cs
+  url: https://openlib-cs.acmbpdc.org/
+  format: list
+  level: beginner
+  coverage: Course-oriented index of computer science textbooks and references.
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Free Programming Books
+  url: https://github.com/EbookFoundation/free-programming-books
+  format: list
+  level: beginner
+  coverage: Large directory of free books and learning resources. Its collection
+    licence does not automatically apply to linked books.
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: OSSU Computer Science
+  url: https://github.com/ossu/computer-science
+  format: list
+  level: beginner
+  coverage: Structured computer science curriculum built from external courses and
+    resources.
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: OSSU Mathematics
+  url: https://github.com/ossu/math
+  format: list
+  level: beginner
+  coverage: Mathematics curriculum for self-learners.
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Computer Science Resources
+  url: https://github.com/kirillbobyrev/computer-science-resources
+  format: list
+  level: beginner
+  coverage: Curated computer science resources, including databases and systems.
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06

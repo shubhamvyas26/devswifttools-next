@@ -1,0 +1,160 @@
+- title: DevOps Exercises
+  url: https://github.com/bregman-arie/devops-exercises
+  format: practice
+  level: beginner
+  coverage: DevOps interview and practice questions
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: The Book of Kubernetes
+  url: https://github.com/ramitsurana/awesome-kubernetes
+  format: list
+  level: beginner
+  coverage: Kubernetes resources
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Kubernetes documentation
+  url: https://kubernetes.io/docs/home/
+  format: docs
+  level: beginner
+  coverage: Containers and orchestration
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Kubernetes the Hard Way
+  url: https://github.com/kelseyhightower/kubernetes-the-hard-way
+  format: docs
+  level: advanced
+  coverage: Build Kubernetes cluster manually
+  licence: Apache-2.0
+  reuse: adapt
+  checked: 2026-12-06
+- title: Docker documentation
+  url: https://docs.docker.com/
+  format: docs
+  level: beginner
+  coverage: Containers and images
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Docker Curriculum
+  url: https://github.com/prakhar1989/docker-curriculum
+  format: docs
+  level: beginner
+  coverage: Docker fundamentals
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Open Guide to AWS
+  url: https://github.com/open-guides/og-aws
+  format: book
+  level: beginner
+  coverage: AWS services and architecture
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: AWS Well-Architected
+  url: https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html
+  format: docs
+  level: intermediate
+  coverage: Cloud architecture review
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Google Cloud Architecture Framework
+  url: https://cloud.google.com/architecture/framework
+  format: docs
+  level: intermediate
+  coverage: Cloud architecture and operations
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Azure Well-Architected Framework
+  url: https://learn.microsoft.com/en-us/azure/well-architected/
+  format: docs
+  level: intermediate
+  coverage: Cloud architecture
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Terraform documentation
+  url: https://developer.hashicorp.com/terraform/docs
+  format: docs
+  level: intermediate
+  coverage: Infrastructure as code
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Ansible documentation
+  url: https://docs.ansible.com/
+  format: docs
+  level: beginner
+  coverage: Configuration management
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Helm documentation
+  url: https://helm.sh/docs/
+  format: docs
+  level: intermediate
+  coverage: Kubernetes package management
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: GitHub Actions documentation
+  url: https://docs.github.com/en/actions
+  format: docs
+  level: beginner
+  coverage: CI/CD automation
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: GitLab CI documentation
+  url: https://docs.gitlab.com/ee/ci/
+  format: docs
+  level: intermediate
+  coverage: CI/CD pipelines
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: CNCF Cloud Native Landscape
+  url: https://landscape.cncf.io/
+  format: interactive
+  level: intermediate
+  coverage: Cloud-native ecosystem map
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Cloud Native Trail Map
+  url: https://github.com/cncf/landscape
+  format: book
+  level: intermediate
+  coverage: Cloud-native adoption path
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: 12 Factor App
+  url: https://12factor.net/
+  format: docs
+  level: intermediate
+  coverage: Deployable service principles
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Linux Foundation Training
+  url: https://training.linuxfoundation.org/resources/
+  format: course
+  level: beginner
+  coverage: Linux, Kubernetes, cloud-native
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Awesome DevOps
+  url: https://github.com/awesome-foss/awesome-sysadmin
+  format: list
+  level: beginner
+  coverage: Sysadmin and operations tools
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06

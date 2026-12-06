@@ -1,0 +1,80 @@
+- title: The Missing Semester
+  url: https://missing.csail.mit.edu/
+  format: course
+  level: beginner
+  coverage: Shell, editors, Git, debugging
+  licence: CC-BY-SA-4.0
+  reuse: adapt
+  checked: 2026-12-06
+- title: GNU Make manual
+  url: https://www.gnu.org/software/make/manual/
+  format: book
+  level: intermediate
+  coverage: Build automation
+  licence: unknown
+  reuse: adapt
+  checked: 2026-12-06
+- title: CMake tutorial
+  url: https://cmake.org/cmake/help/latest/guide/tutorial/
+  format: docs
+  level: intermediate
+  coverage: Build configuration
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Bazel documentation
+  url: https://bazel.build/
+  format: docs
+  level: intermediate
+  coverage: Reproducible builds
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Nix Pills
+  url: https://nixos.org/guides/nix-pills/
+  format: docs
+  level: intermediate
+  coverage: Nix package manager and reproducible environments
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: GNU Bash manual
+  url: https://www.gnu.org/software/bash/manual/
+  format: book
+  level: intermediate
+  coverage: Shell scripting
+  licence: unknown
+  reuse: adapt
+  checked: 2026-12-06
+- title: ShellCheck wiki
+  url: https://www.shellcheck.net/wiki/
+  format: docs
+  level: intermediate
+  coverage: Shell script correctness
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: The Art of Command Line
+  url: https://github.com/jlevy/the-art-of-command-line
+  format: book
+  level: beginner
+  coverage: Command-line productivity
+  licence: CC-BY-SA-4.0
+  reuse: adapt
+  checked: 2026-12-06
+- title: Vim Adventures
+  url: https://vim-adventures.com/
+  format: interactive
+  level: beginner
+  coverage: Vim editing
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Neovim documentation
+  url: https://neovim.io/doc/
+  format: docs
+  level: intermediate
+  coverage: Editor configuration and APIs
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06

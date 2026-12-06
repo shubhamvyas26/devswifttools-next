@@ -1,0 +1,160 @@
+- title: Crafting Interpreters
+  url: https://craftinginterpreters.com/
+  format: book
+  level: intermediate
+  coverage: Build interpreters and virtual machines
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Writing an Interpreter in Go
+  url: https://interpreterbook.com/
+  format: book
+  level: intermediate
+  coverage: Lexer, parser, evaluator in Go
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Writing a Compiler in Go
+  url: https://compilerbook.com/
+  format: book
+  level: intermediate
+  coverage: Compiler implementation in Go
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: LLVM Kaleidoscope tutorial
+  url: https://llvm.org/docs/tutorial/
+  format: docs
+  level: intermediate
+  coverage: Compiler construction with LLVM
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: LLVM documentation
+  url: https://llvm.org/docs/
+  format: docs
+  level: advanced
+  coverage: Compiler infrastructure and optimization
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: ANTLR documentation
+  url: https://github.com/antlr/antlr4
+  format: docs
+  level: intermediate
+  coverage: Parser generator and grammars
+  licence: BSD-3-Clause
+  reuse: adapt
+  checked: 2026-12-06
+- title: The Dragon Book companion resources
+  url: https://suif.stanford.edu/dragonbook/
+  format: course
+  level: advanced
+  coverage: Compiler theory
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Cornell CS 6120 Advanced Compilers
+  url: https://www.cs.cornell.edu/courses/cs6120/
+  format: course
+  level: advanced
+  coverage: Compiler optimization
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Stanford CS 143 Compilers
+  url: https://web.stanford.edu/class/cs143/
+  format: course
+  level: intermediate
+  coverage: Compiler design
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Essentials of Compilation
+  url: https://github.com/IUCompilerCourse/Essentials-of-Compilation
+  format: book
+  level: intermediate
+  coverage: Compiler construction and optimization
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: "Programming Languages: Application and Interpretation"
+  url: https://www.plai.org/
+  format: book
+  level: intermediate
+  coverage: Language implementation and semantics
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Software Foundations
+  url: https://softwarefoundations.cis.upenn.edu/
+  format: book
+  level: advanced
+  coverage: Logic, semantics, verified software
+  licence: CC-BY-NC-SA
+  reuse: link
+  checked: 2026-12-06
+- title: Types and Programming Languages resources
+  url: https://www.cis.upenn.edu/~bcpierce/tapl/
+  format: book
+  level: advanced
+  coverage: Type systems
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Programming Language Foundations in Agda
+  url: https://plfa.github.io/
+  format: book
+  level: advanced
+  coverage: Type theory and language semantics
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Essentials of Programming Languages
+  url: https://www.eopl3.com/
+  format: book
+  level: advanced
+  coverage: Interpreters and language semantics
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Build Your Own Lisp
+  url: https://buildyourownlisp.com/
+  format: book
+  level: beginner
+  coverage: Build a Lisp interpreter in C
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Make a Lisp
+  url: https://github.com/kanaka/mal
+  format: docs
+  level: intermediate
+  coverage: Build a Lisp in many languages
+  licence: EPL-1.0
+  reuse: adapt
+  checked: 2026-12-06
+- title: Tiny Compiler
+  url: https://github.com/jamiebuilds/the-super-tiny-compiler
+  format: docs
+  level: beginner
+  coverage: Compiler pipeline overview
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: WebAssembly documentation
+  url: https://webassembly.org/
+  format: paper
+  level: intermediate
+  coverage: WebAssembly architecture and runtime
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Bytecode Alliance
+  url: https://bytecodealliance.org/
+  format: docs
+  level: advanced
+  coverage: Wasm runtimes and compiler technologies
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06

@@ -1,0 +1,80 @@
+- title: Nand2Tetris
+  url: https://www.nand2tetris.org/
+  format: course
+  level: beginner
+  coverage: Logic gates, CPU, assembler, VM, compiler
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: RISC-V International specifications
+  url: https://riscv.org/technical/specifications/
+  format: paper
+  level: advanced
+  coverage: Open instruction set architecture
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: RISC-V ISA manual
+  url: https://github.com/riscv/riscv-isa-manual
+  format: paper
+  level: advanced
+  coverage: Instruction set architecture
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Open Source Hardware Association resources
+  url: https://www.oshwa.org/
+  format: book
+  level: beginner
+  coverage: Open hardware principles
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Zephyr Project documentation
+  url: https://docs.zephyrproject.org/
+  format: docs
+  level: intermediate
+  coverage: RTOS and embedded development
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: FreeRTOS documentation
+  url: https://www.freertos.org/Documentation/RTOS_book.html
+  format: book
+  level: intermediate
+  coverage: Real-time operating systems
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: QEMU documentation
+  url: https://www.qemu.org/docs/master/
+  format: docs
+  level: advanced
+  coverage: Emulation and virtualization
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: QEMU source
+  url: https://github.com/qemu/qemu
+  format: docs
+  level: advanced
+  coverage: Machine emulation
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Computer Organization and Design resources
+  url: https://www.cs.umd.edu/class/sum2003/cmsc311/Notes/
+  format: course
+  level: beginner
+  coverage: Digital logic and architecture
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Raspberry Pi documentation
+  url: https://www.raspberrypi.com/documentation/
+  format: docs
+  level: beginner
+  coverage: Single-board computers and GPIO
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06

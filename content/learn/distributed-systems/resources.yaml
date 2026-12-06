@@ -1,0 +1,152 @@
+- title: MIT 6.5840 Distributed Systems
+  url: https://pdos.csail.mit.edu/6.824/
+  format: course
+  level: advanced
+  coverage: Replication, fault tolerance, consensus
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Distributed Systems for Fun and Profit
+  url: https://github.com/aphyr/distsys-class
+  format: book
+  level: intermediate
+  coverage: Distributed systems fundamentals
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Raft visualization
+  url: https://raft.github.io/
+  format: interactive
+  level: intermediate
+  coverage: Consensus and leader election
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Raft reference implementation
+  url: https://github.com/hashicorp/raft
+  format: docs
+  level: advanced
+  coverage: Raft consensus implementation
+  licence: MPL-2.0
+  reuse: adapt
+  checked: 2026-12-06
+- title: etcd documentation
+  url: https://etcd.io/docs/
+  format: docs
+  level: advanced
+  coverage: Raft, key-value store, coordination
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: etcd source
+  url: https://github.com/etcd-io/etcd
+  format: docs
+  level: advanced
+  coverage: Distributed key-value store
+  licence: Apache-2.0
+  reuse: adapt
+  checked: 2026-12-06
+- title: Jepsen analyses
+  url: https://jepsen.io/analyses
+  format: docs
+  level: advanced
+  coverage: Distributed database correctness
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Jepsen repository
+  url: https://github.com/jepsen-io/jepsen
+  format: docs
+  level: advanced
+  coverage: Distributed systems testing
+  licence: EPL-1.0
+  reuse: adapt
+  checked: 2026-12-06
+- title: Gossip Glomers
+  url: https://fly.io/dist-sys/
+  format: practice
+  level: intermediate
+  coverage: Message passing, gossip, CRDTs
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Distributed Systems course (Cambridge)
+  url: https://www.cl.cam.ac.uk/teaching/
+  format: course
+  level: advanced
+  coverage: Distributed systems concepts
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: The Morning Paper
+  url: https://blog.acolyer.org/
+  format: paper
+  level: advanced
+  coverage: Distributed systems and data papers
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Papers We Love
+  url: https://paperswelove.org/
+  format: paper
+  level: advanced
+  coverage: Foundational computer science papers
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Awesome Distributed Systems
+  url: https://github.com/theanalyst/awesome-distributed-systems
+  format: list
+  level: intermediate
+  coverage: Distributed systems references
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Google Spanner paper
+  url: https://research.google/pubs/spanner-googles-globally-distributed-database/
+  format: paper
+  level: advanced
+  coverage: Globally distributed transactions
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Dynamo paper
+  url: https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf
+  format: paper
+  level: advanced
+  coverage: Distributed key-value storage
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Paxos Made Simple
+  url: https://lamport.azurewebsites.net/pubs/paxos-simple.pdf
+  format: paper
+  level: advanced
+  coverage: Paxos consensus
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: TLA+ Learning Resources
+  url: https://lamport.azurewebsites.net/tla/learning.html
+  format: paper
+  level: advanced
+  coverage: Formal specification of distributed algorithms
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: TLA+ examples
+  url: https://github.com/tlaplus/Examples
+  format: paper
+  level: advanced
+  coverage: Model checking and protocol examples
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: OpenTelemetry documentation
+  url: https://opentelemetry.io/docs/
+  format: docs
+  level: intermediate
+  coverage: Distributed tracing and telemetry
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06

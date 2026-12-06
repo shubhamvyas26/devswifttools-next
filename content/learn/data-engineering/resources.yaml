@@ -1,0 +1,80 @@
+- title: Apache Kafka documentation
+  url: https://kafka.apache.org/documentation/
+  format: docs
+  level: intermediate
+  coverage: Event streaming, partitions, consumer groups
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Kafka source
+  url: https://github.com/apache/kafka
+  format: docs
+  level: advanced
+  coverage: Broker internals and protocol
+  licence: Apache-2.0
+  reuse: adapt
+  checked: 2026-12-06
+- title: Apache Flink documentation
+  url: https://nightlies.apache.org/flink/flink-docs-stable/
+  format: docs
+  level: intermediate
+  coverage: Stream and batch processing
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Apache Beam programming guide
+  url: https://beam.apache.org/documentation/programming-guide/
+  format: docs
+  level: intermediate
+  coverage: Unified batch and stream processing
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Apache Airflow documentation
+  url: https://airflow.apache.org/docs/
+  format: docs
+  level: beginner
+  coverage: Workflow orchestration
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: dbt Learn
+  url: https://learn.getdbt.com/
+  format: course
+  level: beginner
+  coverage: Analytics engineering
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Data Engineering Zoomcamp
+  url: https://github.com/DataTalksClub/data-engineering-zoomcamp
+  format: course
+  level: beginner
+  coverage: Pipelines, warehouses, orchestration
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Awesome Data Engineering
+  url: https://github.com/igorbarinov/awesome-data-engineering
+  format: list
+  level: intermediate
+  coverage: Data engineering ecosystem
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Streaming Systems book resources
+  url: https://www.oreilly.com/library/view/streaming-systems/9781491983867/
+  format: book
+  level: advanced
+  coverage: Stream processing concepts
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Confluent Developer
+  url: https://developer.confluent.io/
+  format: course
+  level: beginner
+  coverage: Kafka and event streaming
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06

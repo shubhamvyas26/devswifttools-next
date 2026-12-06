@@ -1,0 +1,160 @@
+- title: "Operating Systems: Three Easy Pieces"
+  url: https://pages.cs.wisc.edu/~remzi/OSTEP/
+  format: book
+  level: beginner
+  coverage: Virtualization, concurrency, persistence
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Operating System in 1,000 Lines
+  url: https://github.com/nuta/operating-system-in-1000-lines
+  format: book
+  level: intermediate
+  coverage: Build a small OS
+  licence: CC-BY-4.0
+  reuse: adapt
+  checked: 2026-12-06
+- title: Linux Insides
+  url: https://github.com/0xAX/linux-insides
+  format: book
+  level: advanced
+  coverage: Linux kernel internals
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Linux From Scratch
+  url: https://www.linuxfromscratch.org/
+  format: book
+  level: intermediate
+  coverage: Build Linux system from source
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: The Linux Kernel documentation
+  url: https://docs.kernel.org/
+  format: docs
+  level: advanced
+  coverage: Kernel APIs, memory, scheduler, filesystems
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Linux man-pages
+  url: https://man7.org/linux/man-pages/
+  format: book
+  level: beginner
+  coverage: System calls and user-space interfaces
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: The Art of the Unix Programming
+  url: http://www.catb.org/~esr/writings/taoup/
+  format: book
+  level: intermediate
+  coverage: Unix philosophy and system design
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: "Computer Systems: A Programmer's Perspective resources"
+  url: https://csapp.cs.cmu.edu/
+  format: course
+  level: intermediate
+  coverage: Machine-level programming and systems
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Dive into Systems
+  url: https://diveintosystems.org/
+  format: book
+  level: beginner
+  coverage: Computer systems and low-level programming
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Computer Science from the Bottom Up
+  url: https://www.bottomupcs.com/
+  format: book
+  level: beginner
+  coverage: Executables, memory, processes, libraries
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: RISC-V Reader resources
+  url: https://github.com/riscv/riscv-isa-manual
+  format: paper
+  level: advanced
+  coverage: Instruction set architecture
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Nand2Tetris
+  url: https://www.nand2tetris.org/
+  format: course
+  level: beginner
+  coverage: Build computer from logic gates to software
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Berkeley CS 162 Operating Systems
+  url: https://cs162.org/
+  format: course
+  level: intermediate
+  coverage: OS design and implementation
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: MIT 6.S081 Operating System Engineering
+  url: https://pdos.csail.mit.edu/6.S081/
+  format: course
+  level: advanced
+  coverage: xv6 OS and kernel labs
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: OSTEP homework
+  url: https://github.com/remzi-arpacidusseau/ostep-homework
+  format: practice
+  level: intermediate
+  coverage: OS exercises and simulations
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Linux Journey
+  url: https://linuxjourney.com/
+  format: interactive
+  level: beginner
+  coverage: Linux command line and administration
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: The Linux Command Line
+  url: https://linuxcommand.org/tlcl.php
+  format: book
+  level: beginner
+  coverage: Shell and command-line tools
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: xv6 source and book
+  url: https://github.com/mit-pdos/xv6-riscv
+  format: book
+  level: advanced
+  coverage: Teaching operating system
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: OpenSecurityTraining2 architecture
+  url: https://ost2.fyi/
+  format: course
+  level: intermediate
+  coverage: Architecture, assembly, reverse engineering
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: CS 61C Great Ideas in Computer Architecture
+  url: https://cs61c.org/
+  format: course
+  level: intermediate
+  coverage: Machine structures and architecture
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06

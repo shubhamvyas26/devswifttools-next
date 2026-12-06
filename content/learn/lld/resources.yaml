@@ -1,0 +1,152 @@
+- title: Awesome Low Level Design
+  url: https://github.com/ashishps1/awesome-low-level-design
+  format: list
+  level: beginner
+  coverage: OOP, SOLID, patterns, UML, machine coding
+  licence: GPL-3.0
+  reuse: link
+  checked: 2026-12-06
+- title: Java Design Patterns
+  url: https://github.com/iluwatar/java-design-patterns
+  format: docs
+  level: intermediate
+  coverage: Design patterns and Java examples
+  licence: MIT
+  reuse: adapt
+  checked: 2026-12-06
+- title: "Refactoring Guru: Design Patterns"
+  url: https://refactoring.guru/design-patterns
+  format: docs
+  level: beginner
+  coverage: Creational, structural, behavioral patterns
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: SourceMaking Design Patterns
+  url: https://sourcemaking.com/design_patterns
+  format: docs
+  level: intermediate
+  coverage: Patterns and refactoring
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Dive Into Design Patterns
+  url: https://refactoring.guru/design-patterns/book
+  format: book
+  level: intermediate
+  coverage: Pattern catalogue and examples
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Design Patterns in Go
+  url: https://github.com/tmrts/go-patterns
+  format: docs
+  level: intermediate
+  coverage: Go idioms and design patterns
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Design Patterns in Python
+  url: https://github.com/faif/python-patterns
+  format: docs
+  level: beginner
+  coverage: Python design patterns
+  licence: MIT
+  reuse: adapt
+  checked: 2026-12-06
+- title: Awesome Design Patterns
+  url: https://github.com/DovAmir/awesome-design-patterns
+  format: list
+  level: intermediate
+  coverage: Patterns, architecture, resources
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: UML Diagrams
+  url: https://www.uml-diagrams.org/
+  format: docs
+  level: beginner
+  coverage: UML notation and examples
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: PlantUML Guide
+  url: https://plantuml.com/guide
+  format: docs
+  level: beginner
+  coverage: Text-based UML diagrams
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Mermaid Documentation
+  url: https://mermaid.js.org/
+  format: docs
+  level: beginner
+  coverage: Architecture and sequence diagrams
+  licence: MIT
+  reuse: adapt
+  checked: 2026-12-06
+- title: Object-Oriented Design course (Penn)
+  url: https://www.cis.upenn.edu/~cis1200/
+  format: course
+  level: beginner
+  coverage: Programming abstractions and design
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Berkeley Software Design
+  url: https://inst.eecs.berkeley.edu/~cs61b/
+  format: course
+  level: intermediate
+  coverage: Data structures and software design
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Head First Design Patterns resources
+  url: https://github.com/bethrobson/Head-First-Design-Patterns
+  format: docs
+  level: beginner
+  coverage: Pattern examples; book itself is copyrighted
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Object Design resources
+  url: https://github.com/iluwatar
+  format: docs
+  level: intermediate
+  coverage: Object-oriented examples
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Clean Architecture resources
+  url: https://github.com/topics/clean-architecture
+  format: list
+  level: intermediate
+  coverage: Architecture examples and implementations
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Domain-Driven Design Crew
+  url: https://github.com/ddd-crew
+  format: docs
+  level: intermediate
+  coverage: DDD, context maps, event storming
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Awesome Domain-Driven Design
+  url: https://github.com/heynickc/awesome-ddd
+  format: list
+  level: intermediate
+  coverage: DDD books, talks, tools
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: System Design Course by Madhav Bahl
+  url: https://github.com/MadhavBahl/system-design-course
+  format: course
+  level: intermediate
+  coverage: Practical design exercises
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06

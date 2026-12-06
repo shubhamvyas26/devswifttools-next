@@ -1,0 +1,160 @@
+- title: Brendan Gregg Systems Performance resources
+  url: https://www.brendangregg.com/
+  format: book
+  level: advanced
+  coverage: Linux performance, profiling, flame graphs
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Systems Performance book companion
+  url: https://www.brendangregg.com/systems-performance-2nd-edition-book.html
+  format: docs
+  level: advanced
+  coverage: Performance methodology and tools
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Linux perf examples
+  url: https://github.com/brendangregg/perf-tools
+  format: docs
+  level: advanced
+  coverage: Linux performance analysis
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: FlameGraph
+  url: https://github.com/brendangregg/FlameGraph
+  format: docs
+  level: intermediate
+  coverage: Profiling visualization
+  licence: CDDL-1.0
+  reuse: adapt
+  checked: 2026-12-06
+- title: BPF Performance Tools resources
+  url: https://github.com/brendangregg/bpf-perf-tools-book
+  format: docs
+  level: advanced
+  coverage: eBPF performance tools
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: USE Method
+  url: https://www.brendangregg.com/usemethod.html
+  format: book
+  level: intermediate
+  coverage: Utilization, saturation, errors
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Google SRE Books
+  url: https://sre.google/books/
+  format: book
+  level: intermediate
+  coverage: SRE, monitoring, incident response
+  licence: CC-BY-NC-ND
+  reuse: link
+  checked: 2026-12-06
+- title: Site Reliability Engineering workbook
+  url: https://sre.google/workbook/table-of-contents/
+  format: book
+  level: intermediate
+  coverage: SLOs, toil, incident management
+  licence: CC-BY-NC-ND
+  reuse: link
+  checked: 2026-12-06
+- title: Prometheus documentation
+  url: https://prometheus.io/docs/introduction/overview/
+  format: docs
+  level: intermediate
+  coverage: Metrics and monitoring
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: OpenTelemetry documentation
+  url: https://opentelemetry.io/docs/
+  format: docs
+  level: intermediate
+  coverage: Traces, metrics, logs
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Grafana documentation
+  url: https://grafana.com/docs/
+  format: docs
+  level: beginner
+  coverage: Dashboards and observability
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Jaeger documentation
+  url: https://www.jaegertracing.io/docs/
+  format: docs
+  level: intermediate
+  coverage: Distributed tracing
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: FlameScope
+  url: https://github.com/Netflix/flamescope
+  format: docs
+  level: advanced
+  coverage: Time-based profiling visualization
+  licence: Apache-2.0
+  reuse: adapt
+  checked: 2026-12-06
+- title: Netflix Tech Blog
+  url: https://netflixtechblog.com/
+  format: docs
+  level: intermediate
+  coverage: Production systems and performance
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Uber Engineering
+  url: https://www.uber.com/blog/engineering/
+  format: docs
+  level: intermediate
+  coverage: Distributed systems and reliability
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Cloudflare Blog
+  url: https://blog.cloudflare.com/
+  format: docs
+  level: intermediate
+  coverage: Networking, performance, security
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Google Engineering Practices
+  url: https://google.github.io/eng-practices/
+  format: docs
+  level: beginner
+  coverage: Code review and engineering practices
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Web.dev Performance
+  url: https://web.dev/learn/performance/
+  format: course
+  level: beginner
+  coverage: Web performance and Core Web Vitals
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: HTTP Archive Web Almanac
+  url: https://almanac.httparchive.org/
+  format: docs
+  level: intermediate
+  coverage: Real-world web performance data
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: The Art of HPC
+  url: https://theartofhpc.com/
+  format: book
+  level: advanced
+  coverage: Parallel computing and performance
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06

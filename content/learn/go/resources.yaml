@@ -1,0 +1,64 @@
+- title: A Tour of Go
+  url: https://go.dev/tour/
+  format: interactive
+  level: beginner
+  coverage: Go syntax and fundamentals
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Effective Go
+  url: https://go.dev/doc/effective_go
+  format: book
+  level: intermediate
+  coverage: Idiomatic Go
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Go by Example
+  url: https://gobyexample.com/
+  format: docs
+  level: beginner
+  coverage: Go language examples
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Go specification
+  url: https://go.dev/ref/spec
+  format: paper
+  level: advanced
+  coverage: Go language semantics
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Go blog
+  url: https://go.dev/blog/
+  format: docs
+  level: intermediate
+  coverage: Go runtime, concurrency, language features
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Go source code
+  url: https://github.com/golang/go
+  format: docs
+  level: advanced
+  coverage: Compiler, runtime, standard library
+  licence: BSD-3-Clause
+  reuse: adapt
+  checked: 2026-12-06
+- title: Go patterns
+  url: https://github.com/tmrts/go-patterns
+  format: docs
+  level: intermediate
+  coverage: Go design patterns
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Go concurrency patterns
+  url: https://go.dev/talks/2012/concurrency.slide
+  format: docs
+  level: intermediate
+  coverage: Concurrency patterns and channels
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06

@@ -1,0 +1,152 @@
+- title: MIT Mathematics for Computer Science
+  url: https://courses.csail.mit.edu/6.042/
+  format: course
+  level: beginner
+  coverage: Logic, proofs, graphs, probability
+  licence: MIT
+  reuse: link
+  checked: 2026-12-06
+- title: "Discrete Mathematics: An Open Introduction"
+  url: https://discrete.openmathbooks.org/
+  format: book
+  level: beginner
+  coverage: Logic, combinatorics, graph theory
+  licence: CC-BY-SA-4.0
+  reuse: adapt
+  checked: 2026-12-06
+- title: Book of Proof
+  url: https://www.people.vcu.edu/~rhammack/BookOfProof/
+  format: book
+  level: beginner
+  coverage: Proof techniques and logic
+  licence: CC-BY-NC-SA
+  reuse: link
+  checked: 2026-12-06
+- title: OpenStax Calculus
+  url: https://openstax.org/subjects/math
+  format: book
+  level: beginner
+  coverage: Calculus and mathematics
+  licence: CC-BY-4.0
+  reuse: adapt
+  checked: 2026-12-06
+- title: 3Blue1Brown Essence of Linear Algebra
+  url: https://www.3blue1brown.com/topics/linear-algebra
+  format: course
+  level: beginner
+  coverage: Linear algebra visualizations
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Khan Academy Math
+  url: https://www.khanacademy.org/math
+  format: course
+  level: beginner
+  coverage: Math foundations
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: MIT Linear Algebra
+  url: https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/
+  format: course
+  level: intermediate
+  coverage: Linear algebra
+  licence: MIT
+  reuse: link
+  checked: 2026-12-06
+- title: MIT Probability
+  url: https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/
+  format: course
+  level: intermediate
+  coverage: Probability and random processes
+  licence: MIT
+  reuse: link
+  checked: 2026-12-06
+- title: Stanford Automata Theory
+  url: https://web.stanford.edu/class/cs154/
+  format: course
+  level: advanced
+  coverage: Automata and formal languages
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Theory of Computation resources
+  url: https://cs.uwaterloo.ca/~watrous/ToC-notes/
+  format: docs
+  level: advanced
+  coverage: Computability and complexity
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Complexity Zoo
+  url: https://complexityzoo.net/
+  format: docs
+  level: advanced
+  coverage: Computational complexity classes
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: TLA+
+  url: https://lamport.azurewebsites.net/tla/tla.html
+  format: docs
+  level: advanced
+  coverage: Specification and model checking
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Alloy documentation
+  url: https://alloytools.org/
+  format: docs
+  level: intermediate
+  coverage: Relational modelling and verification
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Lean Theorem Prover
+  url: https://leanprover.github.io/
+  format: docs
+  level: advanced
+  coverage: Formal proof and theorem proving
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Software Foundations
+  url: https://softwarefoundations.cis.upenn.edu/
+  format: book
+  level: advanced
+  coverage: Logic, programming languages, verification
+  licence: CC-BY-NC-SA
+  reuse: link
+  checked: 2026-12-06
+- title: Dafny documentation
+  url: https://dafny.org/
+  format: docs
+  level: advanced
+  coverage: Program verification
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Why3 documentation
+  url: https://www.why3.org/
+  format: docs
+  level: advanced
+  coverage: Deductive program verification
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Frama-C
+  url: https://frama-c.com/
+  format: docs
+  level: advanced
+  coverage: C program analysis and verification
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Book of Abstract Algebra resources
+  url: https://abstract.ups.edu/
+  format: book
+  level: intermediate
+  coverage: Abstract algebra foundations
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06

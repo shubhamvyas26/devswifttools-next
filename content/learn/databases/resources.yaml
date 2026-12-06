@@ -1,0 +1,144 @@
+- title: CMU 15-445/645 Database Systems
+  url: https://15445.courses.cs.cmu.edu/
+  format: course
+  level: intermediate
+  coverage: Storage, indexing, query execution, transactions
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Berkeley CS186 Database Systems
+  url: https://cs186berkeley.net/
+  format: course
+  level: intermediate
+  coverage: Database internals and SQL
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Readings in Database Systems (Red Book)
+  url: https://redbook.cs.berkeley.edu/
+  format: docs
+  level: advanced
+  coverage: Database research and systems
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Use The Index, Luke
+  url: https://use-the-index-luke.com/
+  format: book
+  level: beginner
+  coverage: SQL indexing and query performance
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: PostgreSQL Documentation
+  url: https://www.postgresql.org/docs/
+  format: docs
+  level: beginner
+  coverage: SQL, internals, administration
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: PostgreSQL Internals
+  url: https://www.interdb.jp/pg/
+  format: book
+  level: advanced
+  coverage: PostgreSQL storage and execution internals
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Postgres Guide
+  url: https://postgresguide.com/
+  format: book
+  level: beginner
+  coverage: PostgreSQL operations and tuning
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: SQLite documentation
+  url: https://www.sqlite.org/docs.html
+  format: docs
+  level: beginner
+  coverage: Embedded database and internals
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: SQLite source
+  url: https://github.com/sqlite/sqlite
+  format: docs
+  level: advanced
+  coverage: Database implementation
+  licence: unknown
+  reuse: adapt
+  checked: 2026-12-06
+- title: Redis documentation
+  url: https://redis.io/docs/latest/
+  format: docs
+  level: beginner
+  coverage: Data structures, persistence, replication
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Redis University
+  url: https://university.redis.com/
+  format: course
+  level: beginner
+  coverage: Redis concepts and operations
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: RocksDB wiki
+  url: https://github.com/facebook/rocksdb/wiki
+  format: docs
+  level: advanced
+  coverage: LSM storage engine
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: LevelDB
+  url: https://github.com/google/leveldb
+  format: docs
+  level: advanced
+  coverage: Key-value storage engine
+  licence: unknown
+  reuse: adapt
+  checked: 2026-12-06
+- title: FoundationDB documentation
+  url: https://apple.github.io/foundationdb/
+  format: docs
+  level: advanced
+  coverage: Distributed transactional database
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: CockroachDB architecture
+  url: https://www.cockroachlabs.com/docs/stable/architecture/overview.html
+  format: docs
+  level: advanced
+  coverage: Distributed SQL internals
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Cassandra documentation
+  url: https://cassandra.apache.org/doc/latest/
+  format: docs
+  level: intermediate
+  coverage: Wide-column database and distributed storage
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Designing Data-Intensive Applications references
+  url: https://github.com/ept/ddia-references
+  format: docs
+  level: intermediate
+  coverage: References for data-intensive systems
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Awesome Database Learning
+  url: https://github.com/pingcap/awesome-database-learning
+  format: list
+  level: intermediate
+  coverage: Database papers, courses, blogs, talks
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06

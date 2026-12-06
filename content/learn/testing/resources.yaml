@@ -1,0 +1,152 @@
+- title: Google Testing Blog
+  url: https://testing.googleblog.com/
+  format: docs
+  level: beginner
+  coverage: Testing strategy and engineering
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Google Engineering Practices
+  url: https://google.github.io/eng-practices/
+  format: book
+  level: intermediate
+  coverage: Code review and engineering
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: The Pragmatic Engineer
+  url: https://newsletter.pragmaticengineer.com/
+  format: docs
+  level: intermediate
+  coverage: Software engineering industry practices
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Software Engineering at Google
+  url: https://abseil.io/resources/swe-book
+  format: book
+  level: intermediate
+  coverage: Code health, testing, review, scale
+  licence: CC-BY-NC-ND
+  reuse: link
+  checked: 2026-12-06
+- title: SE-EDU Initiative
+  url: https://se-education.org/
+  format: course
+  level: beginner
+  coverage: Software engineering education
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: "Software Engineering: A Modern Approach"
+  url: https://se-education.org/se-book/
+  format: book
+  level: beginner
+  coverage: Software engineering foundations
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: The Missing Semester
+  url: https://missing.csail.mit.edu/
+  format: course
+  level: beginner
+  coverage: Shell, Git, debugging, tools
+  licence: CC-BY-SA-4.0
+  reuse: adapt
+  checked: 2026-12-06
+- title: Pro Git
+  url: https://git-scm.com/book/en/v2
+  format: book
+  level: beginner
+  coverage: Git internals and workflows
+  licence: CC-BY-NC-SA-3.0
+  reuse: link
+  checked: 2026-12-06
+- title: Git Immersion
+  url: https://gitimmersion.com/
+  format: interactive
+  level: beginner
+  coverage: Git fundamentals
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Learn Git Branching
+  url: https://learngitbranching.js.org/
+  format: interactive
+  level: beginner
+  coverage: Git branching and history
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Conventional Commits
+  url: https://www.conventionalcommits.org/
+  format: paper
+  level: beginner
+  coverage: Commit message conventions
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Semantic Versioning
+  url: https://semver.org/
+  format: paper
+  level: beginner
+  coverage: Versioning conventions
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: The Twelve-Factor App
+  url: https://12factor.net/
+  format: docs
+  level: intermediate
+  coverage: SaaS application principles
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Testing JavaScript
+  url: https://testingjavascript.com/
+  format: course
+  level: intermediate
+  coverage: JavaScript testing
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: pytest documentation
+  url: https://docs.pytest.org/
+  format: docs
+  level: beginner
+  coverage: Python testing
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Go testing documentation
+  url: https://go.dev/doc/tutorial/add-a-test
+  format: docs
+  level: beginner
+  coverage: Go unit tests and benchmarks
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: JUnit 5 User Guide
+  url: https://junit.org/junit5/docs/current/user-guide/
+  format: docs
+  level: beginner
+  coverage: Java testing
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Cucumber documentation
+  url: https://cucumber.io/docs/
+  format: docs
+  level: intermediate
+  coverage: Behavior-driven development
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Awesome Software Testing
+  url: https://github.com/TheJambo/awesome-testing
+  format: list
+  level: beginner
+  coverage: Testing tools and learning resources
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06

@@ -1,0 +1,152 @@
+- title: The Rust Programming Language
+  url: https://doc.rust-lang.org/book/
+  format: book
+  level: beginner
+  coverage: Rust fundamentals and ownership
+  licence: MIT
+  reuse: adapt
+  checked: 2026-12-06
+- title: Rust by Example
+  url: https://doc.rust-lang.org/rust-by-example/
+  format: interactive
+  level: beginner
+  coverage: Rust examples
+  licence: MIT
+  reuse: adapt
+  checked: 2026-12-06
+- title: Rustlings
+  url: https://github.com/rust-lang/rustlings
+  format: practice
+  level: beginner
+  coverage: Hands-on Rust exercises
+  licence: MIT
+  reuse: adapt
+  checked: 2026-12-06
+- title: The Rustonomicon
+  url: https://doc.rust-lang.org/nomicon/
+  format: book
+  level: advanced
+  coverage: Unsafe Rust and memory model
+  licence: MIT
+  reuse: adapt
+  checked: 2026-12-06
+- title: Rust Reference
+  url: https://doc.rust-lang.org/reference/
+  format: docs
+  level: advanced
+  coverage: Rust language details
+  licence: MIT
+  reuse: adapt
+  checked: 2026-12-06
+- title: Python Tutorial
+  url: https://docs.python.org/3/tutorial/
+  format: docs
+  level: beginner
+  coverage: Python language fundamentals
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Think Python
+  url: https://greenteapress.com/wp/think-python-3rd-edition/
+  format: book
+  level: beginner
+  coverage: Python and computational thinking
+  licence: CC-BY-NC-4.0
+  reuse: link
+  checked: 2026-12-06
+- title: Automate the Boring Stuff
+  url: https://automatetheboringstuff.com/
+  format: book
+  level: beginner
+  coverage: Practical Python automation
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Python Packaging User Guide
+  url: https://packaging.python.org/
+  format: book
+  level: intermediate
+  coverage: Packaging and distribution
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Python Data Model
+  url: https://docs.python.org/3/reference/datamodel.html
+  format: docs
+  level: advanced
+  coverage: Object model and runtime behavior
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: TypeScript Handbook
+  url: https://www.typescriptlang.org/docs/handbook/intro.html
+  format: docs
+  level: beginner
+  coverage: TypeScript types and language
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: TypeScript Deep Dive
+  url: https://basarat.gitbook.io/typescript/
+  format: book
+  level: intermediate
+  coverage: TypeScript advanced concepts
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: C++ Core Guidelines
+  url: https://github.com/isocpp/CppCoreGuidelines
+  format: book
+  level: intermediate
+  coverage: Modern C++ practices
+  licence: MIT
+  reuse: adapt
+  checked: 2026-12-06
+- title: LearnCpp
+  url: https://www.learncpp.com/
+  format: docs
+  level: beginner
+  coverage: C++ language course
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: C++ Reference
+  url: https://en.cppreference.com/w/
+  format: docs
+  level: intermediate
+  coverage: C++ standard library and language
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: C++ Standard Drafts
+  url: https://github.com/timsong-cpp/cppwp
+  format: paper
+  level: advanced
+  coverage: C++ standard wording
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Java Tutorials
+  url: https://dev.java/learn/
+  format: docs
+  level: beginner
+  coverage: Java language and platform
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Dev.java API documentation
+  url: https://docs.oracle.com/en/java/
+  format: docs
+  level: intermediate
+  coverage: Java APIs and runtime
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: OpenJDK
+  url: https://github.com/openjdk/jdk
+  format: docs
+  level: advanced
+  coverage: JVM and Java implementation
+  licence: unknown
+  reuse: adapt
+  checked: 2026-12-06

@@ -1,0 +1,80 @@
+- title: Dive into Deep Learning
+  url: https://d2l.ai/
+  format: book
+  level: intermediate
+  coverage: Deep learning theory and implementations
+  licence: CC-BY-SA-4.0
+  reuse: adapt
+  checked: 2026-12-06
+- title: fast.ai Practical Deep Learning
+  url: https://course.fast.ai/
+  format: course
+  level: beginner
+  coverage: Practical deep learning
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: scikit-learn user guide
+  url: https://scikit-learn.org/stable/user_guide.html
+  format: docs
+  level: beginner
+  coverage: Classical machine learning
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: PyTorch tutorials
+  url: https://pytorch.org/tutorials/
+  format: docs
+  level: intermediate
+  coverage: Deep learning framework
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: TensorFlow tutorials
+  url: https://www.tensorflow.org/tutorials
+  format: docs
+  level: beginner
+  coverage: Machine learning framework
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: The Elements of Statistical Learning
+  url: https://hastie.su.domains/ElemStatLearn/
+  format: book
+  level: advanced
+  coverage: Statistical learning
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: An Introduction to Statistical Learning
+  url: https://www.statlearning.com/
+  format: book
+  level: beginner
+  coverage: Statistical learning foundations
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Kaggle Learn
+  url: https://www.kaggle.com/learn
+  format: course
+  level: beginner
+  coverage: Python, ML, data visualization
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Google Machine Learning Crash Course
+  url: https://developers.google.com/machine-learning/crash-course
+  format: course
+  level: beginner
+  coverage: ML foundations
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Made With ML
+  url: https://madewithml.com/
+  format: course
+  level: intermediate
+  coverage: Production ML engineering
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06

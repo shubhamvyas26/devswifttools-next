@@ -1,0 +1,152 @@
+- title: Crypto 101
+  url: https://github.com/lvh/crypto101
+  format: book
+  level: beginner
+  coverage: Cryptography concepts and primitives
+  licence: CC-BY-SA-4.0
+  reuse: adapt
+  checked: 2026-12-06
+- title: Cryptopals Challenges
+  url: https://cryptopals.com/
+  format: practice
+  level: intermediate
+  coverage: Practical cryptography attacks and implementation
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Practical Cryptography for Developers
+  url: https://github.com/nakov/Practical-Cryptography-for-Developers-Book
+  format: book
+  level: beginner
+  coverage: Cryptographic primitives and examples
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: The Cryptographic Right Answers
+  url: https://github.com/veorq/cryptocoding
+  format: docs
+  level: intermediate
+  coverage: Cryptographic implementation guidance
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: OWASP Cheat Sheet Series
+  url: https://github.com/OWASP/CheatSheetSeries
+  format: docs
+  level: beginner
+  coverage: Application security guidance
+  licence: CC-BY-SA-4.0
+  reuse: adapt
+  checked: 2026-12-06
+- title: OWASP Web Security Testing Guide
+  url: https://github.com/OWASP/wstg
+  format: book
+  level: intermediate
+  coverage: Web application security testing
+  licence: CC-BY-SA-4.0
+  reuse: adapt
+  checked: 2026-12-06
+- title: OWASP Top 10
+  url: https://owasp.org/www-project-top-ten/
+  format: book
+  level: beginner
+  coverage: Common web application risks
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: PortSwigger Web Security Academy
+  url: https://portswigger.net/web-security
+  format: practice
+  level: beginner
+  coverage: Web security learning labs
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Mozilla Web Security Guidelines
+  url: https://infosec.mozilla.org/guidelines/web_security
+  format: docs
+  level: intermediate
+  coverage: Web security configuration
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: OpenSSL documentation
+  url: https://docs.openssl.org/
+  format: docs
+  level: intermediate
+  coverage: TLS and cryptographic APIs
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: OpenSSL source
+  url: https://github.com/openssl/openssl
+  format: docs
+  level: advanced
+  coverage: Cryptographic library implementation
+  licence: Apache-2.0
+  reuse: adapt
+  checked: 2026-12-06
+- title: libsodium documentation
+  url: https://doc.libsodium.org/
+  format: docs
+  level: intermediate
+  coverage: Modern cryptographic APIs
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: libsodium source
+  url: https://github.com/jedisct1/libsodium
+  format: docs
+  level: advanced
+  coverage: Cryptographic library
+  licence: ISC
+  reuse: adapt
+  checked: 2026-12-06
+- title: Google Tink
+  url: https://github.com/tink-crypto/tink
+  format: docs
+  level: intermediate
+  coverage: High-level cryptographic APIs
+  licence: Apache-2.0
+  reuse: adapt
+  checked: 2026-12-06
+- title: Cryptography course (Dan Boneh)
+  url: https://crypto.stanford.edu/~dabo/courses/OnlineCrypto/
+  format: course
+  level: advanced
+  coverage: Modern cryptography
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Introduction to Modern Cryptography resources
+  url: https://www.cs.umd.edu/~jkatz/imc.html
+  format: course
+  level: advanced
+  coverage: Cryptographic theory
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: TLS 1.3 RFC 8446
+  url: https://www.rfc-editor.org/rfc/rfc8446
+  format: paper
+  level: advanced
+  coverage: TLS protocol
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: WebAuthn guide
+  url: https://webauthn.guide/
+  format: docs
+  level: intermediate
+  coverage: Passkeys and authentication
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: FIDO Alliance specifications
+  url: https://fidoalliance.org/specifications/
+  format: paper
+  level: advanced
+  coverage: Passwordless authentication
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06

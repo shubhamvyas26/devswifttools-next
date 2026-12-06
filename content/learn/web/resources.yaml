@@ -1,0 +1,152 @@
+- title: MDN Web Docs
+  url: https://developer.mozilla.org/
+  format: docs
+  level: beginner
+  coverage: HTML, CSS, JavaScript, browser APIs
+  licence: CC-BY-SA-2.5
+  reuse: adapt
+  checked: 2026-12-06
+- title: The Odin Project
+  url: https://www.theodinproject.com/
+  format: docs
+  level: beginner
+  coverage: Full-stack web development
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Full Stack Open
+  url: https://fullstackopen.com/en/
+  format: course
+  level: intermediate
+  coverage: React, Node, APIs, testing
+  licence: CC-BY-NC-SA
+  reuse: link
+  checked: 2026-12-06
+- title: web.dev Learn
+  url: https://web.dev/learn/
+  format: course
+  level: beginner
+  coverage: Web platform and performance
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: HTML Living Standard
+  url: https://html.spec.whatwg.org/
+  format: paper
+  level: advanced
+  coverage: HTML standard
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: CSS Specifications
+  url: https://www.w3.org/Style/CSS/
+  format: paper
+  level: advanced
+  coverage: CSS standards
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: JavaScript specification
+  url: https://tc39.es/ecma262/
+  format: paper
+  level: advanced
+  coverage: ECMAScript language specification
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Node.js documentation
+  url: https://nodejs.org/docs/latest/api/
+  format: docs
+  level: beginner
+  coverage: Node runtime and APIs
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Node.js source
+  url: https://github.com/nodejs/node
+  format: docs
+  level: advanced
+  coverage: Node runtime internals
+  licence: MIT
+  reuse: adapt
+  checked: 2026-12-06
+- title: Fastify documentation
+  url: https://fastify.dev/docs/latest/
+  format: docs
+  level: intermediate
+  coverage: Node.js web framework
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Express documentation
+  url: https://expressjs.com/
+  format: docs
+  level: beginner
+  coverage: Web server and middleware
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: React documentation
+  url: https://react.dev/
+  format: docs
+  level: beginner
+  coverage: React components and state
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Next.js documentation
+  url: https://nextjs.org/docs
+  format: docs
+  level: intermediate
+  coverage: React framework and rendering
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Vue documentation
+  url: https://vuejs.org/guide/introduction.html
+  format: docs
+  level: beginner
+  coverage: Vue fundamentals
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: RESTful API tutorial
+  url: https://restfulapi.net/
+  format: book
+  level: beginner
+  coverage: REST API design
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: OpenAPI Specification
+  url: https://spec.openapis.org/oas/latest.html
+  format: paper
+  level: intermediate
+  coverage: API contracts and schemas
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: gRPC documentation
+  url: https://grpc.io/docs/
+  format: docs
+  level: intermediate
+  coverage: RPC, protobuf, streaming
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: GraphQL documentation
+  url: https://graphql.org/learn/
+  format: docs
+  level: beginner
+  coverage: GraphQL schema and queries
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: WebSocket protocol RFC 6455
+  url: https://www.rfc-editor.org/rfc/rfc6455
+  format: paper
+  level: advanced
+  coverage: WebSocket protocol
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06

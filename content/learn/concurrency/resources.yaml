@@ -1,0 +1,152 @@
+- title: Is Parallel Programming Hard?
+  url: https://mirrors.edge.kernel.org/pub/linux/kernel/people/paulmck/perfbook/perfbook.html
+  format: book
+  level: advanced
+  coverage: Parallel programming and synchronization
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: The Art of Multiprocessor Programming resources
+  url: https://www.elsevier.com/books/the-art-of-multiprocessor-programming/herlihy/978-0-12-415950-1
+  format: book
+  level: advanced
+  coverage: Concurrent algorithms
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Go Memory Model
+  url: https://go.dev/ref/mem
+  format: paper
+  level: advanced
+  coverage: Memory ordering and concurrency
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Go runtime source
+  url: https://github.com/golang/go/tree/master/src/runtime
+  format: docs
+  level: advanced
+  coverage: Scheduler, GC, runtime internals
+  licence: BSD-3-Clause
+  reuse: adapt
+  checked: 2026-12-06
+- title: Go GC guide
+  url: https://go.dev/doc/gc-guide
+  format: book
+  level: intermediate
+  coverage: Garbage collection tuning
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Java Virtual Machine Specification
+  url: https://docs.oracle.com/javase/specs/jvms/se21/html/
+  format: paper
+  level: advanced
+  coverage: JVM bytecode and runtime
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: OpenJDK HotSpot source
+  url: https://github.com/openjdk/jdk/tree/master/src/hotspot
+  format: docs
+  level: advanced
+  coverage: JIT, GC, JVM internals
+  licence: unknown
+  reuse: adapt
+  checked: 2026-12-06
+- title: The Garbage Collection Handbook resources
+  url: https://gchandbook.org/
+  format: book
+  level: advanced
+  coverage: Garbage collection algorithms
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Boehm-Demers-Weiser GC
+  url: https://github.com/ivmai/bdwgc
+  format: docs
+  level: advanced
+  coverage: Conservative garbage collector
+  licence: unknown
+  reuse: adapt
+  checked: 2026-12-06
+- title: LLVM garbage collection docs
+  url: https://llvm.org/docs/GarbageCollection.html
+  format: docs
+  level: advanced
+  coverage: GC integration in compiler runtimes
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Memory Management Reference
+  url: https://www.memorymanagement.org/
+  format: docs
+  level: intermediate
+  coverage: Memory allocators and GC concepts
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Mimalloc
+  url: https://github.com/microsoft/mimalloc
+  format: docs
+  level: advanced
+  coverage: High-performance allocator
+  licence: MIT
+  reuse: adapt
+  checked: 2026-12-06
+- title: jemalloc
+  url: https://github.com/jemalloc/jemalloc
+  format: docs
+  level: advanced
+  coverage: Memory allocator internals
+  licence: unknown
+  reuse: adapt
+  checked: 2026-12-06
+- title: TCMalloc
+  url: https://github.com/google/tcmalloc
+  format: docs
+  level: advanced
+  coverage: Thread-caching memory allocator
+  licence: Apache-2.0
+  reuse: adapt
+  checked: 2026-12-06
+- title: Java Concurrency in Practice resources
+  url: https://jcip.net/
+  format: book
+  level: advanced
+  coverage: Java concurrency and thread safety
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: C++ Concurrency in Action resources
+  url: https://www.manning.com/books/c-plus-plus-concurrency-in-action-second-edition
+  format: book
+  level: advanced
+  coverage: C++ concurrency
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Linux futex documentation
+  url: https://man7.org/linux/man-pages/man2/futex.2.html
+  format: book
+  level: advanced
+  coverage: Low-level synchronization
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Preshing on Programming
+  url: https://preshing.com/
+  format: docs
+  level: advanced
+  coverage: Atomics, memory ordering, concurrency
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Mechanical Sympathy
+  url: https://mechanical-sympathy.blogspot.com/
+  format: docs
+  level: advanced
+  coverage: CPU, memory, performance, concurrency
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06

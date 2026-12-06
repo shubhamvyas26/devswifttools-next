@@ -1,0 +1,32 @@
+- title: JavaScript.info
+  url: https://javascript.info/
+  format: docs
+  level: beginner
+  coverage: JavaScript language and browser APIs
+  licence: MIT
+  reuse: adapt
+  checked: 2026-12-06
+- title: MDN JavaScript Guide
+  url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide
+  format: docs
+  level: beginner
+  coverage: JavaScript concepts and reference
+  licence: CC-BY-SA-2.5
+  reuse: adapt
+  checked: 2026-12-06
+- title: Eloquent JavaScript
+  url: https://eloquentjavascript.net/
+  format: book
+  level: beginner
+  coverage: JavaScript programming
+  licence: CC-BY-NC
+  reuse: link
+  checked: 2026-12-06
+- title: You Don't Know JS Yet
+  url: https://github.com/getify/You-Dont-Know-JS
+  format: book
+  level: intermediate
+  coverage: JavaScript internals
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06

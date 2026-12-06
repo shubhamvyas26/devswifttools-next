@@ -1,0 +1,16 @@
+- title: Node.js documentation
+  url: https://nodejs.org/docs/latest/api/
+  format: docs
+  level: beginner
+  coverage: Node runtime and APIs
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Node.js source
+  url: https://github.com/nodejs/node
+  format: docs
+  level: advanced
+  coverage: Node runtime internals
+  licence: MIT
+  reuse: adapt
+  checked: 2026-12-06

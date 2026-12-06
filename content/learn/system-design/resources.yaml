@@ -1,0 +1,160 @@
+- title: System Design Primer
+  url: https://github.com/donnemartin/system-design-primer
+  format: docs
+  level: beginner
+  coverage: Scalability, databases, caching, case studies
+  licence: MIT
+  reuse: adapt
+  checked: 2026-12-06
+- title: System Design in Depth
+  url: https://github.com/innovatorved/system-design-in-depth
+  format: course
+  level: intermediate
+  coverage: System design concepts and exercises
+  licence: MIT
+  reuse: adapt
+  checked: 2026-12-06
+- title: Karan Pratap Singh System Design
+  url: https://github.com/karanpratapsingh/system-design
+  format: docs
+  level: beginner
+  coverage: System design fundamentals
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Engineering Handbook
+  url: https://github.com/handbook-academy/engineering-handbook
+  format: book
+  level: beginner
+  coverage: Broad engineering and system design
+  licence: CC-BY-SA-4.0
+  reuse: adapt
+  checked: 2026-12-06
+- title: ByteByteGo newsletter
+  url: https://bytebytego.com/
+  format: docs
+  level: beginner
+  coverage: System design explanations
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: High Scalability
+  url: https://highscalability.com/
+  format: docs
+  level: intermediate
+  coverage: Architecture case studies
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: AWS Architecture Center
+  url: https://aws.amazon.com/architecture/
+  format: paper
+  level: intermediate
+  coverage: Cloud architecture patterns
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Google Cloud Architecture Center
+  url: https://cloud.google.com/architecture
+  format: book
+  level: intermediate
+  coverage: Cloud architecture and design
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Azure Architecture Center
+  url: https://learn.microsoft.com/en-us/azure/architecture/
+  format: docs
+  level: intermediate
+  coverage: Architecture patterns and reference designs
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Cloudflare Learning Center
+  url: https://www.cloudflare.com/learning/
+  format: docs
+  level: beginner
+  coverage: Networking, CDN, security, web infrastructure
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: System Design Interview
+  url: https://github.com/checkcheckzz/system-design-interview
+  format: list
+  level: intermediate
+  coverage: Interview-oriented system design resources
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Awesome Scalability
+  url: https://github.com/binhnguyennus/awesome-scalability
+  format: list
+  level: intermediate
+  coverage: Scalability and distributed systems
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Awesome System Design
+  url: https://github.com/madd86/awesome-system-design
+  format: list
+  level: intermediate
+  coverage: System design reading list
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: System Design Fight Club
+  url: https://systemdesignfightclub.com/
+  format: docs
+  level: intermediate
+  coverage: Architecture discussions
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Architecture Patterns with Python
+  url: https://www.cosmicpython.com/book/preface.html
+  format: book
+  level: intermediate
+  coverage: DDD, repository, service layer, events
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Microsoft Cloud Design Patterns
+  url: https://learn.microsoft.com/en-us/azure/architecture/patterns/
+  format: docs
+  level: intermediate
+  coverage: Cloud design patterns
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Martin Fowler Architecture
+  url: https://martinfowler.com/architecture/
+  format: docs
+  level: intermediate
+  coverage: Architecture, refactoring, enterprise patterns
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: C4 Model
+  url: https://c4model.com/
+  format: docs
+  level: beginner
+  coverage: Software architecture diagrams
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: ADR GitHub organization
+  url: https://adr.github.io/
+  format: docs
+  level: intermediate
+  coverage: Architecture decision records
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
+- title: Awesome Architecture Decision Records
+  url: https://github.com/joelparkerhenderson/architecture-decision-record
+  format: book
+  level: intermediate
+  coverage: ADR practices and templates
+  licence: unknown
+  reuse: link
+  checked: 2026-12-06
