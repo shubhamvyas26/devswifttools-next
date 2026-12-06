@@ -23,6 +23,7 @@
     - ride-hailing
     - search-autocomplete
     - web-crawler
+    - payment-system
 - id: scenarios
   title: Scenarios
   lessons:
