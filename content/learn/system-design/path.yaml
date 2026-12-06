@@ -16,6 +16,7 @@
   lessons:
     - url-shortener
     - notification-system
+    - news-feed
 - id: scenarios
   title: Scenarios
   lessons:
