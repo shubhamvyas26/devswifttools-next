@@ -1,326 +1,143 @@
 ---
 title: "Network Fundamentals for Distributed Systems: The Unreliable Pipe That Connects Everything"
-description: "A deep engineering exploration of TCP/IP, latency, bandwidth, HTTP/2, QUIC, and how network behavior fundamentally shapes distributed system design."
+description: "TCP handshakes, flow and congestion control, TIME_WAIT, HTTP/1.1 to HTTP/3, gRPC, network partitions, DNS, TLS and kernel tuning, and how each one shapes timeouts, connection pools and service design."
 topic: "distributed-systems"
 category: "system-design"
 difficulty: "intermediate"
-tags: ["distributed-systems", "networking", "tcp", "http2", "quic", "latency", "protocols"]
+tags: ["distributed-systems", "networking", "tcp", "http2", "quic", "latency"]
 date: "2024-02-02"
 author: "DevSwiftTools"
-readtime: "55"
+readtime: "35 min"
 ---
 
 # Network Fundamentals for Distributed Systems: The Unreliable Pipe That Connects Everything
 
----
+## Clean arrows, messy network
 
-## The Problem
+We split a monolith into 12 services, each with one job, one team and its own deploys. On the architecture diagram, the arrows between them looked simple. In production, the arrows were where everything went wrong.
 
-Our microservices architecture looked beautiful on paper. We had decomposed a monolith into 12 services, each with a clear responsibility, each deployable independently, each owned by a specific team. The architecture diagrams showed clean arrows between boxes. In production, those arrows were nightmares.
+Service A called service B with a 500 ms timeout, and about 0.1% of calls timed out. That sounds fine until you follow the chain. The gateway called A, A called B, B called C, C called D. Four hops at 0.1% each is roughly 0.4%: one user request in 250 failed. At 10,000 requests a second, that was 40 failures a second, and the support queue filled up.
 
-Service A called Service B with a 500ms timeout. About 0.1% of the time, the call would fail with a timeout error. That sounded acceptable 99.9% success rate. But Service A was called by the API gateway for every request, and Service A called Service B, which called Service C, which called Service D. Our user-facing request touched 4 services. If each had a 0.1% failure rate, the compound failure rate was roughly 0.4% meaning 1 in 250 user requests failed. At 10,000 requests per second, that was 40 failures per second. Our support queue overflowed.
+The services weren't the problem. CPU sat at 20%, memory at 50%, with no errors in the logs. The network was. A packet across our data centre usually took 2 ms, sometimes 450 ms, and occasionally never arrived. A new connection (TCP handshake, then TLS, then the request and response) could take 400 ms on a bad moment, which left 100 ms of margin in a 500 ms timeout.
 
-We investigated the timeout failures. The services themselves were healthy CPU at 20%, memory at 50%, no errors in application logs. The problem was the network. Sometimes packets took 2ms to traverse our datacenter. Sometimes they took 450ms. Sometimes they never arrived at all. Our 500ms timeout seemed generous until we realized that a TCP connection establishment (the three-way handshake) plus TLS negotiation plus actual request/response could legitimately take 400ms in degraded conditions leaving only 100ms margin before timeout.
+Deploys made it worse. When B restarted, it dropped every open connection, and 200 instances of A reconnected at once. Each reconnection cost B memory, a TLS handshake and pool bookkeeping. B's CPU hit 100% just accepting connections, so real requests slowed down, which caused more timeouts, more reconnects and more load. A routine deploy turned into an outage.
 
-We also discovered the "thundering herd" problem. When Service B restarted for a deployment, it dropped all existing TCP connections. 200 instances of Service A simultaneously detected the disconnection and attempted to reconnect. Service B received 200 simultaneous connection requests. Each connection required memory allocation, TLS handshake computation, and connection pool management. Service B's CPU spiked to 100% handling just the connection storm, causing it to be slow responding to actual requests, causing more timeouts, causing more reconnection attempts, causing more load. A simple deployment became a cascading outage.
+The lesson was that the network is not a detail you can abstract away. Timeouts, connection pools, retry policies and even where to draw service boundaries all depend on how TCP, TLS and HTTP actually behave. This post covers what you need to know.
 
-We learned that network behavior is not a detail to be abstracted away. Network behavior is a fundamental design constraint. Every choice we made timeout values, connection pooling strategy, retry policy, service decomposition boundaries required understanding how TCP actually works, how TLS adds latency, how HTTP/2 multiplexing changes connection patterns, and how packet loss affects throughput. Without this knowledge, we were blind architects drawing buildings on quicksand.
+The best sources go deeper than this post: the TCP specification (RFC 793, 1981), Google's papers on QUIC, Netflix's write-ups on tuning Linux for millions of connections, and Cloudflare's blog on bufferbloat, TCP windows and TLS handshakes.
 
----
+## TCP and UDP in one paragraph each
 
-## Inspiration
+**TCP** gives you a reliable, ordered stream of bytes. The receiver acknowledges what it gets, the sender retransmits what isn't acknowledged, and every byte carries a sequence number so the stream is rebuilt in order. Either your bytes arrive in order, or you're told the connection failed. It's like registered post with numbered envelopes.
 
-The inspiration came from reading the source material that network engineers read. We studied RFC 793 (TCP specification from 1981) and understood that TCP was designed for a different era when networks were unreliable, bandwidth was scarce, and the goal was reliability above all else. TCP's congestion control algorithms assume that packet loss means network congestion an assumption that's wrong on modern wireless networks where packets are lost due to radio interference, not congestion.
+**UDP** sends independent packets with no promises: each one may arrive, not arrive, arrive twice or arrive out of order. It's fast and cheap, which suits live audio and video and games, where late data is useless anyway, and protocols like QUIC that build their own reliability on top.
 
-We read papers from Google describing their development of QUIC (Quick UDP Internet Connections), which eventually became HTTP/3. Google's engineers observed that TCP's head-of-line blocking caused significant latency on lossy networks when a single packet was lost, the entire connection stalled waiting for retransmission, even though other data streams could have proceeded. They also observed that TCP's handshake added unnecessary round trips, especially painful for mobile users switching between cell towers where connections were frequently re-established.
+HTTP/1.1 and HTTP/2 run on TCP; HTTP/3 runs on QUIC, which runs on UDP. The rest of this post is about how those choices show up in your latency and error rates.
 
-We studied Netflix's network optimization work, where they described tuning Linux kernel parameters to handle millions of concurrent connections. Their engineers wrote about the surprising ways that default TCP settings designed for general-purpose computing performed poorly under streaming workloads. They documented how increasing socket buffer sizes dramatically improved throughput on high-bandwidth, high-latency paths.
+## Opening a connection costs round trips
 
-We read Cloudflare's blog posts about operating a global network, where they explained phenomena like bufferbloat (where excessive buffering in network devices adds latency), the relationship between TCP window size and achievable throughput, and the techniques they use to optimize TLS handshakes to shave milliseconds off every connection.
+Before any data moves, TCP runs a three-way handshake. The client sends SYN with a random starting sequence number, the server answers SYN-ACK with its own, and the client confirms with ACK. Then TLS negotiates keys on top. Only after both can the first request go out:
 
-The key insight was that the network is not a simple pipe that data flows through. The network is a complex system with its own behaviors, bottlenecks, and failure modes. Understanding these behaviors allows you to make informed architectural decisions rather than guessing and hoping.
+![Sequence diagram: SYN, SYN-ACK and ACK establish TCP in one round trip; the TLS 1.3 ClientHello and ServerHello add a second round trip before the first HTTP request](/diagrams/network-fundamentals/tcp-tls-setup.svg)
 
----
+Inside a data centre a round trip is about 0.5 ms, so this barely matters. Between continents it's 150 ms or more, and a fresh connection spends 300 ms or more before the first request byte. That's why connection reuse matters so much. A **connection pool** keeps connections open and lends them out, so the setup cost is paid once and not on every request.
 
-## The Solution (Overview)
+**TCP Fast Open** lets a returning client send data inside its SYN, using a cookie from an earlier connection, which saves a round trip. It has replay-safety caveats and patchy middlebox support, so it isn't widely relied on.
 
-The network that connects distributed system components operates in layers, each providing different capabilities and abstractions. For distributed systems, the critical layers are the transport layer (TCP and UDP) and the application layer (HTTP, gRPC).
+## Flow control: not swamping the receiver
 
-TCP, the Transmission Control Protocol, provides reliable, ordered delivery of data between applications. When you send bytes using TCP, those bytes will arrive at the destination in the same order, or you will be notified that delivery failed. TCP achieves this through acknowledgments (the receiver confirms receipt of data), retransmission (the sender resends data that wasn't acknowledged), and sequencing (each byte has a sequence number to maintain order). Think of TCP as a postal service with delivery confirmation you know your letter arrived, and if you sent multiple letters, they arrive in the order you sent them.
+The receiver advertises a **receive window**: how many bytes it will accept before the sender must stop and wait for acknowledgements. If the receiving application reads slowly and its buffer fills, the window shrinks. At zero, the sender pauses and periodically probes until space frees up.
 
-UDP, the User Datagram Protocol, provides unreliable, unordered delivery. When you send data using UDP, it might arrive, might not, might arrive out of order, might arrive duplicated. UDP is like dropping letters in mailboxes fast and cheap, but no guarantees. UDP is appropriate when speed matters more than reliability (real-time video, gaming) or when you'll implement your own reliability mechanism on top.
+The window also caps throughput on long links. The sender can have at most one window of unacknowledged data in flight, so:
 
-HTTP/2 and HTTP/3 are application-layer protocols that enable request-response communication over these transports. HTTP/2 runs over TCP and provides multiplexing multiple concurrent requests sharing a single TCP connection. HTTP/3 runs over QUIC, which is built on UDP with reliability implemented at the application layer, avoiding some of TCP's limitations.
+| Window | Round trip | Best possible throughput |
+|---|---|---|
+| 64 KB | 100 ms | 640 KB/s, about 5 Mbit/s, even on a gigabit link |
+| 16 MB | 100 ms | 160 MB/s, about 1.3 Gbit/s |
+| 125 MB | 100 ms | 10 Gbit/s |
 
-The key insight for distributed systems is that these protocols have behaviors that significantly impact your application. TCP connection establishment adds latency. TLS adds more latency. TCP congestion control limits throughput on new connections. HTTP/2 multiplexing changes how many connections you need. Understanding these behaviors lets you make informed decisions about timeouts, connection pooling, and protocol selection.
+To fill a link you need a window of bandwidth × round-trip time, the **bandwidth-delay product**. TCP's window-scaling option allows windows up to 1 GB. It's on by default in modern systems, and when an old device or a misconfigured middlebox disables it, throughput mysteriously stalls at a few megabits.
 
----
+## Congestion control: not swamping the network
 
-## Detailed Explanation
+Flow control protects the receiver; congestion control protects the network in between. A new connection doesn't know how much capacity the path has, so it starts small and grows.
 
-### TCP: The Three-Way Handshake
+**Slow start** begins with a congestion window of about 10 segments (around 14 KB) and doubles it every round trip while acknowledgements keep coming. When a packet is lost, classic algorithms halve the window and then grow it by one segment per round trip (**congestion avoidance**). CUBIC, the Linux default, recovers faster after a loss.
 
-Before any application data can flow, TCP must establish a connection. This requires a three-way handshake: three messages exchanged between client and server before data transfer begins.
+Here's what slow start means for a 1 MB response over a 100 ms path:
 
-**Step 1: SYN.** The client sends a SYN (synchronize) packet to the server. This packet contains a randomly chosen initial sequence number (ISN), let's say 1000. This sequence number will be used to track the bytes sent in this connection. The client is saying: "I want to connect. My first byte will be numbered 1001."
+| Round trip | Window (segments) | Sent so far |
+|---|---|---|
+| 1 | 10 | 14 KB |
+| 2 | 20 | 43 KB |
+| 3 | 40 | 100 KB |
+| 4 | 80 | 216 KB |
+| 5 | 160 | 450 KB |
+| 6 | 320 | 1 MB, done |
 
-**Step 2: SYN-ACK.** The server responds with a SYN-ACK packet. This acknowledges the client's SYN (ACK=1001, meaning "I'm ready to receive byte 1001") and sends the server's own SYN with its own ISN (let's say 5000). The server is saying: "Acknowledged. I'm ready to receive your byte 1001. My first byte will be numbered 5001."
+Six round trips, 600 ms, mostly spent learning how fast the path is. A reused connection keeps its window between requests and skips most of this. This is the second reason pooling and keep-alive matter.
 
-**Step 3: ACK.** The client responds with an ACK packet (ACK=5001, meaning "I'm ready to receive byte 5001"). The connection is now established. Data can flow.
+**BBR**, from Google, takes a different approach. Instead of treating loss as congestion, it estimates the path's bandwidth and round-trip time and sends at that rate. It does much better on lossy wireless links, where loss is radio noise rather than congestion, but it can take more than its fair share alongside older algorithms.
 
-```
-Client                                           Server
-   |                                                |
-   |  ──── SYN (seq=1000) ────────────────────────► |
-   |       "I want to connect, starting at 1000"    |
-   |                                                |
-   |  ◄──── SYN-ACK (seq=5000, ack=1001) ────────── |
-   |       "OK, starting at 5000, expecting 1001"   |
-   |                                                |
-   |  ──── ACK (ack=5001) ────────────────────────► |
-   |       "Got it, expecting 5001"                 |
-   |                                                |
-   |  ═══════ CONNECTION ESTABLISHED ═══════════════|
-```
+## TIME_WAIT: connections that linger after closing
 
-**Latency Impact.** The three-way handshake requires 1.5 round-trip times (RTT) before any application data can be sent. Within a datacenter, RTT might be 0.5ms, so the handshake adds 0.75ms negligible. Between continents, RTT might be 150ms, so the handshake adds 225ms significant for user-facing requests.
+When a TCP connection closes, the side that closed it first keeps the socket in TIME_WAIT for twice the maximum segment lifetime, typically 60 seconds on Linux. The reason: a delayed packet from the old connection could otherwise arrive on a new connection that reused the same ports, and corrupt it.
 
-**Connection Reuse.** Because of this handshake cost, reusing connections is critical. Connection pooling keeps established TCP connections open and reuses them for multiple requests. Instead of opening a new connection for each request (paying the handshake cost each time), you maintain a pool of open connections and borrow from the pool when needed. This is why HTTP/1.1 introduced "keep-alive" connections, and HTTP/2 takes this further with multiplexing.
+At high connection rates this adds up:
 
-**TCP Fast Open.** TCP Fast Open (TFO) is an optimization that allows data to be sent in the SYN packet on subsequent connections to the same server. After the first connection, the server gives the client a cookie. On future connections, the client includes this cookie in the SYN packet along with application data. The server can process this data immediately without waiting for the full handshake. This reduces effective latency from 1.5 RTT to 1 RTT for repeat connections. However, TFO has security considerations and isn't universally deployed.
+| | |
+|---|---|
+| New connections per second | 10,000 |
+| Time in TIME_WAIT | 60 s |
+| Sockets in TIME_WAIT at any moment | 600,000 |
+| Kernel memory at about 4 KB each | about 2.4 GB |
+| Ephemeral ports to one destination | about 28,000 by default, 64,000 at most |
 
-### TCP Flow Control: Preventing Receiver Overwhelm
+The last row is what bites. A client opening connections to one backend can run out of source ports and fail to connect at all. The fixes, in order of preference:
 
-TCP's flow control prevents a fast sender from overwhelming a slow receiver. The receiver advertises a "receive window" the amount of data it's willing to accept before the sender must pause and wait for acknowledgment.
+1. **Pool connections.** A hundred long-lived connections handling thousands of requests each create almost no TIME_WAIT.
+2. **Let the server close.** TIME_WAIT sits on whichever side closes first, so have servers you control close the connection rather than clients.
+3. **`net.ipv4.tcp_tw_reuse = 1`** lets outgoing connections reuse a TIME_WAIT socket when TCP timestamps prove it's safe.
+4. **More source IPs or ports** for very high outbound fan-out.
 
-```
-Sender's View of Data:
-┌───┬───┬───┬───┬───┬───┬───┬───┬───┬───┬───┬───┐
-│ 1 │ 2 │ 3 │ 4 │ 5 │ 6 │ 7 │ 8 │ 9 │10 │11 │12 │
-└───┴───┴───┴───┴───┴───┴───┴───┴───┴───┴───┴───┘
-│ACKed│    │───Sent, Awaiting ACK───│   Not Sent   │
-      │                              │
-      └──────── Window Size ─────────┘
+Avoid `tcp_tw_recycle`. It broke clients behind NAT and was removed in Linux 4.12.
 
-The sender can send bytes 3-8 (the window).
-It must wait for ACKs before sending 9-12.
-```
+## HTTP/1.1, HTTP/2 and HTTP/3
 
-**How It Works.** Every TCP packet from the receiver includes the current window size. If the receiver's buffer is filling up (it's processing data slowly), it advertises a smaller window. If the receiver is keeping up, it advertises a larger window. When the window reaches zero, the sender stops sending and periodically probes the receiver to check if space has freed up.
+### HTTP/1.1: one request at a time per connection
 
-**Practical Impact.** On a high-latency link, the window size limits throughput. Suppose the window size is 64KB (the default on many systems) and the round-trip time is 100ms. The sender can have at most 64KB "in flight" at any time. The maximum throughput is 64KB per 100ms = 640KB/s = 5.12 Mbps. Even on a gigabit link, you're limited to 5 Mbps by the window size.
+On one HTTP/1.1 connection, the client sends a request and waits for the whole response before sending the next. A slow response blocks everything queued behind it: **head-of-line blocking**.
 
-**Window Scaling.** To address this, TCP window scaling was introduced. With window scaling enabled, the window size can be up to 1GB instead of 64KB. The bandwidth-delay product (BDP) calculation shows the required window: a 10 Gbps link with 100ms RTT requires a 125MB window to fully utilize the link. Modern systems enable window scaling by default, but older systems or misconfigured networks might not, leading to mysterious throughput limitations.
+Browsers work around it by opening six connections per host, which multiplies handshakes, TLS negotiations, buffers and slow starts by six. HTTP/1.1 also defined pipelining (send several requests without waiting), but responses still had to come back in order, and so many proxies mishandled it that browsers turned it off.
 
-### TCP Congestion Control: Preventing Network Overwhelm
+### HTTP/2: many streams, one connection
 
-While flow control prevents overwhelming the receiver, congestion control prevents overwhelming the network itself. TCP interprets packet loss as a signal of network congestion and reduces its sending rate in response.
+HTTP/2 splits each request and response into frames tagged with a stream ID and interleaves many streams on one TCP connection. A slow response on stream 1 no longer holds up stream 3. It also compresses headers (HPACK replaces repeated headers like `content-type: application/json` with small indexes) and lets clients prioritise streams. Server push was also part of the spec, but it was rarely used and browsers have since dropped it.
 
-**Slow Start.** When a TCP connection begins, it doesn't know how much bandwidth is available. It starts conservatively: the sender can send only 1 segment (typically 1460 bytes) before waiting for an acknowledgment. After receiving an ACK, it doubles its sending rate 2 segments, then 4, then 8, then 16. This exponential growth continues until either packet loss occurs or the receiver's window limit is reached.
+The catch is lower down. All streams share one TCP connection, and TCP delivers bytes strictly in order. Lose one packet and every stream waits for its retransmission, including streams whose data arrived fine. On a lossy mobile network, HTTP/2 can be slower than HTTP/1.1 with six connections.
 
-```
-Congestion Window Growth:
+### HTTP/3 and QUIC: independent streams over UDP
 
-cwnd|
-    |                           ┌─────────────
-    |                      /\   │ Congestion
-    |                 /\  /  \  │ Avoidance
-    |            /\  /  \/    \ │ (linear growth)
-    |       /\  /  \/          \│
-    |  /\  /  \/                 \
-    | /  \/                       \
-    |/                             \ Packet Loss!
-    |  Slow Start                   cwnd halved
-    |  (exponential)
-    └────────────────────────────────────────► time
-```
+QUIC moves reliability up from the kernel into the protocol, running over UDP. Each stream is reliable on its own, so a lost packet stalls only the stream it belonged to.
 
-**Congestion Avoidance.** Once the congestion window reaches a threshold (typically half the window size at the last packet loss), growth switches from exponential to linear adding 1 segment per RTT instead of doubling. This conservative approach probes for additional bandwidth slowly.
+QUIC also merges the transport and TLS handshakes:
 
-**Packet Loss Response.** When packet loss is detected, TCP interprets it as congestion and cuts the congestion window. Classic algorithms like "Reno" halve the window. More modern algorithms like "CUBIC" (Linux default) use a cubic function to recover bandwidth more quickly after a loss.
+| Protocol | Round trips before the first request byte |
+|---|---|
+| TCP + TLS 1.2 | 3 |
+| TCP + TLS 1.3 | 2 |
+| QUIC, new connection | 1 |
+| QUIC, resumed connection | 0 |
 
-**Practical Impact: The Slow Start Penalty.** A new TCP connection starts with a small congestion window (typically 10 segments = ~14KB on modern systems). On a 100ms RTT connection, slow start proceeds: send 10 segments, wait 100ms for ACK, send 20 segments, wait 100ms, send 40 segments, and so on. To transfer 1MB of data, you need about 7 round trips for slow start alone (~700ms) before the connection is fully ramped up.
+And it survives network changes. A TCP connection is identified by source IP and port plus destination IP and port, so when a phone moves from Wi-Fi to mobile data and its IP changes, every connection breaks. A QUIC connection is identified by a connection ID, so it carries on.
 
-This is why connection reuse is so important. An established connection maintains its congestion window between requests (if using HTTP keep-alive or HTTP/2), avoiding the slow start penalty.
+HTTP/3 pays off most for users on long, lossy or changing paths: mobile apps, global audiences, flaky networks. Its main practical problem is networks that block or throttle UDP, which is why clients fall back to HTTP/2.
 
-**BBR: A Different Approach.** Google's BBR (Bottleneck Bandwidth and Round-trip propagation time) takes a fundamentally different approach. Instead of using packet loss as a signal, BBR tries to estimate the actual bottleneck bandwidth and RTT of the path, then sends at that rate. BBR performs significantly better on networks with random packet loss (like wireless) where loss doesn't indicate congestion. However, BBR can be more aggressive than traditional algorithms and may impact fairness with other traffic.
+## gRPC
 
-### TCP TIME_WAIT: The Ghost Connections
-
-When a TCP connection closes, the socket doesn't immediately become available for reuse. It enters the TIME_WAIT state for 2 × MSL (Maximum Segment Lifetime), typically 60-120 seconds.
-
-**Why TIME_WAIT Exists.** Imagine Connection A between client:50000 and server:80 closes. Immediately, a new Connection B opens using the same ports. A delayed packet from Connection A arrives. Without TIME_WAIT, this old packet might be interpreted as belonging to Connection B, corrupting the data stream. TIME_WAIT ensures that all packets from the old connection have expired before the port can be reused.
-
-**The Problem at Scale.** If you're making 10,000 connections per second and each socket spends 60 seconds in TIME_WAIT, you'll have 600,000 sockets in TIME_WAIT at any time. Each socket consumes kernel memory (~4KB on Linux). That's 2.4GB of kernel memory just for TIME_WAIT sockets. Worse, if connections are to a single destination, you might exhaust the 65,535 available ephemeral ports.
-
-```
-TIME_WAIT Accumulation at Scale:
-
-Connection Rate: 10,000/second
-TIME_WAIT Duration: 60 seconds
-Steady-State TIME_WAIT Count: 600,000 sockets
-Memory Usage: ~2.4 GB
-Port Exhaustion Risk: HIGH (only 65,535 ephemeral ports)
-```
-
-**Solutions.**
-
-1. **Connection Pooling:** Reuse connections instead of opening new ones. A pool of 100 connections, each handling hundreds of requests, creates far fewer TIME_WAIT sockets than opening a new connection per request.
-
-2. **Server-Side Close:** TIME_WAIT happens on the side that initiates the close. If the server closes connections, TIME_WAIT accumulates on servers (which you control and can tune) rather than clients.
-
-3. **TCP_REUSE:** Linux's `tcp_tw_reuse` option allows reusing TIME_WAIT sockets for outgoing connections when safe to do so (when the new connection's timestamp is greater than the last packet from the old connection).
-
-4. **Shorter TIME_WAIT:** Reducing `tcp_fin_timeout` (not exactly TIME_WAIT, but related) can help, though this risks packet confusion.
-
-### HTTP/1.1: The Head-of-Line Blocking Problem
-
-HTTP/1.1 uses TCP in a request-response pattern: send a request, wait for the complete response, then send the next request. If one request is slow, subsequent requests must wait.
-
-```
-HTTP/1.1 on a Single Connection:
-
-Time ──────────────────────────────────────────────────►
-
-  Request 1: ────────────────────────────────►
-  Response 1:                                  ────────────► (slow)
-  Request 2:                                                  BLOCKED
-  Response 2:                                                 BLOCKED
-  Request 3:                                                  BLOCKED
-
-Request 2 cannot start until Response 1 completes!
-```
-
-**Workaround: Multiple Connections.** Browsers work around this by opening 6 parallel connections per domain. Each connection can have its own pending request, providing parallel execution. But this costs 6× the TCP handshakes, 6× the TLS handshakes, 6× the memory for socket buffers, and 6× the slow start penalties.
-
-**HTTP Pipelining: The Failed Solution.** HTTP/1.1 included "pipelining" sending multiple requests without waiting for responses. However, responses had to arrive in order. If Response 1 was slow, Responses 2 and 3 still had to wait (head-of-line blocking at the application layer instead of the request layer). Pipelining caused so many problems with intermediaries that browsers disabled it.
-
-### HTTP/2: Multiplexing on a Single Connection
-
-HTTP/2 solved HTTP/1.1's head-of-line blocking by introducing streams independent, bidirectional sequences of frames, all multiplexed over a single TCP connection.
-
-```
-HTTP/2 Multiplexing:
-
-Single TCP Connection:
-┌────────────────────────────────────────────────────────────────┐
-│                                                                │
-│  Stream 1: [Header Frame][Data Frame][Data Frame][End Stream]  │
-│  Stream 3: [Header Frame][Data Frame]                          │
-│  Stream 5: [Header Frame][Data Frame][Data Frame]              │
-│  Stream 3: [Data Frame][End Stream]                            │
-│  Stream 5: [Data Frame][End Stream]                            │
-│                                                                │
-│  Frames interleaved, all on one TCP connection                 │
-│  Streams processed independently                                │
-└────────────────────────────────────────────────────────────────┘
-```
-
-**How It Works.** Each HTTP request gets its own stream ID (odd numbers for client-initiated, even for server-initiated). Frames are tagged with their stream ID and can be interleaved arbitrarily. The receiver reassembles frames into streams. A slow response on Stream 1 doesn't block frames arriving for Stream 3.
-
-**Additional Features:**
-- **Header Compression (HPACK):** HTTP headers are compressed using a dictionary shared between client and server. Common headers like `Content-Type: application/json` are replaced with small integers.
-- **Stream Prioritization:** Clients can indicate priority of streams, allowing servers to send critical resources first.
-- **Server Push:** Servers can proactively send resources the client will need (though this feature is rarely used in practice).
-
-**The Remaining Problem: TCP Head-of-Line Blocking.** HTTP/2 solves application-layer head-of-line blocking but introduces a new problem. All streams share one TCP connection. If a single TCP packet is lost, TCP stalls the entire connection waiting for retransmission even though only one stream was affected. On a lossy network (like mobile), this can make HTTP/2 slower than HTTP/1.1 with multiple connections.
-
-### HTTP/3 and QUIC: UDP with Application-Layer Reliability
-
-QUIC (Quick UDP Internet Connections) is Google's solution to TCP's limitations. It's now standardized as the transport for HTTP/3.
-
-**QUIC's Key Innovation: Stream Independence.** QUIC runs over UDP and implements reliability at the application layer. Crucially, each stream has independent reliability. If a packet for Stream 1 is lost, only Stream 1 stalls Stream 3 and Stream 5 continue receiving data.
-
-```
-HTTP/3 over QUIC: Stream Independence
-
-UDP Packets:
-┌─────────────────┐ ┌─────────────────┐ ┌─────────────────┐
-│ Stream 1, Frame │ │ Stream 3, Frame │ │ Stream 1, Frame │  ← Lost!
-└─────────────────┘ └─────────────────┘ └─────────────────┘
-
-Result:
-• Stream 1: STALLED waiting for retransmission
-• Stream 3: CONTINUES processing
-• Stream 5: CONTINUES processing
-
-vs HTTP/2 over TCP where ALL streams would stall.
-```
-
-**Faster Connection Establishment.** TCP requires a handshake (1.5 RTT) before data. TLS requires another handshake (1-2 RTT). QUIC combines transport and crypto handshakes: 1 RTT for a new connection, 0 RTT for resumed connections (sending data immediately with the first packet).
-
-```
-Connection Establishment Comparison:
-
-TCP + TLS 1.3:                 QUIC:
-┌──────────────────┐          ┌──────────────────┐
-│ TCP SYN          │          │ QUIC Initial     │
-│ TCP SYN-ACK      │ 1 RTT    │ (+ TLS + Data)   │
-│ TCP ACK          │          │                  │
-│ TLS ClientHello  │          │ QUIC Handshake   │ 1 RTT (0 for resumed)
-│ TLS ServerHello  │ 1 RTT    │ (+ Data)         │
-│ TLS Finished     │          └──────────────────┘
-│ HTTP Request     │
-└──────────────────┘
-Total: 2-3 RTT                 Total: 1 RTT (0 resumed)
-```
-
-**Connection Migration.** TCP connections are identified by the 4-tuple: source IP, source port, destination IP, destination port. If your phone switches from WiFi to cellular, your IP changes, and all TCP connections break. QUIC connections are identified by a connection ID. When your IP changes, the connection continues QUIC recognizes it's still you.
-
-**When to Use HTTP/3:**
-- High-latency networks where connection setup cost matters
-- Lossy networks where TCP head-of-line blocking hurts
-- Mobile clients that frequently switch networks
-- When reduced connection establishment latency impacts user experience
-
-### gRPC: High-Performance Service-to-Service Communication
-
-gRPC is a remote procedure call framework that combines HTTP/2 with Protocol Buffers (a binary serialization format) and code generation.
-
-**The Stack:**
-```
-┌────────────────────────────────────┐
-│ Application Code                   │
-│ (Your business logic)              │
-├────────────────────────────────────┤
-│ Generated Stubs                    │
-│ (Type-safe client/server methods)  │
-├────────────────────────────────────┤
-│ gRPC Framework                     │
-│ (Framing, deadline propagation)    │
-├────────────────────────────────────┤
-│ Protocol Buffers                   │
-│ (Binary serialization)             │
-├────────────────────────────────────┤
-│ HTTP/2                             │
-│ (Multiplexing, flow control)       │
-├────────────────────────────────────┤
-│ TLS                                │
-├────────────────────────────────────┤
-│ TCP                                │
-└────────────────────────────────────┘
-```
-
-**Why gRPC for Microservices:**
-
-1. **Binary Protocol:** Protocol Buffers are 3-10× smaller than JSON and faster to parse. When services exchange millions of messages per second, this matters.
-
-2. **Strong Typing:** You define services in `.proto` files and generate client/server code. Compile-time checking catches mismatches that JSON wouldn't catch until runtime.
-
-3. **Streaming:** gRPC natively supports four patterns:
-   - Unary: Request → Response (like REST)
-   - Server streaming: Request → Stream of Responses
-   - Client streaming: Stream of Requests → Response
-   - Bidirectional streaming: Stream ↔ Stream
-
-4. **Deadline Propagation:** When Service A calls Service B with a 5-second deadline, and Service B calls Service C, the remaining deadline propagates. If 4 seconds have already elapsed, Service C knows it only has 1 second.
-
-5. **Built-in Load Balancing:** gRPC clients can perform client-side load balancing across backend instances.
-
-**gRPC Example:**
+gRPC combines HTTP/2, Protocol Buffers (a compact binary format) and generated client and server code. You describe the service once:
 
 ```protobuf
-// user.proto
 syntax = "proto3";
 package user;
 
@@ -329,467 +146,162 @@ service UserService {
   rpc ListUsers(ListUsersRequest) returns (stream User);
 }
 
-message GetUserRequest {
-  string user_id = 1;
-}
+message GetUserRequest { string user_id = 1; }
+message ListUsersRequest { int32 page_size = 1; }
 
 message User {
   string user_id = 1;
-  string name = 2;
-  string email = 3;
-}
-
-message ListUsersRequest {
-  int32 page_size = 1;
+  string name    = 2;
+  string email   = 3;
 }
 ```
 
-Run `protoc --go_out=. --go-grpc_out=. user.proto` and you get generated Go code with type-safe client stubs and server interfaces.
+and `protoc` generates typed stubs in Go, Java, Python, JavaScript and more. What makes it a good fit between services:
 
-**gRPC vs REST Tradeoffs:**
+- **Small, fast payloads.** Protobuf messages are typically 3 to 10 times smaller than the same JSON and much cheaper to parse.
+- **Type checking at compile time.** A renamed field breaks the build, not production.
+- **Streaming in both directions:** single request and response, server streaming, client streaming, or both at once.
+- **Deadlines that travel.** If A calls B with 5 seconds left and B calls C after 4 seconds, C knows it has 1 second, and work that can't finish in time is abandoned early.
+- **Client-side load balancing** across backend instances.
 
-| Aspect | gRPC | REST |
-|--------|------|------|
-| Payload size | Smaller (Protobuf) | Larger (JSON) |
-| Parse speed | Faster | Slower |
-| Browser support | Requires grpc-web proxy | Native |
-| Debuggability | Harder (binary) | Easier (text) |
-| Tooling | Specialized | Abundant |
-| API evolution | Schema-driven | Ad-hoc |
+| | gRPC | REST with JSON |
+|---|---|---|
+| Payload size | Smaller | Larger |
+| Parsing cost | Lower | Higher |
+| Browsers | Need a gRPC-Web proxy | Work natively |
+| Debugging | Needs tools like grpcurl | curl and a text editor |
+| Contract | Enforced by the `.proto` schema | By convention and documentation |
 
-Use gRPC for internal services where performance matters and teams can share proto definitions. Use REST for public APIs where broad client support and debuggability matter.
+The usual split is gRPC between your own services and REST (or GraphQL) for public and browser-facing APIs. See also [gRPC explained](/blogs/apis/api-styles/grpc-high-performance-rpc-framework).
 
-### Network Partitions: When the Network Splits
+## Network partitions
 
-A network partition occurs when network failure divides nodes into groups that cannot communicate with each other.
+A partition is when the network splits nodes into groups that can't reach each other, while every node is still running.
 
-```
-Before Partition:
-┌─────────────────────────────────────┐
-│  A ◄───► B ◄───► C ◄───► D ◄───► E  │
-│  All nodes can reach all others     │
-└─────────────────────────────────────┘
+![Flowchart: nodes A, B and C on one side and D and E on the other, with the link between C and D down](/diagrams/network-fundamentals/partition.svg)
 
-During Partition:
-┌─────────────────────────────────────┐
-│  A ◄───► B ◄───► C    ║    D ◄───► E│
-│                       ║             │
-│  Partition 1: A,B,C   ║  Part 2: D,E│
-│  Cannot reach D,E     ║  Cannot reach│
-│                       ║  A,B,C      │
-└─────────────────────────────────────┘
-```
+Partitions can be **complete** (no traffic crosses), **partial** (some paths work, others don't) or **asymmetric** (A reaches B but B can't reach A). They come from failed switches, bad firewall changes, congestion so heavy that packets are effectively lost, cut submarine cables (the 2008 Mediterranean cuts disrupted connectivity for tens of millions of people), and cloud provider incidents.
 
-**Types of Partitions:**
-- **Complete:** No communication between partitions
-- **Partial:** Some paths work, others don't
-- **Asymmetric:** A can reach B, but B cannot reach A
+A system must decide in advance what each side does:
 
-**Real-World Causes:**
-- Switch or router failure
-- Misconfigured firewall rules
-- Network congestion causing massive packet loss
-- Submarine cable damage (2008 Mediterranean cable cut affected millions)
-- Cloud provider issues (AWS us-east-1 has had multiple network partitions)
+| Strategy | During the partition | Used by |
+|---|---|---|
+| Majority quorum | The side with a majority (A, B, C: 3 of 5) keeps accepting writes; the minority rejects writes and may serve stale reads | ZooKeeper, etcd, Consul |
+| Accept writes everywhere | Both sides keep writing; conflicts are merged when the link returns, by last-write-wins, version vectors or CRDTs | Cassandra, DynamoDB, CouchDB |
+| Fixed primary | Only the primary's side accepts writes; the others become read-only | MySQL replication, Redis Sentinel |
 
-**Handling Strategies:**
+The first choice gives up availability on the minority side to stay consistent. The second gives up consistency to stay available. The third is the simplest to reason about, but writes depend on one location. The [CAP theorem](/blogs/distributed-systems/data/06-cap-theorem) post goes into this trade-off.
 
-**Strategy 1: Majority Quorum (CP Systems)**
-Only the partition containing a majority of nodes continues accepting writes. Minority partitions become read-only or unavailable.
+## DNS
 
-```
-5-node cluster during partition:
-[A B C] | [D E]
-  3/5   |  2/5
+DNS turns names into addresses, and inside most systems it's also the first layer of service discovery.
 
-A,B,C have majority → continue accepting writes
-D,E have minority → reject writes, may serve stale reads
+![Sequence diagram: the browser asks its resolver, which asks a root server, then the .com server, then example.com's server, gets the address with a 60 second TTL, and caches it](/diagrams/network-fundamentals/dns-resolution.svg)
 
-Used by: ZooKeeper, etcd, Consul
-```
+DNS can do more than map one name to one address:
 
-**Strategy 2: Accept All Writes (AP Systems)**
-Both partitions accept writes. When the partition heals, conflicts are resolved through merge strategies (last-write-wins, vector clocks, CRDTs).
+- **Simple load spreading:** return several A records and let clients pick one.
+- **Failover:** health-checked DNS stops returning addresses that fail their checks.
+- **Geographic routing:** answer European clients with the Frankfurt address and Asian clients with the Tokyo one.
 
-```
-[A B C] | [D E]
-  ✓     |   ✓
-writes  | writes
+But clients don't always follow the rules. Some cache past the TTL: older JVMs cached successful lookups forever unless configured otherwise, and browsers and operating systems keep their own caches. Even with a 60-second TTL, some traffic keeps going to the old address for minutes. Use DNS for coarse routing; use load balancers or a service mesh when failover has to happen in seconds.
 
-When healed: merge changes, resolve conflicts
+## TLS and mutual TLS
 
-Used by: Cassandra, DynamoDB, CouchDB
-```
+TLS encrypts traffic and proves the server's identity with a certificate. TLS 1.3 improved on 1.2 in ways that matter for latency and safety: one round trip instead of two, zero round trips when resuming a session, weak ciphers removed, and forward secrecy required.
 
-**Strategy 3: Designated Primary**
-Pre-assign one region as primary. During partition, only primary accepts writes; others become read-only.
+**Mutual TLS** adds a client certificate. The server sends a certificate request during the handshake, and the client proves its identity in return. Between services, this means:
 
-```
-[Primary A B] | [Secondary C D]
-     ✓        |       ✗
-   writes     |   read-only
+- identity comes from a verified certificate, not from an IP address that can change or be spoofed;
+- traffic is encrypted even inside "trusted" networks;
+- authorisation rules can say "only the order service may call payments" and actually enforce it.
 
-Simple but primary is single point of write availability
+Certificate management is the hard part. Service meshes such as Istio and Linkerd issue short-lived certificates to each service and rotate them automatically, which is why mutual TLS is usually rolled out with a mesh. See [TLS and mTLS explained](/blogs/networking/secure-transport/tls-mtls-securing-internet-communication).
 
-Used by: MySQL replication, Redis Sentinel
-```
+## Linux settings worth knowing
 
-### DNS: Service Discovery Foundation
+Linux defaults suit general-purpose machines. Servers handling many connections or fast long-distance links usually need some changes:
 
-DNS (Domain Name System) translates human-readable names to IP addresses. In distributed systems, DNS is often the foundation of service discovery.
-
-```
-DNS Resolution for api.example.com:
-
-Browser                    Resolver                    Root DNS         TLD DNS        Auth DNS
-   │                          │                           │                │               │
-   │  "api.example.com?"      │                           │                │               │
-   │ ────────────────────────►│                           │                │               │
-   │                          │  "Where's .com?"          │                │               │
-   │                          │ ─────────────────────────►│                │               │
-   │                          │  "Ask a.gtld-servers.net" │                │               │
-   │                          │ ◄─────────────────────────│                │               │
-   │                          │                           │                │               │
-   │                          │  "Where's example.com?"   │                │               │
-   │                          │ ──────────────────────────────────────────►│               │
-   │                          │  "Ask ns1.example.com"    │                │               │
-   │                          │ ◄──────────────────────────────────────────│               │
-   │                          │                           │                │               │
-   │                          │  "Where's api.example.com?"                │               │
-   │                          │ ─────────────────────────────────────────────────────────►│
-   │                          │  "192.0.2.1"              │                │               │
-   │                          │ ◄─────────────────────────────────────────────────────────│
-   │  "192.0.2.1"             │                           │                │               │
-   │ ◄────────────────────────│                           │                │               │
-```
-
-**DNS for Load Balancing:** Return multiple A records; clients pick one:
-```
-api.example.com → 192.0.2.1, 192.0.2.2, 192.0.2.3
-```
-
-**DNS for Failover:** Health-checked DNS returns only healthy endpoints.
-
-**DNS for Geo-Routing:** Return different IPs based on client location:
-```
-Client in Europe: api.example.com → 203.0.113.1 (Frankfurt)
-Client in Asia:   api.example.com → 198.51.100.1 (Tokyo)
-```
-
-**DNS Caveats:**
-- **TTL Compliance:** Clients are supposed to honor the Time-To-Live, but many don't. Java's JVM caches DNS forever by default unless configured otherwise. Browsers have their own caching logic.
-- **Propagation Delay:** DNS changes take time to propagate. Even with a 60-second TTL, some clients won't see changes for minutes or hours.
-- **Not for Rapid Failover:** DNS isn't designed for sub-second failover. Use load balancers for that.
-
-### TLS and mTLS: Securing Communication
-
-TLS (Transport Layer Security) encrypts communication and authenticates servers. mTLS (mutual TLS) adds client authentication.
-
-**TLS 1.3 Handshake:**
-
-```
-Client                                        Server
-   │                                             │
-   │  ClientHello + KeyShare                     │
-   │  (supported ciphers, key material)          │
-   │ ───────────────────────────────────────────►│
-   │                                             │
-   │  ServerHello + KeyShare                     │
-   │  Certificate (server's identity)            │
-   │  CertificateVerify (signature)              │
-   │  Finished                                   │
-   │ ◄───────────────────────────────────────────│
-   │                                             │
-   │  Finished                                   │
-   │ ───────────────────────────────────────────►│
-   │                                             │
-   │  ════════ Encrypted Communication ══════════│
-```
-
-TLS 1.3 improvements over TLS 1.2:
-- 1-RTT handshake (vs 2-RTT)
-- 0-RTT resumption for repeat connections
-- Removed weak ciphers
-- Forward secrecy required
-
-**mTLS for Service-to-Service:**
-
-In mTLS, both sides present certificates:
-
-```
-Service A                                     Service B
-   │                                             │
-   │  ClientHello                                │
-   │ ───────────────────────────────────────────►│
-   │                                             │
-   │  ServerHello + ServerCertificate            │
-   │  CertificateRequest                         │
-   │ ◄───────────────────────────────────────────│
-   │                                             │
-   │  ClientCertificate                          │
-   │  (A proves its identity to B)               │
-   │ ───────────────────────────────────────────►│
-   │                                             │
-   │  ════════ Both sides authenticated ══════════│
-```
-
-**Why mTLS for Microservices:**
-- **Zero Trust:** Don't assume internal network is safe
-- **Identity:** Services prove who they are, not just what IP they have
-- **Encryption:** Even internal traffic is encrypted
-- **Authorization:** Based on verified service identity, not IP
-
-Service meshes like Istio and Linkerd automate mTLS certificate management, issuing short-lived certificates and rotating them automatically.
-
-### Linux Network Tuning
-
-Default Linux network settings are designed for general-purpose computing. High-performance distributed systems often need tuning.
-
-**Connection Handling:**
 ```bash
-# Maximum connections waiting to be accepted
+# Accept queue and half-open connections during the handshake
 net.core.somaxconn = 65535
-
-# SYN backlog (incomplete connections during handshake)
 net.ipv4.tcp_max_syn_backlog = 65535
+net.ipv4.tcp_syncookies = 1            # survive SYN floods
 
-# Enable SYN cookies (DDoS protection)
-net.ipv4.tcp_syncookies = 1
-```
-
-**Buffer Sizes (for high-bandwidth links):**
-```bash
-# Maximum socket receive/send buffer
+# Socket buffers for high bandwidth-delay paths (min, default, max)
 net.core.rmem_max = 16777216
 net.core.wmem_max = 16777216
-
-# Default socket receive/send buffer
-net.core.rmem_default = 1048576
-net.core.wmem_default = 1048576
-
-# TCP-specific buffers (min, default, max)
 net.ipv4.tcp_rmem = 4096 1048576 16777216
 net.ipv4.tcp_wmem = 4096 1048576 16777216
-```
 
-**TIME_WAIT Handling:**
-```bash
-# Reuse TIME_WAIT sockets for new connections
+# TIME_WAIT
 net.ipv4.tcp_tw_reuse = 1
-
-# Maximum TIME_WAIT sockets (prevent memory exhaustion)
 net.ipv4.tcp_max_tw_buckets = 1440000
-```
 
-**Keepalive (detecting dead connections):**
-```bash
-# Start keepalive probes after 600s idle
+# Detect dead peers: probe after 10 minutes idle, every 60 s, give up after 3
 net.ipv4.tcp_keepalive_time = 600
-
-# Send probes every 60s
 net.ipv4.tcp_keepalive_intvl = 60
-
-# Drop connection after 3 failed probes
 net.ipv4.tcp_keepalive_probes = 3
 ```
 
----
+Change these one at a time and measure. Larger buffers multiply across connections: 16 MB × 10,000 connections is a lot of memory for a gain that only appears on high bandwidth-delay paths.
 
-## Architecture
+## Putting it together
 
-Let me show how these network concepts come together in a real microservices architecture:
+This is how those choices look in one request path:
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                    NETWORK-AWARE MICROSERVICES ARCHITECTURE                   │
-├─────────────────────────────────────────────────────────────────────────────┤
-│                                                                               │
-│  INTERNET                                                                     │
-│      │                                                                        │
-│      ▼                                                                        │
-│  ┌────────────────────────────────────────────────────────────────────────┐ │
-│  │  EDGE LAYER                                                             │ │
-│  │  • CDN (Cloudflare): TLS termination, DDoS protection, caching         │ │
-│  │  • Protocol: HTTP/3 (QUIC) for browsers, HTTP/2 fallback               │ │
-│  │  • Global anycast: user → nearest PoP                                  │ │
-│  └───────────────────────────────┬────────────────────────────────────────┘ │
-│                                  │ HTTPS (TLS 1.3)                          │
-│                                  ▼                                           │
-│  ┌────────────────────────────────────────────────────────────────────────┐ │
-│  │  LOAD BALANCER (AWS NLB/ALB)                                            │ │
-│  │  • Connection draining on deploy                                        │ │
-│  │  • Health checks every 10s                                              │ │
-│  │  • Least-connections routing                                            │ │
-│  │  • Cross-zone load balancing                                            │ │
-│  └───────────────────────────────┬────────────────────────────────────────┘ │
-│                                  │                                           │
-│                                  ▼                                           │
-│  ┌────────────────────────────────────────────────────────────────────────┐ │
-│  │  API GATEWAY (Envoy / Kong)                                             │ │
-│  │  • Protocol: HTTP/2 (connection pooling to backends)                    │ │
-│  │  • Connection pool: 100 connections per backend                         │ │
-│  │  • Timeout: 30s gateway timeout                                         │ │
-│  │  • Rate limiting: 1000 req/s per API key                               │ │
-│  └───────────────────────────────┬────────────────────────────────────────┘ │
-│                                  │                                           │
-│      ┌───────────────────────────┼───────────────────────────┐              │
-│      │                           │                           │              │
-│      ▼                           ▼                           ▼              │
-│  ┌──────────┐             ┌──────────┐              ┌──────────┐           │
-│  │ User Svc │◄──gRPC─────►│Order Svc │◄───gRPC────►│Payment   │           │
-│  │          │             │          │              │ Svc      │           │
-│  │ Pool: 50 │             │ Pool: 50 │              │ Pool: 20 │           │
-│  │ Timeout: │             │ Timeout: │              │ Timeout: │           │
-│  │  5s      │             │  10s     │              │  30s     │           │
-│  └────┬─────┘             └────┬─────┘              └────┬─────┘           │
-│       │                        │                         │                  │
-│       │ TCP connection pool    │                         │                  │
-│       │ to database            │                         │                  │
-│       ▼                        ▼                         ▼                  │
-│  ┌──────────┐             ┌──────────┐              ┌──────────┐           │
-│  │PostgreSQL│             │PostgreSQL│              │  Stripe  │           │
-│  │ Primary  │             │ Primary  │              │   API    │           │
-│  │ + 2      │             │ + 2      │              │          │           │
-│  │ Replicas │             │ Replicas │              │(External)│           │
-│  └──────────┘             └──────────┘              └──────────┘           │
-│                                                                               │
-│  INTERNAL NETWORK DETAILS:                                                    │
-│  • All internal: mTLS (mutual TLS)                                           │
-│  • Service discovery: Kubernetes DNS (service.namespace.svc.cluster.local)   │
-│  • Protocol: gRPC (HTTP/2 + Protobuf)                                        │
-│  • Circuit breaker: 50% errors in 10s → open for 30s                        │
-│  • Retry policy: 3 retries, exponential backoff, 100ms-1s                   │
-│                                                                               │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
+![Flowchart: the browser uses HTTP/3 to a CDN, which keeps pooled TLS connections to the load balancer; the gateway pools HTTP/2 connections; the order service calls the user and payment services over gRPC with different deadlines; each service pools database connections; payments call Stripe over HTTPS](/diagrams/network-fundamentals/request-path.svg)
 
-**Connection Flow: User loads order history.**
+Inside, every call uses mutual TLS, services find each other through Kubernetes DNS (`orders.shop.svc.cluster.local`), circuits open at 50% errors over 10 seconds and stay open for 30, and retries go up to three times with exponential backoff between 100 ms and 1 s.
 
-1. **Browser → CDN (HTTP/3 QUIC):** User's browser connects to nearest CDN PoP using HTTP/3. If browser doesn't support HTTP/3, falls back to HTTP/2. QUIC's 0-RTT resumption means repeat visits establish connection instantly.
+A user loading their order history:
 
-2. **CDN → Load Balancer (HTTPS):** CDN forwards to origin over persistent TLS 1.3 connection. CDN maintains a pool of connections to avoid handshake latency for each request.
+1. **Browser to CDN** over HTTP/3, falling back to HTTP/2. A returning visitor resumes with zero round trips.
+2. **CDN to load balancer** over long-lived TLS 1.3 connections the CDN keeps open, so no handshake per request.
+3. **Load balancer to gateway** over HTTP/2, picking the instance with the fewest active connections.
+4. **Gateway to order service** over gRPC, on one of 100 pooled connections, with a 10-second deadline.
+5. **Order service to user service** over gRPC with a 5-second deadline, to add customer details. If the user service is slow, the order service returns the orders without them.
+6. **Each service to its database** through a pool of 20 to 50 connections.
 
-3. **Load Balancer → API Gateway (HTTP/2):** Load balancer picks an API Gateway instance based on least connections. Connection is reused across requests.
+And when things fail:
 
-4. **API Gateway → Order Service (gRPC):** Gateway maintains a pool of 100 gRPC connections to Order Service. Request uses existing connection (no handshake). Timeout set to 10 seconds.
+- **The user service is down.** Its circuit opens after half the calls in 10 seconds fail, and the order service returns orders without the customer details, flagged as partial.
+- **A database primary is unreachable.** The connection attempt fails fast instead of hanging, and the caller retries on another instance or reports the error.
+- **The network is congested.** TCP backs off, requests slow down, and some hit their deadlines and return clear timeout errors rather than hanging.
 
-5. **Order Service → User Service (gRPC):** Order Service needs user details to enrich the order data. Calls User Service over gRPC. Pool of 50 connections. Timeout 5 seconds. If User Service is slow, Order Service might proceed with partial data.
+## The trade-offs
 
-6. **Services → Databases (TCP):** Each service maintains a connection pool to its database. Pool size 20-50 connections. Connections are persistent and reused.
+| Choice | What you gain | What it costs |
+|---|---|---|
+| Connection pooling | No handshake or slow start per request | Leaks, pool exhaustion under bursts, stale connections to dead servers; sizing needs measuring |
+| HTTP/2 | Many requests on one connection | One lost packet stalls every stream |
+| HTTP/3 | Independent streams, faster setup, survives IP changes | UDP is blocked on some networks; younger tooling |
+| gRPC | Speed, types, streaming, deadlines | Browsers need a proxy; harder to inspect |
+| Mutual TLS everywhere | Encryption and real service identity | Certificate issuance and rotation to run |
+| Short timeouts | Fail fast, free resources | Spurious failures if set below real latency; measure p99 first |
+| Large socket buffers | Full speed on long, fast links | Memory across thousands of connections |
 
-**Failure Handling:**
+## Key takeaways
 
-- **User Service down:** Circuit breaker opens after 50% failures in 10s. Order Service returns order data without user enrichment. Returns partial result with warning.
+- A new connection costs one round trip for TCP and another for TLS 1.3, plus several more of slow start. Pool connections and keep them alive.
+- Throughput on long paths is limited by the window: you need bandwidth × round-trip time in flight.
+- High connection churn fills TIME_WAIT and can exhaust source ports. Pooling fixes it; `tcp_tw_recycle` does not.
+- HTTP/2 removes request-level blocking but keeps TCP's packet-level blocking. HTTP/3 removes both and survives network changes.
+- gRPC suits service-to-service calls; REST suits public and browser APIs.
+- Decide before a partition happens whether the minority side stops writing, keeps writing and merges later, or defers to a fixed primary.
+- DNS is fine for coarse routing and too slow for fast failover.
+- Encrypt everything, use mutual TLS between services, and let a mesh handle certificates.
+- Measure real network behaviour before tuning anything.
 
-- **Database partition:** If primary is unreachable, connection fails immediately (no long timeout). Service returns error to caller. Caller can retry to a different instance.
+## Questions to think about
 
-- **Network congestion:** TCP congestion control kicks in, reducing throughput. Requests take longer. Eventually, requests timeout. Client gets clear timeout error.
-
----
-
-## Tradeoffs
-
-Every network optimization involves tradeoffs.
-
-**Connection Pooling: Complexity vs Efficiency**
-
-Connection pooling eliminates handshake latency but requires careful management. Pools can leak connections if errors aren't handled properly. Pools can exhaust if concurrency exceeds pool size, causing requests to wait. Pools must handle unhealthy connections (what if a connection is open but the server behind it has crashed?). The pool size must be tuned too small and requests queue, too large and you waste resources.
-
-**HTTP/2 Multiplexing: Simplicity vs Head-of-Line Blocking Risk**
-
-HTTP/2's single connection is simpler to manage than HTTP/1.1's multiple connections. But on lossy networks, packet loss stalls all streams. For high-reliability needs on unreliable networks, you might want multiple HTTP/2 connections or HTTP/3.
-
-**gRPC: Performance vs Debuggability**
-
-gRPC's binary protocol is efficient but hard to inspect. You can't curl a gRPC endpoint. You need special tools to decode Protobuf. For public APIs where developers need to debug easily, REST is often better despite the performance cost.
-
-**Aggressive Timeouts: Fast Failure vs False Positives**
-
-Short timeouts (100ms) prevent slow services from blocking callers. But if legitimate requests occasionally take 150ms, you'll have spurious failures. You must measure actual latency distributions before setting timeouts.
-
-**TLS Everywhere: Security vs Latency**
-
-TLS adds handshake latency (1-2 RTT) and CPU cost (encryption). For internal services, some argue plain TCP is fine since the network is "trusted." But network trust is increasingly considered outdated. The security benefit usually outweighs the cost, especially with TLS 1.3's reduced overhead.
-
-| Choice | Benefit | Cost |
-|--------|---------|------|
-| Connection pooling | No handshake latency | Pool management complexity |
-| HTTP/2 | Multiplexing, fewer connections | TCP head-of-line blocking |
-| HTTP/3 (QUIC) | Stream independence, faster setup | Less mature, UDP blocking |
-| gRPC | Performance, streaming | Browser incompatibility, debugging |
-| mTLS | Identity, encryption | Certificate management |
-| Short timeouts | Fast failure detection | False positive failures |
-| Large buffers | High throughput on fat pipes | Memory usage |
-
----
-
-## Summary
-
-We started with a microservices architecture that looked good on paper but failed in production because we didn't understand network behavior. Every arrow between boxes on our architecture diagram represented complex network interactions: TCP handshakes, TLS negotiations, congestion control, potential packet loss, and latency variability. By treating the network as a simple pipe, we were blind to the failure modes that brought down our system.
-
-The network stack has layers that matter for distributed systems. TCP provides reliability through acknowledgments and retransmissions but adds latency through the three-way handshake and slow start. TCP's flow control and congestion control adapt to receiver and network capacity but can limit throughput on high-latency links. TIME_WAIT state prevents packet confusion but can exhaust ports at high connection rates.
-
-HTTP evolved to address real problems. HTTP/1.1's head-of-line blocking forced browsers to open multiple connections. HTTP/2 multiplexes streams on a single connection but inherits TCP's head-of-line blocking. HTTP/3 runs on QUIC over UDP, providing stream independence and faster connection establishment.
-
-gRPC combines HTTP/2 with Protocol Buffers for efficient, type-safe service-to-service communication. It excels for internal services but isn't suitable for browser-facing APIs.
-
-Network partitions are inevitable at scale. Systems must choose how to handle them: majority quorum sacrifices availability for consistency, accept-all-writes sacrifices consistency for availability, designated primary keeps it simple at the cost of single-region write availability.
-
-TLS secures communication and should be used everywhere. mTLS adds client authentication, enabling identity-based security for service-to-service calls. Service meshes automate mTLS deployment.
-
-Linux network tuning optimizes for high-performance workloads: larger socket buffers for high-bandwidth links, connection handling parameters for high connection rates, TIME_WAIT settings for high churn.
-
-**Key Takeaways:**
-
-- TCP's three-way handshake adds 1.5 RTT latency connection pooling eliminates this for persistent connections
-- TCP congestion control limits throughput on new connections connection reuse maintains ramp-up state
-- HTTP/2 multiplexes streams but TCP packet loss stalls everything HTTP/3 provides stream independence
-- gRPC (HTTP/2 + Protobuf) is ideal for internal services but not for browser clients
-- Network partitions require explicit handling: choose CP (quorum), AP (accept writes), or primary-based
-- TLS everywhere; mTLS for service-to-service authentication
-- Tune Linux network parameters for your workload: buffers, backlogs, TIME_WAIT
-- Measure actual network behavior; don't assume based on theory
-
----
-
-## Questions to Think About
-
-**1. Your gRPC service has a 100-connection pool to a backend. You observe that during traffic spikes, requests wait for available connections. Increasing the pool size doesn't help. What might be happening, and how would you investigate?**
-
-This explores connection pool saturation, but the twist that increasing pool size doesn't help suggests the bottleneck might be elsewhere perhaps the backend can't handle more concurrent requests, or there's a network limit. Investigating requires understanding whether the pool is actually exhausted or if requests are slow for other reasons.
-
-**2. Your HTTP/2 service shows high latency variance p50 is 20ms but p99 is 500ms. The backend service has consistent 15ms response time. What network factors could explain the variance?**
-
-This prompts thinking about packet loss causing retransmission delays, TCP slow start on fresh connections, TLS handshake on new connections, or kernel scheduling delays. Understanding where variance comes from is crucial for optimization.
-
-**3. You're choosing between HTTP/2 and HTTP/3 for a mobile app with global users. Users frequently switch between WiFi and cellular. What factors would influence your decision?**
-
-This tests understanding of QUIC's connection migration capability (survives network changes), HTTP/2's TCP connection breakage on IP change, and the relative maturity of HTTP/3 support. Real-world factors like firewall UDP blocking also matter.
-
-**4. Your service-to-service call has a 5-second timeout. During an incident, you see that calls are taking 4.9 seconds before returning success. Is this a problem, and how might it escalate?**
-
-This explores timeout margins and cascading delays. If every call in a chain uses nearly its full timeout, the overall request time becomes the sum of timeouts. A slowdown in one service can cause the entire call chain to timeout.
-
-**5. After deploying a new service version, your database connection pool reports many broken connections. What happened, and how would you prevent this in the future?**
-
-This is about connection draining during deployments. When you restart a service, in-flight requests are aborted, and connection pools detect broken connections. Solutions include graceful shutdown, connection validation, and load balancer connection draining.
-
-**6. You're designing a system where Region A must remain operational if Region B goes down, and vice versa. Your current design has a single globally-consistent database. What changes are needed?**
-
-This requires reasoning about network partitions between regions. A single consistent database can't be writable in both regions during partition. The solution requires either accepting eventual consistency or pre-designating one region as primary for writes.
-
-**7. Your team proposes increasing TCP socket buffer sizes from 64KB to 16MB to improve throughput. What could go wrong, and what would you measure before making this change?**
-
-This tests understanding of memory usage tradeoffs (16MB × thousands of connections = significant memory), whether the bottleneck is actually buffer-related (only matters for high-BDP paths), and the importance of measuring before optimizing.
-
-**8. A service uses DNS for discovery with a 60-second TTL. After a failover, it takes 5 minutes for traffic to fully shift. What's happening?**
-
-This explores DNS caching beyond TTL (JVM caches forever by default, some applications ignore TTL), recursive resolver behavior, and why DNS isn't suitable for rapid failover. Solutions include shorter TTLs, health-checked DNS, or switching to service mesh discovery.
-
-**9. Your mTLS deployment uses certificates with 1-year validity. A security audit recommends 24-hour certificates. What operational challenges does this create?**
-
-Short-lived certificates require automated renewal. If renewal fails, services lose identity and can't communicate. This requires robust certificate infrastructure, monitoring, and graceful handling of renewal failures. The tradeoff is between blast radius of a compromised certificate and operational complexity.
-
-**10. You observe that your service has 100,000 sockets in TIME_WAIT state, using 400MB of kernel memory. Your team proposes setting tcp_tw_recycle=1 to fix this. Why is this dangerous, and what alternatives would you suggest?**
-
-tcp_tw_recycle is dangerous because it uses timestamps for TIME_WAIT recycling, which breaks for clients behind NAT (which share source IPs but have different timestamps). It was removed from Linux 4.12. Better solutions: connection pooling, server-side close, tcp_tw_reuse (safer), or more source IPs.
+1. **A gRPC client has a 100-connection pool. Under load, requests wait for a connection, and a bigger pool doesn't help. Why?** Check whether the pool is really exhausted or the calls are just slow: the backend may be saturated, so more connections only add queueing there.
+2. **p50 is 20 ms but p99 is 500 ms, while the backend always takes 15 ms. Where does the variance come from?** Retransmissions after packet loss, slow start on new connections, TLS on new connections, and the kernel's scheduling under load.
+3. **A mobile app with global users switches between Wi-Fi and mobile data all day. HTTP/2 or HTTP/3?** Connection migration, the cost of reconnecting, and what happens on networks that block UDP.
+4. **Calls with a 5-second timeout succeed after 4.9 seconds during an incident. Is that a problem?** Each hop uses nearly its whole budget, so a chain of them adds up to a user-facing timeout. This is what deadline propagation prevents.
+5. **After a deploy, the database pool reports many broken connections. What happened?** Connections were cut without draining. Graceful shutdown, connection validation and load balancer draining prevent it.
+6. **Each region must keep working if the other goes down, but there's one globally consistent database. What has to change?** One database can't take writes on both sides of a partition. Choose a primary region for writes, or accept eventual consistency.
+7. **Someone proposes raising socket buffers from 64 KB to 16 MB. What could go wrong?** Memory multiplied by thousands of connections, for a gain that only appears on high bandwidth-delay paths. Measure first.
+8. **DNS has a 60-second TTL, but after a failover, traffic takes 5 minutes to move. Why?** Clients and resolvers caching past the TTL. Use health-checked endpoints or mesh-based discovery for fast failover.
+9. **An audit asks for 24-hour certificates instead of 1-year ones. What's hard about that?** Renewal must be automatic and monitored, because a failed renewal cuts a service off. The gain is a much smaller window for a stolen certificate.
+10. **100,000 sockets in TIME_WAIT use 400 MB, and someone suggests `tcp_tw_recycle`. Why not, and what instead?** It breaks clients behind NAT and no longer exists in current kernels. Pool connections, close from the server side, or enable `tcp_tw_reuse`.
