@@ -1,16 +1,17 @@
 - id: start-here
   title: Start here
   lessons:
-    - solid-principles
-- id: first-designs
-  title: First designs
-  lessons:
-    - parking-lot
+    - how-an-lld-interview-runs
 - id: principles
   title: Principles
   lessons:
+    - solid-principles
     - solid-principles-complete-guide
     - kiss-principle-complete-guide
     - dry-principle-complete-guide
     - yagni-principle-complete-guide
     - oop-principles-complete-guide
+- id: designs
+  title: Designs
+  lessons:
+    - parking-lot
