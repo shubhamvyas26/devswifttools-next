@@ -6,6 +6,7 @@ import { Footer } from "@/components/common/Footer";
 import { PageHead, PageFrame } from "@/components/common/PageHead";
 import TopicMap from "@/components/blog/TopicMap";
 import { label, topicStops } from "@/lib/blog-labels";
+import { useRead } from "@/components/blog/useRead";
 
 interface BlogPost {
   slug: string;
@@ -30,7 +31,7 @@ const formatName = label;
 const countIn = (cats: Record<string, BlogPost[]>) => Object.values(cats).reduce((a, p) => a + p.length, 0);
 const anchor = (topic: string) => `topic-${topic.replace(/[^\w-]/g, "-")}`;
 
-function Category({ topic, category, posts }: { topic: string; category: string; posts: BlogPost[] }) {
+function Category({ topic, category, posts, read }: { topic: string; category: string; posts: BlogPost[]; read: Record<string, number> }) {
   const [all, setAll] = useState(false);
   const shown = all ? posts : posts.slice(0, 6);
   return (
@@ -44,7 +45,7 @@ function Category({ topic, category, posts }: { topic: string; category: string;
             <Link href={`/blogs/${topic}/${category}/${post.slug}`}>
               <h3>{post.title}</h3>
               {post.description && <p className="clamp2">{post.description}</p>}
-              {post.readtime && <span className="meta-line">{post.readtime.replace(/\s*min.*$/i, "")} min read</span>}
+              {post.readtime && <span className="meta-line">{post.readtime.replace(/\s*min.*$/i, "")} min read{read[`/blogs/${topic}/${category}/${post.slug}`] && <span className="hub-read"> · ✓ Read</span>}</span>}
             </Link>
           </li>
         ))}
@@ -63,6 +64,7 @@ export default function BlogsClient({ initialBlogs }: { initialBlogs: BlogStruct
   const [selectedTopic, setSelectedTopic] = useState<string | null>(null);
 
   const blogs = initialBlogs;
+  const read = useRead();
   const topics = Object.keys(blogs);
   const total = topics.reduce((a, t) => a + countIn(blogs[t]), 0);
 
@@ -91,7 +93,7 @@ export default function BlogsClient({ initialBlogs }: { initialBlogs: BlogStruct
           title="Knowledge Hub"
           claim="Engineering articles on Go, Node.js, distributed systems, databases and system design, written to be read end to end."
         />
-        <TopicMap stops={topicStops(blogs)} />
+        <TopicMap stops={topicStops(blogs)} blogs={blogs} read={read} />
 
         <div className="q-search">
           <label className="sr" htmlFor="hub-q">Search articles</label>
@@ -124,7 +126,7 @@ export default function BlogsClient({ initialBlogs }: { initialBlogs: BlogStruct
                 <small>{countIn(categories)} articles</small>
               </div>
               {Object.entries(categories).map(([category, posts]) => (
-                <Category key={category} topic={topic} category={category} posts={posts} />
+                <Category key={category} topic={topic} category={category} posts={posts} read={read} />
               ))}
             </section>
           ))

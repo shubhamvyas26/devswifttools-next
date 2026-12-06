@@ -18,7 +18,7 @@
     "prep:trace": "node --experimental-strip-types scripts/prep/trace.ts",
     "prep:verify": "node --experimental-strip-types scripts/prep/verify.ts",
     "prep:diagrams": "node --experimental-strip-types scripts/prep/diagrams.ts",
-    "blog:test": "node --experimental-strip-types src/lib/blog-labels.check.ts && node scripts/blog-lint.check.mjs"
+    "blog:test": "node --experimental-strip-types src/lib/blog-labels.check.ts && node --experimental-strip-types src/lib/blog-nav.check.ts && node scripts/blog-lint.check.mjs"
   },
   "dependencies": {
     "@cantoo/pdf-lib": "^2.11.1",

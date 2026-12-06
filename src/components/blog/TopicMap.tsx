@@ -2,12 +2,14 @@
 import Link from 'next/link';
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { TopicStop } from '@/lib/blog-labels';
+import type { BlogStructure } from '@/lib/blog-utils';
+import { readCount } from '@/lib/blog-nav';
 
 type Pt = { x: number; y: number };
 // Same S-curve as the prep path (src/components/prep/Path.tsx), without progress or avatar.
 const seg = (a: Pt, b: Pt) => [a, { x: a.x, y: b.y }, { x: b.x, y: a.y }, b];
 
-export default function TopicMap({ stops }: { stops: TopicStop[] }) {
+export default function TopicMap({ stops, blogs, read }: { stops: TopicStop[]; blogs: BlogStructure; read: Record<string, number> }) {
   const box = useRef<HTMLDivElement>(null);
   const [pts, setPts] = useState<Pt[]>([]);
 
@@ -46,7 +48,7 @@ export default function TopicMap({ stops }: { stops: TopicStop[] }) {
               <span className="stop-node" aria-hidden="true">{i + 1}</span>
               <div className="stop-body">
                 <h3><Link href={`/blogs#topic-${s.id.replace(/[^\w-]/g, "-")}`}>{s.title}</Link></h3>
-                <span className="stop-state">{s.count} {s.count === 1 ? 'article' : 'articles'}</span>
+                <span className="stop-state">{s.count} {s.count === 1 ? 'article' : 'articles'}{(() => { const n = readCount(blogs[s.id], s.id, read); return n ? ` · ${n} read` : ''; })()}</span>
                 <p className="stop-cats">{s.categories.map((c) => c.title).join(' · ')}</p>
               </div>
             </li>
