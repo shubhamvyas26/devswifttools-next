@@ -51,7 +51,7 @@ Token budget is tight: spend model effort only where a script can't do the job.
 - `scripts/blog-lint.mjs`: auto-fix emoji in headings and frontmatter normalisation;
   report per post: banned-phrase hits, ASCII-diagram count, missing alt text.
   Output a ranked list → that list is the rewrite queue.
-- Diagrams: one style. 136 Mermaid sources already exist in `data/diagrams/**/*.mmd`
+- Diagrams: one style. 136 Mermaid sources already exist in `public/diagrams/**/*.mmd` (also served via `/api/diagrams` from `data/diagrams`; builder confirms which is live)
   with PNGs. Render all `.mmd` to SVG with one site theme (mermaid-cli, dev-only, run
   offline, commit SVGs); ASCII diagrams in flagged posts become new `.mmd` files.
   Mermaid is not shipped to the browser.
