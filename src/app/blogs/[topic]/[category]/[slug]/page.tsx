@@ -1,4 +1,5 @@
-import { getBlogPost, getAllBlogPaths, extractHeadings, formatName } from '@/lib/blog-utils'
+import { getBlogPost, getAllBlogPaths, extractHeadings } from '@/lib/blog-utils'
+import { label as formatName } from '@/lib/blog-labels'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { PageHead, PageFrame } from '@/components/common/PageHead'

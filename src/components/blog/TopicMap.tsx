@@ -45,7 +45,7 @@ export default function TopicMap({ stops }: { stops: TopicStop[] }) {
             <li key={s.id} className="stop" data-state="done">
               <span className="stop-node" aria-hidden="true">{i + 1}</span>
               <div className="stop-body">
-                <h3><Link href={`/blogs/${encodeURIComponent(s.id)}`}>{s.title}</Link></h3>
+                <h3><Link href={`/blogs#topic-${s.id.replace(/[^\w-]/g, "-")}`}>{s.title}</Link></h3>
                 <span className="stop-state">{s.count} {s.count === 1 ? 'article' : 'articles'}</span>
                 <p className="stop-cats">{s.categories.map((c) => c.title).join(' · ')}</p>
               </div>
