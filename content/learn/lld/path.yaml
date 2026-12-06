@@ -38,3 +38,7 @@
     - splitwise
     - elevator
     - library-management
+- id: concurrency
+  title: Concurrency in designs
+  lessons:
+    - thread-safe-designs
