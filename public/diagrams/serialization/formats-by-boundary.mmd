@@ -1,0 +1,9 @@
+flowchart TD
+    B[Browser and mobile] -->|JSON over HTTPS| GW[API gateway]
+    GW -->|Protobuf over gRPC| O[Order service]
+    O -->|Protobuf over gRPC| U[User service]
+    O -->|Avro + schema ID| K[[Kafka]]
+    K --> A[Analytics]
+    K --> N[Notifications]
+    O --> PG[(PostgreSQL: native columns, JSONB for loose data)]
+    A --> S3[(Data lake: Parquet)]
