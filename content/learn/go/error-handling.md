@@ -1,597 +1,251 @@
 ---
-title: Go Error Handling - From Basics to Production-Grade Patterns
+title: Error handling in Go
 summary: >-
-  Master Go error handling with custom errors, wrapping, sentinel errors, and
-  error inspection. Write code that fails gracefully and debugs easily.
-status: draft
+  Errors in Go are ordinary values you return, wrap and inspect. How to add
+  context without losing the cause, check what went wrong with errors.Is and
+  errors.AsType, and where panic still belongs.
+status: published
 updated: '2026-12-06'
-level: intermediate
+level: beginner
 ---
 
-# Go Error Handling - From Basics to Production-Grade Patterns
+# Error handling in Go
 
----
+A request fails in production and the log says `error: not found`. Not found where? The user, the order, the config file, a row in some table three calls deep? The error crossed four functions on its way up, and every one of them passed it along without saying what it was doing at the time.
 
-## Introduction
+Go makes failure visible: a function that can fail says so in its signature and hands you an `error`. What it can't do is make you add context. That part is on you, and it decides whether an error is a clue or a dead end.
 
-Your service returns "something went wrong" to users. You check the logs. They say "error occurred." Which error? Where? Why? You spend hours adding log statements, redeploying, and guessing.
+## Errors are values
 
-This happens when error handling is an afterthought. You catch errors, sure but you don't provide context. You don't distinguish recoverable from fatal. You don't help the next developer (or your future self) understand what went wrong.
-
-Go's explicit error handling looks verbose at first glance. Every function that can fail returns an error, and you must check it. But this explicitness is a feature, not a bug. It forces you to think about failure modes. Done right, errors become a debugging roadmap, not a mystery.
-
-**Why Go handles errors differently:**
-
-- **Explicit over implicit**: No hidden exception flows
-- **Errors are values**: Inspect, wrap, compare them
-- **Caller decides**: Each layer chooses how to handle
-- **No surprises**: You see which functions can fail
-
----
-
-## Core Concepts
-
-![Go blog diagram 1](/diagrams/go-blogs/error-handling/diagram-01.svg)
-
-### The Exception Problem
-
-Many languages use exceptions. Code throws; something catches maybe. The problem? You can't see which functions might fail by looking at signatures.
-
-```python
-# Python: Which calls might raise exceptions?
-def process_order(order):
-    user = get_user(order.user_id)    # Might throw?
-    items = validate_items(order)      # Might throw?
-    payment = charge_card(order.total) # Might throw?
-    return create_order(user, items)   # Might throw?
-```
-
-Exceptions can fly past multiple layers before someone catches them or doesn't. This implicit flow makes reasoning about failure difficult.
-
-### Go's Explicit Approach
-
-In Go, failures are explicit:
-
-```go
-// Go: Clearly shows what can fail
-func ProcessOrder(order Order) (*Result, error) {
-    user, err := GetUser(order.UserID)  // Can fail
-    if err != nil {
-        return nil, fmt.Errorf("getting user: %w", err)
-    }
-
-    items, err := ValidateItems(order)  // Can fail
-    if err != nil {
-        return nil, fmt.Errorf("validating items: %w", err)
-    }
-
-    // ... continue with handling
-}
-```
-
-Every potential failure is visible. Every failure is handled explicitly. No surprises.
-
-### The Package Delivery Analogy
-
-Think of error handling like package delivery:
-
-- When you send a package, you get tracking updates at each step
-- At each transfer point, the carrier reports status
-- If something goes wrong, you know exactly where and why
-- "Lost in transit" isn't acceptable you want specifics
-
-Go errors work the same way. Each function reports what happened. You decide how to handle it. Context accumulates as errors propagate.
-
----
-
-## Detailed Explanation: The Error Interface
-
-### The Simplest Interface
-
-Go's error type is remarkably simple:
+`error` is an interface with one method:
 
 ```go
 type error interface {
-    Error() string
+	Error() string
 }
 ```
 
-One method. Return a string describing what went wrong. Any type implementing this method can be used as an error.
-
-### Creating Basic Errors
+Anything with an `Error() string` method is an error. A function that can fail returns one as its last result, and `nil` means it worked:
 
 ```go
-// Filename: basic_errors.go
-package main
-
-import (
-    "errors"
-    "fmt"
-)
-
-func divide(a, b float64) (float64, error) {
-    if b == 0 {
-        return 0, errors.New("division by zero")
-    }
-    return a / b, nil
-}
-
-func main() {
-    result, err := divide(10, 0)
-    if err != nil {
-        fmt.Println("Error:", err)
-        return
-    }
-    fmt.Println("Result:", result)
+func parsePort(s string) (int, error) {
+	n, err := strconv.Atoi(s)
+	if err != nil {
+		return 0, fmt.Errorf("parse port %q: %w", s, err)
+	}
+	if n < 1 || n > 65535 {
+		return 0, fmt.Errorf("port %d out of range", n)
+	}
+	return n, nil
 }
 ```
 
-### The Standard Pattern
+The caller checks right away:
 
 ```go
-result, err := someFunction()
+port, err := parsePort(os.Getenv("PORT"))
 if err != nil {
-    // Handle error
-    return err  // or wrap, or log, or recover
-}
-// Use result
-```
-
-This pattern appears thousands of times in Go code. It's explicit, clear, and forces you to think about failure.
-
----
-
-## Detailed Explanation: Custom Error Types
-
-### Why Custom Errors?
-
-Basic errors are just strings. Sometimes you need structured information:
-- Error codes for API responses
-- Field names for validation errors
-- Line numbers for parsing errors
-
-### Creating Custom Errors
-
-```go
-// Filename: custom_errors.go
-package main
-
-import "fmt"
-
-// ValidationError provides field-level error details
-type ValidationError struct {
-    Field   string
-    Message string
-}
-
-func (e *ValidationError) Error() string {
-    return fmt.Sprintf("validation error on %s: %s", e.Field, e.Message)
-}
-
-// ParseError includes position information
-type ParseError struct {
-    Line   int
-    Column int
-    Reason string
-}
-
-func (e *ParseError) Error() string {
-    return fmt.Sprintf("parse error at %d:%d: %s", e.Line, e.Column, e.Reason)
-}
-
-func validateEmail(email string) error {
-    if len(email) == 0 {
-        return &ValidationError{
-            Field:   "email",
-            Message: "cannot be empty",
-        }
-    }
-    return nil
-}
-
-func main() {
-    err := validateEmail("")
-    if err != nil {
-        fmt.Println(err)
-
-        // Type assertion to access structured data
-        if ve, ok := err.(*ValidationError); ok {
-            fmt.Printf("Failed field: %s\n", ve.Field)
-        }
-    }
+	return err
 }
 ```
 
-### When to Use Custom Errors
+Yes, you will write `if err != nil` a lot. The trade is that every place your program can fail is written down where you can see it, and the failure path is ordinary code. Nothing unwinds the stack behind your back, unlike an exception you forgot could be thrown.
 
-- API consumers need machine-readable error codes
-- You need to check error types programmatically
-- Errors carry context beyond a simple message
+Two rules keep this honest. When a function returns an error, treat its other results as garbage unless its docs say otherwise. And never ignore an error by accident: if you really mean to drop one, write `_ = f.Close()` so the next reader knows it was a choice.
 
----
+## Add context as the error travels up
 
-## Detailed Explanation: Error Wrapping
+![An error from os.ReadFile, "no such file", gets wrapped by readConfig, then by loadSettings, then by initApp. errors.Is still finds os.ErrNotExist at the bottom of the chain.](/diagrams/go-blogs/error-handling/diagram-02.svg)
 
-![Go blog diagram 2](/diagrams/go-blogs/error-handling/diagram-02.svg)
-
-### Adding Context
-
-As errors propagate up the call stack, add context at each layer:
+The fix for `error: not found` is to have each layer say what it was trying to do. `fmt.Errorf` with the `%w` verb wraps the error: it builds a new message and keeps a link to the original.
 
 ```go
-// Filename: error_wrapping.go
-package main
-
-import (
-    "errors"
-    "fmt"
-    "os"
-)
-
 func readConfig(path string) ([]byte, error) {
-    data, err := os.ReadFile(path)
-    if err != nil {
-        // Wrap with context using %w
-        return nil, fmt.Errorf("reading config file: %w", err)
-    }
-    return data, nil
-}
-
-func loadSettings() error {
-    _, err := readConfig("/etc/app/config.yaml")
-    if err != nil {
-        // Add another layer of context
-        return fmt.Errorf("loading settings: %w", err)
-    }
-    return nil
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, fmt.Errorf("read config: %w", err)
+	}
+	return data, nil
 }
 
 func initApp() error {
-    if err := loadSettings(); err != nil {
-        return fmt.Errorf("initializing app: %w", err)
-    }
-    return nil
-}
-
-func main() {
-    err := initApp()
-    if err != nil {
-        fmt.Println("Error:", err)
-        // Output: Error: initializing app: loading settings: reading config file: open /etc/app/config.yaml: no such file or directory
-
-        // Can still check the original error
-        if errors.Is(err, os.ErrNotExist) {
-            fmt.Println("The config file doesn't exist")
-        }
-    }
+	if _, err := readConfig("/etc/app.yaml"); err != nil {
+		return fmt.Errorf("init app: %w", err)
+	}
+	return nil
 }
 ```
 
-### The %w Verb
+The final message reads like a path through the program:
 
-The `%w` verb in `fmt.Errorf` wraps the error, preserving the chain:
-
-```go
-// %v: Includes error message but breaks the chain
-return fmt.Errorf("failed: %v", err)  // Can't use errors.Is/As
-
-// %w: Wraps error, preserves chain
-return fmt.Errorf("failed: %w", err)  // errors.Is/As work
+```text
+init app: read config: open /etc/app.yaml: no such file or directory
 ```
 
----
+A few habits make these messages good:
 
-## Detailed Explanation: Error Inspection
+- Describe what you were doing, not that it failed. `read config: …` beats `failed to read config: …`, because every layer would otherwise add another "failed to".
+- Start lowercase and don't end with punctuation. Messages get joined with `: `, and a capital or a full stop in the middle reads badly.
+- Include the values that would help you debug it: the path, the ID, the port. Leave out secrets.
+- Don't repeat what the wrapped error already says. `os.ReadFile` already puts the path in its message.
 
-### errors.Is: Checking Error Identity
+`%v` instead of `%w` produces the same text but cuts the link to the cause. Use `%v` on purpose when the caller shouldn't depend on your internals, for example when a library doesn't want callers matching on which database driver it uses underneath.
 
-`errors.Is` checks if an error (or any error in its chain) matches a target:
+## Check what went wrong
+
+Wrapping keeps the cause, so callers can still ask about it. There are two questions: is it this particular error, and is it this kind of error?
+
+### errors.Is: is it this error?
+
+Some errors are fixed values that a package exports, often called sentinel errors: `io.EOF`, `os.ErrNotExist`, `sql.ErrNoRows`. `errors.Is` walks the whole wrapped chain looking for one:
 
 ```go
-// Filename: errors_is.go
-package main
-
-import (
-    "errors"
-    "fmt"
-    "os"
-)
-
 var ErrNotFound = errors.New("not found")
 
-func findUser(id int) error {
-    // Wrapped error
-    return fmt.Errorf("user %d: %w", id, ErrNotFound)
-}
-
-func main() {
-    err := findUser(123)
-
-    // Checks entire chain
-    if errors.Is(err, ErrNotFound) {
-        fmt.Println("User not found")
-    }
-
-    // Also works with standard library errors
-    err2 := fmt.Errorf("operation failed: %w", os.ErrPermission)
-    if errors.Is(err2, os.ErrPermission) {
-        fmt.Println("Permission denied")
-    }
-}
-```
-
-### errors.As: Extracting Error Types
-
-`errors.As` extracts a specific error type from the chain:
-
-```go
-// Filename: errors_as.go
-package main
-
-import (
-    "errors"
-    "fmt"
-)
-
-type NetworkError struct {
-    Operation string
-    Err       error
-}
-
-func (e *NetworkError) Error() string {
-    return fmt.Sprintf("network error during %s: %v", e.Operation, e.Err)
-}
-
-func (e *NetworkError) Unwrap() error {
-    return e.Err
-}
-
-func fetchData() error {
-    return &NetworkError{
-        Operation: "GET /api/users",
-        Err:       errors.New("connection refused"),
-    }
-}
-
-func main() {
-    err := fetchData()
-
-    // Extract the specific error type
-    var netErr *NetworkError
-    if errors.As(err, &netErr) {
-        fmt.Printf("Failed operation: %s\n", netErr.Operation)
-        fmt.Printf("Underlying error: %v\n", netErr.Err)
-    }
-}
-```
-
----
-
-## Detailed Explanation: Sentinel Errors
-
-### What Are Sentinel Errors?
-
-Sentinel errors are predefined error values representing specific conditions:
-
-```go
-// Filename: sentinel_errors.go
-package main
-
-import (
-    "errors"
-    "fmt"
-)
-
-// Package-level sentinel errors
-var (
-    ErrNotFound     = errors.New("not found")
-    ErrUnauthorized = errors.New("unauthorized")
-    ErrInvalidInput = errors.New("invalid input")
-)
-
-type UserRepository struct {
-    users map[int]string
-}
-
-func (r *UserRepository) Get(id int) (string, error) {
-    user, exists := r.users[id]
-    if !exists {
-        return "", ErrNotFound
-    }
-    return user, nil
-}
-
-func main() {
-    repo := &UserRepository{
-        users: map[int]string{1: "Alice", 2: "Bob"},
-    }
-
-    _, err := repo.Get(999)
-
-    switch {
-    case errors.Is(err, ErrNotFound):
-        fmt.Println("User not found - return 404")
-    case errors.Is(err, ErrUnauthorized):
-        fmt.Println("Not authorized - return 401")
-    case err != nil:
-        fmt.Println("Unknown error:", err)
-    }
-}
-```
-
-### Sentinel Error Guidelines
-
-- Use sparingly for truly common conditions
-- Name with `Err` prefix: `ErrNotFound`, `ErrTimeout`
-- Don't compare error strings; use `errors.Is`
-
----
-
-## Best Practices
-
-### The Error Handling Pyramid
-
-1. **Return early**: Check and handle errors immediately
-2. **Add context**: Wrap with relevant information
-3. **Don't log and return**: Choose one
-4. **Handle at the right level**: Not too early, not too late
-
-### Pattern: Early Return
-
-```go
-func processData(data []byte) error {
-    if len(data) == 0 {
-        return errors.New("empty data")
-    }
-
-    parsed, err := parse(data)
-    if err != nil {
-        return fmt.Errorf("parsing: %w", err)
-    }
-
-    if err := validate(parsed); err != nil {
-        return fmt.Errorf("validation: %w", err)
-    }
-
-    if err := save(parsed); err != nil {
-        return fmt.Errorf("saving: %w", err)
-    }
-
-    return nil
-}
-```
-
-### Pattern: Error Handler
-
-```go
-func handleErrors(err error) {
-    if err == nil {
-        return
-    }
-
-    var netErr *NetworkError
-    var valErr *ValidationError
-
-    switch {
-    case errors.As(err, &netErr):
-        logNetworkError(netErr)
-        scheduleRetry()
-    case errors.As(err, &valErr):
-        sendUserFeedback(valErr)
-    default:
-        logUnknownError(err)
-        alertOncall()
-    }
-}
-```
-
----
-
-![Go blog diagram 3](/diagrams/go-blogs/error-handling/diagram-03.svg)
-
-## Common Mistakes
-
-### Mistake 1: Ignoring Errors
-
-```go
-// DANGEROUS: Silently ignores error
-result, _ := someFunction()
-
-// CORRECT: Always handle
-result, err := someFunction()
-if err != nil {
-    return fmt.Errorf("calling someFunction: %w", err)
-}
-```
-
-### Mistake 2: Losing the Error Chain
-
-```go
-// BROKEN: %v doesn't preserve chain
-return fmt.Errorf("failed: %v", err)
-
-// CORRECT: %w wraps and preserves
-return fmt.Errorf("failed: %w", err)
-```
-
-### Mistake 3: Checking Error Strings
-
-```go
-// FRAGILE: Breaks on message changes
-if err.Error() == "not found" {
-    // ...
-}
-
-// ROBUST: Use sentinel or type checking
 if errors.Is(err, ErrNotFound) {
-    // ...
+	http.Error(w, "no such user", http.StatusNotFound)
+	return
 }
 ```
 
-### Mistake 4: Panicking for Expected Errors
+Never use `err == ErrNotFound` on an error that might be wrapped; it only compares the outermost layer. And never match on `err.Error()` text: messages change, and your check silently stops working.
+
+### errors.AsType: is it this kind of error?
+
+When the caller needs data from the error, such as which field failed validation, define a type:
 
 ```go
-// WRONG: Panic for business logic
-if user == nil {
-    panic("user not found")
+type ValidationError struct {
+	Field string
+	Msg   string
 }
 
-// CORRECT: Return error
-if user == nil {
-    return nil, ErrNotFound
+func (e *ValidationError) Error() string {
+	return e.Field + ": " + e.Msg
 }
 ```
 
----
+Since Go 1.26, `errors.AsType` finds the first error of that type in the chain and returns it already typed:
 
-## Summary
+```go
+if ve, ok := errors.AsType[*ValidationError](err); ok {
+	respondBadRequest(w, ve.Field, ve.Msg)
+}
+```
 
-**Key takeaways from this chapter:**
+Older code uses `errors.As`, which needs a variable to fill in:
 
-- **Errors are values**: The error interface is just one method
+```go
+var ve *ValidationError
+if errors.As(err, &ve) {
+	respondBadRequest(w, ve.Field, ve.Msg)
+}
+```
 
-- **Check errors explicitly**: The `if err != nil` pattern is intentional
+Both walk the same chain. `AsType` is shorter, can't be handed the wrong kind of pointer, and is faster. Use it on Go 1.26 or later.
 
-- **Wrap with context**: Use `%w` to preserve the error chain
+### Sentinel or type?
 
-- **Use errors.Is for matching**: Works through wrapped layers
+| Use a sentinel value | Use an error type |
+|---|---|
+| The caller only needs to know which case happened | The caller needs details: a field, a status code, a retry delay |
+| `io.EOF`, `ErrNotFound`, `ErrClosed` | `*os.PathError`, `*ValidationError`, `*net.OpError` |
+| Check with `errors.Is` | Check with `errors.AsType` |
 
-- **Use errors.As for extraction**: Get structured error data
+Both become part of your package's API the moment you export them. Callers will write code against them, so export only the errors you're willing to support for years. Everything else can be an unexported error or a plain `fmt.Errorf`.
 
-- **Sentinel errors for known conditions**: `ErrNotFound`, `ErrTimeout`
+## Wrapping errors of your own
 
-- **Don't ignore errors**: Handle or return them
+A custom error type that holds a cause should expose it with an `Unwrap` method, so `errors.Is` and `errors.AsType` can see through it:
 
----
+```go
+type QueryError struct {
+	Query string
+	Err   error
+}
 
-## Interview Questions
+func (e *QueryError) Error() string { return "query " + e.Query + ": " + e.Err.Error() }
+func (e *QueryError) Unwrap() error { return e.Err }
+```
 
-1. Why does Go use explicit error returns instead of exceptions?
+Without `Unwrap`, the chain stops at `QueryError`, and `errors.Is(err, sql.ErrNoRows)` returns false even when that's exactly what happened.
 
-2. Explain the error interface. How would you implement a custom error type?
+Watch the receiver. `QueryError` has pointer-receiver methods, so the error is `*QueryError`, and that's the type to return and to ask for. Go 1.27's `go vet` catches a related slip: passing a non-error pointer such as `&e` to a `%w` verb when `e` itself is the error.
 
-3. What's the difference between `%v` and `%w` in `fmt.Errorf`?
+## More than one error at once
 
-4. Explain `errors.Is` and `errors.As`. When would you use each?
+Sometimes several things fail together: closing three files, or validating five form fields. `errors.Join` (Go 1.20) combines them into one error:
 
-5. What is a sentinel error? When should you define one?
+```go
+var errs []error
+for _, f := range files {
+	if err := f.Close(); err != nil {
+		errs = append(errs, fmt.Errorf("close %s: %w", f.Name(), err))
+	}
+}
+return errors.Join(errs...) // nil if errs is empty
+```
 
-6. A colleague writes `result, _ := someFunc()`. What's wrong with this?
+The joined error prints each message on its own line, and `errors.Is` and `errors.AsType` search every branch. `fmt.Errorf` also accepts more than one `%w`, for a single error with two causes.
 
-7. How does error wrapping help with debugging production issues?
+A common use is a deferred close that shouldn't hide the main error:
 
-8. When should you log an error vs return it? Can you do both?
+```go
+func writeReport(path string, data []byte) (err error) {
+	f, err := os.Create(path)
+	if err != nil {
+		return err
+	}
+	defer func() { err = errors.Join(err, f.Close()) }()
 
-9. Explain the Unwrap method. When do you need to implement it?
+	_, err = f.Write(data)
+	return err
+}
+```
 
-10. How would you handle errors differently in a library vs an application?
+If `Write` and `Close` both fail, the caller sees both. If neither fails, `errors.Join(nil, nil)` is `nil`.
 
-11. What makes a good error message? What should it include?
+## Handle each error once
 
-12. When would you use panic vs returning an error?
+![At the low level, return a detailed error. In the middle, wrap it with context using %w. At the top, log the full chain once and return a user-friendly message.](/diagrams/go-blogs/error-handling/diagram-03.svg)
 
-13. How do you test error handling code?
+An error should be handled exactly once, and "handled" means you did something about it: retried, fell back to a default, logged it and gave up, or answered the user. Passing it up is not handling it.
 
-14. Describe a multi-error accumulation pattern for batch operations.
+The classic mistake is logging and returning:
 
-15. How does Go 1.20's `errors.Join` change error handling patterns?
+```go
+if err != nil {
+	log.Printf("load user: %v", err) // logged here…
+	return err                        // …and again by every caller
+}
+```
+
+One failure becomes five log lines, each with part of the story. Instead, let the low levels wrap and return, and log once at the top, in the HTTP handler, the job runner or `main`. There, `log/slog` (Go 1.21) gives you a structured line:
+
+```go
+slog.Error("request failed", "path", r.URL.Path, "err", err)
+```
+
+The top level is also where internal detail stops. Log the full chain for yourself and send the user something they can act on. A database driver's message tells an attacker more than it tells the user.
+
+## panic is for bugs
+
+`panic` stops normal execution, runs deferred calls on the way up, and crashes the program unless something recovers. It's for situations that mean the program itself is wrong:
+
+- an index out of range, or a nil map write (the runtime panics for you)
+- a "can't happen" branch that just happened
+- setup that can't continue, such as `regexp.MustCompile` on a pattern hard-coded in your source
+
+It is not for input you didn't like, a missing file or a timed-out request. Those are expected failures, and expected failures are `error` values.
+
+`recover` catches a panic, and only inside a deferred function. Servers use it at the boundary so one bad request doesn't take down the whole process. `net/http` already does this for every handler, and logs the panic and stack. Don't use `panic` and `recover` as `throw` and `catch` inside your own code: the caller can't see it in the signature, which is the very thing Go's errors exist to fix.
+
+## Questions interviewers ask
+
+- **Why does Go return errors instead of throwing exceptions?** So every failure point is visible in the code and the signature, and the error path is ordinary control flow you can read and test.
+- **What's the difference between `%w` and `%v` in `fmt.Errorf`?** Both produce the same message. `%w` keeps a link to the cause so `errors.Is` and `errors.AsType` can find it; `%v` cuts the link.
+- **When do you use `errors.Is` and when `errors.As` or `errors.AsType`?** `Is` asks "is it this value?", for sentinels. `As`/`AsType` asks "is it this type, and give it to me", when you need fields from it. `AsType` is the generic form added in Go 1.26.
+- **Why not compare `err == ErrX` or check `err.Error()`?** `==` misses wrapped errors, and string matching breaks as soon as a message changes.
+- **Where should an error be logged?** Once, at the top where it's finally handled. Lower layers wrap and return.
+- **When is `panic` right?** For programmer errors and unrecoverable setup, never for expected failures. `recover` belongs at process boundaries such as a request handler.
+- **How do you report several failures at once?** `errors.Join`, or several `%w` verbs in one `fmt.Errorf`.
