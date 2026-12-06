@@ -1,0 +1,8 @@
+flowchart TD
+    R[Request with API key] --> B{Tokens left in this server's local bucket?}
+    B -->|yes| A[Allow]
+    B -->|no| X[Ask Redis: sliding-window count for this key]
+    X --> Y{Under 100 in the last minute?}
+    Y -->|yes| RF[Refill the local bucket and allow]
+    Y -->|no| D[Reject with 429 and Retry-After]
+    X -.->|Redis unreachable| FB[Fall back to local limits only]

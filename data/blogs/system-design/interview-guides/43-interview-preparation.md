@@ -1,940 +1,359 @@
 ---
-title: "Mastering Distributed Systems - Interview Preparation and Beyond"
-description: "Comprehensive interview preparation guide with frameworks, deep-dive questions, architecture exercises, mock interview walkthroughs, and career growth roadmap."
+title: "The System Design Interview: A Framework and Two Worked Examples"
+description: "How to spend 45 minutes on a system design question: clarifying, estimating, drawing, going deep and handling failure, worked through a Twitter feed and a distributed rate limiter, plus the concept questions that come up most."
 topic: "distributed-systems"
 category: "system-design"
 difficulty: "expert"
-tags: ["interview-prep", "distributed-systems", "architecture", "career-growth", "system-design"]
+tags: ["interview-prep", "system-design", "distributed-systems", "architecture"]
 date: "2024-03-15"
 author: "DevSwiftTools"
-readtime: "70"
+readtime: "35 min"
 ---
 
-# Mastering Distributed Systems - Interview Preparation and Beyond
+# The System Design Interview: A Framework and Two Worked Examples
 
-*"This final chapter is both an ending and a beginning. We'll prepare you for system design interviews, but more importantly, we'll reflect on the journey and chart the path forward because mastering distributed systems is a lifelong pursuit."*
+"Design Twitter. 500 million users, 500 million tweets a day, feeds in under a second. You have 45 minutes."
 
----
+There's no single right answer to that, and the interviewer knows it. They're watching how you handle a vague problem: whether you pin down what matters, put numbers on it, pick a reasonable design, explain the trade-offs, and notice where it breaks. Knowing every technology helps less than having a steady way to work through the question.
 
-## The Challenge
+This post gives you that method, walks it through two common problems, and ends with the concept questions that come up most, each linked to a post that goes deeper.
 
-You're preparing for a system design interview at a top tech company. The interviewer presents: "Design a system like Twitter that handles 500 million users, 500 million tweets per day, and delivers feeds to users with sub-second latency."
+## What the interviewer is scoring
 
-You have 45 minutes. Where do you start? How do you structure your answer? How do you demonstrate not just knowledge, but the judgment that comes from experience building real systems?
+| What they look for | What it looks like in the room |
+|---|---|
+| Scoping | You ask questions before drawing, and you write the answers down |
+| Estimation | You turn "500 million users" into requests per second and terabytes |
+| A working design | Boxes and arrows that would actually serve the core use case |
+| Depth | You can explain how one component works inside, not just name it |
+| Trade-offs | For each choice you say what it costs and what you'd pick instead |
+| Communication | You think out loud and check in, rather than going silent for five minutes |
 
-**The core challenges of system design interviews**:
+Senior candidates are mostly separated by the last three rows.
 
-1. **Ambiguity**: Requirements are intentionally vague; you must ask the right questions
-2. **Breadth**: You need to discuss databases, caching, networking, queuing, and more
-3. **Depth**: Interviewers probe your understanding of specific components
-4. **Tradeoffs**: Every choice has pros and cons you must articulate
-5. **Communication**: Technical knowledge is useless if you can't explain it clearly
-6. **Time pressure**: You can't cover everything in 45-60 minutes
+## A 45-minute plan
 
-This chapter provides frameworks, practice problems, and deep-dive content to help you succeed in interviews and beyond.
+| Minutes | Phase | Output |
+|---|---|---|
+| 0–7 | Clarify requirements | Feature list, scale numbers, latency and consistency targets |
+| 7–12 | Estimate | Requests per second, storage, bandwidth |
+| 12–22 | High-level design | Main components and how data flows between them |
+| 22–37 | Deep dive | Two or three components in detail, chosen with the interviewer |
+| 37–45 | Failures and operations | Bottlenecks, failure modes, monitoring |
 
----
+The times are a guide. If the interviewer pulls you into a deep dive at minute 15, go with it. They're telling you what they want to see.
 
-## The Interview Mindset
+### Clarify before you draw
 
-System design interviews differ fundamentally from coding interviews. There's no single correct answer. Interviewers evaluate:
+Split requirements into what the system does and how well it must do it.
 
-**What They're Looking For**:
+**Functional:** the core features, which ones are must-haves, and what the main API calls look like.
 
-| Dimension | What It Means | How to Demonstrate |
-|-----------|---------------|---------------------|
-| **Scope** | Can you break down a vague problem? | Ask clarifying questions, define constraints |
-| **Depth** | Do you understand components deeply? | Dive into specific areas, explain internals |
-| **Breadth** | Do you know the ecosystem? | Reference appropriate technologies |
-| **Tradeoffs** | Can you evaluate alternatives? | Discuss pros/cons of choices |
-| **Communication** | Can you explain your thinking? | Think out loud, draw diagrams |
-| **Judgment** | Do you make sensible decisions? | Justify choices with reasoning |
+**Non-functional:** users and requests per second, latency targets (p50 and p99), availability (99.9% allows about 8.8 hours of downtime a year; 99.99% allows 53 minutes), the consistency required, and how much data loss is tolerable.
 
----
+For the Twitter question, a useful round of questions and plausible answers:
 
-## The System Design Framework
+| Question | Answer |
+|---|---|
+| Daily active users? | 200 million |
+| How many tweets per user per day? | Highly skewed: most people read, a few post a lot |
+| Read to write ratio? | About 100 to 1 |
+| Feed latency target? | p99 under 500 ms |
+| How fresh must the feed be? | 5 to 10 seconds behind is fine |
+| Search and trends in scope? | Mention them, but focus on posting and reading the feed |
 
-### Phase 1: Requirements Clarification (5-10 minutes)
+Write these on the board. They decide the design: a 100-to-1 read ratio with 10 seconds of acceptable staleness points straight at precomputed, cached feeds.
 
-Never start designing immediately. Clarify requirements first.
+### Estimate
 
-**Functional Requirements** (What the system does):
-- Core features (must-haves vs nice-to-haves)
-- User workflows and interactions
-- API contracts (inputs/outputs)
-
-**Non-Functional Requirements** (How the system performs):
-- Scale: Users, requests/second, data volume
-- Latency: P50, P99 latency requirements
-- Availability: Uptime SLA (99.9%? 99.99%?)
-- Consistency: Strong? Eventual? Read-your-writes?
-- Durability: Data loss tolerance
-
-**Example Clarification for Twitter**:
-```
-Questions to Ask:
-1. "What's the expected number of daily active users?"
-   → 200M DAU
-
-2. "What's the average tweets per user per day?"
-   → Power law: most users read, few write heavily
-
-3. "What's the read:write ratio?"
-   → 100:1 (read-heavy)
-
-4. "What's the acceptable latency for feed loading?"
-   → P99 < 500ms
-
-5. "How fresh must the feed be?"
-   → Eventually consistent, 5-10s delay acceptable
-
-6. "Do we need to support trending topics, search?"
-   → Yes, but can discuss separately
-```
-
-### Phase 2: Back-of-Envelope Estimation (5 minutes)
-
-Quantify the problem to guide architecture decisions.
-
-**Twitter Example Calculations**:
-
-```
-Users and Activity:
-- 500M total users, 200M DAU
-- Average user follows 200 accounts
-- Average user reads 100 tweets/day
-- 500M tweets/day = 5,800 tweets/second
-
-Storage:
-- Tweet: 280 chars + metadata ≈ 500 bytes
-- 500M tweets/day × 500 bytes = 250 GB/day
-- 5 years retention = 450 TB
-
-Read Load:
-- 200M DAU × 100 tweets read = 20B tweet reads/day
-- 20B / 86400 = 230K reads/second
-
-Write Load:
-- 500M tweets/day = 5,800 writes/second (much lower)
-
-Network:
-- Feed request: 20 tweets × 500 bytes = 10 KB
-- 230K requests/second × 10 KB = 2.3 GB/second
-```
-
-### Phase 3: High-Level Design (10-15 minutes)
-
-Start with major components and data flow.
-
-**Twitter High-Level Architecture**:
-
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                        TWITTER SYSTEM DESIGN                                │
-├─────────────────────────────────────────────────────────────────────────────┤
-│                                                                             │
-│   ┌─────────────────────────────────────────────────────────────────┐      │
-│   │                      API Gateway / LB                            │      │
-│   │            (Rate Limiting, Auth, Routing)                        │      │
-│   └────────────────────────────┬────────────────────────────────────┘      │
-│                                │                                           │
-│         ┌──────────────────────┼──────────────────────┐                    │
-│         │                      │                      │                    │
-│         ▼                      ▼                      ▼                    │
-│   ┌───────────┐         ┌───────────┐         ┌───────────┐               │
-│   │  Tweet    │         │   Feed    │         │  Search   │               │
-│   │  Service  │         │  Service  │         │  Service  │               │
-│   └─────┬─────┘         └─────┬─────┘         └─────┬─────┘               │
-│         │                     │                     │                      │
-│         │               ┌─────┴─────┐               │                      │
-│         │               ▼           ▼               │                      │
-│         │         ┌─────────┐ ┌─────────┐          │                      │
-│         │         │  Feed   │ │  Feed   │          │                      │
-│         │         │  Cache  │ │ Precomp │          │                      │
-│         │         │ (Redis) │ │(Fanout) │          │                      │
-│         │         └─────────┘ └─────────┘          │                      │
-│         │                                           │                      │
-│         ▼                                           ▼                      │
-│   ┌───────────────────┐               ┌───────────────────┐               │
-│   │   Tweet Storage   │               │  Elasticsearch    │               │
-│   │   (Sharded DB)    │               │  (Search Index)   │               │
-│   └───────────────────┘               └───────────────────┘               │
-│                                                                             │
-│   ┌─────────────────────────────────────────────────────────────────┐      │
-│   │                     Async Processing                             │      │
-│   │  ┌─────────┐    ┌─────────┐    ┌─────────┐    ┌─────────┐      │      │
-│   │  │  Kafka  │───▶│ Fanout  │───▶│ Notif.  │───▶│Analytics│      │      │
-│   │  │ Topics  │    │ Workers │    │ Service │    │Pipeline │      │      │
-│   │  └─────────┘    └─────────┘    └─────────┘    └─────────┘      │      │
-│   └─────────────────────────────────────────────────────────────────┘      │
-│                                                                             │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
-
-### Phase 4: Deep Dive (15-20 minutes)
-
-Pick 2-3 areas and explore in depth. The interviewer may guide you.
-
-**Feed Generation Deep Dive**:
-
-```
-Two Approaches:
-
-1. PULL MODEL (Fan-out on Read)
-   ─────────────────────────────
-   - When user opens app, query follows, then fetch recent tweets
-   - Pros: Simple, no wasted work for inactive users
-   - Cons: High latency (multiple queries), expensive at read time
-
-   Pseudocode:
-   function getFeed(userId):
-       following = getFollowing(userId)    // 1 query
-       tweets = []
-       for each followee in following:     // N queries (batched)
-           tweets.append(getTweets(followee, limit=10))
-       return sort(tweets, by=timestamp)[:100]
-
-2. PUSH MODEL (Fan-out on Write)
-   ─────────────────────────────
-   - When user tweets, push to all followers' pre-computed feeds
-   - Pros: Fast reads (pre-computed), simple read path
-   - Cons: Expensive writes for celebrities, storage overhead
-
-   Pseudocode:
-   function postTweet(userId, content):
-       tweet = saveTweet(userId, content)
-       followers = getFollowers(userId)  // May be millions!
-       for each follower in followers:
-           appendToFeed(follower, tweet)  // Async via queue
-
-3. HYBRID APPROACH (What Twitter Actually Does)
-   ─────────────────────────────────────────────
-   - Push for normal users (< 10K followers)
-   - Pull for celebrities (> 10K followers)
-   - Merge at read time
-
-   function getFeed(userId):
-       precomputed = getPrecomputedFeed(userId)
-       celebrities = getCelebritiesFollowed(userId)
-       celebrityTweets = fetchRecentTweets(celebrities)
-       return merge(precomputed, celebrityTweets)
-```
-
-### Phase 5: Addressing Challenges (5-10 minutes)
-
-Proactively discuss bottlenecks and solutions.
-
-**Scaling Challenges and Solutions**:
-
-| Challenge | Solution |
-|-----------|----------|
-| Celebrity fanout | Hybrid push/pull, follower bucketing |
-| Hot tweets (viral) | Cache replication, CDN for media |
-| Timeline consistency | Timestamp-based ordering, client-side merge |
-| Database scale | Shard by user_id, separate read replicas |
-| Search latency | Inverted index, Elasticsearch, caching |
-
-### Phase 6: Operational Concerns (5 minutes)
-
-Show production awareness.
-
-```
-Monitoring & Observability:
-- Latency percentiles by endpoint (P50, P99)
-- Throughput (tweets/sec, feed loads/sec)
-- Cache hit rates
-- Error rates by service
-
-Deployment:
-- Canary deployments (1% → 10% → 100%)
-- Feature flags for new functionality
-- Database migration strategy
-
-Failure Scenarios:
-- Feed service down: Serve stale cached data
-- Database overload: Shed load, queue writes
-- Celebrity tweet storm: Rate limit fanout
-```
-
----
-
-## Core Concepts Deep Dive
-
-### Concept 1: Consistency Models
-
-**Interview Question**: "Explain the different consistency models and when you'd use each."
-
-**Strong Consistency (Linearizability)**:
-- Every read sees the most recent write
-- Required for: Financial transactions, inventory counts, distributed locks
-- Implementation: Single leader with synchronous replication, consensus protocols
-- Tradeoff: Higher latency, lower availability during partitions
-
-**Sequential Consistency**:
-- Operations appear in some total order consistent with program order
-- Required for: Systems where causal ordering matters
-- Implementation: Logical clocks, total order broadcast
-
-**Causal Consistency**:
-- Causally related operations appear in order; concurrent operations may vary
-- Required for: Social feeds, comment threads
-- Implementation: Vector clocks, dependency tracking
-
-**Eventual Consistency**:
-- All replicas converge given no new writes
-- Suitable for: Like counts, view counts, recommendations
-- Implementation: Async replication, conflict resolution (LWW, CRDTs)
-
-**Code Example - Demonstrating Consistency Levels**:
-
-```go
-// Strong Consistency: Read from leader with quorum
-func (db *Database) StrongRead(key string) (string, error) {
-    // Route to leader, wait for quorum acknowledgment
-    return db.leader.ReadWithQuorum(key)
-}
-
-// Eventual Consistency: Read from any replica
-func (db *Database) EventualRead(key string) (string, error) {
-    replica := db.getLocalReplica()
-    return replica.Read(key) // May be stale
-}
-
-// Read-Your-Writes: Track client's last write
-func (db *Database) SessionRead(key string, lastWriteTS int64) (string, error) {
-    replica := db.getReplicaWithTimestamp(lastWriteTS)
-    return replica.Read(key) // Guarantees seeing own writes
-}
-```
-
-### Concept 2: Sharding Strategies
-
-**Interview Question**: "How would you shard a social network's user data?"
-
-**Hash-Based Sharding**:
-```go
-func getShard(userID string, numShards int) int {
-    hash := fnv.New32a()
-    hash.Write([]byte(userID))
-    return int(hash.Sum32()) % numShards
-}
-
-// Pros: Even distribution, simple
-// Cons: Range queries require scatter-gather
-```
-
-**Range-Based Sharding**:
-```go
-type ShardRange struct {
-    Start string
-    End   string
-    Shard int
-}
-
-var ranges = []ShardRange{
-    {"A", "H", 0},
-    {"H", "P", 1},
-    {"P", "Z", 2},
-}
-
-func getShard(username string) int {
-    for _, r := range ranges {
-        if username >= r.Start && username < r.End {
-            return r.Shard
-        }
-    }
-    return 0
-}
-
-// Pros: Efficient range queries
-// Cons: Hotspots if data is skewed
-```
-
-**Consistent Hashing**:
-```go
-type ConsistentHash struct {
-    ring       map[uint32]string
-    sortedKeys []uint32
-    vnodes     int
-}
-
-func (ch *ConsistentHash) GetNode(key string) string {
-    hash := ch.hash(key)
-    idx := sort.Search(len(ch.sortedKeys), func(i int) bool {
-        return ch.sortedKeys[i] >= hash
-    })
-    if idx == len(ch.sortedKeys) {
-        idx = 0
-    }
-    return ch.ring[ch.sortedKeys[idx]]
-}
-
-// Pros: Minimal data movement on rebalance
-// Cons: More complex, potential for imbalance
-```
-
-### Concept 3: Caching Strategies
-
-**Interview Question**: "Design a caching layer for a high-traffic e-commerce site."
-
-**Cache-Aside (Lazy Loading)**:
-```go
-func getProduct(id string) (*Product, error) {
-    // Try cache first
-    cached, err := cache.Get(id)
-    if err == nil {
-        return cached, nil
-    }
-
-    // Cache miss: load from DB
-    product, err := db.GetProduct(id)
-    if err != nil {
-        return nil, err
-    }
-
-    // Populate cache
-    cache.Set(id, product, 1*time.Hour)
-    return product, nil
-}
-
-// Pros: Only caches requested data
-// Cons: Cache miss penalty, potential stale data
-```
-
-**Write-Through**:
-```go
-func updateProduct(id string, product *Product) error {
-    // Write to DB
-    if err := db.UpdateProduct(id, product); err != nil {
-        return err
-    }
-
-    // Update cache synchronously
-    return cache.Set(id, product, 1*time.Hour)
-}
-
-// Pros: Cache always consistent with DB
-// Cons: Higher write latency
-```
-
-**Write-Behind (Write-Back)**:
-```go
-func updateProduct(id string, product *Product) error {
-    // Write to cache only
-    cache.Set(id, product, 1*time.Hour)
-
-    // Queue async DB write
-    writeQueue <- WriteRequest{ID: id, Product: product}
-    return nil
-}
-
-// Background worker
-func processWrites() {
-    for req := range writeQueue {
-        db.UpdateProduct(req.ID, req.Product)
-    }
-}
-
-// Pros: Fast writes
-// Cons: Data loss risk if cache fails before persist
-```
-
----
-
-## Mock Interview Walkthrough
-
-### Problem: Design a Distributed Rate Limiter
-
-**Interviewer**: "Design a rate limiter that can handle 1 million requests per second across multiple data centers."
-
-**Candidate Response**:
-
-**Step 1: Clarify Requirements (3 minutes)**
-
-"Let me understand the requirements:
-- What's the rate limiting strategy? Per user, per API key, per IP?
-- What's the time window? Per second, per minute, sliding or fixed?
-- What happens when rate limited? Return 429? Queue requests?
-- What's the accuracy requirement? Exact or approximate?
-- How many unique clients are we tracking?"
-
-*Interviewer*: "Per API key, sliding window of 1 minute, 100 requests per minute per key. Return 429 when exceeded. We have 10M API keys, need to be within 5% accuracy."
-
-**Step 2: Estimate Scale (2 minutes)**
-
-```
-- 1M requests/second
-- 10M unique API keys
-- Per-key state: ~100 bytes (timestamps, count)
-- Total memory: 10M × 100 bytes = 1GB (fits in memory)
-- At 100 req/min/key, that's 1.6M req/min total capacity
-- Need distributed solution for 1M req/sec
-```
-
-**Step 3: High-Level Design (5 minutes)**
-
-"I'll use a hierarchical approach:
-
-1. **Local rate limiting** (per-instance):
-   - Token bucket for fast path
-   - Handles 95% of traffic locally
-
-2. **Distributed synchronization** (Redis cluster):
-   - Sliding window log for accurate counts
-   - Sync periodically, not per-request
-
-3. **Global coordination**:
-   - Consistent hashing to partition keys across Redis nodes
-   - Each key always goes to same Redis shard"
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                     Rate Limiter Architecture                   │
-├─────────────────────────────────────────────────────────────────┤
-│                                                                 │
-│   Request with API Key                                          │
-│          │                                                      │
-│          ▼                                                      │
-│   ┌─────────────────┐                                          │
-│   │  Local Token    │──── Allow ────▶ Process Request          │
-│   │    Bucket       │                                          │
-│   │  (In-Memory)    │                                          │
-│   └────────┬────────┘                                          │
-│            │                                                    │
-│            │ Token depleted or sync needed                      │
-│            ▼                                                    │
-│   ┌─────────────────┐                                          │
-│   │  Redis Cluster  │                                          │
-│   │ (Sliding Window)│                                          │
-│   │                 │                                          │
-│   │ Key: api_key:   │                                          │
-│   │   {timestamps}  │                                          │
-│   └────────┬────────┘                                          │
-│            │                                                    │
-│            │ Under limit?                                       │
-│            ▼                                                    │
-│      Allow / Deny                                               │
-│                                                                 │
-└─────────────────────────────────────────────────────────────────┘
-```
-
-**Step 4: Deep Dive - Sliding Window Algorithm (10 minutes)**
-
-"For the sliding window, I'll use a Redis sorted set:
-
-```go
-// Sliding window rate limiter using Redis
-const slidingWindowScript = `
-local key = KEYS[1]
-local window = tonumber(ARGV[1])
-local limit = tonumber(ARGV[2])
-local now = tonumber(ARGV[3])
-
--- Remove entries outside window
-redis.call('ZREMRANGEBYSCORE', key, 0, now - window)
-
--- Count current entries
+Round hard. You need the order of magnitude, not the third digit.
+
+| Quantity | Working | Result |
+|---|---|---|
+| Tweets per second | 500 M ÷ 86,400 | ≈ 6,000 writes/s |
+| Feed reads per second | 200 M users × 100 tweets read ÷ 86,400 | ≈ 230,000 reads/s |
+| Storage per day | 500 M × 500 bytes | ≈ 250 GB/day |
+| Storage for 5 years | 250 GB × 1,825 | ≈ 450 TB (before replication) |
+| Feed bandwidth | 230,000 × 20 tweets × 500 bytes | ≈ 2.3 GB/s out |
+
+The numbers tell you the design is read-dominated. Writes are modest; reads need caching and probably precomputation. The data outgrows one machine, so tweets are sharded.
+
+### Draw the high-level design
+
+![Flowchart: clients reach an API gateway, which routes to tweet, feed and search services; new tweets go to sharded storage and to Kafka, where fan-out workers fill a Redis feed cache and the search index is updated](/diagrams/interview-preparation/01-feed-architecture.svg)
+
+Walk through the two main paths out loud. **Posting:** the tweet service stores the tweet in its shard and publishes an event, then fan-out workers add the tweet ID to followers' cached feeds. **Reading:** the feed service reads the cached list of IDs, fetches the tweets, and returns the page.
+
+Keep it to this level for now. Name the stores, but don't argue about which database yet.
+
+### Go deep
+
+Pick the part with the most interesting trade-off. For Twitter it's always feed generation, because there are two obvious approaches and both break.
+
+**Fan-out on read (pull).** When a user opens the app, fetch everyone they follow, get each account's recent tweets, and merge them. Nothing is wasted on inactive users, but every feed load is hundreds of queries, which is far too slow at 230,000 reads a second.
+
+**Fan-out on write (push).** When someone tweets, insert the tweet ID into every follower's feed list. Reads become a single cache lookup. But an account with 50 million followers turns one tweet into 50 million writes, and the feeds lag by minutes.
+
+**Hybrid.** Push for ordinary accounts, pull for the few with huge followings, and merge the two at read time:
+
+![Flowchart: tweets from accounts under 10,000 followers are pushed into follower feeds; larger accounts are stored once and merged in when a follower reads their feed](/diagrams/interview-preparation/02-hybrid-fanout.svg)
+
+The 10,000-follower cut-off is a tuning knob, not a law. Say so, and say what you'd measure to set it: fan-out queue lag, and the read latency added by each pulled account.
+
+Other good deep dives for this problem: how to shard tweets (by user ID keeps a user's tweets together, but hot users become hot shards), how to generate IDs that sort by time (Snowflake-style IDs: timestamp, then machine, then sequence), and how to cache feeds without storing every user's (only active users get a precomputed feed).
+
+### Find the weak points
+
+Don't wait to be asked. List what breaks first and what you'd do about it:
+
+| Weak point | What you'd do |
+|---|---|
+| A celebrity tweet causes a fan-out storm | Hybrid pull for large accounts; rate-limit fan-out workers |
+| A viral tweet becomes a hot key | Replicate it across cache nodes; serve media from a CDN |
+| The feed cache is lost | Rebuild on demand from the follow graph; degrade to pull for a while |
+| A shard fills up or runs hot | Split it; route by a lookup table instead of a fixed hash |
+| A dependency is slow | Timeouts, circuit breakers, serving stale feeds rather than errors |
+
+### Operations
+
+A minute or two here goes a long way. Track feed latency at p50 and p99, fan-out lag, cache hit rate and error rate per service. Roll out with canaries (1%, then 10%, then everyone) behind feature flags. Decide in advance what degrades first under load: search and trends go before the home feed.
+
+## Worked example: a distributed rate limiter
+
+> "Design a rate limiter that handles a million requests per second across several data centres."
+
+### Clarify
+
+"Is the limit per user, per API key or per IP? Over what window, and fixed or sliding? What happens when someone goes over: reject or queue? How exact does it need to be? How many keys?"
+
+Say the answers are: per API key, 100 requests per sliding minute, reject with 429, within about 5% accuracy, and 10 million keys.
+
+### Estimate
+
+10 million keys at about 100 bytes of state each is roughly 1 GB, so the state fits in memory on one machine. A million checks a second does not fit on one Redis node (about 100,000 operations a second each), so the counts are spread across a Redis cluster, and most checks must avoid the network altogether.
+
+### Design
+
+Two tiers. Each application server keeps a small token bucket per key and answers most checks from memory. When a local bucket runs dry, the server asks Redis for the shared count, which is the source of truth.
+
+![Flowchart: a request is allowed from the local token bucket if possible; otherwise Redis checks the sliding-window count and either refills the bucket or rejects with 429; if Redis is unreachable the server falls back to local limits](/diagrams/interview-preparation/03-rate-limiter.svg)
+
+Keys are spread over the Redis cluster by hash slot, so each key's count always lives on one node and needs no coordination.
+
+### Deep dive: the sliding window in Redis
+
+A sorted set per key holds one entry per request, scored by timestamp. A Lua script runs atomically on the Redis node, so two servers can't both read "99" and both allow request 100:
+
+```lua
+local key    = KEYS[1]
+local window = tonumber(ARGV[1])  -- milliseconds
+local limit  = tonumber(ARGV[2])
+local now    = tonumber(ARGV[3])
+
+redis.call('ZREMRANGEBYSCORE', key, 0, now - window)  -- drop requests older than the window
 local count = redis.call('ZCARD', key)
-
-if count < limit then
-    -- Add new request
-    redis.call('ZADD', key, now, now .. ':' .. math.random())
-    redis.call('EXPIRE', key, window / 1000 + 1)
-    return {1, limit - count - 1}  -- allowed, remaining
-else
-    return {0, 0}  -- denied
+if count >= limit then
+  return {0, 0}                                       -- denied
 end
-`
-
-func (rl *RateLimiter) IsAllowed(apiKey string) (bool, int) {
-    result, _ := rl.redis.Eval(
-        slidingWindowScript,
-        []string{apiKey},
-        60000,      // 60 second window
-        100,        // 100 requests limit
-        time.Now().UnixMilli(),
-    )
-
-    values := result.([]int64)
-    return values[0] == 1, int(values[1])
-}
+redis.call('ZADD', key, now, now .. ':' .. ARGV[4])   -- ARGV[4]: a unique request ID
+redis.call('PEXPIRE', key, window)
+return {1, limit - count - 1}                         -- allowed, remaining
 ```
 
-For the local token bucket:
+A sorted set stores every request, which is exact but costs memory: 100 entries per active key. If that's too much, a sliding-window counter keeps just two numbers (this minute's count and last minute's) and weights them. It's within a few percent of exact, which meets the 5% requirement.
+
+The local tier is a token bucket: it holds up to `capacity` tokens, refills continuously at `rate` per second, and each request spends one.
 
 ```go
-type TokenBucket struct {
-    tokens     float64
-    capacity   float64
-    refillRate float64
-    lastRefill time.Time
-    mu         sync.Mutex
+type Bucket struct {
+    mu       sync.Mutex
+    tokens   float64
+    capacity float64
+    rate     float64 // tokens per second
+    last     time.Time
 }
 
-func (b *TokenBucket) Allow() bool {
+func (b *Bucket) Allow() bool {
     b.mu.Lock()
     defer b.mu.Unlock()
-
-    // Refill tokens based on elapsed time
-    elapsed := time.Since(b.lastRefill).Seconds()
-    b.tokens = math.Min(b.capacity, b.tokens + elapsed*b.refillRate)
-    b.lastRefill = time.Now()
-
-    if b.tokens >= 1 {
-        b.tokens--
-        return true
+    now := time.Now()
+    b.tokens = math.Min(b.capacity, b.tokens+now.Sub(b.last).Seconds()*b.rate)
+    b.last = now
+    if b.tokens < 1 {
+        return false
     }
-    return false
+    b.tokens--
+    return true
 }
 ```
 
-**Step 5: Address Challenges (5 minutes)**
+```java
+final class Bucket {
+    private final double capacity, ratePerSec;
+    private double tokens;
+    private long lastNanos = System.nanoTime();
 
-*Interviewer*: "What happens during a network partition?"
+    Bucket(double capacity, double ratePerSec) { this.capacity = capacity; this.ratePerSec = ratePerSec; this.tokens = capacity; }
 
-"Good question. During a partition:
-
-1. **Fail open with local limits**: Each instance continues rate limiting locally. We might allow up to N × limit (where N = instances), but that's acceptable temporarily.
-
-2. **Fail closed (conservative)**: Deny requests when Redis is unreachable. Safer but impacts availability.
-
-3. **Circuit breaker pattern**: If Redis is slow, fall back to local-only for a period.
-
-For accuracy, I'd use the local-global hybrid:
-- Local bucket handles burst (fast path)
-- Async sync to Redis every 100ms
-- Redis is source of truth, local is optimization"
-
-*Interviewer*: "How would you handle a celebrity with millions of requests?"
-
-"For hot keys:
-1. **Replicate hot keys** across multiple Redis nodes
-2. **Client-side caching** with TTL for very hot keys
-3. **Probabilistic checking**: For keys near the limit, sample requests rather than checking every one"
-
----
-
-## 100 Interview Questions with Detailed Answers
-
-### Fundamentals (1-20)
-
-**1. What makes a system "distributed"? What are the key challenges?**
-
-A distributed system has components running on multiple networked computers that coordinate to achieve a common goal. The components communicate by message passing, not shared memory.
-
-**Key challenges**:
-- **Partial failure**: Some components can fail while others continue
-- **Network unreliability**: Messages can be lost, delayed, duplicated, or reordered
-- **No global clock**: Different machines have different notions of time
-- **Concurrency**: Multiple operations happen simultaneously
-- **Heterogeneity**: Different hardware, OS, networks
-
-**2. Explain the fallacies of distributed computing.**
-
-Peter Deutsch's 8 fallacies:
-1. The network is reliable → It's not; packets drop
-2. Latency is zero → Cross-datacenter is 100ms+
-3. Bandwidth is infinite → Networks saturate
-4. The network is secure → Always assume breach
-5. Topology doesn't change → Servers come and go
-6. There is one administrator → Multiple teams, policies
-7. Transport cost is zero → Serialization, bandwidth have costs
-8. The network is homogeneous → Different protocols, vendors
-
-**3. What is the CAP theorem? What does it really mean?**
-
-CAP states that during a network partition, a distributed system can provide either Consistency or Availability, but not both.
-
-**What it actually means**:
-- **C (Consistency)**: Linearizability - all nodes see the same data at the same time
-- **A (Availability)**: Every request gets a response (not necessarily the latest data)
-- **P (Partition tolerance)**: System continues operating despite network failures
-
-**In practice**: Since partitions happen, you choose between CP (consistent but unavailable during partition) or AP (available but potentially stale during partition). Most systems are AP with tunable consistency.
-
-**4. Compare synchronous and asynchronous replication.**
-
-| Aspect | Synchronous | Asynchronous |
-|--------|-------------|--------------|
-| **Durability** | Strong (data on all replicas before ack) | Weak (may lose recent writes) |
-| **Latency** | High (wait for replicas) | Low (ack immediately) |
-| **Availability** | Lower (all replicas must respond) | Higher (leader-only needed) |
-| **Use case** | Financial transactions | Social media, analytics |
-
-**5. What is a quorum and why is it important?**
-
-A quorum is the minimum number of nodes that must agree for an operation to succeed.
-
-For N nodes:
-- **Write quorum (W)**: Nodes that must acknowledge a write
-- **Read quorum (R)**: Nodes that must respond to a read
-
-**Rule**: W + R > N ensures read sees latest write.
-
-Example: 5 nodes, W=3, R=3 → Strong consistency
-Example: 5 nodes, W=1, R=1 → Fast but eventually consistent
-
-### Consistency & Replication (21-40)
-
-**21. Explain leader-follower replication.**
-
-One node is the leader (primary); others are followers (replicas).
-- All writes go to the leader
-- Leader propagates changes to followers
-- Reads can go to leader or followers
-
-**Pros**: Simple, no write conflicts
-**Cons**: Leader is bottleneck, failover complexity
-
-**22. What is multi-leader replication?**
-
-Multiple nodes can accept writes. Each leader replicates to other leaders.
-
-**Use cases**: Multi-datacenter deployment, offline-capable apps
-
-**Challenges**: Conflict resolution when same data is written to multiple leaders
-- Last-write-wins (LWW)
-- Custom merge logic
-- CRDTs
-
-**23. Explain the Raft consensus algorithm.**
-
-Raft elects a leader; all writes go through leader.
-
-**Leader election**:
-1. Nodes start as followers
-2. If no heartbeat, become candidate
-3. Request votes from peers
-4. Majority votes → become leader
-5. Leader sends heartbeats to prevent new elections
-
-**Log replication**:
-1. Client sends request to leader
-2. Leader appends to log, sends to followers
-3. Followers append and acknowledge
-4. Leader commits when majority ack
-5. Committed entries are safe
-
-**24. What is a distributed transaction?**
-
-A transaction that spans multiple databases, services, or partitions. Must maintain ACID properties across boundaries.
-
-**Approaches**:
-- **2PC**: Coordinator asks all participants to prepare, then commit
-- **Saga**: Sequence of local transactions with compensating actions
-- **TCC**: Try-Confirm-Cancel pattern
-
-### Storage & Databases (41-60)
-
-**41. Compare LSM trees and B-trees.**
-
-| Aspect | LSM Tree | B-tree |
-|--------|----------|--------|
-| **Write performance** | Excellent (sequential writes) | Good (random I/O) |
-| **Read performance** | Slower (check multiple levels) | Fast (single tree) |
-| **Space amplification** | Higher (duplicate data) | Lower |
-| **Write amplification** | Higher (compaction) | Lower |
-| **Use case** | Write-heavy workloads | Read-heavy, OLTP |
-
-**42. What is event sourcing?**
-
-Instead of storing current state, store a sequence of events that led to current state.
-
-```
-Traditional: User { balance: 100 }
-
-Event Sourced:
-1. AccountCreated { initial: 0 }
-2. Deposited { amount: 150 }
-3. Withdrawn { amount: 50 }
-→ Derived balance: 100
+    synchronized boolean allow() {
+        long now = System.nanoTime();
+        tokens = Math.min(capacity, tokens + (now - lastNanos) / 1e9 * ratePerSec);
+        lastNanos = now;
+        if (tokens < 1) return false;
+        tokens--;
+        return true;
+    }
+}
 ```
 
-**Benefits**: Complete audit trail, temporal queries, event replay
-**Challenges**: Storage growth, rebuilding state complexity
+```python
+class Bucket:
+    def __init__(self, capacity: float, rate: float):
+        self.capacity, self.rate = capacity, rate
+        self.tokens, self.last = capacity, time.monotonic()
+        self.lock = threading.Lock()
 
-**43. What is CQRS?**
+    def allow(self) -> bool:
+        with self.lock:
+            now = time.monotonic()
+            self.tokens = min(self.capacity, self.tokens + (now - self.last) * self.rate)
+            self.last = now
+            if self.tokens < 1:
+                return False
+            self.tokens -= 1
+            return True
+```
 
-Command Query Responsibility Segregation separates read and write models.
+```javascript
+class Bucket {
+  constructor(capacity, ratePerSec) {
+    this.capacity = capacity;
+    this.rate = ratePerSec;
+    this.tokens = capacity;
+    this.last = performance.now();
+  }
 
-- **Command side**: Handles writes, optimized for consistency
-- **Query side**: Handles reads, optimized for query patterns
+  allow() {
+    const now = performance.now();
+    this.tokens = Math.min(this.capacity, this.tokens + ((now - this.last) / 1000) * this.rate);
+    this.last = now;
+    if (this.tokens < 1) return false;
+    this.tokens -= 1;
+    return true;
+  }
+}
+```
 
-Often combined with event sourcing: commands produce events, queries read from projections.
+Give each server's local bucket only a slice of the key's limit (for example, the limit divided by the number of servers handling that key), so the local tier can't let a key far past its global limit.
 
-### Messaging & Streaming (61-80)
+### The follow-up questions
 
-**61. Compare at-least-once, at-most-once, and exactly-once delivery.**
+**"What happens if Redis is unreachable?"** You choose between failing open and failing closed. Failing open (local limits only) keeps the API up but can let a key through at up to N times its limit across N servers. Failing closed protects the backend but turns a Redis outage into an API outage. For most public APIs, failing open with tighter local limits for a few minutes is the better trade. Put a circuit breaker on the Redis calls so a slow Redis doesn't add latency to every request.
 
-| Guarantee | Description | Implementation |
-|-----------|-------------|----------------|
-| **At-most-once** | Messages may be lost, never duplicated | Fire and forget |
-| **At-least-once** | Messages may duplicate, never lost | Retry until ack |
-| **Exactly-once** | Messages delivered exactly once | Idempotency + dedup |
+**"One customer sends millions of requests. Now what?"** Their key becomes a hot key on one Redis node. Answer more of their traffic locally (they're over the limit anyway), cache the "denied" decision for a second, and if needed split their counter across several sub-keys and add them up.
 
-**62. How does Kafka achieve exactly-once semantics?**
+**"How do you rate-limit across data centres?"** Usually you don't synchronise exactly. Give each region a share of the limit, or let regions count locally and exchange totals every second or so. Exact global limits mean a cross-region round trip on every request, and no one wants to pay 80 ms for that.
 
-1. **Idempotent producer**: Each message has sequence number; broker deduplicates
-2. **Transactional producer**: Atomic writes across partitions
-3. **Read-committed consumers**: Only see committed messages
+## Concept questions that come up often
 
-**63. Explain the outbox pattern.**
+Short answers you should be able to give in a minute or two, each with a link to the full post.
 
-For reliable event publishing with database transactions:
+### What makes a system distributed, and why is it hard?
+
+Its parts run on separate machines and coordinate only by sending messages over a network. That brings partial failure (one part dies while the rest keep going), unreliable messaging (lost, delayed, duplicated or reordered), no shared clock, and real concurrency. Peter Deutsch's "fallacies of distributed computing" list the assumptions that break: that the network is reliable, latency is zero, bandwidth is infinite, the network is secure, topology doesn't change, there's one administrator, transport is free and the network is uniform. See [Introduction to distributed systems](/blogs/distributed-systems/foundations/01-introduction-to-distributed-systems).
+
+### What does the CAP theorem actually say?
+
+When the network partitions, a system must choose between consistency (every read sees the latest write) and availability (every request gets an answer). Partitions happen whether you like it or not, so the real choice is what to give up while one lasts. PACELC adds the everyday case: even with no partition, you trade latency against consistency. See [CAP theorem and PACELC](/blogs/distributed-systems/data/06-cap-theorem).
+
+### Which consistency model would you use where?
+
+| Model | Guarantee | Typical use |
+|---|---|---|
+| Linearizable | Every read sees the latest completed write | Balances, stock counts, locks, leader election |
+| Sequential | Everyone sees the same order, matching each client's own order | Replicated logs |
+| Causal | Effects never appear before their causes | Comment threads, chat |
+| Read-your-writes | You always see your own updates | Profile edits, settings |
+| Eventual | Replicas converge once writes stop | Like counts, view counts, recommendations |
+
+Stronger models cost latency and availability. Use the weakest one the feature can tolerate. See [Consistency models](/blogs/distributed-systems/data/05-consistency-models).
+
+### Synchronous or asynchronous replication?
+
+| | Synchronous | Asynchronous |
+|---|---|---|
+| Durability | Write is on the replicas before it's acknowledged | Recent writes can be lost if the leader dies |
+| Write latency | Higher: waits for the replicas | Lower: acknowledged at once |
+| Availability | A slow replica slows every write | Replicas can fall behind without blocking writes |
+
+Most databases default to asynchronous, or to "semi-synchronous": wait for one replica, not all. See [Replication strategies](/blogs/distributed-systems/data/07-replication-strategies).
+
+### What's a quorum?
+
+With N replicas, a write waits for W of them to acknowledge, and a read asks R of them. If W + R > N, every read overlaps at least one replica that saw the latest write. With N = 5, W = 3 and R = 3, reads see the latest write and the system survives two failures. With W = 1 and R = 1, it's fast but only eventually consistent.
+
+### How does Raft work?
+
+Nodes elect a leader by majority vote, and a follower that hears no heartbeat for a randomised timeout starts an election. The leader appends each write to its log and sends it to the followers. An entry is committed once a majority has stored it, and committed entries are never lost, because any future leader must have them to win a majority. See [Consensus algorithms](/blogs/distributed-systems/data/09-consensus-algorithms).
+
+### How would you shard user data?
+
+Hashing the user ID spreads load evenly, but range queries have to ask every shard. Range sharding keeps ranges together but creates hot spots when keys are skewed. Consistent hashing means adding a node moves only about 1/N of the keys instead of nearly all of them. Whatever you pick, choose a key that keeps each request's data on one shard. See [Partitioning and sharding](/blogs/distributed-systems/data/08-partitioning-sharding) and [Consistent hashing](/blogs/distributed-systems/data/36-consistent-hashing).
+
+### LSM tree or B-tree?
+
+| | LSM tree | B-tree |
+|---|---|---|
+| Writes | Fast: sequential appends, sorted and merged later | Slower: updates in place, random I/O |
+| Reads | May check several levels; Bloom filters help | One tree walk |
+| Background cost | Compaction rewrites data repeatedly | Page splits; fragmentation over time |
+| Examples | Cassandra, RocksDB, ScyllaDB | PostgreSQL, MySQL InnoDB |
+
+### How do you update a database and publish an event without losing either?
+
+Use the outbox pattern. Write the event to an `outbox` table in the same transaction as the business change, and have a separate process publish rows from that table and mark them sent. If the process crashes, it publishes again on restart, so consumers must be idempotent.
 
 ```sql
--- In same transaction:
-INSERT INTO orders (id, ...) VALUES (...);
-INSERT INTO outbox (event_type, payload) VALUES ('OrderCreated', '...');
+BEGIN;
+INSERT INTO orders (id, user_id, total) VALUES ('o-981', 'u-42', 1499);
+INSERT INTO outbox (event_type, payload) VALUES ('OrderCreated', '{"orderId":"o-981"}');
+COMMIT;
 ```
 
-Background worker:
-1. Poll outbox table
-2. Publish to message queue
-3. Mark as published (or delete)
+See [Event-driven architecture](/blogs/system-design/scenarios/system-design-part6-event-driven-architecture).
 
-**Benefits**: Atomic with business transaction, survives process crash
+### At-most-once, at-least-once, exactly-once?
 
-### Reliability & Operations (81-100)
+At-most-once sends and forgets, so messages can be lost. At-least-once retries until acknowledged, so messages can arrive twice. "Exactly-once" in practice means at-least-once delivery plus idempotent processing or deduplication. Kafka gets there inside its own system with idempotent producers (sequence numbers per partition), transactions across partitions, and consumers that read only committed messages. See [Kafka deep dive](/blogs/distributed-systems/messaging/11-kafka-deep-dive).
 
-**81. Explain the circuit breaker pattern.**
+### Event sourcing and CQRS?
 
-Prevents cascade failures by failing fast when dependency is unhealthy.
+Event sourcing stores the list of changes (account created, ₹150 deposited, ₹50 withdrawn) instead of the current state, and derives the state by replaying them. You get a full audit trail and can rebuild any past state, at the cost of storage growth and snapshotting. CQRS separates the write model from one or more read models built for specific queries, and the two are often used together. See [Event sourcing](/blogs/distributed-systems/messaging/19-event-sourcing) and [CQRS](/blogs/distributed-systems/messaging/20-cqrs-pattern).
 
-**States**:
-- **Closed**: Normal operation, requests pass through
-- **Open**: Dependency unhealthy, fail immediately
-- **Half-Open**: Test with limited requests, transition based on result
+### Two-phase commit or a saga?
 
-```go
-type CircuitBreaker struct {
-    state         State
-    failures      int
-    threshold     int
-    timeout       time.Duration
-    lastFailure   time.Time
-}
+Two-phase commit locks resources across services until a coordinator says commit, which gives atomicity but blocks if the coordinator dies. A saga runs a chain of local transactions, each with a compensating action that undoes it on failure. It never blocks, but other services can see intermediate states. Microservices almost always use sagas. See [Distributed transactions](/blogs/distributed-systems/data/10-distributed-transactions) and [The saga pattern](/blogs/distributed-systems/messaging/31-saga-pattern).
 
-func (cb *CircuitBreaker) Call(fn func() error) error {
-    if cb.state == Open {
-        if time.Since(cb.lastFailure) > cb.timeout {
-            cb.state = HalfOpen
-        } else {
-            return ErrCircuitOpen
-        }
-    }
+### What does a circuit breaker do?
 
-    err := fn()
-    if err != nil {
-        cb.failures++
-        cb.lastFailure = time.Now()
-        if cb.failures >= cb.threshold {
-            cb.state = Open
-        }
-        return err
-    }
+It stops calling a dependency that's failing, so callers fail fast instead of tying up threads waiting on timeouts.
 
-    cb.failures = 0
-    cb.state = Closed
-    return nil
-}
-```
+![State diagram: closed until failures pass a threshold, then open; after a cool-down, half-open lets trial requests through and closes on success or reopens on failure](/diagrams/interview-preparation/04-circuit-breaker.svg)
 
-**82. What is chaos engineering?**
+See [Circuit breakers](/blogs/distributed-systems/resilience/23-circuit-breakers).
 
-Proactively inject failures to discover system weaknesses before they cause production incidents.
+### Blue-green or canary deployment?
 
-**Principles**:
-1. Start with a hypothesis about steady state
-2. Introduce real-world events (network partition, server crash)
-3. Observe if hypothesis holds
-4. Minimize blast radius (start small)
+Blue-green runs two full environments and switches all traffic at once. Rolling back is instant, but you pay for double the infrastructure. A canary sends a small share of traffic to the new version and widens it while the metrics stay healthy. Fewer users see a bad release, but you need traffic-splitting and good metrics. See [Deployment strategies](/blogs/distributed-systems/operations/38-deployment-strategies).
 
-**Tools**: Chaos Monkey, Gremlin, LitmusChaos
+### What is chaos engineering?
 
-**83. Describe blue-green vs canary deployment.**
+Deliberately injecting failures (killed instances, added latency, cut network links) in a controlled way, to check that the system behaves as you believe it does. Start with a hypothesis about normal behaviour, keep the blast radius small, and widen it as confidence grows. See [Chaos engineering](/blogs/distributed-systems/resilience/32-chaos-engineering).
 
-**Blue-Green**:
-- Two identical environments (blue = current, green = new)
-- Switch all traffic instantly
-- Easy rollback (switch back)
-- Requires 2x infrastructure
+## How to practise
 
-**Canary**:
-- Route small % of traffic to new version
-- Gradually increase if metrics are healthy
-- Lower risk (partial exposure)
-- More complex routing
-
----
-
-## Learning Roadmap
-
-### Level 1: Foundation (1-3 months)
-- Networking fundamentals (TCP/IP, HTTP, DNS)
-- Database basics (SQL, indexing, transactions)
-- Operating systems (processes, memory, I/O)
-- Basic algorithms and data structures
-
-### Level 2: Core Distributed Systems (3-6 months)
-- Read: "Designing Data-Intensive Applications" (Kleppmann)
-- Study: Consistency models, replication, partitioning
-- Practice: Design simple systems (key-value store, URL shortener)
-- Build: Deploy a distributed database, use Kafka
-
-### Level 3: Advanced Topics (6-12 months)
-- Study: Consensus protocols (Paxos, Raft)
-- Learn: Stream processing, CQRS, event sourcing
-- Practice: Complex system designs (Twitter, Uber, Netflix)
-- Read: Original papers (Dynamo, Bigtable, Spanner)
-
-### Level 4: Mastery (12+ months)
-- Specialize: Choose area (databases, streaming, ML systems)
-- Contribute: Open source distributed systems
-- Teach: Write, present, mentor others
-- Research: Read latest papers, attend conferences
-
----
-
-## Resources
-
-### Books
-- "Designing Data-Intensive Applications" - Martin Kleppmann
-- "Site Reliability Engineering" - Google
-- "Database Internals" - Alex Petrov
-- "Distributed Systems" - Maarten van Steen
-
-### Papers
-- Google: MapReduce, Bigtable, Spanner, F1
-- Amazon: Dynamo
-- Facebook: TAO, Scaling Memcache
-- LinkedIn: Kafka
-
-### Online Resources
-- MIT 6.824 Distributed Systems
-- System Design Primer (GitHub)
-- High Scalability blog
-- Engineering blogs: Netflix, Uber, Stripe, Cloudflare
-
----
-
-## Summary
-
-System design mastery requires:
-
-1. **Frameworks**: Structured approach to break down problems
-2. **Fundamentals**: Deep understanding of core concepts
-3. **Practice**: Work through many problems
-4. **Communication**: Explain your thinking clearly
-5. **Judgment**: Make sensible tradeoffs
-6. **Continuous learning**: The field evolves constantly
-
-The knowledge in this course provides a foundation. Mastery comes from applying these concepts to real problems, learning from failures, and staying curious about how large-scale systems work.
-
----
-
-*"The end of this course is the beginning of your practice. Take what you've learned, apply it, question it, extend it. The systems of tomorrow will be built by those who master these principles today and then push beyond them."*
-
----
-
-Thank you for completing this comprehensive distributed systems course. May your systems be scalable, your failures be graceful, and your data be consistent at least eventually.
+- **Do problems out loud, on a timer.** Thinking a design through silently and explaining it in 45 minutes are different skills.
+- **Repeat the classics until the first 15 minutes are automatic:** URL shortener, chat, news feed, rate limiter, notification system, ride matching, file storage, web crawler.
+- **Read how real companies did it.** Engineering blogs from Netflix, Uber, Stripe, Discord and Cloudflare describe real trade-offs and real outages, which beats any summary.
+- **Read the source papers for the systems you mention:** Dynamo, Bigtable, Spanner, Kafka, Facebook's Memcache and TAO. If you say "like Dynamo", be ready for "how does Dynamo handle a conflict?"
+- **One book, read properly:** Martin Kleppmann's *Designing Data-Intensive Applications* covers most of what these interviews draw on.
