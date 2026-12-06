@@ -22,6 +22,7 @@
     - video-streaming
     - ride-hailing
     - search-autocomplete
+    - web-crawler
 - id: scenarios
   title: Scenarios
   lessons:
