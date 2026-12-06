@@ -15,6 +15,7 @@
   title: Case studies
   lessons:
     - url-shortener
+    - notification-system
 - id: scenarios
   title: Scenarios
   lessons:
