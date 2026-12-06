@@ -31,5 +31,6 @@
   title: Designs
   lessons:
     - parking-lot
+    - lru-cache-design
     - rate-limiter
     - vending-machine
