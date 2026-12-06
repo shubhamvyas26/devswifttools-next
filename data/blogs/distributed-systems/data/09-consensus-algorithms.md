@@ -1,575 +1,145 @@
 ---
 title: "Consensus Algorithms: Paxos and Raft Explained"
-description: "A deep dive into distributed consensus the FLP impossibility result, Paxos, Multi-Paxos, and Raft. We explore how distributed systems achieve agreement despite failures, with detailed protocol walkthroughs and implementation considerations."
+description: "How a group of machines agrees on one leader or one log despite crashes and partitions: why majorities work, what FLP rules out, how Paxos and Raft run, and what it takes to operate a consensus cluster."
 topic: "distributed-systems"
 category: "system-design"
 difficulty: "advanced"
 tags: ["consensus", "raft", "paxos", "leader-election", "fault-tolerance", "distributed-systems"]
 date: "2024-02-09"
 author: "DevSwiftTools"
-readtime: "65"
+readtime: "25 min"
 ---
 
 # Consensus Algorithms: Paxos and Raft Explained
 
----
+## Two leaders is worse than none
 
-## The Problem
+Five database servers agree that A is the leader, and A accepts writes. Then the network splits: A and B on one side, C, D and E on the other.
 
-You have five database servers. One of them needs to be the leader that coordinates writes. All five agree: server A is the leader. Server A starts accepting writes.
+C stops hearing from A and decides A must be dead, so it proposes itself as leader. D and E agree, and C starts accepting writes. A, which never crashed, is still accepting writes too. Now there are two leaders taking different writes, and when the network heals, their data has diverged with no correct way to merge it. That's **split brain**.
 
-Then the network partitions. Servers A and B can't communicate with C, D, and E. From A and B's perspective, C, D, and E disappeared. From C, D, and E's perspective, A and B disappeared.
+Naive failover ("if the leader goes quiet, someone else takes over") produces exactly this. **Consensus** is the problem of getting machines to agree on one value (who leads, or what the next log entry is) so that this can't happen, even with crashes, lost messages and partitions. Paxos and Raft are the two standard answers, and they underpin etcd, ZooKeeper, Consul, Kubernetes, CockroachDB, Spanner and Kafka's KRaft mode.
 
-Server C thinks: "The leader (A) is gone. We need a new leader. I volunteer." Servers D and E agree C is the new leader. C starts accepting writes.
+What consensus must guarantee:
 
-Now you have two leaders: A and C. Both are accepting writes. Both think they're the legitimate leader. When the partition heals, their data has diverged. You have a split-brain, and there's no clear way to reconcile.
+- **Agreement**: no two nodes decide different values.
+- **Validity**: the decided value was actually proposed by someone.
+- **Termination**: nodes that keep running eventually decide.
 
-This isn't a hypothetical scenario. In 2017, a MongoDB cluster at a major bank experienced exactly this. A network glitch caused the cluster to briefly partition. Both sides elected leaders. Customer transactions were recorded on both sides with different account balances. Reconciling the data required days of manual intervention and resulted in regulatory scrutiny.
+## The key idea: majorities overlap
 
-The consensus problem is: how do distributed nodes agree on a single value (like "who is the leader") in a way that prevents split-brain, even when nodes crash or networks partition? This turns out to be one of the hardest problems in distributed systems. The solutions Paxos, Raft, and their variants are the foundation of every reliable distributed system.
+Every decision needs votes from a **majority**, more than half the nodes. Any two majorities of the same group share at least one member, so two conflicting decisions can never both collect enough votes.
 
----
+Applied to the split above:
 
-## Inspiration
+![Flowchart: five nodes split into a group of two containing the old leader A, and a group of three; A can reach only 2 of 5 so it steps down and rejects writes, while C gets 3 of 5 votes and becomes leader for the next term](/diagrams/consensus/majority-split.svg)
 
-The impossibility of consensus was proven before practical solutions existed. In 1985, Fischer, Lynch, and Paterson published the FLP impossibility result: in an asynchronous system where even one node can fail, no deterministic algorithm can guarantee that consensus will always be reached.
+The side with three can elect a leader. The side with two can't, and the old leader, unable to reach a majority, can't commit anything. When the network heals, A sees the higher term and steps down.
 
-The intuition is this: you can't distinguish a crashed node from a slow one. If you wait forever for a slow node, you never terminate. If you proceed without it, you might violate agreement (the slow node might have voted differently). There's no way out.
+This sets the cluster sizes:
 
-This result seemed devastating. But Leslie Lamport, working at SRI International in the late 1980s, realized that FLP doesn't mean consensus is impossible it means you can't have a deterministic algorithm that always terminates. What if you used timeouts and randomization? You couldn't guarantee termination in all cases, but you could guarantee safety (never disagreeing) and make termination extremely likely in practice.
+| Nodes | Majority | Failures it survives |
+|---|---|---|
+| 3 | 2 | 1 |
+| 4 | 3 | 1 |
+| 5 | 3 | 2 |
+| 7 | 4 | 3 |
 
-Lamport published Paxos in 1989 (though it wasn't widely known until 1998). The algorithm was notoriously difficult to understand Lamport originally described it as a parliamentary protocol on a fictional Greek island called Paxos, complete with legislators and scribes. The presentation obscured rather than illuminated.
+To survive f failures you need 2f + 1 nodes. Even numbers don't help: 4 nodes survive no more failures than 3 and need one more vote per decision. Most clusters use 3 or 5. Every extra node adds latency to every write, because the leader waits for a majority.
 
-Diego Ongaro and John Ousterhout, frustrated by Paxos's complexity, designed Raft in 2013 specifically for understandability. They decomposed consensus into leader election, log replication, and safety each understandable independently. Raft has the same guarantees as Paxos but is dramatically easier to implement correctly.
+## What's impossible: FLP
 
-Today, Raft is the dominant consensus algorithm for new systems. etcd, Consul, TiKV, CockroachDB, and Kafka (KRaft mode) all use Raft. Paxos lives on in Google's Chubby and Spanner, and in systems that predate Raft. The two algorithms are equivalent in capability the difference is pedagogical and practical.
+In 1985, Fischer, Lynch and Paterson proved that in a fully asynchronous network (no limit on message delay) where even one node may crash, no deterministic algorithm can **guarantee** that consensus always finishes. The reason is the familiar one: you can't tell a crashed node from a slow one. Wait for it and you may wait forever. Move on without it and it may have voted the other way.
 
----
+FLP doesn't say consensus is impossible. It says you can't have both perfect safety and guaranteed progress in every possible timing. Real algorithms keep safety absolute (they never decide two values) and get progress in practice by using timeouts and randomness, on the assumption that the network is usually well-behaved. When it isn't, they stall, safely, until it is.
 
-## The Solution (Overview)
+## Paxos
 
-Consensus algorithms solve this problem: given a set of nodes that can propose values, ensure that all nodes agree on exactly one value, even if some nodes fail.
+Leslie Lamport wrote Paxos around 1989 and published it in 1998, described as the parliament of a fictional Greek island. The story made it famously hard to follow, but the protocol itself is short. Nodes act as **proposers** (suggest values), **acceptors** (vote) and **learners** (find out the result), and usually play all three roles.
 
-The requirements are:
-- **Agreement**: All non-faulty nodes decide on the same value
-- **Validity**: The decided value was proposed by some node (no making up values)
-- **Termination**: All non-faulty nodes eventually decide (probabilistic in async systems)
-- **Integrity**: Each node decides at most once
+A value is chosen in two phases:
 
-**Paxos** is the foundational algorithm. It works in two phases: a proposer gets "permission" from a majority of acceptors (Phase 1: Prepare), then proposes a value to that majority (Phase 2: Accept). The key insight is quorum intersection: any two majorities share at least one node, so a new proposal always learns about previously accepted values.
+1. **Prepare.** The proposer picks a proposal number n higher than any it has used and sends `Prepare(n)`. Each acceptor promises to ignore anything numbered below n, and reports the highest-numbered value it has already accepted, if any.
+2. **Accept.** With promises from a majority, the proposer sends `Accept(n, v)`. Here v must be the highest-numbered value any acceptor reported; only if none was reported may the proposer use its own. Acceptors accept unless they have since promised a higher number. Once a majority accepts, v is chosen.
 
-**Multi-Paxos** optimizes Paxos for sequences of values (like a log of commands). A stable leader skips Phase 1 for most operations, reducing message complexity from 4 to 2 messages per decision.
+![Sequence diagram: a proposer sends Prepare(5) and gets promises from two of three acceptors, one of which reports it already accepted "X" in round 3; the proposer is therefore obliged to propose "X", sends Accept(5, "X"), and once a majority accepts, "X" is chosen](/diagrams/consensus/paxos.svg)
 
-**Raft** is equivalent to Multi-Paxos but designed for clarity. It separates concerns into leader election, log replication, and safety. A Raft cluster has exactly one leader at a time (in a given "term"). The leader receives all client requests, appends them to its log, and replicates to followers. When a majority acknowledges, the entry is committed.
+The rule in phase 2 is what makes it safe. Once a value has been accepted by a majority, any later proposer's phase-1 majority includes at least one acceptor that holds it, so the later proposer must re-propose that same value. Competing proposers can delay each other by repeatedly bumping the number, but they can never make two different values chosen.
 
-Both Paxos and Raft require a majority of nodes (more than half) to be available for progress. With 5 nodes, you can tolerate 2 failures. With 3 nodes, you can tolerate 1. This is expressed as: to tolerate f failures, you need 2f+1 nodes.
+**Multi-Paxos** makes this practical for a log of commands. A stable leader runs phase 1 once for all future slots and then needs only phase 2, one round trip, per entry. When the leader changes, the new one runs phase 1 to discover any half-finished slots before continuing. Google's Chubby and Spanner use Paxos variants.
 
----
+## Raft
 
-## Detailed Explanation
+Diego Ongaro and John Ousterhout designed Raft (2014) to give Multi-Paxos's guarantees in a form engineers could understand and implement correctly. It splits the problem into leader election, log replication and a safety rule.
 
-### The FLP Impossibility Result
+### Terms and roles
 
-Before understanding the solutions, we need to understand the impossibility. Fischer, Lynch, and Paterson proved in 1985 that:
+Time is divided into numbered **terms**, each with at most one leader. Every message carries the sender's term. A node that sees a higher term adopts it and becomes a follower, which is how stale leaders find out they've been replaced.
 
-> In an asynchronous system where messages can be delayed arbitrarily and at least one node can crash, no deterministic consensus algorithm can guarantee termination.
+![State diagram: nodes start as followers; a follower that hears no heartbeat for a random 150 to 300 ms becomes a candidate; a candidate with a majority of votes becomes leader, retries after a split vote, or returns to follower on seeing a current leader; a leader steps down on seeing a higher term](/diagrams/consensus/raft-states.svg)
 
-"Asynchronous" means there's no bound on message delay or processing time. This matches the real internet messages can be delayed seconds, minutes, or dropped entirely. You can't distinguish "message is slow" from "recipient crashed."
+### Elections
 
-The proof works by showing that from any non-decided state, there's always a schedule of message deliveries that leads to another non-decided state. You can always delay the critical message that would tip the decision, maintaining uncertainty forever.
+A candidate increments its term, votes for itself and asks everyone else for a vote. Each node votes for at most one candidate per term, and only for a candidate whose log is **at least as up to date** as its own: the last entry has a higher term, or the same term with an equal or higher index.
 
-**What FLP doesn't say**:
-- It doesn't say consensus is impossible just that termination can't be guaranteed
-- It doesn't apply to synchronous systems (bounded delays)
-- It doesn't prevent probabilistic termination
+Election timeouts are randomised so one node usually times out first and wins before others start. If votes split, everyone waits another random interval and tries again with a higher term.
 
-**How real systems work anyway**:
-1. **Timeouts**: Assume a node is dead after no response for X milliseconds. May be wrong, but allows progress.
-2. **Randomization**: Randomized backoff after conflicts makes repeated non-termination exponentially unlikely.
-3. **Partial synchrony**: Assume the system is eventually synchronous after some unknown point (GST, Global Stabilization Time), message delays are bounded.
+### Log replication
 
-Paxos and Raft guarantee safety (never disagree) absolutely. They guarantee liveness (eventually decide) with high probability, assuming partial synchrony or randomized timeouts.
+The leader appends each client command to its log and sends it to followers with `AppendEntries`. That message includes the index and term of the entry just before the new ones. A follower whose log doesn't match at that point rejects it, and the leader steps back until it finds where they agree and resends from there. Logs that agree at one index agree on everything before it.
 
-### Paxos: The Foundation
+![Sequence diagram: the client sends SET x = 5; the leader appends it at index 8 and sends AppendEntries to two followers; once one follower confirms, the leader plus that follower form a majority, so entry 8 is committed, applied and acknowledged to the client; followers apply it after the next heartbeat carries the new commit index](/diagrams/consensus/raft-replication.svg)
 
-Paxos has three roles:
-- **Proposer**: Proposes values, drives the protocol
-- **Acceptor**: Votes on proposals, stores accepted values
-- **Learner**: Learns the chosen value (often the same process as the proposer)
+An entry is **committed** once it's stored on a majority and belongs to the leader's current term. Earlier entries are committed along with it.
 
-In practice, every node usually plays all three roles.
+### Why committed entries survive
 
-**Phase 1: Prepare (Get Permission)**
+A committed entry is on a majority. A new leader needs votes from a majority. The two groups overlap, and the voter in the overlap refuses any candidate whose log is behind its own. So every future leader already has every committed entry, and nothing acknowledged to a client is ever lost.
 
-A proposer wants to propose a value. First, it must get permission:
+### Changing members
 
-1. Proposer chooses a proposal number n (higher than any it's used before)
-2. Proposer sends `Prepare(n)` to all acceptors
-3. Acceptors respond with `Promise(n, accepted_value?)`:
-   - "I promise not to accept any proposal with number < n"
-   - "Here's the highest-numbered proposal I've already accepted (if any)"
+Adding or removing nodes is dangerous: for a moment, an old majority and a new majority might not overlap. Raft changes membership one node at a time (where every old majority and new majority are guaranteed to overlap), or through a joint configuration that needs majorities of both the old and the new set.
 
-The proposer needs promises from a majority of acceptors to proceed.
+## Paxos or Raft?
 
-```
-Proposer                  Acceptors A1, A2, A3
-   │                            │     │     │
-   │── Prepare(n=5) ───────────►│     │     │
-   │── Prepare(n=5) ──────────────────►│     │
-   │── Prepare(n=5) ────────────────────────►│
-   │                            │     │     │
-   │◄── Promise(5, none) ───────│     │     │
-   │◄── Promise(5, (3,"X")) ──────────│     │ ← A2 already accepted "X" in round 3
-   │◄── Promise(5, none) ──────────────────│
-   │                            │     │     │
-   │ Got majority promises! Highest accepted: "X" (from round 3)
-```
+| | Paxos (Multi-Paxos) | Raft |
+|---|---|---|
+| Guarantees | Same | Same |
+| Leader | An optimisation | Required |
+| Log | Slots can be decided out of order | Strictly in order |
+| Membership changes | Left to each implementation | Specified |
+| Implementations | Many different variants | Well specified, many libraries |
+| Used by | Chubby, Spanner | etcd, Consul, CockroachDB, TiKV, Kafka KRaft |
 
-**Phase 2: Accept (Propose the Value)**
+For a new system, use Raft, and almost certainly use an existing implementation: etcd's raft library or HashiCorp's raft for Go, Apache Ratis for Java. Better still, use a system built on it, such as etcd or ZooKeeper, for leader election, locks and configuration rather than writing consensus yourself.
 
-The proposer now proposes a value. Critically: if any acceptor reported an already-accepted value, the proposer must use that value. This is how Paxos ensures safety.
-
-1. Proposer sends `Accept(n, v)` to all acceptors
-   - v is the highest-numbered already-accepted value, or the proposer's own value if none was reported
-2. Acceptors receive `Accept(n, v)`:
-   - If they haven't promised to a higher number, they accept and store (n, v)
-   - They respond `Accepted(n)` (or reject if they promised higher)
-3. When the proposer receives `Accepted` from a majority, the value is chosen
-
-```
-Proposer                  Acceptors A1, A2, A3
-   │                            │     │     │
-   │── Accept(5, "X") ─────────►│     │     │  ← Must use "X" (was accepted in round 3)
-   │── Accept(5, "X") ────────────────►│     │
-   │── Accept(5, "X") ──────────────────────►│
-   │                            │     │     │
-   │◄── Accepted(5) ────────────│     │     │
-   │◄── Accepted(5) ──────────────────│     │
-   │◄── Accepted(5) ────────────────────────│
-   │                            │     │     │
-   │ Majority accepted! Value "X" is chosen.
-```
-
-**Why Paxos is Safe**
-
-The key insight: once a value is chosen (accepted by a majority), any future proposal will learn about it and propose the same value.
-
-Suppose value "X" is chosen in round 5 by majority {A1, A2}:
-
-```
-Round 5: "X" chosen
-  A1: accepted (5, "X")
-  A2: accepted (5, "X")
-  A3: nothing
-
-New proposer tries round 6:
-  Sends Prepare(6) to all
-
-  A1 responds: Promise(6), already accepted (5, "X")
-  A2 responds: Promise(6), already accepted (5, "X")
-  A3 responds: Promise(6), nothing accepted
-
-  Proposer sees highest accepted is (5, "X")
-  MUST propose "X" in round 6
-
-  Sends Accept(6, "X") → value is still "X"!
-```
-
-Any majority overlaps with any other majority (since each is more than half). So a new proposer's Phase 1 majority will include at least one acceptor who accepted the chosen value. The proposer learns about it and must use it.
-
-**What About Conflicting Proposers?**
-
-If two proposers run concurrently:
-
-```
-Proposer P1: Prepare(5) → promises from A1, A2
-Proposer P2: Prepare(6) → promises from A2, A3
-
-A2 promised to both! But it promised to P2 (higher number) after P1.
-
-P1: Accept(5, "X") to A1, A2
-  A1: accepts (5, "X")
-  A2: rejects! Already promised to 6.
-
-P1 didn't get majority. P1's round failed.
-
-P2: Accept(6, ?) → P2 saw no accepted values, proposes own value "Y"
-  A2: accepts (6, "Y")
-  A3: accepts (6, "Y")
-
-Value "Y" is chosen.
-```
-
-If P2's Prepare had reached A1 (who accepted P1's value), P2 would have had to use "X". The ordering of messages determines the outcome, but safety is always maintained there's never disagreement about the chosen value.
-
-### Multi-Paxos
-
-Basic Paxos decides a single value. Practical systems need to decide a sequence of values (a log of commands). Running separate Paxos instances for each log entry is expensive: each entry requires two round-trips.
-
-Multi-Paxos optimizes by electing a stable leader. The leader runs Phase 1 once, getting permission for all future proposals. Subsequent entries only need Phase 2.
-
-```
-Without leader (Basic Paxos for each entry):
-  Entry 1: Phase 1 + Phase 2 (4 messages)
-  Entry 2: Phase 1 + Phase 2 (4 messages)
-  Entry 3: Phase 1 + Phase 2 (4 messages)
-
-With stable leader (Multi-Paxos):
-  Initial: Phase 1 for all entries (2 messages)
-  Entry 1: Phase 2 only (2 messages)
-  Entry 2: Phase 2 only (2 messages)
-  Entry 3: Phase 2 only (2 messages)
-
-Amortized: 2 messages per entry instead of 4
-```
-
-The leader assigns slot numbers (positions in the log) and proposes values for each slot. Followers replicate the log. If the leader fails, a new leader runs Phase 1 to discover any in-progress slots, then continues.
-
-### Raft: Consensus Made Understandable
-
-Raft achieves the same goals as Multi-Paxos but with a clearer structure. It decomposes consensus into:
-
-1. **Leader election**: Choose exactly one leader per term
-2. **Log replication**: Leader replicates entries to followers
-3. **Safety**: Ensure logs are consistent and committed entries are never lost
-
-**Terms and States**
-
-Time in Raft is divided into terms, numbered sequentially. Each term has at most one leader. Terms act as a logical clock a node with a lower term defers to a node with a higher term.
-
-Nodes are in one of three states:
-- **Follower**: Passive; responds to requests from leader and candidates
-- **Candidate**: Trying to become leader
-- **Leader**: Handles all client requests, replicates log
-
-```
-Start: All nodes are followers
-
-         Election timeout
-Follower ─────────────────────► Candidate
-    ▲                               │
-    │                               │ Wins election
-    │  Discovers current leader     │ (majority votes)
-    │                               ▼
-    └────────────────────────── Leader
-```
-
-**Leader Election**
-
-When a follower receives no heartbeat from the leader for a randomized timeout (e.g., 150-300ms), it becomes a candidate:
-
-1. Increment current term
-2. Vote for self
-3. Send `RequestVote` to all other nodes
-4. Wait for votes
-
-```
-Node A (Candidate, term 4)    Node B (Follower, term 3)    Node C (Follower, term 3)
-         │                              │                           │
-         │── RequestVote(term=4) ──────►│                           │
-         │── RequestVote(term=4) ─────────────────────────────────►│
-         │                              │                           │
-         │◄── VoteGranted(term=4) ──────│                           │
-         │◄── VoteGranted(term=4) ──────────────────────────────────│
-         │                              │                           │
-         │  Got majority! I'm leader for term 4.
-         │  Start sending heartbeats (empty AppendEntries).
-```
-
-Voting rules:
-- Each node votes for at most one candidate per term
-- Vote only if candidate's log is at least as up-to-date as yours
-- First-come-first-served within a term
-
-The randomized election timeout prevents split votes: nodes time out at different times, so typically one candidate starts before others and wins their votes.
-
-If two candidates split the vote (neither gets majority), both timeout and try again with new terms. The randomization makes repeated splits exponentially unlikely.
-
-**Log Replication**
-
-The leader receives client requests, appends them to its log, and replicates to followers:
-
-```
-Leader                     Followers
-  │                        F1    F2
-  │                         │     │
-  │ Client: "set x=5"       │     │
-  │ Append to log: [term=4, index=7, cmd="set x=5"]
-  │                         │     │
-  │── AppendEntries ───────►│     │
-  │   prevLogIndex=6        │     │
-  │   prevLogTerm=4         │     │
-  │   entries=[{term=4,cmd="set x=5"}]
-  │   leaderCommit=6        │     │
-  │                         │     │
-  │── AppendEntries ─────────────►│
-  │                         │     │
-  │◄── Success ─────────────│     │
-  │◄── Success ─────────────────│
-  │                         │     │
-  │ Majority acknowledged (self + F1 + F2 = 3/3)
-  │ Commit index 7
-  │ Apply "set x=5" to state machine
-  │ Respond to client: success
-```
-
-The `AppendEntries` RPC includes:
-- `prevLogIndex`, `prevLogTerm`: Must match the follower's log (consistency check)
-- `entries`: New entries to append
-- `leaderCommit`: Leader's commit index (follower can commit up to this)
-
-If a follower's log doesn't match at `prevLogIndex`, it rejects. The leader decrements `prevLogIndex` and retries until it finds a matching point, then sends all entries from there.
-
-**Safety: The Election Restriction**
-
-Raft ensures that once an entry is committed, it appears in all future leaders' logs. The mechanism is the election restriction:
-
-A candidate's log must be "at least as up-to-date" as any other log in the majority that voted for it. Comparison:
-1. Higher last log term wins
-2. Same term: longer log wins
-
-```
-Candidate A: log ends at (term=5, index=10)
-Follower B:  log ends at (term=5, index=8)
-Follower C:  log ends at (term=4, index=12)
-
-A is more up-to-date than B (same term, longer)
-A is more up-to-date than C (higher term)
-
-A can get votes from B and C.
-If C became a candidate, A and B would not vote for it (lower term).
-```
-
-Since a committed entry is on a majority of nodes, and a leader needs votes from a majority, the leader must have the committed entry (or a voter with the committed entry wouldn't vote for someone without it).
-
-**Committing Entries**
-
-An entry is committed when:
-1. The leader has replicated it to a majority
-2. The entry is from the current term (safety requirement)
-
-Entries from previous terms are committed indirectly: once an entry from the current term is committed, all prior entries are also committed (the Log Matching Property guarantees log consistency).
-
-### Comparison: Paxos vs. Raft
-
-| Aspect | Paxos | Raft |
-|--------|-------|------|
-| **Understandability** | Notoriously difficult | Designed for clarity |
-| **Leader** | Optimization (Multi-Paxos) | Required |
-| **Log structure** | Out-of-order commits possible | Strictly ordered |
-| **Membership change** | Complex (requires separate protocol) | Built-in joint consensus |
-| **Implementations** | Many incompatible variants | Standardized |
-| **Performance** | Roughly equivalent | Roughly equivalent |
-| **Safety** | Same guarantees | Same guarantees |
-
-**Use Paxos when**:
-- Working with existing Paxos-based systems (Chubby, Spanner)
-- You need out-of-order commits (some optimizations)
-- Your team deeply understands Paxos variants
-
-**Use Raft when**:
-- Building a new system
-- Team needs to understand and debug the algorithm
-- You want clear membership change protocol
-- You want well-documented reference implementations
-
----
-
-## Architecture
-
-Here's how consensus fits into a typical distributed system:
-
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                    CONSENSUS-BASED ARCHITECTURE                              │
-├─────────────────────────────────────────────────────────────────────────────┤
-│                                                                             │
-│  ┌──────────────────────────────────────────────────────────────────────┐  │
-│  │                         CLIENT LAYER                                  │  │
-│  │                                                                       │  │
-│  │    ┌──────────────────────────────────────────────────────────┐     │  │
-│  │    │ Clients send requests to leader (or any node for reads)  │     │  │
-│  │    │                                                          │     │  │
-│  │    │ Discovery: DNS, service discovery, or redirect           │     │  │
-│  │    │ Failover: Retry on new leader after election            │     │  │
-│  │    └──────────────────────────────────────────────────────────┘     │  │
-│  │                                                                       │  │
-│  └────────────────────────────────┬─────────────────────────────────────┘  │
-│                                   │                                         │
-│                                   ▼                                         │
-│  ┌──────────────────────────────────────────────────────────────────────┐  │
-│  │                    RAFT CONSENSUS LAYER                               │  │
-│  │                                                                       │  │
-│  │     Node 1 (LEADER)        Node 2 (FOLLOWER)    Node 3 (FOLLOWER)    │  │
-│  │    ┌───────────────┐      ┌───────────────┐    ┌───────────────┐     │  │
-│  │    │ State: LEADER │      │State: FOLLOWER│    │State: FOLLOWER│     │  │
-│  │    │ Term: 7       │      │ Term: 7       │    │ Term: 7       │     │  │
-│  │    │               │      │               │    │               │     │  │
-│  │    │ Log:          │      │ Log:          │    │ Log:          │     │  │
-│  │    │ [1:set x=5]   │─────►│ [1:set x=5]   │    │ [1:set x=5]   │     │  │
-│  │    │ [2:set y=3]   │      │ [2:set y=3]   │◄───│ [2:set y=3]   │     │  │
-│  │    │ [3:del z]     │      │ [3:del z]     │    │ [3:del z]     │     │  │
-│  │    │               │      │               │    │               │     │  │
-│  │    │ commitIndex: 3│      │ commitIndex: 3│    │ commitIndex: 3│     │  │
-│  │    │               │      │               │    │               │     │  │
-│  │    └───────┬───────┘      └───────────────┘    └───────────────┘     │  │
-│  │            │                                                          │  │
-│  │            │ Heartbeats (AppendEntries) every 100ms                  │  │
-│  │            │ Replication of new log entries                          │  │
-│  │            │ Commit notification (leaderCommit)                      │  │
-│  │            │                                                          │  │
-│  │            │                                                          │  │
-│  │            │  LEADER ELECTION (when leader fails):                   │  │
-│  │            │  ┌──────────────────────────────────────────────────┐   │  │
-│  │            │  │ 1. Followers timeout (150-300ms random)          │   │  │
-│  │            │  │ 2. One becomes candidate, increments term        │   │  │
-│  │            │  │ 3. Requests votes from others                    │   │  │
-│  │            │  │ 4. Majority votes → new leader                   │   │  │
-│  │            │  │ 5. Losers become followers of new leader         │   │  │
-│  │            │  └──────────────────────────────────────────────────┘   │  │
-│  │            │                                                          │  │
-│  └────────────┼──────────────────────────────────────────────────────────┘  │
-│               │                                                             │
-│               ▼                                                             │
-│  ┌──────────────────────────────────────────────────────────────────────┐  │
-│  │                    STATE MACHINE LAYER                                │  │
-│  │                                                                       │  │
-│  │    Committed log entries are applied to the state machine:           │  │
-│  │                                                                       │  │
-│  │    ┌─────────────┐    ┌─────────────┐    ┌─────────────┐            │  │
-│  │    │    Log      │    │   Apply     │    │   State     │            │  │
-│  │    │  [1:x=5]    │───►│  in order   │───►│  Machine    │            │  │
-│  │    │  [2:y=3]    │    │             │    │  x=5, y=3   │            │  │
-│  │    │  [3:del z]  │    │             │    │  (z deleted)│            │  │
-│  │    └─────────────┘    └─────────────┘    └─────────────┘            │  │
-│  │                                                                       │  │
-│  │    State machine: key-value store, database, lock service, etc.      │  │
-│  │    Same log → same state (deterministic)                             │  │
-│  │                                                                       │  │
-│  └──────────────────────────────────────────────────────────────────────┘  │
-│                                                                             │
-│  ┌──────────────────────────────────────────────────────────────────────┐  │
-│  │                    OPTIMIZATIONS                                      │  │
-│  │                                                                       │  │
-│  │    BATCHING:                                                         │  │
-│  │    ┌────────────────────────────────────────────────────────────┐   │  │
-│  │    │ Combine multiple client requests into one log entry        │   │  │
-│  │    │ Amortize consensus overhead across many operations         │   │  │
-│  │    │ Trade-off: latency (wait for batch) vs. throughput        │   │  │
-│  │    └────────────────────────────────────────────────────────────┘   │  │
-│  │                                                                       │  │
-│  │    PIPELINING:                                                       │  │
-│  │    ┌────────────────────────────────────────────────────────────┐   │  │
-│  │    │ Send entries 5, 6, 7 without waiting for 5 to commit       │   │  │
-│  │    │ Improves throughput when RTT is significant                │   │  │
-│  │    └────────────────────────────────────────────────────────────┘   │  │
-│  │                                                                       │  │
-│  │    READ OPTIMIZATION:                                                │  │
-│  │    ┌────────────────────────────────────────────────────────────┐   │  │
-│  │    │ Option 1: All reads through leader (consistent, slow)      │   │  │
-│  │    │ Option 2: Lease-based reads (leader holds read lease)      │   │  │
-│  │    │ Option 3: Follower reads with readIndex check             │   │  │
-│  │    │ Option 4: Stale reads (accept inconsistency for speed)     │   │  │
-│  │    └────────────────────────────────────────────────────────────┘   │  │
-│  │                                                                       │  │
-│  └──────────────────────────────────────────────────────────────────────┘  │
-│                                                                             │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
-
----
-
-## Tradeoffs
-
-| Aspect | Tradeoff |
-|--------|----------|
-| **Cluster size** | More nodes = more fault tolerance, but slower consensus (more nodes to contact) |
-| **Election timeout** | Shorter = faster failover, but more spurious elections; Longer = stable, but slow failover |
-| **Batching** | More batching = higher throughput, but higher latency |
-| **Read consistency** | Reads through leader = consistent but slow; Follower reads = fast but potentially stale |
-| **Geographic distribution** | Multi-region = higher availability, but cross-region latency kills performance |
-
-**Cluster Sizing**:
-- 3 nodes: Tolerates 1 failure. Minimum for fault tolerance.
-- 5 nodes: Tolerates 2 failures. Standard for production.
-- 7 nodes: Tolerates 3 failures. Rarely needed (diminishing returns).
-
-**Cross-Region Consensus**:
-
-```
-Single-region cluster (all nodes in us-east):
-  Consensus latency: ~2ms (network RTT within datacenter)
-
-Multi-region cluster (us-east, eu-west, ap-tokyo):
-  Consensus latency: ~150ms (cross-atlantic RTT)
-
-  Every write takes 150ms minimum!
-```
-
-For low-latency writes, keep consensus within a region. For disaster recovery, replicate asynchronously to other regions (accepting potential data loss on region failure).
-
----
-
-## Summary
-
-The consensus problem is how distributed nodes agree on a value despite failures. It's foundational for leader election, distributed locks, and replicated state machines.
-
-The FLP impossibility result proves that no deterministic algorithm can guarantee consensus in an asynchronous system with failures. Real systems use timeouts and randomization to achieve termination with high probability while guaranteeing safety absolutely.
-
-**Paxos** is the foundational algorithm. In Phase 1 (Prepare), a proposer gets permission from a majority. In Phase 2 (Accept), it proposes a value if any acceptor already accepted a value, the proposer must use that value. Quorum intersection ensures safety: any two majorities overlap, so new proposals learn about already-chosen values.
-
-**Multi-Paxos** optimizes for sequences of values by having a stable leader skip Phase 1, reducing message complexity from 4 to 2 per decision.
-
-**Raft** achieves the same guarantees as Multi-Paxos but with clearer structure. It separates leader election (randomized timeouts, majority votes) from log replication (leader appends, replicates, commits on majority acknowledgment). The election restriction ensures leaders have all committed entries.
-
-Both algorithms require 2f+1 nodes to tolerate f failures. A majority is always needed for progress. During a partition, only the majority side can make progress; the minority side is unavailable for writes.
-
-Practical systems optimize with batching (amortize consensus overhead), pipelining (send entries without waiting for commits), and read optimizations (leases, follower reads). Geographic distribution is challenging due to cross-region latency.
-
----
-
-## Questions to Think About
-
-1. **Why do consensus algorithms need a majority (more than half) rather than any fixed number?**
-
-   This explores the fundamental principle. Any two majorities must overlap if you need 3 of 5 nodes to commit, any two such sets share at least one node. This one node carries information from one decision to the next, ensuring safety. If you only needed 2 of 5, sets {A,B} and {C,D} could make independent decisions with no overlap, leading to disagreement. The majority requirement is the minimum needed for quorum intersection.
-
-2. **A 5-node Raft cluster has nodes A, B, C, D, E. The network partitions: {A, B} can't reach {C, D, E}. A was the leader. What happens?**
-
-   This tests partition handling. {A, B} has 2 nodes not a majority. A can't commit new entries (can't get 3 acks). A continues sending heartbeats to B, but writes fail. {C, D, E} has 3 nodes a majority. Eventually, election timeout triggers. Say C becomes candidate, gets votes from D and E, becomes leader for a higher term. When the partition heals, A discovers the higher term from C's heartbeats and steps down. A and B's uncommitted entries are overwritten by C's log. This is correct uncommitted entries can be lost.
-
-3. **In Paxos, what happens if a proposer crashes after Phase 1 but before completing Phase 2?**
-
-   This probes understanding of Paxos recovery. The acceptors promised not to accept lower-numbered proposals, but no value was chosen. A new proposer can run Phase 1 with a higher number. Acceptors respond with their promises and any accepted values (from older rounds). The new proposer learns about the in-progress round but sees no value was committed it can propose its own value. The system recovers; the crash delayed but didn't break consensus.
-
-4. **Raft requires that a candidate's log be "at least as up-to-date" to get a vote. Why isn't "has all committed entries" sufficient?**
-
-   This is subtle. The election restriction is conservative it requires the candidate's log to be at least as up-to-date as the voter's, not just have all committed entries. Why? Because we can't always tell which entries are committed during an election. An entry on a majority might be committed, but individual nodes don't know if it's on a majority. The up-to-date requirement ensures the leader has everything any voter has, which includes all committed entries (since committed = on majority, and leader got votes from majority).
-
-5. **Your Raft cluster is deployed across 3 availability zones, one node per zone. Zone A has the leader. Zone A goes down. What happens to in-progress writes?**
-
-   This tests understanding of commit requirements and availability. If a write was replicated to zones B and C before A failed, it's committed (3 of 3 = majority of 3, though technically 2 of 3 remaining). If a write was only on A, it's lost. After A fails, B and C can elect a new leader (2 of 3 is a majority). The system continues with reduced redundancy. When A recovers, it catches up from the new leader. Lesson: commits require majority acknowledgment; leader failure before majority ack means data loss.
-
-6. **You're designing a distributed lock service. A client acquires a lock, does some work, and the leader fails before the client releases. What happens to the lock?**
-
-   This explores the interaction between consensus and application semantics. The lock acquisition is committed (replicated to majority). After leader failover, the new leader has the log entry showing the lock is held. The lock remains held! The client must implement lease-based locking: locks expire after a timeout unless renewed. If the leader fails, the client can't renew, and the lock eventually expires. Without expiration, a crashed client would hold the lock forever (deadlock).
-
-7. **Paxos allows out-of-order commits (slot 7 can commit before slot 5). Raft doesn't. What's the practical implication?**
-
-   In Multi-Paxos, different slots are independent Paxos instances. If slot 5's proposer is slow and slot 7's is fast, slot 7 commits first. This can improve throughput (fast operations aren't blocked by slow ones). But applying to the state machine must still be in order, so you buffer committed entries and apply when the gap fills. Raft's strict ordering simplifies: once entry 7 is committed, entries 1-6 are definitely committed. Simpler to implement, but operations can't "skip ahead."
-
-8. **Why does Raft use randomized election timeouts? What would happen with fixed timeouts?**
-
-   With fixed timeouts, all followers timeout simultaneously, all become candidates, all request votes, and votes split evenly (nobody gets majority). Repeat forever (or until luck). Randomized timeouts mean one node (the one with the shortest timeout) becomes candidate first and usually wins before others timeout. The randomness bounds the expected number of rounds to elect a leader. This is how Raft sidesteps FLP: not deterministic termination, but probabilistic termination with high probability.
-
-9. **A Raft cluster has 5 nodes. You want to add a 6th. What's the danger, and how does Raft handle it?**
-
-   The danger is during the transition: with 5 nodes, majority is 3. With 6 nodes, majority is 4. If some nodes think there are 5 and others think 6, you could have two separate majorities (3 of 5 and 4 of 6 might not overlap!). Raft uses joint consensus: the cluster temporarily requires a majority of both the old configuration AND the new configuration. Only after the joint configuration is committed does the cluster switch to the new configuration. This ensures safety during transition.
-
-10. **You're building a strongly consistent key-value store using Raft. How do you handle read requests?**
-
-    Naive answer: all reads go through leader. But this adds latency and load to the leader. Optimizations: (1) Lease-based reads: leader holds a "read lease" for a period; during the lease, it's guaranteed to be leader, so it can serve reads locally. (2) ReadIndex: for each read, leader confirms it's still leader by exchanging heartbeats with majority, then serves the read. (3) Follower reads: follower asks leader for the current commit index, waits until it's applied locally, then serves. Each has different latency/consistency/load tradeoffs. The "right" answer depends on workload.
-
----
-
-**Next Module**: Distributed Transactions how to achieve ACID guarantees across multiple nodes using two-phase commit (2PC), three-phase commit (3PC), and modern approaches like Saga patterns.
+## Running a consensus cluster
+
+- **Place nodes across failure domains.** With three nodes in three availability zones, losing a zone leaves a majority. Three nodes in one zone is one failure domain.
+- **Mind the latency.** Each write waits for the nearest majority. Across regions that's tens to hundreds of milliseconds, so keep the cluster in one region unless you need it to survive a whole region failing.
+- **Keep it small and dedicated.** Consensus clusters store coordination data (leaders, locks, configuration), not your main dataset. etcd's default storage limit is 2 GB for a reason.
+- **Fast disks matter.** Every committed entry is written to disk with `fsync` on a majority. Slow disks cause missed heartbeats and unnecessary elections.
+- **Reads need care too.** A leader that has been cut off doesn't know it yet. Linearizable reads must confirm leadership, by checking with a majority (etcd's ReadIndex) or by relying on a time-bound lease, or else accept that reads may be stale.
+- **Use fencing tokens for locks.** The term or revision number from the consensus store goes with every write to the protected resource, so a client that paused while holding an expired lock gets rejected. See [distributed locks](/blogs/distributed-systems/data/33-distributed-locks).
+
+## Key takeaways
+
+- Consensus prevents split brain by requiring a majority for every decision. Majorities always overlap.
+- 2f + 1 nodes survive f failures. Use 3 or 5. Even sizes add cost without adding tolerance.
+- FLP means progress can't be guaranteed in every timing. Real algorithms keep safety always and get progress with timeouts.
+- Paxos chooses a value in two phases, and a later proposer must adopt any value a majority may already have chosen.
+- Raft uses terms, randomised elections, an "up-to-date log" voting rule and majority commit, so committed entries are never lost.
+- Use etcd, ZooKeeper or Consul rather than implementing consensus yourself.
+
+## Questions to think about
+
+1. **Why a majority rather than some fixed number of votes?** Only majorities guarantee that any two decision groups share a member.
+2. **In a 5-node cluster the leader ends up on the 2-node side of a split. What happens to writes sent to it?** It can't reach a majority, so nothing commits. Clients time out or get errors, and the 3-node side elects a new leader and continues.
+3. **A Paxos proposer crashes after phase 1. Is anything lost?** No. Another proposer runs phase 1 with a higher number and learns any value that might already be accepted.
+4. **Why does Raft vote on "log at least as up to date" rather than "has all committed entries"?** Nodes can't know locally which entries are committed. Log recency is something they can compare, and it guarantees the winner has every committed entry.
+5. **The availability zone holding the leader goes down. What happens to in-flight writes?** Writes already on a majority survive and are kept by the new leader. Uncommitted ones may be lost, and clients should retry them idempotently.
+6. **Why randomise election timeouts?** With identical timeouts every follower becomes a candidate at once and they split the vote forever.
+7. **You go from 5 nodes to 6. What's the risk, and what do you gain?** During the change, majorities of the old and new configurations must overlap. Afterwards you need 4 votes instead of 3 and still survive only 2 failures.
+8. **How should a Raft key-value store serve reads?** Through the log (slow), with ReadIndex confirmation (one round of heartbeats), with leases (fast, but they depend on clocks), or from followers if stale reads are acceptable.
+
+Next: [distributed transactions](/blogs/distributed-systems/data/10-distributed-transactions).

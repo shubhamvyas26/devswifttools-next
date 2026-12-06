@@ -1,0 +1,13 @@
+flowchart LR
+    subgraph Two nodes
+        A[A, old leader]
+        B[B]
+    end
+    subgraph Three nodes
+        C[C]
+        D[D]
+        E[E]
+    end
+    A -. link down .- C
+    A --> AW[Can reach only 2 of 5: steps down, rejects writes]
+    C --> CW[3 of 5 vote: C becomes leader for term 4]

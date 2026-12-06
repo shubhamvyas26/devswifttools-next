@@ -1,0 +1,7 @@
+stateDiagram-v2
+    [*] --> Follower
+    Follower --> Candidate: no heartbeat within a random 150-300 ms
+    Candidate --> Leader: votes from a majority
+    Candidate --> Candidate: split vote, new term after another random wait
+    Candidate --> Follower: sees a leader with an equal or higher term
+    Leader --> Follower: sees a higher term
