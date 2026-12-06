@@ -7,8 +7,6 @@ import { getPrep } from '@/lib/prep/load.ts';
 
 type Props = { params: Promise<{ section: string; slug: string }> };
 
-export const dynamicParams = false;
-
 export function generateStaticParams() {
   return getPrep().sections.flatMap((s) => Object.keys(s.articles).map((slug) => ({ section: s.id, slug })));
 }

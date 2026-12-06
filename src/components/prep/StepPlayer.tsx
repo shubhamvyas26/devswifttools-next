@@ -32,8 +32,9 @@ export default function StepPlayer({ code, steps, say, view }: { code: string; s
     setPlaying(true);
   };
   const onKey = (e: KeyboardEvent) => {
-    const tag = (e.target as HTMLElement).tagName;
-    if (tag === 'INPUT' || (e.key === ' ' && tag === 'BUTTON')) return; // the control handles it natively
+    const t = e.target as HTMLElement;
+    const tag = t.tagName;
+    if (tag === 'INPUT' || t.getAttribute('role') === 'radio' || (e.key === ' ' && tag === 'BUTTON')) return; // the control handles it natively
     if (e.key === 'ArrowLeft') go(i - 1);
     else if (e.key === 'ArrowRight') go(i + 1);
     else if (e.key === ' ') toggle();

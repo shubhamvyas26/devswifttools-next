@@ -7,15 +7,15 @@
   why: "When j equals i, the code compares a number with itself, which is always equal, so the function would return True on its first comparison for every list. That is a wrong answer, not just a slow one. The first number does need comparing: it is checked against every number to its right when i is 0."
 - q: After sorting the list, why is it enough to compare each number only with the one just before it?
   options:
-    - Sorting removes the duplicates, so only neighbours are left to check
     - Equal numbers end up side by side
+    - Sorting removes the duplicates, so only neighbours are left to check
     - A duplicate is always the smallest number, so it sits at the front of the sorted list
-  answer: 1
+  answer: 0
   why: "Sorting keeps every number, repeats included. If it removed them, there would be nothing left to find. A duplicate can also be any value: in [5, 3, 8, 3, 1] it is 3, which is not the smallest. What sorting guarantees is that nothing different can sit between two equal numbers, so two copies of a repeated number are always neighbours."
 - q: In the set approach, what goes wrong if the code adds x to seen before checking whether x is in seen?
   options:
     - Nothing, the order of the two lines doesn't matter
-    - Every number finds itself in the set, so the function returns True for every list
     - It only goes wrong when the list has negative numbers, because a set stores those differently
-  answer: 1
+    - Every number finds itself in the set, so the function returns True for every list
+  answer: 2
   why: "The check is meant to ask whether x appeared earlier in the list. If x was just added, the check always succeeds, even when every number is different, so the order does matter. The sign of the number makes no difference: a set stores -4 the same way it stores 4."

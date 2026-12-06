@@ -46,7 +46,7 @@ export default function QuestionDetailClient({ question, relatedTopics, nextQues
           { href: `/community/community/question/${question.id}`, label: question.subtopic_name },
         ]}
         title={question.title}
-        actions={<CopyButton className="btn btn-quiet" label="Copy link" text={`https://devswifttools.com/interview/community/question/${question.id}`} />}
+        actions={<CopyButton className="btn btn-quiet" label="Copy link" text={`https://devswifttools.com/community/community/question/${question.id}`} />}
       />
       <div className="meta-line" style={{ marginTop: 16 }}>
         <span className="pill">{question.difficulty}</span>

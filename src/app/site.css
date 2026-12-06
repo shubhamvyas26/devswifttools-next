@@ -346,9 +346,10 @@ dialog.pal[open]{animation:dst-pop .22s var(--ease)}
   .menu nav{position:absolute;right:0;top:44px;width:220px;padding:6px;border:1px solid var(--line-2);border-radius:10px;background:var(--raise);display:grid;box-shadow:var(--pop)}
   .menu nav a{padding:10px 12px;border-radius:7px}
   .menu nav a:hover{background:var(--raise-2)}
+  @media (max-width:480px){.top .coffee,.top .end>a.theme-btn[href="/docs"]{display:none}}
   .hero{padding:44px 0 64px}
   .hero-sub{font-size:16px}
-  .cta{width:100%}.cta .btn{flex:1;justify-content:center}
+  .cta{width:100%;flex-wrap:wrap}.cta .btn{flex:1;justify-content:center}
   .hero-flow{-webkit-mask-image:linear-gradient(#0000 40%,#000 80%);mask-image:linear-gradient(#0000 40%,#000 80%)}
   .paste{margin-top:32px;border-radius:12px}
   .panes{grid-template-columns:1fr;grid-template-rows:200px minmax(260px,auto);height:auto}
@@ -845,6 +846,7 @@ dialog.pal[open]{animation:dst-pop .22s var(--ease)}
   .ex > div{min-width:0}
   .ex > div + div{border-left:1px solid var(--line)}
   .ex header{display:flex;justify-content:space-between;align-items:center;height:40px;padding:0 8px 0 14px;border-bottom:1px solid var(--line);font-size:13px;font-weight:700;color:var(--mute)}
+  .ex header .seg{min-width:0;overflow-x:auto}
   .ex header .wb-btn{height:28px;padding:0 10px;font-size:12.5px}
   .ex pre{margin:0;border:0;border-radius:0;background:none;padding:14px;font:400 12.5px/1.7 var(--mono);overflow:auto;max-height:360px;color:var(--ink)}
   .prose .ex-title{font-size:15px;font-weight:700;color:var(--ink);margin:28px 0 2px}

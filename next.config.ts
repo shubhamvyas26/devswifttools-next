@@ -106,6 +106,11 @@ const nextConfig: NextConfig = {
   // The community board is paused: its code and data stay, visitors go to the prep hub.
   async redirects() {
     return [
+      { source: '/interview/community/:path*', destination: '/interview', permanent: false },
+      { source: '/interview/contribute/:path*', destination: '/interview', permanent: false },
+      { source: '/interview/contribute', destination: '/interview', permanent: false },
+      { source: '/interview/moderation/:path*', destination: '/interview', permanent: false },
+      { source: '/interview/moderation', destination: '/interview', permanent: false },
       { source: '/community', destination: '/interview', permanent: false },
       { source: '/community/:path*', destination: '/interview', permanent: false },
       // The old resume builder pages now point at the tool.

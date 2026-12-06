@@ -8,8 +8,6 @@ import { getPrep } from '@/lib/prep/load.ts';
 
 type Props = { params: Promise<{ section: string }> };
 
-export const dynamicParams = false;
-
 const withArticles = () => getPrep().sections.filter((s) => Object.keys(s.articles).length > 0);
 
 export function generateStaticParams() {

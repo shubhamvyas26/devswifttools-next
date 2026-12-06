@@ -67,7 +67,7 @@ export default function Article({ section, article: a }: { section: Section; art
     return (
       <>
         <Quiz pkey={pkey} questions={a.quiz} />
-        <DoneBar kind={a.kind} pkey={pkey} back={`/interview/${section.id}`} next={next ? { title: next.title, href: next.href } : undefined} />
+        <DoneBar kind={a.kind} pkey={pkey} back={`/interview/${section.id}`} sectionTitle={section.title} next={next ? { title: next.title, href: next.href } : undefined} />
       </>
     );
   };
@@ -84,15 +84,15 @@ export default function Article({ section, article: a }: { section: Section; art
     rehypePlugins: [rehypeSlug, collect],
     components: {
       // The page title is the article's H1, so body H1s step down a level.
-      h1: ({ node, ...props }) => <h2 {...props} />,
-      p: ({ node, ...props }) => <div className="para" {...props} />,
+      h1: ({ node: _n, ...props }) => <h2 {...props} />,
+      p: ({ node: _n, ...props }) => <div className="para" {...props} />,
       // Highlighted blocks and markers bring their own pane; plain fences keep the prose <pre>.
-      pre: ({ node, children }) => {
+      pre: ({ children }) => {
         const c = React.isValidElement(children) ? (children.props as { className?: string; children?: unknown }) : null;
         const pane = c?.className === 'language-prep' || (!!c?.className?.startsWith('language-') && String(c.children).replace(/\n$/, '').length >= 30);
         return pane ? <>{children}</> : <pre>{children}</pre>;
       },
-      code: ({ node, className, children, ...props }) => {
+      code: ({ className, children, ...props }) => {
         const content = String(children).replace(/\n$/, '');
         if (className === 'language-prep') return widget(segs[Number(content)] as Marker);
         const language = className?.replace('language-', '') || '';
@@ -106,7 +106,7 @@ export default function Article({ section, article: a }: { section: Section; art
           </span>
         );
       },
-      a: ({ node, ...props }) => {
+      a: ({ node: _n, ...props }) => {
         const ext = props.href?.startsWith('http');
         return <a target={ext ? '_blank' : undefined} rel={ext ? 'noopener noreferrer' : undefined} {...props} />;
       },

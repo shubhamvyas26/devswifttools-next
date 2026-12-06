@@ -1,11 +1,14 @@
 'use client';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useProgress } from './useProgress';
 
 /** Hints behind their own buttons, and the switch that hides solutions. */
 export default function TryFirst({ hints }: { hints: string[] }) {
   const [p, write] = useProgress();
   const [shown, setShown] = useState<Record<number, boolean>>({});
+  const [focusK, setFocusK] = useState<number | null>(null);
+  const hintRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => { if (focusK !== null) hintRef.current?.focus(); }, [focusK]);
   return (
     <section className="prep-try" aria-label="Try it yourself first">
       <h2>Try it yourself first</h2>
@@ -15,8 +18,8 @@ export default function TryFirst({ hints }: { hints: string[] }) {
       </label>
       {hints.map((h, k) => (
         <div key={k} className="pt-hint">
-          {shown[k] ? <p><b>Hint {k + 1}.</b> {h}</p>
-            : <button type="button" className="wb-btn" onClick={() => setShown({ ...shown, [k]: true })}>Show hint {k + 1}</button>}
+          {shown[k] ? <p ref={k === focusK ? hintRef : undefined} tabIndex={-1}><b>Hint {k + 1}.</b> {h}</p>
+            : <button type="button" className="wb-btn" onClick={() => { setShown({ ...shown, [k]: true }); setFocusK(k); }}>Show hint {k + 1}</button>}
         </div>
       ))}
     </section>

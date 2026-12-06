@@ -20,7 +20,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     page('/docs', 0.8, 'weekly'),
     page('/blogs', 0.8, 'weekly'),
     page('/interview', 0.8, 'weekly'),
-    ...getPrep().sections.flatMap((s) => [
+    ...getPrep().sections.filter((s) => Object.keys(s.articles).length > 0).flatMap((s) => [
       page(`/interview/${s.id}`, 0.8, 'weekly'),
       ...Object.values(s.articles).map((a) => page(a.href, 0.7, 'monthly')),
     ]),

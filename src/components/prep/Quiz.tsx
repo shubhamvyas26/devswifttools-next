@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { Question } from '@/lib/prep/types.ts';
 import { useProgress } from './useProgress';
 
@@ -9,6 +9,7 @@ export default function Quiz({ pkey, questions }: { pkey: string; questions: Que
   const [i, setI] = useState(0);
   const [wrong, setWrong] = useState<number | null>(null);
   const [right, setRight] = useState(false);
+  const qRef = useRef<HTMLParagraphElement>(null);
   if (!questions.length) return null;
   const q = questions[i];
   const last = i === questions.length - 1;
@@ -19,13 +20,13 @@ export default function Quiz({ pkey, questions }: { pkey: string; questions: Que
     setRight(true);
     if (last) write((s) => ({ ...s, quiz: { ...s.quiz, [pkey]: true } }));
   };
-  const next = () => { setI(i + 1); setRight(false); setWrong(null); };
+  const next = () => { setI(i + 1); setRight(false); setWrong(null); setTimeout(() => qRef.current?.focus()); };
 
   return (
     <section className="prep-quiz" aria-label="Check yourself">
       {p.quiz[pkey] && <p className="pq-pass">Check passed ✓ (you can go through it again)</p>}
       <p className="pq-count">Question {i + 1} of {questions.length}</p>
-      <p className="pq-q">{q.q}</p>
+      <p className="pq-q" ref={qRef} tabIndex={-1}>{q.q}</p>
       <div className="pq-opts">
         {q.options.map((o, n) => (
           <button key={n} type="button" className="wb-btn pq-opt" disabled={right && n !== q.answer}

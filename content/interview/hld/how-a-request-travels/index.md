@@ -21,13 +21,13 @@ Before the trip, a sense of scale. The figures below come from the well-known li
 | Read from a computer's own memory | about 100 ns | Very little |
 | Read a random spot on an SSD | tens of µs to about 150 µs | The drive |
 | Read a random spot on a spinning hard disk | about 10 ms | The arm has to move to the right place |
-| Round trip between two machines in one data centre | about 0.1 to 0.5 ms | The network gear |
+| Round trip between two machines in one data centre (a building full of servers) | about 0.1 to 0.5 ms | The network gear |
 | Round trip within one city, wired | about 1 to 10 ms | Your provider |
 | Round trip London to New York | about 70 to 80 ms | Distance; cables don't run straight |
 | Round trip California to the Netherlands | about 150 ms | Distance |
 | Extra on a mobile network, per round trip | about 20 to 100 ms | Signal strength, 4G or 5G |
 
-A round trip is a message going there plus the reply coming back. A data centre is a building full of servers, racks of computers joined by fast cables, which is where a big site's machines live. Round trips across the world are slow for a reason nobody can fix: light in a glass fibre travels at about 200,000 km per second, two-thirds of its speed in empty space. London to New York is about 5,600 km in a straight line, so even a perfect straight cable would need 56 ms for a round trip. Real ones take 70 to 80 ms.
+A round trip is a message going there plus the reply coming back. A data centre holds racks of computers joined by fast cables, which is where a big site's machines live. Round trips across the world are slow for a reason nobody can fix: light in a glass fibre travels at about 200,000 km per second, two-thirds of its speed in empty space. London to New York is about 5,600 km in a straight line, so even a perfect straight cable would need 56 ms for a round trip. Real ones take 70 to 80 ms.
 
 Notice the jumps. Reading memory is 1,000 to 5,000 times faster than one round trip inside a data centre, and a round trip across an ocean is hundreds of times slower again. That one fact shapes most designs: **the slow part of a web request is usually the number of round trips, not the work the computers do.**
 

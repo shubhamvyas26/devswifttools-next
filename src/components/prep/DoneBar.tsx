@@ -5,7 +5,7 @@ import { canMarkDone } from '@/lib/prep/progress.ts';
 import { useProgress } from './useProgress';
 
 /** Finishing an article: solved toggle for problems, then Mark as done, then the way on. */
-export default function DoneBar({ kind, pkey, next, back }: { kind: Kind; pkey: string; next?: { title: string; href: string }; back: string }) {
+export default function DoneBar({ kind, pkey, next, back, sectionTitle }: { kind: Kind; pkey: string; next?: { title: string; href: string }; back: string; sectionTitle: string }) {
   const [p, write] = useProgress();
   const done = !!p.done[pkey];
   const ok = canMarkDone(kind, pkey, p);
@@ -28,7 +28,7 @@ export default function DoneBar({ kind, pkey, next, back }: { kind: Kind; pkey: 
         <>
           <span className="pd-ok" role="status">Done ✓</span>
           {next ? <Link className="wb-btn" href={next.href}>Next: {next.title} →</Link>
-            : p.game && <Link className="wb-btn" href={back}>Back to the path</Link>}
+            : <Link className="wb-btn" href={back}>{p.game ? 'Back to the path' : `All ${sectionTitle} articles`}</Link>}
         </>
       ) : (
         <>
