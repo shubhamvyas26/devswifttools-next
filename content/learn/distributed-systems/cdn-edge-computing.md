@@ -87,7 +87,7 @@ CDNs now run your code at their PoPs: Cloudflare Workers, Fastly Compute, AWS Cl
 A small Cloudflare Worker that routes by country and adds a header:
 
 ```javascript
-export default {
+const worker = {
   async fetch(request) {
     const country = request.cf?.country ?? "US";
     const url = new URL(request.url);
@@ -100,6 +100,20 @@ export default {
     return out;
   },
 };
+export default worker;
+
+// --- tests: Node has fetch, Request and Response built in, so stub the upstream fetch ---
+const seen = [];
+globalThis.fetch = async (url) => (seen.push(url), new Response('page'));
+const indian = Object.assign(new Request('https://shop.example/'), { cf: { country: 'IN' } });
+const res = await worker.fetch(indian);
+if (seen[0] !== 'https://shop.example/in/') throw new Error(seen[0]);
+if (res.headers.get('Strict-Transport-Security') !== 'max-age=63072000') throw new Error('header');
+await worker.fetch(new Request('https://shop.example/'));
+if (seen[1] !== 'https://shop.example/global/') throw new Error('no country means global');
+await worker.fetch(new Request('https://shop.example/cart'));
+if (seen[2] !== 'https://shop.example/cart') throw new Error('other paths pass through');
+console.log('ok');
 ```
 
 Poor uses are anything that needs your main database. An edge function in Chennai calling a database in Virginia pays the full round trip anyway, so you've moved the code without moving the data. Edge runtimes also limit CPU time, memory and available libraries. State at the edge exists (Workers KV, Durable Objects, globally replicated databases) but brings consistency trade-offs. A global rate limit counted separately in 300 PoPs is approximate unless you centralise the count.

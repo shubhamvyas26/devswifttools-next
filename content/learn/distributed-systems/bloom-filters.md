@@ -32,58 +32,143 @@ You can't remove items, because clearing a bit might also remove other items tha
 
 Real implementations get the *k* hashes from two (the Kirsch–Mitzenmacher trick: position *i* is `h1 + i·h2`):
 
+The tests size a filter for 1,000 items at 1% (9,586 bits and 7 hashes), add 1,000 keys, check every one is found (no false negatives, ever), and check that about 1% of 10,000 keys never added are reported present.
+
+
 ```go
+package main
+
+import (
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"math"
+)
+
 type Bloom struct {
-    bits []uint64
-    m, k uint64
+	bits []uint64
+	m, k uint64
 }
 
 // NewBloom sizes the filter for n items at false-positive rate p.
 func NewBloom(n int, p float64) *Bloom {
-    m := uint64(math.Ceil(-float64(n) * math.Log(p) / (math.Ln2 * math.Ln2)))
-    k := uint64(math.Round(float64(m) / float64(n) * math.Ln2))
-    return &Bloom{bits: make([]uint64, (m+63)/64), m: m, k: k}
+	m := uint64(math.Ceil(-float64(n) * math.Log(p) / (math.Ln2 * math.Ln2)))
+	k := uint64(math.Round(float64(m) / float64(n) * math.Ln2))
+	return &Bloom{bits: make([]uint64, (m+63)/64), m: m, k: k}
 }
 
 func (b *Bloom) positions(key string) []uint64 {
-    sum := sha256.Sum256([]byte(key))
-    h1 := binary.LittleEndian.Uint64(sum[:8])
-    h2 := binary.LittleEndian.Uint64(sum[8:16]) | 1
-    pos := make([]uint64, b.k)
-    for i := range pos {
-        pos[i] = (h1 + uint64(i)*h2) % b.m
-    }
-    return pos
+	sum := sha256.Sum256([]byte(key))
+	h1 := binary.LittleEndian.Uint64(sum[:8])
+	h2 := binary.LittleEndian.Uint64(sum[8:16]) | 1
+	pos := make([]uint64, b.k)
+	for i := range pos {
+		pos[i] = (h1 + uint64(i)*h2) % b.m
+	}
+	return pos
 }
 
 func (b *Bloom) Add(key string) {
-    for _, p := range b.positions(key) {
-        b.bits[p/64] |= 1 << (p % 64)
-    }
+	for _, p := range b.positions(key) {
+		b.bits[p/64] |= 1 << (p % 64)
+	}
 }
 
 func (b *Bloom) MightContain(key string) bool {
-    for _, p := range b.positions(key) {
-        if b.bits[p/64]&(1<<(p%64)) == 0 {
-            return false
-        }
-    }
-    return true
+	for _, p := range b.positions(key) {
+		if b.bits[p/64]&(1<<(p%64)) == 0 {
+			return false
+		}
+	}
+	return true
+}
+
+// --- tests ---
+func main() {
+	b := NewBloom(1_000, 0.01)
+	if b.m != 9_586 || b.k != 7 {
+		panic(fmt.Sprint(b.m, b.k))
+	}
+	for i := range 1_000 {
+		b.Add(fmt.Sprint("user:", i))
+	}
+	for i := range 1_000 {
+		if !b.MightContain(fmt.Sprint("user:", i)) {
+			panic("a Bloom filter never forgets an added key")
+		}
+	}
+	fp := 0
+	for i := range 10_000 {
+		if b.MightContain(fmt.Sprint("other:", i)) {
+			fp++
+		}
+	}
+	if fp < 50 || fp > 200 {
+		panic(fmt.Sprint("about 1% false positives: ", fp))
+	}
+	fmt.Println("ok")
 }
 ```
 
 ```java
-// Guava ships a well-tested Bloom filter; use it rather than writing your own.
-BloomFilter<String> seen = BloomFilter.create(
-        Funnels.stringFunnel(StandardCharsets.UTF_8), 1_000_000, 0.01);
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.BitSet;
 
-seen.put("user:42");
-boolean maybe = seen.mightContain("user:42");  // true
-boolean other = seen.mightContain("user:99");  // false, or true about 1% of the time
+// In production, Guava's BloomFilter is a well-tested choice; this shows what it does.
+class Bloom {
+    final int m, k;
+    private final BitSet bits;
+
+    /** Sized for n items at false-positive rate p. */
+    Bloom(int n, double p) {
+        m = (int) Math.ceil(-n * Math.log(p) / (Math.log(2) * Math.log(2)));
+        k = (int) Math.round((double) m / n * Math.log(2));
+        bits = new BitSet(m);
+    }
+
+    private int[] positions(String key) {
+        try {
+            byte[] d = MessageDigest.getInstance("SHA-256").digest(key.getBytes(StandardCharsets.UTF_8));
+            ByteBuffer buf = ByteBuffer.wrap(d).order(ByteOrder.LITTLE_ENDIAN);
+            long h1 = buf.getLong(0), h2 = buf.getLong(8) | 1;
+            int[] pos = new int[k];
+            for (int i = 0; i < k; i++) pos[i] = (int) Long.remainderUnsigned(h1 + i * h2, m);
+            return pos;
+        } catch (java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    void add(String key) { for (int p : positions(key)) bits.set(p); }
+
+    boolean mightContain(String key) {
+        for (int p : positions(key)) if (!bits.get(p)) return false;
+        return true;
+    }
+}
+
+// --- tests ---
+class Main {
+    public static void main(String[] args) {
+        Bloom b = new Bloom(1_000, 0.01);
+        if (b.m != 9_586 || b.k != 7) throw new RuntimeException(b.m + " " + b.k);
+        for (int i = 0; i < 1_000; i++) b.add("user:" + i);
+        for (int i = 0; i < 1_000; i++) if (!b.mightContain("user:" + i)) throw new RuntimeException("never forgets");
+        int fp = 0;
+        for (int i = 0; i < 10_000; i++) if (b.mightContain("other:" + i)) fp++;
+        if (fp < 50 || fp > 200) throw new RuntimeException("about 1% false positives: " + fp);
+        System.out.println("ok");
+    }
+}
 ```
 
 ```python
-import hashlib, math
+import hashlib
+import math
+
 
 class Bloom:
     def __init__(self, n, p):
@@ -104,6 +189,16 @@ class Bloom:
 
     def might_contain(self, key):
         return all(self.bits[p // 8] >> (p % 8) & 1 for p in self._positions(key))
+
+# --- tests ---
+b = Bloom(1_000, 0.01)
+assert (b.m, b.k) == (9_586, 7)
+for i in range(1_000):
+    b.add(f"user:{i}")
+assert all(b.might_contain(f"user:{i}") for i in range(1_000)), "a Bloom filter never forgets an added key"
+fp = sum(b.might_contain(f"other:{i}") for i in range(10_000))
+assert 50 <= fp <= 200, f"about 1% false positives: {fp}"
+print("ok")
 ```
 
 ```javascript
@@ -115,18 +210,33 @@ function fnv(s, seed) {
 }
 
 class Bloom {
-  constructor(n, p) { // sized for n items at false-positive rate p
+  constructor(n, p) {
+    // sized for n items at false-positive rate p
     this.m = Math.ceil((-n * Math.log(p)) / Math.LN2 ** 2);
     this.k = Math.round((this.m / n) * Math.LN2);
     this.bits = new Uint8Array(Math.ceil(this.m / 8));
   }
   #positions(key) {
-    const h1 = fnv(key, 0), h2 = fnv(key, 0x9e3779b9) | 1;
+    const h1 = fnv(key, 0), h2 = (fnv(key, 0x9e3779b9) | 1) >>> 0; // | makes it signed; >>> 0 undoes that
     return Array.from({ length: this.k }, (_, i) => (h1 + i * h2) % this.m);
   }
-  add(key) { for (const p of this.#positions(key)) this.bits[p >> 3] |= 1 << (p & 7); }
-  mightContain(key) { return this.#positions(key).every((p) => this.bits[p >> 3] & (1 << (p & 7))); }
+  add(key) {
+    for (const p of this.#positions(key)) this.bits[p >> 3] |= 1 << (p & 7);
+  }
+  mightContain(key) {
+    return this.#positions(key).every((p) => this.bits[p >> 3] & (1 << (p & 7)));
+  }
 }
+
+// --- tests ---
+const b = new Bloom(1_000, 0.01);
+if (b.m !== 9_586 || b.k !== 7) throw new Error(`${b.m} ${b.k}`);
+for (let i = 0; i < 1_000; i++) b.add(`user:${i}`);
+for (let i = 0; i < 1_000; i++) if (!b.mightContain(`user:${i}`)) throw new Error('never forgets');
+let fp = 0;
+for (let i = 0; i < 10_000; i++) if (b.mightContain(`other:${i}`)) fp++;
+if (fp < 50 || fp > 200) throw new Error(`about 1% false positives: ${fp}`);
+console.log('ok');
 ```
 
 ## Sizing
