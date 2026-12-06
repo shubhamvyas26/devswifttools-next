@@ -41,3 +41,7 @@ Questions interviewers ask.
 - solid-principles + solid-principles-complete-guide: merge into one lesson.
 - oop/kiss/dry/yagni guides: long, older voice, /blogs links; rewrite to the
   course voice and shorten.
+
+## Status
+
+Complete (2026-12-07): all modules above published; principle drafts replaced by oop-basics and kiss-dry-yagni.
