@@ -37,44 +37,112 @@ Mathematically, states form a *join-semilattice* and merge takes the least upper
 
 ![Flowchart: replica A holds A=3, B=0 and replica B holds A=1, B=2, both showing 3; merging takes the maximum for each replica, A=3 and B=2, and both replicas now show 5](/diagrams/crdts/gcounter.svg)
 
-The whole implementation fits in a few lines:
+The whole implementation fits in a few lines. The tests replay the diagram: replica A counts 3, replica B counts 2 while A's old state (1) reached it earlier, and after merging in either order both show 5. Merging the same state twice changes nothing, which is why lost or duplicated sync messages are harmless.
+
 
 ```go
-type GCounter map[string]uint64 // replica ID -> that replica's increments
+package main
 
-func (c GCounter) Inc(replica string) { c[replica]++ }
+import (
+	"fmt"
+	"maps"
+)
 
-func (c GCounter) Value() (sum uint64) {
-    for _, n := range c {
-        sum += n
-    }
-    return
+type GCounter struct{ counts map[string]int } // replica ID -> that replica's increments
+
+func NewGCounter() *GCounter { return &GCounter{counts: map[string]int{}} }
+
+func (g *GCounter) Inc(replica string) { g.counts[replica]++ }
+
+func (g *GCounter) Value() int {
+	sum := 0
+	for _, n := range g.counts {
+		sum += n
+	}
+	return sum
 }
 
-func (c GCounter) Merge(other GCounter) {
-    for r, n := range other {
-        if n > c[r] {
-            c[r] = n
-        }
-    }
+// Merge takes the per-replica maximum: commutative, associative and idempotent.
+func (g *GCounter) Merge(other *GCounter) {
+	for r, n := range other.counts {
+		g.counts[r] = max(g.counts[r], n)
+	}
+}
+
+// --- tests ---
+func main() {
+	a, b := NewGCounter(), NewGCounter()
+	a.Inc("A")
+	b.Merge(a) // B has seen A=1
+	a.Inc("A")
+	a.Inc("A")
+	b.Inc("B")
+	b.Inc("B")
+	if a.Value() != 3 || b.Value() != 3 {
+		panic("both show 3 before syncing")
+	}
+	ab := &GCounter{maps.Clone(a.counts)}
+	ab.Merge(b)
+	ba := &GCounter{maps.Clone(b.counts)}
+	ba.Merge(a)
+	if ab.Value() != 5 || ba.Value() != 5 {
+		panic(fmt.Sprint("merge order doesn't matter: ", ab.Value(), ba.Value()))
+	}
+	ab.Merge(b)
+	if ab.Value() != 5 {
+		panic("merging twice changes nothing")
+	}
+	fmt.Println("ok")
 }
 ```
 
 ```java
+import java.util.HashMap;
+import java.util.Map;
+
 class GCounter {
-    final Map<String, Long> counts = new HashMap<>(); // replica ID -> that replica's increments
+    final Map<String, Integer> counts = new HashMap<>(); // replica ID -> that replica's increments
 
-    void inc(String replica) { counts.merge(replica, 1L, Long::sum); }
+    void inc(String replica) { counts.merge(replica, 1, Integer::sum); }
 
-    long value() { return counts.values().stream().mapToLong(Long::longValue).sum(); }
+    int value() { return counts.values().stream().mapToInt(Integer::intValue).sum(); }
 
-    void merge(GCounter other) {
-        other.counts.forEach((r, n) -> counts.merge(r, n, Math::max));
+    /** Takes the per-replica maximum: commutative, associative and idempotent. */
+    void merge(GCounter other) { other.counts.forEach((r, n) -> counts.merge(r, n, Math::max)); }
+
+    GCounter copy() {
+        GCounter c = new GCounter();
+        c.counts.putAll(counts);
+        return c;
+    }
+}
+
+// --- tests ---
+class Main {
+    public static void main(String[] args) {
+        GCounter a = new GCounter(), b = new GCounter();
+        a.inc("A");
+        b.merge(a); // B has seen A=1
+        a.inc("A");
+        a.inc("A");
+        b.inc("B");
+        b.inc("B");
+        if (a.value() != 3 || b.value() != 3) throw new RuntimeException("both show 3 before syncing");
+        GCounter ab = a.copy(), ba = b.copy();
+        ab.merge(b);
+        ba.merge(a);
+        if (ab.value() != 5 || ba.value() != 5) throw new RuntimeException("merge order doesn't matter");
+        ab.merge(b);
+        if (ab.value() != 5) throw new RuntimeException("merging twice changes nothing");
+        System.out.println("ok");
     }
 }
 ```
 
 ```python
+import copy
+
+
 class GCounter:
     def __init__(self):
         self.counts = {}  # replica ID -> that replica's increments
@@ -86,24 +154,63 @@ class GCounter:
         return sum(self.counts.values())
 
     def merge(self, other):
+        """Takes the per-replica maximum: commutative, associative and idempotent."""
         for r, n in other.counts.items():
             self.counts[r] = max(self.counts.get(r, 0), n)
+
+# --- tests ---
+a, b = GCounter(), GCounter()
+a.inc("A")
+b.merge(a)  # B has seen A=1
+a.inc("A"); a.inc("A")
+b.inc("B"); b.inc("B")
+assert a.value() == b.value() == 3, "both show 3 before syncing"
+ab, ba = copy.deepcopy(a), copy.deepcopy(b)
+ab.merge(b)
+ba.merge(a)
+assert ab.value() == ba.value() == 5, "merge order doesn't matter"
+ab.merge(b)
+assert ab.value() == 5, "merging twice changes nothing"
+print("ok")
 ```
 
 ```javascript
 class GCounter {
   counts = new Map(); // replica ID -> that replica's increments
 
-  inc(replica) { this.counts.set(replica, (this.counts.get(replica) ?? 0) + 1); }
-
-  value() { return [...this.counts.values()].reduce((a, b) => a + b, 0); }
-
+  inc(replica) {
+    this.counts.set(replica, (this.counts.get(replica) ?? 0) + 1);
+  }
+  value() {
+    return [...this.counts.values()].reduce((a, b) => a + b, 0);
+  }
+  // Takes the per-replica maximum: commutative, associative and idempotent.
   merge(other) {
-    for (const [r, n] of other.counts) {
-      this.counts.set(r, Math.max(this.counts.get(r) ?? 0, n));
-    }
+    for (const [r, n] of other.counts) this.counts.set(r, Math.max(this.counts.get(r) ?? 0, n));
+  }
+  copy() {
+    const c = new GCounter();
+    c.counts = new Map(this.counts);
+    return c;
   }
 }
+
+// --- tests ---
+const a = new GCounter(), b = new GCounter();
+a.inc('A');
+b.merge(a); // B has seen A=1
+a.inc('A');
+a.inc('A');
+b.inc('B');
+b.inc('B');
+if (a.value() !== 3 || b.value() !== 3) throw new Error('both show 3 before syncing');
+const ab = a.copy(), ba = b.copy();
+ab.merge(b);
+ba.merge(a);
+if (ab.value() !== 5 || ba.value() !== 5) throw new Error("merge order doesn't matter");
+ab.merge(b);
+if (ab.value() !== 5) throw new Error('merging twice changes nothing');
+console.log('ok');
 ```
 
 **PN-Counter.** Two G-Counters, one for increments and one for decrements. The value is their difference. It can't enforce "never below zero", because two replicas can each spend the last unit. Invariants like that need coordination, or a reservation scheme that gives each replica a share it may spend.
