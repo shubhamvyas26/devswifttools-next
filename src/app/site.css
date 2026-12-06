@@ -890,8 +890,8 @@ dialog.pal[open]{animation:dst-pop .22s var(--ease)}
   .pager a small{display:block;font:500 12px var(--mono);color:var(--dim);margin-bottom:2px}
   .pager a.next{text-align:right}
   /* Article header: title sized for long headlines, meta on one line, a few tag chips. */
-  .post-head .page-head h1{font-size:clamp(30px,3.6vw,42px);line-height:1.12;max-width:28ch}
-  .post-head .claim{max-width:62ch}
+  .post-head .page-head h1{font-size:clamp(30px,3.6vw,42px);line-height:1.12;max-width:100%}
+  .post-head .claim{max-width:100%}
   .post-head .meta-line{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
   .post-head .meta-line .tag{padding:2px 8px;border:1px solid var(--line-2);border-radius:999px;font-size:12px}
   .read-mark{min-height:1.4em;margin-top:40px;font:500 13px var(--mono);color:var(--acc)}

@@ -33,7 +33,6 @@ total	phrases	ascii	noAlt	codeHeavy	path
 10	0	5	0	1	data/blogs/distributed-systems/messaging/18-message-queues.md
 10	0	5	0	1	data/blogs/distributed-systems/resilience/24-retry-strategies.md
 10	0	5	0	1	data/blogs/programming-languages/javascript/01-what-is-javascript.md
-10	0	5	0	1	data/blogs/system-design/case-studies/42-system-design-case-studies.md
 9	1	3	0	1	data/blogs/distributed-systems/data/08-partitioning-sharding.md
 9	0	4	0	1	data/blogs/distributed-systems/data/33-distributed-locks.md
 9	0	4	0	1	data/blogs/distributed-systems/data/36-consistent-hashing.md
@@ -41,7 +40,6 @@ total	phrases	ascii	noAlt	codeHeavy	path
 9	0	4	0	1	data/blogs/distributed-systems/messaging/31-saga-pattern.md
 9	0	4	0	1	data/blogs/distributed-systems/operations/38-deployment-strategies.md
 9	0	4	0	1	data/blogs/programming-languages/javascript/25-javascript-engines.md
-9	1	3	0	1	data/blogs/system-design/interview-guides/43-interview-preparation.md
 8	3	0	0	1	data/blogs/banking-and-payments/banking-systems/banking-system-design-complete-guide.md
 8	3	0	0	1	data/blogs/containers-and-cloud/docker/docker-fundamentals-blog.md
 8	0	3	0	1	data/blogs/distributed-systems/data/34-crdts.md
@@ -72,7 +70,6 @@ total	phrases	ascii	noAlt	codeHeavy	path
 7	1	1	0	1	data/blogs/programming-languages/nodejs/06-event-loop-internals.md
 7	0	2	0	1	data/blogs/programming-languages/nodejs/25-unit-testing-jest.md
 7	0	2	0	1	data/blogs/software-design/principles/02-kiss-principle-complete-guide.md
-7	1	1	0	1	data/blogs/system-design/scenarios/system-design-part5-caching.md
 6	1	0	0	1	data/blogs/apis/api-styles/grpc-high-performance-rpc-framework.md
 6	1	0	0	1	data/blogs/banking-and-payments/banking-systems/banking-database-design-scale.md
 6	0	1	0	1	data/blogs/data-structures-and-algorithms/patterns/coding-cheat-sheet.md
@@ -103,7 +100,6 @@ total	phrases	ascii	noAlt	codeHeavy	path
 6	0	1	0	1	data/blogs/programming-languages/nodejs/27-e2e-testing.md
 6	0	1	0	1	data/blogs/programming-languages/nodejs/28-performance-optimization.md
 6	0	1	0	1	data/blogs/programming-languages/nodejs/29-clustering-load-balancing.md
-6	1	0	0	1	data/blogs/system-design/interview-guides/database-design-interview-guide.md
 5	0	0	0	1	data/blogs/apis/api-styles/graphql-flexible-query-language.md
 5	0	0	0	1	data/blogs/apis/api-styles/rest-api-architectural-style.md
 5	0	0	0	1	data/blogs/apis/api-styles/soap-simple-object-access-protocol.md
@@ -179,7 +175,11 @@ total	phrases	ascii	noAlt	codeHeavy	path
 0	0	0	0	0	data/blogs/distributed-systems/foundations/00-course-overview.md
 0	0	0	0	0	data/blogs/programming-languages/javascript/00-course-overview.md
 0	0	0	0	0	data/blogs/programming-languages/nodejs/00-course-overview.md
+0	0	0	0	0	data/blogs/system-design/case-studies/42-system-design-case-studies.md
+0	0	0	0	0	data/blogs/system-design/interview-guides/43-interview-preparation.md
+0	0	0	0	0	data/blogs/system-design/interview-guides/database-design-interview-guide.md
 0	0	0	0	0	data/blogs/system-design/scenarios/system-design-part1-banking-high-scale.md
 0	0	0	0	0	data/blogs/system-design/scenarios/system-design-part2-distributed-systems.md
 0	0	0	0	0	data/blogs/system-design/scenarios/system-design-part4-database-storage.md
+0	0	0	0	0	data/blogs/system-design/scenarios/system-design-part5-caching.md
 0	0	0	0	0	data/blogs/system-design/scenarios/system-design-part6-event-driven-architecture.md
