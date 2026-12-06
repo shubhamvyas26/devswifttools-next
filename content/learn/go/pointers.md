@@ -4,7 +4,7 @@ summary: >-
   Go copies everything you pass around. Pointers are how you opt out of the
   copy: when you need it, when you don't, and the mistakes that cost you a
   panic in production.
-status: draft
+status: published
 updated: '2026-12-06'
 level: beginner
 ---
@@ -36,6 +36,16 @@ fmt.Println(name) // Bob
 `p` has type `*string`, read as "pointer to string". Writing `*p = "Bob"` doesn't change `p`; it changes the string `p` points at, which is `name`.
 
 The zero value of any pointer type is `nil`: a pointer that points at nothing. Hold on to that, it comes back later.
+
+You can also get a pointer without naming a variable first. `new(T)` allocates a zero `T` and returns its address. Since Go 1.26, `new` also takes an expression and starts the value there:
+
+```go
+count := new(int)      // *int pointing at 0
+name := new("Alice")   // *string pointing at "Alice" (Go 1.26+)
+age := new(yearsSince(born))
+```
+
+Before 1.26, `&"Alice"` didn't compile, so codebases grew little helpers like `func ptr[T any](v T) *T { return &v }` just to fill a `*string` field. On Go 1.26 or later, `new(v)` does the same job, and `go fix` can rewrite many of those helpers for you.
 
 ## Go copies by default
 
@@ -108,6 +118,8 @@ type Patch struct {
 }
 ```
 
+Filling one in is now a one-liner: `Patch{Name: new("Bob")}`.
+
 When a client sends `{"name": ""}` in a PATCH request, `Name` points at an empty string, so you clear the name. When the client leaves `name` out, `Name` is `nil`, so you leave it alone. The same idea shows up with nullable database columns, which is why `database/sql` has `sql.NullString`.
 
 Outside those three, use a value. Values can't be `nil`, so there's no nil check to forget, and nothing else can change them while you're reading them.
@@ -147,7 +159,7 @@ go build -gcflags=-m ./...
 # ./user.go:8:2: moved to heap: u
 ```
 
-Heap memory is more expensive than stack memory: it has to be allocated, and the garbage collector has to find and free it later. That's the real cost of a pointer, and it's the reverse of what many people expect. Returning a small struct by value is often cheaper than returning a pointer to it, because the value can stay on the stack.
+Heap memory is more expensive than stack memory: it has to be allocated, and the garbage collector has to find and free it later. That's the real cost of a pointer, and it's the reverse of what many people expect. Returning a small struct by value is often cheaper than returning a pointer to it, because the value can stay on the stack. The runtime keeps chipping away at that cost: Go 1.27 made allocations under 80 bytes up to 30% cheaper. Still, an allocation you avoid is cheaper than any allocation.
 
 This only matters on hot paths, and the [runtime module](/learn/go/memory-management) covers it properly. For everyday code, choose based on meaning (does this need to change, can it be nil) and let a profile tell you if allocations hurt.
 
@@ -205,4 +217,5 @@ A pointer means two parts of the program see the same value. That's the point, u
 - **When is `*string` better than `string`?** When "not set" and "empty" mean different things, as in PATCH requests, optional config and nullable columns.
 - **Is a pointer always faster than a value?** No. A pointer can push its target onto the heap, which costs an allocation and garbage collector work. Small values are usually cheaper to copy.
 - **How does Go decide stack or heap?** Escape analysis at compile time. You can see its decisions with `go build -gcflags=-m`.
+- **How do you get a `*string` for a literal?** Since Go 1.26, `new("text")`. Before that, a variable plus `&`, or a small generic helper.
 - **What changed about loop variables in Go 1.22?** Each pass of the loop now gets a new variable, so taking its address or capturing it in a closure no longer shares one variable across passes.
