@@ -17,7 +17,7 @@ Invoices dated 6 December print as 12 June. Tests passed, because every test use
 t.Format("2006-02-01") // meant year-month-day, wrote year-day-month
 ```
 
-Go's `time` package doesn't use `YYYY-MM-DD` patterns. It formats by example, using one fixed reference moment: `Mon Jan 2 15:04:05 MST 2006`, which reads 1 2 3 4 5 6 7 in American order (month 1, day 2, hour 3 PM, …). `2006-01-02` means year-month-day; swap the `01` and `02` and you swap month and day. Rules like this are worth learning, because Go's standard library is large, stable and good enough that most services need few dependencies beyond it.
+Go's `time` package doesn't use `YYYY-MM-DD` patterns. It formats by example, using one fixed reference moment: `Mon Jan 2 15:04:05 MST 2006`, which reads 1 2 3 4 5 6 7 in American order (month 1, day 2, hour 3 PM, …). `2006-01-02` means year-month-day; swap the `01` and `02` and you swap month and day. `go vet` catches this exact mistake: `2006-02-01 should be 2006-01-02`. Rules like this are worth learning, because Go's standard library is large, stable and good enough that most services need few dependencies beyond it.
 
 ## Text: strings, strconv, bytes
 
