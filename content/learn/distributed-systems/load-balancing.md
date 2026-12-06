@@ -4,13 +4,10 @@ summary: >-
   How load balancers spread traffic: layer 4 versus layer 7, round robin to
   power of two choices, consistent hashing, health checks and draining, sticky
   sessions, long-lived connections, and routing across regions.
-status: draft
-updated: '2026-12-06'
+status: published
+updated: '2026-12-07'
 level: intermediate
 ---
-
-# Load Balancing Strategies
-
 ## Even isn't the same as fair
 
 Ten servers behind a round-robin load balancer, and each gets exactly a tenth of the requests. Yet one server sits at 95% CPU while the others idle at 30%. Some requests are 5 ms lookups and some are 4-second report exports, and round robin happened to send that server several exports in a row. Its queue grew, its requests timed out, and clients retried, which sent it even more.
@@ -54,45 +51,175 @@ Prefer servers that have been answering fastest, usually a moving average of lat
 
 Pick **two servers at random** and send the request to the less loaded of the two. It sounds too simple, but sampling just two drops the worst-case load dramatically compared with a single random pick, while avoiding the herding you get when every balancer chases the single least-loaded server. Envoy's least-request policy and many gRPC clients use it.
 
+The code below places 10,000 requests on 10,000 servers, once by picking one server at random and once by picking two and taking the less loaded. Each language uses the same small seeded random generator (xorshift), so every run is identical. With one random choice, the busiest server ends up with 7 requests; with two choices, it ends up with 3.
+
+
 ```go
-// Pick two at random and take the one with fewer requests in flight.
-func pick(servers []*Server) *Server {
-    a := servers[rand.Intn(len(servers))]
-    b := servers[rand.Intn(len(servers))]
-    if b.InFlight.Load() < a.InFlight.Load() {
-        return b
-    }
-    return a
+package main
+
+import "fmt"
+
+// xorshift32: a tiny seeded generator, so the result is the same every run.
+type rng uint32
+
+func (r *rng) next(n int) int {
+	x := uint32(*r)
+	x ^= x << 13
+	x ^= x >> 17
+	x ^= x << 5
+	*r = rng(x)
+	return int(x % uint32(n))
+}
+
+// pickTwo samples two servers and takes the one with fewer requests in flight.
+func pickTwo(load []int, r *rng) int {
+	a, b := r.next(len(load)), r.next(len(load))
+	if load[b] < load[a] {
+		return b
+	}
+	return a
+}
+
+func maxLoad(n int, choose func([]int, *rng) int) int {
+	load, r, most := make([]int, n), rng(2463534242), 0
+	for range n {
+		i := choose(load, &r)
+		load[i]++
+		most = max(most, load[i])
+	}
+	return most
+}
+
+// --- tests ---
+func main() {
+	random := maxLoad(10_000, func(load []int, r *rng) int { return r.next(len(load)) })
+	two := maxLoad(10_000, pickTwo)
+	if random != 7 || two != 3 {
+		panic(fmt.Sprint(random, two))
+	}
+	fmt.Println("ok")
 }
 ```
 
 ```java
-// Pick two at random and take the one with fewer requests in flight.
-Server pick(List<Server> servers) {
-    var rnd = ThreadLocalRandom.current();
-    Server a = servers.get(rnd.nextInt(servers.size()));
-    Server b = servers.get(rnd.nextInt(servers.size()));
-    return b.inFlight.get() < a.inFlight.get() ? b : a;
+import java.util.function.BiFunction;
+
+class Balance {
+    // xorshift32: a tiny seeded generator, so the result is the same every run.
+    static final class Rng {
+        int x = (int) 2463534242L;
+        int next(int n) {
+            x ^= x << 13;
+            x ^= x >>> 17;
+            x ^= x << 5;
+            return (int) (Integer.toUnsignedLong(x) % n);
+        }
+    }
+
+    /** Samples two servers and takes the one with fewer requests in flight. */
+    static int pickTwo(int[] load, Rng r) {
+        int a = r.next(load.length), b = r.next(load.length);
+        return load[b] < load[a] ? b : a;
+    }
+
+    static int maxLoad(int n, BiFunction<int[], Rng, Integer> choose) {
+        int[] load = new int[n];
+        Rng r = new Rng();
+        int most = 0;
+        for (int k = 0; k < n; k++) {
+            int i = choose.apply(load, r);
+            most = Math.max(most, ++load[i]);
+        }
+        return most;
+    }
+}
+
+// --- tests ---
+class Main {
+    public static void main(String[] args) {
+        int random = Balance.maxLoad(10_000, (load, r) -> r.next(load.length));
+        int two = Balance.maxLoad(10_000, Balance::pickTwo);
+        if (random != 7 || two != 3) throw new RuntimeException(random + " " + two);
+        System.out.println("ok");
+    }
 }
 ```
 
 ```python
-import random
+class Rng:
+    """xorshift32: a tiny seeded generator, so the result is the same every run."""
 
-# Pick two at random and take the one with fewer requests in flight.
-def pick(servers):
-    a, b = random.choice(servers), random.choice(servers)
-    return b if b.in_flight < a.in_flight else a
+    def __init__(self, seed=2463534242):
+        self.x = seed
+
+    def next(self, n):
+        x = self.x
+        x ^= (x << 13) & 0xFFFFFFFF
+        x ^= x >> 17
+        x ^= (x << 5) & 0xFFFFFFFF
+        self.x = x
+        return x % n
+
+
+def pick_two(load, r):
+    """Samples two servers and takes the one with fewer requests in flight."""
+    a, b = r.next(len(load)), r.next(len(load))
+    return b if load[b] < load[a] else a
+
+
+def max_load(n, choose):
+    load, r, most = [0] * n, Rng(), 0
+    for _ in range(n):
+        i = choose(load, r)
+        load[i] += 1
+        most = max(most, load[i])
+    return most
+
+# --- tests ---
+random_pick = max_load(10_000, lambda load, r: r.next(len(load)))
+two = max_load(10_000, pick_two)
+assert (random_pick, two) == (7, 3), (random_pick, two)
+print("ok")
 ```
 
 ```javascript
-// Pick two at random and take the one with fewer requests in flight.
-function pick(servers) {
-  const a = servers[Math.floor(Math.random() * servers.length)];
-  const b = servers[Math.floor(Math.random() * servers.length)];
-  return b.inFlight < a.inFlight ? b : a;
+// xorshift32: a tiny seeded generator, so the result is the same every run.
+class Rng {
+  x = 2463534242;
+  next(n) {
+    let x = this.x;
+    x ^= x << 13;
+    x ^= x >>> 17;
+    x ^= x << 5;
+    this.x = x >>> 0; // keep it an unsigned 32-bit number
+    return this.x % n;
+  }
 }
+
+// Samples two servers and takes the one with fewer requests in flight.
+function pickTwo(load, r) {
+  const a = r.next(load.length), b = r.next(load.length);
+  return load[b] < load[a] ? b : a;
+}
+
+function maxLoad(n, choose) {
+  const load = new Array(n).fill(0), r = new Rng();
+  let most = 0;
+  for (let k = 0; k < n; k++) {
+    const i = choose(load, r);
+    most = Math.max(most, ++load[i]);
+  }
+  return most;
+}
+
+// --- tests ---
+const random = maxLoad(10_000, (load, r) => r.next(load.length));
+const two = maxLoad(10_000, pickTwo);
+if (random !== 7 || two !== 3) throw new Error(`${random} ${two}`);
+console.log('ok');
 ```
+
+The theory matches: with n requests on n servers, one random choice gives a busiest server of roughly log n / log log n, while two choices give roughly log log n. Real balancers compare live in-flight counts rather than totals, but the effect is the same.
 
 ### Consistent hashing
 
