@@ -1,0 +1,9 @@
+sequenceDiagram
+    participant N as Node B
+    participant M as Monitor
+    N->>M: heartbeat at 0 s
+    N->>M: heartbeat at 1 s
+    Note over N: 6 s garbage-collection pause
+    Note over M: No heartbeat for 5 s: declare B dead, move its work to C
+    N->>M: heartbeat at 7 s, B carries on as before
+    Note over N,M: B and C now both do the same work, unless B's actions are fenced
