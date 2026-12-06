@@ -1,0 +1,8 @@
+flowchart LR
+    APP[Shop application] -->|orders, payments, stock| PG[(PostgreSQL)]
+    APP -->|product pages| MG[(MongoDB catalogue)]
+    APP -->|sessions, carts| RD[(Redis)]
+    APP -->|search box| ES[(Elasticsearch)]
+    PG -.->|change events| ES
+    MG -.->|change events| ES
+    APP -->|clickstream| CS[(Cassandra)]

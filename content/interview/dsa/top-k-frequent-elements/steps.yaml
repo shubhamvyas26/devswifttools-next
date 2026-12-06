@@ -1,0 +1,89 @@
+sorting:
+  lines:
+    "2": Start an empty map called count. It will hold how many times each number appears.
+    "3": Move i to the next position.
+    "4": Read the number at position {i}. It is {nums[i]}.
+    "5": Add one to the count for {x}.
+    "6": Every number is counted. Sort the different numbers by their counts, biggest count first.
+    "7": "The numbers from most to least frequent are {order}. Return the first k = {k} of them."
+  moments:
+    "2": Put i on the first position, 0.
+    "29": No numbers are left, so the counting is done. Each different number is in the map with how many times it appears.
+    "32": The function returns {ret}, the {k} numbers that appear most often.
+  view:
+    - { kind: array, var: nums, pointers: [i], label: numbers }
+    - { kind: value, var: k }
+    - { kind: value, var: x }
+    - { kind: map, var: count, focus: x }
+    - { kind: array, var: order, label: by count }
+heap:
+  lines:
+    "4": Start an empty map called count. It will hold how many times each number appears.
+    "5": Move i to the next position.
+    "6": Read the number at position {i}. It is {nums[i]}.
+    "7": Add one to the count for {x}.
+    "8": Every number is counted. Start an empty heap. It will keep the k = {k} numbers with the biggest counts seen so far, and the smallest of those counts on top.
+    "9": Take the next number from count.
+    "10": Push {x} onto the heap as a pair, its count first and then the number.
+    "11": The heap holds {len(heap)} pairs. Is that more than k = {k}?
+    "12": "Yes, one too many. Pop the top pair, {heap[0]}. It has the smallest count in the heap, so it can't be among the k most frequent."
+    "13": Make a result list with {k} places.
+    "14": Move j one place to the left.
+    "15": "Pop the top pair, {heap[0]}, the smallest count left, and write its number into place {j}."
+    "16": Return {result}.
+  moments:
+    "2": Put i on the first position, 0.
+    "29": No numbers are left, so the counting is done. Each different number is in the map with how many times it appears.
+    "33": The heap holds 1 pair. Is that more than k = {k}?
+    "34": No, so nothing is popped. Take the next number from count.
+    "37": "No, so nothing is popped. The pair with the smaller count, [3, 1], has moved to the top. Take the next number from count."
+    "45": "Every number has had its turn. The heap kept the {k} pairs with the biggest counts: {heap}."
+    "47": "Pops come out smallest count first, so fill result from the back. Put j on the last place."
+    "51": "result is full: {result}."
+    "53": The function returns {ret}, the {k} numbers that appear most often, most frequent first.
+  view:
+    - { kind: array, var: nums, pointers: [i], label: numbers }
+    - { kind: value, var: k }
+    - { kind: map, var: count, focus: x }
+    - { kind: array, var: heap, label: "heap of [count, number] pairs" }
+    - { kind: array, var: result, pointers: [j], label: result }
+buckets:
+  lines:
+    "2": Start an empty map called count. It will hold how many times each number appears.
+    "3": Move i to the next position.
+    "4": Read the number at position {i}. It is {nums[i]}.
+    "5": Add one to the count for {x}.
+    "6": Every number is counted. Start a list of buckets. Bucket c will hold the numbers that appear exactly c times.
+    "7": Move c to the next count.
+    "8": Add an empty bucket for the count {c}.
+    "9": Take the next number from count.
+    "10": Put {x} in the bucket for its count.
+    "11": Start an empty result list.
+    "12": Move c down to the next smaller count.
+    "13": Bucket {c} holds {buckets[c]}. Move j to its next number, if it has one.
+    "14": Add the number at position {j} of bucket {c} to result. It appears {c} times.
+    "15": result is now {result}. Does it hold k = {k} numbers yet?
+    "16": It does. Return {result}.
+  moments:
+    "2": Put i on the first position, 0.
+    "29": No numbers are left, so the counting is done. Each different number is in the map with how many times it appears.
+    "31": "A number can appear at most {len(nums)} times, once at every position, so we need buckets for the counts 0 to {len(nums)}. Put c on the first count, 0."
+    "51": Buckets 0 to {len(nums)} are ready, all empty.
+    "52": Take the first number from count. Each number goes into the bucket for its count.
+    "60": Every number is in its bucket. The higher the bucket, the more often its numbers appear.
+    "62": Walk the buckets from the highest count, {len(nums)}, down to 1, so the most frequent numbers come first.
+    "63": Bucket {c} holds {buckets[c]}. It is empty, so no number appears {c} times.
+    "65": Bucket {c} holds {buckets[c]}. It is empty, so no number appears {c} times.
+    "67": Bucket {c} holds {buckets[c]}. It is empty, so no number appears {c} times.
+    "69": Bucket {c} holds {buckets[c]}. It is empty, so no number appears {c} times.
+    "71": Bucket {c} holds {buckets[c]}. It is empty, so no number appears {c} times.
+    "73": "Bucket {c} holds {buckets[c]}, the first bucket with anything in it. Put j on its first number."
+    "76": Not yet. Bucket {c} has no more numbers, so move on to the next count down.
+    "78": Bucket {c} holds {buckets[c]}. Put j on its first number.
+    "82": The function returns {ret}, the {k} numbers that appear most often, most frequent first.
+  view:
+    - { kind: array, var: nums, pointers: [i], label: numbers }
+    - { kind: value, var: k }
+    - { kind: map, var: count, focus: x }
+    - { kind: array, var: buckets, pointers: [c], label: "buckets (position = count)" }
+    - { kind: array, var: result, label: result }

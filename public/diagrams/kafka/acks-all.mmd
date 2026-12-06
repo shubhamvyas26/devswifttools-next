@@ -1,0 +1,14 @@
+sequenceDiagram
+    participant Pr as Producer (acks=all)
+    participant L as Leader, broker 1
+    participant F1 as Follower, broker 2
+    participant F2 as Follower, broker 3
+    Pr->>L: batch for partition 0
+    L->>L: append at offsets 500-509
+    F1->>L: fetch from 500
+    F2->>L: fetch from 500
+    L-->>F1: records 500-509
+    L-->>F2: records 500-509
+    Note over L: All in-sync replicas have them, the high watermark moves to 510
+    L-->>Pr: ack
+    Note over L,F2: With min.insync.replicas=2, writes keep working with one replica down and fail with two down, rather than risk loss

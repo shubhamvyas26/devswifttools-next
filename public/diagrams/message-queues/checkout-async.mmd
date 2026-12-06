@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant U as Customer
+    participant C as Checkout
+    participant P as Payment
+    participant Q as Queue
+    participant E as Email worker
+    participant S as Shipping worker
+    U->>C: place order
+    C->>P: charge card (must wait)
+    P-->>C: approved
+    C->>Q: OrderPlaced
+    C-->>U: confirmed in about 600 ms
+    Q->>E: OrderPlaced
+    Q->>S: OrderPlaced
+    Note over E,S: Slow or down? Messages wait in the queue. Checkout is unaffected

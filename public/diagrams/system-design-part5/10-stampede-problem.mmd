@@ -1,25 +1,17 @@
 sequenceDiagram
     participant R1 as Request 1
     participant R2 as Request 2
-    participant R3 as Request 3
-    participant R100 as Request 100
+    participant RN as Request 10,000
     participant Cache
-    participant DB
-
-    Note over Cache: Cache expires!
-
-    R1->>Cache: GET product
-    Cache-->>R1: MISS
-    R2->>Cache: GET product
-    Cache-->>R2: MISS
-    R3->>Cache: GET product
-    Cache-->>R3: MISS
-    R100->>Cache: GET product
-    Cache-->>R100: MISS
-
-    R1->>DB: SELECT * FROM products
-    R2->>DB: SELECT * FROM products
-    R3->>DB: SELECT * FROM products
-    R100->>DB: SELECT * FROM products
-
-    Note over DB: 100 identical queries!<br/>Database overwhelmed!
+    participant DB as Database
+    Note over Cache: product:123 expires
+    R1->>Cache: GET
+    R2->>Cache: GET
+    RN->>Cache: GET
+    Cache-->>R1: miss
+    Cache-->>R2: miss
+    Cache-->>RN: miss
+    R1->>DB: same query
+    R2->>DB: same query
+    RN->>DB: same query
+    Note over DB: 10,000 identical queries in one millisecond

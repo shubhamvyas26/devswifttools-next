@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     description: 'Free online developer tools including JSON formatter, XML formatter, converters, generators, and more. Privacy-first, client-side processing.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#F8FAFC',
+    background_color: '#f6f7f9',
     theme_color: '#6366F1',
     icons: [
       {

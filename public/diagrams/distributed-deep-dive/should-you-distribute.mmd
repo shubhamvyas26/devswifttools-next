@@ -1,0 +1,10 @@
+flowchart TD
+    S[One server is struggling] --> P{Profiled and fixed the hot spots?}
+    P -->|No| F[Fix queries, indexes, caching first]
+    P -->|Yes| V{Can a bigger machine carry 2-3 years of growth?}
+    V -->|Yes| BIG[Scale up and keep one database]
+    V -->|No| W{What is the real limit?}
+    W -->|Reads| R[Read replicas and a cache]
+    W -->|Slow side work| Q[Background queue and workers]
+    W -->|Writes or data size| SH[Partition the data]
+    W -->|Uptime or distance to users| MR[Redundant copies, then more regions]

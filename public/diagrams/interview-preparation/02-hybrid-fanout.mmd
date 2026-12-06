@@ -1,0 +1,7 @@
+flowchart TD
+    P[User posts a tweet] --> Q{More than 10,000 followers?}
+    Q -->|no| PUSH[Push the tweet ID into every follower's feed list]
+    Q -->|yes| SKIP[Store it once; skip the fan-out]
+    R[Follower opens the app] --> L[Read their precomputed feed list]
+    L --> C[Fetch recent tweets from the celebrities they follow]
+    C --> M[Merge by time and return the top 50]

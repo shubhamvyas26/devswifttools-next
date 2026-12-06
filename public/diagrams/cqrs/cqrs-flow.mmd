@@ -1,0 +1,14 @@
+flowchart LR
+    UI[App] -->|commands: PlaceOrder, CancelOrder| CH[Command handlers]
+    CH --> WM[(Write model: normalised, transactional)]
+    WM -->|events via outbox or event store| BUS[[Event stream]]
+    BUS --> P1[Projection: order list per customer]
+    BUS --> P2[Projection: search index]
+    BUS --> P3[Projection: sales dashboard]
+    P1 --> R1[(Read store: denormalised table)]
+    P2 --> R2[(Elasticsearch)]
+    P3 --> R3[(Analytics store)]
+    UI -->|queries| QH[Query handlers]
+    QH --> R1
+    QH --> R2
+    QH --> R3

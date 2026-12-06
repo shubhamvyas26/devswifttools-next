@@ -1,0 +1,12 @@
+sequenceDiagram
+    participant U1 as User in US
+    participant US as US leader
+    participant EU as EU leader
+    participant U2 as User in EU
+    U1->>US: set title = "Q3 plan"
+    U2->>EU: set title = "Q3 roadmap"
+    US-->>U1: ok
+    EU-->>U2: ok
+    US->>EU: replicate "Q3 plan"
+    EU->>US: replicate "Q3 roadmap"
+    Note over US,EU: Both writes were accepted. A conflict rule now decides what both leaders keep

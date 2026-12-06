@@ -1,0 +1,14 @@
+sequenceDiagram
+    participant Admin as Pricing team
+    participant DB as Database
+    participant Cache
+    participant A as User A
+    participant B as User B
+    Note over Cache: price = ₹999
+    Admin->>DB: UPDATE price = ₹899
+    A->>Cache: GET product:123
+    Cache-->>A: ₹999 (stale)
+    DB-)Cache: invalidate product:123
+    B->>Cache: GET product:123
+    Cache-->>B: miss, reload ₹899
+    Note over A,Cache: User A saw the old price during this window

@@ -1,0 +1,11 @@
+sequenceDiagram
+    participant C as Client
+    participant S as Server
+    C->>S: Update email (timeout 5 s)
+    Note over C,S: Four things can be true when the timeout fires
+    Note over C,S: 1. The request was lost: nothing changed
+    Note over C,S: 2. It was applied, but the reply was lost
+    Note over C,S: 3. The server crashed halfway through
+    Note over C,S: 4. It is still running and will finish later
+    S--xC: (no reply)
+    Note over C: The client cannot tell these apart

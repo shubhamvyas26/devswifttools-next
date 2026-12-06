@@ -1,0 +1,6 @@
+flowchart TD
+    A[Create 1,024 partitions up front, far more than nodes] --> B[10 nodes hold about 102 partitions each]
+    B --> C[Add node 11]
+    C --> D[Move about 93 whole partitions to it, a few at a time]
+    D --> E[Each move: copy, catch up from the log, switch ownership in the map]
+    E --> F[Keys never change partition, only partitions change node]

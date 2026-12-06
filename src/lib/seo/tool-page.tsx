@@ -53,12 +53,14 @@ export function ToolGuide({ href }: { href: string }) {
       <h3>Good for</h3>
       <ul>{g.goodFor.map((x) => <li key={x}>{x}</li>)}</ul>
       <h3>Questions</h3>
-      {g.faqs.map((f) => (
-        <div key={f.q}>
-          <h4>{f.q}</h4>
-          <p>{f.a}</p>
-        </div>
-      ))}
+      <div className="faq">
+        {g.faqs.map((f) => (
+          <details key={f.q}>
+            <summary><h4>{f.q}</h4></summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
     </section>
   );
 }

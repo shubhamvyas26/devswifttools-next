@@ -194,7 +194,7 @@ export default function AnimationsPage() {
     : animations.filter(a => a.category === category);
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#0B1120]">
+    <div className="min-h-screen bg-slate-50 dark:bg-[#0a0b0d]">
       {/* Hero Section */}
       <section className="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50">
         <div className="max-w-7xl mx-auto px-4 py-12">
@@ -245,7 +245,7 @@ export default function AnimationsPage() {
       </section>
 
       {/* Animation Selector */}
-      <section className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1120]">
+      <section className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0a0b0d]">
         <div className="max-w-7xl mx-auto px-4 py-8">
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
             {filteredAnimations.map((ds) => {

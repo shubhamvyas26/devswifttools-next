@@ -1,0 +1,6 @@
+flowchart LR
+    A((Node A at 10)) -->|keys 11 to 40| B((Node B at 40))
+    B -->|keys 41 to 75| C((Node C at 75))
+    C -->|keys 76 to 100 and 0 to 10| A
+    K1[key cart:17 hashes to 23] -.->|next node clockwise| B
+    K2[key cart:99 hashes to 88] -.->|wraps around| A

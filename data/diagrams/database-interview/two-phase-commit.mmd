@@ -1,0 +1,13 @@
+sequenceDiagram
+    participant C as Coordinator
+    participant S1 as Shard 1
+    participant S2 as Shard 2
+    C->>S1: Prepare (lock rows, write to log)
+    C->>S2: Prepare
+    S1-->>C: Ready
+    S2-->>C: Ready
+    Note over C,S2: If the coordinator dies here, both shards wait with rows locked
+    C->>S1: Commit
+    C->>S2: Commit
+    S1-->>C: Done
+    S2-->>C: Done

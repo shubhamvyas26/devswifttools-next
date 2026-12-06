@@ -88,7 +88,7 @@ export const SITE_CONFIG = {
     'secure tools',
   ],
   creator: 'Shubham Vyas',
-  ogImage: '/og-image.jpg',
+  ogImage: '/og-image.png',
   twitterHandle: '@devswifttools',
 };
 

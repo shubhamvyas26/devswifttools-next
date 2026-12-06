@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import DST, { type View } from "@/lib/paste-detect";
 import { SITE_TOOLS } from "@/data/site-tools";
 import { ROUTES, KIND_LABEL, fileKind, isTextFile, textKind, type Kind } from "@/data/paste-routes";
-import { handoff } from "@/lib/tools/handoff";
+import { handoff, handoffText } from "@/lib/tools/handoff";
+import { mostUsed } from "@/lib/usage";
 
 // Ported from impeccable/site/index.html. The result pane is driven imperatively (innerHTML), exactly as designed;
 // React only owns the static frame, so it never re-renders over the injected markup.
@@ -33,7 +34,10 @@ const SAMPLES: Record<string, string> = {
 };
 
 const fmtKind = (f: string): Kind => (f === 'json5' ? 'json' : f in ROUTES ? f as Kind : 'text');
-const toolsFor = (k: Kind) => ROUTES[k].map((slug) => SITE_TOOLS.find((t) => t.href === `/tools/${slug}`)).filter((t) => !!t);
+const isTool = (href: string) => SITE_TOOLS.some((t) => t.href === href);
+// "Most used" is this visitor's own tools first (counted on their device), then the site-wide favourites
+const hrefsFor = (k: Kind) => k === 'popular' ? mostUsed(ROUTES.popular.map((s) => `/tools/${s}`), 12, isTool) : ROUTES[k].map((s) => `/tools/${s}`);
+const toolsFor = (k: Kind) => hrefsFor(k).map((h) => SITE_TOOLS.find((t) => t.href === h)).filter((t) => !!t);
 const bytes = (n: number) => n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(1)} KB` : `${(n / 1048576).toFixed(1)} MB`;
 const TEXT_MAX = 2 * 1048576; // bigger text files are handed to a tool instead of the box
 
@@ -70,18 +74,57 @@ export function PasteBox() {
     // the row of tools that fit what is in the box; links hand any dropped files to the tool they open
     function renderTools(k: Kind, title = k === 'popular' ? 'Most used' : `Tools for ${KIND_LABEL[k]}`) {
       tools.innerHTML = `<span class="pt-h">${DST.esc(title)}</span>` + toolsFor(k).map((t) => `<a href="${t.href}">${DST.esc(t.name)}</a>`).join('');
-      tools.querySelectorAll<HTMLAnchorElement>('a').forEach((a) => a.onclick = (e) => {
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; // new tab: a fresh page cannot receive the files
-        e.preventDefault(); if (files.length) handoff(files); router.push(a.getAttribute('href')!);
-      });
+      tools.querySelectorAll<HTMLAnchorElement>('a').forEach(carry);
     }
+
+    // a tool link takes what is in the box along: dropped files, or the pasted text, so the tool opens with its output ready
+    function carry(a: HTMLAnchorElement) {
+      a.onclick = (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; // new tab: a fresh page cannot receive it
+        e.preventDefault();
+        if (files.length) handoff(files); else if (src.value.trim()) handoffText(src.value);
+        router.push(a.getAttribute('href')!);
+      };
+    }
+
+    // one previewable file (PDF, image, video, audio) is shown in the box, from a local blob URL
+    let previewUrl = '';
+    const dropPreview = () => { if (previewUrl) URL.revokeObjectURL(previewUrl); previewUrl = ''; };
+    function preview(f: File, k: Kind) {
+      dropPreview();
+      if (!['pdf', 'image', 'svg', 'video', 'audio'].includes(k)) return '';
+      previewUrl = URL.createObjectURL(f);
+      const u = previewUrl, n = DST.esc(f.name);
+      return k === 'pdf' ? `<iframe src="${u}" title="Preview of ${n}"></iframe>`
+        : k === 'video' ? `<video src="${u}" controls playsinline></video>`
+        : k === 'audio' ? `<div class="filed"><ul><li><b>${n}</b><span>${bytes(f.size)}</span></li></ul><audio src="${u}" controls></audio></div>`
+        : `<img src="${u}" alt="Preview of ${n}">`;
+    }
+
+    // full screen: the result pane fills the window (Esc or the button closes it), so it works on every browser
+    function setFull(on: boolean) {
+      paste.classList.toggle('full', on);
+      document.documentElement.classList.toggle('paste-full', on);
+      views.querySelectorAll<HTMLButtonElement>('.full-btn').forEach((b) => { b.textContent = on ? 'Exit full screen' : 'Full screen'; b.setAttribute('aria-pressed', String(on)); });
+    }
+    function bindFull() {
+      const b = views.querySelector<HTMLButtonElement>('.full-btn');
+      if (b) b.onclick = () => setFull(!paste.classList.contains('full'));
+    }
+    const FULL_BTN = '<button class="copy full-btn" type="button" aria-pressed="false">Full screen</button>';
 
     function showFiles(list: File[], t0: number) {
       files = list; const k = fileKind(list[0]);
       paste.dataset.state = 'ready'; views.hidden = true; clearBtn.hidden = false; src.value = '';
       fmtSel.options[0].textContent = `${KIND_LABEL[k] === 'any file' ? 'File' : KIND_LABEL[k].toUpperCase().replace(/S$/, '')} · detected`; fmtSel.value = 'auto';
       const total = list.reduce((n, f) => n + f.size, 0);
-      out.innerHTML = `<div class="filed fresh"><ul>${list.slice(0, 6).map((f) => `<li><b>${DST.esc(f.name)}</b><span>${bytes(f.size)}</span></li>`).join('')}${list.length > 6 ? `<li><span>and ${list.length - 6} more</span></li>` : ''}</ul>
+      const media = list.length === 1 ? preview(list[0], k) : (dropPreview(), '');
+      if (media) {
+        views.hidden = false;
+        views.innerHTML = `<span class="v-file">${DST.esc(list[0].name)}</span><span class="tools">${FULL_BTN}</span>`;
+        bindFull();
+        out.innerHTML = `<div class="filed-prev fresh">${media}</div>`;
+      } else out.innerHTML = `<div class="filed fresh"><ul>${list.slice(0, 6).map((f) => `<li><b>${DST.esc(f.name)}</b><span>${bytes(f.size)}</span></li>`).join('')}${list.length > 6 ? `<li><span>and ${list.length - 6} more</span></li>` : ''}</ul>
         <p>Pick a tool below. ${list.length > 1 ? 'The files go' : 'The file goes'} with you, still only in this tab.</p></div>`;
       renderTools(k, `Open ${list.length > 1 ? 'them' : 'it'} with`);
       setStatus(`${list.length} file${list.length > 1 ? 's' : ''} · ${bytes(total)} · read locally`, net(t0));
@@ -118,11 +161,11 @@ export function PasteBox() {
 
     async function run(fresh: boolean) {
       const raw = src.value, my = ++seq;
-      if (raw) files = [];
+      if (raw) { files = []; dropPreview(); }
       clearBtn.hidden = !raw;
       const fmt = forced !== 'auto' ? forced : DST.detect(raw);
       if (fmt === 'empty') {
-        paste.dataset.state = 'empty'; views.hidden = true; out.innerHTML = EMPTY_HTML; bindSamples();
+        paste.dataset.state = 'empty'; views.hidden = true; setFull(false); dropPreview(); out.innerHTML = EMPTY_HTML; bindSamples();
         fmtSel.options[0].textContent = 'Auto-detect'; fmtSel.value = 'auto'; active = null;
         renderTools('popular'); setStatus('Waiting for input', ''); return;
       }
@@ -134,7 +177,7 @@ export function PasteBox() {
       const ms = Math.max(1, Math.round(performance.now() - t0));
       const size = new Blob([raw]).size, kb = size > 1024 ? (size / 1024).toFixed(1) + ' KB' : size + ' B';
       if (res.error !== undefined) {
-        paste.dataset.state = 'error'; views.hidden = true;
+        paste.dataset.state = 'error'; views.hidden = true; setFull(false);
         out.innerHTML = `<div class="problem"><b>This doesn't parse as ${DST.esc(info.label)}.</b><p>${DST.esc(res.error)}</p>
           <p style="font-family:var(--sans)">Fix the input, or tell us what it is:</p>
           <div class="samples">${['json', 'yaml', 'xml', 'csv', 'sql', 'text'].filter(f => f !== fmt).map(f => `<button type="button" data-force="${f}">${DST.FORMATS[f].label}</button>`).join('')}</div></div>`;
@@ -143,14 +186,16 @@ export function PasteBox() {
       }
       paste.dataset.state = 'ready'; views.hidden = false;
       views.innerHTML = res.views.map((v, k) => `<button class="v" role="tab" type="button" aria-selected="${k === 0}">${DST.esc(v.label)}</button>`).join('') +
-        `<span class="tools">${res.views.some(v => v.text) ? '<button class="copy" type="button">Copy</button>' : ''}<a class="open" href="${info.tool}">Open ${DST.esc(info.name)} ${ARROW}</a></span>`;
+        `<span class="tools">${FULL_BTN}${res.views.some(v => v.text) ? '<button class="copy cp" type="button">Copy</button>' : ''}<a class="open" href="${info.tool}">Open ${DST.esc(info.name)} ${ARROW}</a></span>`;
       views.querySelectorAll<HTMLElement>('.v').forEach((b, k) => b.onclick = () => renderView(fmt, res, k, false));
+      carry(views.querySelector<HTMLAnchorElement>('.open')!);
+      bindFull();
       views.onkeydown = e => {
         if (!active || !/Arrow(Left|Right)/.test(e.key) || !(e.target as HTMLElement).classList.contains('v')) return;
         const n = (active.i + (e.key === 'ArrowRight' ? 1 : -1) + res.views.length) % res.views.length;
         renderView(fmt, res, n, false); views.querySelectorAll<HTMLElement>('.v')[n].focus();
       };
-      const cp = views.querySelector<HTMLButtonElement>('.copy');
+      const cp = views.querySelector<HTMLButtonElement>('.cp');
       if (cp) cp.onclick = () => { const v = active!.res.views[active!.i]; navigator.clipboard.writeText(v.text ?? v.html ?? '').then(() => { cp.textContent = 'Copied'; setTimeout(() => cp.textContent = 'Copy', 1400); }); };
       renderView(fmt, res, 0, fresh);
       renderTools(textKind(raw) ?? fmtKind(fmt));
@@ -165,6 +210,7 @@ export function PasteBox() {
     const onSrcPaste = () => { forced = 'auto'; setTimeout(() => run(true)); };
     const onFmt = () => { forced = fmtSel.value; run(true); };
     const onClear = () => { src.value = ''; files = []; forced = 'auto'; run(false); src.focus(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && paste.classList.contains('full')) setFull(false); };
     // paste anywhere on the page lands in the hero, unless you're typing in another field
     const onDocPaste = (e: ClipboardEvent) => {
       const t = e.target as HTMLElement;
@@ -180,6 +226,7 @@ export function PasteBox() {
     fmtSel.addEventListener('change', onFmt);
     clearBtn.addEventListener('click', onClear);
     document.addEventListener('paste', onDocPaste);
+    document.addEventListener('keydown', onKey);
     (['dragenter', 'dragover', 'dragleave'] as const).forEach((t) => paste.addEventListener(t, onDrag));
     paste.addEventListener('drop', onDrop);
     picker.addEventListener('change', onPick);
@@ -193,6 +240,8 @@ export function PasteBox() {
       fmtSel.removeEventListener('change', onFmt);
       clearBtn.removeEventListener('click', onClear);
       document.removeEventListener('paste', onDocPaste);
+      document.removeEventListener('keydown', onKey);
+      setFull(false); dropPreview();
     };
   }, [router]);
 

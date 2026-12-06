@@ -22,3 +22,16 @@ export const SunIcon = ({ size }: { size: number }) => (
 export const MoonIcon = ({ size }: { size: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8 8 0 1 1 9.8 4a6.4 6.4 0 0 0 10.2 10.2Z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>
 );
+
+export const DocsIcon = ({ size }: { size: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4 4V20a.5.5 0 0 1-.5.5h-11A.5.5 0 0 1 6 20V4a.5.5 0 0 1 .5-.5Z" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" /><path d="M13.5 3.5V8h4.5M9 12.5h6M9 16h6" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" /></svg>
+);
+
+/** A cup with rising steam. The steam drifts on hover (and always, in the landing support band). */
+export const CoffeeCup = ({ size }: { size: number }) => (
+  <svg className="cup" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+    <g className="steam" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M8.5 7.5c-1-1.2 1-2 0-3.5" /><path d="M12 7.5c-1-1.2 1-2 0-3.5" /></g>
+    <path d="M4.5 10h11v4.5a4.5 4.5 0 0 1-4.5 4.5h-2a4.5 4.5 0 0 1-4.5-4.5V10Z" fill="currentColor" fillOpacity=".18" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" />
+    <path d="M15.5 11.5h1.25a2.25 2.25 0 0 1 0 4.5H15.3" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+  </svg>
+);

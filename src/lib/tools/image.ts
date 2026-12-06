@@ -501,7 +501,7 @@ const rounded = each([['Radius', '40', 'range:0:500'], ['Unit', 'px', 'select:px
 }, asPng);
 
 // ---------- mockups ----------
-const BGS: Record<string, [string, string] | null> = { Ocean: ['#06b6d4', '#3b82f6'], Sunset: ['#f97316', '#db2777'], Grape: ['#8b5cf6', '#ec4899'], Mint: ['#34d399', '#0d9488'], Slate: ['#475569', '#0f172a'], Paper: ['#f8fafc', '#e2e8f0'], Transparent: null };
+const BGS: Record<string, [string, string] | null> = { Ocean: ['#06b6d4', '#3b82f6'], Sunset: ['#f97316', '#db2777'], Grape: ['#8b5cf6', '#ec4899'], Mint: ['#34d399', '#0d9488'], Slate: ['#475569', '#111318'], Paper: ['#f6f7f9', '#e2e8f0'], Transparent: null };
 const BG_ARG = (d: string): Arg => ['Background', d, `select:${Object.keys(BGS).join('|')}`];
 /** Put content on a gradient with padding and a soft shadow. */
 function stage(content: C, bg: string, pad: number, shadow: number, radius = 0): C {

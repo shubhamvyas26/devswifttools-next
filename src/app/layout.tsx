@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Audiowide } from "next/font/google";
+import { Audiowide } from "next/font/google";
 import "./globals.css";
 import "./site.css";
 import { Providers } from "./providers";
@@ -10,12 +10,6 @@ import { ToastContainer } from "@/components/common/ToastContainer";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next"
 // Load fonts with Next.js optimization (better performance than link tags)
-const inter = Inter({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-inter",
-});
-
 const audiowide = Audiowide({
   weight: "400",
   subsets: ["latin"],
@@ -175,16 +169,6 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{
             __html: `
               try {
-                // Apply theme
-                const theme = localStorage.getItem('devswifttools-theme') || 'system';
-                const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-                const resolvedTheme = theme === 'system' ? systemTheme : theme;
-                if (resolvedTheme === 'dark') {
-                  document.documentElement.classList.add('dark');
-                } else {
-                  document.documentElement.classList.remove('dark');
-                }
-
                 // Apply font size immediately
                 const storage = localStorage.getItem('devswifttools-storage');
                 let fontSize = 'small'; // default
@@ -204,7 +188,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${inter.variable} ${audiowide.variable} antialiased selection:bg-indigo-500/40 bg-slate-50 dark:bg-[#0B1120] text-slate-900 dark:text-slate-100 transition-all duration-500`}
+        className={`${audiowide.variable} antialiased`}
       >
         <Providers>
           <Navbar articles={getArticleIndex()} />

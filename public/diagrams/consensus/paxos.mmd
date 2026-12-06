@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant P as Proposer
+    participant A1 as Acceptor 1
+    participant A2 as Acceptor 2
+    participant A3 as Acceptor 3
+    P->>A1: Prepare(5)
+    P->>A2: Prepare(5)
+    A1-->>P: Promise(5), nothing accepted yet
+    A2-->>P: Promise(5), already accepted (3, "X")
+    Note over P: A majority promised. It must propose "X", the highest-numbered value it heard
+    P->>A1: Accept(5, "X")
+    P->>A2: Accept(5, "X")
+    A1-->>P: Accepted
+    A2-->>P: Accepted
+    Note over P,A2: Accepted by a majority, so "X" is chosen for good

@@ -1,11 +1,7 @@
 flowchart TD
-    Start[Redis Decision] --> Q1{Data size?}
-    Q1 -->|"< 25GB"| Q2{Need HA?}
-    Q1 -->|"> 25GB"| Cluster[Use Cluster]
-
-    Q2 -->|No| Single[Single Instance]
-    Q2 -->|Yes| Sentinel[Redis Sentinel]
-
-    Q3{Ops/sec?}
-    Q3 -->|"< 100K"| Single
-    Q3 -->|"> 100K"| Cluster
+    A{Does the data fit in one node, under about 25 GB?} -->|no| CL[Redis Cluster]
+    A -->|yes| B{More than about 100K operations per second?}
+    B -->|yes| CL
+    B -->|no| C{Can the app survive a cold cache for a few minutes?}
+    C -->|yes| SI[Single instance]
+    C -->|no| SE[Primary + replicas with Sentinel]

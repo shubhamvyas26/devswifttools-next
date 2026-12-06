@@ -1,0 +1,12 @@
+sequenceDiagram
+    participant C as Client
+    participant L as Leader
+    participant F1 as Follower 1 (sync)
+    participant F2 as Follower 2 (async)
+    C->>L: INSERT order
+    L->>L: write to its log
+    L->>F1: ship change
+    F1-->>L: stored
+    L-->>C: committed
+    L->>F2: ship change, nobody waits
+    Note over F2: May be seconds behind. If the leader dies now, F1 has the order and F2 may not

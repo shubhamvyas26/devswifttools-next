@@ -1,0 +1,23 @@
+flowchart LR
+    P[Producers: key = order ID] --> T
+    subgraph T[Topic orders]
+        P0[Partition 0]
+        P1[Partition 1]
+        P2[Partition 2]
+        P3[Partition 3]
+    end
+    subgraph G1[Group billing]
+        B1[Consumer 1]
+        B2[Consumer 2]
+    end
+    subgraph G2[Group analytics]
+        A1[Consumer 1]
+    end
+    P0 --> B1
+    P1 --> B1
+    P2 --> B2
+    P3 --> B2
+    P0 --> A1
+    P1 --> A1
+    P2 --> A1
+    P3 --> A1

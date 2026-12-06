@@ -1,0 +1,9 @@
+flowchart LR
+    C[Browser] -->|GET /aZ3kQ9x| E[CDN edge]
+    E -->|cache miss| R[Redirect service]
+    R --> RC[(Redis: code to URL)]
+    R -->|cache miss| DB[(PostgreSQL, sharded by code)]
+    R -->|click event| K[[Kafka]]
+    K --> CH[(ClickHouse: click analytics)]
+    API[Create-link API] --> ID[ID generator]
+    API --> DB

@@ -28,7 +28,7 @@ export default withAuth(
     callbacks: {
       authorized: ({ token, req }) => {
         // Public routes - allow all
-        if (req.nextUrl.pathname.startsWith('/interview')) {
+        if (req.nextUrl.pathname.startsWith('/interview') || req.nextUrl.pathname.startsWith('/community')) {
           return true
         }
         if (req.nextUrl.pathname.startsWith('/blogs')) {

@@ -1,0 +1,21 @@
+- q: Which fact shows that InvoiceBefore breaks the single responsibility rule?
+  options:
+    - It has several methods, and a class should have only one
+    - It keeps its items in a plain list instead of a map keyed by name
+    - A layout change and a move to a database would both mean editing it
+  answer: 2
+  why: "The rule is about reasons to change, not the number of methods: Invoice in the after code still has total, and that's fine because only the accountant's rules change it. InvoiceBefore would be edited for the designer, the accountant and the operations team, so a change for one can break another. How the items are stored has nothing to do with it."
+- q: "stretch sets the width to 5 and the height to 4, then returns the area. Given a SquareBefore, it returns 16 instead of 20. What is the real mistake?"
+  options:
+    - SquareBefore can't keep Rectangle's promise that set_width leaves the height alone
+    - stretch should first check whether it was given a square, and skip squares
+    - SquareBefore should work out its area as width times height, like Rectangle
+  answer: 0
+  why: "Code written for rectangles is entitled to rely on that promise, and a subtype that breaks it breaks every such caller. Checking the type inside stretch hides the problem in one place and leaves every other caller exposed; it is one of the warning signs of this mistake. The area sum is already width times height: the trouble is that set_height(4) also set the width to 4."
+- q: Why is OrderService easier to test once it is handed a Notifier instead of creating an EmailSender itself?
+  options:
+    - Calls made through an interface run faster than direct calls to a class
+    - A test can hand in a fake that records messages, so no real email goes out
+    - The Notifier interface checks that every email address it is given is valid
+  answer: 1
+  why: "Because OrderService no longer builds its own sender, whoever creates it chooses what it talks to, and a test chooses a fake. Interfaces don't make calls faster; if anything, calling through one costs a tiny bit more. And Notifier only promises a send method; it checks nothing."

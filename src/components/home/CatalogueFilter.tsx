@@ -30,7 +30,7 @@ export function CatalogueFilter() {
     nm.hidden = shown > 0;
     if (!shown) {
       nm.textContent = `No tool matches “${q}”. `;
-      const a = Object.assign(document.createElement("a"), { href: "#feedback", textContent: "Suggest it" });
+      const a = Object.assign(document.createElement("a"), { href: "/feedback", textContent: "Suggest it" });
       nm.append(a, " and it might be next.");
     }
   };

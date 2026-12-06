@@ -1,0 +1,12 @@
+sequenceDiagram
+    participant GLB as Global routing
+    participant A as Mumbai (primary)
+    participant B as Singapore (standby)
+    participant OPS as On-call
+    GLB->>A: health checks fail from several vantage points
+    GLB->>OPS: page: Mumbai unhealthy for 3 minutes
+    OPS->>A: fence: stop writes, revoke the database lease
+    OPS->>B: promote replica to primary (lag was 2 s)
+    B-->>OPS: writable
+    OPS->>GLB: send all traffic to Singapore
+    Note over A,B: Up to 2 s of writes may be missing. Reconcile them when Mumbai returns, then fail back on a quiet day

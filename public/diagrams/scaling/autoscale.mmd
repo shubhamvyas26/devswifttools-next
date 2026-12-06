@@ -1,0 +1,10 @@
+flowchart LR
+    M[Metrics: CPU, requests per instance, queue age] --> C{Above target for 3 minutes?}
+    C -->|Yes| O[Add instances, at most double at once]
+    C -->|No| D{Below target for 15 minutes?}
+    D -->|Yes| I[Remove a few, drain them first]
+    D -->|No| W[Wait]
+    O --> WU[New instances warm up 1-3 min before taking full load]
+    WU --> M
+    I --> M
+    W --> M

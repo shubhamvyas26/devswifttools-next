@@ -1,0 +1,8 @@
+flowchart TD
+    V[Shopper views product] --> CA[(Redis: approximate stock)]
+    CA --> L[Show 'In stock', 'Only 3 left' or 'Sold out']
+    B[Shopper clicks Buy] --> DEC{Redis DECR on the flash-sale counter at or above 0?}
+    DEC -->|no| SO[Sold out]
+    DEC -->|yes| UPD[Conditional UPDATE in PostgreSQL]
+    UPD -->|1 row updated| OK[Reservation held for 10 minutes]
+    UPD -->|0 rows| FIX[Put the Redis unit back; report sold out]

@@ -1,0 +1,8 @@
+flowchart LR
+    U[Users] --> LB[Load balancer, any instance will do]
+    LB --> A1[App 1]
+    LB --> A2[App 2]
+    LB --> A3[App 3]
+    A1 & A2 & A3 --> R[(Redis: sessions, rate limits, locks)]
+    A1 & A2 & A3 --> S3[(Object storage: uploads)]
+    A1 & A2 & A3 --> DB[(Database)]

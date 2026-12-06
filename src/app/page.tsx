@@ -1,77 +1,34 @@
 import Link from 'next/link';
 import { Footer } from '@/components/common/Footer';
-import { ArrowRight, ArrowUpRight } from '@/components/common/SiteIcons';
+import { ArrowRight, ArrowUpRight, CoffeeCup } from '@/components/common/SiteIcons';
 import { PasteBox } from '@/components/home/PasteBox';
 import { CatalogueFilter } from '@/components/home/CatalogueFilter';
 import { HeroFlow } from '@/components/home/HeroFlow';
-import { TOOL_GROUPS, SECTIONS, ISSUES_URL, SITE_TOOLS, listed, categoryHref } from '@/data/site-tools';
+import { TOOL_GROUPS, SECTIONS, ISSUES_URL, COFFEE_URL, SITE_TOOLS, listed, categoryHref } from '@/data/site-tools';
 
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'DevSwiftTools – Free Online Developer Tools | JSON Formatter, Converters & Generators',
+  title: { absolute: 'DevSwiftTools: Free Online Developer & Everyday Tools That Run in Your Browser' },
   description:
-    'Free privacy-first developer tools: JSON/XML/YAML formatters, Base64 encoder, diff checker, UUID generator, password generator, and more. 100% client-side processing, no data collection.',
-  keywords: [
-    'devswifttools',
-    'developer tools',
-    'json formatter',
-    'json formatter online',
-    'xml formatter',
-    'yaml formatter',
-    'diff checker',
-    'data generator',
-    'uuid generator',
-    'password generator',
-    'base64 encoder',
-    'privacy-first tools',
-    'free developer tools',
-    'online developer tools',
-  ],
-  authors: [{ name: 'DevSwiftTools' }],
-  creator: 'DevSwiftTools',
-  publisher: 'DevSwiftTools',
-  alternates: {
-    canonical: 'https://devswifttools.com',
-  },
+    `${SITE_TOOLS.filter((t) => !t.alias).length} free tools that run entirely in your browser: JSON, CSV, SQL and YAML formatters and converters, PDF, image and video tools, an ATS-friendly resume builder, diff checker and more. No uploads, no account.`,
+  alternates: { canonical: 'https://devswifttools.com' },
   openGraph: {
     type: 'website',
     locale: 'en_US',
     url: 'https://devswifttools.com',
     siteName: 'DevSwiftTools',
-    title: 'DevSwiftTools – Free Online Developer Tools',
-    description:
-      'Free privacy-first developer tools: JSON/XML/YAML formatters, Base64 encoder, diff checker, UUID generator, and more. 100% client-side processing.',
-    images: [
-      {
-        url: 'https://devswifttools.com/og-image.png',
-        width: 1200,
-        height: 630,
-        alt: 'DevSwiftTools - Free Developer Tools',
-        type: 'image/png',
-      },
-    ],
+    title: 'DevSwiftTools: free tools that never leave your browser',
+    description: 'Formatters, converters, PDF, image and video tools, a resume builder and more. Everything runs in your browser: no uploads, no account.',
+    images: [{ url: 'https://devswifttools.com/og-image.png', width: 1200, height: 630, alt: 'DevSwiftTools: everyday tools that never leave your browser', type: 'image/png' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'DevSwiftTools – Free Online Developer Tools',
-    description:
-      'Free privacy-first developer tools: JSON/XML/YAML formatters, Base64 encoder, diff checker, UUID generator, and more.',
-    images: ['https://devswifttools.com/twitter-image.png'],
-    creator: '@devswifttools',
-    site: '@devswifttools',
+    title: 'DevSwiftTools: free tools that never leave your browser',
+    description: 'Formatters, converters, PDF, image and video tools, a resume builder and more. No uploads, no account.',
+    images: ['https://devswifttools.com/og-image.png'],
   },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      'max-video-preview': -1,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
-    },
-  },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-video-preview': -1, 'max-image-preview': 'large', 'max-snippet': -1 } },
 };
 
 // Each group shows its first few tools and links to its category page; the rest stay in the markup (crawlable,
@@ -222,7 +179,20 @@ export default function Home() {
               <div><p>Wrong output, broken layout, anything off. A sample input helps most.</p><p>Opens a GitHub issue.</p></div>
               <span className="go">New bug report <ArrowUpRight /></span>
             </a></li>
+            <li><Link href="/feedback">
+              <h3>See what others asked for</h3>
+              <div><p>Every suggestion and bug report, open and done, in one list.</p><p>Read from public GitHub issues.</p></div>
+              <span className="go">All feedback <ArrowRight /></span>
+            </Link></li>
           </ul>
+          <div className="support">
+            <span className="support-cup" aria-hidden="true"><CoffeeCup size={44} /></span>
+            <div>
+              <h3>Keep the tools free</h3>
+              <p>No ads, no accounts, no tracking. If a tool saved you some time, a coffee keeps it that way.</p>
+            </div>
+            <a className="coffee" href={COFFEE_URL} target="_blank" rel="noopener noreferrer"><CoffeeCup size={17} /><span>Buy me a coffee</span></a>
+          </div>
         </div>
       </section>
       <Footer />

@@ -1,0 +1,8 @@
+flowchart TD
+    R[Response] --> A{Same for every user?}
+    A -->|Yes| B{File name changes when content changes?}
+    B -->|Yes: app.3f9c2.js| C[Cache a year: max-age=31536000, immutable]
+    B -->|No: /index.html, /api/products| D[Short TTL plus stale-while-revalidate, purge on change]
+    A -->|No| E{Varies by a few values: language, device, country?}
+    E -->|Yes| F[Cache with those in the cache key only]
+    E -->|No, per user| G[private or no-store; cache the shell and fetch the personal part]

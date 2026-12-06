@@ -1,0 +1,10 @@
+hash:
+  lines:
+    "2": Start with an empty map.
+    "3": Look at {n} at index {i}.
+    "4": Does the map hold the partner of {n}?
+    "5": Found it, so return {ret}.
+    "6": Remember {n} at index {i}.
+  view:
+    - { kind: array, var: nums, pointers: [i] }
+    - { kind: map, var: seen }

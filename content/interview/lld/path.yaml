@@ -1,0 +1,6 @@
+- id: start-here
+  title: Start here
+  articles: [solid-principles]
+- id: first-designs
+  title: First designs
+  articles: [parking-lot]

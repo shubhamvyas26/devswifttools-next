@@ -1,0 +1,7 @@
+flowchart TD
+    P[Partition: a node cannot reach a majority] --> Q{What does the cut-off side do?}
+    Q -->|CP| C1[Refuse writes and strong reads]
+    C1 --> C2[Clients see errors until the link heals]
+    Q -->|AP| A1[Keep accepting reads and writes]
+    A1 --> A2[Copies diverge]
+    A2 --> A3[Merge on heal: last write wins, siblings or CRDTs]

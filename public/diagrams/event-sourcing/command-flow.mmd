@@ -1,0 +1,19 @@
+sequenceDiagram
+    participant U as Client
+    participant H as Command handler
+    participant ES as Event store
+    participant PR as Projections
+    U->>H: Withdraw ₹200 from account 42
+    H->>ES: load stream account-42 (latest snapshot + later events)
+    ES-->>H: events up to version 17
+    H->>H: rebuild balance ₹2,500, check the rule: enough funds
+    H->>ES: append MoneyWithdrawn, expected version 17
+    alt nobody else wrote meanwhile
+        ES-->>H: stored as version 18
+        H-->>U: done
+        ES->>PR: MoneyWithdrawn
+        PR->>PR: update balance view, statement, fraud features
+    else another write got there first
+        ES-->>H: conflict, now at version 18
+        H->>H: reload and re-check, or reject
+    end

@@ -1,4 +1,7 @@
+import { readFileSync } from 'node:fs';
 import type { NextConfig } from 'next';
+
+// Written by `npm run prep:check`: old blog URLs -> new prep articles.
 
 const nextConfig: NextConfig = {
   // React strict mode for better development experience
@@ -99,16 +102,21 @@ const nextConfig: NextConfig = {
     },
   },
 
-  // The interview board is retired; its routes are kept in the repo but send visitors home.
+  // Interview prep moved to PrepKiln: its code stays, visitors go to the Knowledge Hub.
   async redirects() {
     return [
-      { source: '/interview', destination: '/', permanent: false },
-      { source: '/interview/:path*', destination: '/', permanent: false },
-      // The old downloads page now lives in the Knowledge Hub.
+      { source: '/interview', destination: '/blogs', permanent: true },
+      { source: '/interview/:path*', destination: '/blogs', permanent: true },
+      { source: '/community', destination: '/blogs', permanent: true },
+      { source: '/community/:path*', destination: '/blogs', permanent: true },
+      // The old resume builder pages now point at the tool.
       { source: '/resume-builder', destination: '/tools/resume-builder', permanent: true },
       { source: '/resume-builder/:path*', destination: '/tools/resume-builder', permanent: true },
       { source: '/resume-builder-console', destination: '/tools/resume-builder', permanent: true },
-      { source: '/resources', destination: '/blogs#downloads', permanent: false },
+      // The old downloads page now lives in the Knowledge Hub.
+      { source: '/resources', destination: '/blogs', permanent: true },
+      // Knowledge Hub posts moved to new topic folders on 2026-12-06 (scripts/blog-reorg.py).
+      ...JSON.parse(readFileSync('data/blog-redirects.json', 'utf8')),
     ];
   },
 

@@ -1,0 +1,8 @@
+flowchart LR
+    A[Reserve stock] -->|ok| B[Charge card]
+    B -->|ok| C[Book shipment]
+    C -->|ok| D[Order confirmed]
+    C -->|fails| RB[Refund card]
+    RB --> RA[Release stock]
+    B -->|fails| RA
+    RA --> X[Order cancelled]

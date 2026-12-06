@@ -9,16 +9,18 @@ import { toDoc } from '@/lib/resume/format';
 import { layout } from '@/lib/resume/layout';
 import { PageBox } from './Preview';
 
-// Thumbnails depend only on the template and the style, never on what is typed, so each is laid out once.
-const thumbs = new WeakMap<Metrics, Map<string, Page>>();
-function thumb(m: Metrics, id: Resume['template'], st: Style): Page {
-  let c = thumbs.get(m);
-  if (!c) thumbs.set(m, (c = new Map()));
+// Samples depend only on the template and the style, never on what is typed, so each is laid out once.
+const samples = new WeakMap<Metrics, Map<string, Page[]>>();
+/** The sample resume laid out in a template: thumbnails show its first page, the preview all of it before anything is typed. */
+export function samplePages(m: Metrics, id: Resume['template'], st: Style): Page[] {
+  let c = samples.get(m);
+  if (!c) samples.set(m, (c = new Map()));
   const key = `${id}|${st.font}|${st.size}|${st.paper}`;
   let p = c.get(key);
-  if (!p) c.set(key, (p = layout(toDoc({ ...SAMPLE, template: id }), st, m)[0]));
+  if (!p) c.set(key, (p = layout(toDoc({ ...SAMPLE, template: id }), st, m)));
   return p;
 }
+const thumb = (m: Metrics, id: Resume['template'], st: Style): Page => samplePages(m, id, st)[0];
 
 type Upd = (fn: (r: Resume) => Resume) => void;
 

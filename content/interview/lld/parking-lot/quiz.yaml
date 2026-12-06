@@ -1,0 +1,21 @@
+- q: Why does the lot keep one list of free spots per size, instead of one list of all its spots?
+  options:
+    - So spots on different floors are kept apart from each other in memory
+    - So parking takes a fixed number of steps, not a walk past every spot
+    - Because one list in these languages can only hold spots of a single size
+  answer: 1
+  why: "With one list of all spots, finding a free one that fits can mean walking past thousands of taken spots. With a tray per size, park looks at no more than three trays and takes from the end. Floors have nothing to do with it: the trays mix spots from every floor. And a list can hold spots of any size; we split them by choice, not because we must."
+- q: A car arrives at minute 0 and leaves at minute 61. Cars pay 20 per started hour, with a minimum of one hour. What does it pay?
+  options:
+    - "20, because 61 minutes is about one hour"
+    - "About 20.33, for 61/60 of an hour"
+    - "40, because minute 61 starts a second hour"
+  answer: 2
+  why: "\"Per started hour\" rounds up, so any part of a second hour counts as a whole one: (61 + 59) // 60 = 2 hours, and 2 × 20 = 40. Rounding to the nearest hour gives 20, which is the mistake of using normal rounding. Charging by the exact fraction gives 20.33, which is a different price rule from the one agreed."
+- q: Why is the price rule a separate FeePolicy object handed to the lot, rather than a calculation written inside unpark?
+  options:
+    - Prices change often, and a new rule becomes a new class while ParkingLot is never edited
+    - It makes unpark faster, because the sum runs inside a separate, smaller object
+    - Each floor of the lot needs its own fee object holding that floor's prices
+  answer: 0
+  why: "This is the strategy pattern: ParkingLot only calls fee(), so weekend prices or a free first half hour are new classes handed in, and the parking code can't break because it isn't edited. It doesn't change speed: calling a method on another object costs about the same as doing the sum in place. And there is one fee policy for the whole lot; floors never come into it."

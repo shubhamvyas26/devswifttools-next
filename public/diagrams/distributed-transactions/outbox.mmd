@@ -1,0 +1,14 @@
+sequenceDiagram
+    participant S as Order service
+    participant DB as Orders database
+    participant R as Outbox relay
+    participant K as Message broker
+    participant I as Inventory service
+    S->>DB: BEGIN, insert order, insert outbox row, COMMIT
+    Note over DB: Both rows or neither, one local transaction
+    R->>DB: poll unsent outbox rows (or tail the WAL)
+    R->>K: publish OrderCreated
+    K-->>R: stored
+    R->>DB: mark row sent
+    K->>I: OrderCreated
+    I->>I: skip if this event ID was already processed, else reserve stock

@@ -1,0 +1,21 @@
+- q: An array of numbers starts at memory address 1000, and each number takes 4 bytes. Why can the computer read nums[250] just as fast as nums[2]?
+  options:
+    - It works out the address with one sum, 1000 + 250 × 4, and goes straight there
+    - It keeps a separate list of where every item lives
+    - It reads the items from the start, but very quickly
+  answer: 0
+  why: All the items are the same size and sit with no gaps, so the address of any index is the start address plus the index times the size. That one sum costs the same for every index, which is why reading by index is O(1).
+- q: Why does inserting a number at the front of an array of n items take O(n) time?
+  options:
+    - The computer has to search for an empty place first
+    - Every item already in the array has to move one place to the right to make room
+    - The array has to be sorted again afterwards
+  answer: 1
+  why: The items sit right next to each other with no gaps, so the only way to free locker 0 is to shift all n items along by one. Adding at the end moves nothing, which is why the end is the cheap place to add.
+- q: In Java, a loop runs s = s + c ten thousand times, adding one letter each time. Why is that slow?
+  options:
+    - Adding to the end of anything costs O(n), so 10,000 additions are bound to be slow
+    - The + sign has to convert each letter to a number first
+    - Java strings can't be changed, so every + builds a new string and copies all the letters so far
+  answer: 2
+  why: Adding to the end of a growing array is O(1) on average, so the slowness is not about adding at the end. It comes from Java strings being immutable. Copying 1 letter, then 2, then 3, up to 10,000 adds up to 50,005,000 copies, which is O(n²). A StringBuilder adds letters to the end without copying everything each time, so building the string costs O(n).

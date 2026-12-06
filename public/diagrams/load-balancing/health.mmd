@@ -1,0 +1,7 @@
+stateDiagram-v2
+    [*] --> SlowStart: new or recovered server
+    SlowStart --> Healthy: weight ramped up over 30-60 s
+    Healthy --> Unhealthy: 3 failed checks in a row, or ejected for errors
+    Unhealthy --> SlowStart: 2 passed checks in a row
+    Healthy --> Draining: deploy or scale-in
+    Draining --> [*]: in-flight requests finished or timeout

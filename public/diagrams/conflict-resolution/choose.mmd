@@ -1,0 +1,9 @@
+flowchart TD
+    C[Two replicas changed the same data concurrently] --> A{Is losing one change acceptable?}
+    A -->|Yes: caches, last-seen, presence| LWW[Last write wins, on a hybrid logical clock]
+    A -->|No| B{Is there a natural merge?}
+    B -->|Counters, sets, flags, text| CRDT[CRDT or operational transformation]
+    B -->|Different fields changed| F[Field-level three-way merge]
+    B -->|Same field, both matter| U[Keep both and ask a person, or a business rule decides]
+    C --> P{Can it be prevented instead?}
+    P -->|Yes| H[Give each record one home region or owner]

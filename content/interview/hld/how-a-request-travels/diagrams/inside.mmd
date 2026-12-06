@@ -1,0 +1,7 @@
+flowchart LR
+  U["Your browser"] -->|"1"| LB["Load balancer"]
+  LB -->|"2"| A1["App server 1"]
+  LB -.-> A2["App server 2"]
+  LB -.-> A3["App server 3"]
+  A1 -->|"3"| C[("Cache")]
+  A1 -->|"4, only on a miss"| D[("Database")]

@@ -1,0 +1,13 @@
+flowchart LR
+    subgraph Any node forwards
+        C1[Client] --> N1[Any node] -->|forwards| N2[Owner node]
+    end
+    subgraph Routing tier
+        C2[Client] --> R[Router: mongos, Vitess vtgate] --> N3[Owner node]
+    end
+    subgraph Smart client
+        C3[Client with partition map] --> N4[Owner node]
+    end
+    M[(Partition map: ZooKeeper, etcd or the cluster's own metadata)] -.-> R
+    M -.-> C3
+    M -.-> N1

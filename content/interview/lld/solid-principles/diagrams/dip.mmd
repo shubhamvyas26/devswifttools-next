@@ -1,0 +1,12 @@
+flowchart TB
+  subgraph before["Before"]
+    direction LR
+    A1["OrderServiceBefore"] -->|"creates and calls"| B1["EmailSender"]
+  end
+  subgraph after["After"]
+    direction LR
+    A2["OrderService"] -->|"calls"| N["Notifier<br/>(interface)"]
+    E["EmailNotifier"] -.->|"is a"| N
+    S["SmsNotifier"] -.->|"is a"| N
+  end
+  before ~~~ after
