@@ -1,8 +1,6 @@
 import type { NextConfig } from 'next';
-import { existsSync, readFileSync } from 'node:fs';
 
 // Written by `npm run prep:check`: old blog URLs -> new prep articles.
-const prepRedirects = existsSync('content/interview/redirects.json') ? JSON.parse(readFileSync('content/interview/redirects.json', 'utf8')) : [];
 
 const nextConfig: NextConfig = {
   // React strict mode for better development experience
@@ -103,23 +101,19 @@ const nextConfig: NextConfig = {
     },
   },
 
-  // The community board is paused: its code and data stay, visitors go to the prep hub.
+  // Interview prep moved to PrepKiln: its code stays, visitors go to the Knowledge Hub.
   async redirects() {
     return [
-      { source: '/interview/community/:path*', destination: '/interview', permanent: false },
-      { source: '/interview/contribute/:path*', destination: '/interview', permanent: false },
-      { source: '/interview/contribute', destination: '/interview', permanent: false },
-      { source: '/interview/moderation/:path*', destination: '/interview', permanent: false },
-      { source: '/interview/moderation', destination: '/interview', permanent: false },
-      { source: '/community', destination: '/interview', permanent: false },
-      { source: '/community/:path*', destination: '/interview', permanent: false },
+      { source: '/interview', destination: '/blogs', permanent: true },
+      { source: '/interview/:path*', destination: '/blogs', permanent: true },
+      { source: '/community', destination: '/blogs', permanent: true },
+      { source: '/community/:path*', destination: '/blogs', permanent: true },
       // The old resume builder pages now point at the tool.
       { source: '/resume-builder', destination: '/tools/resume-builder', permanent: true },
       { source: '/resume-builder/:path*', destination: '/tools/resume-builder', permanent: true },
       { source: '/resume-builder-console', destination: '/tools/resume-builder', permanent: true },
       // The old downloads page now lives in the Knowledge Hub.
-      { source: '/resources', destination: '/interview#downloads', permanent: false },
-      ...prepRedirects,
+      { source: '/resources', destination: '/blogs', permanent: true },
     ];
   },
 

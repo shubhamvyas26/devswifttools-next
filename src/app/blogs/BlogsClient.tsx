@@ -90,7 +90,6 @@ export default function BlogsClient({ initialBlogs }: { initialBlogs: BlogStruct
         <PageHead
           title="Knowledge Hub"
           claim="Engineering articles on Go, Node.js, distributed systems, databases and system design, written to be read end to end."
-          actions={<Link className="btn btn-quiet" href="/interview#downloads">Free downloads</Link>}
         />
         <TopicMap stops={topicStops(blogs)} />
 
@@ -130,8 +129,6 @@ export default function BlogsClient({ initialBlogs }: { initialBlogs: BlogStruct
             </section>
           ))
         )}
-
-        <p className="hub-lede" style={{ marginTop: 72 }}><Link href="/interview#downloads">Free downloads have moved to Interview prep</Link></p>
       </PageFrame>
       <Footer />
     </div>

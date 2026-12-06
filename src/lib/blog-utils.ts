@@ -1,7 +1,6 @@
 import fs from 'fs'
 import path from 'path'
 import matter from 'gray-matter'
-import { replacedBlogPaths } from '@/lib/prep/load'
 
 const blogsDirectory = path.join(process.cwd(), 'data/blogs')
 const diagramsDirectory = path.join(process.cwd(), 'data/diagrams')
@@ -139,12 +138,6 @@ export function getAllBlogs(): BlogStructure {
       }
     })
   })
-
-  // Posts rewritten into the interview prep are dropped; their old URLs redirect.
-  const replaced = replacedBlogPaths()
-  for (const [topic, cats] of Object.entries(structure))
-    for (const [cat, posts] of Object.entries(cats))
-      cats[cat] = posts.filter((p) => !replaced.has(`/blogs/${topic}/${cat}/${p.slug}`))
 
   return structure
 }
