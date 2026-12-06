@@ -89,6 +89,10 @@
     - merge-intervals
     - meeting-rooms-ii
     - jump-game
+- id: tries
+  title: Tries
+  lessons:
+    - implement-trie
 - id: patterns
   title: Patterns
   lessons:
