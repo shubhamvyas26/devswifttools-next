@@ -55,7 +55,7 @@ Here's what actually happens when you spawn unlimited goroutines:
 - Memory grows linearly: 100MB → 200MB → 300MB...
 - After 15 minutes: 750,000 blocked goroutines, 1.5GB+ RAM
 
-![Worker Pool Pattern](/diagrams/system-design-part3/01-worker-pool.png)
+![Worker Pool Pattern](/diagrams/system-design-part3/01-worker-pool.svg)
 
 The goroutines never die because they're blocked on database connections. They accumulate until the OOM killer intervenes.
 
@@ -155,7 +155,7 @@ func (p *WorkerPool) worker(id int) {
 }
 ```
 
-![Worker Sequence](/diagrams/system-design-part3/02-worker-sequence.png)
+![Worker Sequence](/diagrams/system-design-part3/02-worker-sequence.svg)
 
 ### Submitting Tasks with Backpressure
 
@@ -192,7 +192,7 @@ func (p *WorkerPool) TrySubmit(task Task) error {
 
 Without this, requests pile up in goroutines, memory grows, and you get the Black Friday scenario.
 
-![Backpressure](/diagrams/system-design-part3/04-backpressure.png)
+![Backpressure](/diagrams/system-design-part3/04-backpressure.svg)
 
 ### Graceful Shutdown
 
@@ -222,7 +222,7 @@ func (p *WorkerPool) Shutdown(timeout time.Duration) error {
 }
 ```
 
-![Graceful Shutdown](/diagrams/system-design-part3/03-graceful-shutdown.png)
+![Graceful Shutdown](/diagrams/system-design-part3/03-graceful-shutdown.svg)
 
 **Why this matters:** During deploys, you need to drain in-flight requests. If you just kill the process, users see errors. With graceful shutdown, existing requests complete while new requests go to fresh instances.
 
@@ -272,7 +272,7 @@ When the email service was slow or down, this code would:
 
 Each failure created a new goroutine without cleaning up the old one. During email outages, we were creating 12 goroutines per minute per failed email.
 
-![Goroutine Leak](/diagrams/system-design-part3/06-goroutine-leak.png)
+![Goroutine Leak](/diagrams/system-design-part3/06-goroutine-leak.svg)
 
 **The fix:**
 
@@ -338,7 +338,7 @@ func TestNoLeaks(t *testing.T) {
 }
 ```
 
-![Leak Detection](/diagrams/system-design-part3/07-leak-detection.png)
+![Leak Detection](/diagrams/system-design-part3/07-leak-detection.svg)
 
 ---
 
@@ -394,7 +394,7 @@ func (s *TransferService) Transfer(from, to *Account, amount int64) error {
 
 Deadlock.
 
-![Classic Deadlock](/diagrams/system-design-part3/08-deadlock.png)
+![Classic Deadlock](/diagrams/system-design-part3/08-deadlock.svg)
 
 **The fix—consistent lock ordering:**
 
@@ -449,7 +449,7 @@ func (q *Queue) Pop() int {
 
 If `items` channel is full, `Push` blocks while holding the mutex. `Pop` can't acquire the mutex to drain the channel. Deadlock.
 
-![Channel Mutex Deadlock](/diagrams/system-design-part3/09-channel-mutex-deadlock.png)
+![Channel Mutex Deadlock](/diagrams/system-design-part3/09-channel-mutex-deadlock.svg)
 
 **The rule:** Never hold a lock while performing a blocking channel operation.
 
@@ -470,7 +470,7 @@ func (q *Queue) PushFixed(item int) error {
 
 Context is Go's mechanism for cancellation, deadlines, and request-scoped values. Here's how to use it correctly.
 
-![Context Rules](/diagrams/system-design-part3/10-context-rules.png)
+![Context Rules](/diagrams/system-design-part3/10-context-rules.svg)
 
 ### Pattern 1: Timeout for External Calls
 
@@ -506,7 +506,7 @@ func (c *Client) FetchUser(ctx context.Context, id string) (*User, error) {
 }
 ```
 
-![Timeout Pattern](/diagrams/system-design-part3/11-timeout-pattern.png)
+![Timeout Pattern](/diagrams/system-design-part3/11-timeout-pattern.svg)
 
 ### Pattern 2: First Error Cancels All
 
@@ -546,7 +546,7 @@ func (s *Service) GetDashboard(ctx context.Context, userID string) (*Dashboard, 
 }
 ```
 
-![Errgroup Pattern](/diagrams/system-design-part3/12-errgroup.png)
+![Errgroup Pattern](/diagrams/system-design-part3/12-errgroup.svg)
 
 ### Pattern 3: Long Operations with Checkpoints
 
@@ -590,11 +590,11 @@ At 100,000 requests per second, small inefficiencies become catastrophic:
 - 1000 requests affected per GC pause
 - p99 latency spikes to 50ms+ during GC
 
-![GC Pressure](/diagrams/system-design-part3/13-gc-pressure.png)
+![GC Pressure](/diagrams/system-design-part3/13-gc-pressure.svg)
 
 ### The Biggest Offenders
 
-![GC Offenders](/diagrams/system-design-part3/14-gc-offenders.png)
+![GC Offenders](/diagrams/system-design-part3/14-gc-offenders.svg)
 
 #### 1. Slice Growth
 
@@ -649,7 +649,7 @@ func buildQuery(conditions []string) string {
 
 #### 3. Object Pooling for Hot Paths
 
-![Object Pool](/diagrams/system-design-part3/15-object-pool.png)
+![Object Pool](/diagrams/system-design-part3/15-object-pool.svg)
 
 ```go
 var bufferPool = sync.Pool{
@@ -709,7 +709,7 @@ fieldalignment -fix ./...
 
 Everyone assumes RWMutex is always better for read-heavy workloads. Our benchmarks showed otherwise:
 
-![Mutex Decision Tree](/diagrams/system-design-part3/16-mutex-decision.png)
+![Mutex Decision Tree](/diagrams/system-design-part3/16-mutex-decision.svg)
 
 | Scenario | Mutex | RWMutex | Winner |
 |----------|-------|---------|--------|
@@ -722,7 +722,7 @@ Everyone assumes RWMutex is always better for read-heavy workloads. Our benchmar
 - Multiple readers must coordinate
 - For fast operations (<100ns), the coordination overhead exceeds the benefit
 
-![Mutex vs RWMutex](/diagrams/system-design-part3/17-mutex-vs-rwmutex.png)
+![Mutex vs RWMutex](/diagrams/system-design-part3/17-mutex-vs-rwmutex.svg)
 
 **Rules of thumb:**
 - RWMutex: Read-heavy (>90% reads) AND holds lock for >1μs
@@ -989,7 +989,7 @@ func (c *SecretCache) Get(key string) (string, bool) {
 
 ## Key Takeaways
 
-![Go Concurrency Mindmap](/diagrams/system-design-part3/20-mindmap.png)
+![Go Concurrency Mindmap](/diagrams/system-design-part3/20-mindmap.svg)
 
 1. **Bounded concurrency is non-negotiable.** Worker pools with backpressure, not unbounded goroutine spawning.
 

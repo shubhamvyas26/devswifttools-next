@@ -87,7 +87,7 @@ CREATE INDEX idx_account ON transactions(account_id);
 
 4. **VARCHAR wastes space.** "DEBIT" repeated 750 billion times costs petabytes.
 
-![Why Naive Schema Fails](/diagrams/system-design-part4/01-naive-problems.png)
+![Why Naive Schema Fails](/diagrams/system-design-part4/01-naive-problems.svg)
 
 ### The Production Schema
 
@@ -118,7 +118,7 @@ CREATE TABLE transactions_2024_02 PARTITION OF transactions
 CREATE INDEX idx_transactions_account ON transactions(account_id, transaction_date);
 ```
 
-![Production Design](/diagrams/system-design-part4/02-production-design.png)
+![Production Design](/diagrams/system-design-part4/02-production-design.svg)
 
 **Why each choice matters:**
 
@@ -165,7 +165,7 @@ Append  (cost=0.00..15230000.00 rows=50 width=128)
   ... (ALL partitions)
 ```
 
-![Partitioning Benefit](/diagrams/system-design-part4/03-partitioning-benefit.png)
+![Partitioning Benefit](/diagrams/system-design-part4/03-partitioning-benefit.svg)
 
 ---
 
@@ -182,7 +182,7 @@ redis.Incr(ctx, fmt.Sprintf("views:product:%s", productID))
 
 Our most popular product—a viral item featured on TV—was receiving 50,000 views per second. All hitting a single Redis key. On a single node.
 
-![Hotspot Problem](/diagrams/system-design-part4/12-hotspot-problem.png)
+![Hotspot Problem](/diagrams/system-design-part4/12-hotspot-problem.svg)
 
 ### Solution: Sharded Counters
 
@@ -220,7 +220,7 @@ func getViewCount(ctx context.Context, productID string) (int64, error) {
 }
 ```
 
-![Sharded Key](/diagrams/system-design-part4/13-sharded-key.png)
+![Sharded Key](/diagrams/system-design-part4/13-sharded-key.svg)
 
 **Results:**
 - Load distributed across ~16 nodes instead of 1
@@ -276,7 +276,7 @@ func (bc *BufferedCounter) Start() {
 }
 ```
 
-![Local Buffering](/diagrams/system-design-part4/14-local-buffering.png)
+![Local Buffering](/diagrams/system-design-part4/14-local-buffering.svg)
 
 This reduces Redis operations by 100x for bursty traffic.
 
@@ -286,7 +286,7 @@ This reduces Redis operations by 100x for bursty traffic.
 
 After building systems with PostgreSQL, MongoDB, Cassandra, Redis, and DynamoDB, here's the framework I actually use:
 
-![SQL vs NoSQL Decision](/diagrams/system-design-part4/07-sql-nosql-decision.png)
+![SQL vs NoSQL Decision](/diagrams/system-design-part4/07-sql-nosql-decision.svg)
 
 ### When PostgreSQL Is the Right Choice
 
@@ -344,7 +344,7 @@ func TransferMoney(ctx context.Context, from, to int64, amount decimal.Decimal) 
 }
 ```
 
-![PostgreSQL ACID](/diagrams/system-design-part4/08-postgresql-acid.png)
+![PostgreSQL ACID](/diagrams/system-design-part4/08-postgresql-acid.svg)
 
 **2. Complex queries across relationships**
 
@@ -384,7 +384,7 @@ db.products.insertMany([
 ]);
 ```
 
-![MongoDB Product Catalog](/diagrams/system-design-part4/09-mongodb-catalog.png)
+![MongoDB Product Catalog](/diagrams/system-design-part4/09-mongodb-catalog.svg)
 
 **2. Rapid prototyping with evolving requirements**
 
@@ -412,7 +412,7 @@ CREATE TABLE sensor_readings (
 
 Partition key `device_id` distributes data. Clustering key `reading_time DESC` sorts for efficient recent-first queries.
 
-![Cassandra IoT](/diagrams/system-design-part4/11-cassandra-iot.png)
+![Cassandra IoT](/diagrams/system-design-part4/11-cassandra-iot.svg)
 
 ### When Redis Is the Right Choice
 
@@ -437,7 +437,7 @@ func GetSession(ctx context.Context, sessionID string) (*Session, error) {
 }
 ```
 
-![Redis Session Store](/diagrams/system-design-part4/10-redis-session.png)
+![Redis Session Store](/diagrams/system-design-part4/10-redis-session.svg)
 
 **2. Data structures beyond key-value**
 
@@ -457,7 +457,7 @@ Here's a scenario that broke our system:
 
 Replica lag was only 200ms, but that was enough to break the user experience.
 
-![Replica Lag Problem](/diagrams/system-design-part4/15-replica-lag.png)
+![Replica Lag Problem](/diagrams/system-design-part4/15-replica-lag.svg)
 
 ### Solution 1: Read-Your-Writes Consistency
 
@@ -495,7 +495,7 @@ func (db *ConsistentDB) Read(ctx context.Context, userID string, query string, a
 }
 ```
 
-![Read Your Writes](/diagrams/system-design-part4/16-read-your-writes.png)
+![Read Your Writes](/diagrams/system-design-part4/16-read-your-writes.svg)
 
 ### Solution 2: LSN-Based Routing
 
@@ -550,7 +550,7 @@ func (r *LSNRouter) ReadAfterLSN(ctx context.Context, minLSN uint64, query strin
 }
 ```
 
-![LSN Consistency](/diagrams/system-design-part4/17-lsn-consistency.png)
+![LSN Consistency](/diagrams/system-design-part4/17-lsn-consistency.svg)
 
 Store the LSN in the user's session. Subsequent reads check if replica has caught up.
 
@@ -562,7 +562,7 @@ After the incident I mentioned at the start, we implemented strict indexing revi
 
 ### The Golden Rules
 
-![Index Rules](/diagrams/system-design-part4/18-index-rules.png)
+![Index Rules](/diagrams/system-design-part4/18-index-rules.svg)
 
 1. **Every query in production must use an index.** No exceptions. Enable `log_min_duration_statement` to catch slow queries.
 
@@ -579,7 +579,7 @@ CREATE INDEX idx_status_date ON orders(status, created_at);
 CREATE INDEX idx_date_status ON orders(created_at, status);
 ```
 
-![Composite Index Order](/diagrams/system-design-part4/19-composite-index.png)
+![Composite Index Order](/diagrams/system-design-part4/19-composite-index.svg)
 
 ### Partial Indexes for Filtered Queries
 
@@ -737,7 +737,7 @@ Understanding storage engines helps you choose the right database for your workl
 
 ### B-Tree (PostgreSQL, MySQL InnoDB)
 
-![Storage Engines](/diagrams/system-design-part4/20-storage-engines.png)
+![Storage Engines](/diagrams/system-design-part4/20-storage-engines.svg)
 
 B-Trees maintain sorted data in a tree structure:
 - Reads are fast: O(log n) to find any record
@@ -755,7 +755,7 @@ LSM-Trees buffer writes in memory, then flush to sorted files:
 
 Both use WAL for durability:
 
-![Write-Ahead Log](/diagrams/system-design-part4/21-wal.png)
+![Write-Ahead Log](/diagrams/system-design-part4/21-wal.svg)
 
 1. Write to WAL (sequential, fast)
 2. Acknowledge to client
@@ -811,7 +811,7 @@ This is why disabling `fsync` is dangerous—acknowledged writes can be lost.
 
 ## Key Takeaways
 
-![Database Design Mindmap](/diagrams/system-design-part4/22-mindmap.png)
+![Database Design Mindmap](/diagrams/system-design-part4/22-mindmap.svg)
 
 1. **Schema design determines scale ceiling.** Partition early, use appropriate keys, plan for billions from day one.
 

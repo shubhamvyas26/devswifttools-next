@@ -3,15 +3,14 @@ title: "System Design Part 2: Distributed Systems Deep Dive"
 date: "2026-02-02"
 author: "DevSwiftTools"
 category: "Interview Preparation"
-description: "A deep dive into distributed systems fundamentals: consistency models, consensus algorithms, fault tolerance, sagas, and real-world scalability patterns."
+description: "Five distributed systems problems from payments: rate limiting across servers, notifications at 50M scale, 100 ms fraud checks, reconciliation and sagas."
 tags:
   - system-design
   - distributed-systems
-  - consistency
-  - cap-theorem
-  - microservices
+  - rate-limiting
+  - fraud-detection
+  - sagas
   - kafka
-  - consensus
   - interview-prep
 difficulty: "Advanced"
 readtime: "35 min"
@@ -31,9 +30,9 @@ But payments are failing.
 
 After 45 minutes of debugging, you find it: a single Redis node in your rate limiting cluster had its clock drift by 3 seconds. This caused token bucket refills to happen at the wrong time, which triggered cascading rate limit failures across 47 API endpoints.
 
-**A 3-second clock drift. On a server you'd never heard of. Brought down your entire payment system.**
+A 3-second clock drift on a server nobody remembered had taken down the payment system.
 
-Welcome to distributed systems.
+That is what distributed systems work looks like.
 
 ---
 
@@ -48,14 +47,12 @@ When you have 100 computers, things get weird:
 - Networks partition at the worst possible time
 - Clocks disagree about what time it is
 
-The challenges we'll tackle today:
+This post works through five problems that show up in almost every payments or fintech design round:
 - **Rate limiting** across 100 servers without a bottleneck
 - **Notifications** to 10 million users without melting
 - **Fraud detection** in 100 milliseconds
 - **Reconciliation** when systems disagree about what happened
 - **Sagas** for undoing distributed transactions
-
-Let's dive in.
 
 ---
 
@@ -81,7 +78,7 @@ Server 20: "User X made 50 requests to me. Under limit!"
 Total: 1,000 requests. Limit was 100. Oops.
 ```
 
-![Distributed Problem](/diagrams/system-design-part2/06-distributed-problem.png)
+![Distributed Problem](/diagrams/system-design-part2/06-distributed-problem.svg)
 
 ### The Algorithms
 
@@ -91,33 +88,53 @@ Before solving distribution, let's understand the rate limiting algorithms.
 
 Imagine a bucket that holds 100 tokens. Tokens refill at 10/second. Each request takes one token. No tokens? Request rejected.
 
-![Token Bucket Algorithm](/diagrams/system-design-part2/04-token-bucket.png)
+![Token Bucket Algorithm](/diagrams/system-design-part2/04-token-bucket.svg)
+
+The whole algorithm is "refill by elapsed time, capped at the maximum, then try to take one":
 
 ```go
-type TokenBucket struct {
-    tokens     float64
-    maxTokens  float64
-    refillRate float64  // tokens per second
-    lastRefill time.Time
-    mu         sync.Mutex
-}
-
 func (b *TokenBucket) Allow() bool {
     b.mu.Lock()
     defer b.mu.Unlock()
-
-    // Refill tokens based on time elapsed
     now := time.Now()
-    elapsed := now.Sub(b.lastRefill).Seconds()
-    b.tokens = math.Min(b.maxTokens, b.tokens + elapsed*b.refillRate)
-    b.lastRefill = now
-
-    // Try to consume a token
-    if b.tokens >= 1 {
-        b.tokens--
-        return true
+    b.tokens = math.Min(b.max, b.tokens+now.Sub(b.last).Seconds()*b.rate)
+    b.last = now
+    if b.tokens < 1 {
+        return false
     }
-    return false
+    b.tokens--
+    return true
+}
+```
+```java
+public synchronized boolean allow() {
+    long now = System.nanoTime();
+    tokens = Math.min(max, tokens + (now - last) / 1e9 * rate);
+    last = now;
+    if (tokens < 1) return false;
+    tokens--;
+    return true;
+}
+```
+```python
+def allow(self) -> bool:
+    with self.lock:
+        now = time.monotonic()
+        self.tokens = min(self.max, self.tokens + (now - self.last) * self.rate)
+        self.last = now
+        if self.tokens < 1:
+            return False
+        self.tokens -= 1
+        return True
+```
+```javascript
+allow() {
+  const now = performance.now() / 1000;
+  this.tokens = Math.min(this.max, this.tokens + (now - this.last) * this.rate);
+  this.last = now;
+  if (this.tokens < 1) return false;
+  this.tokens--;
+  return true;
 }
 ```
 
@@ -127,42 +144,27 @@ func (b *TokenBucket) Allow() bool {
 
 Count requests in a moving time window.
 
-![Sliding Window](/diagrams/system-design-part2/05-sliding-window.png)
+![Sliding Window](/diagrams/system-design-part2/05-sliding-window.svg)
 
 The naive "fixed window" has a problem:
 - 11:00:59 → 100 requests (allowed, resets at 11:01:00)
 - 11:01:01 → 100 requests (allowed, new window)
 - Result: 200 requests in 2 seconds!
 
-Sliding window fixes this by weighting requests based on how far into the current window we are.
+Sliding window fixes this by blending the previous window's count into the current one, weighted by how much of the previous window still overlaps the last 60 seconds:
 
-```go
-func (sw *SlidingWindow) Allow() bool {
-    now := time.Now()
-    currentWindow := now.Truncate(sw.windowSize)
-    previousWindow := currentWindow.Add(-sw.windowSize)
-
-    // Get counts for current and previous window
-    currentCount := sw.getCount(currentWindow)
-    previousCount := sw.getCount(previousWindow)
-
-    // Calculate position in current window (0.0 to 1.0)
-    elapsed := now.Sub(currentWindow).Seconds()
-    windowSeconds := sw.windowSize.Seconds()
-    weight := elapsed / windowSeconds
-
-    // Weighted count: full weight for current, partial for previous
-    weightedCount := currentCount + previousCount*(1-weight)
-
-    return weightedCount < sw.limit
-}
 ```
+estimate = current_count + previous_count × (1 − elapsed_in_current / window_size)
+allow if estimate < limit
+```
+
+Twenty seconds into a minute, two thirds of the previous minute still counts. You only store two counters per key, and the burst at the boundary disappears.
 
 ### Going Distributed: The Redis Solution
 
 For distributed rate limiting, we need a shared counter. Redis is the obvious choice.
 
-![Redis Solution](/diagrams/system-design-part2/07-redis-solution.png)
+![Redis Solution](/diagrams/system-design-part2/07-redis-solution.svg)
 
 But there's a race condition:
 
@@ -197,21 +199,7 @@ end
 return 1  -- Allowed
 ```
 
-```go
-func (rl *RateLimiter) Allow(ctx context.Context, userID string) bool {
-    key := fmt.Sprintf("ratelimit:%s:%d", userID, time.Now().Minute())
-
-    result, err := rl.redis.Eval(ctx, rateLimitScript, []string{key}, 100, 60).Int()
-    if err != nil {
-        // Redis down - fail open or fail closed?
-        // Fail open: allow request (risk: no rate limiting)
-        // Fail closed: reject request (risk: good users blocked)
-        return rl.failOpen  // Choose based on your risk tolerance
-    }
-
-    return result == 1
-}
-```
+Each gateway calls the script with a key like `ratelimit:<user>:<minute>`. The one real decision is what to do when Redis is unreachable. **Fail open** (allow the request) keeps good users working but drops protection; **fail closed** (reject) protects the backend but blocks everyone. Payment APIs usually fail closed; read-only APIs usually fail open.
 
 ### Scaling Beyond Redis
 
@@ -219,32 +207,9 @@ At 1 million requests/second, even Redis becomes a bottleneck. Every request req
 
 **The solution: Hybrid rate limiting**
 
-![Hybrid Rate Limiting](/diagrams/system-design-part2/08-hybrid-rate-limit.png)
+![Hybrid Rate Limiting](/diagrams/system-design-part2/08-hybrid-rate-limit.svg)
 
-```go
-type HybridRateLimiter struct {
-    localBucket  *TokenBucket  // Fast path
-    redis        *RedisLimiter  // Coordination
-    localLimit   int           // 10% of total limit
-    syncInterval time.Duration
-}
-
-func (rl *HybridRateLimiter) Allow(ctx context.Context, userID string) bool {
-    // Fast path: check local bucket first
-    if rl.localBucket.Tokens() > 0 {
-        rl.localBucket.Take(1)
-        return true
-    }
-
-    // Slow path: check Redis for more tokens
-    allowed := rl.redis.Allow(ctx, userID)
-    if allowed {
-        // Replenish local bucket from Redis
-        rl.localBucket.Add(rl.localLimit)
-    }
-    return allowed
-}
-```
+Each gateway keeps a small local bucket, sized at about 10% of the user's limit. Requests spend local tokens first with no network call. When the local bucket is empty, the gateway asks Redis for the next batch of tokens, and only that request pays the round-trip.
 
 **Trade-off:** You might allow 10-20% more requests than the limit during sync gaps. For most applications, this is acceptable. For payment systems, stick with Redis-only.
 
@@ -292,7 +257,7 @@ That's too slow for a "real-time" notification.
 
 ### The Architecture
 
-![Notification Architecture](/diagrams/system-design-part2/10-notification-arch.png)
+![Notification Architecture](/diagrams/system-design-part2/10-notification-arch.svg)
 
 **The fan-out pattern:**
 
@@ -308,105 +273,70 @@ With 100 workers, each processing 500 notifications/second, you can send 50,000/
 
 Let's trace one notification through the system.
 
-![Notification Journey](/diagrams/system-design-part2/11-notification-journey.png)
+![Notification Journey](/diagrams/system-design-part2/11-notification-journey.svg)
 
-```go
-type Notification struct {
-    ID          string
-    UserID      string
-    Title       string
-    Body        string
-    Channel     string  // push, sms, email
-    Priority    int     // 0=low, 1=normal, 2=high
-    ScheduledAt time.Time
-    Attempts    int
-    LastError   string
-    Status      string  // pending, sent, delivered, failed
-}
-
-func (s *NotificationService) Send(ctx context.Context, n *Notification) error {
-    // 1. Validate
-    if err := n.Validate(); err != nil {
-        return err
-    }
-
-    // 2. Enrich with user preferences
-    prefs, _ := s.userService.GetPreferences(ctx, n.UserID)
-    if !prefs.Allows(n.Channel) {
-        return ErrUserOptedOut
-    }
-
-    // 3. Queue for delivery
-    n.Status = "pending"
-    if err := s.queue.Enqueue(ctx, n); err != nil {
-        return err
-    }
-
-    // 4. Track
-    s.metrics.NotificationsQueued.Inc()
-
-    return nil
-}
-```
+The API call itself does very little: validate the payload, drop it if the user has opted out of that channel, write it to the queue with status `pending`, and return. Everything slow (provider calls, retries) happens in workers, so the caller never waits on FCM or an SMS gateway. Each notification record carries its channel, priority, attempt count and last error, which is what the retry logic below needs.
 
 ### Handling Failures
 
 FCM goes down. APNs is slow. SMS provider is rate limiting you.
 
-![Retry Strategy](/diagrams/system-design-part2/12-retry-strategy.png)
+![Retry Strategy](/diagrams/system-design-part2/12-retry-strategy.svg)
 
 **Exponential backoff with jitter:**
 
+Two rules matter. Permanent errors (invalid device token, invalid phone number, user blocked notifications) are never retried. Transient errors wait 1s, 2s, 4s, 8s, 16s, each with ±25% random jitter so thousands of workers don't retry at the same instant:
+
 ```go
-func (w *Worker) processWithRetry(ctx context.Context, n *Notification) error {
-    maxAttempts := 5
-    baseDelay := 1 * time.Second
-
-    for attempt := 1; attempt <= maxAttempts; attempt++ {
-        err := w.deliver(ctx, n)
-        if err == nil {
-            return nil
-        }
-
-        // Permanent failure - don't retry
-        if isPermanentError(err) {
-            n.Status = "failed"
-            n.LastError = err.Error()
-            return w.markFailed(ctx, n)
-        }
-
-        // Transient failure - retry with backoff
-        n.Attempts = attempt
-        n.LastError = err.Error()
-
-        // Exponential backoff: 1s, 2s, 4s, 8s, 16s
-        delay := baseDelay * time.Duration(1<<(attempt-1))
-
-        // Add jitter (±25%) to prevent thundering herd
-        jitter := time.Duration(rand.Float64()*0.5-0.25) * delay
-        delay += jitter
-
-        select {
-        case <-ctx.Done():
-            return ctx.Err()
-        case <-time.After(delay):
-            continue
-        }
+for attempt := 0; attempt < 5; attempt++ {
+    err := deliver(n)
+    if err == nil || isPermanent(err) {
+        return err
     }
-
-    // Move to dead letter queue for manual review
-    return w.moveToDLQ(ctx, n)
+    delay := time.Second << attempt                        // 1s, 2s, 4s, 8s, 16s
+    delay += time.Duration((rand.Float64()*0.5 - 0.25) * float64(delay)) // ±25%
+    time.Sleep(delay)
 }
-
-func isPermanentError(err error) bool {
-    // Invalid device token - user uninstalled app
-    // Invalid phone number - can't send SMS
-    // User blocked notifications
-    return errors.Is(err, ErrInvalidToken) ||
-           errors.Is(err, ErrInvalidPhone) ||
-           errors.Is(err, ErrUserBlocked)
-}
+return moveToDLQ(n)
 ```
+```java
+for (int attempt = 0; attempt < 5; attempt++) {
+    try { deliver(n); return; }
+    catch (PermanentException e) { throw e; }
+    catch (Exception e) {
+        long delay = 1000L << attempt;                          // 1s, 2s, 4s, 8s, 16s
+        delay += (long) ((Math.random() * 0.5 - 0.25) * delay); // ±25%
+        Thread.sleep(delay);
+    }
+}
+moveToDlq(n);
+```
+```python
+for attempt in range(5):
+    try:
+        return deliver(n)
+    except PermanentError:
+        raise
+    except Exception:
+        delay = 2 ** attempt                       # 1s, 2s, 4s, 8s, 16s
+        delay += delay * random.uniform(-0.25, 0.25)  # ±25%
+        time.sleep(delay)
+move_to_dlq(n)
+```
+```javascript
+for (let attempt = 0; attempt < 5; attempt++) {
+  try { return await deliver(n); }
+  catch (err) {
+    if (isPermanent(err)) throw err;
+    let delay = 1000 * 2 ** attempt;              // 1s, 2s, 4s, 8s, 16s
+    delay += delay * (Math.random() * 0.5 - 0.25); // ±25%
+    await new Promise((r) => setTimeout(r, delay));
+  }
+}
+await moveToDlq(n);
+```
+
+In a real worker the sleep also listens for shutdown (a `context` in Go, an interrupt in Java), so a deploy doesn't wait 16 seconds for a retry.
 
 **The dead letter queue (DLQ):**
 
@@ -425,37 +355,7 @@ Not all notifications are equal.
 - **Normal priority:** Order updates, delivery status
 - **Low priority:** Marketing, feature announcements
 
-```go
-// Use separate Kafka topics per priority
-highPriorityTopic := "notifications.high"
-normalPriorityTopic := "notifications.normal"
-lowPriorityTopic := "notifications.low"
-
-// Workers consume high priority first
-func (w *Worker) Run(ctx context.Context) {
-    for {
-        // Try high priority first
-        msg, err := w.consumer.Poll(ctx, highPriorityTopic, 10*time.Millisecond)
-        if err == nil {
-            w.process(msg)
-            continue
-        }
-
-        // Then normal
-        msg, err = w.consumer.Poll(ctx, normalPriorityTopic, 10*time.Millisecond)
-        if err == nil {
-            w.process(msg)
-            continue
-        }
-
-        // Then low (only if others empty)
-        msg, err = w.consumer.Poll(ctx, lowPriorityTopic, 100*time.Millisecond)
-        if err == nil {
-            w.process(msg)
-        }
-    }
-}
-```
+Kafka has no priority inside a topic, so use one topic per level: `notifications.high`, `notifications.normal`, `notifications.low`. Each worker loop polls high with a short timeout (10 ms), falls through to normal, and only touches low when both are empty. A marketing blast of 50 million messages then can't delay a single fraud alert. If low priority starves for too long, give it a small dedicated worker pool instead of sharing.
 
 ---
 
@@ -472,55 +372,15 @@ For context:
 
 If fraud detection is slow, either users get frustrated or you skip the check and lose money.
 
-![Fraud Detection Timeline](/diagrams/system-design-part2/14-fraud-timeline.png)
+![Fraud Detection Timeline](/diagrams/system-design-part2/14-fraud-timeline.svg)
 
 ### The Three-Layer Defense
 
-![Fraud Detection Layers](/diagrams/system-design-part2/15-fraud-layers.png)
+![Fraud Detection Layers](/diagrams/system-design-part2/15-fraud-layers.svg)
 
 **Layer 1: Rules Engine (5-10ms)**
 
-Fast, deterministic checks. No ML, just logic.
-
-```go
-type Rule interface {
-    Evaluate(txn *Transaction) *RuleResult
-}
-
-type VelocityRule struct {
-    MaxTransactions int
-    TimeWindow      time.Duration
-}
-
-func (r *VelocityRule) Evaluate(txn *Transaction) *RuleResult {
-    count := r.cache.GetTransactionCount(txn.UserID, r.TimeWindow)
-    if count > r.MaxTransactions {
-        return &RuleResult{
-            RuleName: "velocity_check",
-            Blocked:  true,
-            Reason:   fmt.Sprintf("%d transactions in %v exceeds limit", count, r.TimeWindow),
-        }
-    }
-    return &RuleResult{Blocked: false}
-}
-
-// Rules evaluated in parallel
-func (e *RulesEngine) Evaluate(ctx context.Context, txn *Transaction) []*RuleResult {
-    results := make([]*RuleResult, len(e.rules))
-    var wg sync.WaitGroup
-
-    for i, rule := range e.rules {
-        wg.Add(1)
-        go func(idx int, r Rule) {
-            defer wg.Done()
-            results[idx] = r.Evaluate(txn)
-        }(i, rule)
-    }
-
-    wg.Wait()
-    return results
-}
-```
+Fast, deterministic checks. No ML, just logic. Each rule is a small object with one method, `evaluate(txn) → {blocked, reason}`, reading pre-aggregated counters from a cache rather than the database. The engine runs every rule in parallel and waits for all of them, so the layer costs as much as the slowest rule, not the sum.
 
 Common rules:
 - **Velocity:** >10 transactions in 1 minute
@@ -530,40 +390,15 @@ Common rules:
 
 **Layer 2: ML Model (20-40ms)**
 
-For patterns too complex for rules.
+For patterns too complex for rules. The service builds a feature vector and calls a model server (TensorFlow Serving, SageMaker or similar), which returns a fraud probability. Typical features:
 
-```go
-type FraudMLModel struct {
-    endpoint string  // ML model serving endpoint
-    client   *http.Client
-}
+- account age in days
+- this amount vs. the user's average amount
+- transactions in the last 24 hours
+- new device? new location? distance from the usual location
+- minutes since the previous transaction
 
-func (m *FraudMLModel) Score(ctx context.Context, features *Features) (float64, error) {
-    // Prepare feature vector
-    payload := features.ToVector()
-
-    // Call model endpoint (usually TensorFlow Serving or similar)
-    resp, err := m.client.Post(ctx, m.endpoint, payload)
-    if err != nil {
-        // Model unavailable - fall back to rules-only
-        return 0.5, nil  // Neutral score
-    }
-
-    return resp.FraudProbability, nil
-}
-
-type Features struct {
-    UserAge             int     // Days since account creation
-    TransactionAmount   float64
-    AvgTransactionAmount float64
-    TransactionCount24h int
-    NewDevice          bool
-    NewLocation        bool
-    DistanceFromUsual  float64 // km
-    TimeSinceLastTxn   float64 // minutes
-    // ... 50+ features
-}
-```
+Production models use 50 or more. The important design choice is the fallback: if the model times out, return a neutral score (0.5) and let the rules decide. A slow model must never block payments.
 
 **Layer 3: Graph Analysis (50-80ms)**
 
@@ -581,52 +416,64 @@ Graph databases like Neo4j or Amazon Neptune help here, but they're too slow for
 
 This rule deserves special attention because it's elegant and effective.
 
-![Impossible Travel Detection](/diagrams/system-design-part2/17-impossible-travel.png)
+![Impossible Travel Detection](/diagrams/system-design-part2/17-impossible-travel.svg)
+
+Take the user's previous transaction, compute the great-circle distance to this one (the haversine formula), divide by the time between them, and block if the required speed beats a commercial jet (about 900 km/h):
 
 ```go
-func (r *ImpossibleTravelRule) Evaluate(txn *Transaction) *RuleResult {
-    lastTxn := r.cache.GetLastTransaction(txn.UserID)
-    if lastTxn == nil {
-        return &RuleResult{Blocked: false}
-    }
-
-    // Calculate distance and time
-    distance := haversineDistance(lastTxn.Location, txn.Location)  // km
-    timeDelta := txn.Time.Sub(lastTxn.Time).Hours()
-
-    // Calculate required speed
-    // 900 km/h is max commercial flight speed
-    requiredSpeed := distance / timeDelta
-
-    if requiredSpeed > 900 {
-        return &RuleResult{
-            Blocked: true,
-            Reason: fmt.Sprintf(
-                "Impossible travel: %d km in %.1f hours (%.0f km/h required)",
-                int(distance), timeDelta, requiredSpeed,
-            ),
-        }
-    }
-
-    return &RuleResult{Blocked: false}
+func impossibleTravel(prev, cur Txn) bool {
+    km := haversine(prev.Lat, prev.Lng, cur.Lat, cur.Lng)
+    hours := cur.Time.Sub(prev.Time).Hours()
+    return hours > 0 && km/hours > 900
 }
 
-func haversineDistance(a, b Location) float64 {
-    // Earth radius in km
-    const R = 6371
+func haversine(lat1, lng1, lat2, lng2 float64) float64 {
+    rad := math.Pi / 180
+    dLat, dLng := (lat2-lat1)*rad, (lng2-lng1)*rad
+    h := math.Pow(math.Sin(dLat/2), 2) +
+        math.Cos(lat1*rad)*math.Cos(lat2*rad)*math.Pow(math.Sin(dLng/2), 2)
+    return 2 * 6371 * math.Asin(math.Sqrt(h)) // Earth radius 6371 km
+}
+```
+```java
+static boolean impossibleTravel(Txn prev, Txn cur) {
+    double km = haversine(prev.lat(), prev.lng(), cur.lat(), cur.lng());
+    double hours = Duration.between(prev.time(), cur.time()).toMillis() / 3_600_000.0;
+    return hours > 0 && km / hours > 900;
+}
 
-    lat1 := a.Lat * math.Pi / 180
-    lat2 := b.Lat * math.Pi / 180
-    dLat := (b.Lat - a.Lat) * math.Pi / 180
-    dLon := (b.Lng - a.Lng) * math.Pi / 180
+static double haversine(double lat1, double lng1, double lat2, double lng2) {
+    double dLat = Math.toRadians(lat2 - lat1), dLng = Math.toRadians(lng2 - lng1);
+    double h = Math.pow(Math.sin(dLat / 2), 2)
+        + Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2)) * Math.pow(Math.sin(dLng / 2), 2);
+    return 2 * 6371 * Math.asin(Math.sqrt(h)); // Earth radius 6371 km
+}
+```
+```python
+def impossible_travel(prev, cur) -> bool:
+    km = haversine(prev.lat, prev.lng, cur.lat, cur.lng)
+    hours = (cur.time - prev.time).total_seconds() / 3600
+    return hours > 0 and km / hours > 900
 
-    h := math.Sin(dLat/2)*math.Sin(dLat/2) +
-         math.Cos(lat1)*math.Cos(lat2)*
-         math.Sin(dLon/2)*math.Sin(dLon/2)
+def haversine(lat1, lng1, lat2, lng2) -> float:
+    d_lat, d_lng = math.radians(lat2 - lat1), math.radians(lng2 - lng1)
+    h = (math.sin(d_lat / 2) ** 2
+         + math.cos(math.radians(lat1)) * math.cos(math.radians(lat2)) * math.sin(d_lng / 2) ** 2)
+    return 2 * 6371 * math.asin(math.sqrt(h))  # Earth radius 6371 km
+```
+```javascript
+function impossibleTravel(prev, cur) {
+  const km = haversine(prev.lat, prev.lng, cur.lat, cur.lng);
+  const hours = (cur.time - prev.time) / 3_600_000;
+  return hours > 0 && km / hours > 900;
+}
 
-    c := 2 * math.Atan2(math.Sqrt(h), math.Sqrt(1-h))
-
-    return R * c
+function haversine(lat1, lng1, lat2, lng2) {
+  const rad = Math.PI / 180;
+  const dLat = (lat2 - lat1) * rad, dLng = (lng2 - lng1) * rad;
+  const h = Math.sin(dLat / 2) ** 2
+    + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLng / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h)); // Earth radius 6371 km
 }
 ```
 
@@ -649,26 +496,15 @@ In a perfect world, every system agrees on what happened. In the real world:
 
 Every night, financial systems run reconciliation to answer: "What actually happened?"
 
-![Reconciliation Sources](/diagrams/system-design-part2/18-reconciliation-sources.png)
+![Reconciliation Sources](/diagrams/system-design-part2/18-reconciliation-sources.svg)
 
 ### The Three-Way Match
 
-```
-Your Records     Bank Records      NPCI Records
-    ↓                 ↓                 ↓
-         ┌────────────────────────┐
-         │   Reconciliation Job   │
-         └────────────────────────┘
-                   ↓
-         ┌────────────────────────┐
-         │   Matched    │ Mismatched │
-         │    98.5%     │    1.5%    │
-         └────────────────────────┘
-```
+![Three sources feed one nightly job, which splits transactions into matched and exceptions](/diagrams/system-design-part2/19-three-way-match.svg)
 
 ### Exception Types
 
-![Exception Types](/diagrams/system-design-part2/20-exceptions.png)
+![Exception Types](/diagrams/system-design-part2/20-exceptions.svg)
 
 **1. Missing at bank:**
 - You debited, bank has no record
@@ -692,100 +528,26 @@ Your Records     Bank Records      NPCI Records
 
 ### The Reconciliation Flow
 
-```go
-type ReconciliationJob struct {
-    date     time.Time
-    ourTxns  map[string]*Transaction
-    bankTxns map[string]*BankTransaction
-    npciTxns map[string]*NPCITransaction
-}
+The job loads the day's transactions from all three sources into maps keyed by transaction ID, then makes two passes. The first walks our records and compares each with the bank's and NPCI's; the second walks the bank's records to find anything we never logged. Each transaction lands in exactly one bucket, checked in this order:
 
-func (j *ReconciliationJob) Run(ctx context.Context) (*ReconciliationReport, error) {
-    report := &ReconciliationReport{}
-
-    // Load all transactions for the date
-    j.ourTxns = j.loadOurTransactions(ctx, j.date)
-    j.bankTxns = j.loadBankTransactions(ctx, j.date)
-    j.npciTxns = j.loadNPCITransactions(ctx, j.date)
-
-    // Match transactions
-    for txnID, ourTxn := range j.ourTxns {
-        bankTxn := j.bankTxns[txnID]
-        npciTxn := j.npciTxns[txnID]
-
-        result := j.matchTransaction(ourTxn, bankTxn, npciTxn)
-        report.Add(result)
-    }
-
-    // Find transactions bank has but we don't
-    for txnID, bankTxn := range j.bankTxns {
-        if _, exists := j.ourTxns[txnID]; !exists {
-            report.Add(&MatchResult{
-                Type:   ExceptionMissingAtUs,
-                BankTxn: bankTxn,
-            })
-        }
-    }
-
-    return report, nil
-}
-
-func (j *ReconciliationJob) matchTransaction(
-    our *Transaction,
-    bank *BankTransaction,
-    npci *NPCITransaction,
-) *MatchResult {
-    if bank == nil {
-        return &MatchResult{Type: ExceptionMissingAtBank, OurTxn: our}
-    }
-
-    if our.Amount != bank.Amount {
-        return &MatchResult{
-            Type:    ExceptionAmountMismatch,
-            OurTxn:  our,
-            BankTxn: bank,
-        }
-    }
-
-    if our.Status != bank.Status {
-        return &MatchResult{
-            Type:    ExceptionStatusMismatch,
-            OurTxn:  our,
-            BankTxn: bank,
-        }
-    }
-
-    return &MatchResult{Type: Matched, OurTxn: our, BankTxn: bank}
-}
-```
+| Check | Result |
+|---|---|
+| Bank has no record of it | Missing at bank |
+| Bank has it, we don't (second pass) | Missing at us |
+| Amounts differ | Amount mismatch |
+| Statuses differ | Status mismatch |
+| Everything agrees | Matched |
 
 ### Resolution Workflows
 
-![Resolution Flow](/diagrams/system-design-part2/21-resolution-flow.png)
+![Resolution Flow](/diagrams/system-design-part2/21-resolution-flow.svg)
 
-Not all exceptions need manual review. Many can be auto-resolved:
+Not every exception needs a person. Two cases are safe to automate:
 
-```go
-func (r *Resolver) AutoResolve(ctx context.Context, exception *Exception) (bool, error) {
-    switch exception.Type {
-    case ExceptionMissingAtBank:
-        // If we debited but bank didn't receive, auto-refund
-        if exception.OurTxn.Status == StatusDebited {
-            return true, r.initiateRefund(ctx, exception.OurTxn)
-        }
+- **Missing at bank, and we debited the user:** refund automatically.
+- **We say success, the bank says failed:** the bank is the source of truth for money movement, so mark it failed and refund.
 
-    case ExceptionStatusMismatch:
-        // If we say success but bank says failed, trust the bank
-        if exception.OurTxn.Status == StatusSuccess &&
-           exception.BankTxn.Status == StatusFailed {
-            return true, r.markAsFailedAndRefund(ctx, exception.OurTxn)
-        }
-    }
-
-    // Cannot auto-resolve - needs manual review
-    return false, nil
-}
-```
+Everything else (amount mismatches especially) goes to a manual queue, because an automatic fix for a bug you don't understand usually makes it worse.
 
 ---
 
@@ -815,7 +577,7 @@ Now you have:
 
 A saga is a sequence of local transactions. Each transaction has a compensating action that can undo it.
 
-![Saga Pattern](/diagrams/system-design-part2/28-saga-pattern.png)
+![Saga Pattern](/diagrams/system-design-part2/28-saga-pattern.svg)
 
 ```
 Forward actions:          Compensating actions:
@@ -827,103 +589,84 @@ Forward actions:          Compensating actions:
 
 ### Saga in Action
 
-![Saga in Action](/diagrams/system-design-part2/29-saga-action.png)
+![Saga in Action](/diagrams/system-design-part2/29-saga-action.svg)
+
+An orchestrator holds the steps as `(execute, compensate)` pairs. It runs them in order, saves its state before each step, and on the first failure runs the compensations of the completed steps in reverse. "Send confirmation" has no compensation: you can't unsend an email, which is why it goes last.
 
 ```go
-type OrderSaga struct {
-    steps []SagaStep
-    state *SagaState
-}
-
-type SagaStep struct {
-    Name       string
-    Execute    func(ctx context.Context, state *SagaState) error
-    Compensate func(ctx context.Context, state *SagaState) error
-}
-
-func NewOrderSaga() *OrderSaga {
-    return &OrderSaga{
-        steps: []SagaStep{
-            {
-                Name: "reserve_inventory",
-                Execute: func(ctx context.Context, s *SagaState) error {
-                    return inventoryService.Reserve(ctx, s.OrderID, s.Items)
-                },
-                Compensate: func(ctx context.Context, s *SagaState) error {
-                    return inventoryService.Release(ctx, s.OrderID)
-                },
-            },
-            {
-                Name: "charge_payment",
-                Execute: func(ctx context.Context, s *SagaState) error {
-                    return paymentService.Charge(ctx, s.OrderID, s.Amount)
-                },
-                Compensate: func(ctx context.Context, s *SagaState) error {
-                    return paymentService.Refund(ctx, s.OrderID)
-                },
-            },
-            {
-                Name: "create_order",
-                Execute: func(ctx context.Context, s *SagaState) error {
-                    return orderService.Create(ctx, s.OrderID, s.Items)
-                },
-                Compensate: func(ctx context.Context, s *SagaState) error {
-                    return orderService.Cancel(ctx, s.OrderID)
-                },
-            },
-            {
-                Name: "send_confirmation",
-                Execute: func(ctx context.Context, s *SagaState) error {
-                    return notificationService.SendOrderConfirmation(ctx, s.OrderID)
-                },
-                Compensate: nil,  // Can't unsend an email
-            },
-        },
-    }
-}
-
-func (s *OrderSaga) Run(ctx context.Context) error {
-    completedSteps := []int{}
-
-    for i, step := range s.steps {
-        s.state.CurrentStep = step.Name
-        s.state.Status = "running"
-        s.persist()
-
-        err := step.Execute(ctx, s.state)
-        if err != nil {
-            // Step failed - start compensation
-            s.state.Status = "compensating"
-            s.state.FailedAt = step.Name
-            s.persist()
-
-            // Compensate in reverse order
-            for j := len(completedSteps) - 1; j >= 0; j-- {
-                stepIdx := completedSteps[j]
-                if s.steps[stepIdx].Compensate != nil {
-                    s.steps[stepIdx].Compensate(ctx, s.state)
+func (s *Saga) Run(ctx context.Context) error {
+    for i, step := range s.Steps {
+        s.save("running", step.Name)
+        if err := step.Execute(ctx); err != nil {
+            s.save("compensating", step.Name)
+            for j := i - 1; j >= 0; j-- {
+                if c := s.Steps[j].Compensate; c != nil {
+                    c(ctx)
                 }
             }
-
-            s.state.Status = "compensated"
-            s.persist()
+            s.save("compensated", step.Name)
             return err
         }
-
-        completedSteps = append(completedSteps, i)
     }
-
-    s.state.Status = "completed"
-    s.persist()
+    s.save("completed", "")
     return nil
 }
 ```
+```java
+public void run() {
+    for (int i = 0; i < steps.size(); i++) {
+        save("running", steps.get(i).name());
+        try {
+            steps.get(i).execute();
+        } catch (Exception e) {
+            save("compensating", steps.get(i).name());
+            for (int j = i - 1; j >= 0; j--) steps.get(j).compensate().ifPresent(Runnable::run);
+            save("compensated", steps.get(i).name());
+            throw e;
+        }
+    }
+    save("completed", null);
+}
+```
+```python
+def run(self):
+    for i, step in enumerate(self.steps):
+        self.save("running", step.name)
+        try:
+            step.execute()
+        except Exception:
+            self.save("compensating", step.name)
+            for done in reversed(self.steps[:i]):
+                if done.compensate:
+                    done.compensate()
+            self.save("compensated", step.name)
+            raise
+    self.save("completed", None)
+```
+```javascript
+async run() {
+  for (const [i, step] of this.steps.entries()) {
+    await this.save("running", step.name);
+    try {
+      await step.execute();
+    } catch (err) {
+      await this.save("compensating", step.name);
+      for (const done of this.steps.slice(0, i).reverse()) await done.compensate?.();
+      await this.save("compensated", step.name);
+      throw err;
+    }
+  }
+  await this.save("completed", null);
+}
+```
+
+Compensations must be idempotent. The orchestrator can crash halfway through undoing, and the recovery worker below will run them again.
 
 ### Persisted Saga: Surviving Crashes
 
 What if your saga orchestrator crashes mid-execution?
 
-![Persisted Saga](/diagrams/system-design-part2/30-persisted-saga.png)
+![Persisted Saga](/diagrams/system-design-part2/30-persisted-saga.svg)
 
 ```sql
 CREATE TABLE saga_states (
@@ -942,45 +685,18 @@ CREATE INDEX idx_stuck_sagas ON saga_states(status, updated_at)
 WHERE status IN ('running', 'compensating');
 ```
 
-Recovery worker:
+A recovery worker runs every minute and picks up sagas that haven't moved in five minutes. `SKIP LOCKED` lets several recovery workers run side by side without grabbing the same saga:
 
-```go
-func (w *SagaRecoveryWorker) Run(ctx context.Context) {
-    ticker := time.NewTicker(1 * time.Minute)
-    for range ticker.C {
-        // Find stuck sagas (no update in 5 minutes)
-        stuckSagas, _ := w.db.Query(ctx, `
-            SELECT * FROM saga_states
-            WHERE status IN ('running', 'compensating')
-            AND updated_at < NOW() - INTERVAL '5 minutes'
-            FOR UPDATE SKIP LOCKED
-        `)
-
-        for _, saga := range stuckSagas {
-            w.recover(ctx, saga)
-        }
-    }
-}
-
-func (w *SagaRecoveryWorker) recover(ctx context.Context, saga *SagaState) {
-    switch saga.Status {
-    case "running":
-        // Was executing forward - need to check if step completed
-        completed := w.checkStepCompletion(ctx, saga)
-        if completed {
-            // Continue to next step
-            w.continueForward(ctx, saga)
-        } else {
-            // Step didn't complete - start compensation
-            w.startCompensation(ctx, saga)
-        }
-
-    case "compensating":
-        // Was compensating - continue compensation
-        w.continueCompensation(ctx, saga)
-    }
-}
+```sql
+SELECT * FROM saga_states
+WHERE status IN ('running', 'compensating')
+  AND updated_at < NOW() - INTERVAL '5 minutes'
+FOR UPDATE SKIP LOCKED;
 ```
+
+For each one:
+- **`running`:** ask the downstream service whether the current step actually finished (this is why every step needs a lookup by order ID). If it did, continue forward; if not, start compensating.
+- **`compensating`:** keep compensating from where it stopped.
 
 ---
 
@@ -1053,7 +769,7 @@ When distributed systems come up:
 
 ## Key Takeaways
 
-![Distributed Systems Mindmap](/diagrams/system-design-part2/31-mindmap.png)
+![Distributed Systems Mindmap](/diagrams/system-design-part2/31-mindmap.svg)
 
 **Rate limiting:**
 1. Token bucket for bursty traffic, sliding window for strict limits
@@ -1068,7 +784,7 @@ When distributed systems come up:
 **Fraud detection:**
 7. Three layers: rules, ML, graph analysis
 8. Parallel evaluation to meet 100ms budget
-9. Impossible travel is elegant and effective
+9. Impossible travel: cheap to compute and hard for fraudsters to get around
 
 **Reconciliation:**
 10. Three-way match: your records, bank, NPCI
@@ -1089,7 +805,3 @@ In **Part 3: Go Concurrency Patterns**, we'll explore:
 - Context cancellation done right
 - Finding and fixing race conditions
 - Performance optimization with profiling
-
----
-
-*Found this helpful? Share it with someone preparing for distributed systems interviews.*

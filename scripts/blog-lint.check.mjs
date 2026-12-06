@@ -20,3 +20,7 @@ assert.equal(score(`a\nb\nc\nd\n${fence}go\n1\n${fence}\n`).codeHeavy, 0);
 console.log('blog-lint codeHeavy ok');
 assert.equal(svgLinks('![a](/diagrams/x/d1.png) ![b](/diagrams/x/d2.png)', (p) => p === 'x/d1.svg'), '![a](/diagrams/x/d1.svg) ![b](/diagrams/x/d2.png)');
 console.log('blog-lint svgLinks ok');
+// Adjacent fences render as one tabbed example; only the first counts.
+const tabs = `a\nb\nc\nd\ne\n${fence}go\n1\n2\n${fence}\n\n${fence}java\n1\n2\n${fence}\n${fence}python\n1\n2\n${fence}\n`;
+assert.equal(score(tabs).codeHeavy, 0);
+console.log('blog-lint tabs ok');

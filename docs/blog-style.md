@@ -21,24 +21,7 @@ Use a blockquote that starts with a bold label: `> **Note:**`, `> **Warning:**`,
 ## Code
 - Code only where it teaches: the 10–30 lines that show the idea. No boilerplate, imports-only blocks, or full programs.
 - Every fenced block has a language.
-- Language-neutral examples go in a `code-tabs` block with Go, Java, Python, JavaScript (in that order; a Go or Node.js series puts its own language first). SQL, bash, YAML, JSON and config stay single blocks.
-
-`````md
-````code-tabs
-```go
-...
-```
-```java
-...
-```
-```python
-...
-```
-```javascript
-...
-```
-````
-`````
+- Language-neutral examples are shown in Go, Java, Python, JavaScript (in that order; a Go or Node.js series puts its own language first). Write them as adjacent fenced blocks with only blank lines between: the renderer turns adjacent blocks into tabs. SQL, bash, YAML, JSON and config stay single blocks, with prose between them and any neighbouring block.
 - ✅ / ❌ are fine inside comparison lists and code comments, nowhere else.
 
 ## Diagrams

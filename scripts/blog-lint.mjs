@@ -13,12 +13,15 @@ const FENCE = /^(`{3,}|~{3,})/;
 
 /** Split markdown into lines tagged with whether they sit inside a code fence (fence lines count as code). */
 function tagLines(md) {
-  let open = null;
+  // tabs = line of a fenced block that directly follows another (blank lines only between):
+  // the renderer shows those as extra tabs of one example.
+  let open = null, tabs = false, afterBlock = false;
   return md.split('\n').map((line) => {
     const m = line.match(FENCE);
-    if (m && !open) { open = m[1]; return { line, code: true }; }
-    if (m && open && line.trim() === open) { open = null; return { line, code: true }; }
-    return { line, code: !!open };
+    if (m && !open) { open = m[1]; tabs = afterBlock; return { line, code: true, tabs }; }
+    if (m && open && line.trim() === open) { open = null; afterBlock = true; return { line, code: true, tabs }; }
+    if (!open && line.trim()) afterBlock = false;
+    return { line, code: !!open, tabs: !!open && tabs };
   });
 }
 
@@ -46,7 +49,7 @@ export function score(md) {
     if (BOX.test(t.line) && !inBox) { ascii++; inBox = true; }
   }
   const noAlt = (md.match(/!\[\s*\]\(/g) ?? []).length;
-  const codeLines = tagged.filter((t) => t.code).length;
+  const codeLines = tagged.filter((t) => t.code && !t.tabs).length;
   const proseLines = tagged.filter((t) => !t.code && t.line.trim()).length;
   const codeHeavy = codeLines > proseLines ? 1 : 0;
   return { phrases, ascii, noAlt, codeHeavy, total: phrases + ascii + noAlt + codeHeavy * 5 };
@@ -59,7 +62,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const files = posts(path.join(root, 'data/blogs'));
   if (process.argv.includes('--fix')) {
     let n = 0;
-    for (const f of files) { const a = fs.readFileSync(f, 'utf8'), b = svgLinks(fixText(a), (p) => fs.existsSync(path.join(root, "data/diagrams", p))); if (a !== b) { fs.writeFileSync(f, b); n++; } }
+    for (const f of files) { const a = fs.readFileSync(f, 'utf8'), b = svgLinks(fixText(a), (p) => ["data/diagrams", "public/diagrams"].some((d) => fs.existsSync(path.join(root, d, p)))); if (a !== b) { fs.writeFileSync(f, b); n++; } }
     console.log(`fixed ${n} of ${files.length}`);
   }
   if (process.argv.includes('--report')) {

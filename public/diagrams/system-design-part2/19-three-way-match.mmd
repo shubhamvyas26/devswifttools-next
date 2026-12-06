@@ -1,0 +1,8 @@
+flowchart TB
+    A[Our ledger] --> R[Nightly reconciliation job]
+    B[Bank settlement file] --> R
+    C[NPCI report] --> R
+    R --> M[Matched ~98.5%]
+    R --> X[Exceptions ~1.5%]
+    X --> AR[Auto-resolve]
+    X --> MR[Manual review]

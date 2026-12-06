@@ -45,7 +45,7 @@ UPI in 2024:
 - **99.95% success rate required** (regulators are watching)
 - **2-second end-to-end latency** (users expect instant)
 
-![UPI Scale 2024](/diagrams/system-design-part1/01-upi-scale.png)
+![UPI Scale 2024](/diagrams/system-design-part1/01-upi-scale.svg)
 
 To put this in perspective: UPI processes more real-time transactions than Visa and Mastercard combined. And it does it in a country where internet connectivity is... let's say "variable."
 
@@ -73,7 +73,7 @@ Let's follow your ₹180 biryani payment through the system. Understanding one t
 
 ### The Flow
 
-![Payment Flow Sequence](/diagrams/system-design-part1/02-payment-flow.png)
+![Payment Flow Sequence](/diagrams/system-design-part1/02-payment-flow.svg)
 
 Let's walk through this step by step:
 
@@ -153,7 +153,7 @@ The dhaba owner's phone buzzes too: "₹180 received from priya@okicici"
 
 Now that we understand a single transaction, let's see how we handle 50,000 of them simultaneously.
 
-![UPI Architecture](/diagrams/system-design-part1/03-architecture.png)
+![UPI Architecture](/diagrams/system-design-part1/03-architecture.svg)
 
 ### Layer 1: API Gateway
 
@@ -196,7 +196,7 @@ The router's job seems simple: look at the VPA handle (@sbi, @okicici, @ybl) and
 
 This is the brain. It maintains a state machine for every active transaction.
 
-![Transaction State Machine](/diagrams/system-design-part1/04-state-machine.png)
+![Transaction State Machine](/diagrams/system-design-part1/04-state-machine.svg)
 
 **The states:**
 
@@ -331,7 +331,7 @@ This is the most important problem in payment systems. Get this wrong, and you'l
 
 The word "idempotent" means "same result no matter how many times you do it." For payments, this means: no matter how many times a user clicks "Pay," exactly one payment happens.
 
-![Preventing Double Payments](/diagrams/system-design-part1/08-double-payment.png)
+![Preventing Double Payments](/diagrams/system-design-part1/08-double-payment.svg)
 
 **The implementation:**
 
@@ -410,7 +410,7 @@ In distributed systems, failure isn't exceptional—it's expected. Networks drop
 
 This is the nightmare scenario. Money left the payer's account but never arrived at the payee's account. Where is the money?
 
-![Credit Failure Flow](/diagrams/system-design-part1/09-credit-failure.png)
+![Credit Failure Flow](/diagrams/system-design-part1/09-credit-failure.svg)
 
 **The solution: Automatic refund**
 
@@ -448,7 +448,7 @@ If the debit actually happened, you've now debited twice.
 
 **The right approach:** Check status before doing anything.
 
-![Bank Timeout Handling](/diagrams/system-design-part1/10-bank-timeout.png)
+![Bank Timeout Handling](/diagrams/system-design-part1/10-bank-timeout.svg)
 
 ```go
 func (s *PaymentService) handleDebitTimeout(ctx context.Context, txn *Transaction) error {
@@ -520,7 +520,7 @@ Let's see how the architecture evolves as traffic grows.
 
 ### Stage 1: 1,000 TPS (Seed Stage)
 
-![Scale 1K TPS](/diagrams/system-design-part1/05-scale-1k.png)
+![Scale 1K TPS](/diagrams/system-design-part1/05-scale-1k.svg)
 
 **Architecture:**
 - 3 application servers behind a load balancer
@@ -539,7 +539,7 @@ Let's see how the architecture evolves as traffic grows.
 
 ### Stage 2: 10,000 TPS (Growth Stage)
 
-![Scale 10K TPS](/diagrams/system-design-part1/06-scale-10k.png)
+![Scale 10K TPS](/diagrams/system-design-part1/06-scale-10k.svg)
 
 **What changes:**
 
@@ -564,7 +564,7 @@ Let's see how the architecture evolves as traffic grows.
 
 ### Stage 3: 50,000+ TPS (IPL Final Night)
 
-![Scale 50K TPS](/diagrams/system-design-part1/07-scale-50k.png)
+![Scale 50K TPS](/diagrams/system-design-part1/07-scale-50k.svg)
 
 **Emergency measures:**
 
@@ -803,7 +803,7 @@ When payment systems come up in interviews, structure your answer like this:
 
 ## Key Takeaways
 
-![Key Takeaways Mindmap](/diagrams/system-design-part1/19-mindmap.png)
+![Key Takeaways Mindmap](/diagrams/system-design-part1/19-mindmap.svg)
 
 **The fundamentals:**
 1. Payment systems are state machines. Every transaction has a clear state and defined transitions.

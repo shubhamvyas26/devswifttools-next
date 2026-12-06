@@ -51,7 +51,7 @@ Customer clicks "Place Order"
   → Returns success to customer (1,250ms total)
 ```
 
-![Synchronous Problem](/diagrams/system-design-part6/01-sync-problem.png)
+![Synchronous Problem](/diagrams/system-design-part6/01-sync-problem.svg)
 
 **What's wrong with this?**
 
@@ -91,7 +91,7 @@ Notification Service consumes various events
   → Sends appropriate emails/SMS
 ```
 
-![Event-Driven Solution](/diagrams/system-design-part6/02-event-driven.png)
+![Event-Driven Solution](/diagrams/system-design-part6/02-event-driven.svg)
 
 **The customer gets a response in 50ms.** Everything else happens asynchronously.
 
@@ -194,7 +194,7 @@ We chose Kafka after evaluating RabbitMQ, Redis Streams, and AWS SQS. Here's why
 
 ### Architecture Overview
 
-![Kafka Architecture](/diagrams/system-design-part6/03-kafka-architecture.png)
+![Kafka Architecture](/diagrams/system-design-part6/03-kafka-architecture.svg)
 
 **Topics:** Logical categories of events (e.g., `orders`, `payments`, `shipments`)
 
@@ -218,7 +218,7 @@ producer.Send(topic, partition(orderEvent.OrderID), orderEvent)
 // Guaranteed ordering!
 ```
 
-![Partitioning Strategy](/diagrams/system-design-part6/05-partitioning.png)
+![Partitioning Strategy](/diagrams/system-design-part6/05-partitioning.svg)
 
 **Partition key choice matters:**
 - **Order ID:** All events for one order in sequence
@@ -227,7 +227,7 @@ producer.Send(topic, partition(orderEvent.OrderID), orderEvent)
 
 ### Consumer Groups
 
-![Consumer Groups](/diagrams/system-design-part6/06-consumer-groups.png)
+![Consumer Groups](/diagrams/system-design-part6/06-consumer-groups.svg)
 
 Each partition is consumed by exactly one consumer in a group. This means:
 - **Consumers = Partitions:** Perfect parallelism
@@ -274,7 +274,7 @@ func (c *OrderConsumer) Start(ctx context.Context) error {
 
 Raw event data isn't enough. Every event needs context.
 
-![Event Envelope](/diagrams/system-design-part6/04-event-envelope.png)
+![Event Envelope](/diagrams/system-design-part6/04-event-envelope.svg)
 
 ```go
 type EventEnvelope struct {
@@ -336,7 +336,7 @@ Now you know: payment failed after 5 seconds, inventory was correctly released.
 
 Traditional systems store current state. Event sourcing stores how you got there.
 
-![Traditional vs Event Sourcing](/diagrams/system-design-part6/07-traditional-vs-es.png)
+![Traditional vs Event Sourcing](/diagrams/system-design-part6/07-traditional-vs-es.svg)
 
 **Traditional approach:**
 ```sql
@@ -356,7 +356,7 @@ UPDATE accounts SET balance = 750.00 WHERE id = 'ACC-001';
 
 ### When Event Sourcing Makes Sense
 
-![Event Sourcing Decision](/diagrams/system-design-part6/08-es-decision.png)
+![Event Sourcing Decision](/diagrams/system-design-part6/08-es-decision.svg)
 
 **Use event sourcing when:**
 - Audit trail is legally required (financial systems)
@@ -415,7 +415,7 @@ func (r *AccountRepository) Load(ctx context.Context, id string) (*Account, erro
 }
 ```
 
-![Event Sourcing Flow](/diagrams/system-design-part6/09-es-flow.png)
+![Event Sourcing Flow](/diagrams/system-design-part6/09-es-flow.svg)
 
 ### The Snapshot Optimization
 
@@ -459,7 +459,7 @@ func (r *AccountRepository) LoadWithSnapshot(ctx context.Context, id string) (*A
 }
 ```
 
-![Snapshots](/diagrams/system-design-part6/11-snapshots.png)
+![Snapshots](/diagrams/system-design-part6/11-snapshots.svg)
 
 **Snapshot strategy:** Create snapshot every N events (we use 100). Balance between storage cost and load time.
 
@@ -481,11 +481,11 @@ Reads need:
 
 Trying to optimize one model for both is a losing battle.
 
-![Traditional Model](/diagrams/system-design-part6/12-traditional-model.png)
+![Traditional Model](/diagrams/system-design-part6/12-traditional-model.svg)
 
 ### CQRS Architecture
 
-![CQRS Pattern](/diagrams/system-design-part6/13-cqrs-pattern.png)
+![CQRS Pattern](/diagrams/system-design-part6/13-cqrs-pattern.svg)
 
 ```go
 // Command side: Validates and writes
@@ -565,13 +565,13 @@ func (p *OrderProjection) handleOrderPlaced(ctx context.Context, e OrderPlaced) 
 }
 ```
 
-![Projections](/diagrams/system-design-part6/14-projections.png)
+![Projections](/diagrams/system-design-part6/14-projections.svg)
 
 ### Multiple Read Models
 
 Different use cases need different views of the same data:
 
-![Multiple Projections](/diagrams/system-design-part6/15-multiple-projections.png)
+![Multiple Projections](/diagrams/system-design-part6/15-multiple-projections.svg)
 
 - **Customer Dashboard:** Order history with status
 - **Admin Panel:** All orders with customer details
@@ -586,7 +586,7 @@ Each projection maintains its own read model, optimized for its use case.
 
 The hardest problem in microservices: **what happens when step 3 of 5 fails?**
 
-![Distributed Transaction Problem](/diagrams/system-design-part6/16-distributed-tx-problem.png)
+![Distributed Transaction Problem](/diagrams/system-design-part6/16-distributed-tx-problem.svg)
 
 Traditional databases use two-phase commit (2PC). It doesn't work well across services:
 - Locks held during coordination
@@ -599,7 +599,7 @@ Traditional databases use two-phase commit (2PC). It doesn't work well across se
 
 **Choreography:** Services react to events, no central coordinator.
 
-![Choreography Saga](/diagrams/system-design-part6/17-choreography-saga.png)
+![Choreography Saga](/diagrams/system-design-part6/17-choreography-saga.svg)
 
 ```go
 // Each service reacts independently
@@ -621,7 +621,7 @@ func (s *InventoryService) HandleOrderCancelled(event OrderCancelled) {
 
 **Orchestration:** Central coordinator manages the saga.
 
-![Orchestration Saga](/diagrams/system-design-part6/18-orchestration-saga.png)
+![Orchestration Saga](/diagrams/system-design-part6/18-orchestration-saga.svg)
 
 ```go
 type OrderSaga struct {
@@ -722,7 +722,7 @@ func (s *OrderSaga) ExecuteWithPersistence(ctx context.Context) error {
 }
 ```
 
-![Saga State Machine](/diagrams/system-design-part6/19-saga-state-machine.png)
+![Saga State Machine](/diagrams/system-design-part6/19-saga-state-machine.svg)
 
 On restart, the orchestrator loads incomplete sagas and resumes from where they left off.
 
@@ -857,7 +857,7 @@ Distributed systems need distributed observability.
 
 ### Key Metrics
 
-![Event Metrics](/diagrams/system-design-part6/21-event-metrics.png)
+![Event Metrics](/diagrams/system-design-part6/21-event-metrics.svg)
 
 **Producer metrics:**
 - Events published per second
@@ -872,7 +872,7 @@ Distributed systems need distributed observability.
 
 ### Consumer Lag: The Most Important Metric
 
-![Consumer Lag](/diagrams/system-design-part6/22-consumer-lag.png)
+![Consumer Lag](/diagrams/system-design-part6/22-consumer-lag.svg)
 
 **Lag = Latest offset - Consumer offset**
 
@@ -983,7 +983,7 @@ func (c *Consumer) ProcessWithTracing(ctx context.Context, event EventEnvelope) 
 
 ## Key Takeaways
 
-![Event-Driven Architecture Mindmap](/diagrams/system-design-part6/23-mindmap.png)
+![Event-Driven Architecture Mindmap](/diagrams/system-design-part6/23-mindmap.svg)
 
 1. **Events decouple services in time and space.** Publisher doesn't wait, doesn't know consumers.
 

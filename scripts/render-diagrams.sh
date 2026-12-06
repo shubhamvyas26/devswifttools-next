@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Render every data/diagrams/**/*.mmd to a neutral-grey .svg beside it (dark mode inverts it in CSS).
+# Render every data/diagrams and public/diagrams **/*.mmd to a neutral-grey .svg beside it (dark mode inverts it in CSS).
 # Per-diagram colours (style/classDef/class/linkStyle lines) are dropped so every diagram matches.
 # Usage: scripts/render-diagrams.sh [file.mmd ...]   (no args = all). Needs Chrome: CHROME=/path overrides the macOS default.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 printf '{"executablePath":"%s"}\n' "${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}" > "$tmp/pp.json"
-files=("$@"); [ ${#files[@]} -eq 0 ] && while IFS= read -r f; do files+=("$f"); done < <(find data/diagrams -name '*.mmd')
+files=("$@"); [ ${#files[@]} -eq 0 ] && while IFS= read -r f; do files+=("$f"); done < <(find data/diagrams public/diagrams -name "*.mmd")
 fail=0
 for f in "${files[@]}"; do
   grep -vE '^\s*(style|classDef|class|linkStyle)\s' "$f" | sed -E 's/:::[A-Za-z0-9_-]+//g' > "$tmp/in.mmd"

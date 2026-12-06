@@ -75,7 +75,7 @@ That's the entire philosophy: **trade memory for time**.
 
 Here's what those latency numbers actually mean for your system:
 
-![Latency Hierarchy](/diagrams/system-design-part5/01-latency-hierarchy.png)
+![Latency Hierarchy](/diagrams/system-design-part5/01-latency-hierarchy.svg)
 
 | Storage Layer | Latency | Relative Speed |
 |---------------|---------|----------------|
@@ -144,7 +144,7 @@ A dedicated caching service shared by all application servers.
 
 Most production systems use L1 and L2 together:
 
-![Multi-Level Cache](/diagrams/system-design-part5/02-multi-level-cache.png)
+![Multi-Level Cache](/diagrams/system-design-part5/02-multi-level-cache.svg)
 
 ```go
 func (s *ProductService) GetProduct(ctx context.Context, id string) (*Product, error) {
@@ -198,7 +198,7 @@ The application manages the cache explicitly. This is the most common pattern.
 2. On miss: query database, write to cache, return result
 3. On hit: return cached result
 
-![Multi-Level Cache](/diagrams/system-design-part5/02-multi-level-cache.png)
+![Multi-Level Cache](/diagrams/system-design-part5/02-multi-level-cache.svg)
 
 ```go
 func GetUser(ctx context.Context, userID string) (*User, error) {
@@ -269,7 +269,7 @@ cache := NewReadThroughCache(Config{
 
 Every write goes to cache first, then cache writes to database synchronously.
 
-![Write-Through](/diagrams/system-design-part5/07-write-through.png)
+![Write-Through](/diagrams/system-design-part5/07-write-through.svg)
 
 ```go
 func UpdateUser(ctx context.Context, user *User) error {
@@ -302,7 +302,7 @@ func UpdateUser(ctx context.Context, user *User) error {
 
 Writes go to cache immediately. Database is updated asynchronously later.
 
-![Write-Behind](/diagrams/system-design-part5/08-write-behind.png)
+![Write-Behind](/diagrams/system-design-part5/08-write-behind.svg)
 
 ```go
 func IncrementPageView(ctx context.Context, pageID string) error {
@@ -362,7 +362,7 @@ Between times 1ms and 4ms, your cache is lying to users. This window might be mi
 
 The simplest approach: every cache entry expires after a fixed time.
 
-![TTL Strategy](/diagrams/system-design-part5/05-ttl-strategy.png)
+![TTL Strategy](/diagrams/system-design-part5/05-ttl-strategy.svg)
 
 ```go
 cache.Set(ctx, "product:123", product, 10*time.Minute)
@@ -386,7 +386,7 @@ After 10 minutes, the entry disappears. Next request fetches fresh data from dat
 
 When data changes, publish an event. Cache listeners delete the stale entries.
 
-![Event-Based Invalidation](/diagrams/system-design-part5/06-event-based.png)
+![Event-Based Invalidation](/diagrams/system-design-part5/06-event-based.svg)
 
 ```go
 // Product service publishes event on update
@@ -481,13 +481,13 @@ Your database receives 10,000 identical queries in the same millisecond. It coll
 
 **This is called a cache stampede** (or thundering herd). The irony: caching was supposed to protect your database, but the cache expiration caused a worse spike than no caching at all.
 
-![Stampede Problem](/diagrams/system-design-part5/10-stampede-problem.png)
+![Stampede Problem](/diagrams/system-design-part5/10-stampede-problem.svg)
 
 ### Solution 1: Single-Flight (Request Coalescing)
 
 Only one request actually queries the database. Others wait for the result.
 
-![Singleflight Solution](/diagrams/system-design-part5/11-singleflight.png)
+![Singleflight Solution](/diagrams/system-design-part5/11-singleflight.svg)
 
 ```go
 import "golang.org/x/sync/singleflight"
@@ -533,7 +533,7 @@ func GetProduct(ctx context.Context, id string) (*Product, error) {
 
 Don't wait for expiration. Refresh proactively.
 
-![Probabilistic Refresh](/diagrams/system-design-part5/12-probabilistic-refresh.png)
+![Probabilistic Refresh](/diagrams/system-design-part5/12-probabilistic-refresh.svg)
 
 ```go
 func GetProduct(ctx context.Context, id string) (*Product, error) {
@@ -562,7 +562,7 @@ func GetProduct(ctx context.Context, id string) (*Product, error) {
 
 Serve stale data immediately, refresh in background.
 
-![Stale-While-Revalidate](/diagrams/system-design-part5/13-stale-while-revalidate.png)
+![Stale-While-Revalidate](/diagrams/system-design-part5/13-stale-while-revalidate.svg)
 
 ```go
 func GetProduct(ctx context.Context, id string) (*Product, error) {
@@ -588,7 +588,7 @@ func GetProduct(ctx context.Context, id string) (*Product, error) {
 
 Your cache isn't just a performance layer—it's an attack surface. Let's talk about how hackers exploit caches and how to defend against them.
 
-![Cache Attack Vectors](/diagrams/system-design-part5/21-cache-attacks.png)
+![Cache Attack Vectors](/diagrams/system-design-part5/21-cache-attacks.svg)
 
 ### Attack 1: Cache Penetration
 
@@ -1013,7 +1013,7 @@ Under high concurrency, the object pool was returning objects before they were f
 
 One Redis server.
 
-![Redis Patterns](/diagrams/system-design-part5/14-redis-patterns.png)
+![Redis Patterns](/diagrams/system-design-part5/14-redis-patterns.svg)
 
 **Capacity:** ~100,000 operations/second, ~25GB RAM practical max
 
@@ -1045,7 +1045,7 @@ High availability without sharding. 3+ Redis nodes with automatic failover.
 
 Horizontal scaling. Data is sharded across multiple nodes.
 
-![Redis Decision](/diagrams/system-design-part5/15-redis-decision.png)
+![Redis Decision](/diagrams/system-design-part5/15-redis-decision.svg)
 
 ```
 Data is split into 16,384 slots
@@ -1085,7 +1085,7 @@ Hit Rate = Cache Hits / (Cache Hits + Cache Misses)
 - Cache too small? Entries evicted to make room.
 - Access pattern changed? Long tail of unique keys.
 
-![Hit Rate Analysis](/diagrams/system-design-part5/19-hit-rate-analysis.png)
+![Hit Rate Analysis](/diagrams/system-design-part5/19-hit-rate-analysis.svg)
 
 ### Latency Percentiles
 
@@ -1107,7 +1107,7 @@ Redis will evict keys when memory is full. Track:
 
 ### Key Metrics Dashboard
 
-![Metrics Dashboard](/diagrams/system-design-part5/18-metrics-dashboard.png)
+![Metrics Dashboard](/diagrams/system-design-part5/18-metrics-dashboard.svg)
 
 ```go
 // Instrument your cache wrapper
@@ -1170,7 +1170,7 @@ Before the interviewer asks:
 
 ## Key Takeaways
 
-![Caching Mastery Mindmap](/diagrams/system-design-part5/20-mindmap.png)
+![Caching Mastery Mindmap](/diagrams/system-design-part5/20-mindmap.svg)
 
 **The fundamentals:**
 1. Caching trades memory for speed. Understand when it's worth it.
