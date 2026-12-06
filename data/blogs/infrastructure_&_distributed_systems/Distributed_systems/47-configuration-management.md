@@ -12,7 +12,7 @@ readtime: "60"
 
 # Part 47: Distributed Configuration Management - Dynamic Config, Feature Flags, and Secrets
 
-## 🔥 The Problem
+## The Problem
 
 Your application has a timeout setting: `payment_timeout_ms: 5000`. Works fine.
 
@@ -90,7 +90,7 @@ Answer: "Let me check 10 places..."
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 **The 12-Factor App: Config in Environment (2011):**
 
@@ -128,7 +128,7 @@ Weaveworks introduced GitOps treating Git as the source of truth for configurati
 
 ---
 
-## 🛠️ The Solution
+## The Solution
 
 We need a comprehensive configuration management system that handles:
 1. Application configuration (timeouts, URLs, limits)
@@ -146,7 +146,7 @@ We need a comprehensive configuration management system that handles:
 
 ---
 
-## 🔍 Detailed Explanation
+## Detailed Explanation
 
 ### 1. Distributed Configuration Store
 
@@ -1376,7 +1376,7 @@ func (cr *ConfigRollback) Rollback(ctx context.Context, key string, toVersion in
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ### Configuration Management Architecture
 
@@ -1486,7 +1486,7 @@ func (cr *ConfigRollback) Rollback(ctx context.Context, key string, toVersion in
 
 ---
 
-## ⚖️ Tradeoffs
+## Tradeoffs
 
 ### Configuration Storage Options
 
@@ -1510,7 +1510,7 @@ func (cr *ConfigRollback) Rollback(ctx context.Context, key string, toVersion in
 
 ---
 
-## 📝 Summary
+## Summary
 
 Distributed configuration management transforms brittle, static configurations into dynamic, observable, and secure systems. The key principles:
 
@@ -1547,7 +1547,7 @@ Start at Level 2 (centralize) and add complexity as needed. Feature flags (Level
 
 ---
 
-## ❓ Questions to Think About
+## Questions to Think About
 
 ### 1. How do we handle configuration drift between environments?
 

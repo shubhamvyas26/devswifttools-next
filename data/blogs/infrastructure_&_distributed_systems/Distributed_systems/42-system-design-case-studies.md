@@ -16,7 +16,7 @@ readtime: "65"
 
 ---
 
-## 🔥 The Problem
+## The Problem
 
 System design interviews and real-world architecture challenges require us to combine multiple distributed systems concepts into coherent solutions. We've learned about consistency models, replication, sharding, caching, and more but how do these pieces fit together for specific use cases?
 
@@ -32,7 +32,7 @@ Each case study demonstrates how to apply the principles we've learned to solve 
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 These case studies are inspired by real systems built by top technology companies:
 
@@ -46,7 +46,7 @@ Each system started simple and evolved to handle massive scale through careful a
 
 ---
 
-## 🛠️ Case Study 1: URL Shortener
+## Case Study 1: URL Shortener
 
 ### Requirements
 
@@ -412,7 +412,7 @@ func encodeBase62(num uint64) string {
 
 ---
 
-## 🛠️ Case Study 2: Distributed Rate Limiter
+## Case Study 2: Distributed Rate Limiter
 
 ### Requirements
 
@@ -815,7 +815,7 @@ func (m *RateLimitMiddleware) Check(ctx context.Context, request interface{}) (*
 
 ---
 
-## 🛠️ Case Study 3: Real-Time Chat System
+## Case Study 3: Real-Time Chat System
 
 ### Requirements
 
@@ -1215,7 +1215,7 @@ func generateMessageID() string {
 
 ---
 
-## 🛠️ Case Study 4: Payment Processing System
+## Case Study 4: Payment Processing System
 
 ### Requirements
 
@@ -1772,7 +1772,7 @@ func generateEntryID() string {
 
 ---
 
-## 🏗️ Summary Architecture Patterns
+## Summary Architecture Patterns
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
@@ -1814,7 +1814,7 @@ func generateEntryID() string {
 
 ---
 
-## ❓ Questions to Think About
+## Questions to Think About
 
 ### 1. How do you handle hot keys in the URL shortener (e.g., a viral link)?
 

@@ -14,7 +14,7 @@ readtime: "40"
 
 ---
 
-## 🔥 The Problem
+## The Problem
 
 We're running a distributed database cluster with 50 nodes. Node 17 stops responding. The cluster needs to decide: Is node 17 dead (crashed, power failure, hardware issue)? Or is it just slow (garbage collection pause, CPU overload)? Or is it unreachable (network switch failure, cable unplugged)?
 
@@ -87,7 +87,7 @@ If we fail to detect that node 17 is actually dead (false negative):
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 Failure detection has been studied since the early days of distributed computing.
 
@@ -121,7 +121,7 @@ Scalable Weakly-consistent Infection-style Membership protocol. Combines failure
 
 ---
 
-## 🛠️ The Solution
+## The Solution
 
 Failure detection mechanisms range from simple heartbeats to sophisticated probabilistic protocols.
 
@@ -149,7 +149,7 @@ Perfect failure detectors (strong completeness + strong accuracy) are impossible
 
 ---
 
-## 🔍 Detailed Explanation
+## Detailed Explanation
 
 ### Basic Heartbeat Detection
 
@@ -1379,7 +1379,7 @@ func (d *SWIMDetector) Stop() {
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
@@ -1502,7 +1502,7 @@ func (d *SWIMDetector) Stop() {
 
 ---
 
-## ⚖️ Tradeoffs
+## Tradeoffs
 
 | Approach | Detection speed | False positive rate | Scalability | Complexity |
 |----------|-----------------|---------------------|-------------|------------|
@@ -1531,7 +1531,7 @@ func (d *SWIMDetector) Stop() {
 
 ---
 
-## 📝 Summary
+## Summary
 
 Failure detection in distributed systems cannot be perfect we trade off speed against accuracy.
 
@@ -1549,7 +1549,7 @@ Failure detection in distributed systems cannot be perfect we trade off speed ag
 
 ---
 
-## ❓ Questions to Think About
+## Questions to Think About
 
 ### 1. Your heartbeat timeout is 5 seconds, but your JVM has GC pauses up to 10 seconds. What happens? How do you fix it?
 

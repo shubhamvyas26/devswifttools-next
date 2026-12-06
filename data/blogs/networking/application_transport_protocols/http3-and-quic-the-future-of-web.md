@@ -19,7 +19,7 @@ In 2013, Google engineers asked a radical question: "What if we built a modern t
 
 Let's understand why HTTP/3 is revolutionary and how QUIC achieves what seemed impossible.
 
-##  TCP's Architectural Constraints
+## TCP's Architectural Constraints
 
 ### What Problem Does HTTP/3 Solve?
 
@@ -89,7 +89,7 @@ Think of TCP vs QUIC like **elevator vs escalator in a building**:
 
 Just like escalators allow independent movement, QUIC allows independent stream delivery.
 
-##  QUIC's UDP-Based Revolution
+## QUIC's UDP-Based Revolution
 
 ### How Does HTTP/3 Solve These Problems?
 
@@ -140,7 +140,7 @@ HTTP/3 = HTTP/2 semantics + QUIC transport (instead of TCP)
 
 **Always secure**: TLS 1.3 mandatory
 
-##  Understanding QUIC's Architecture
+## Understanding QUIC's Architecture
 
 ### QUIC Connection Establishment
 

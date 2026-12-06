@@ -11,7 +11,7 @@ readtime: "12"
 
 # REST API: The Architectural Style for Web Services
 
-##  Why This Matters
+## Why This Matters
 
 In 2000, Roy Fielding introduced REST in his PhD dissertation, and it revolutionized how we build web services. Today, **REST powers the majority of public APIs** from Twitter and GitHub to Stripe and Twilio. It's the de facto standard for building web services that scale.
 
@@ -31,7 +31,7 @@ By the end of this deep-dive, you'll understand:
 
 **Real-world impact:** GitHub's REST API handles 5 billion requests per day. Stripe's API processes $640 billion in payments annually. Understanding REST design is critical for building production-grade systems.
 
-##  What REST Solves
+## What REST Solves
 
 ### Pre-REST World: SOAP and RPC Chaos
 
@@ -120,7 +120,7 @@ GET    /users?since=... (list users)
 4. **Microservices:** Simple HTTP-based service communication
 5. **Third-Party Integrations:** Standard HTTP makes integration easy
 
-##  REST Architectural Constraints
+## REST Architectural Constraints
 
 REST defines **six constraints** that create scalable, maintainable APIs:
 
@@ -226,7 +226,7 @@ Authorization: Bearer token123
 }
 ```
 
-##  Resources as Nouns, Methods as Verbs
+## Resources as Nouns, Methods as Verbs
 
 Think of REST like working with a filing cabinet:
 

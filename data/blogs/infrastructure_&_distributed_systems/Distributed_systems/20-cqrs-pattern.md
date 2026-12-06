@@ -14,7 +14,7 @@ readtime: "45"
 
 ---
 
-## 🔥 The Problem
+## The Problem
 
 We're building an e-commerce platform. Our orders table has 500 million rows. When customers browse their order history, they want fast responses p99 under 100ms. When customer service searches orders, they need full-text search across order notes, product names, and addresses. When finance runs reports, they need aggregations across months of data.
 
@@ -40,7 +40,7 @@ The fundamental issue: **we're using one data model for two completely different
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 The term CQRS (Command Query Responsibility Segregation) was coined by Greg Young around 2010, building on Bertrand Meyer's CQS (Command Query Separation) principle from the 1980s.
 
@@ -70,7 +70,7 @@ The term CQRS (Command Query Responsibility Segregation) was coined by Greg Youn
 
 ---
 
-## 🛠️ The Solution
+## The Solution
 
 CQRS splits our system into two sides:
 
@@ -102,7 +102,7 @@ CQRS splits our system into two sides:
 
 ---
 
-## 🔍 Detailed Explanation
+## Detailed Explanation
 
 ### Commands and Command Bus
 
@@ -2079,7 +2079,7 @@ func (h *CQRSHTTPHandler) SubmitOrderOptimistic(w http.ResponseWriter, r *http.R
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
@@ -2234,7 +2234,7 @@ func (h *CQRSHTTPHandler) SubmitOrderOptimistic(w http.ResponseWriter, r *http.R
 
 ---
 
-## ⚖️ Tradeoffs
+## Tradeoffs
 
 | Aspect | Single Model (CRUD) | CQRS |
 |--------|--------------------|----- |
@@ -2268,7 +2268,7 @@ func (h *CQRSHTTPHandler) SubmitOrderOptimistic(w http.ResponseWriter, r *http.R
 
 ---
 
-## 📝 Summary
+## Summary
 
 CQRS separates read and write concerns into distinct models, enabling independent optimization and scaling.
 
@@ -2287,7 +2287,7 @@ CQRS separates read and write concerns into distinct models, enabling independen
 
 ---
 
-## ❓ Questions to Think About
+## Questions to Think About
 
 ### 1. How would you handle a read-after-write scenario where the user creates an order and immediately navigates to the order detail page?
 

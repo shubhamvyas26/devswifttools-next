@@ -16,31 +16,6 @@ You've built APIs before. They work on your machine. They pass your tests. Then 
 
 Building an API that works is easy. Building an API that survives production is an entirely different game. This guide will transform you from someone who builds APIs to someone who builds **production grade systems** that handle millions of requests, recover from failures gracefully, and let you sleep peacefully at night.
 
-## Table of Contents
-
-1. [The Anatomy of a Production API](#the-anatomy-of-a-production-api)
-2. [Project Structure That Scales](#project-structure-that-scales)
-3. [HTTP Methods: When and Why](#http-methods-when-and-why)
-4. [HTTP Status Codes: Speaking the Right Language](#http-status-codes-speaking-the-right-language)
-5. [Routing Done Right](#routing-done-right)
-6. [Middleware: The Unsung Heroes](#middleware-the-unsung-heroes)
-7. [Request Validation: Trust Nobody](#request-validation-trust-nobody)
-8. [Error Handling: Failing Gracefully](#error-handling-failing-gracefully)
-9. [Authentication: Who Are You?](#authentication-who-are-you)
-10. [Authorization: What Can You Do?](#authorization-what-can-you-do)
-11. [Database Patterns for APIs](#database-patterns-for-apis)
-12. [Caching Strategies](#caching-strategies)
-13. [Rate Limiting: Protecting Your Service](#rate-limiting-protecting-your-service)
-14. [Logging: Your Production Lifeline](#logging-your-production-lifeline)
-15. [Monitoring and Observability](#monitoring-and-observability)
-16. [HATEOAS: Self Documenting APIs](#hateoas-self-documenting-apis)
-17. [API Versioning](#api-versioning)
-18. [Testing Production APIs](#testing-production-apis)
-19. [Deployment Considerations](#deployment-considerations)
-20. [Complete Working Example](#complete-working-example)
-
----
-
 ## The Anatomy of a Production API
 
 > 💡 **Think of it like this:** A production API is like a well run hospital emergency room. Patients (requests) arrive constantly, some critical, some routine. There's a triage system (load balancer), specialized doctors (handlers), medical records (database), security (authentication), visiting hours policy (rate limiting), and detailed charts (logging). Everything works together, and if one system fails, others compensate.

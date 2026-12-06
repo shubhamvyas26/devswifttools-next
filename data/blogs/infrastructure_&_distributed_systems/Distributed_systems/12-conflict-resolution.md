@@ -14,7 +14,7 @@ readtime: "55"
 
 ---
 
-## 🔥 The Problem
+## The Problem
 
 Two users are editing a shared document. Alice, in New York, changes the title to "Q3 Marketing Strategy." Bob, in London, changes the same title to "Marketing Plan Q3." Both hit save at nearly the same time. The requests travel through different network paths, arriving at different replicas. When the system synchronizes these replicas, it finds two different values for the same field, written at overlapping times, neither clearly "before" or "after" the other.
 
@@ -46,7 +46,7 @@ This is the **conflict problem**. In any distributed system that allows writes t
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 The challenge of concurrent updates is as old as distributed systems themselves. Let's trace the evolution of solutions.
 
@@ -68,7 +68,7 @@ The evolution shows a shift in thinking: from "prevent conflicts at all costs" t
 
 ---
 
-## 🛠️ The Solution (Overview)
+## The Solution (Overview)
 
 Conflict resolution strategies fall into two broad categories: **write-time resolution** (decide immediately when conflict is detected) and **read-time resolution** (defer decision until someone reads the data).
 
@@ -101,7 +101,7 @@ Conflict resolution strategies fall into two broad categories: **write-time reso
 
 ---
 
-## 🔍 Detailed Explanation
+## Detailed Explanation
 
 ### Why Conflicts Actually Occur
 
@@ -1621,7 +1621,7 @@ func (s *LWWSet) Merge(other *LWWSet) {
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -1683,7 +1683,7 @@ func (s *LWWSet) Merge(other *LWWSet) {
 
 ---
 
-## ⚖️ Tradeoffs
+## Tradeoffs
 
 | Strategy | Data Safety | Read Complexity | Write Complexity | Storage | Best For |
 |----------|-------------|-----------------|------------------|---------|----------|
@@ -1714,7 +1714,7 @@ func (s *LWWSet) Merge(other *LWWSet) {
 
 ---
 
-## 📝 Summary
+## Summary
 
 Conflicts are inevitable in distributed systems that prioritize availability. The key insights:
 
@@ -1734,7 +1734,7 @@ The best conflict resolution strategy depends on your data semantics, consistenc
 
 ---
 
-## ❓ Questions to Think About
+## Questions to Think About
 
 1. **Your e-commerce system uses LWW for product prices. Two operators update the same product's price at nearly the same time one meant to raise it (flash sale ended), one meant to lower it (competitor match). How could this go wrong, and what alternative would you propose?**
 

@@ -19,7 +19,7 @@ You're not alone. The biggest challenge in coding interviews isn't knowing how t
 
 This cheatsheet solves that problem. It's the mental framework that transforms you from "I hope I remember this" to "I know exactly what to do." Let's build that framework.
 
-##  Why Interview Prep Feels Overwhelming
+## Why Interview Prep Feels Overwhelming
 
 ### What Problem Does This Solve?
 
@@ -77,7 +77,7 @@ Similarly, you learn to recognize:
 
 **The skill isn't memorization it's pattern recognition.**
 
-##  A Mental Framework for Pattern Recognition
+## A Mental Framework for Pattern Recognition
 
 ### How Does This Cheatsheet Solve the Problem?
 
@@ -115,7 +115,7 @@ Here's how the framework works:
 3. **Confidence**: You know when you've found the optimal solution
 4. **Transferability**: Patterns apply to problems you've never seen
 
-##  The Pattern Recognition Framework
+## The Pattern Recognition Framework
 
 ### Building Your Mental Toolkit
 

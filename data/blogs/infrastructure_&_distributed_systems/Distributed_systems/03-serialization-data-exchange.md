@@ -14,7 +14,7 @@ readtime: "50"
 
 ---
 
-## 🔥 The Problem
+## The Problem
 
 We had migrated from a monolith to 47 microservices, and the architecture looked clean. Services communicated via REST APIs with JSON payloads. Everything worked in development. Then we deployed to production with real traffic.
 
@@ -30,7 +30,7 @@ We learned that serialization is not a detail to be ignored. It's a fundamental 
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 The inspiration came from studying how companies operating at massive scale handle serialization. LinkedIn published a case study in 2015 revealing that they spent 15-20% of their total CPU budget on JSON serialization. They had evaluated alternatives and eventually built their own optimized JSON library, but acknowledged that binary formats would have been even more efficient. Twitter migrated from JSON to Apache Thrift and reported 10-15% CPU savings across their infrastructure. Uber documented how Protocol Buffers reduced their payload sizes by 60% compared to JSON, directly reducing bandwidth costs and improving mobile app performance.
 
@@ -42,7 +42,7 @@ The deeper insight was that serialization format choice involves fundamental tra
 
 ---
 
-## 🛠️ The Solution (Overview)
+## The Solution (Overview)
 
 Serialization is the process of converting in-memory data structures into a sequence of bytes that can be stored or transmitted, and deserialization is the reverse process. In a distributed system, every piece of data that crosses a network boundary must be serialized and deserialized.
 
@@ -54,7 +54,7 @@ The solution is not choosing one format for everything, but understanding the tr
 
 ---
 
-## 🔍 Detailed Explanation
+## Detailed Explanation
 
 ### JSON: The Universal Tax
 
@@ -579,7 +579,7 @@ Amazon:
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 Here's how serialization fits into a typical microservices architecture:
 
@@ -696,7 +696,7 @@ JSON schemas (public API):
 
 ---
 
-## ⚖️ Tradeoffs
+## Tradeoffs
 
 **JSON: Simplicity vs Efficiency**
 
@@ -735,7 +735,7 @@ Data lakes, analytics: Parquet (columnar)
 
 ---
 
-## 📝 Summary
+## Summary
 
 We started with a microservices architecture hemorrhaging CPU cycles to JSON serialization 28% of compute spent converting data between formats rather than doing useful work. This was compounded by precision bugs (floating point representation causing financial discrepancies) and evolution nightmares (adding a field required coordinating 47 service deployments).
 
@@ -761,7 +761,7 @@ FlatBuffers provides zero-copy deserialization accessing data directly in the re
 
 ---
 
-## ❓ Questions to Think About
+## Questions to Think About
 
 **1. Your service spends 25% of CPU on JSON serialization. What questions would you ask before deciding whether to switch to Protobuf?**
 

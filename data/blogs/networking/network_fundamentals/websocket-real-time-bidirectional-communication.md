@@ -11,7 +11,7 @@ readtime: "13"
 
 # WebSocket: Real-Time Bidirectional Communication
 
-##  Why This Matters
+## Why This Matters
 
 Remember when building a chat application meant polling the server every second to check for new messages? Or when live sports scores required you to refresh the page manually? That world was inefficient, battery-draining, and frustratingly slow.
 
@@ -32,7 +32,7 @@ By the end of this deep-dive, you'll understand:
 
 **Real-world impact:** Slack reduced server costs by 60% when they migrated from polling to WebSocket. Your users got instant messages; their infrastructure scaled better.
 
-##  What WebSocket Solves
+## What WebSocket Solves
 
 ### The Limitations of HTTP Request/Response
 
@@ -109,7 +109,7 @@ http.Post("https://api.example.com/messages", ...)
 6. **Live Notifications:** Push notifications without polling
 7. **Real-Time Analytics:** Live dashboards with streaming metrics
 
-##  How WebSocket Works
+## How WebSocket Works
 
 WebSocket is a **persistent, full-duplex** communication protocol that:
 - Starts as an HTTP request (upgrade handshake)
@@ -182,7 +182,7 @@ Host: example.com
 
 An intermediary proxy might cache this as a valid HTTP response. Masking prevents this by XORing payload with a random key.
 
-##  The Persistent Phone Call
+## The Persistent Phone Call
 
 Think of WebSocket like a phone call vs. sending letters:
 

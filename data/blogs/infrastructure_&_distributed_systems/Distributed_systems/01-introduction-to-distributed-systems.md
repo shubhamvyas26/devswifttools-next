@@ -14,7 +14,7 @@ readtime: "45"
 
 ---
 
-## 🔥 The Problem
+## The Problem
 
 We had a monolithic e-commerce application running on a single powerful server. For three years, it worked beautifully. Then our user base grew from 10,000 to 500,000 in eight months after a viral marketing campaign. The symptoms started slowly: checkout latency increased from 200ms to 800ms, then to 2 seconds. Database queries that once took 5ms now took 500ms. We threw hardware at it upgraded to a 128-core machine with 1TB of RAM. That bought us three months.
 
@@ -30,7 +30,7 @@ The business was growing, but our infrastructure was a ticking time bomb. We nee
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 The inspiration came from studying how the largest internet companies operated. Netflix serves over 15% of global internet bandwidth during peak hours. Google handles over 8.5 billion searches per day. Amazon processes over $1 billion in sales on peak days. None of these companies run on a single server. They run on thousands of servers spread across the globe, failing and recovering constantly, yet appearing to users as a single seamless system.
 
@@ -44,7 +44,7 @@ We realized we needed to rebuild our mental model. A distributed system is not a
 
 ---
 
-## 🛠️ The Solution (Overview)
+## The Solution (Overview)
 
 A distributed system is a collection of independent computers that appears to its users as a single coherent system. The users whether human or other software interact with what seems like one unified application, but behind the scenes, many machines are collaborating to serve the request.
 
@@ -58,7 +58,7 @@ The key insight that made this work was treating failure as normal, not exceptio
 
 ---
 
-## 🔍 Detailed Explanation
+## Detailed Explanation
 
 ### What Exactly Is a Distributed System?
 
@@ -126,7 +126,7 @@ Practical distributed systems deal with this uncertainty through several mechani
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 Let me describe a concrete distributed system architecture and explain each component in detail.
 
@@ -228,7 +228,7 @@ Each service owns its data completely. The User Service has its own PostgreSQL d
 
 ---
 
-## ⚖️ Tradeoffs
+## Tradeoffs
 
 The distributed architecture provides scalability, fault tolerance, and low latency, but these benefits come with significant costs.
 
@@ -257,7 +257,7 @@ The key insight is that distributed systems are not universally better. They sol
 
 ---
 
-## 📝 Summary
+## Summary
 
 We began with a crisis: a single server architecture that worked perfectly until it didn't. Black Friday traffic overwhelmed our machine, and the resulting outage cost real money and customer trust. The root cause was fundamental: a single machine has finite resources and is a single point of failure.
 
@@ -282,7 +282,7 @@ Building reliable distributed systems requires accepting uncertainty as fundamen
 
 ---
 
-## ❓ Questions to Think About
+## Questions to Think About
 
 **1. Your monolith handles 10,000 requests per second on a single $500/month server. A distributed architecture would cost $15,000/month. Under what circumstances should you migrate to the distributed architecture anyway?**
 

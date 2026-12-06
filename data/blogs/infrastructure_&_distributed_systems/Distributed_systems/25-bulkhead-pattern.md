@@ -14,7 +14,7 @@ readtime: "45"
 
 ---
 
-## 🔥 The Problem
+## The Problem
 
 It's 11:47 PM on a Friday. Our e-commerce platform is humming along nicely until someone in analytics decides to run an "urgent" report. The report query is massive: it joins five tables and scans 180 million rows. It needs database connections. Lots of them.
 
@@ -64,7 +64,7 @@ Your services need the same protection. **The bulkhead pattern isolates resource
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 ### From Physical Engineering to Software
 
@@ -104,7 +104,7 @@ The key insight: **isolation must be explicit**. Shared-by-default resource pool
 
 ---
 
-## 🛠️ The Solution
+## The Solution
 
 We need a bulkhead system that:
 - **Limits concurrent access** to shared resources
@@ -126,7 +126,7 @@ We need a bulkhead system that:
 
 ---
 
-## 🔍 Detailed Explanation
+## Detailed Explanation
 
 ### Part 1: Semaphore Bulkhead   The Foundation
 
@@ -1786,7 +1786,7 @@ func (ab *AdaptiveBulkhead) Close() {
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
@@ -1881,7 +1881,7 @@ Result: Analytics can't affect checkout = revenue protected!
 
 ---
 
-## ⚖️ Tradeoffs
+## Tradeoffs
 
 | Bulkhead Type | Pros | Cons | Best For |
 |---------------|------|------|----------|
@@ -1900,7 +1900,7 @@ Result: Analytics can't affect checkout = revenue protected!
 
 ---
 
-## 📝 Summary
+## Summary
 
 Bulkheads prevent cascading failures by isolating resources. When one component fails or becomes overloaded, the damage is contained to that compartment the rest of the system continues operating.
 
@@ -1922,7 +1922,7 @@ Bulkheads prevent cascading failures by isolating resources. When one component 
 
 ---
 
-## ❓ Questions to Think About
+## Questions to Think About
 
 ### 1. How do you determine the right size for a bulkhead?
 

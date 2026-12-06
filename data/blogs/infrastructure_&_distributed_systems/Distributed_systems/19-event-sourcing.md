@@ -14,7 +14,7 @@ readtime: "55"
 
 ---
 
-## 🔥 The Problem
+## The Problem
 
 Your banking application stores account balances in a database. A customer calls claiming they made a $500 deposit last Tuesday that never appeared. You check the database: balance is $2,300. But what was the balance before? When did it change? Who changed it? Your only answer is "current balance is $2,300" you can't reconstruct the history.
 
@@ -51,7 +51,7 @@ Questions we can't answer:
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 Event sourcing stores every state change as an immutable event. Instead of "balance is $2,300", we store "account created", "deposited $1000", "withdrew $200", etc. The current state is computed by replaying all events.
 
@@ -89,7 +89,7 @@ Full audit trail = All events ✓
 
 ---
 
-## 🛠️ The Solution
+## The Solution
 
 Event sourcing stores application state as a sequence of events. Events are immutable facts that describe what happened. Current state is derived by replaying events.
 
@@ -118,7 +118,7 @@ Event sourcing stores application state as a sequence of events. Events are immu
 
 ---
 
-## 🔍 Detailed Explanation
+## Detailed Explanation
 
 ### Event Store Implementation
 
@@ -1348,7 +1348,7 @@ func (a *BankAccount) FromSnapshot(data json.RawMessage) error {
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ### Event Sourcing System Overview
 
@@ -1449,7 +1449,7 @@ func (a *BankAccount) FromSnapshot(data json.RawMessage) error {
 
 ---
 
-## ⚖️ Tradeoffs
+## Tradeoffs
 
 ### Event Sourcing vs Traditional CRUD
 
@@ -1486,7 +1486,7 @@ func (a *BankAccount) FromSnapshot(data json.RawMessage) error {
 
 ---
 
-## 📝 Summary
+## Summary
 
 Event sourcing stores state as a sequence of immutable events rather than current state. This provides complete audit trails, temporal queries, and debugging capabilities at the cost of increased complexity.
 
@@ -1516,7 +1516,7 @@ Event sourcing stores state as a sequence of immutable events rather than curren
 
 ---
 
-## ❓ Questions to Think About
+## Questions to Think About
 
 ### 1. A customer disputes a transaction from 6 months ago. With event sourcing, how do you investigate and potentially reverse it?
 

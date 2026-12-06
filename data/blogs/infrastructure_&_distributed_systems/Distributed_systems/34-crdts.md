@@ -14,7 +14,7 @@ readtime: "55"
 
 ---
 
-## 🔥 The Problem
+## The Problem
 
 We built a collaborative document editor for a distributed team across five offices worldwide. Users needed to edit documents simultaneously without waiting for network round-trips. The architecture was simple: each office had a local replica, users edited locally with zero latency, and changes synced in the background.
 
@@ -40,7 +40,7 @@ At 3:47 PM on a Tuesday, a document containing the company's Q4 strategy became 
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 ### The Mathematics of Convergence
 
@@ -83,7 +83,7 @@ Today, CRDTs power:
 
 ---
 
-## 🛠️ The Solution
+## The Solution
 
 CRDTs are data structures designed so that concurrent modifications by different replicas automatically converge to a consistent state, without coordination.
 
@@ -110,7 +110,7 @@ CRDTs are data structures designed so that concurrent modifications by different
 
 ---
 
-## 🔍 Detailed Explanation
+## Detailed Explanation
 
 ### Building a CRDT Library in Go
 
@@ -1598,7 +1598,7 @@ func ExampleCRDTs() {
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ### CRDT Replication Architecture
 
@@ -1759,7 +1759,7 @@ func ExampleCRDTs() {
 
 ---
 
-## ⚖️ Tradeoffs
+## Tradeoffs
 
 ### CRDT Semantic Tradeoffs
 
@@ -1798,7 +1798,7 @@ func ExampleCRDTs() {
 
 ---
 
-## 📝 Summary
+## Summary
 
 CRDTs represent a fundamental shift in distributed systems design: instead of coordinating writes, we make coordination unnecessary through mathematical properties of the data structures themselves.
 
@@ -1825,7 +1825,7 @@ CRDTs don't eliminate the challenges of distributed systems they dissolve one pa
 
 ---
 
-## ❓ Questions to Think About
+## Questions to Think About
 
 ### 1. CRDTs guarantee eventual convergence, but "eventual" could be a long time during network partitions. How do you handle read-your-writes consistency when a user's writes haven't propagated?
 

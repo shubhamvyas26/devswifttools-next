@@ -14,7 +14,7 @@ readtime: "60"
 
 ---
 
-## 🔥 The Problem
+## The Problem
 
 Your database has 500 million users. Each user has an average of 1KB of profile data, 100KB of activity history, and 50KB of preferences. That's 75TB of data. A single PostgreSQL instance maxes out at maybe 10TB before performance degrades catastrophically. Even if you could fit the data, you can't serve 100,000 queries per second from one machine.
 
@@ -28,7 +28,7 @@ But partitioning introduces hard problems. How do you decide which data goes whe
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 Partitioning is as old as databases themselves. In the 1980s, "partitioning" often meant putting different tables on different disks crude, but it worked when a disk held 100MB and databases had millions of rows.
 
@@ -42,7 +42,7 @@ Today, partitioning is built into every major distributed database. But understa
 
 ---
 
-## 🛠️ The Solution (Overview)
+## The Solution (Overview)
 
 We have three main partitioning strategies:
 
@@ -58,7 +58,7 @@ We have three main partitioning strategies:
 
 ---
 
-## 🔍 Detailed Explanation
+## Detailed Explanation
 
 ### Partitioning vs. Replication
 
@@ -638,7 +638,7 @@ Where does the routing table come from?
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 Here's how partitioning fits into a typical distributed database architecture:
 
@@ -741,7 +741,7 @@ Here's how partitioning fits into a typical distributed database architecture:
 
 ---
 
-## ⚖️ Tradeoffs
+## Tradeoffs
 
 | Strategy | Pros | Cons | Best For |
 |----------|------|------|----------|
@@ -762,7 +762,7 @@ Here's how partitioning fits into a typical distributed database architecture:
 
 ---
 
-## 📝 Summary
+## Summary
 
 Partitioning splits data across multiple machines, enabling storage and write scalability beyond a single node. Combined with replication, it provides both scalability and fault tolerance.
 
@@ -780,7 +780,7 @@ Partitioning splits data across multiple machines, enabling storage and write sc
 
 ---
 
-## ❓ Questions to Think About
+## Questions to Think About
 
 1. **You're building a social network. How do you partition user data vs. the social graph (friend relationships)?**
 

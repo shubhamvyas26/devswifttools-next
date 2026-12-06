@@ -12,7 +12,7 @@ readtime: "55"
 
 # Part 31: The Saga Pattern - Managing Long-Running Distributed Transactions
 
-## 🔥 The Problem
+## The Problem
 
 Customer clicks "Place Order." In a monolith, this is simple:
 
@@ -65,7 +65,7 @@ E-commerce company implemented 2PC for orders. Payment processor response times 
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 **The Database Paper (1987):**
 
@@ -109,7 +109,7 @@ Central orchestrator commands each service.
 
 ---
 
-## 🛠️ The Solution
+## The Solution
 
 A saga is a sequence of local transactions where:
 1. Each transaction updates data in one service
@@ -180,7 +180,7 @@ Compensation:
 
 ---
 
-## 🔍 Detailed Explanation
+## Detailed Explanation
 
 ### Saga Orchestrator Implementation
 
@@ -1205,7 +1205,7 @@ func (sm *SagaStateMachine) IsTerminal() bool {
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ### Orchestration Architecture
 
@@ -1335,7 +1335,7 @@ After T4: System is consistent (all compensations complete)
 
 ---
 
-## ⚖️ Tradeoffs
+## Tradeoffs
 
 ### Orchestration vs Choreography
 
@@ -1365,7 +1365,7 @@ After T4: System is consistent (all compensations complete)
 
 ---
 
-## 📝 Summary
+## Summary
 
 The Saga pattern enables distributed transactions across microservices:
 
@@ -1384,7 +1384,7 @@ Key implementation concerns:
 
 ---
 
-## ❓ Questions to Think About
+## Questions to Think About
 
 ### 1. How do you handle a compensation that fails permanently?
 

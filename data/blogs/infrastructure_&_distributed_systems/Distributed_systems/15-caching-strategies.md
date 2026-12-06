@@ -14,7 +14,7 @@ readtime: "55"
 
 ---
 
-## 🔥 The Problem
+## The Problem
 
 Your database is on fire. The product listing page makes 50 queries per request. Each query takes 10ms. That's 500ms just for database round-trips before any rendering or network latency. Users are abandoning your site. The database CPU is at 95%. You're already on the largest RDS instance available.
 
@@ -46,7 +46,7 @@ The difference between memory (100ns) and disk (10ms) is **100,000x**. This is w
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 Caching is as old as computing itself. CPUs have had caches since the 1960s. But distributed caching at web scale is a more recent development.
 
@@ -66,7 +66,7 @@ Caching is as old as computing itself. CPUs have had caches since the 1960s. But
 
 ---
 
-## 🛠️ The Solution (Overview)
+## The Solution (Overview)
 
 Caching strategies divide into how you read and how you write:
 
@@ -104,7 +104,7 @@ Client → Browser Cache → CDN → App Server Cache → Redis → Database
 
 ---
 
-## 🔍 Detailed Explanation
+## Detailed Explanation
 
 ### Cache Placement: Where to Cache
 
@@ -1336,7 +1336,7 @@ func (c *LRUCache[K, V]) Len() int {
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -1405,7 +1405,7 @@ func (c *LRUCache[K, V]) Len() int {
 
 ---
 
-## ⚖️ Tradeoffs
+## Tradeoffs
 
 | Pattern | Consistency | Latency | Complexity | Use Case |
 |---------|-------------|---------|------------|----------|
@@ -1430,7 +1430,7 @@ func (c *LRUCache[K, V]) Len() int {
 
 ---
 
-## 📝 Summary
+## Summary
 
 Caching is a trade-off between **performance** and **correctness**. The key insights:
 
@@ -1448,7 +1448,7 @@ Caching is a trade-off between **performance** and **correctness**. The key insi
 
 ---
 
-## ❓ Questions to Think About
+## Questions to Think About
 
 1. **You cache user permissions with a 5-minute TTL. A user is removed from an admin group. For 5 minutes, they can still access admin features. How do you fix this?**
 

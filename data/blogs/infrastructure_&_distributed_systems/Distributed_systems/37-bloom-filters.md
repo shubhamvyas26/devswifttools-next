@@ -14,7 +14,7 @@ readtime: "50"
 
 ---
 
-## 🔥 The Problem
+## The Problem
 
 We built a web crawler that discovered 10 billion URLs. Before fetching a new URL, we needed to check if we'd already crawled it. The naive approach store all URLs in a hash set required 640 GB of memory (assuming 64-byte average URL length).
 
@@ -38,7 +38,7 @@ Meanwhile, URLs kept arriving faster than we could check them. The queue grew. T
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 ### Burton Howard Bloom (1970)
 
@@ -68,7 +68,7 @@ Research has produced improved probabilistic data structures:
 
 ---
 
-## 🛠️ The Solution
+## The Solution
 
 Bloom filters are probabilistic data structures that answer membership queries with perfect recall (no false negatives) but imperfect precision (some false positives).
 
@@ -93,7 +93,7 @@ Bloom filters are probabilistic data structures that answer membership queries w
 
 ---
 
-## 🔍 Detailed Explanation
+## Detailed Explanation
 
 ### Classic Bloom Filter Implementation
 
@@ -1137,7 +1137,7 @@ func ExampleBloomFilter() {
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ### Bloom Filter Structure
 
@@ -1248,7 +1248,7 @@ Estimating count("apple"):
 
 ---
 
-## ⚖️ Tradeoffs
+## Tradeoffs
 
 ### Space-Accuracy Tradeoffs
 
@@ -1281,7 +1281,7 @@ Estimating count("apple"):
 
 ---
 
-## 📝 Summary
+## Summary
 
 Probabilistic data structures trade small, controlled inaccuracy for dramatic improvements in space and time. Bloom filters answer "have I seen this?" using a tiny fraction of the space required for exact storage.
 
@@ -1309,7 +1309,7 @@ Sometimes "probably yes" is good enough especially when the alternative is expen
 
 ---
 
-## ❓ Questions to Think About
+## Questions to Think About
 
 ### 1. Bloom filters have a fixed capacity determined at creation. How do you handle the case where actual items exceed the estimated capacity?
 

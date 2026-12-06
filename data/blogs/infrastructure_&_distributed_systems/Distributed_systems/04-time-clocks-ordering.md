@@ -14,7 +14,7 @@ readtime: "55"
 
 ---
 
-## 🔥 The Problem
+## The Problem
 
 Your payment service processes a withdrawal at what it believes is 10:00:00.000. Your balance service processes a deposit at what it believes is 09:59:59.995. The deposit happened 5 milliseconds "before" the withdrawal according to wall clocks but physically, the withdrawal was initiated first. The withdrawal sees the old balance, not the deposited amount, and the customer ends up overdrawn.
 
@@ -28,7 +28,7 @@ Understanding time in distributed systems means accepting that wall clock time i
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 The breakthrough came from Leslie Lamport's 1978 paper "Time, Clocks, and the Ordering of Events in a Distributed System." Lamport asked a radical question: what if we stopped trying to answer "what time did this happen?" and instead asked "what caused this to happen?"
 
@@ -40,7 +40,7 @@ Think of it like package tracking. You don't need to know the exact time each pa
 
 ---
 
-## 🛠️ The Solution (Overview)
+## The Solution (Overview)
 
 We have four main approaches to handling time in distributed systems, each with different tradeoffs:
 
@@ -56,7 +56,7 @@ We have four main approaches to handling time in distributed systems, each with 
 
 ---
 
-## 🔍 Detailed Explanation
+## Detailed Explanation
 
 ### Why Physical Clocks Fail
 
@@ -519,7 +519,7 @@ The cost is the commit-wait latency: on average, ε/2 ≈ 3-4ms. Google consider
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 Here's how logical clocks fit into a typical distributed system:
 
@@ -616,7 +616,7 @@ Key architectural decisions:
 
 ---
 
-## ⚖️ Tradeoffs
+## Tradeoffs
 
 | Approach | Pros | Cons | Best Use Case |
 |----------|------|------|---------------|
@@ -640,7 +640,7 @@ Key architectural decisions:
 
 ---
 
-## 📝 Summary
+## Summary
 
 Time in distributed systems isn't about "what time is it?" It's about "what happened before what?"
 
@@ -660,7 +660,7 @@ Choose your clock based on what you need: wall clocks for humans, Lamport for to
 
 ---
 
-## ❓ Questions to Think About
+## Questions to Think About
 
 1. **Why can't we just use NTP to synchronize all clocks perfectly?**
 

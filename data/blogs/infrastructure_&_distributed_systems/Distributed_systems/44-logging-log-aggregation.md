@@ -12,7 +12,7 @@ readtime: "65"
 
 # Part 44: Distributed Logging and Log Aggregation - Making Sense of Billions of Log Lines
 
-## 🔥 The Problem
+## The Problem
 
 Your distributed system runs 500 microservices across 2,000 containers. Each container generates logs. A single user request touches 12 services on average.
 
@@ -67,7 +67,7 @@ On-call engineer sanity:               Critical
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 **The Unix Philosophy (1970s):**
 
@@ -112,7 +112,7 @@ The industry converged on OpenTelemetry as the standard for observability data, 
 
 ---
 
-## 🛠️ The Solution
+## The Solution
 
 We need to build a comprehensive logging infrastructure that:
 1. Structures logs consistently across all services
@@ -132,7 +132,7 @@ We need to build a comprehensive logging infrastructure that:
 
 ---
 
-## 🔍 Detailed Explanation
+## Detailed Explanation
 
 ### 1. Structured Logger - The Foundation
 
@@ -1771,7 +1771,7 @@ type StorageCostEstimate struct {
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ### Distributed Logging Pipeline
 
@@ -1924,7 +1924,7 @@ type StorageCostEstimate struct {
 
 ---
 
-## ⚖️ Tradeoffs
+## Tradeoffs
 
 ### Log Storage Solutions
 
@@ -1960,7 +1960,7 @@ type StorageCostEstimate struct {
 
 ---
 
-## 📝 Summary
+## Summary
 
 Distributed logging is the foundation of observability in distributed systems. Without centralized, structured, and correlated logs, debugging production issues becomes an exercise in frustration.
 
@@ -1987,7 +1987,7 @@ Start at Level 3. You can retrofit structure (Level 2) later, but you cannot deb
 
 ---
 
-## ❓ Questions to Think About
+## Questions to Think About
 
 ### 1. How do we handle log correlation when services use different programming languages and frameworks?
 

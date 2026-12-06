@@ -14,7 +14,7 @@ readtime: "50"
 
 ---
 
-## 🔥 The Problem
+## The Problem
 
 You have 10 backend servers behind a load balancer. One of them is significantly slower than the others it's running on degraded hardware and responds in 500ms instead of 50ms. With round-robin load balancing, this slow server gets 10% of all requests. But because it holds requests 10x longer, it accumulates connections. Soon, this one server is handling 50% of all active connections while 9 healthy servers sit mostly idle. Response times spike. Users complain. Your monitoring shows "all servers healthy."
 
@@ -53,7 +53,7 @@ For a web application serving 10,000 requests/second:
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 Load balancing has evolved from simple hardware appliances to sophisticated software-defined systems.
 
@@ -75,7 +75,7 @@ The evolution shows a shift from centralized, expensive, hardware-based solution
 
 ---
 
-## 🛠️ The Solution (Overview)
+## The Solution (Overview)
 
 Load balancing requires decisions at multiple levels: which algorithm to use, at which network layer to operate, how to detect failures, and how to handle global traffic.
 
@@ -115,7 +115,7 @@ Load balancing requires decisions at multiple levels: which algorithm to use, at
 
 ---
 
-## 🔍 Detailed Explanation
+## Detailed Explanation
 
 ### Layer 4 vs Layer 7 Load Balancing
 
@@ -1240,7 +1240,7 @@ func main() {
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -1311,7 +1311,7 @@ func main() {
 
 ---
 
-## ⚖️ Tradeoffs
+## Tradeoffs
 
 | Algorithm | Pros | Cons | Best For |
 |-----------|------|------|----------|
@@ -1329,7 +1329,7 @@ func main() {
 
 ---
 
-## 📝 Summary
+## Summary
 
 Load balancing is the foundation of horizontal scaling. Key takeaways:
 
@@ -1347,7 +1347,7 @@ Load balancing is the foundation of horizontal scaling. Key takeaways:
 
 ---
 
-## ❓ Questions to Think About
+## Questions to Think About
 
 1. **Your round-robin load balancer sends equal traffic to all servers, but one server is consistently slower. Users hitting that server complain about latency. What algorithm changes would you consider, and what are the tradeoffs?**
 

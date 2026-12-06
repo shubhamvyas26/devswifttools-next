@@ -14,7 +14,7 @@ readtime: "45"
 
 ---
 
-## 🔥 The Problem
+## The Problem
 
 Your application is growing. Last month, 1,000 concurrent users felt comfortable. This month, 5,000 users are causing page loads to take 3 seconds. Your database CPU is pegged at 95%. Your API servers are running out of memory. Customer complaints are piling up. Revenue is on the line.
 
@@ -46,7 +46,7 @@ Vertical scaling is simpler but has a ceiling. Horizontal scaling is unlimited b
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 The history of scaling is the history of computing itself.
 
@@ -68,7 +68,7 @@ The history of scaling is the history of computing itself.
 
 ---
 
-## 🛠️ The Solution (Overview)
+## The Solution (Overview)
 
 **Vertical Scaling (Scale Up):**
 
@@ -107,7 +107,7 @@ The history of scaling is the history of computing itself.
 
 ---
 
-## 🔍 Detailed Explanation
+## Detailed Explanation
 
 ### Vertical Scaling Deep Dive
 
@@ -938,7 +938,7 @@ Understanding the economics helps make the right scaling decision.
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -1002,7 +1002,7 @@ Understanding the economics helps make the right scaling decision.
 
 ---
 
-## ⚖️ Tradeoffs
+## Tradeoffs
 
 | Aspect | Vertical | Horizontal |
 |--------|----------|------------|
@@ -1031,7 +1031,7 @@ Understanding the economics helps make the right scaling decision.
 
 ---
 
-## 📝 Summary
+## Summary
 
 Scaling is about matching capacity to demand efficiently. The key insights:
 
@@ -1051,7 +1051,7 @@ The goal isn't to scale it's to serve users reliably and cost-effectively. Scali
 
 ---
 
-## ❓ Questions to Think About
+## Questions to Think About
 
 1. **Your startup has 100 users today but expects 100,000 within a year. Would you design for horizontal scaling from day one, or start vertical and migrate later? What factors influence this decision?**
 

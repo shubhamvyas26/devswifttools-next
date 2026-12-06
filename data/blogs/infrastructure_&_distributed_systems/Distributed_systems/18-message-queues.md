@@ -14,7 +14,7 @@ readtime: "50"
 
 ---
 
-## 🔥 The Problem
+## The Problem
 
 Your e-commerce checkout service makes synchronous calls to payment, inventory, shipping, and notification services. A single checkout takes 2.3 seconds 500ms to payment, 300ms to inventory, 800ms to shipping estimation, 700ms to email service. But that's the happy path.
 
@@ -50,7 +50,7 @@ If shipping slow: User waits extra seconds
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 Message queues solve this by decoupling services: the producer doesn't wait for the consumer. The pattern emerged from mainframe batch processing in the 1960s and evolved through IBM MQ (1993), JMS (2001), AMQP (2003), and modern systems like Kafka (2011) and cloud services.
 
@@ -84,7 +84,7 @@ Shipping/email processed within seconds, user doesn't wait
 
 ---
 
-## 🛠️ The Solution
+## The Solution
 
 A message queue is a buffer that stores messages until consumers process them. Producers send messages without waiting for consumers. Consumers process at their own pace.
 
@@ -118,7 +118,7 @@ A message queue is a buffer that stores messages until consumers process them. P
 
 ---
 
-## 🔍 Detailed Explanation
+## Detailed Explanation
 
 ### Queue Implementation Fundamentals
 
@@ -1434,7 +1434,7 @@ type DLQStats struct {
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ### Message Queue System Architecture
 
@@ -1560,7 +1560,7 @@ type DLQStats struct {
 
 ---
 
-## ⚖️ Tradeoffs
+## Tradeoffs
 
 ### Queue Technologies Comparison
 
@@ -1596,7 +1596,7 @@ type DLQStats struct {
 
 ---
 
-## 📝 Summary
+## Summary
 
 Message queues decouple services by enabling asynchronous communication. Producers send messages without waiting for consumers. Consumers process at their own pace with automatic retry.
 
@@ -1627,7 +1627,7 @@ Message queues decouple services by enabling asynchronous communication. Produce
 
 ---
 
-## ❓ Questions to Think About
+## Questions to Think About
 
 ### 1. Your order processing consumer is taking 45 seconds per message, but your visibility timeout is 30 seconds. What happens, and how do you fix it?
 

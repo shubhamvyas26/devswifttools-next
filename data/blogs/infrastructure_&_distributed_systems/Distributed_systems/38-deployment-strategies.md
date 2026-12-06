@@ -16,7 +16,7 @@ readtime: "55"
 
 ---
 
-## 🔥 The Problem
+## The Problem
 
 Imagine we're running an e-commerce platform processing 100,000 orders per hour. Our monolithic application has grown into 47 microservices, each deployed independently. Last quarter, a deployment gone wrong caused a 2-hour outage costing $1.2 million in lost revenue and damaged customer trust.
 
@@ -35,7 +35,7 @@ Traditional deployment approaches force us to choose between velocity (shipping 
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 The evolution of deployment strategies mirrors the evolution of software delivery itself.
 
@@ -55,7 +55,7 @@ Today's deployment strategies combine these innovations: gradual rollout, automa
 
 ---
 
-## 🛠️ The Solution
+## The Solution
 
 We'll build a comprehensive deployment orchestration system that supports multiple strategies, automated analysis, and safe rollbacks.
 
@@ -73,7 +73,7 @@ We'll build a comprehensive deployment orchestration system that supports multip
 
 ---
 
-## 🔍 Detailed Explanation
+## Detailed Explanation
 
 ### The Deployment Controller
 
@@ -2584,7 +2584,7 @@ func (m *OnlineSchemaMigrator) MigrateInBatches(
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ### Deployment System Architecture
 
@@ -2746,7 +2746,7 @@ func (m *OnlineSchemaMigrator) MigrateInBatches(
 
 ---
 
-## ⚖️ Tradeoffs
+## Tradeoffs
 
 ### Deployment Strategy Comparison
 
@@ -2790,7 +2790,7 @@ LOW RISK ◀───────────────┼──────�
 
 ---
 
-## 📝 Summary
+## Summary
 
 Deployment strategies are the techniques for safely introducing change into running systems:
 
@@ -2814,7 +2814,7 @@ The key principles across all strategies are:
 
 ---
 
-## ❓ Questions to Think About
+## Questions to Think About
 
 ### 1. How do you handle "poison pill" deployments where a single bad request crashes every instance it touches?
 

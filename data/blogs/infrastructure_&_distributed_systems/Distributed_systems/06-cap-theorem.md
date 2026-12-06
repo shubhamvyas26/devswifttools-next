@@ -14,7 +14,7 @@ readtime: "55"
 
 ---
 
-## 🔥 The Problem
+## The Problem
 
 Your team is designing a new distributed database. The product manager wants it to be "always available" no user should ever see an error. The security team wants it to be "always consistent" no user should ever see stale or conflicting data. The infrastructure team points out that you're deploying across three regions, and network partitions between regions happen monthly.
 
@@ -26,7 +26,7 @@ The CAP theorem doesn't tell you which choice is right. It tells you that you mu
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 Eric Brewer presented the CAP conjecture at the 2000 ACM Symposium on Principles of Distributed Computing. He observed that distributed systems seemed to face a fundamental tradeoff between consistency, availability, and partition tolerance and that you couldn't maximize all three simultaneously.
 
@@ -40,7 +40,7 @@ Daniel Abadi later extended CAP with PACELC (2012), observing that even without 
 
 ---
 
-## 🛠️ The Solution (Overview)
+## The Solution (Overview)
 
 The CAP theorem states that a distributed system can provide at most two of three guarantees:
 
@@ -63,7 +63,7 @@ Different systems make different choices:
 
 ---
 
-## 🔍 Detailed Explanation
+## Detailed Explanation
 
 ### What CAP Actually Says
 
@@ -346,7 +346,7 @@ Implementation might use:
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 Here's how CAP choices map to system architecture:
 
@@ -460,7 +460,7 @@ Here's how CAP choices map to system architecture:
 
 ---
 
-## ⚖️ Tradeoffs
+## Tradeoffs
 
 | Choice | Pros | Cons | Best For |
 |--------|------|------|----------|
@@ -480,7 +480,7 @@ Here's how CAP choices map to system architecture:
 
 ---
 
-## 📝 Summary
+## Summary
 
 The CAP theorem states that during a network partition, a distributed system must choose between consistency (all nodes see the same data) and availability (all nodes respond to requests). Partition tolerance is mandatory for any distributed system networks fail.
 
@@ -496,7 +496,7 @@ Common misconceptions: "Pick any 2 of 3" (P is mandatory), "A system is always C
 
 ---
 
-## ❓ Questions to Think About
+## Questions to Think About
 
 1. **Your payment service and inventory service are in separate databases. A customer places an order. How do you ensure you don't charge them without reserving the inventory, or vice versa?**
 

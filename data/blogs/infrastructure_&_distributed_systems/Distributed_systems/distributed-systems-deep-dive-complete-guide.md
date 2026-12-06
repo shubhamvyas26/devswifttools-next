@@ -30,20 +30,6 @@ Let's dive in.
 
 ---
 
-## Table of Contents
-
-1. [WHY Distributed Systems?](#1-why-distributed-systems)
-2. [WHAT is a Distributed System?](#2-what-is-a-distributed-system)
-3. [HOW Distributed Systems Work](#3-how-distributed-systems-work)
-4. [WHEN Should You Use Distributed Systems?](#4-when-should-you-use-distributed-systems)
-5. [Core Challenges](#5-core-challenges)
-6. [Real-World Example: Design a Payment System](#6-real-world-example-design-a-payment-system)
-7. [Advanced Concepts](#7-advanced-concepts)
-8. [Production Best Practices](#8-production-best-practices)
-9. [Summary and Key Takeaways](#9-summary-and-key-takeaways)
-
----
-
 ## 1. WHY Distributed Systems?
 
 ### The Single Machine Dream

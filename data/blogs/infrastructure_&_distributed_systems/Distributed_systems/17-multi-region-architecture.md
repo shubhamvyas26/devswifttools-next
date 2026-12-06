@@ -14,7 +14,7 @@ readtime: "55"
 
 ---
 
-## 🔥 The Problem
+## The Problem
 
 Your startup has grown globally. Users in Singapore report 400ms page loads while users in Virginia see 50ms. Your database in Virginia handles 50,000 writes per second, but a single AWS outage would take down your entire business. GDPR requires European user data to stay in Europe, but your infrastructure is entirely US-based.
 
@@ -41,7 +41,7 @@ Your startup has grown globally. Users in Singapore report 400ms page loads whil
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 The evolution of geo-distributed architecture follows business growth:
 
@@ -63,7 +63,7 @@ The evolution of geo-distributed architecture follows business growth:
 
 ---
 
-## 🛠️ The Solution
+## The Solution
 
 Multi-region architecture distributes applications across geographic regions to improve latency, availability, and compliance. The key decisions are: how many regions, active vs. passive, and how to handle data consistency.
 
@@ -86,7 +86,7 @@ Multi-region architecture distributes applications across geographic regions to 
 
 ---
 
-## 🔍 Detailed Explanation
+## Detailed Explanation
 
 ### Global Traffic Routing
 
@@ -1514,7 +1514,7 @@ type RegionStatus struct {
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ### Multi-Region Deployment Topology
 
@@ -1669,7 +1669,7 @@ type RegionStatus struct {
 
 ---
 
-## ⚖️ Tradeoffs
+## Tradeoffs
 
 ### Active-Passive vs Active-Active
 
@@ -1703,7 +1703,7 @@ type RegionStatus struct {
 
 ---
 
-## 📝 Summary
+## Summary
 
 Multi-region architecture provides latency reduction, high availability, and compliance capabilities but at the cost of significant complexity.
 
@@ -1735,7 +1735,7 @@ Multi-region architecture provides latency reduction, high availability, and com
 
 ---
 
-## ❓ Questions to Think About
+## Questions to Think About
 
 ### 1. Your primary region experiences a network partition that makes it unreachable to your global load balancer but the region itself is still serving local traffic. How do you handle this "split brain" scenario?
 

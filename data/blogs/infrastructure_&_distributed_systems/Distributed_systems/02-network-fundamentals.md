@@ -14,7 +14,7 @@ readtime: "55"
 
 ---
 
-## 🔥 The Problem
+## The Problem
 
 Our microservices architecture looked beautiful on paper. We had decomposed a monolith into 12 services, each with a clear responsibility, each deployable independently, each owned by a specific team. The architecture diagrams showed clean arrows between boxes. In production, those arrows were nightmares.
 
@@ -28,7 +28,7 @@ We learned that network behavior is not a detail to be abstracted away. Network 
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 The inspiration came from reading the source material that network engineers read. We studied RFC 793 (TCP specification from 1981) and understood that TCP was designed for a different era when networks were unreliable, bandwidth was scarce, and the goal was reliability above all else. TCP's congestion control algorithms assume that packet loss means network congestion an assumption that's wrong on modern wireless networks where packets are lost due to radio interference, not congestion.
 
@@ -42,7 +42,7 @@ The key insight was that the network is not a simple pipe that data flows throug
 
 ---
 
-## 🛠️ The Solution (Overview)
+## The Solution (Overview)
 
 The network that connects distributed system components operates in layers, each providing different capabilities and abstractions. For distributed systems, the critical layers are the transport layer (TCP and UDP) and the application layer (HTTP, gRPC).
 
@@ -56,7 +56,7 @@ The key insight for distributed systems is that these protocols have behaviors t
 
 ---
 
-## 🔍 Detailed Explanation
+## Detailed Explanation
 
 ### TCP: The Three-Way Handshake
 
@@ -595,7 +595,7 @@ net.ipv4.tcp_keepalive_probes = 3
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 Let me show how these network concepts come together in a real microservices architecture:
 
@@ -687,7 +687,7 @@ Let me show how these network concepts come together in a real microservices arc
 
 ---
 
-## ⚖️ Tradeoffs
+## Tradeoffs
 
 Every network optimization involves tradeoffs.
 
@@ -723,7 +723,7 @@ TLS adds handshake latency (1-2 RTT) and CPU cost (encryption). For internal ser
 
 ---
 
-## 📝 Summary
+## Summary
 
 We started with a microservices architecture that looked good on paper but failed in production because we didn't understand network behavior. Every arrow between boxes on our architecture diagram represented complex network interactions: TCP handshakes, TLS negotiations, congestion control, potential packet loss, and latency variability. By treating the network as a simple pipe, we were blind to the failure modes that brought down our system.
 
@@ -752,7 +752,7 @@ Linux network tuning optimizes for high-performance workloads: larger socket buf
 
 ---
 
-## ❓ Questions to Think About
+## Questions to Think About
 
 **1. Your gRPC service has a 100-connection pool to a backend. You observe that during traffic spikes, requests wait for available connections. Increasing the pool size doesn't help. What might be happening, and how would you investigate?**
 

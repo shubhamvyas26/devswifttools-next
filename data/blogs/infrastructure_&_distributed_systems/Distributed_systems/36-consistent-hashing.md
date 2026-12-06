@@ -14,7 +14,7 @@ readtime: "50"
 
 ---
 
-## 🔥 The Problem
+## The Problem
 
 We built a distributed cache with 10 servers. Each key was assigned to a server using simple modular hashing: `server = hash(key) % 10`. With a billion cached items evenly distributed, each server held 100 million items. Performance was excellent.
 
@@ -45,7 +45,7 @@ Recovery took 45 minutes as the cache slowly warmed. We had to coordinate the mi
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 ### The Original Paper (1997)
 
@@ -79,7 +79,7 @@ Today, consistent hashing powers:
 
 ---
 
-## 🛠️ The Solution
+## The Solution
 
 Consistent hashing distributes data across nodes such that adding or removing nodes moves only a minimal fraction of data approximately 1/N of the total.
 
@@ -105,7 +105,7 @@ Consistent hashing distributes data across nodes such that adding or removing no
 
 ---
 
-## 🔍 Detailed Explanation
+## Detailed Explanation
 
 ### Classic Consistent Hashing with Virtual Nodes
 
@@ -1195,7 +1195,7 @@ func ExampleConsistentHashing() {
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ### Consistent Hash Ring Visualization
 
@@ -1334,7 +1334,7 @@ Best for:               Best for:              Best for:
 
 ---
 
-## ⚖️ Tradeoffs
+## Tradeoffs
 
 ### Virtual Node Count Tradeoffs
 
@@ -1367,7 +1367,7 @@ Best for:               Best for:              Best for:
 
 ---
 
-## 📝 Summary
+## Summary
 
 Consistent hashing solves the fundamental problem of distributing data across a changing set of servers while minimizing data movement. By mapping both servers and keys to positions on a ring, adding or removing servers only affects keys in adjacent regions.
 
@@ -1394,7 +1394,7 @@ The philosophy of consistent hashing extends beyond the algorithm: design system
 
 ---
 
-## ❓ Questions to Think About
+## Questions to Think About
 
 ### 1. Virtual nodes improve balance, but how many is optimal? What are the tradeoffs at different scales?
 

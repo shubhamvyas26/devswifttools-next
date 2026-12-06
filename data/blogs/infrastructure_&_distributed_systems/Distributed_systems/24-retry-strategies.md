@@ -14,7 +14,7 @@ readtime: "45"
 
 ---
 
-## 🔥 The Problem
+## The Problem
 
 It's Black Friday at 2:47 AM. Our payment service deploys a routine update. The deployment takes 8 seconds during which the service is unavailable. No big deal, right?
 
@@ -63,7 +63,7 @@ Cascade continues...
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 ### The Origins: Ethernet's Collision Problem
 
@@ -108,7 +108,7 @@ AWS's analysis showed that different jitter approaches have dramatically differe
 
 ---
 
-## 🛠️ The Solution
+## The Solution
 
 We need a retry system that:
 - **Recovers from transient failures** (the whole point)
@@ -131,7 +131,7 @@ We need a retry system that:
 
 ---
 
-## 🔍 Detailed Explanation
+## Detailed Explanation
 
 ### Part 1: Retry Classification   Knowing What to Retry
 
@@ -1938,7 +1938,7 @@ func (c *HedgedHTTPClient) Get(ctx context.Context, url string) (*http.Response,
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
@@ -2054,7 +2054,7 @@ t=1.0s  │████████                                             
 
 ---
 
-## ⚖️ Tradeoffs
+## Tradeoffs
 
 | Strategy | Pros | Cons | When to Use |
 |----------|------|------|-------------|
@@ -2075,7 +2075,7 @@ t=1.0s  │████████                                             
 
 ---
 
-## 📝 Summary
+## Summary
 
 Retry strategies transform temporary failures into transparent recovery but require careful design to avoid making failures worse.
 
@@ -2099,7 +2099,7 @@ Retry strategies transform temporary failures into transparent recovery but requ
 
 ---
 
-## ❓ Questions to Think About
+## Questions to Think About
 
 ### 1. How would you handle a "poison request" that always fails but keeps retrying across restarts?
 

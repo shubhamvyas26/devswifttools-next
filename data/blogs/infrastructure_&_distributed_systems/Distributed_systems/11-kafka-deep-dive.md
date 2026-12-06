@@ -14,7 +14,7 @@ readtime: "65"
 
 ---
 
-## 🔥 The Problem
+## The Problem
 
 Your e-commerce platform processes 10,000 orders per minute. Each order triggers a cascade: update inventory, process payment, send confirmation email, update analytics, notify the warehouse, adjust recommendations. You start with direct service-to-service calls. Order service calls inventory, then payment, then email, then analytics...
 
@@ -28,7 +28,7 @@ Kafka solves these problems differently. It's not a queue where messages disappe
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 Kafka was created at LinkedIn in 2010 to solve their data pipeline problems. LinkedIn had hundreds of services generating metrics, logs, and events. They needed to move this data to analytics systems, search indexes, and data warehouses. Traditional message queues couldn't handle the volume, and direct connections between systems created a tangled web of dependencies.
 
@@ -44,7 +44,7 @@ The result is a system that handles millions of messages per second with latenci
 
 ---
 
-## 🛠️ The Solution (Overview)
+## The Solution (Overview)
 
 Kafka is a distributed commit log. Producers write messages to topics. Topics are partitioned across brokers. Consumers read from partitions, tracking their position (offset). Messages are retained for a configurable period, regardless of consumption.
 
@@ -60,7 +60,7 @@ Kafka is a distributed commit log. Producers write messages to topics. Topics ar
 
 ---
 
-## 🔍 Detailed Explanation
+## Detailed Explanation
 
 ### The Kafka Data Model
 
@@ -445,7 +445,7 @@ If anything fails, the transaction aborts: input offsets aren't committed (messa
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 Here's how Kafka fits into a typical event-driven architecture:
 
@@ -556,7 +556,7 @@ Here's how Kafka fits into a typical event-driven architecture:
 
 ---
 
-## ⚖️ Tradeoffs
+## Tradeoffs
 
 | Configuration | Tradeoff |
 |---------------|----------|
@@ -580,7 +580,7 @@ Here's how Kafka fits into a typical event-driven architecture:
 
 ---
 
-## 📝 Summary
+## Summary
 
 Apache Kafka is a distributed commit log designed for high-throughput, fault-tolerant event streaming. Unlike traditional message queues, Kafka retains messages, enabling replay and multiple independent consumers.
 
@@ -600,7 +600,7 @@ Apache Kafka is a distributed commit log designed for high-throughput, fault-tol
 
 ---
 
-## ❓ Questions to Think About
+## Questions to Think About
 
 1. **Your Kafka consumer is falling behind (growing lag). The topic has 12 partitions and you have 6 consumers. What are your options?**
 

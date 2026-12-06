@@ -14,7 +14,7 @@ readtime: "40"
 
 ---
 
-## 🔥 The Problem
+## The Problem
 
 We're running an e-commerce platform during Black Friday. Our checkout service depends on the payment gateway, which starts responding slowly 5 seconds per request instead of the usual 200ms. Every checkout request now holds a thread for 5 seconds waiting for payment.
 
@@ -79,7 +79,7 @@ One slow dependency consumed all our resources waiting for responses that would 
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 The circuit breaker pattern was popularized by Michael Nygard in his book "Release It!" (2007), borrowing from electrical engineering.
 
@@ -120,7 +120,7 @@ Netflix found that in their microservices architecture, a single slow dependency
 
 ---
 
-## 🛠️ The Solution
+## The Solution
 
 A circuit breaker wraps calls to external services and monitors failures. When failures exceed a threshold, it "opens" and fails requests immediately without calling the downstream service.
 
@@ -156,7 +156,7 @@ A circuit breaker wraps calls to external services and monitors failures. When f
 
 ---
 
-## 🔍 Detailed Explanation
+## Detailed Explanation
 
 ### Basic Circuit Breaker Implementation
 
@@ -1174,7 +1174,7 @@ func GlobalRegistry() *Registry {
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
@@ -1285,7 +1285,7 @@ func GlobalRegistry() *Registry {
 
 ---
 
-## ⚖️ Tradeoffs
+## Tradeoffs
 
 | Aspect | Without circuit breaker | With circuit breaker |
 |--------|------------------------|---------------------|
@@ -1316,7 +1316,7 @@ func GlobalRegistry() *Registry {
 
 ---
 
-## 📝 Summary
+## Summary
 
 Circuit breakers prevent cascading failures by failing fast when dependencies are unhealthy.
 
@@ -1334,7 +1334,7 @@ Circuit breakers prevent cascading failures by failing fast when dependencies ar
 
 ---
 
-## ❓ Questions to Think About
+## Questions to Think About
 
 ### 1. Your circuit breaker opens after 5 failures, but you have 10 instances of your service calling the same dependency. Each instance has its own circuit breaker. How does this affect failure detection?
 

@@ -19,7 +19,7 @@ In the world of real-time applications video streaming, online gaming, VoIP call
 
 Let's understand why UDP exists, when to use it, and how it works under the hood.
 
-##  TCP's Reliability Tax
+## TCP's Reliability Tax
 
 ### What Problem Does UDP Solve?
 
@@ -75,7 +75,7 @@ Think of UDP vs TCP like **postcards vs certified mail**:
 
 Just like you wouldn't send a birthday card via certified mail, you wouldn't stream a video game over TCP.
 
-##  UDP's Minimalist Approach
+## UDP's Minimalist Approach
 
 ### How Does UDP Solve the Problem?
 
@@ -109,7 +109,7 @@ That's it. No handshakes, no retransmission, no ordering, no connection state.
 
 **Key innovation**: **Simplicity through omission**. By removing TCP's features, UDP enables use cases TCP can't support.
 
-##  Understanding UDP's Flow
+## Understanding UDP's Flow
 
 ### The UDP Communication Lifecycle
 

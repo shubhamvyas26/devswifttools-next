@@ -11,7 +11,7 @@ readtime: "10"
 
 # SOAP: Simple Object Access Protocol
 
-##  Why This Matters
+## Why This Matters
 
 In 2024, you might think SOAP is dead. REST dominates public APIs, GraphQL powers modern apps, and gRPC handles microservices. So why learn SOAP?
 
@@ -32,7 +32,7 @@ By the end of this deep-dive, you'll understand:
 
 **Real-world impact:** A single SOAP API misconfiguration at a major bank can expose millions of customer records or cause multi-million dollar transaction failures. Understanding SOAP isn't optional for enterprise developers it's essential.
 
-##  What SOAP Solves
+## What SOAP Solves
 
 ### Enterprise Requirements That REST Doesn't Address
 
@@ -137,7 +137,7 @@ SOAP with WS-ReliableMessaging:
 4. **Legacy Integration:** SAP, Oracle, IBM systems
 5. **High-Security Environments:** Defense, finance, critical infrastructure
 
-##  How SOAP Works
+## How SOAP Works
 
 SOAP is a **protocol** (unlike REST, which is an architectural style). It defines:
 - Message structure (XML envelope)
@@ -270,7 +270,7 @@ WSDL (Web Services Description Language) defines:
 
 
 
-##  Remote Procedure Call with Contracts
+## Remote Procedure Call with Contracts
 
 Think of SOAP like **calling a function on a remote server with a formal contract**:
 

@@ -12,7 +12,7 @@ readtime: "55"
 
 # Part 28: Service Mesh Architecture - Modern Service Communication
 
-## 🔥 The Problem
+## The Problem
 
 We have broken our monolith into 200 microservices. Each service team celebrates their autonomy. Then reality hits.
 
@@ -56,7 +56,7 @@ They solve them differently, inconsistently, and often incorrectly. Business log
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 **The Network Engineer's Insight (2015):**
 
@@ -93,7 +93,7 @@ Service Mesh:  [App] ←→ [Proxy] ←--network--→ [Proxy] ←→ [App]
 
 ---
 
-## 🛠️ The Solution
+## The Solution
 
 A service mesh is a **dedicated infrastructure layer** for service-to-service communication. It provides traffic management, security, and observability without requiring application code changes.
 
@@ -148,7 +148,7 @@ A service mesh is a **dedicated infrastructure layer** for service-to-service co
 
 ---
 
-## 🔍 Detailed Explanation
+## Detailed Explanation
 
 ### The Sidecar Proxy Pattern
 
@@ -2313,7 +2313,7 @@ func (ca *CertificateAuthority) GetCACertificate() []byte {
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ### Service Mesh Data Flow
 
@@ -2503,7 +2503,7 @@ Processing at each stage:
 
 ---
 
-## ⚖️ Tradeoffs
+## Tradeoffs
 
 ### Service Mesh vs. Application Libraries
 
@@ -2545,7 +2545,7 @@ Processing at each stage:
 
 ---
 
-## 📝 Summary
+## Summary
 
 Service mesh extracts cross-cutting communication concerns from application code into a dedicated infrastructure layer:
 
@@ -2561,7 +2561,7 @@ The overhead (50-100MB memory, 2-5ms latency per hop) is justified for organizat
 
 ---
 
-## ❓ Questions to Think About
+## Questions to Think About
 
 ### 1. How does service mesh handle the "sidecar injection" in Kubernetes, and what happens if the injection fails?
 

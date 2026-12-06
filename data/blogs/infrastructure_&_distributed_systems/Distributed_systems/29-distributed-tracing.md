@@ -12,7 +12,7 @@ readtime: "55"
 
 # Part 29: Distributed Tracing Deep Dive - Following Requests Across Services
 
-## 🔥 The Problem
+## The Problem
 
 It's 3 AM. A customer reports their checkout took 45 seconds. Your monitoring shows:
 - API gateway: 200 OK
@@ -62,7 +62,7 @@ Finding one request:     "Finding a specific grain of sand on a beach"
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 **The Call Stack Analogy (2010):**
 
@@ -119,7 +119,7 @@ OpenTracing merged with OpenCensus (Google's tracing project) to form OpenTeleme
 
 ---
 
-## 🛠️ The Solution
+## The Solution
 
 Distributed tracing reconstructs the full journey of a request across services by propagating context and collecting timing information at each step.
 
@@ -180,7 +180,7 @@ Parent: span4                        ║           ║               ║      �
 
 ---
 
-## 🔍 Detailed Explanation
+## Detailed Explanation
 
 ### The Span: Building Block of Traces
 
@@ -1677,7 +1677,7 @@ func extractOperation(query string) string {
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ### Trace Collection Pipeline
 
@@ -1848,7 +1848,7 @@ Has context?              No context
 
 ---
 
-## ⚖️ Tradeoffs
+## Tradeoffs
 
 ### Sampling Strategies Compared
 
@@ -1882,7 +1882,7 @@ Has context?              No context
 
 ---
 
-## 📝 Summary
+## Summary
 
 Distributed tracing provides the "stack trace" for distributed systems:
 
@@ -1901,7 +1901,7 @@ Key implementation points:
 
 ---
 
-## ❓ Questions to Think About
+## Questions to Think About
 
 ### 1. How does deterministic sampling ensure all spans in a trace are either sampled or not?
 

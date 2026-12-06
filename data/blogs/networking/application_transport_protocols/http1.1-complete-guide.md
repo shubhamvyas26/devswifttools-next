@@ -78,7 +78,7 @@ HTTP/1.1 (released in 1997, refined in 1999 via RFC 2616, updated in 2014 via RF
 
 
 
-##  Building Your Understanding
+## Building Your Understanding
 
 ### The Complete HTTP/1.1 Request-Response Cycle
 

@@ -14,7 +14,7 @@ readtime: "50"
 
 ---
 
-## 🔥 The Problem
+## The Problem
 
 We built a distributed cache with 50 nodes, and everything worked beautifully. Each node maintained a full membership list and sent heartbeats to every other node every second. With 50 nodes, that was 2,450 heartbeat messages per second cluster-wide manageable.
 
@@ -44,7 +44,7 @@ When we reached 1,000 nodes, the system collapsed. Each node needed to maintain 
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 ### Epidemic Algorithms (1987)
 
@@ -79,7 +79,7 @@ These production implementations proved gossip protocols could work at scale in 
 
 ---
 
-## 🛠️ The Solution
+## The Solution
 
 Gossip protocols propagate information through a network by having each node periodically share state with randomly selected peers. Information spreads like an epidemic, reaching all nodes in O(log N) rounds.
 
@@ -104,7 +104,7 @@ Gossip protocols propagate information through a network by having each node per
 
 ---
 
-## 🔍 Detailed Explanation
+## Detailed Explanation
 
 ### Building a Complete Gossip Protocol
 
@@ -1350,7 +1350,7 @@ func ExampleGossiper() {
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ### Gossip Protocol Architecture
 
@@ -1517,7 +1517,7 @@ func ExampleGossiper() {
 
 ---
 
-## ⚖️ Tradeoffs
+## Tradeoffs
 
 ### Gossip Parameter Tradeoffs
 
@@ -1555,7 +1555,7 @@ func ExampleGossiper() {
 
 ---
 
-## 📝 Summary
+## Summary
 
 Gossip protocols provide epidemic-style communication that scales to thousands of nodes without central coordination. By having each node communicate with a small random subset of peers, information spreads reliably in O(log N) rounds.
 
@@ -1581,7 +1581,7 @@ Gossip is the recognition that in large distributed systems, we cannot tell ever
 
 ---
 
-## ❓ Questions to Think About
+## Questions to Think About
 
 ### 1. Gossip convergence is O(log N) rounds, but "rounds" assume synchronized timing. Real systems have asynchronous clocks and varying network delays. How does this affect convergence guarantees?
 

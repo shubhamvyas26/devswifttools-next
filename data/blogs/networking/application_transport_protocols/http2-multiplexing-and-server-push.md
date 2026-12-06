@@ -19,7 +19,7 @@ In 2015, HTTP/2 arrived as the first major update to HTTP in 16 years. Born from
 
 Let's understand what makes HTTP/2 revolutionary and how it achieves these gains.
 
-##  HTTP/1.1's Performance Ceiling
+## HTTP/1.1's Performance Ceiling
 
 ### What Problem Does HTTP/2 Solve?
 
@@ -72,7 +72,7 @@ Think of HTTP/1.1 vs HTTP/2 like **single-lane highway vs multi-lane highway**:
 
 The genius: Instead of adding more booths (connections), HTTP/2 multiplexes traffic through one connection efficiently.
 
-##  HTTP/2's Binary Revolution
+## HTTP/2's Binary Revolution
 
 ### How Does HTTP/2 Solve These Problems?
 
@@ -116,7 +116,7 @@ HTTP/2 introduces **binary framing layer** - a radical reimagining of how HTTP w
 
 **TLS by default**: Most implementations require HTTPS
 
-##  Understanding HTTP/2's Architecture
+## Understanding HTTP/2's Architecture
 
 ### The Binary Framing Layer
 

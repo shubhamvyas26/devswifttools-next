@@ -16,7 +16,7 @@ readtime: "55"
 
 ---
 
-## 🔥 The Problem
+## The Problem
 
 It's 2:47 AM on a Saturday. Our e-commerce platform suddenly shows a 500% increase in error rates. The payment service is failing, orders aren't processing, and customer support is being flooded with complaints. Revenue loss is estimated at $50,000 per minute.
 
@@ -36,7 +36,7 @@ Incident response isn't about preventing all failures it's about handling them e
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 The evolution of incident response practices draws from military command-and-control, aviation safety, and nuclear plant operations all domains where failures have severe consequences.
 
@@ -54,7 +54,7 @@ Today's incident response combines these influences: clear command structures, d
 
 ---
 
-## 🛠️ The Solution
+## The Solution
 
 We'll build a comprehensive incident management system that handles detection, response coordination, communication, and post-incident learning.
 
@@ -71,7 +71,7 @@ We'll build a comprehensive incident management system that handles detection, r
 
 ---
 
-## 🔍 Detailed Explanation
+## Detailed Explanation
 
 ### The Alert Manager
 
@@ -2693,7 +2693,7 @@ func (g *PostmortemGenerator) GenerateReport(postmortemID string) (string, error
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ### Incident Response System Architecture
 
@@ -2848,7 +2848,7 @@ func (g *PostmortemGenerator) GenerateReport(postmortemID string) (string, error
 
 ---
 
-## ⚖️ Tradeoffs
+## Tradeoffs
 
 ### Alerting Strategy Tradeoffs
 
@@ -2870,7 +2870,7 @@ func (g *PostmortemGenerator) GenerateReport(postmortemID string) (string, error
 
 ---
 
-## 📝 Summary
+## Summary
 
 Incident response is the practice of handling production emergencies effectively:
 
@@ -2894,7 +2894,7 @@ The key principles are:
 
 ---
 
-## ❓ Questions to Think About
+## Questions to Think About
 
 ### 1. How do you balance alert sensitivity with alert fatigue?
 

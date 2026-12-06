@@ -14,7 +14,7 @@ readtime: "60"
 
 ---
 
-## 🔥 The Problem
+## The Problem
 
 Your e-commerce platform processes an order. The payment service charges the customer's credit card: $500 debited. The inventory service tries to reserve the items: the product is out of stock. The payment went through, but there's nothing to ship.
 
@@ -28,7 +28,7 @@ Distributed transactions solve this, but at a cost. Two-phase commit (2PC) provi
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 The problem of coordinating commits across multiple systems was recognized in the early days of distributed databases. Jim Gray, working at IBM in the 1970s, formalized the two-phase commit protocol. The insight was elegant: before committing, have everyone vote. If everyone votes yes, commit. If anyone votes no, abort. The two phases voting and deciding ensure that all participants reach the same decision.
 
@@ -42,7 +42,7 @@ Today, Sagas are the dominant pattern for microservices. Orchestration tools lik
 
 ---
 
-## 🛠️ The Solution (Overview)
+## The Solution (Overview)
 
 We have three main approaches to distributed transactions:
 
@@ -56,7 +56,7 @@ Modern distributed databases (Spanner, CockroachDB, TiDB) use **replicated 2PC**
 
 ---
 
-## 🔍 Detailed Explanation
+## Detailed Explanation
 
 ### The ACID Challenge Across Boundaries
 
@@ -629,7 +629,7 @@ CockroachDB optimizes 2PC by writing a "transaction record" to the first partici
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 Here's how distributed transactions fit into a microservices architecture:
 
@@ -709,7 +709,7 @@ Here's how distributed transactions fit into a microservices architecture:
 
 ---
 
-## ⚖️ Tradeoffs
+## Tradeoffs
 
 | Approach | Consistency | Availability | Latency | Complexity |
 |----------|-------------|--------------|---------|------------|
@@ -732,7 +732,7 @@ Here's how distributed transactions fit into a microservices architecture:
 
 ---
 
-## 📝 Summary
+## Summary
 
 Distributed transactions coordinate commits across multiple systems. The fundamental challenge is atomicity either all operations commit or none do when each system has its own independent commit.
 
@@ -750,7 +750,7 @@ Choose based on your requirements: 2PC for strong consistency in tightly-coupled
 
 ---
 
-## ❓ Questions to Think About
+## Questions to Think About
 
 1. **Your order service uses a saga: CreateOrder → ReserveInventory → ChargePayment → SendConfirmation. The payment fails. How do you handle the confirmation email that was already sent?**
 

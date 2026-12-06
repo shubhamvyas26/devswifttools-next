@@ -16,7 +16,7 @@ readtime: "70"
 
 ---
 
-## 🔥 The Challenge
+## The Challenge
 
 You're preparing for a system design interview at a top tech company. The interviewer presents: "Design a system like Twitter that handles 500 million users, 500 million tweets per day, and delivers feeds to users with sub-second latency."
 
@@ -35,7 +35,7 @@ This chapter provides frameworks, practice problems, and deep-dive content to he
 
 ---
 
-## 💡 The Interview Mindset
+## The Interview Mindset
 
 System design interviews differ fundamentally from coding interviews. There's no single correct answer. Interviewers evaluate:
 
@@ -52,7 +52,7 @@ System design interviews differ fundamentally from coding interviews. There's no
 
 ---
 
-## 🛠️ The System Design Framework
+## The System Design Framework
 
 ### Phase 1: Requirements Clarification (5-10 minutes)
 
@@ -258,7 +258,7 @@ Failure Scenarios:
 
 ---
 
-## 🔍 Core Concepts Deep Dive
+## Core Concepts Deep Dive
 
 ### Concept 1: Consistency Models
 
@@ -441,7 +441,7 @@ func processWrites() {
 
 ---
 
-## 📝 Mock Interview Walkthrough
+## Mock Interview Walkthrough
 
 ### Problem: Design a Distributed Rate Limiter
 
@@ -614,7 +614,7 @@ For accuracy, I'd use the local-global hybrid:
 
 ---
 
-## ❓ 100 Interview Questions with Detailed Answers
+## 100 Interview Questions with Detailed Answers
 
 ### Fundamentals (1-20)
 
@@ -868,7 +868,7 @@ Proactively inject failures to discover system weaknesses before they cause prod
 
 ---
 
-## 🗺️ Learning Roadmap
+## Learning Roadmap
 
 ### Level 1: Foundation (1-3 months)
 - Networking fundamentals (TCP/IP, HTTP, DNS)
@@ -896,7 +896,7 @@ Proactively inject failures to discover system weaknesses before they cause prod
 
 ---
 
-## 📚 Resources
+## Resources
 
 ### Books
 - "Designing Data-Intensive Applications" - Martin Kleppmann
@@ -918,7 +918,7 @@ Proactively inject failures to discover system weaknesses before they cause prod
 
 ---
 
-## 📝 Summary
+## Summary
 
 System design mastery requires:
 

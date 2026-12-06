@@ -16,7 +16,7 @@ readtime: "55"
 
 ---
 
-## 🔥 The Problem
+## The Problem
 
 Our e-commerce platform has grown to 150 microservices across three cloud regions. Last month, an attacker compromised a logging service through a vulnerable dependency. From there, they moved laterally through the internal network, eventually accessing our payment service. They exfiltrated 2.3 million customer records including credit card numbers. The breach cost us $45 million in fines, remediation, and lost business.
 
@@ -34,7 +34,7 @@ The traditional perimeter security model fails in distributed systems. We need s
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 Security in distributed systems has evolved from perimeter defense to zero-trust architectures.
 
@@ -55,7 +55,7 @@ Security in distributed systems has evolved from perimeter defense to zero-trust
 
 ---
 
-## 🛠️ The Solution
+## The Solution
 
 We'll build a comprehensive security framework covering authentication, authorization, secrets management, and audit logging.
 
@@ -72,7 +72,7 @@ We'll build a comprehensive security framework covering authentication, authoriz
 
 ---
 
-## 🔍 Detailed Explanation
+## Detailed Explanation
 
 ### The Identity Provider
 
@@ -1880,7 +1880,7 @@ func (l *SecureAuditLogger) Export(ctx context.Context, query AuditQuery) ([]byt
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ### Zero Trust Security Architecture
 
@@ -1982,7 +1982,7 @@ func (l *SecureAuditLogger) Export(ctx context.Context, query AuditQuery) ([]byt
 
 ---
 
-## ⚖️ Tradeoffs
+## Tradeoffs
 
 ### Authentication Method Tradeoffs
 
@@ -2004,7 +2004,7 @@ func (l *SecureAuditLogger) Export(ctx context.Context, query AuditQuery) ([]byt
 
 ---
 
-## 📝 Summary
+## Summary
 
 Security in distributed systems requires defense at every layer:
 
@@ -2028,7 +2028,7 @@ The key principles are:
 
 ---
 
-## ❓ Questions to Think About
+## Questions to Think About
 
 ### 1. How do you implement zero trust in an existing system with legacy components?
 

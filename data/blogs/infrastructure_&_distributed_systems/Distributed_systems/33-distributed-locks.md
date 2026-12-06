@@ -14,7 +14,7 @@ readtime: "50"
 
 ---
 
-## 🔥 The Problem
+## The Problem
 
 We built a payment processing system with five instances behind a load balancer. Each instance could handle any payment request, and we used database transactions to ensure consistency. Life was good.
 
@@ -41,7 +41,7 @@ We needed a distributed lock a mechanism for multiple processes across multiple 
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 ### The Single-Machine Foundation
 
@@ -79,7 +79,7 @@ The lease model acknowledges that distributed locks are fundamentally time-based
 
 ---
 
-## 🛠️ The Solution
+## The Solution
 
 A distributed lock is a mechanism that ensures only one client across a distributed system holds exclusive access to a resource at any given time.
 
@@ -105,7 +105,7 @@ A distributed lock is a mechanism that ensures only one client across a distribu
 
 ---
 
-## 🔍 Detailed Explanation
+## Detailed Explanation
 
 ### Building a Complete Distributed Lock Library
 
@@ -1724,7 +1724,7 @@ func ExampleFencingTokens() {
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ### Distributed Lock Architecture Overview
 
@@ -1943,7 +1943,7 @@ Step 3: If acquisition fails, release all
 
 ---
 
-## ⚖️ Tradeoffs
+## Tradeoffs
 
 ### Lock Implementation Comparison
 
@@ -1979,7 +1979,7 @@ Step 3: If acquisition fails, release all
 
 ---
 
-## 📝 Summary
+## Summary
 
 Distributed locks are deceptively simple in concept but treacherously difficult in practice. The fundamental challenges network partitions, process failures, clock skew conspire to break any guarantees we try to provide.
 
@@ -2005,7 +2005,7 @@ The safest distributed lock is the one you don't need. Before reaching for distr
 
 ---
 
-## ❓ Questions to Think About
+## Questions to Think About
 
 ### 1. The Redlock controversy centers on whether the algorithm provides safety under all conditions. What specific failure scenarios could cause Redlock to grant the same lock to two clients simultaneously?
 

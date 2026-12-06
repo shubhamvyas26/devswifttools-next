@@ -7,7 +7,7 @@ difficulty: "intermediate"
 tags: ["sql", "aggregations", "group by", "window functions", "performance", "interview"]
 date: "2024-02-01"
 author: "Senior Database Architect"
-readTime: "50 min read"
+readtime: "50 min read"
 series: "SQL Mastery Guide"
 part: 3
 ---

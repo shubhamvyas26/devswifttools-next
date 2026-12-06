@@ -14,7 +14,7 @@ readtime: "50"
 
 ---
 
-## 🔥 The Problem
+## The Problem
 
 It's 3:17 AM when the alert fires: our API latency just spiked to 45 seconds. We're receiving 280,000 requests per second roughly 50x our normal traffic. A viral tweet linked to our service, and now millions of curious users are hammering our API simultaneously.
 
@@ -67,7 +67,7 @@ The key insight: **it's better to reject excess traffic immediately than to acce
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 ### Origins: Telephone Networks
 
@@ -108,7 +108,7 @@ Modern rate limiting serves multiple purposes:
 
 ---
 
-## 🛠️ The Solution
+## The Solution
 
 We need a rate limiting system that:
 - **Enforces limits accurately** at high throughput
@@ -138,7 +138,7 @@ We need a rate limiting system that:
 
 ---
 
-## 🔍 Detailed Explanation
+## Detailed Explanation
 
 ### Part 1: Token Bucket   The Versatile Standard
 
@@ -1722,7 +1722,7 @@ func (rlh *RateLimitedHandler) ServeHTTP(w http.ResponseWriter, r *http.Request)
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
@@ -1819,7 +1819,7 @@ Sliding window counts correctly across boundaries!
 
 ---
 
-## ⚖️ Tradeoffs
+## Tradeoffs
 
 | Algorithm | Pros | Cons | Best For |
 |-----------|------|------|----------|
@@ -1838,7 +1838,7 @@ Sliding window counts correctly across boundaries!
 
 ---
 
-## 📝 Summary
+## Summary
 
 Rate limiting protects systems from overload by rejecting excess traffic. It's better to reject some requests quickly than to accept all requests and fail slowly.
 
@@ -1860,7 +1860,7 @@ Rate limiting protects systems from overload by rejecting excess traffic. It's b
 
 ---
 
-## ❓ Questions to Think About
+## Questions to Think About
 
 ### 1. How do you set appropriate rate limits?
 

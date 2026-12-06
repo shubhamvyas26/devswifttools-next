@@ -14,7 +14,7 @@ readtime: "55"
 
 ---
 
-## 🔥 The Problem
+## The Problem
 
 It's Monday morning, 9:03 AM. Our e-commerce platform has three identical servers behind a simple round-robin load balancer. Traffic is light everything looks fine. Then the morning rush hits.
 
@@ -64,7 +64,7 @@ User experience: 33% of requests fail or timeout
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 ### Origins: Telephone Exchanges
 
@@ -108,7 +108,7 @@ Global load balancing solves latency (route to nearest server). Local load balan
 
 ---
 
-## 🛠️ The Solution
+## The Solution
 
 We need a load balancing system that:
 - **Distributes load fairly** based on actual capacity
@@ -131,7 +131,7 @@ We need a load balancing system that:
 
 ---
 
-## 🔍 Detailed Explanation
+## Detailed Explanation
 
 ### Part 1: Core Abstractions
 
@@ -1375,7 +1375,7 @@ func GRPCHealthCheck() HealthCheckFunc {
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────┐
@@ -1476,7 +1476,7 @@ If Backend A fails:
 
 ---
 
-## ⚖️ Tradeoffs
+## Tradeoffs
 
 | Algorithm | Time Complexity | Pros | Cons | Best For |
 |-----------|-----------------|------|------|----------|
@@ -1497,7 +1497,7 @@ If Backend A fails:
 
 ---
 
-## 📝 Summary
+## Summary
 
 Load balancing distributes traffic across servers to maximize throughput, minimize latency, and ensure availability. The right algorithm depends on your specific requirements.
 
@@ -1518,7 +1518,7 @@ Load balancing distributes traffic across servers to maximize throughput, minimi
 
 ---
 
-## ❓ Questions to Think About
+## Questions to Think About
 
 ### 1. How do you determine the right weights for weighted load balancing?
 

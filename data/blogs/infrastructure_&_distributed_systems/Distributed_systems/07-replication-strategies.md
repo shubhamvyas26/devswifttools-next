@@ -14,7 +14,7 @@ readtime: "60"
 
 ---
 
-## 🔥 The Problem
+## The Problem
 
 Your database server fails at 3 AM. The disk is dead. You restore from last night's backup, losing 7 hours of data. Customers who placed orders between midnight and 3 AM have no record of their purchases. Your phone starts ringing.
 
@@ -28,7 +28,7 @@ Every replication strategy is a tradeoff. Understanding these tradeoffs in depth
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 The need for replication is as old as computing. The first distributed databases in the 1970s and 1980s used primary-backup replication, treating the backup as a warm standby for disaster recovery. The backup would take over when the primary failed a manual process that could take hours.
 
@@ -44,7 +44,7 @@ The art is matching the replication strategy to the workload. Financial transact
 
 ---
 
-## 🛠️ The Solution (Overview)
+## The Solution (Overview)
 
 We have three fundamental replication architectures:
 
@@ -61,7 +61,7 @@ Within each architecture, we can choose:
 
 ---
 
-## 🔍 Detailed Explanation
+## Detailed Explanation
 
 ### Why Replicate?
 
@@ -452,7 +452,7 @@ Concurrent writes to different nodes create conflicts, just like multi-leader. R
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 Here's how different replication strategies fit into system architecture:
 
@@ -557,7 +557,7 @@ Here's how different replication strategies fit into system architecture:
 
 ---
 
-## ⚖️ Tradeoffs
+## Tradeoffs
 
 | Strategy | Pros | Cons | Best Use Case |
 |----------|------|------|---------------|
@@ -577,7 +577,7 @@ Here's how different replication strategies fit into system architecture:
 
 ---
 
-## 📝 Summary
+## Summary
 
 Replication keeping copies of data on multiple machines provides fault tolerance, read scalability, and reduced latency. The strategy determines the tradeoffs.
 
@@ -591,7 +591,7 @@ The choice depends on requirements. ACID and simplicity favor single-leader. Glo
 
 ---
 
-## ❓ Questions to Think About
+## Questions to Think About
 
 1. **Your single-leader database has 5 replicas. A network partition isolates the leader from 3 replicas. What happens with synchronous replication? With asynchronous?**
 

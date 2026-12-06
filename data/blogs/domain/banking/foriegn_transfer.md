@@ -17,32 +17,6 @@ readtime: "25"
 
 ---
 
-## Table of Contents
-
-1. [Introduction: Why This Actually Matters](#1-introduction-why-this-actually-matters)
-2. [The Big Picture: How Money Really Crosses Borders](#2-the-big-picture-how-money-really-crosses-borders)
-3. [RBI's Role in Monitoring Foreign Transfers](#3-rbis-role-in-monitoring-foreign-transfers)
-4. [FEMA: The Rulebook Behind Every Transfer](#4-fema-the-rulebook-behind-every-transfer)
-5. [Remittance, Explained Properly](#5-remittance-explained-properly)
-6. [How SWIFT Works](#6-how-swift-works)
-7. [Correspondent Banks: The Missing Piece Everyone Forgets](#7-correspondent-banks-the-missing-piece-everyone-forgets)
-8. [Clearing Houses and Settlement Systems](#8-clearing-houses-and-settlement-systems)
-9. [Currency Conversion and Exchange Rates](#9-currency-conversion-and-exchange-rates)
-10. [Transfer Timelines: T+1, T+2, T+3 and Why Things Get Stuck](#10-transfer-timelines-t1-t2-t3-and-why-things-get-stuck)
-11. [Inside the Machine: How HDFC Creates and Routes a Remittance, Step by Step](#11-inside-the-machine-how-hdfc-creates-and-routes-a-remittance-step-by-step)
-12. [Repatriation: Bringing Money Home (NRE vs NRO)](#12-repatriation-bringing-money-home-nre-vs-nro)
-13. [The Tax Layer: TCS, Form 15CA/15CB, and FIRC](#13-the-tax-layer-tcs-form-15ca15cb-and-firc)
-14. [Fees and Hidden Costs: Where Your Money Leaks](#14-fees-and-hidden-costs-where-your-money-leaks)
-15. [Compliance Plumbing: KYC, AML, Sanctions, and FATF](#15-compliance-plumbing-kyc-aml-sanctions-and-fatf)
-16. [The New Rails: Wise, Fintechs, UPI Cross-Border, and CBDC](#16-the-new-rails-wise-fintechs-upi-cross-border-and-cbdc)
-17. [When Things Go Wrong: Delays, Returns, Recalls, and Amendments](#17-when-things-go-wrong-delays-returns-recalls-and-amendments)
-18. [Practical Playbooks by Persona](#18-practical-playbooks-by-persona)
-19. [The Grand Summary: Tying It All Together](#19-the-grand-summary-tying-it-all-together)
-20. [Glossary](#20-glossary)
-21. [Quick-Reference FAQ](#21-quick-reference-faq)
-
----
-
 ## 1. Introduction: Why This Actually Matters
 
 Picture this. Your daughter gets into a university in Toronto, and the first tuition installment of CAD 18,000 is due in ten days. Or you're a freelancer in Pune who just landed a US client, and they want to wire you USD 4,000 for last month's work. Or you're an NRI in Dubai trying to move the proceeds from selling your Mumbai flat back to your account in the UAE. Or you simply want to send your son in London a little money for rent.

@@ -14,7 +14,7 @@ readtime: "50"
 
 ---
 
-## 🔥 The Problem
+## The Problem
 
 We're building a fraud detection system for a payment processor. They handle 50,000 transactions per second. When a fraudulent transaction occurs, they need to block it in real-time not after a nightly batch job discovers it. By then, the money is gone.
 
@@ -67,7 +67,7 @@ Our current system runs hourly MapReduce jobs. A fraud pattern detected at 2:47 
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 Stream processing evolved from multiple lineages:
 
@@ -101,7 +101,7 @@ Unified batch and streaming with proper event-time handling, watermarks, and exa
 
 ---
 
-## 🛠️ The Solution
+## The Solution
 
 Stream processing treats data as a continuous flow of events. Instead of "process this file," we define transformations that run forever, processing each event as it arrives.
 
@@ -135,7 +135,7 @@ Stream processing treats data as a continuous flow of events. Instead of "proces
 
 ---
 
-## 🔍 Detailed Explanation
+## Detailed Explanation
 
 ### Core Types and Interfaces
 
@@ -1741,7 +1741,7 @@ func (s *TwoPhaseCommitSink) Close() error {
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
@@ -1854,7 +1854,7 @@ func (s *TwoPhaseCommitSink) Close() error {
 
 ---
 
-## ⚖️ Tradeoffs
+## Tradeoffs
 
 | Aspect | Stream Processing | Batch Processing |
 |--------|------------------|------------------|
@@ -1887,7 +1887,7 @@ func (s *TwoPhaseCommitSink) Close() error {
 
 ---
 
-## 📝 Summary
+## Summary
 
 Stream processing handles unbounded, continuously arriving data with low latency.
 
@@ -1905,7 +1905,7 @@ Stream processing handles unbounded, continuously arriving data with low latency
 
 ---
 
-## ❓ Questions to Think About
+## Questions to Think About
 
 ### 1. Your fraud detection system uses 5-minute tumbling windows to count transactions. A user makes 4 transactions at 9:58, 9:59, 10:01, 10:02. How many transactions does each window show? Is this a problem?
 

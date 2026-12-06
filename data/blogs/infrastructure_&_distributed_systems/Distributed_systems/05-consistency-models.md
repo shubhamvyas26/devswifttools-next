@@ -14,7 +14,7 @@ readtime: "60"
 
 ---
 
-## 🔥 The Problem
+## The Problem
 
 Your user updates their profile name from "Bob" to "Robert." They hit save, see the success message, refresh the page and see "Bob" again. They update again, refresh, and now it says "Robert." They tell their friend to check their profile. The friend sees "Bob." The user refreshes and sees "Robert." Their friend refreshes and finally sees "Robert." Nobody trusts your application anymore.
 
@@ -28,7 +28,7 @@ Consistency models define the contract between a distributed system and its user
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 The question of consistency has been central to distributed systems research since the 1970s. Early work focused on databases: if multiple transactions run concurrently, what guarantees do we provide about the outcome?
 
@@ -42,7 +42,7 @@ The insight is that consistency isn't binary. There's a spectrum from linearizab
 
 ---
 
-## 🛠️ The Solution (Overview)
+## The Solution (Overview)
 
 Here's the consistency spectrum from strongest to weakest:
 
@@ -58,7 +58,7 @@ Here's the consistency spectrum from strongest to weakest:
 
 ---
 
-## 🔍 Detailed Explanation
+## Detailed Explanation
 
 ### Linearizability: The Gold Standard
 
@@ -373,7 +373,7 @@ This provides optimistic read-your-writes without waiting for replication.
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 Here's how different consistency models fit into a typical architecture:
 
@@ -494,7 +494,7 @@ Key architectural decisions:
 
 ---
 
-## ⚖️ Tradeoffs
+## Tradeoffs
 
 | Consistency Model | Latency | Availability During Partition | Complexity | Use Case |
 |-------------------|---------|-------------------------------|------------|----------|
@@ -518,7 +518,7 @@ Key architectural decisions:
 
 ---
 
-## 📝 Summary
+## Summary
 
 Consistency models define the contract between a distributed system and its clients about what they'll observe. The spectrum runs from linearizability (strongest, most expensive) through sequential consistency, causal consistency, session guarantees, down to eventual consistency (weakest, cheapest).
 
@@ -538,7 +538,7 @@ The key insight is that consistency isn't one-size-fits-all. Different operation
 
 ---
 
-## ❓ Questions to Think About
+## Questions to Think About
 
 1. **A developer argues that eventual consistency is "good enough" because replication lag is usually only 50ms. Why might this reasoning be flawed?**
 

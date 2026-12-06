@@ -12,7 +12,7 @@ readtime: "70"
 
 # Part 45: Metrics and Monitoring - The Quantitative View of Distributed Systems
 
-## 🔥 The Problem
+## The Problem
 
 Your e-commerce platform handles 10,000 orders per day. One day, revenue drops 40%. You check:
 - Servers: All healthy, green lights everywhere
@@ -83,7 +83,7 @@ Questions per incident:
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 **The Origins: SNMP and Nagios (1990s):**
 
@@ -143,7 +143,7 @@ If error budget is exhausted:
 
 ---
 
-## 🛠️ The Solution
+## The Solution
 
 We need to build a comprehensive metrics infrastructure that:
 1. Collects dimensional metrics from all services
@@ -162,7 +162,7 @@ We need to build a comprehensive metrics infrastructure that:
 
 ---
 
-## 🔍 Detailed Explanation
+## Detailed Explanation
 
 ### 1. Prometheus Metrics Client - Instrumenting Applications
 
@@ -1848,7 +1848,7 @@ func (pdr *PagerDutyReceiver) Notify(ctx context.Context, alerts []Alert) error 
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ### Prometheus Monitoring Stack
 
@@ -2050,7 +2050,7 @@ func (pdr *PagerDutyReceiver) Notify(ctx context.Context, alerts []Alert) error 
 
 ---
 
-## ⚖️ Tradeoffs
+## Tradeoffs
 
 ### Metric Types
 
@@ -2083,7 +2083,7 @@ func (pdr *PagerDutyReceiver) Notify(ctx context.Context, alerts []Alert) error 
 
 ---
 
-## 📝 Summary
+## Summary
 
 Metrics are the quantitative backbone of observability. While logs tell you what happened, metrics tell you how much, how fast, and how often. Properly instrumented systems answer questions before you know to ask them.
 
@@ -2122,7 +2122,7 @@ Most organizations are at Level 3. Level 5 requires organizational commitment en
 
 ---
 
-## ❓ Questions to Think About
+## Questions to Think About
 
 ### 1. How do we handle high-cardinality labels without exploding storage and query times?
 

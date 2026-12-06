@@ -12,7 +12,7 @@ readtime: "65"
 
 # Part 46: Service Discovery - How Services Find Each Other in Dynamic Environments
 
-## 🔥 The Problem
+## The Problem
 
 Your payment service needs to call the fraud detection service. In the old world, you'd configure an IP address:
 
@@ -74,7 +74,7 @@ This doesn't scale. We need services to discover each other automatically.
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 **DNS: The Original Service Discovery (1983):**
 
@@ -109,7 +109,7 @@ Istio, Linkerd, and other service meshes extended discovery with traffic managem
 
 ---
 
-## 🛠️ The Solution
+## The Solution
 
 We need a service discovery system that:
 1. Tracks all service instances automatically
@@ -128,7 +128,7 @@ We need a service discovery system that:
 
 ---
 
-## 🔍 Detailed Explanation
+## Detailed Explanation
 
 ### 1. Service Registry Implementation
 
@@ -1675,7 +1675,7 @@ func (sm *ServiceMesh) shouldRetry(err error, policy *RetryPolicy) bool {
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ### Service Discovery Architecture
 
@@ -1848,7 +1848,7 @@ func (sm *ServiceMesh) shouldRetry(err error, policy *RetryPolicy) bool {
 
 ---
 
-## ⚖️ Tradeoffs
+## Tradeoffs
 
 ### Service Discovery Mechanisms
 
@@ -1877,7 +1877,7 @@ func (sm *ServiceMesh) shouldRetry(err error, policy *RetryPolicy) bool {
 
 ---
 
-## 📝 Summary
+## Summary
 
 Service discovery transforms static, fragile configurations into dynamic, resilient systems. Instead of hardcoding IP addresses, services register themselves and discover each other through a central registry or DNS.
 
@@ -1912,7 +1912,7 @@ Start with what your platform provides (Kubernetes service discovery is excellen
 
 ---
 
-## ❓ Questions to Think About
+## Questions to Think About
 
 ### 1. How do we handle service discovery across multiple data centers?
 

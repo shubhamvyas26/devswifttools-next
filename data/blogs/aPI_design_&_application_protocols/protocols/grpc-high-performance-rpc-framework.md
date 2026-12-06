@@ -12,7 +12,7 @@ readtime: "18"
 
 # gRPC: High-Performance RPC Framework
 
-##  Why This Matters
+## Why This Matters
 
 Imagine you're building a microservices architecture with 50+ services talking to each other. Using REST APIs with JSON, you face:
 - **Latency:** JSON parsing overhead on every request
@@ -36,7 +36,7 @@ By the end of this deep-dive, you'll understand:
 
 **Real-world impact:** Netflix replaced their REST APIs with gRPC and reduced latency by 50% while increasing throughput by 100%.
 
-##  What gRPC Solves
+## What gRPC Solves
 
 ### Problems with Traditional REST APIs
 
@@ -93,7 +93,7 @@ REST is request-response only. For real-time features, you need:
 4. **Polyglot Environments:** Auto-generated clients for 10+ languages
 5. **High-Throughput APIs:** Processing millions of requests per second
 
-##  How gRPC Works
+## How gRPC Works
 
 gRPC is built on three key technologies:
 
@@ -148,7 +148,7 @@ gRPC runs over HTTP/2, giving you:
 
 
 
-##  The Remote Function Call
+## The Remote Function Call
 
 Think of gRPC as **calling a function on a remote machine as if it were local**:
 

@@ -14,7 +14,7 @@ readtime: "45"
 
 ---
 
-## 🔥 The Problem
+## The Problem
 
 Your e-commerce site serves customers globally. A user in Tokyo loads your product page. The request travels 15,000 kilometers to your servers in Virginia. Round-trip time: 180ms minimum (speed of light through fiber). Add server processing, database queries, and rendering the page takes 2.5 seconds to load.
 
@@ -43,7 +43,7 @@ Meanwhile, your competitor serves the same page in 400ms. Their secret: the cont
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 The solution came from content distribution networks, first deployed by Akamai in 1998. The insight was simple: if you can't make light travel faster, bring the content closer.
 
@@ -62,7 +62,7 @@ The solution came from content distribution networks, first deployed by Akamai i
 
 ---
 
-## 🛠️ The Solution
+## The Solution
 
 A Content Delivery Network (CDN) is a geographically distributed network of servers that delivers content from locations nearest to users. Edge computing extends this by running application code at those same edge locations.
 
@@ -89,7 +89,7 @@ A Content Delivery Network (CDN) is a geographically distributed network of serv
 
 ---
 
-## 🔍 Detailed Explanation
+## Detailed Explanation
 
 ### CDN Request Flow
 
@@ -1362,7 +1362,7 @@ func (r *EdgeRateLimiter) rateLimited(remaining int) *http.Response {
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ### CDN Multi-Tier Architecture
 
@@ -1531,7 +1531,7 @@ func (r *EdgeRateLimiter) rateLimited(remaining int) *http.Response {
 
 ---
 
-## ⚖️ Tradeoffs
+## Tradeoffs
 
 ### CDN vs Direct Origin
 
@@ -1581,7 +1581,7 @@ func (r *EdgeRateLimiter) rateLimited(remaining int) *http.Response {
 
 ---
 
-## 📝 Summary
+## Summary
 
 CDNs reduce latency by serving content from locations near users. Edge computing extends this by running application logic at those same edge locations.
 
@@ -1611,7 +1611,7 @@ CDNs reduce latency by serving content from locations near users. Edge computing
 
 ---
 
-## ❓ Questions to Think About
+## Questions to Think About
 
 ### 1. You deploy a new feature and need to invalidate CDN cache immediately. Your CDN purge API has a rate limit of 1,000 requests per minute, but you have 50,000 unique URLs to purge. How do you handle this?
 

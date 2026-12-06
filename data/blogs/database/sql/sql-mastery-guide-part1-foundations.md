@@ -7,7 +7,7 @@ difficulty: "beginner-to-intermediate"
 tags: ["sql", "database", "queries", "interview", "performance"]
 date: "2024-02-01"
 author: "Senior Database Architect"
-readTime: "45 min read"
+readtime: "45 min read"
 series: "SQL Mastery Guide"
 part: 1
 ---

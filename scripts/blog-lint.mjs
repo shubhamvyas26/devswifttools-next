@@ -1,0 +1,67 @@
+// Knowledge Hub lint. --fix applies mechanical fixes; --report writes docs/blog-queue.tsv (worst first).
+// Rules live in docs/blog-style.md; banned phrases are read from its ```banned block.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const style = fs.readFileSync(path.join(root, 'docs/blog-style.md'), 'utf8');
+const BANNED = (style.match(/```banned\n([\s\S]*?)```/)?.[1] ?? '').split('\n').map((s) => s.trim().toLowerCase()).filter(Boolean);
+const EMOJI = /[\p{Extended_Pictographic}️‍]/gu;
+const BOX = /[┌┐└┘│─├┤┬┴┼═║╔╗╚╝╭╮╯╰]/;
+const FENCE = /^(`{3,}|~{3,})/;
+
+/** Split markdown into lines tagged with whether they sit inside a code fence (fence lines count as code). */
+function tagLines(md) {
+  let open = null;
+  return md.split('\n').map((line) => {
+    const m = line.match(FENCE);
+    if (m && !open) { open = m[1]; return { line, code: true }; }
+    if (m && open && line.trim() === open) { open = null; return { line, code: true }; }
+    return { line, code: !!open };
+  });
+}
+
+export function fixText(md) {
+  let out = md.replace(/^---\n[\s\S]*?\n---\n/, (fm) => fm.replace(/^readTime:/m, "readtime:"));
+  const lines = tagLines(out).map(({ line, code }) =>
+    !code && /^#{1,6} /.test(line) ? line.replace(EMOJI, '').replace(/^(#{1,6}) +/, '$1 ').trimEnd() : line);
+  out = lines.join('\n');
+  // Drop an in-post "Table of Contents" section when it is only a link list; the page renders its own TOC.
+  return out.replace(/^## Table of Contents\n((?:\s*(?:\d+\.|[-*])\s+\[.*\n|\s*\n|---\n)*)(?=## )/m, '');
+}
+
+export function score(md) {
+  const tagged = tagLines(md);
+  const prose = tagged.filter((t) => !t.code).map((t) => t.line).join('\n').toLowerCase();
+  const phrases = BANNED.reduce((n, p) => n + prose.split(p).length - 1, 0);
+  let ascii = 0, inBox = false;
+  for (const t of tagged) {
+    if (!t.code) { inBox = false; continue; }
+    if (FENCE.test(t.line)) { inBox = false; continue; }
+    if (BOX.test(t.line) && !inBox) { ascii++; inBox = true; }
+  }
+  const noAlt = (md.match(/!\[\s*\]\(/g) ?? []).length;
+  const codeLines = tagged.filter((t) => t.code).length;
+  const proseLines = tagged.filter((t) => !t.code && t.line.trim()).length;
+  const codeHeavy = codeLines > proseLines ? 1 : 0;
+  return { phrases, ascii, noAlt, codeHeavy, total: phrases + ascii + noAlt + codeHeavy * 5 };
+}
+
+const posts = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+  e.isDirectory() ? posts(path.join(dir, e.name)) : e.name.endsWith('.md') ? [path.join(dir, e.name)] : []);
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const files = posts(path.join(root, 'data/blogs'));
+  if (process.argv.includes('--fix')) {
+    let n = 0;
+    for (const f of files) { const a = fs.readFileSync(f, 'utf8'), b = fixText(a); if (a !== b) { fs.writeFileSync(f, b); n++; } }
+    console.log(`fixed ${n} of ${files.length}`);
+  }
+  if (process.argv.includes('--report')) {
+    const rows = files.map((f) => ({ f: path.relative(root, f), ...score(fs.readFileSync(f, 'utf8')) })).sort((a, b) => b.total - a.total);
+    fs.writeFileSync(path.join(root, 'docs/blog-queue.tsv'),
+      'total\tphrases\tascii\tnoAlt\tcodeHeavy\tpath\n' + rows.map((r) => [r.total, r.phrases, r.ascii, r.noAlt, r.codeHeavy, r.f].join('\t')).join('\n') + '\n');
+    console.log(`flagged ${rows.filter((r) => r.total > 0).length} of ${rows.length}`);
+  }
+}

@@ -14,7 +14,7 @@ readtime: "65"
 
 ---
 
-## 🔥 The Problem
+## The Problem
 
 You have five database servers. One of them needs to be the leader that coordinates writes. All five agree: server A is the leader. Server A starts accepting writes.
 
@@ -30,7 +30,7 @@ The consensus problem is: how do distributed nodes agree on a single value (like
 
 ---
 
-## 💡 Inspiration
+## Inspiration
 
 The impossibility of consensus was proven before practical solutions existed. In 1985, Fischer, Lynch, and Paterson published the FLP impossibility result: in an asynchronous system where even one node can fail, no deterministic algorithm can guarantee that consensus will always be reached.
 
@@ -46,7 +46,7 @@ Today, Raft is the dominant consensus algorithm for new systems. etcd, Consul, T
 
 ---
 
-## 🛠️ The Solution (Overview)
+## The Solution (Overview)
 
 Consensus algorithms solve this problem: given a set of nodes that can propose values, ensure that all nodes agree on exactly one value, even if some nodes fail.
 
@@ -66,7 +66,7 @@ Both Paxos and Raft require a majority of nodes (more than half) to be available
 
 ---
 
-## 🔍 Detailed Explanation
+## Detailed Explanation
 
 ### The FLP Impossibility Result
 
@@ -375,7 +375,7 @@ Entries from previous terms are committed indirectly: once an entry from the cur
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 Here's how consensus fits into a typical distributed system:
 
@@ -479,7 +479,7 @@ Here's how consensus fits into a typical distributed system:
 
 ---
 
-## ⚖️ Tradeoffs
+## Tradeoffs
 
 | Aspect | Tradeoff |
 |--------|----------|
@@ -510,7 +510,7 @@ For low-latency writes, keep consensus within a region. For disaster recovery, r
 
 ---
 
-## 📝 Summary
+## Summary
 
 The consensus problem is how distributed nodes agree on a value despite failures. It's foundational for leader election, distributed locks, and replicated state machines.
 
@@ -528,7 +528,7 @@ Practical systems optimize with batching (amortize consensus overhead), pipelini
 
 ---
 
-## ❓ Questions to Think About
+## Questions to Think About
 
 1. **Why do consensus algorithms need a majority (more than half) rather than any fixed number?**
 

@@ -7,6 +7,7 @@ import rehypeSlug from 'rehype-slug'
 import Image from 'next/image'
 import { CopyButton } from '@/components/docs/CopyButton'
 import CodeTabs from './CodeTabs'
+import { parseTabs } from "@/lib/code-tabs"
 import { CustomSyntaxHighlighter } from './SyntaxHighliger'
 
 interface BlogMarkdownRendererProps {
@@ -52,7 +53,7 @@ export default function BlogMarkdownRenderer({
             // Check for code tabs marker (special processing)
             if (className === 'language-code-tabs') {
               try {
-                const blocks: CodeBlock[] = JSON.parse(String(children))
+                const blocks: CodeBlock[] = parseTabs(String(children))
                 return (
                   <div className="code-tabs-wrapper">
                     <CodeTabs blocks={blocks} />
