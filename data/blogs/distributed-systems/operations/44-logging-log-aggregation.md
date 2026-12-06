@@ -10,7 +10,7 @@ author: "DevSwiftTools"
 readtime: "65"
 ---
 
-# Part 44: Distributed Logging and Log Aggregation - Making Sense of Billions of Log Lines
+# Distributed Logging and Log Aggregation - Making Sense of Billions of Log Lines
 
 ## The Problem
 

@@ -9,7 +9,7 @@ difficulty: "Intermediate"
 readtime: "35"
 ---
 
-# Part 14: Express.js Framework Deep Dive
+# Express.js Framework Deep Dive
 
 Express.js is the most popular Node.js web framework. This guide covers everything from basic setup to advanced patterns, middleware architecture, and production configurations.
 

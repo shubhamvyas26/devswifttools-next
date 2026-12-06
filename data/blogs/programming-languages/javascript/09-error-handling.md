@@ -9,7 +9,7 @@ difficulty: "Intermediate"
 readtime: "22"
 ---
 
-# Part 9: Error Handling
+# Error Handling
 
 ## Writing Robust Code That Handles Failures Gracefully
 

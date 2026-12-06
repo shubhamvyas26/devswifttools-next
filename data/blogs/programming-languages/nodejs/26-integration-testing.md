@@ -9,7 +9,7 @@ difficulty: "Intermediate"
 readtime: "28"
 ---
 
-# Part 26: Integration Testing
+# Integration Testing
 
 Integration testing verifies that different parts of your application work together correctly. This module covers testing APIs, databases, external services, and complete request flows in Node.js applications.
 

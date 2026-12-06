@@ -9,7 +9,7 @@ difficulty: "Beginner"
 readtime: "20"
 ---
 
-# Part 1: What is Node.js
+# What is Node.js
 
 ## Understanding the Runtime That Changed Backend Development
 

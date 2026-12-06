@@ -10,7 +10,7 @@ author: "DevSwiftTools Team"
 readtime: "30"
 ---
 
-# Chapter 5: Go Garbage Collector - How Go Cleans Up After Your Code
+# Go Garbage Collector - How Go Cleans Up After Your Code
 
 ---
 

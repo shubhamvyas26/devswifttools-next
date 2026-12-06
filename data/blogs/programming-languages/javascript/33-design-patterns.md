@@ -9,7 +9,7 @@ difficulty: "Advanced"
 readtime: "35"
 ---
 
-# Part 33: Design Patterns
+# Design Patterns
 
 ## Proven Solutions to Common Problems
 

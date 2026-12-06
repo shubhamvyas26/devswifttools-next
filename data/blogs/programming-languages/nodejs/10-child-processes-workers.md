@@ -9,7 +9,7 @@ difficulty: "Advanced"
 readtime: "30"
 ---
 
-# Part 10: Child Processes and Worker Threads
+# Child Processes and Worker Threads
 
 Node.js provides powerful mechanisms for parallel execution and leveraging multiple CPU cores. This guide covers child processes for external command execution and worker threads for CPU-intensive JavaScript operations.
 

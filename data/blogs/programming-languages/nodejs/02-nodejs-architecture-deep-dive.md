@@ -9,7 +9,7 @@ difficulty: "Intermediate"
 readtime: "25"
 ---
 
-# Part 2: Node.js Architecture Deep Dive
+# Node.js Architecture Deep Dive
 
 ## Understanding the Event Loop, libuv, and Async I/O Internals
 

@@ -9,7 +9,7 @@ difficulty: "Advanced"
 readtime: "30"
 ---
 
-# Part 35: Containerization with Docker for Node.js
+# Containerization with Docker for Node.js
 
 Building, optimizing, and orchestrating containerized Node.js applications.
 

@@ -10,7 +10,7 @@ author: "DevSwiftTools"
 readtime: "50"
 ---
 
-# Part 36: Consistent Hashing - Distributing Data with Minimal Disruption
+# Consistent Hashing - Distributing Data with Minimal Disruption
 
 ---
 

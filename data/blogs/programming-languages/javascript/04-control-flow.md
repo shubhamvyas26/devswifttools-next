@@ -9,7 +9,7 @@ difficulty: "Beginner"
 readtime: "20"
 ---
 
-# Part 4: Control Flow
+# Control Flow
 
 ## Directing Program Execution
 

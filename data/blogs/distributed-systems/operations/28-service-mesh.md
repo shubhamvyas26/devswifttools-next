@@ -10,7 +10,7 @@ author: "DevSwiftTools"
 readtime: "55"
 ---
 
-# Part 28: Service Mesh Architecture - Modern Service Communication
+# Service Mesh Architecture - Modern Service Communication
 
 ## The Problem
 

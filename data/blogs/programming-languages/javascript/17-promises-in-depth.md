@@ -9,7 +9,7 @@ difficulty: "Intermediate"
 readtime: "30"
 ---
 
-# Part 17: Promises In-Depth
+# Promises In-Depth
 
 ## Managing Asynchronous Operations with Promises
 

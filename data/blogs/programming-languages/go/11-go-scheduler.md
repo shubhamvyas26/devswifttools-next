@@ -10,7 +10,7 @@ author: "DevSwiftTools Team"
 readtime: "30"
 ---
 
-# Chapter 11: Go Scheduler - The Engine Behind Your Goroutines
+# Go Scheduler - The Engine Behind Your Goroutines
 
 ---
 

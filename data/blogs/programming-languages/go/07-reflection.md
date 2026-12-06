@@ -10,7 +10,7 @@ author: "DevSwiftTools Team"
 readtime: "30"
 ---
 
-# Chapter 7: Go Reflection - When Your Code Needs to Examine Itself
+# Go Reflection - When Your Code Needs to Examine Itself
 
 ---
 

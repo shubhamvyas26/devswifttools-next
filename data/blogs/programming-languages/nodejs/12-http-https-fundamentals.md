@@ -9,7 +9,7 @@ difficulty: "Intermediate"
 readtime: "28"
 ---
 
-# Part 12: HTTP and HTTPS Fundamentals
+# HTTP and HTTPS Fundamentals
 
 The HTTP module is central to Node.js web development. This guide covers building HTTP servers from scratch, handling requests and responses, implementing HTTPS, and understanding the HTTP protocol at a deep level.
 

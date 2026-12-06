@@ -716,13 +716,3 @@ When payment systems come up in interviews, structure your answer like this:
 7. Timeouts are the hardest failure mode. Always check status; never retry blindly.
 8. Reconciliation is your safety net. Compare your records with banks daily.
 9. Security is multi-layered. Assume every layer can be breached.
-
----
-
-## What's Next?
-
-In **Part 2: Distributed Systems Deep Dive**, we'll explore:
-- Building distributed rate limiters for API protection
-- Notification systems that handle 10M messages/hour
-- Fraud detection pipelines with 100ms budgets
-- Transaction reconciliation across multiple systems

@@ -9,7 +9,7 @@ difficulty: "Intermediate"
 readtime: "28"
 ---
 
-# Part 18: Async/Await Mastery
+# Async/Await Mastery
 
 ## Writing Clean Asynchronous Code
 

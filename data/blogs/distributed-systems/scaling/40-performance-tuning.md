@@ -10,7 +10,7 @@ author: "DevSwiftTools"
 readtime: "55"
 ---
 
-# Part 40: Performance Tuning - Making Distributed Systems Fast
+# Performance Tuning - Making Distributed Systems Fast
 
 *"Performance is not something you add at the end; it's something you lose along the way and must consciously reclaim. Understanding where time goes in a distributed system is the first step toward making that system fast."*
 

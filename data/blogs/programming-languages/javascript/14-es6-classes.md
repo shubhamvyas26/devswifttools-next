@@ -9,7 +9,7 @@ difficulty: "Intermediate"
 readtime: "24"
 ---
 
-# Part 14: ES6 Classes
+# ES6 Classes
 
 ## Modern Object-Oriented JavaScript
 

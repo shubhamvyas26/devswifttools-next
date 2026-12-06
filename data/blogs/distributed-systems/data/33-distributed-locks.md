@@ -10,7 +10,7 @@ author: "DevSwiftTools"
 readtime: "50"
 ---
 
-# Part 33: Distributed Locks - Coordination Across Boundaries
+# Distributed Locks - Coordination Across Boundaries
 
 ---
 

@@ -19,7 +19,7 @@ series: "System Design Mastery"
 part: 3
 ---
 
-# System Design Part 3: Golang Concurrency & Performance
+# Golang Concurrency & Performance
 
 Let me tell you about the incident that made me respect Go's concurrency model—by nearly destroying our production system.
 
@@ -769,16 +769,6 @@ An attacker can determine which keys are cached by measuring response times.
 5. **Defense in depth for security.** Input limits, concurrency caps, and timeout on everything.
 
 The patterns in this guide have survived two years of production traffic at 100K+ requests per second. Apply them systematically, and your Go services will handle whatever scale throws at them.
-
----
-
-## What's Next?
-
-In **Part 4: Database & Storage Patterns**, we'll explore:
-- Connection pooling that actually works
-- Read replicas and consistency tradeoffs
-- Sharding strategies and their hidden costs
-- The real reason your queries are slow
 
 ---
 

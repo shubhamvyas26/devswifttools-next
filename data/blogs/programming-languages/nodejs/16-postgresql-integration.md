@@ -9,7 +9,7 @@ difficulty: "Intermediate"
 readtime: "28"
 ---
 
-# Part 16: PostgreSQL Integration
+# PostgreSQL Integration
 
 PostgreSQL is a powerful, open-source relational database. This guide covers connecting Node.js to PostgreSQL, query building, transactions, connection pooling, and advanced patterns for production applications.
 

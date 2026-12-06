@@ -10,7 +10,7 @@ author: "DevSwiftTools Team"
 readtime: "28"
 ---
 
-# Chapter 12: Go Error Handling - From Basics to Production-Grade Patterns
+# Go Error Handling - From Basics to Production-Grade Patterns
 
 ---
 

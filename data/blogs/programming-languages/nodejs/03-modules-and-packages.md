@@ -9,7 +9,7 @@ difficulty: "Beginner"
 readtime: "22"
 ---
 
-# Part 3: Modules and Package Management
+# Modules and Package Management
 
 ## CommonJS, ES Modules, npm, and the Node.js Module System
 

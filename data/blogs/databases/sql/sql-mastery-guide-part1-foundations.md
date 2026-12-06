@@ -12,7 +12,7 @@ series: "SQL Mastery Guide"
 part: 1
 ---
 
-# SQL Mastery Guide Part 1: Foundations
+# Foundations
 
 ## Introduction: How to Use This Guide
 

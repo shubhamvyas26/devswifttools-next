@@ -16,7 +16,7 @@ This guide covers everything a senior Go developer should know - from the basics
 
 ---
 
-# Part 1: Language Fundamentals
+# Language Fundamentals
 
 ## Chapter 1: The Type System
 

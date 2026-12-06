@@ -9,7 +9,7 @@ difficulty: "Intermediate"
 readtime: "30"
 ---
 
-# Part 21: Authentication Fundamentals
+# Authentication Fundamentals
 
 Authentication is the process of verifying user identity. This module covers essential authentication concepts, patterns, and implementations including session-based auth, JWT tokens, password hashing, and multi-factor authentication.
 

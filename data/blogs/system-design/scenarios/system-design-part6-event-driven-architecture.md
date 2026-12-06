@@ -21,7 +21,7 @@ series: "System Design Mastery"
 part: 6
 ---
 
-# System Design Part 6: Event-Driven Architecture
+# Event-Driven Architecture
 
 The message that broke our monolith arrived at 3:47 AM on a Sunday.
 

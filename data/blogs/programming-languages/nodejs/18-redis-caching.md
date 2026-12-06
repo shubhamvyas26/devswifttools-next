@@ -9,7 +9,7 @@ difficulty: "Intermediate"
 readtime: "28"
 ---
 
-# Part 18: Redis and Caching Strategies
+# Redis and Caching Strategies
 
 Redis is an in-memory data structure store used as a database, cache, message broker, and queue. This guide covers Redis integration with Node.js, caching patterns, pub/sub messaging, and production strategies.
 

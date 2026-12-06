@@ -3,39 +3,31 @@ title: "Caching"
 date: "2026-02-23"
 author: "DevSwiftTools"
 category: "Backend Engineering"
-description: "Deep dive into caching strategies, Redis architecture, cache invalidation, stampede prevention, distributed caching, and real-world scaling patterns."
+description: "Where to cache, the four read and write patterns, invalidation, stampedes, cache attacks, Redis deployment choices and the metrics that tell you a cache is working."
 tags:
   - caching
   - redis
   - system-design
-  - scalability
   - performance
-  - distributed-systems
-  - backend
-  - interview-prep
 difficulty: "Advanced"
-readtime: "30 min"
+readtime: "28 min"
 series: "System Design Mastery"
 part: 5
 ---
 
-# Caching: The Art of Not Doing Work Twice
+# Caching
 
-> *"There are only two hard things in Computer Science: cache invalidation and naming things."* — Phil Karlton
+Phil Karlton's line about cache invalidation being one of the two hard problems in computer science gets quoted so often that people stop hearing it. You start hearing it again the first time support forwards a screenshot of a customer paying yesterday's price.
 
-This quote has been repeated so often it's become a cliché. But here's the thing: most developers don't actually understand *why* cache invalidation is hard until they've been woken up at 3 AM because users are seeing prices from yesterday.
+This post covers where caches sit, how reads and writes flow through them, why invalidation goes wrong, how a cache can take your database down instead of protecting it, how attackers use caches, and how to tell whether yours is doing its job.
 
-Let's fix that.
+## Why the database stops keeping up
 
----
-
-## The Problem: Your Database Can't Keep Up
-
-It's Diwali sale on Flipkart. Traffic has spiked 50x. Every time someone views a product, your system runs this query:
+Take an online sale. Every product page runs this query:
 
 ```sql
-SELECT p.*, c.name as category, s.quantity as stock,
-       AVG(r.rating) as avg_rating, COUNT(r.id) as review_count
+SELECT p.*, c.name AS category, s.quantity AS stock,
+       AVG(r.rating) AS avg_rating, COUNT(r.id) AS review_count
 FROM products p
 JOIN categories c ON p.category_id = c.id
 JOIN stock s ON p.id = s.product_id
@@ -44,1164 +36,510 @@ WHERE p.id = 12345
 GROUP BY p.id;
 ```
 
-This query takes 50 milliseconds. Seems fast, right?
+It takes 50 ms. That sounds fine until you multiply it out:
 
-Here's the math that will ruin your day:
+| Traffic | Requests per second | Database work per second |
+|---|---|---|
+| Normal day | 1,000 | 50 seconds of query time |
+| Sale day | 50,000 | 2,500 seconds of query time |
 
-- **Normal traffic:** 1,000 requests/second × 50ms = your database spends 50 seconds of work per second. Manageable.
-- **Diwali sale:** 50,000 requests/second × 50ms = 2,500 seconds of database work... every second.
+On a normal day, 50 seconds of work a second is spread over a pool of connections and cores and the database copes. On sale day, no database does 2,500 seconds of work in one second. Queries queue, connections run out, pages time out.
 
-Your database can't do 2,500 seconds of work in 1 second. It collapses. Users see errors. Carts are abandoned. Revenue evaporates.
+Almost all of those queries ask the same question about the same few hundred popular products. A cache stores the answer the first time and hands it back for the next 49,999 requests. It costs memory and buys time.
 
-**The solution?** Stop asking the database the same question over and over.
+## How much faster a cache is
 
-That's caching. And done right, it's the difference between a system that handles 1,000 requests/second and one that handles 1,000,000.
+| Where the answer comes from | Typical latency | Compared with in-process memory |
+|---|---|---|
+| In-process memory (L1) | about 1 µs | 1× |
+| Redis on the same network (L2) | about 1 ms | 1,000× slower |
+| Database query | about 50 ms | 50,000× slower |
+| Database under heavy load | 500 ms and up | 500,000× slower |
 
----
+The jump from "cached" to "not cached" is three to five orders of magnitude, which is why a cache with a 95% hit rate changes how the whole system behaves.
 
-## Building a Mental Model: What Is a Cache?
+## Where caching happens
 
-Before diving into strategies and patterns, let's build intuition.
+When a team hears "performance problem", the reflex is to add Redis. But a request passes several places where an answer can be kept, and each one suits different data.
 
-A cache is a fast storage layer that remembers answers to questions you've asked before. Think of it like this:
+A request travels from the browser to a CDN, through the load balancer to an application server (which can hold an in-process cache), on to Redis, and finally to the database. Every hop can cache. The question is what belongs where.
 
-**Without cache:** Every time someone asks "What's the price of iPhone 15?", you walk to the warehouse, find the iPhone section, locate the price tag, write it down, walk back, and tell them "₹79,900."
+### The browser and the CDN
 
-**With cache:** The first time someone asks, you do the warehouse walk. But you also write "iPhone 15 = ₹79,900" on a sticky note on your desk. Next time someone asks, you glance at the sticky note. Done in 2 seconds instead of 2 minutes.
-
-That's the entire philosophy: **trade memory for time**.
-
-### The Numbers That Matter
-
-Here's what those latency numbers actually mean for your system:
-
-![Latency Hierarchy](/diagrams/system-design-part5/01-latency-hierarchy.svg)
-
-| Storage Layer | Latency | Relative Speed |
-|---------------|---------|----------------|
-| L1 Cache (in-process memory) | ~1 microsecond | 1x |
-| L2 Cache (Redis) | ~1 millisecond | 1,000x slower than L1 |
-| Database query | ~50 milliseconds | 50,000x slower than L1 |
-| Database under load | ~500+ milliseconds | 500,000x slower than L1 |
-
-The gap between "cached" and "not cached" isn't a small optimization. It's the difference between a snappy app and one where users rage-quit.
-
----
-
-## Where Should Caching Happen?
-
-This is where many teams go wrong. They hear "performance problem" and immediately think "add Redis." But caching can happen at multiple layers, and each layer solves different problems.
-
-### Mental Model: The Caching Layers
-
-Think of requests flowing through your system like water through pipes:
-
-```
-User → Browser Cache → CDN → Load Balancer → App Server (L1) → Redis (L2) → Database
-```
-
-Each layer can cache. The question is: which layers should cache *what*?
-
-### Layer 1: Browser and CDN
-
-Before a request even hits your servers, caching can happen at the edge.
-
-**Browser caching:** Static assets (images, CSS, JavaScript) are stored on the user's device. Set the right `Cache-Control` headers, and returning users load your site from their own hard drive.
+Static files (images, CSS, JavaScript bundles) can be cached on the user's device:
 
 ```http
 Cache-Control: public, max-age=31536000, immutable
 ```
 
-This header says: "Cache this for 1 year. It will never change."
+This tells the browser to keep the file for a year and never ask again. It works because build tools put a content hash in the filename, so a changed file gets a new URL.
 
-**CDN caching:** Services like Cloudflare or CloudFront store content at servers geographically close to users. A user in Chennai gets your homepage from a Chennai server, not your Mumbai data center.
+A CDN such as Cloudflare or CloudFront keeps copies on servers near users. A visitor in Chennai gets the homepage from a Chennai edge server instead of your Mumbai data centre.
 
-**What to cache here:** Static assets, public pages, API responses that are identical for all users.
+Cache here anything that is identical for every user: static assets, public pages, API responses that don't depend on who is asking. Never cache personalised content here. "Hi Rahul, your cart has 3 items" served from a shared CDN cache would show Rahul's cart to everyone.
 
-**What NOT to cache here:** Personalized content. "Hi Rahul, your cart has 3 items" cannot be served from a CDN because it's different for every user.
+### In-process memory (L1)
 
-### Layer 2: Application Server (In-Process / L1)
+Each application server keeps hot data in its own memory. Reads take a microsecond: no network, no serialisation.
 
-Your application can keep frequently-accessed data in its own memory.
+The catch is that ten servers hold ten separate copies. Update a value through server 1 and servers 2 to 10 keep serving the old one until their copies expire. That makes L1 a good fit for data that changes rarely: configuration, feature flags, currency lists, the top 100 products.
 
-**Speed:** ~1 microsecond. No network hop, no serialization.
+### A shared cache (L2)
 
-**The catch:** If you have 10 servers, you have 10 separate caches. Update data on server 1, and servers 2-10 don't know about it.
+Redis or Memcached runs as its own service, shared by every application server. Reads take about a millisecond because they cross the network, but every server sees the same value. Session data, user profiles, product details and expensive API responses usually live here.
 
-**What to cache here:** Configuration, feature flags, hot reference data that changes rarely.
+### Using both
 
-### Layer 3: Distributed Cache (Redis / L2)
+Most production systems put a small L1 with a short TTL in front of Redis:
 
-A dedicated caching service shared by all application servers.
+![Flowchart: check the in-process cache, then Redis, then the database, filling the faster layers on the way back](/diagrams/system-design-part5/02-multi-level-cache.svg)
 
-**Speed:** ~1 millisecond. Network round-trip required.
+The L1 copy absorbs repeated reads on the same server, and with hot data that cuts Redis traffic by 80 to 90%. Keep the L1 TTL short (seconds to a few minutes) because that TTL is how long servers can disagree with each other.
 
-**The advantage:** All servers see the same cache. Update once, visible everywhere.
+## Four ways to read and write through a cache
 
-**What to cache here:** Session data, user profiles, product details, API responses.
+### Cache-aside
 
-### The Multi-Level Pattern
+The application owns the logic. It checks the cache; on a miss it reads the database, stores the result and returns it. This is the default pattern, and the one you should reach for unless you have a reason not to.
 
-Most production systems use L1 and L2 together:
-
-![Multi-Level Cache](/diagrams/system-design-part5/02-multi-level-cache.svg)
+![Sequence diagram: a miss loads from the database and fills the cache, and the next read is a hit](/diagrams/system-design-part5/22-cache-aside.svg)
 
 ```go
-func (s *ProductService) GetProduct(ctx context.Context, id string) (*Product, error) {
-    // Level 1: Check in-process cache (microseconds)
-    if product, found := s.localCache.Get(id); found {
-        return product, nil
+func (s *Users) Get(ctx context.Context, id string) (*User, error) {
+    key := "user:" + id
+    if u, err := s.cache.Get(ctx, key); err == nil {
+        return u, nil // hit
     }
-
-    // Level 2: Check Redis (milliseconds)
-    product, err := s.redis.Get(ctx, "product:"+id)
-    if err == nil && product != nil {
-        // Populate L1 for next request
-        s.localCache.Set(id, product, 5*time.Minute)
-        return product, nil
-    }
-
-    // Level 3: Database (tens of milliseconds)
-    product, err = s.db.GetProduct(ctx, id)
+    u, err := s.db.FindUser(ctx, id)
     if err != nil {
         return nil, err
     }
-
-    // Populate both caches
-    s.localCache.Set(id, product, 5*time.Minute)
-    s.redis.Set(ctx, "product:"+id, product, 1*time.Hour)
-
-    return product, nil
+    s.cache.Set(ctx, key, u, time.Hour) // a failed cache write is not a failed request
+    return u, nil
 }
 ```
 
-**Why two levels?**
+```java
+public User get(String id) {
+    String key = "user:" + id;
+    User cached = cache.get(key);
+    if (cached != null) return cached; // hit
 
-L1 (in-process) is blindingly fast but isolated per server. Good for absorbing repeated requests within a single server.
+    User user = db.findUser(id);
+    cache.set(key, user, Duration.ofHours(1));
+    return user;
+}
+```
 
-L2 (Redis) is slower but shared. Good for ensuring all servers see consistent data.
+```python
+def get_user(user_id: str) -> User:
+    key = f"user:{user_id}"
+    cached = cache.get(key)
+    if cached is not None:
+        return cached  # hit
 
-L1 with a short TTL (5 minutes) acts as a buffer in front of L2. This reduces Redis load by 80-90% for hot data.
+    user = db.find_user(user_id)
+    cache.set(key, user, ttl=3600)
+    return user
+```
 
----
+```javascript
+async function getUser(id) {
+  const key = `user:${id}`;
+  const cached = await cache.get(key);
+  if (cached !== null) return cached; // hit
 
-## The Four Caching Patterns
+  const user = await db.findUser(id);
+  await cache.set(key, user, { ttlSeconds: 3600 });
+  return user;
+}
+```
 
-Now let's get precise. There are four fundamental patterns for how applications interact with caches.
+Only data someone actually asked for gets cached, and if Redis goes down the code still works, just slower. The costs: the first read of every key is slow, and nothing stops the cache and database from drifting apart. The rest of this post deals with that.
 
-### Pattern 1: Cache-Aside (Lazy Loading)
+### Read-through
 
-The application manages the cache explicitly. This is the most common pattern.
+The cache library does the loading. You configure it once with a loader function, and application code just calls `cache.Get(key)`; on a miss, the library calls the loader, stores the result and returns it. Caffeine in Java and many Redis client wrappers work this way.
 
-**How it works:**
-1. Application checks cache
-2. On miss: query database, write to cache, return result
-3. On hit: return cached result
+Business code gets shorter and the caching rules live in one place. The trade-off is that the cache becomes infrastructure everything depends on, and it's harder to treat one query differently from the rest.
 
-![Multi-Level Cache](/diagrams/system-design-part5/02-multi-level-cache.svg)
+### Write-through
+
+Every write updates the database and the cache before the caller gets a response, so a read straight after a write sees the new value.
+
+![Sequence diagram: the service writes the database, then the cache, then confirms to the client](/diagrams/system-design-part5/07-write-through.svg)
+
+Writes get slower because they do two things, and the cache fills up with values nobody may read. Use it where reading your own write matters: profile settings, permissions, anything a user changes and then immediately looks at.
+
+### Write-behind
+
+Writes go to the cache only and return at once. A background job flushes them to the database in batches.
+
+![Sequence diagram: writes land in the cache and are flushed to the database later in one batch](/diagrams/system-design-part5/08-write-behind.svg)
+
+This suits counters. A thousand page-view increments become one `UPDATE ... SET views = views + 1000` a minute later. The price is real: if the cache node dies before a flush, those writes are gone. Use it only for data you can afford to lose, such as view counts, rough analytics and rate counters, and never for money.
+
+## Invalidation
+
+You cached a product at ₹999. The pricing team changes it to ₹899 in the database. Until the cache learns about it, every request gets the old price.
+
+![Sequence diagram: the database changes, a user reads the stale price from the cache, then the invalidation arrives](/diagrams/system-design-part5/23-invalidation-race.svg)
+
+The gap between the database write and the cache catching up might be a millisecond or ten minutes, depending on the strategy. No strategy closes it completely. Each one picks a different balance of staleness, complexity and load.
+
+### Expire after a fixed time (TTL)
+
+Every entry carries a time-to-live, and once it passes the next read goes to the database.
+
+![Sequence diagram: a read within the TTL is served from cache; after expiry the read goes to the database and resets the TTL](/diagrams/system-design-part5/05-ttl-strategy.svg)
+
+The TTL is the worst-case staleness, and choosing it is a direct trade:
+
+| | Short TTL (1 minute) | Long TTL (1 hour) |
+|---|---|---|
+| Worst-case staleness | 1 minute | 1 hour |
+| Typical hit rate | 60–70% | 95% and up |
+| Database load | Higher | Lower |
+
+Give each kind of data its own TTL. Product descriptions can live for ten minutes, user settings for an hour, feature flags for five minutes. One TTL for everything is always wrong for something.
+
+### Invalidate on change
+
+When data changes, publish an event, and listeners delete the affected keys.
+
+![Flowchart: a price write reaches the database, change data capture publishes it to Kafka, and invalidators on each server clear Redis and the in-process copy](/diagrams/system-design-part5/06-event-based.svg)
+
+Staleness drops to however long the event takes to arrive, usually milliseconds. You pay for it with a message bus, consumers to run, and a new failure mode: a lost or delayed event leaves a stale entry in place until its TTL expires. That's why event-based invalidation still keeps a TTL as a backstop.
+
+Capturing changes from the database's own log (change data capture, with a tool like Debezium) is safer than publishing from application code. A code path that writes the database but forgets to publish will happen eventually; the database log never forgets.
+
+Remember the keys derived from the one you changed. A price change invalidates `product:123`, but also the category listing that shows it, the search result page and any "deals under ₹1,000" list. Missing a derived key is the most common invalidation bug.
+
+### Change the key instead of deleting it
+
+Put a version number in the key: `product:123:v7`. When the product changes, bump the version in the database to 8. Readers build the key from the current version, so they never find the old entry; it just sits there until its TTL removes it.
+
+There's no delete to lose and no race between delete and reload, because a reader sees version 7 or version 8, never half of each. The price is memory spent on orphaned entries and one extra lookup to fetch the current version. Many teams keep that version in L1 so the lookup is nearly free.
+
+## Cache stampede
+
+Your most popular product has ten thousand people looking at it, and its cache entry expires.
+
+![Sequence diagram: thousands of requests miss the cache at the same moment and all send the same query to the database](/diagrams/system-design-part5/10-stampede-problem.svg)
+
+Every request misses at the same instant, and every one runs the same query. The cache was meant to protect the database, and the moment it expires the database takes a bigger spike than it would without any cache. This is a cache stampede, also called a thundering herd. There are three standard defences, and they combine well.
+
+### Let one request do the work
+
+Concurrent misses for the same key share a single load: the first caller runs the query, and the rest wait for its result.
+
+![Sequence diagram: three requests ask for the same key, one query runs, and all three receive the result](/diagrams/system-design-part5/11-singleflight.svg)
+
+Go ships this as `golang.org/x/sync/singleflight`. In other languages you keep a map from key to the in-flight load and hand latecomers the same future or promise.
 
 ```go
-func GetUser(ctx context.Context, userID string) (*User, error) {
-    // Try cache
-    cached, err := cache.Get(ctx, "user:"+userID)
-    if err == nil && cached != nil {
-        return cached, nil
-    }
-
-    // Cache miss - go to database
-    user, err := db.GetUser(ctx, userID)
-    if err != nil {
-        return nil, err
-    }
-
-    // Populate cache for next time
-    cache.Set(ctx, "user:"+userID, user, 1*time.Hour)
-    return user, nil
-}
-```
-
-**Pros:**
-- Simple to understand
-- Only caches data that's actually requested
-- Application has full control
-
-**Cons:**
-- First request for any item is always slow
-- Cache and database can become inconsistent
-
-**When to use:** This is your default. Use it unless you have a specific reason not to.
-
-### Pattern 2: Read-Through
-
-The cache itself handles database lookups. Your application only talks to the cache.
-
-**How it works:**
-1. Application requests data from cache
-2. On miss: cache queries database, stores result, returns it
-3. On hit: cache returns result
-
-```go
-// Your application code is simpler:
-func GetUser(ctx context.Context, userID string) (*User, error) {
-    return cache.Get(ctx, "user:"+userID)  // Cache handles the miss
-}
-
-// But you configure the cache with a loader function:
-cache := NewReadThroughCache(Config{
-    Loader: func(ctx context.Context, key string) (interface{}, error) {
-        return db.GetUser(ctx, key)
-    },
-    TTL: 1 * time.Hour,
-})
-```
-
-**Pros:**
-- Cleaner application code
-- Caching logic centralized in one place
-
-**Cons:**
-- Cache becomes critical infrastructure
-- Less flexibility per-query
-
-**When to use:** When you want caching abstracted away from business logic.
-
-### Pattern 3: Write-Through
-
-Every write goes to cache first, then cache writes to database synchronously.
-
-![Write-Through](/diagrams/system-design-part5/07-write-through.svg)
-
-```go
-func UpdateUser(ctx context.Context, user *User) error {
-    // Write to cache
-    if err := cache.Set(ctx, "user:"+user.ID, user); err != nil {
-        return err
-    }
-
-    // Cache writes to database (synchronous)
-    if err := cache.WriteThrough(ctx, "user:"+user.ID, user); err != nil {
-        cache.Delete(ctx, "user:"+user.ID)  // Rollback cache
-        return err
-    }
-
-    return nil
-}
-```
-
-**Pros:**
-- Cache and database always consistent
-- Reads immediately see writes
-
-**Cons:**
-- Writes are slower (two operations)
-- Cache stores data that might never be read
-
-**When to use:** When consistency matters more than write latency. User profiles, settings, permissions.
-
-### Pattern 4: Write-Behind (Write-Back)
-
-Writes go to cache immediately. Database is updated asynchronously later.
-
-![Write-Behind](/diagrams/system-design-part5/08-write-behind.svg)
-
-```go
-func IncrementPageView(ctx context.Context, pageID string) error {
-    // Write to cache only - returns instantly
-    return cache.Increment(ctx, "views:"+pageID)
-}
-
-// Background process flushes to database:
-func (f *Flusher) Run() {
-    ticker := time.NewTicker(1 * time.Minute)
-    for range ticker.C {
-        counts := cache.GetAllViewCounts()
-        for pageID, count := range counts {
-            db.IncrementViews(pageID, count)
-            cache.ResetViewCount(pageID)
-        }
-    }
-}
-```
-
-**Pros:**
-- Writes are extremely fast
-- Batching reduces database load (1000 increments → 1 database write)
-
-**Cons:**
-- Data loss if cache crashes before flush
-- Database is eventually consistent
-
-**When to use:** Analytics, counters, metrics. Anywhere you can tolerate data loss and eventual consistency.
-
----
-
-## Cache Invalidation: The Actually Hard Part
-
-Now we arrive at the hard problem. You've cached a product's price as ₹999. The pricing team changes it to ₹899 in the database.
-
-What happens to your cache?
-
-### The Fundamental Problem
-
-Here's why this is hard. Consider this timeline:
-
-```
-Time 0ms: Cache has product price = ₹999
-Time 1ms: Database updated to price = ₹899
-Time 2ms: User A requests product → Gets ₹999 from cache (WRONG!)
-Time 3ms: Cache invalidation message sent
-Time 4ms: Cache receives invalidation, deletes entry
-Time 5ms: User B requests product → Cache miss → Gets ₹899 from DB (correct)
-```
-
-Between times 1ms and 4ms, your cache is lying to users. This window might be milliseconds or minutes, depending on your invalidation strategy.
-
-**There is no perfect solution.** Every strategy trades off consistency, latency, and complexity.
-
-### Strategy 1: TTL-Based Expiration
-
-The simplest approach: every cache entry expires after a fixed time.
-
-![TTL Strategy](/diagrams/system-design-part5/05-ttl-strategy.svg)
-
-```go
-cache.Set(ctx, "product:123", product, 10*time.Minute)
-```
-
-After 10 minutes, the entry disappears. Next request fetches fresh data from database.
-
-**The tradeoff table:**
-
-| Short TTL (1 minute) | Long TTL (1 hour) |
-|---------------------|-------------------|
-| Max staleness: 1 minute | Max staleness: 1 hour |
-| Cache hit rate: ~60-70% | Cache hit rate: ~95%+ |
-| Database load: Higher | Database load: Lower |
-
-**When to use:** When you can tolerate bounded staleness. Product descriptions (10 min TTL), user settings (1 hour TTL), feature flags (5 min TTL).
-
-**Pro tip:** Different data types deserve different TTLs. Don't use one TTL for everything.
-
-### Strategy 2: Event-Based Invalidation
-
-When data changes, publish an event. Cache listeners delete the stale entries.
-
-![Event-Based Invalidation](/diagrams/system-design-part5/06-event-based.svg)
-
-```go
-// Product service publishes event on update
-func (s *ProductService) UpdatePrice(ctx context.Context, id string, price int) error {
-    if err := s.db.UpdatePrice(ctx, id, price); err != nil {
-        return err
-    }
-
-    // Publish invalidation event
-    s.eventBus.Publish(ctx, Event{
-        Type:      "product.updated",
-        ProductID: id,
-    })
-    return nil
-}
-
-// Cache invalidator subscribes to events
-func (i *Invalidator) Handle(event Event) {
-    switch event.Type {
-    case "product.updated":
-        i.cache.Delete("product:" + event.ProductID)
-        // Also invalidate related caches
-        i.cache.Delete("category:" + event.CategoryID + ":products")
-    }
-}
-```
-
-**Pros:**
-- Near real-time invalidation
-- Works across distributed systems
-
-**Cons:**
-- Requires message queue infrastructure (Kafka, RabbitMQ)
-- Events can be delayed or lost
-- More moving parts
-
-**When to use:** When staleness is unacceptable. Prices, inventory levels, user permissions.
-
-### Strategy 3: Version-Based Keys
-
-Instead of invalidating, use a new key.
-
-```go
-// Store version in database
-func (s *ProductService) GetProduct(ctx context.Context, id string) (*Product, error) {
-    version := s.db.GetProductVersion(id)  // e.g., returns 7
-    cacheKey := fmt.Sprintf("product:%s:v%d", id, version)
-
-    if product, found := cache.Get(ctx, cacheKey); found {
-        return product, nil
-    }
-
-    product, _ := s.db.GetProduct(ctx, id)
-    cache.Set(ctx, cacheKey, product, 24*time.Hour)
-    return product, nil
-}
-
-// On update, just increment version in database
-// Old cache entries become orphans and expire naturally
-```
-
-**Pros:**
-- No explicit invalidation needed
-- Atomic updates (new version or old, never partial)
-
-**Cons:**
-- Orphaned entries waste memory until TTL expires
-- Requires version tracking infrastructure
-
-**When to use:** When you need atomic cache updates without race conditions.
-
----
-
-## Cache Stampede: When Caching Makes Things Worse
-
-Here's a scenario that catches many teams by surprise.
-
-Your most popular product has 10,000 users viewing it right now. The cache entry expires.
-
-What happens next?
-
-```
-Time 0ms: Cache entry expires
-Time 1ms: Request 1 → Cache miss → Query database
-Time 1ms: Request 2 → Cache miss → Query database
-Time 1ms: Request 3 → Cache miss → Query database
-...
-Time 1ms: Request 10,000 → Cache miss → Query database
-```
-
-Your database receives 10,000 identical queries in the same millisecond. It collapses.
-
-**This is called a cache stampede** (or thundering herd). The irony: caching was supposed to protect your database, but the cache expiration caused a worse spike than no caching at all.
-
-![Stampede Problem](/diagrams/system-design-part5/10-stampede-problem.svg)
-
-### Solution 1: Single-Flight (Request Coalescing)
-
-Only one request actually queries the database. Others wait for the result.
-
-![Singleflight Solution](/diagrams/system-design-part5/11-singleflight.svg)
-
-```go
-import "golang.org/x/sync/singleflight"
-
 var group singleflight.Group
 
-func GetProduct(ctx context.Context, id string) (*Product, error) {
-    // Check cache
-    if product, _ := cache.Get(ctx, id); product != nil {
-        return product, nil
+func (s *Products) Get(ctx context.Context, id string) (*Product, error) {
+    if p, err := s.cache.Get(ctx, id); err == nil {
+        return p, nil
     }
-
-    // singleflight: only ONE goroutine fetches, others wait
-    result, err, _ := group.Do(id, func() (interface{}, error) {
-        // Double-check cache (another request might have populated it)
-        if product, _ := cache.Get(ctx, id); product != nil {
-            return product, nil
+    v, err, _ := group.Do(id, func() (any, error) {
+        p, err := s.db.FindProduct(ctx, id)
+        if err == nil {
+            s.cache.Set(ctx, id, p, time.Hour)
         }
-
-        // Fetch from database
-        product, err := db.GetProduct(ctx, id)
-        if err != nil {
-            return nil, err
-        }
-
-        // Populate cache
-        cache.Set(ctx, "product:"+id, product, 1*time.Hour)
-        return product, nil
+        return p, err
     })
-
     if err != nil {
         return nil, err
     }
-    return result.(*Product), nil
+    return v.(*Product), nil
 }
 ```
 
-**How it works:** The `singleflight` package ensures that for any given key, only one function execution happens at a time. All other callers wait and receive the same result.
+```java
+private final ConcurrentHashMap<String, CompletableFuture<Product>> inFlight = new ConcurrentHashMap<>();
 
-**10,000 requests → 1 database query.** The other 9,999 requests share the result.
+public Product get(String id) {
+    Product cached = cache.get(id);
+    if (cached != null) return cached;
 
-### Solution 2: Probabilistic Early Refresh
+    CompletableFuture<Product> load = inFlight.computeIfAbsent(id, k ->
+        CompletableFuture.supplyAsync(() -> {
+            Product p = db.findProduct(k);
+            cache.set(k, p, Duration.ofHours(1));
+            return p;
+        }).whenComplete((p, e) -> inFlight.remove(k)));
+    return load.join();
+}
+```
 
-Don't wait for expiration. Refresh proactively.
+```python
+in_flight: dict[str, asyncio.Task] = {}
 
-![Probabilistic Refresh](/diagrams/system-design-part5/12-probabilistic-refresh.svg)
+async def get_product(product_id: str) -> Product:
+    if (cached := await cache.get(product_id)) is not None:
+        return cached
+
+    if product_id not in in_flight:
+        async def load():
+            try:
+                product = await db.find_product(product_id)
+                await cache.set(product_id, product, ttl=3600)
+                return product
+            finally:
+                in_flight.pop(product_id, None)
+        in_flight[product_id] = asyncio.create_task(load())
+    return await in_flight[product_id]
+```
+
+```javascript
+const inFlight = new Map();
+
+async function getProduct(id) {
+  const cached = await cache.get(id);
+  if (cached !== null) return cached;
+
+  if (!inFlight.has(id)) {
+    const load = db.findProduct(id)
+      .then(async (product) => { await cache.set(id, product, { ttlSeconds: 3600 }); return product; })
+      .finally(() => inFlight.delete(id));
+    inFlight.set(id, load);
+  }
+  return inFlight.get(id);
+}
+```
+
+Ten thousand requests become one query per server. Across 20 servers that's 20 queries, which any database can handle. If even that's too many, a short Redis lock (`SET key:lock 1 NX PX 5000`) makes it one query across the whole fleet, with the others briefly serving stale data or retrying.
+
+### Refresh before it expires
+
+Don't wait for the entry to expire. When a read finds an entry in the last stretch of its life, it occasionally starts a background refresh.
+
+![Flowchart: if little time remains on the entry, a small random share of reads trigger a background refresh; every read returns the cached value](/diagrams/system-design-part5/12-probabilistic-refresh.svg)
+
+With a one-hour TTL, refreshing in the last six minutes with a 10% chance per read means a hot key gets refreshed long before it expires, while a cold key, read rarely, just expires normally. Paired with single-flight, only one of those refreshes actually hits the database.
+
+### Serve stale data while refreshing
+
+Keep the old value past its expiry. A read that finds an expired entry returns it at once and starts a refresh in the background.
+
+![Sequence diagram: the client gets the stale value immediately while a background job reloads the fresh one](/diagrams/system-design-part5/13-stale-while-revalidate.svg)
+
+For most screens, a price from thirty seconds ago shown instantly beats the current price after a spinner. HTTP has the same idea built in: `Cache-Control: max-age=60, stale-while-revalidate=300` lets a CDN do exactly this for you.
+
+## How attackers use a cache
+
+A cache is part of your attack surface. Each attack below has an accidental twin that causes the same outage with no attacker involved.
+
+| Attack | What happens | Main defence |
+|---|---|---|
+| Penetration | Requests for keys that don't exist skip the cache every time | Cache "not found" results; a Bloom filter in front |
+| Avalanche | Many keys expire together and the database takes the whole load | Random jitter on TTLs; a circuit breaker on the database |
+| Poisoning | A bad response is cached and served to everyone | Validate keys; keep request headers out of cached responses |
+| Hot key | One key gets more traffic than one Redis node can serve | Rate limits; copy hot keys into L1 |
+| Data exposure | Someone reaches Redis and reads everything in it | Private network, authentication, TLS, no secrets in the cache |
+
+### Penetration
+
+An attacker requests `/user/99999999999` a hundred thousand times a second. The user doesn't exist, so nothing gets cached, so every request reaches the database. Your miss path becomes the weapon.
+
+The fix is to cache the absence too. Store a "not found" marker under the key with a short TTL (a few minutes), and the second request for a missing user never reaches the database. Keep the TTL short so a user who signs up a minute later isn't stuck as "not found".
+
+For key spaces you know in advance, put a Bloom filter in front. It answers "definitely not present" or "maybe present" from a small bit array: about 1.2 GB covers a billion IDs at a 1% false-positive rate. Requests for IDs that were never issued are rejected without touching the cache or the database.
+
+### Avalanche
+
+You bulk-load a million products at midnight, all with a one-hour TTL. At 1 a.m. they all expire together and the database receives a million queries. The usual cause is a deploy or warm-up script; an attacker who learns your TTLs can trigger the same thing on purpose.
+
+Never give a batch of keys the same TTL. Add random jitter so the expiries spread out:
 
 ```go
-func GetProduct(ctx context.Context, id string) (*Product, error) {
-    product, expiry := cache.GetWithExpiry(ctx, id)
-    if product == nil {
-        return fetchAndCache(ctx, id)
-    }
-
-    // If less than 10% of TTL remaining...
-    timeLeft := time.Until(expiry)
-    totalTTL := 1 * time.Hour
-    if timeLeft < totalTTL/10 {
-        // Small random chance to refresh in background
-        if rand.Float64() < 0.1 {
-            go fetchAndCache(ctx, id)
-        }
-    }
-
-    return product, nil  // Always return cached value immediately
+func jitter(base time.Duration) time.Duration {
+    return base + time.Duration((rand.Float64()*0.4-0.2)*float64(base)) // ±20%
 }
 ```
 
-**The math:** With 1000 requests/minute and 10% refresh probability in the last 6 minutes of a 1-hour TTL, you get ~100 refresh attempts. Combined with singleflight, exactly one succeeds. Cache refreshes before expiration.
-
-### Solution 3: Stale-While-Revalidate
-
-Serve stale data immediately, refresh in background.
-
-![Stale-While-Revalidate](/diagrams/system-design-part5/13-stale-while-revalidate.svg)
-
-```go
-func GetProduct(ctx context.Context, id string) (*Product, error) {
-    product, isStale := cache.GetWithStaleness(ctx, id)
-
-    if product != nil {
-        if isStale {
-            go refreshInBackground(ctx, id)
-        }
-        return product, nil  // Return immediately, even if stale
-    }
-
-    // True miss - must wait
-    return fetchAndCache(ctx, id)
+```java
+static Duration jitter(Duration base) {
+    double factor = 0.8 + ThreadLocalRandom.current().nextDouble() * 0.4; // ±20%
+    return Duration.ofMillis((long) (base.toMillis() * factor));
 }
 ```
 
-**The insight:** Users prefer slightly stale data instantly over fresh data after a loading spinner. A price from 30 seconds ago is better than waiting 500ms for the current price.
-
----
-
-## Cache Security: Attacks You Need to Know
-
-Your cache isn't just a performance layer—it's an attack surface. Let's talk about how hackers exploit caches and how to defend against them.
-
-![Cache Attack Vectors](/diagrams/system-design-part5/21-cache-attacks.svg)
-
-### Attack 1: Cache Penetration
-
-**The attack:** An attacker requests data that doesn't exist—repeatedly.
-
-```
-Attacker requests: GET /user/99999999999
-→ Cache miss (user doesn't exist)
-→ Database query: SELECT * FROM users WHERE id = 99999999999
-→ Returns null
-→ Nothing cached (we don't cache nulls)
-→ Repeat 100,000 times per second
+```python
+def jitter(base_seconds: int) -> int:
+    return int(base_seconds * random.uniform(0.8, 1.2))  # ±20%
 ```
 
-Every request bypasses the cache and hits the database. The attacker is using your cache miss path as a weapon.
-
-**Why it works:** Most systems only cache positive results. "User not found" isn't cached, so every request for a non-existent user goes to the database.
-
-**The defense: Cache negative results**
-
-```go
-func GetUser(ctx context.Context, id string) (*User, error) {
-    // Check cache
-    cached, err := cache.Get(ctx, "user:"+id)
-    if err == nil {
-        if cached == nil {
-            // Cached "not found" - return immediately
-            return nil, ErrUserNotFound
-        }
-        return cached, nil
-    }
-
-    // Query database
-    user, err := db.GetUser(ctx, id)
-    if err == sql.ErrNoRows {
-        // Cache the "not found" with short TTL
-        cache.Set(ctx, "user:"+id, nil, 5*time.Minute)
-        return nil, ErrUserNotFound
-    }
-
-    cache.Set(ctx, "user:"+id, user, 1*time.Hour)
-    return user, nil
-}
+```javascript
+const jitter = (baseSeconds) => Math.round(baseSeconds * (0.8 + Math.random() * 0.4)); // ±20%
 ```
 
-**Additional defense: Bloom filters**
+A one-hour TTL now expires anywhere between 48 and 72 minutes, spreading the reloads over 24 minutes instead of one second.
 
-A Bloom filter is a space-efficient data structure that can tell you "definitely not in set" or "maybe in set."
+As a second line, put a circuit breaker in front of the database. When errors and latency pass a threshold, it stops sending queries for a while and the service returns stale data or a degraded response instead of piling more load onto a struggling database.
 
-```go
-var userBloomFilter *bloom.Filter  // Populated at startup with all user IDs
+### Poisoning
 
-func GetUser(ctx context.Context, id string) (*User, error) {
-    // Fast check: could this user possibly exist?
-    if !userBloomFilter.MightContain(id) {
-        return nil, ErrUserNotFound  // Definitely doesn't exist
-    }
+The attacker gets a harmful response into the cache, and the cache faithfully serves it to everyone. The classic web version abuses headers the cache ignores but the application uses:
 
-    // Proceed with normal cache/database lookup
-    // ...
-}
+```http
+GET /product/123 HTTP/1.1
+Host: shop.example.com
+X-Forwarded-Host: evil.example
 ```
 
-Bloom filters use minimal memory (~1GB for 1 billion entries with 1% false positive rate) and O(1) lookups.
+If the page builds links from `X-Forwarded-Host` and a CDN caches it under `/product/123`, every visitor gets links pointing to the attacker's site. Researchers found this class of bug in several major CDNs in 2018–2020.
 
-### Attack 2: Cache Avalanche
+Defences:
 
-**The attack:** Many cache entries expire at the same time, causing massive database load.
+- Build cache keys only from validated values. If a product ID must be numeric, check that it is before it goes anywhere near a key.
+- Make sure every request header that changes the response is either part of the cache key (through `Vary`) or ignored by the application.
+- For high-value data in a shared cache, store it with an HMAC signature and check the signature on read. A mismatch means tampering: delete the entry and raise an alert.
 
-This can happen accidentally (bulk data load with same TTL) or intentionally (attacker learns your TTL pattern).
+### Hot keys
 
-```
-Time 00:00:00 - Bulk load 1 million products with TTL = 1 hour
-Time 01:00:00 - All 1 million entries expire simultaneously
-Time 01:00:01 - Database receives 1 million queries
-Time 01:00:02 - Database is dead
-```
+One Redis node handles roughly 100,000 operations per second, and every request for a given key goes to the same node. Point a botnet (or a celebrity's tweet) at `/api/trending` and that node's CPU hits 100%, slowing every other key on it.
 
-**The defense: Jittered TTLs**
+Rate-limit the endpoint per client. Then detect keys read more than, say, a thousand times a minute and copy them into each server's L1 for a few seconds. Load spreads across the whole application fleet instead of landing on one Redis node. Some teams also store a few copies of the hottest keys (`trending:0` to `trending:7`) and pick one at random on read.
 
-Never use exact TTLs. Add randomness.
+### Data exposure
 
-```go
-func setWithJitter(ctx context.Context, key string, value interface{}, baseTTL time.Duration) {
-    // Add ±20% jitter to TTL
-    jitter := time.Duration(rand.Float64()*0.4-0.2) * baseTTL
-    actualTTL := baseTTL + jitter
+Redis exposed to the internet with no password is still common enough that scanners look for it all day. Anyone who connects can run `KEYS *` and read every session token you cached.
 
-    cache.Set(ctx, key, value, actualTTL)
-}
+Bind Redis to the private network only and require authentication:
 
-// Instead of all expiring at exactly 1 hour:
-// - Some expire at 48 minutes
-// - Some expire at 72 minutes
-// - Expirations spread over 24-minute window
-```
-
-**Additional defense: Circuit breaker for database**
-
-```go
-var dbCircuitBreaker = gobreaker.NewCircuitBreaker(gobreaker.Settings{
-    MaxRequests: 100,
-    Interval:    10 * time.Second,
-    Timeout:     30 * time.Second,
-})
-
-func GetFromDB(ctx context.Context, id string) (*Product, error) {
-    result, err := dbCircuitBreaker.Execute(func() (interface{}, error) {
-        return db.GetProduct(ctx, id)
-    })
-
-    if err == gobreaker.ErrOpenState {
-        // Circuit is open - database is overwhelmed
-        // Return stale cache or graceful error
-        return nil, ErrServiceDegraded
-    }
-
-    return result.(*Product), err
-}
-```
-
-### Attack 3: Cache Poisoning
-
-**The attack:** Attacker injects malicious data into your cache.
-
-This can happen through:
-- Exploiting application bugs to write arbitrary cache keys
-- Man-in-the-middle attacks on cache traffic
-- Exploiting deserialization vulnerabilities
-
-**Real example:** In 2020, researchers found cache poisoning vulnerabilities in major CDNs. By manipulating HTTP headers, attackers could cache malicious responses that would be served to other users.
-
-```
-Attacker sends: GET /product/123
-  Headers: X-Forwarded-Host: evil.com
-
-If server reflects this header in cached response:
-  All users requesting /product/123 get response pointing to evil.com
-```
-
-**The defenses:**
-
-**1. Never trust user input in cache keys**
-
-```go
-// ❌ DANGEROUS: User controls cache key
-func GetProduct(ctx context.Context, userInput string) (*Product, error) {
-    cacheKey := "product:" + userInput  // What if userInput = "../admin/secrets"?
-    // ...
-}
-
-// ✅ SAFE: Validate and sanitize
-func GetProduct(ctx context.Context, productID string) (*Product, error) {
-    // Validate: must be numeric
-    if !isValidProductID(productID) {
-        return nil, ErrInvalidInput
-    }
-    cacheKey := fmt.Sprintf("product:%s", productID)
-    // ...
-}
-
-func isValidProductID(id string) bool {
-    _, err := strconv.ParseInt(id, 10, 64)
-    return err == nil && len(id) < 20
-}
-```
-
-**2. Sign cached data**
-
-For high-security scenarios, sign data before caching and verify on read.
-
-```go
-func SetSecure(ctx context.Context, key string, value interface{}) error {
-    data, _ := json.Marshal(value)
-    signature := hmac.Sum256(data, secretKey)
-
-    envelope := CacheEnvelope{
-        Data:      data,
-        Signature: signature,
-        Timestamp: time.Now().Unix(),
-    }
-
-    return cache.Set(ctx, key, envelope, ttl)
-}
-
-func GetSecure(ctx context.Context, key string) (interface{}, error) {
-    envelope, err := cache.Get(ctx, key)
-    if err != nil {
-        return nil, err
-    }
-
-    // Verify signature
-    expectedSig := hmac.Sum256(envelope.Data, secretKey)
-    if !hmac.Equal(envelope.Signature, expectedSig) {
-        // Cache was tampered with!
-        cache.Delete(ctx, key)
-        metrics.CacheTamperDetected.Inc()
-        return nil, ErrCacheCorrupted
-    }
-
-    var value interface{}
-    json.Unmarshal(envelope.Data, &value)
-    return value, nil
-}
-```
-
-**3. Encrypt sensitive data**
-
-```go
-func SetEncrypted(ctx context.Context, key string, value interface{}) error {
-    plaintext, _ := json.Marshal(value)
-
-    // AES-256-GCM encryption
-    ciphertext, err := encrypt(plaintext, encryptionKey)
-    if err != nil {
-        return err
-    }
-
-    return cache.Set(ctx, key, ciphertext, ttl)
-}
-```
-
-### Attack 4: Hot Key DDoS
-
-**The attack:** Attacker identifies your hottest cache key and hammers it.
-
-Even Redis has limits (~100K ops/sec per key on a single node). A coordinated botnet can exceed this.
-
-```
-Attacker discovers: /api/trending is your hottest endpoint
-Attacker sends: 500,000 requests/second to /api/trending
-Result: Redis CPU maxes out, all other cache operations slow down
-```
-
-**The defenses:**
-
-**1. Rate limiting per key**
-
-```go
-func GetTrending(ctx context.Context) (*TrendingData, error) {
-    clientIP := getClientIP(ctx)
-
-    // Rate limit: max 10 requests per second per IP for this endpoint
-    if !rateLimiter.Allow("trending:"+clientIP, 10, time.Second) {
-        return nil, ErrRateLimited
-    }
-
-    return cache.Get(ctx, "trending")
-}
-```
-
-**2. Local caching for ultra-hot keys**
-
-Hot keys should be served from in-process memory, not Redis.
-
-```go
-var hotKeyCache = lru.New(1000)  // In-process LRU cache
-var hotKeyMutex sync.RWMutex
-
-func Get(ctx context.Context, key string) (interface{}, error) {
-    // Check if this is a known hot key
-    if isHotKey(key) {
-        hotKeyMutex.RLock()
-        if val, found := hotKeyCache.Get(key); found {
-            hotKeyMutex.RUnlock()
-            return val, nil
-        }
-        hotKeyMutex.RUnlock()
-    }
-
-    // Normal Redis path
-    val, err := redis.Get(ctx, key)
-    if err != nil {
-        return nil, err
-    }
-
-    // Promote to hot key cache if accessed frequently
-    if accessCounter.Increment(key) > 1000 {  // >1000 accesses per minute
-        hotKeyMutex.Lock()
-        hotKeyCache.Set(key, val)
-        hotKeyMutex.Unlock()
-    }
-
-    return val, nil
-}
-```
-
-### Attack 5: Sensitive Data Exposure
-
-**The attack:** Attacker gains access to your Redis instance and dumps all cached data.
-
-This happens more often than you'd think:
-- Redis exposed to internet without authentication (shockingly common)
-- Weak passwords
-- Network segmentation failures
-
-**The defenses:**
-
-**1. Never expose Redis to the internet**
-
-```
-# Redis should ONLY listen on internal network
-bind 10.0.0.0/8
+```text
+bind 10.0.1.15
 protected-mode yes
-requirepass <strong-random-password>
+requirepass <a long random secret from your secret store>
 ```
 
-**2. Don't cache sensitive data in plaintext**
+On Redis 6 and later, give each client only the commands and key patterns it needs:
 
-```go
-// ❌ DANGEROUS
-cache.Set("session:abc123", Session{
-    UserID: "123",
-    Token: "secret-auth-token",
-    CreditCard: "4111111111111111",
-})
-
-// ✅ SAFE
-cache.Set("session:abc123", Session{
-    UserID: "123",
-    TokenHash: sha256(token),  // Store hash, not token
-    // Don't cache credit card at all!
-})
+```text
+ACL SETUSER app on >app-secret ~cache:* +get +set +del +expire
+ACL SETUSER ops on >ops-secret ~* +@all
 ```
 
-**3. Use Redis ACLs (Redis 6+)**
+Turn on TLS so cached data doesn't cross the network in plain text:
 
-```
-# Create read-only user for application
-ACL SETUSER app-readonly on >password ~cache:* +get +mget -set -del
-
-# Create admin user for cache invalidation
-ACL SETUSER cache-admin on >admin-password ~* +@all
-```
-
-**4. Enable TLS**
-
-```
-# redis.conf
+```text
+port 0
 tls-port 6379
-port 0  # Disable non-TLS
-tls-cert-file /path/to/redis.crt
-tls-key-file /path/to/redis.key
-tls-ca-cert-file /path/to/ca.crt
+tls-cert-file /etc/redis/tls/redis.crt
+tls-key-file /etc/redis/tls/redis.key
+tls-ca-cert-file /etc/redis/tls/ca.crt
 ```
 
-### Security Checklist
+Finally, keep secrets out of the cache entirely. Store a hash of a session token instead of the token itself, and never cache card numbers or passwords, encrypted or not.
 
-Before going to production, verify:
+### Before going live
 
-- [ ] Redis is not exposed to the internet
-- [ ] Redis requires authentication
-- [ ] TLS enabled for Redis connections
-- [ ] Sensitive data is encrypted or hashed before caching
-- [ ] Cache keys are validated (no user-controlled strings)
-- [ ] Negative results are cached (prevents penetration attacks)
-- [ ] TTLs have jitter (prevents avalanche)
-- [ ] Rate limiting on hot endpoints
-- [ ] Monitoring for unusual cache patterns
+- [ ] Redis listens only on a private network
+- [ ] Authentication and per-client ACLs are on
+- [ ] TLS is on between applications and Redis
+- [ ] No secrets in cached values; sensitive fields hashed or left out
+- [ ] Cache keys are built only from validated input
+- [ ] "Not found" results are cached with a short TTL
+- [ ] TTLs have jitter
+- [ ] Hot endpoints are rate-limited
+- [ ] Alerts exist for hit rate, evictions and unusual key patterns
 
----
+## An incident: users seeing other users' avatars
 
-## A Real Incident: The Split-Brain Cache
+A bug that took three days to find.
 
-Let me tell you about a bug that took 3 days to diagnose.
+Users reported that sometimes, on someone else's profile, they saw a third person's picture. It was rare and impossible to reproduce on demand. The database rows were right, the API responses we sampled were right, and the frontend rendered whatever the API gave it.
 
-**The symptom:** Users reported seeing other users' profile pictures. User A would see User B's avatar. Intermittent, hard to reproduce.
+There turned out to be two separate problems.
 
-**The investigation:**
+First, the app read from two Redis clusters (a primary and a secondary, for load) and wrote only to the primary. Replication to the secondary usually lagged by milliseconds, but at peak it lagged by seconds. A user who changed their picture and reloaded would sometimes get their old one back. That explained stale avatars, but not other people's.
 
-We checked the obvious things first:
-- Database queries? Correct.
-- API responses? Correct.
-- Frontend rendering? Correct.
+Second, the cross-user bug. The cache key was built as `user:<id>:avatar` from a request object that came from our HTTP framework's object pool. Under heavy concurrency, the pool sometimes handed out an object before its fields were fully reset, so for a moment `userID` held the previous request's value. We cached user B's avatar under user A's key, and everyone viewing A saw B until the TTL ran out.
 
-The bug was in the cache layer.
+The fix:
 
-**What happened:**
+1. Fixed the object pool's reset so a reused object is cleared before it's handed out.
+2. Added a check that the user ID in the key matches the ID in the stored value; a mismatch is dropped and logged.
+3. Moved to one Redis primary with Sentinel failover and stopped reading from a lagging cluster.
 
-We had two Redis clusters for redundancy: `redis-primary` and `redis-secondary`. The app was configured to read from both (for load balancing) and write to primary.
+Cache bugs are intermittent by nature, because they depend on timing and on which server and which entry a request happens to hit. Trace cache reads and writes (OpenTelemetry spans with the key and hit or miss as attributes) before you need them, not after.
 
-```
-User A updates profile picture:
-  → Write to redis-primary: user:A:avatar = "new-pic.jpg"
+## Choosing a Redis deployment
 
-User B views User A's profile:
-  → Read from redis-secondary: user:A:avatar = "old-pic.jpg" (stale!)
-```
+"Add Redis" names a product, not a design. The deployment you choose decides what happens when a node dies.
 
-The secondary cluster had replication lag. Normally milliseconds, but during peak traffic, it would lag by seconds. In those seconds, some users would see stale data.
+### Single instance
 
-But that explains seeing *old* data, not *other users'* data. What about the cross-user bug?
+One Redis server handles roughly 100,000 operations per second, and about 25 GB of data is a practical ceiling. If it dies, the cache is empty and every request goes to the database until it's back and refilled. That's fine for development, small apps, or data the database can serve at full load for a few minutes.
 
-**The deeper bug:**
+### Primary and replicas with Sentinel
 
-Our cache key generation had a subtle flaw:
+Writes go to a primary, which copies them to replicas. Separate Sentinel processes watch the primary and run a failover when it disappears:
 
-```go
-// Intended: "user:{userID}:avatar"
-cacheKey := fmt.Sprintf("user:%s:avatar", userID)
+![Flowchart: Sentinels notice the primary is down, agree by majority, promote a replica and redirect clients](/diagrams/system-design-part5/24-sentinel-failover.svg)
 
-// But userID was coming from an object that was being reused
-// due to object pooling in our HTTP framework
-```
-
-Under high concurrency, the object pool was returning objects before they were fully reset. The `userID` field would briefly contain the previous request's user ID.
-
-**The fix:**
-1. Fixed the object pool reset logic
-2. Added cache key validation
-3. Switched to single-cluster Redis with Sentinel for failover (eliminated replication-lag reads)
-
-**The lesson:** Cache bugs are insidious because they're intermittent. Add logging for cache operations in development. Use tracing (like OpenTelemetry) to follow requests through your cache layer.
-
----
-
-## Redis Architecture: Beyond "Just Add Redis"
-
-"Just add Redis" is not a caching strategy. You need to understand the deployment options.
-
-### Single Instance
-
-One Redis server.
-
-![Redis Patterns](/diagrams/system-design-part5/14-redis-patterns.svg)
-
-**Capacity:** ~100,000 operations/second, ~25GB RAM practical max
-
-**Failure mode:** If it dies, cache is gone. All requests hit database.
-
-**When to use:** Development, small apps, or when you can tolerate cold-cache scenarios.
-
-### Redis Sentinel
-
-High availability without sharding. 3+ Redis nodes with automatic failover.
-
-```
-┌─────────────────────────────────────┐
-│           Redis Sentinel            │
-│  (monitors health, triggers failover)│
-└─────────────────────────────────────┘
-         │           │           │
-    ┌────┴───┐  ┌────┴───┐  ┌────┴───┐
-    │ Master │  │Replica │  │Replica │
-    │(writes)│  │(reads) │  │(reads) │
-    └────────┘  └────────┘  └────────┘
-```
-
-**How it works:** Sentinel processes monitor the master. If master dies, they elect a replica to become the new master. Your application reconnects automatically.
-
-**When to use:** When you need high availability and your data fits in one node.
+You get high availability, but no extra capacity: all the data still has to fit on one node. Run at least three Sentinels on separate machines so a majority can still agree when one machine fails. Writes acknowledged just before a failover can be lost, because replication is asynchronous.
 
 ### Redis Cluster
 
-Horizontal scaling. Data is sharded across multiple nodes.
+Cluster splits the key space into 16,384 hash slots and spreads them across several primaries, each with its own replicas. A key's slot is `CRC16(key) mod 16384`:
 
-![Redis Decision](/diagrams/system-design-part5/15-redis-decision.svg)
+| Key | Slot | Node |
+|---|---|---|
+| `user:123` | 7842 | Node 2 |
+| `product:456` | 2103 | Node 1 |
 
-```
-Data is split into 16,384 slots
-Key "user:123" → hash → slot 7842 → Node 2
-Key "product:456" → hash → slot 2103 → Node 1
-```
+Capacity grows with the number of nodes. The catch is that a multi-key command (`MGET`, a transaction, a Lua script) only works when every key is in the same slot. Hash tags handle that: only the part inside braces is hashed, so these three keys always land together:
 
-**Capacity:** Millions of operations/second, limited only by number of nodes.
-
-**The catch:** Multi-key operations must hit the same node. Use hash tags to force keys to the same slot:
-
-```go
-// These keys hash to the same slot because of {user:123}
-"cache:{user:123}:profile"
-"cache:{user:123}:settings"
-"cache:{user:123}:permissions"
+```text
+cache:{user:123}:profile
+cache:{user:123}:settings
+cache:{user:123}:permissions
 ```
 
-**When to use:** When you outgrow a single node (>100K ops/sec or >25GB data).
+### Which one
 
----
+![Decision flowchart: a cluster when data or traffic outgrows one node; otherwise Sentinel if the app cannot survive a cold cache, or a single instance if it can](/diagrams/system-design-part5/15-redis-decision.svg)
 
-## Monitoring: How Do You Know Your Cache Is Working?
+## Knowing whether the cache works
 
-A cache without monitoring is a liability. Here's what to track:
+A cache nobody measures turns into a liability: it might be serving stale data, evicting everything, or doing nothing at all. Track four numbers.
 
-### Hit Rate
+**Hit rate**: hits divided by hits plus misses. Most read-heavy workloads should stay above 95%. When it drops, work through the likely causes in order:
 
-```
-Hit Rate = Cache Hits / (Cache Hits + Cache Misses)
-```
+![Decision flowchart for a low hit rate: rising evictions mean the cache is too small, early expiry means the TTL is too short, many single reads mean long-tail traffic](/diagrams/system-design-part5/19-hit-rate-analysis.svg)
 
-**Target:** >95% for most workloads.
+**Latency**: track p50 and p99 for cache calls. On a healthy Redis, p99 stays under about 5 ms. A rising p99 with a flat p50 usually means hot keys or network trouble; a rising p50 means Redis itself is overloaded.
 
-**If hit rate is low:**
-- TTL too short? Entries expiring before reuse.
-- Cache too small? Entries evicted to make room.
-- Access pattern changed? Long tail of unique keys.
+**Memory and evictions**: Redis evicts keys when it reaches `maxmemory`. Keep usage under about 80% and evictions near zero. A steady eviction rate means the cache is too small for its working set, and the hit rate will show it soon.
 
-![Hit Rate Analysis](/diagrams/system-design-part5/19-hit-rate-analysis.svg)
+**Errors**: timeouts and connection failures to the cache. Every one is a request that fell through to the database.
 
-### Latency Percentiles
+Measure in the one wrapper every cache call goes through, not at each call site. Count hits, misses and errors, record latency, and label by key prefix (`user`, `product`, `session`) rather than full key, or your metrics system will drown in millions of labels.
 
-Track p50, p95, p99 latency for cache operations.
+## Talking about caching in an interview
 
-**Healthy Redis:** p99 < 5ms
+When caching comes up in a system design interview, cover these in order:
 
-**Warning signs:**
-- p99 spiking: Network issues or hot keys
-- p50 increasing: Redis overloaded
+1. **What to cache, and how stale it can be.** "Product pages are read 1,000 times for each write and can be 30 seconds stale, so they're a good fit. The stock count at checkout is not; we read that from the database."
+2. **Where.** "A small in-process cache with a 30-second TTL for the hottest products, in front of Redis with a 10-minute TTL."
+3. **How it stays fresh.** "Change data capture from the products table deletes the Redis key on change; the TTL is the backstop if an event is lost."
+4. **What happens at the edges.** "Single-flight for concurrent misses, jittered TTLs, hot keys copied into L1. If Redis is down we fall back to the database behind a rate limit."
+5. **Security.** "Redis on a private network with authentication and TLS, 'not found' results cached, keys built only from validated IDs."
+6. **How you'd know.** "Alert when the hit rate drops below 90%, when p99 passes 5 ms, or when evictions climb."
 
-### Memory Usage
+Interviewers mostly want to hear that you know a cache is a trade-off: speed in exchange for staleness, more moving parts, and new ways for the system to fail.
 
-Redis will evict keys when memory is full. Track:
-- Used memory vs. max memory
-- Eviction rate (keys evicted/second)
+## Key takeaways
 
-**Healthy:** <80% memory usage, near-zero evictions.
-
-### Key Metrics Dashboard
-
-![Metrics Dashboard](/diagrams/system-design-part5/18-metrics-dashboard.svg)
-
-```go
-// Instrument your cache wrapper
-func (c *Cache) Get(ctx context.Context, key string) (interface{}, error) {
-    start := time.Now()
-    result, err := c.redis.Get(ctx, key)
-    duration := time.Since(start)
-
-    if err == redis.Nil {
-        metrics.CacheMisses.Inc()
-    } else if err != nil {
-        metrics.CacheErrors.Inc()
-    } else {
-        metrics.CacheHits.Inc()
-    }
-    metrics.CacheLatency.Observe(duration.Seconds())
-
-    return result, err
-}
-```
-
----
-
-## Interview Cheat Sheet: What to Say
-
-When caching comes up in a system design interview, structure your answer like this:
-
-### 1. Identify What to Cache
-
-> "For this system, I'd cache [user profiles / product details / session data] because they're read-heavy and can tolerate [X seconds/minutes] of staleness."
-
-**Don't cache:**
-- Data that changes every request
-- Data that must be real-time accurate (during transactions)
-- Data unique to each request (one-time tokens)
-
-### 2. Choose the Architecture
-
-> "We'll use a multi-level cache: L1 in-process cache with 5-minute TTL for hot data, backed by Redis as L2 with 1-hour TTL. This gives us microsecond reads for repeat requests while keeping all servers consistent."
-
-### 3. Address Invalidation
-
-> "For invalidation, we'll use [TTL / events / write-through] because [reason]. TTL of X minutes gives us bounded staleness while maintaining a 95%+ hit rate."
-
-### 4. Handle Edge Cases
-
-Before the interviewer asks:
-
-> "For cache stampede, we'll use singleflight to coalesce concurrent misses. For hot keys, we'll replicate across multiple cache keys. If Redis fails, we'll degrade gracefully by falling back to database with rate limiting."
-
-### 5. Address Security
-
-> "For security, we'll cache negative results to prevent penetration attacks, use jittered TTLs to avoid avalanche, validate all cache keys to prevent poisoning, and ensure Redis is not exposed to the public internet with authentication required."
-
-### 6. Mention Monitoring
-
-> "We'll monitor cache hit rate (target >95%), p99 latency (<5ms), and memory utilization. Alerts fire if hit rate drops below 90% or evictions spike."
-
----
-
-## Key Takeaways
-
-![Caching Mastery Mindmap](/diagrams/system-design-part5/20-mindmap.svg)
-
-**The fundamentals:**
-1. Caching trades memory for speed. Understand when it's worth it.
-2. Multi-level caching (L1 + L2) gives microsecond reads with cross-server consistency.
-3. Cache-aside is your default pattern. Learn the others for specific use cases.
-
-**The hard parts:**
-4. Invalidation has no perfect solution. Every strategy trades consistency for something else.
-5. Cache stampedes can make caching worse than no caching. Use singleflight.
-6. Cache bugs are hard to diagnose. Invest in observability.
-
-**The security essentials:**
-7. Cache penetration, avalanche, and poisoning are real attacks. Defend against them.
-8. Never expose Redis to the internet. Always require authentication and use TLS.
-9. Don't cache sensitive data in plaintext. Encrypt or hash.
-
-**The production reality:**
-10. "Just add Redis" isn't a strategy. Know single vs. Sentinel vs. Cluster.
-11. Monitor hit rate, latency, and memory. Set alerts.
-12. Plan for cache failure. Your system should degrade gracefully, not collapse.
-
----
-
-## What's Next?
-
-In **Part 6: Event-Driven Architecture**, we'll explore:
-- Kafka vs RabbitMQ vs SQS — when to use each
-- Event sourcing for audit trails and debugging
-- CQRS for systems with asymmetric read/write loads
-- Saga pattern for distributed transactions
-
----
-
-*Found this helpful? Share it with someone preparing for system design interviews.*
+1. A cache trades memory and freshness for speed. Decide how stale each kind of data may be before you pick a TTL.
+2. In-process L1 in front of a shared L2 gives microsecond reads for hot data. Keep the L1 TTL short, because servers disagree for that long.
+3. Cache-aside is the default. Write-through when users must read their own writes; write-behind only for data you can lose.
+4. Invalidation never fully closes the staleness window. Events get it to milliseconds, and TTLs catch what events miss.
+5. An expiring hot key can hit the database harder than having no cache. Single-flight, early refresh and serving stale data prevent it.
+6. Cache misses, mass expiry, poisoned entries, hot keys and an open Redis port are all real attacks. Each has a cheap defence.
+7. Pick a Redis deployment by what must survive a node failure, and measure hit rate, latency, evictions and errors from day one.

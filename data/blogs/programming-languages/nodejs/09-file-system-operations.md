@@ -9,7 +9,7 @@ difficulty: "Intermediate"
 readtime: "26"
 ---
 
-# Part 9: File System Operations Deep Dive
+# File System Operations Deep Dive
 
 The fs module is one of Node.js's most powerful core modules. This guide covers everything from basic operations to advanced patterns for building robust file-handling applications.
 

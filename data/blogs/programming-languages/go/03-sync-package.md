@@ -10,7 +10,7 @@ author: "DevSwiftTools Team"
 readtime: "28"
 ---
 
-# Chapter 3: Go Sync Package - Coordinating Goroutines Like a Pro
+# Go Sync Package - Coordinating Goroutines Like a Pro
 
 ---
 

@@ -9,7 +9,7 @@ difficulty: "Intermediate"
 readtime: "24"
 ---
 
-# Part 12: The this Keyword
+# The this Keyword
 
 ## Understanding JavaScript's Most Confusing Feature
 

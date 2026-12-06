@@ -10,7 +10,7 @@ author: "DevSwiftTools Team"
 readtime: "30"
 ---
 
-# Chapter 9: SOLID Principles in Go - Writing Code That Lasts
+# SOLID Principles in Go - Writing Code That Lasts
 
 ---
 

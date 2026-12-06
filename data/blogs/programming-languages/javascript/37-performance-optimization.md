@@ -9,7 +9,7 @@ difficulty: "Advanced"
 readtime: "35"
 ---
 
-# Part 37: Performance Optimization
+# Performance Optimization
 
 ## Writing Fast, Efficient JavaScript
 

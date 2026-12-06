@@ -9,7 +9,7 @@ difficulty: "Advanced"
 readtime: "35"
 ---
 
-# Part 24: Security Best Practices
+# Security Best Practices
 
 Security is paramount in modern web applications. This module covers comprehensive security practices including input validation, SQL injection prevention, XSS protection, security headers, and defense-in-depth strategies for Node.js applications.
 

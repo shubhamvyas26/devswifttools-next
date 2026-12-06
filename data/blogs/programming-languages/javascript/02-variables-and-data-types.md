@@ -9,7 +9,7 @@ difficulty: "Beginner"
 readtime: "25"
 ---
 
-# Part 2: Variables and Data Types
+# Variables and Data Types
 
 ## The Building Blocks of Every Program
 

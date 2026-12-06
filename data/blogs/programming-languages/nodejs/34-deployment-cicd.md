@@ -9,7 +9,7 @@ difficulty: "Advanced"
 readtime: "32"
 ---
 
-# Part 34: Deployment and CI/CD for Node.js Applications
+# Deployment and CI/CD for Node.js Applications
 
 Automating build, test, and deployment pipelines for reliable Node.js application delivery.
 

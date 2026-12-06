@@ -10,7 +10,7 @@ author: "DevSwiftTools"
 readtime: "45"
 ---
 
-# Part 32: Chaos Engineering - Building Confidence Through Controlled Destruction
+# Chaos Engineering - Building Confidence Through Controlled Destruction
 
 ---
 

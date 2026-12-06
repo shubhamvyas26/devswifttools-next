@@ -10,7 +10,7 @@ author: "DevSwiftTools Team"
 readtime: "30"
 ---
 
-# Chapter 4: Go Crypto Package - Secure Your Applications Like a Security Expert
+# Go Crypto Package - Secure Your Applications Like a Security Expert
 
 ---
 

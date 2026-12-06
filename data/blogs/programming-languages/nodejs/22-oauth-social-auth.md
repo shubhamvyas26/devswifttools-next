@@ -9,7 +9,7 @@ difficulty: "Advanced"
 readtime: "32"
 ---
 
-# Part 22: OAuth and Social Authentication
+# OAuth and Social Authentication
 
 OAuth 2.0 enables secure, delegated access to resources without sharing credentials. This module covers implementing OAuth providers, social login integration, and building your own OAuth server for API authorization.
 

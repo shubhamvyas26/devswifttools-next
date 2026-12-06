@@ -9,7 +9,7 @@ difficulty: "Intermediate"
 readtime: "28"
 ---
 
-# Part 8: Strings and Regular Expressions
+# Strings and Regular Expressions
 
 ## Working with Text in JavaScript
 

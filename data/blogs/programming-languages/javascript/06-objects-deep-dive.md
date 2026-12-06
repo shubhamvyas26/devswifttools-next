@@ -9,7 +9,7 @@ difficulty: "Intermediate"
 readtime: "28"
 ---
 
-# Part 6: Objects Deep Dive
+# Objects Deep Dive
 
 ## The Foundation of JavaScript Data Structures
 

@@ -10,7 +10,7 @@ author: "DevSwiftTools Team"
 readtime: "28"
 ---
 
-# Chapter 13: Goroutine Leaks - Finding and Fixing the Silent Memory Killer
+# Goroutine Leaks - Finding and Fixing the Silent Memory Killer
 
 ---
 

@@ -10,7 +10,7 @@ author: "DevSwiftTools"
 readtime: "65"
 ---
 
-# Part 46: Service Discovery - How Services Find Each Other in Dynamic Environments
+# Service Discovery - How Services Find Each Other in Dynamic Environments
 
 ## The Problem
 

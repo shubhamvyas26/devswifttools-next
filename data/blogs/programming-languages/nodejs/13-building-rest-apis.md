@@ -9,7 +9,7 @@ difficulty: "Intermediate"
 readtime: "32"
 ---
 
-# Part 13: Building REST APIs
+# Building REST APIs
 
 REST (Representational State Transfer) APIs are the backbone of modern web services. This guide covers designing, building, and maintaining robust REST APIs using Node.js, from architectural principles to production-ready implementations.
 

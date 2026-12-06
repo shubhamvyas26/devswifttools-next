@@ -9,7 +9,7 @@ difficulty: "Advanced"
 readtime: "28"
 ---
 
-# Part 32: Logging and Monitoring in Node.js
+# Logging and Monitoring in Node.js
 
 Building observable applications with structured logging, metrics collection, and alerting.
 

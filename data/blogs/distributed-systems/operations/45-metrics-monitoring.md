@@ -10,7 +10,7 @@ author: "DevSwiftTools"
 readtime: "70"
 ---
 
-# Part 45: Metrics and Monitoring - The Quantitative View of Distributed Systems
+# Metrics and Monitoring - The Quantitative View of Distributed Systems
 
 ## The Problem
 

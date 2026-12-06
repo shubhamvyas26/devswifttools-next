@@ -9,7 +9,7 @@ difficulty: "Advanced"
 readtime: "25"
 ---
 
-# Chapter 20: gRPC and Protocol Buffers in Go
+# gRPC and Protocol Buffers in Go
 
 gRPC is a high-performance RPC framework that uses Protocol Buffers for serialization. It provides strong typing, bidirectional streaming, and excellent performance for microservices communication. This chapter covers building production-ready gRPC services in Go.
 

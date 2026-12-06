@@ -9,7 +9,7 @@ difficulty: "Advanced"
 readtime: "25"
 ---
 
-# Chapter 17: Go Metrics and Instrumentation with Prometheus
+# Go Metrics and Instrumentation with Prometheus
 
 Metrics are the foundation of observability. They tell you how your system is performing, help you detect problems before they affect users, and provide data for capacity planning. This chapter covers implementing production-grade metrics in Go using Prometheus.
 

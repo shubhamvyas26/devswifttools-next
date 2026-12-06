@@ -9,7 +9,7 @@ difficulty: "Advanced"
 readtime: "32"
 ---
 
-# Part 25: JavaScript Engines
+# JavaScript Engines
 
 ## How JavaScript Gets Executed
 

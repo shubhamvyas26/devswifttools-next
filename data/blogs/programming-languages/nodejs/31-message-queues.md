@@ -9,7 +9,7 @@ difficulty: "Advanced"
 readtime: "30"
 ---
 
-# Part 31: Message Queues with RabbitMQ and Redis
+# Message Queues with RabbitMQ and Redis
 
 Implementing asynchronous communication patterns for scalable Node.js applications.
 

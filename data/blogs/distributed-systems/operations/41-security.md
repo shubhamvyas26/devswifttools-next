@@ -10,7 +10,7 @@ author: "DevSwiftTools"
 readtime: "55"
 ---
 
-# Part 41: Security in Distributed Systems - Protecting the Extended Surface
+# Security in Distributed Systems - Protecting the Extended Surface
 
 *"A distributed system is not more secure because its components are spread across machines it's less secure, because each connection, each service, each protocol is another surface for attack. Security in distributed systems requires thinking about trust, identity, and protection at every layer."*
 

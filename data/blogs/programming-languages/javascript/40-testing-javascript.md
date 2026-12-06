@@ -9,7 +9,7 @@ difficulty: "Advanced"
 readtime: "30"
 ---
 
-# Part 40: Testing JavaScript
+# Testing JavaScript
 
 ## Writing Reliable, Maintainable Tests
 

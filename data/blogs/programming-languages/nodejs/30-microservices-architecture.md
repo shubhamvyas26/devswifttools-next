@@ -9,7 +9,7 @@ difficulty: "Advanced"
 readtime: "35"
 ---
 
-# Part 30: Microservices Architecture in Node.js
+# Microservices Architecture in Node.js
 
 Building scalable, maintainable distributed systems with microservices patterns.
 

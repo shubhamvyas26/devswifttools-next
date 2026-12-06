@@ -9,7 +9,7 @@ difficulty: "Advanced"
 readtime: "25"
 ---
 
-# Chapter 21: Memory Management and Optimization in Go
+# Memory Management and Optimization in Go
 
 Understanding how Go manages memory is crucial for writing efficient applications. This chapter covers stack versus heap allocation, escape analysis, memory pools, and optimization techniques.
 

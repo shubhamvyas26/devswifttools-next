@@ -9,7 +9,7 @@ difficulty: "Intermediate"
 readtime: "30"
 ---
 
-# Part 7: Arrays and Iteration
+# Arrays and Iteration
 
 ## Working with Collections of Data
 

@@ -9,7 +9,7 @@ difficulty: "Intermediate"
 readtime: "20"
 ---
 
-# Part 16: Callbacks and Callback Hell
+# Callbacks and Callback Hell
 
 ## Asynchronous Patterns and Their Pitfalls
 

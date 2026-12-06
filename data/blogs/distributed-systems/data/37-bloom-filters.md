@@ -10,7 +10,7 @@ author: "DevSwiftTools"
 readtime: "50"
 ---
 
-# Part 37: Bloom Filters - Probabilistic Membership with Perfect Efficiency
+# Bloom Filters - Probabilistic Membership with Perfect Efficiency
 
 ---
 

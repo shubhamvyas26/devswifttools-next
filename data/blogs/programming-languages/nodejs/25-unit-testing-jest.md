@@ -9,7 +9,7 @@ difficulty: "Intermediate"
 readtime: "30"
 ---
 
-# Part 25: Unit Testing with Jest
+# Unit Testing with Jest
 
 Unit testing is essential for building reliable, maintainable applications. This module covers Jest fundamentals, testing patterns, mocking strategies, and best practices for testing Node.js applications effectively.
 

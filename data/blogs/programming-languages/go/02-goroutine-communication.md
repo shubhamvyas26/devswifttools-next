@@ -10,7 +10,7 @@ author: "DevSwiftTools Team"
 readtime: "28"
 ---
 
-# Chapter 2: Channels in Go - How Goroutines Talk to Each Other
+# Channels in Go - How Goroutines Talk to Each Other
 
 ---
 

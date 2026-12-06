@@ -10,7 +10,7 @@ author: "DevSwiftTools Team"
 readtime: "28"
 ---
 
-# Chapter 15: Go Pointers - When, Why, and How to Use Them
+# Go Pointers - When, Why, and How to Use Them
 
 ---
 

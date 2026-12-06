@@ -9,7 +9,7 @@ difficulty: "Advanced"
 readtime: "25"
 ---
 
-# Chapter 18: Distributed Tracing in Go with OpenTelemetry
+# Distributed Tracing in Go with OpenTelemetry
 
 In distributed systems, a single request can traverse multiple services. Distributed tracing provides visibility into the complete request path, helping you understand latency, identify bottlenecks, and debug complex issues.
 

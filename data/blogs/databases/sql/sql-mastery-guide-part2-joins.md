@@ -12,7 +12,7 @@ series: "SQL Mastery Guide"
 part: 2
 ---
 
-# SQL Mastery Guide Part 2: Joins Mastery
+# Joins Mastery
 
 ## Why Joins Matter
 

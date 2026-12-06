@@ -9,7 +9,7 @@ difficulty: "Intermediate"
 readtime: "32"
 ---
 
-# Part 19: Sequelize ORM
+# Sequelize ORM
 
 Sequelize is a powerful promise-based ORM for Node.js supporting PostgreSQL, MySQL, MariaDB, SQLite, and SQL Server. This guide covers model definition, associations, queries, migrations, and advanced patterns.
 

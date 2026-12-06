@@ -9,7 +9,7 @@ difficulty: "Advanced"
 readtime: "28"
 ---
 
-# Part 23: Session Management and Security
+# Session Management and Security
 
 Session management is critical for maintaining user state and protecting against attacks. This module covers secure session handling, cookie security, CSRF protection, and advanced session patterns for distributed systems.
 

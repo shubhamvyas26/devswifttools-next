@@ -10,7 +10,7 @@ author: "DevSwiftTools Team"
 readtime: "28"
 ---
 
-# Chapter 8: Go Interfaces - The Power of Implicit Contracts
+# Go Interfaces - The Power of Implicit Contracts
 
 ---
 

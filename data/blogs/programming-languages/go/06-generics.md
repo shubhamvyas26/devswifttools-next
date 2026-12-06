@@ -10,7 +10,7 @@ author: "DevSwiftTools Team"
 readtime: "28"
 ---
 
-# Chapter 6: Go Generics - Write Once, Use With Any Type
+# Go Generics - Write Once, Use With Any Type
 
 ---
 

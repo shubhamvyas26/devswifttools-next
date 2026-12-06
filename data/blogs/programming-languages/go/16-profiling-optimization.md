@@ -9,7 +9,7 @@ difficulty: "Advanced"
 readtime: "25"
 ---
 
-# Chapter 16: Go Profiling and Performance Optimization
+# Go Profiling and Performance Optimization
 
 Performance optimization without measurement is just guessing. Go provides powerful built-in profiling tools that help you identify bottlenecks, memory leaks, and concurrency issues. This chapter covers how to use these tools effectively.
 

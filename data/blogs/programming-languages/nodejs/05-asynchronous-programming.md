@@ -9,7 +9,7 @@ difficulty: "Intermediate"
 readtime: "28"
 ---
 
-# Part 5: Asynchronous Programming
+# Asynchronous Programming
 
 ## Callbacks, Promises, async/await, and Error Handling Patterns
 

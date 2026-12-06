@@ -10,7 +10,7 @@ author: "DevSwiftTools"
 readtime: "55"
 ---
 
-# Part 31: The Saga Pattern - Managing Long-Running Distributed Transactions
+# The Saga Pattern - Managing Long-Running Distributed Transactions
 
 ## The Problem
 

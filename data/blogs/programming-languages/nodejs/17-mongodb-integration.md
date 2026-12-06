@@ -9,7 +9,7 @@ difficulty: "Intermediate"
 readtime: "30"
 ---
 
-# Part 17: MongoDB Integration
+# MongoDB Integration
 
 MongoDB is a popular NoSQL document database. This guide covers connecting Node.js to MongoDB, document operations, aggregation pipelines, indexing strategies, and production patterns.
 

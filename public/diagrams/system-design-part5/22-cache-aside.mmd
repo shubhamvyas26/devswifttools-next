@@ -1,0 +1,12 @@
+sequenceDiagram
+    participant App
+    participant Cache
+    participant DB as Database
+    App->>Cache: GET user:42
+    Cache-->>App: miss
+    App->>DB: SELECT ... WHERE id = 42
+    DB-->>App: row
+    App->>Cache: SET user:42 (TTL 1h)
+    Note over App,Cache: Next request for user:42
+    App->>Cache: GET user:42
+    Cache-->>App: hit, no database call

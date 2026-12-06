@@ -9,7 +9,7 @@ difficulty: "Advanced"
 readtime: "28"
 ---
 
-# Part 11: TCP and UDP Networking
+# TCP and UDP Networking
 
 Node.js provides low-level networking capabilities through the net and dgram modules. Understanding these fundamentals is essential for building custom protocols, high-performance servers, and real-time applications.
 

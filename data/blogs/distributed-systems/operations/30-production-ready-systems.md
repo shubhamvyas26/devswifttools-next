@@ -10,7 +10,7 @@ author: "DevSwiftTools"
 readtime: "60"
 ---
 
-# Part 30: Building Production-Ready Distributed Systems
+# Building Production-Ready Distributed Systems
 
 ## The Problem
 

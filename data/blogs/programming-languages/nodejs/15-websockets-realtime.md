@@ -9,7 +9,7 @@ difficulty: "Intermediate"
 readtime: "30"
 ---
 
-# Part 15: WebSockets and Real-Time Communication
+# WebSockets and Real-Time Communication
 
 Real-time communication is essential for modern applications. This guide covers WebSocket fundamentals, Socket.IO, Server-Sent Events, and building scalable real-time systems.
 

@@ -9,7 +9,7 @@ difficulty: "Intermediate"
 readtime: "26"
 ---
 
-# Part 13: Prototypes and Inheritance
+# Prototypes and Inheritance
 
 ## JavaScript's Unique Object System
 

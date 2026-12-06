@@ -10,7 +10,7 @@ author: "DevSwiftTools Team"
 readtime: "32"
 ---
 
-# Chapter 10: Go Concurrency Patterns - Battle-Tested Solutions for Real Problems
+# Go Concurrency Patterns - Battle-Tested Solutions for Real Problems
 
 ---
 

@@ -9,7 +9,7 @@ difficulty: "Advanced"
 readtime: "30"
 ---
 
-# Part 27: End-to-End Testing
+# End-to-End Testing
 
 End-to-end (E2E) testing validates complete application workflows from the user's perspective. This module covers E2E testing strategies, tools, and best practices for testing Node.js applications with their frontends and infrastructure.
 

@@ -10,7 +10,7 @@ author: "DevSwiftTools Team"
 readtime: "25"
 ---
 
-# Chapter 1: Go Concurrency - Making Your Programs Do Multiple Things at Once
+# Go Concurrency - Making Your Programs Do Multiple Things at Once
 
 ---
 

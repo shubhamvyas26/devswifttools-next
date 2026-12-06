@@ -9,7 +9,7 @@ difficulty: "Beginner"
 readtime: "25"
 ---
 
-# Part 5: Functions Fundamentals
+# Functions Fundamentals
 
 ## The Building Blocks of Reusable Code
 

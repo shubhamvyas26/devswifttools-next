@@ -28,6 +28,8 @@ Use a blockquote that starts with a bold label: `> **Note:**`, `> **Warning:**`,
 - Diagrams are Mermaid sources (`.mmd`) rendered to SVG; the post links the image with real alt text.
 - No ASCII box-drawing diagrams. Directory trees in code blocks are fine.
 - Keep a diagram to one idea and at most ~12 nodes; split anything larger.
+- A diagram must show movement: a flow, a sequence, a decision, or how parts connect. A grid of boxes joined by straight arrows ("problem → fix", "layer → features") is a table drawn badly: write the table instead.
+- Diagrams carry plain labels ("Check the cache", not "Cache Lookup Phase") and no decorative subgraph titles.
 
 ## Frontmatter
 `title`, `description`, `date`, `readtime`, `tags`, `difficulty`, `author`, `category` (and `series`/`part` when part of a series).

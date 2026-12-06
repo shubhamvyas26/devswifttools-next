@@ -38,7 +38,7 @@ Let us begin from first principles.
 
 ---
 
-# Chapter 1: The Evolution of Banking
+# The Evolution of Banking
 
 ## 1.1 What is Banking?
 

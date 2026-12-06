@@ -10,7 +10,7 @@ author: "DevSwiftTools"
 readtime: "50"
 ---
 
-# Part 35: Gossip Protocols - Epidemic Communication in Distributed Systems
+# Gossip Protocols - Epidemic Communication in Distributed Systems
 
 ---
 

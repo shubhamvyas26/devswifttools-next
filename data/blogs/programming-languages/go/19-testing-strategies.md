@@ -9,7 +9,7 @@ difficulty: "Intermediate"
 readtime: "25"
 ---
 
-# Chapter 19: Go Testing Strategies - From Unit Tests to Integration
+# Go Testing Strategies - From Unit Tests to Integration
 
 Testing is a first-class citizen in Go. The standard library provides excellent testing tools, and the language design encourages testable code. This chapter covers comprehensive testing strategies for production Go applications.
 

@@ -9,7 +9,7 @@ difficulty: "Advanced"
 readtime: "28"
 ---
 
-# Part 29: Clustering and Load Balancing
+# Clustering and Load Balancing
 
 Node.js runs on a single thread by default, but clustering allows you to utilize all CPU cores for better performance. This module covers the cluster module, load balancing strategies, and horizontal scaling patterns.
 

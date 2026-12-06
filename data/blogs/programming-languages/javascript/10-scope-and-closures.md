@@ -9,7 +9,7 @@ difficulty: "Intermediate"
 readtime: "25"
 ---
 
-# Part 10: Scope and Closures
+# Scope and Closures
 
 ## Understanding Variable Visibility and Function Memory
 

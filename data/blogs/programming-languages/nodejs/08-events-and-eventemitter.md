@@ -9,7 +9,7 @@ difficulty: "Intermediate"
 readtime: "25"
 ---
 
-# Part 8: Events and EventEmitter
+# Events and EventEmitter
 
 The EventEmitter class is the foundation of Node.js's event-driven architecture. Understanding events deeply is essential for building scalable, decoupled applications.
 

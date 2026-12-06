@@ -1,11 +1,9 @@
 flowchart TD
-    HR{Hit Rate?}
-    HR -->|"> 95%"| Good["Healthy"]
-    HR -->|"80-95%"| Check["Check TTL settings"]
-    HR -->|"< 80%"| Problem["Problem!"]
-
-    Problem --> Causes{Possible causes}
-    Causes --> TTL["TTL too short"]
-    Causes --> Size["Cache too small"]
-    Causes --> Pattern["Access pattern changed"]
-    Causes --> Invalidation["Over-invalidation"]
+    H{Hit rate below 90%?} -->|no| OK[Leave it alone]
+    H -->|yes| E{Evictions per second rising?}
+    E -->|yes| M[Cache is too small: add memory or cache less]
+    E -->|no| T{Keys expiring before they are read again?}
+    T -->|yes| L[TTL is too short for this data]
+    T -->|no| U{Many keys read only once?}
+    U -->|yes| N[Long-tail traffic: stop caching those keys]
+    U -->|no| O[Look for over-eager invalidation]

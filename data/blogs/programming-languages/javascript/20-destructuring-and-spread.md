@@ -9,7 +9,7 @@ difficulty: "Intermediate"
 readtime: "22"
 ---
 
-# Part 20: Destructuring and Spread
+# Destructuring and Spread
 
 ## Elegant Data Extraction and Combination
 

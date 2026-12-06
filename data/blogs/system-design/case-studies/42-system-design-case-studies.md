@@ -10,7 +10,7 @@ author: "DevSwiftTools"
 readtime: "65"
 ---
 
-# Part 42: System Design Case Studies - Applying Principles to Real Problems
+# System Design Case Studies - Applying Principles to Real Problems
 
 *"The true test of understanding is not reciting principles but applying them. In this chapter, we walk through real system designs, showing how the concepts we've explored come together to solve actual problems at scale."*
 

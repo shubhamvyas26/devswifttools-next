@@ -10,7 +10,7 @@ author: "DevSwiftTools"
 readtime: "55"
 ---
 
-# Part 34: CRDTs - Conflict-Free Replicated Data Types
+# CRDTs - Conflict-Free Replicated Data Types
 
 ---
 

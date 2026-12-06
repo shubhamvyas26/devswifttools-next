@@ -9,7 +9,7 @@ difficulty: "Advanced"
 readtime: "30"
 ---
 
-# Part 6: The Event Loop Internals
+# The Event Loop Internals
 
 ## Phases, Microtasks, Timers, and Understanding Execution Order
 

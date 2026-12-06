@@ -20,7 +20,7 @@ series: "System Design Mastery"
 part: 4
 ---
 
-# System Design Part 4: Database & Storage
+# Database & Storage
 
 The database incident that haunted me for years started with a single query.
 
@@ -653,16 +653,6 @@ This is why disabling `fsync` is dangerous—acknowledged writes can be lost.
 5. **Every query needs an index.** No exceptions. Missing indexes cause outages.
 
 The database is the foundation of every system. Get it wrong, and nothing else matters. Get it right, and everything else becomes easier.
-
----
-
-## What's Next?
-
-In **Part 5: Caching Strategies**, we'll explore:
-- Multi-level caching that actually works
-- Cache invalidation strategies (yes, the hard problem)
-- Preventing cache avalanche and thundering herd
-- Security considerations for cached data
 
 ---
 

@@ -9,7 +9,7 @@ difficulty: "Intermediate"
 readtime: "30"
 ---
 
-# Part 20: Prisma ORM
+# Prisma ORM
 
 Prisma is a next-generation ORM that provides type-safe database access, automatic migrations, and a powerful query engine. Unlike traditional ORMs, Prisma uses a declarative schema language and generates a fully typed client.
 

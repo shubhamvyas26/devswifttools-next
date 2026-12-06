@@ -795,13 +795,3 @@ When distributed systems come up:
 13. Local transactions with compensating actions
 14. Persist state for crash recovery
 15. Recovery workers find and resume stuck sagas
-
----
-
-## What's Next?
-
-In **Part 3: Go Concurrency Patterns**, we'll explore:
-- Worker pools that actually work
-- Context cancellation done right
-- Finding and fixing race conditions
-- Performance optimization with profiling

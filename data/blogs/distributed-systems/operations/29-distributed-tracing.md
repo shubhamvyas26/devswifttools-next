@@ -10,7 +10,7 @@ author: "DevSwiftTools"
 readtime: "55"
 ---
 
-# Part 29: Distributed Tracing Deep Dive - Following Requests Across Services
+# Distributed Tracing Deep Dive - Following Requests Across Services
 
 ## The Problem
 

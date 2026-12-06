@@ -9,7 +9,7 @@ difficulty: "Beginner"
 readtime: "25"
 ---
 
-# Part 4: Core Modules Essentials
+# Core Modules Essentials
 
 ## fs, path, os, util, events, buffer, and Built-in Modules
 

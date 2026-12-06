@@ -9,7 +9,7 @@ difficulty: "Advanced"
 readtime: "32"
 ---
 
-# Part 28: Performance Profiling and Optimization
+# Performance Profiling and Optimization
 
 Performance is crucial for production applications. This module covers profiling techniques, identifying bottlenecks, memory management, and optimization strategies for Node.js applications.
 

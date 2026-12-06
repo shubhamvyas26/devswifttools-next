@@ -9,7 +9,7 @@ difficulty: "Beginner"
 readtime: "22"
 ---
 
-# Part 3: Operators and Expressions
+# Operators and Expressions
 
 ## Combining Values to Produce Results
 

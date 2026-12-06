@@ -10,7 +10,7 @@ author: "DevSwiftTools"
 readtime: "70"
 ---
 
-# Part 43: Mastering Distributed Systems - Interview Preparation and Beyond
+# Mastering Distributed Systems - Interview Preparation and Beyond
 
 *"This final chapter is both an ending and a beginning. We'll prepare you for system design interviews, but more importantly, we'll reflect on the journey and chart the path forward because mastering distributed systems is a lifelong pursuit."*
 

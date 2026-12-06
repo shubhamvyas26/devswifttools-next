@@ -10,7 +10,7 @@ author: "DevSwiftTools"
 readtime: "60"
 ---
 
-# Part 47: Distributed Configuration Management - Dynamic Config, Feature Flags, and Secrets
+# Distributed Configuration Management - Dynamic Config, Feature Flags, and Secrets
 
 ## The Problem
 

@@ -9,7 +9,7 @@ difficulty: "Intermediate"
 readtime: "25"
 ---
 
-# Part 33: Error Handling and Debugging in Node.js
+# Error Handling and Debugging in Node.js
 
 Building robust applications with comprehensive error handling strategies and effective debugging techniques.
 

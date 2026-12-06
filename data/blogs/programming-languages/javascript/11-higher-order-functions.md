@@ -9,7 +9,7 @@ difficulty: "Intermediate"
 readtime: "26"
 ---
 
-# Part 11: Higher-Order Functions
+# Higher-Order Functions
 
 ## Functions That Work with Functions
 

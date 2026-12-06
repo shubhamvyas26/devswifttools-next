@@ -9,7 +9,7 @@ difficulty: "Intermediate"
 readtime: "28"
 ---
 
-# Part 7: Streams and Buffers
+# Streams and Buffers
 
 ## Processing Data Efficiently Without Loading Everything Into Memory
 

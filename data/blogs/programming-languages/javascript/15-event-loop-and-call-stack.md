@@ -9,7 +9,7 @@ difficulty: "Intermediate"
 readtime: "28"
 ---
 
-# Part 15: Event Loop and Call Stack
+# Event Loop and Call Stack
 
 ## How JavaScript Executes Your Code
 

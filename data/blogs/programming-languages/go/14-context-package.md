@@ -10,7 +10,7 @@ author: "DevSwiftTools Team"
 readtime: "28"
 ---
 
-# Chapter 14: Go Context Package - Controlling Cancellation and Deadlines
+# Go Context Package - Controlling Cancellation and Deadlines
 
 ---
 

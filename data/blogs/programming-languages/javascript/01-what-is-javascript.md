@@ -9,7 +9,7 @@ difficulty: "Beginner"
 readtime: "18"
 ---
 
-# Part 1: What is JavaScript
+# What is JavaScript
 
 ## The Language That Powers the Modern Web
 

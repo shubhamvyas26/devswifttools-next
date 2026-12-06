@@ -44,6 +44,9 @@ export default function CodeTabs({ blocks }: CodeTabsProps) {
   const formatLanguageName = (lang: string) => {
     const languageNames: Record<string, string> = {
       js: 'JavaScript',
+      javascript: 'JavaScript',
+      typescript: 'TypeScript',
+      python: 'Python',
       ts: 'TypeScript',
       tsx: 'TypeScript',
       jsx: 'JavaScript',
