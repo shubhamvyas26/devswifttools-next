@@ -35,6 +35,12 @@
     - valid-parentheses
     - min-stack
     - daily-temperatures
+- id: binary-search
+  title: Binary Search
+  lessons:
+    - binary-search
+    - search-in-rotated-sorted-array
+    - koko-eating-bananas
 - id: patterns
   title: Patterns
   lessons:
