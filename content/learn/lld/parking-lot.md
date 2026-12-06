@@ -2,19 +2,19 @@
 title: Design a parking lot
 summary: >-
   A low-level design of a parking lot, step by step, from the questions you ask
-  first to the classes, a class diagram, working code in five languages and the
+  first to the classes, a class diagram, working code in four languages and the
   follow-ups interviewers ask next.
-status: draft
-updated: '2026-12-06'
+status: published
+updated: '2026-12-07'
 level: intermediate
 ---
 ## The problem
 
 Picture a car park at a shopping centre. At the entrance a barrier hands you a ticket with the time printed on it. You drive in and take a space your car fits in. When you leave, you hand the ticket back, a machine works out how long you stayed and what you owe, and your space is free for the next car. Our job is to write the program behind that barrier and that machine.
 
-This is a low-level design question. Low-level design, or LLD, means deciding which classes a program needs, what each one knows and does, and how they work together. It is about the shape of the code inside one program. Questions about many servers, networks and databases are high-level design, which has [its own section](/interview/hld).
+This is a low-level design question. Low-level design, or LLD, means deciding which classes a program needs, what each one knows and does, and how they work together. It is about the shape of the code inside one program. Questions about many servers, networks and databases are high-level design, which has [its own section](/learn/system-design).
 
-The interviewer usually gives you one sentence, "design a parking lot", and waits. They want to see you ask questions before you draw anything, because the answers decide the design. So that is where we start. If the words class, object and interface are new to you, read [SOLID principles](/interview/lld/solid-principles) first: this page uses its ideas and links back to them.
+The interviewer usually gives you one sentence, "design a parking lot", and waits. They want to see you ask questions before you draw anything, because the answers decide the design. So that is where we start. If the words class, object and interface are new to you, read [SOLID principles](/learn/lld/solid-principles) first: this page uses its ideas and links back to them.
 
 ## Requirements
 
@@ -84,11 +84,11 @@ We try the smallest size that fits first, on purpose. If a motorcycle took a lar
 
 ### How the lot finds a ticket
 
-Open tickets are kept in a hash map from ticket id to ticket. (A hash map finds a value by its key in a fixed number of steps on average; [Hash maps and sets](/interview/dsa/hash-maps-and-sets) explains how.) When a ticket comes back, we find it straight away, and we remove it from the map, so the same ticket can't be used twice to leave.
+Open tickets are kept in a hash map from ticket id to ticket. (A hash map finds a value by its key in a fixed number of steps on average; [Hash maps and sets](/learn/dsa/hash-maps-and-sets) explains how.) When a ticket comes back, we find it straight away, and we remove it from the map, so the same ticket can't be used twice to leave.
 
 ### Why the time is passed in
 
-`park` and `unpark` take the current minute as a number instead of reading the computer's clock. That looks odd at first, but it means a test can say "the car left at minute 90" and check the fee, without waiting 90 minutes. The code that calls us, the barrier, reads the clock and passes the time in. This is the same idea as the dependency inversion principle in [SOLID principles](/interview/lld/solid-principles): code that does the work should be handed the things it depends on, rather than reaching out for them.
+`park` and `unpark` take the current minute as a number instead of reading the computer's clock. That looks odd at first, but it means a test can say "the car left at minute 90" and check the fee, without waiting 90 minutes. The code that calls us, the barrier, reads the clock and passes the time in. This is the same idea as the dependency inversion principle in [SOLID principles](/learn/lld/solid-principles): code that does the work should be handed the things it depends on, rather than reaching out for them.
 
 ## Design patterns used, and why
 
@@ -100,7 +100,7 @@ A design pattern is a well-known shape of code for a problem that comes up again
 
 ## The code
 
-The same design in all five languages. The tests that park and unpark vehicles are not shown, but they run against this exact code.
+The same design in all four languages. The tests that park and unpark vehicles are not shown, but they run against this exact code.
 
 ```go
 package main
@@ -655,7 +655,7 @@ At minute 15 a small spot is free, but the truck can't use it, because a vehicle
 
 Let `S` be the number of spots. Building the lot puts each spot on a tray once, which is O(S) time.
 
-`park` looks at no more than three trays and takes one spot off the end of a list. That is a fixed number of steps however many spots there are, so it is O(1). `unpark` finds the ticket in the hash map, which is O(1) on average, and adds the spot back to the end of a list, which is O(1) on average too: now and then the list has to grow, and the occasional copy is spread across many cheap adds. `free_count` reads a list's length, which every one of the five languages keeps ready, so it is O(1).
+`park` looks at no more than three trays and takes one spot off the end of a list. That is a fixed number of steps however many spots there are, so it is O(1). `unpark` finds the ticket in the hash map, which is O(1) on average, and adds the spot back to the end of a list, which is O(1) on average too: now and then the list has to grow, and the occasional copy is spread across many cheap adds. `free_count` reads a list's length, which every one of the four languages keeps ready, so it is O(1).
 
 The lot uses O(S) memory: the spots, the trays, and the open tickets, of which there can't be more than there are spots.
 
@@ -682,6 +682,14 @@ Now a spot has a feature as well as a size. We can keep separate trays for charg
 This is the change the strategy pattern was for. We write a new class that implements `FeePolicy` and hand it to the lot. A "first 30 minutes free" rule can even wrap the existing one, so the two rules stay separate:
 
 ```python
+from types import SimpleNamespace
+
+
+class FeePolicy:
+    def fee(self, ticket, exit_minute):
+        raise NotImplementedError
+
+
 class FirstHalfHourFree(FeePolicy):
     def __init__(self, inner):
         self.inner = inner  # the rule to use after 30 minutes
@@ -690,6 +698,17 @@ class FirstHalfHourFree(FeePolicy):
         if exit_minute - ticket.entry_minute <= 30:
             return 0
         return self.inner.fee(ticket, exit_minute)
+
+# --- tests ---
+class FlatTen(FeePolicy):
+    def fee(self, ticket, exit_minute):
+        return 10
+
+policy = FirstHalfHourFree(FlatTen())
+ticket = SimpleNamespace(entry_minute=0)
+assert policy.fee(ticket, 30) == 0
+assert policy.fee(ticket, 31) == 10
+print("ok")
 ```
 
 Wrapping one object in another that has the same methods, to add a little behaviour, is called the decorator pattern. `ParkingLot` hasn't changed at all.
@@ -702,3 +721,11 @@ The signs could ask `free_count` every few seconds. That is simple, but a sign m
 
 Everything lives in memory, so a crash forgets every open ticket and nobody can be charged correctly. A real system saves each ticket to a database when it is created and marks it closed when it is paid, and rebuilds the free trays from the database when it starts. The classes stay the same. The lot gets one more thing handed to it, something that saves tickets, in the same way it is handed its fee policy.
 
+## Questions interviewers ask
+
+- **What do you ask before designing?** Spot and vehicle sizes, whether small vehicles may use big spots, how fees work, and how many entrances there are.
+- **How do two barriers avoid giving away the same spot?** Taking a spot from the free tray and recording it happen under one lock, as a single step.
+- **Why is the fee rule a separate object?** Pricing changes often; a new `FeePolicy` changes the price without touching `ParkingLot` (the strategy pattern).
+- **Why pass the current time in instead of reading the clock?** Tests can then use any time they like, and results don't depend on when they run.
+- **How does finding a spot stay O(1) as the lot grows?** Free spots are kept in one list per size, so finding one is a pop, not a search.
+- **What changes if each entrance runs its own copy of the program?** Free spots must live in a shared store, such as a database row per spot claimed with a conditional update.

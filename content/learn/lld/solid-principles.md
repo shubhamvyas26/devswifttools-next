@@ -2,10 +2,10 @@
 title: SOLID principles
 summary: >-
   Five rules for arranging classes so that changing one thing doesn't break five
-  others, each with an everyday picture and a before-and-after example in five
+  others, each with an everyday picture and a before-and-after example in four
   languages.
-status: draft
-updated: '2026-12-06'
+status: published
+updated: '2026-12-07'
 level: intermediate
 ---
 ## Why code needs rules about its shape
@@ -1509,7 +1509,7 @@ One detail differs in C++. `OrderService` keeps a reference to the notifier it i
 
 The rules lean on each other. Splitting a class by responsibility gives you small pieces. Small interfaces between them make substitution safe. Depending on those interfaces, and having the pieces handed in, lets you add new behaviour by writing a new class, which is the open/closed rule.
 
-You can see this in [Design a parking lot](/interview/lld/parking-lot). The price rule there is an interface, `FeePolicy`, handed to the parking lot when it is created. A new price rule is a new class (open/closed), the lot never builds its own rule (dependency inversion), and the lot only ever calls `fee`, which every rule can keep (Liskov).
+You can see this in [Design a parking lot](/learn/lld/parking-lot). The price rule there is an interface, `FeePolicy`, handed to the parking lot when it is created. A new price rule is a new class (open/closed), the lot never builds its own rule (dependency inversion), and the lot only ever calls `fee`, which every rule can keep (Liskov).
 
 ## When the rules hurt
 
@@ -1519,3 +1519,11 @@ The good moment to apply a rule is when the change it protects against actually 
 
 In an interview, name the rule as you use it and give the reason in one sentence: "I'll make the fee rule an interface, because pricing changes often and I don't want to edit the parking code each time". That shows you know the rule and also know why it is there.
 
+## Questions interviewers ask
+
+- **What does single responsibility really mean?** A class should have one reason to change: one group of people or one kind of requirement driving its edits.
+- **How do you add a feature without editing working code?** Depend on an interface, and add a new implementation of it (open for extension, closed for modification).
+- **What's a Liskov violation you've seen?** A subclass that throws on a method its parent supports, or a `Square` that breaks `Rectangle`'s width and height rules.
+- **Why split a big interface?** So that classes don't have to implement, and callers don't depend on, methods they never use.
+- **What does dependency inversion change in practice?** High-level code receives its dependencies (a store, a clock, a sender) as interfaces, so they can be swapped in tests and production.
+- **When is applying SOLID a mistake?** When it adds interfaces and layers for changes that never come; start simple and extract when a second case appears.
