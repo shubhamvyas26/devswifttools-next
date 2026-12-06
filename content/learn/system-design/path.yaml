@@ -4,6 +4,13 @@
     - how-a-request-travels
     - how-a-system-design-interview-runs
     - back-of-the-envelope-estimation
+- id: building-blocks
+  title: Building blocks
+  lessons:
+    - caching-strategies
+    - choosing-a-database
+    - api-design
+    - async-processing
 - id: scenarios
   title: Scenarios
   lessons:
