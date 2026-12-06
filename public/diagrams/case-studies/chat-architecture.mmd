@@ -1,0 +1,12 @@
+flowchart LR
+    A[Phone and web clients] -->|WebSocket| LB[Layer 4 load balancer]
+    LB --> G1[Gateway 1]
+    LB --> G2[Gateway 2]
+    G1 --> MS[Message service]
+    G2 --> MS
+    MS --> DB[(Cassandra: messages by conversation)]
+    MS --> P[(Redis: who is connected where)]
+    MS --> K[[Kafka: one topic per gateway]]
+    K --> G1
+    K --> G2
+    MS --> PN[Push notifications for offline users]
