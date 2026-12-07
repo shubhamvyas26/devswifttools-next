@@ -34,7 +34,7 @@ export default function Tool() {
     stopTimer();
     setTarget(text ?? buildText(s)); setTyped(''); setPhase('idle'); setMs(0);
     if (input.current) input.current.value = '';
-    box.current && (box.current.scrollTop = 0);
+    if (box.current) box.current.scrollTop = 0;
   }, []);
   useEffect(() => { fresh(60); return stopTimer; }, [fresh]); // random text only after mount, so server and client markup match
 

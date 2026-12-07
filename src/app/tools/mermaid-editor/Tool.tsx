@@ -2,7 +2,7 @@
 
 /** Mermaid live editor: code on the left, the rendered diagram on the right. Rendering runs in this tab; mermaid loads only when this page does. */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ToolHeader } from '@/components/tools/ToolHeader';
 import { Workbench, StateChip } from '@/components/tools/Workbench';
 import { CopyButton } from '@/components/formatters/EditorLayout';
