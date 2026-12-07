@@ -939,22 +939,14 @@ dialog.pal[open]{animation:dst-pop .22s var(--ease)}
   .learn-chips .chip[aria-pressed="true"]{color:var(--acc);border-color:var(--acc-edge);background:var(--acc-wash)}
   .learn-sep{width:1px;height:30px;background:var(--line-2);margin:0 4px}
   .learn-empty{margin:40px 0;color:var(--mute)}
-  .learn-shelf{margin-top:40px}
-  .learn-shelf-h{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:12px}
-  .learn-shelf-h h2{font-size:20px;font-weight:800;letter-spacing:-.02em}
-  .learn-shelf-h h2 a:hover{color:var(--acc)}
-  .learn-shelf-h small{font:500 12.5px var(--mono);color:var(--dim)}
-  .learn-subjects{list-style:none;margin:32px 0 0;padding:0}
-  .learn-subjects>li{border-bottom:1px solid var(--line);padding:16px 0}
-  .learn-subject{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px}
-  .learn-subject b{font-size:18px;font-weight:800;letter-spacing:-.01em;color:var(--ink)}
-  .learn-subject:hover b{color:var(--acc)}
-  .learn-subject small{font:500 12.5px var(--mono);color:var(--dim)}
-  .learn-subject span{grid-column:1 / -1;font-size:14.5px;color:var(--mute)}
-  .learn-links{list-style:disc;margin:10px 0 0;padding-left:20px}
-  .learn-links li{padding:3px 0}
-  .learn-links a{color:var(--acc);text-decoration:underline;text-underline-offset:3px}
-  .learn-links small{margin-left:8px;font:500 12px var(--mono);color:var(--dim);text-transform:capitalize}
+  .learn-find{margin:0 0 48px}
+  .learn-toc .toc-head h2{font-size:22px;font-weight:800;letter-spacing:-.025em;line-height:1.2}
+  .toc-head p{margin:8px 0 0;font-size:14px;line-height:1.55;color:var(--mute);max-width:30ch}
+  .toc-head h3 a{color:var(--ink)}
+  .toc-head h3 a:hover{text-decoration:underline;text-underline-offset:4px}
+  .toc-subjects{gap:28px 40px}
+  .toc-subjects a{font-size:17px}
+  .toc-count{display:block;margin-top:6px;font:500 12px var(--mono);color:var(--dim);font-variant-numeric:tabular-nums}
   .toc{border-top:1px solid var(--line)}
   .toc-row{display:grid;grid-template-columns:minmax(180px,240px) minmax(0,1fr);gap:12px 48px;padding:28px 0;border-bottom:1px solid var(--line)}
   .toc-head{align-self:start;position:sticky;top:88px}
@@ -969,7 +961,7 @@ dialog.pal[open]{animation:dst-pop .22s var(--ease)}
   .toc-tick{flex:none;align-self:center;color:var(--ok)}
   .toc-res{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px 40px}
   .toc-res a{font-size:15.5px;font-weight:700;color:var(--ink);text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;transition:text-decoration-color .15s ease-out}
-  .toc-res p{margin:4px 0 0;font-size:14px;line-height:1.5;color:var(--mute)}
+  .toc-res p{margin:4px 0 0;font-size:14px;line-height:1.5;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .toc-res small{font-size:13px;font-weight:700;color:var(--ink);text-transform:capitalize}
   .section-h small a{font:600 14px Manrope,sans-serif;margin-left:4px;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
   @media (max-width:760px){.section-h:has(+ .toc){flex-direction:column;align-items:flex-start;gap:6px}.toc-row{grid-template-columns:1fr;gap:14px;padding:22px 0}.toc-head{position:static}}

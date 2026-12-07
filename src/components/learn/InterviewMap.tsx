@@ -1,5 +1,4 @@
 'use client';
-import Link from 'next/link';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useRead } from '@/components/blog/useRead';
 import { byteSpot, LANG_KEY, type MapStop } from '@/lib/learn/byte';
@@ -60,6 +59,15 @@ export default function InterviewMap({ stops, subjects }: { stops: Stop[]; subje
           const { row, col } = cell(i, cols);
           const isOpen = open === s.id;
           const finished = s.total > 0 && s.read >= s.total;
+          const head = (
+            <>
+              <span className="lp-node" aria-hidden="true">{finished ? '✓' : i + 1}</span>
+              <span className="lp-title">{s.title}</span>
+              <span className="lp-meta">
+                {s.choose.length && !lang ? 'Choose one' : s.status === 'lessons' ? `${s.read} of ${s.total} read` : finished ? 'Visited' : 'Reading list'}
+              </span>
+            </>
+          );
           return (
             <div
               key={s.id}
@@ -75,27 +83,25 @@ export default function InterviewMap({ stops, subjects }: { stops: Stop[]; subje
               onKeyDown={(e) => { if (e.key === 'Escape') setOpen(null); }}
             >
               {spot.index === i && <Byte line={spot.line} done={done} />}
-              <button type="button" className="lp-head" aria-expanded={isOpen} aria-controls={`lp-${s.id}`} onClick={() => setOpen(isOpen ? null : s.id)}>
-                <span className="lp-node" aria-hidden="true">{finished ? '✓' : i + 1}</span>
-                <span className="lp-title">{s.title}</span>
-                <span className="lp-meta">
-                  {s.choose.length && !lang ? 'Choose one' : s.status === 'lessons' ? `${s.read} of ${s.total} read` : finished ? 'Visited' : 'Reading list'}
-                </span>
-              </button>
-              <div className="lp-pop" id={`lp-${s.id}`} hidden={!isOpen}>
-                {s.choose.length > 0 && (
+              {s.subs.length === 1 ? (
+                <a className="lp-head" href={s.subs[0].href} target="_blank" rel="noopener">
+                  {head}
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              ) : (
+                <button type="button" className="lp-head" aria-expanded={isOpen} aria-controls={`lp-${s.id}`} onClick={() => setOpen(isOpen ? null : s.id)}>
+                  {head}
+                </button>
+              )}
+              {s.choose.length > 0 && (
+                <div className="lp-pop" id={`lp-${s.id}`} hidden={!isOpen}>
                   <div className="lp-lang" role="group" aria-label="Your language">
                     {s.choose.map((x) => (
                       <button key={x.id} type="button" className="chip" aria-pressed={lang === x.id} onClick={() => pick(x.id)}>{x.title}</button>
                     ))}
                   </div>
-                )}
-                <ul>
-                  {s.subs.map((x) => (
-                    <li key={x.id}><Link href={x.href}>Open {x.title} →</Link></li>
-                  ))}
-                </ul>
-              </div>
+                </div>
+              )}
             </div>
           );
         })}
