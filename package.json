@@ -12,7 +12,8 @@
     "type-check": "tsc --noEmit",
     "db:init": "node database/init-db.js",
     "db:shell": "turso db shell devswifttools-interview",
-    "learn:test": "for f in src/lib/learn/*.check.ts src/lib/topic-map.check.ts scripts/learn/*.check.ts; do node --no-warnings --experimental-strip-types $f || exit 1; done && node scripts/blog-lint.check.mjs"
+    "learn:test": "for f in src/lib/learn/*.check.ts src/lib/topic-map.check.ts scripts/learn/*.check.ts; do node --no-warnings --experimental-strip-types $f || exit 1; done && node scripts/blog-lint.check.mjs",
+    "diff:test": "for f in src/lib/diff/*.check.ts; do node --no-warnings --experimental-strip-types $f || exit 1; done"
   },
   "dependencies": {
     "@cantoo/pdf-lib": "^2.11.1",
