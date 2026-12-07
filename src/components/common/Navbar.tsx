@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useSession } from "next-auth/react";
 import { ProfileDropdown } from "../auth/ProfileDropdown";
 import { SITE_TOOLS, SECTIONS, TOOL_GROUPS, listed, categoryHref, matchTool, COFFEE_URL } from "@/data/site-tools";
@@ -61,8 +61,8 @@ function search(q: string, articles: Article[], popular: Hit[]): Block[] {
   ].filter((b) => b.hits.length);
 }
 
-/** The Tools menu: every section with its categories, one click from anywhere. */
-function ToolsMenu() {
+/** A header dropdown: opens on hover after a beat, on click, closes on Escape, outside click and navigation. */
+function NavMenu({ label, id, className = "", children }: { label: string; id: string; className?: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -78,22 +78,46 @@ function ToolsMenu() {
   // hover opens after a beat and closes after a longer one, so crossing the gap to the panel does not close it
   const hover = (v: boolean) => { clearTimeout(timer.current); timer.current = setTimeout(() => setOpen(v), v ? 120 : 220); };
   return (
-    <div className="tm" ref={box} onPointerEnter={(e) => e.pointerType === "mouse" && hover(true)} onPointerLeave={(e) => e.pointerType === "mouse" && hover(false)}>
-      <button type="button" className="tm-btn" aria-expanded={open} aria-controls="tools-menu" onClick={() => { clearTimeout(timer.current); setOpen((v) => !v); }}>
-        Tools<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+    <div className={`tm ${className}`} ref={box} onPointerEnter={(e) => e.pointerType === "mouse" && hover(true)} onPointerLeave={(e) => e.pointerType === "mouse" && hover(false)}>
+      <button type="button" className="tm-btn" aria-expanded={open} aria-controls={id} onClick={() => { clearTimeout(timer.current); setOpen((v) => !v); }}>
+        {label}<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </button>
-      <div className="tm-panel" id="tools-menu" hidden={!open}>
-        <div className="tm-grid">
-          {SECTIONS.map((s) => (
-            <section key={s.id} aria-labelledby={`tm-${s.id}`}>
-              <h3 id={`tm-${s.id}`}><Link href={`/#sec-${s.id}`}>{s.label}</Link></h3>
-              <ul>{TOOL_GROUPS.filter((g) => g.section === s.id).map((g) => <li key={g.id}><Link href={categoryHref(g.id)}>{g.label}<small>{listed(g).length}</small></Link></li>)}</ul>
-            </section>
-          ))}
-        </div>
-        <p className="tm-foot"><Link href="/#tools">Browse all {SITE_TOOLS.filter((t) => !t.alias).length} tools</Link><span>Every tool runs in your browser</span></p>
-      </div>
+      <div className="tm-panel" id={id} hidden={!open}>{children}</div>
     </div>
+  );
+}
+
+/** The Tools menu: every section with its categories, one click from anywhere. */
+function ToolsMenu() {
+  return (
+    <NavMenu label="Tools" id="tools-menu">
+      <div className="tm-grid">
+        {SECTIONS.map((s) => (
+          <section key={s.id} aria-labelledby={`tm-${s.id}`}>
+            <h3 id={`tm-${s.id}`}><Link href={`/#sec-${s.id}`}>{s.label}</Link></h3>
+            <ul>{TOOL_GROUPS.filter((g) => g.section === s.id).map((g) => <li key={g.id}><Link href={categoryHref(g.id)}>{g.label}<small>{listed(g).length}</small></Link></li>)}</ul>
+          </section>
+        ))}
+      </div>
+      <p className="tm-foot"><Link href="/#tools">Browse all {SITE_TOOLS.filter((t) => !t.alias).length} tools</Link><span>Every tool runs in your browser</span></p>
+    </NavMenu>
+  );
+}
+
+const CAREER = [
+  { href: "/learn", name: "Learn", sub: "Courses and free resources, by subject" },
+  { href: "/interview", name: "Interview", sub: "The path to follow, stop by stop" },
+  { href: "/tools/resume-builder", name: "Resume builder", sub: "ATS-friendly resumes, PDF and Word" },
+];
+
+/** The Career menu: learning, interview prep and the resume builder. */
+function CareerMenu() {
+  return (
+    <NavMenu label="Career" id="career-menu" className="cm">
+      <ul className="cm-list">
+        {CAREER.map((c) => <li key={c.href}><Link href={c.href}><b>{c.name}</b><span>{c.sub}</span></Link></li>)}
+      </ul>
+    </NavMenu>
   );
 }
 
@@ -151,7 +175,7 @@ export function Navbar({ articles = [] }: { articles?: Article[] }) {
           </Link>
           <nav className="nav" aria-label="Primary">
             <ToolsMenu />
-            <Link href="/learn">Learn</Link><Link href="/interview">Interview</Link><Link href="/tools/resume-builder">Resume builder</Link><Link href="/tools/diffchecker">Diffchecker</Link>
+            <CareerMenu /><Link href="/tools/diffchecker">Diffchecker</Link>
           </nav>
           <div className="end">
             <button ref={searchBtn} className="search-btn" type="button" aria-label="Search tools, articles and pages" onClick={openPal}>

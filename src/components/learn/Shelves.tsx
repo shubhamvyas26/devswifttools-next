@@ -93,7 +93,7 @@ export default function Shelves({ subjects, directories }: { subjects: Subject[]
         </section>
       ) : (
         <div className="toc learn-toc">
-          <section className="toc-row" aria-labelledby="courses-h">
+          <section className="toc-row" aria-labelledby="courses-h" style={{ '--r': 0 } as React.CSSProperties}>
             <div className="toc-head">
               <h2 id="courses-h">Courses</h2>
               <p>Lessons we wrote, in order, with diagrams and runnable code.</p>
@@ -101,7 +101,7 @@ export default function Shelves({ subjects, directories }: { subjects: Subject[]
             <ul className="toc-res toc-subjects">{courses.map(entry)}</ul>
           </section>
           {lists.length > 0 && (
-            <section className="toc-row" aria-labelledby="lists-h">
+            <section className="toc-row" aria-labelledby="lists-h" style={{ '--r': 1 } as React.CSSProperties}>
               <div className="toc-head">
                 <h2 id="lists-h">Reading lists</h2>
                 <p>The best free books, courses and docs on the subject, easiest first.</p>
@@ -110,7 +110,7 @@ export default function Shelves({ subjects, directories }: { subjects: Subject[]
             </section>
           )}
           {dirs.length > 0 && (
-            <section className="toc-row" aria-labelledby="dirs-h">
+            <section className="toc-row" aria-labelledby="dirs-h" style={{ '--r': 2 } as React.CSSProperties}>
               <div className="toc-head">
                 <h2 id="dirs-h">Directories</h2>
                 <p>Big lists that link to even more.</p>
