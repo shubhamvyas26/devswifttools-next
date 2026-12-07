@@ -1,0 +1,17 @@
+flowchart LR
+    subgraph MONO[Monolith]
+    M1[One app: users, orders, payments mixed together] --> MDB[(One DB)]
+    end
+    subgraph MOD[Modular monolith]
+    subgraph APP[One deployable]
+    U[Users module] 
+    O[Orders module]
+    PM[Payments module]
+    end
+    APP --> MD[(One DB, tables owned per module)]
+    end
+    subgraph MS[Microservices]
+    GW[API gateway] --> US[Users service] --> UD[(Users DB)]
+    GW --> OS[Orders service] --> OD[(Orders DB)]
+    OS -.->|events| PS[Payments service] --> PD[(Payments DB)]
+    end

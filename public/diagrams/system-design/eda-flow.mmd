@@ -1,0 +1,7 @@
+flowchart LR
+    OS[Order service] -->|order.placed| R{{Event router}}
+    PS[Payment service] -->|payment.authorized| R
+    R --> INV[Inventory]
+    R --> EM[Email]
+    R --> FR[Fraud: added later, no producer change]
+    R --> AN[Analytics]

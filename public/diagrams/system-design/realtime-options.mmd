@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant C as Client
+    participant S as Server
+    Note over C,S: Long polling
+    C->>S: GET /updates?after=41
+    Note over S: hold until news or 30 s
+    S-->>C: event 42
+    C->>S: GET /updates?after=42
+    Note over C,S: Server-sent events
+    C->>S: GET /stream (text/event-stream)
+    S-->>C: event 43
+    S-->>C: event 44
+    Note over C,S: WebSocket
+    C->>S: GET /ws, Upgrade: websocket
+    S-->>C: 101 Switching Protocols
+    C->>S: message
+    S->>C: message

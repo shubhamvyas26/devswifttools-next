@@ -1,0 +1,14 @@
+flowchart LR
+    subgraph P[Presentation tier]
+    B[Browser] 
+    M[Mobile app]
+    end
+    subgraph L[Application tier]
+    LB[Load balancer] --> A1[App server]
+    LB --> A2[App server]
+    end
+    subgraph DT[Data tier]
+    DB[(Primary DB)] --> RP[(Replica)]
+    end
+    B & M --> LB
+    A1 & A2 --> DB

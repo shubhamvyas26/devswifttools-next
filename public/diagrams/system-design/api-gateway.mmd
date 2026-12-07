@@ -1,0 +1,7 @@
+flowchart LR
+    W[Web app] --> G[API gateway: auth, rate limits, routing]
+    M[Mobile app] --> G
+    G -->|/users| US[Users service]
+    G -->|/orders| OS[Orders service]
+    G -->|/catalogue| CS[Catalogue service]
+    G -->|GET /home: fan out in parallel, return one response| US & OS & CS

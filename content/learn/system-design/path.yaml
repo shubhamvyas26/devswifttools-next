@@ -37,8 +37,15 @@
 - id: architecture-and-communication
   title: Architecture and communication
   lessons:
+    - n-tier-architecture
+    - monoliths-and-microservices
     - api-design
+    - api-gateway
+    - real-time-updates
     - async-processing
+    - message-brokers
+    - event-driven-architecture
+    - event-sourcing-and-cqrs
 - id: case-studies
   title: Case studies
   lessons:
