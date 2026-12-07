@@ -99,7 +99,7 @@ function ToolsMenu() {
           </section>
         ))}
       </div>
-      <p className="tm-foot"><Link href="/#tools">Browse all {SITE_TOOLS.filter((t) => !t.alias).length} tools</Link><span>Every tool runs in your browser</span></p>
+      <p className="tm-foot"><Link href="/#tools">Browse all {SITE_TOOLS.length} tools</Link><span>Every tool runs in your browser</span></p>
     </NavMenu>
   );
 }

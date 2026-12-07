@@ -11,7 +11,7 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: { absolute: 'DevSwiftTools: Free Online Developer & Everyday Tools That Run in Your Browser' },
   description:
-    `${SITE_TOOLS.filter((t) => !t.alias).length} free tools that run entirely in your browser: JSON, CSV, SQL and YAML formatters and converters, PDF, image and video tools, an ATS-friendly resume builder, diff checker and more. No uploads, no account.`,
+    `${SITE_TOOLS.length} free tools that run entirely in your browser: JSON, CSV, SQL and YAML formatters and converters, PDF, image and video tools, an ATS-friendly resume builder, diff checker and more. No uploads, no account.`,
   alternates: { canonical: 'https://devswifttools.com' },
   openGraph: {
     type: 'website',
@@ -35,7 +35,7 @@ export const metadata: Metadata = {
 // and found by the filter) but hidden until someone filters. Groups sit on a subgrid, so headings, rows and the
 // "All N" links line up across each row however long a group is.
 const SHOWN = 5;
-const TOOL_COUNT = SITE_TOOLS.filter((t) => !t.alias).length;
+const TOOL_COUNT = SITE_TOOLS.length;
 
 const ToolsCatalogue = () => (
   <>

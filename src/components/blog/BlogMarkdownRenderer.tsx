@@ -98,24 +98,9 @@ export default function BlogMarkdownRenderer({
                       src={resolvedSrc}
                       alt={alt || 'Blog image'}
                       className="w-full h-auto object-contain"
-                      style={{ maxHeight: '70vh' }}
                       loading="lazy"
-                      onLoad={(e) => {
-                        const img = e.target as HTMLImageElement
-                        const aspectRatio = img.naturalWidth / img.naturalHeight
-
-                        // Apply different max heights based on orientation
-                        if (aspectRatio > 1.3) {
-                          // Landscape - wider than tall (e.g., 16:9, 4:3)
-                          img.style.maxHeight = '55vh'
-                        } else if (aspectRatio < 0.75) {
-                          // Portrait - taller than wide (e.g., 9:16)
-                          img.style.maxHeight = '75vh'
-                        } else {
-                          // Square-ish (e.g., 1:1, 4:5)
-                          img.style.maxHeight = '65vh'
-                        }
-                      }}
+                      ref={(el) => { if (el?.complete) fitFigure(el) }}
+                      onLoad={(e) => fitFigure(e.currentTarget)}
                       {...props}
                     />
                   ) : (
@@ -125,7 +110,7 @@ export default function BlogMarkdownRenderer({
                       width={1200}
                       height={675}
                       className="w-full h-auto object-contain"
-                      style={{ maxHeight: '55vh' }}
+                      onLoad={(e) => fitFigure(e.currentTarget)}
                       {...props}
                     />
                   )}
@@ -148,6 +133,14 @@ export default function BlogMarkdownRenderer({
       </ReactMarkdown>
     </div>
   )
+}
+
+/** Landscape images fill the column; portrait ones get at least 40% of it, more if their natural width allows. */
+function fitFigure(img: HTMLImageElement) {
+  const box = img.parentElement
+  if (!box || !img.naturalWidth) return
+  img.style.maxHeight = 'none'
+  box.style.width = img.naturalWidth >= img.naturalHeight ? '100%' : `max(40%, min(100%, ${img.naturalWidth}px))`
 }
 
 /**

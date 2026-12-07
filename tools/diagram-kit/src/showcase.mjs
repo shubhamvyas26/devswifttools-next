@@ -36,7 +36,7 @@ main{padding:24px 32px 80px;max-width:1800px;margin:0 auto}
 .intro{max-width:760px;color:var(--dim);margin:8px 0 28px}
 nav{columns:3;font:13px 'Geist Mono',monospace;margin-bottom:32px}nav a{color:var(--dim);display:block;text-decoration:none}nav a:hover{color:var(--fg)}
 section{border-top:1px solid var(--line);padding:28px 0}
-header .path{font:12px 'Geist Mono',monospace;color:var(--dim);letter-spacing:.06em}
+header .path{font:12px 'Geist Mono',monospace;color:var(--dim)}
 h2{font:400 28px 'Instrument Serif',serif;margin:2px 0 16px}
 .pair{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:24px;align-items:start}
 figure{margin:0}figcaption{font:500 11px 'Geist Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}

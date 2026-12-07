@@ -664,8 +664,8 @@ export const TOOL_GROUPS: ToolGroup[] = [
 export const SITE_TOOLS: SiteTool[] = TOOL_GROUPS.flatMap(({ id, label, tools }) =>
   tools.map(([name, desc, href, kw, alias]) => ({ name, desc, href, group: label, groupId: id, hay: `${name} ${kw} ${desc}`.toLowerCase(), alias: !!alias })));
 
-/** The tools a category lists: aliases left out. */
-export const listed = (g: ToolGroup) => g.tools.filter((t) => !t[4]);
+/** The tools a category lists: every page, aliases included, since people search for each name. */
+export const listed = (g: ToolGroup) => g.tools;
 
 export const categoryHref = (id: string) => `/tools/category/${id}`;
 

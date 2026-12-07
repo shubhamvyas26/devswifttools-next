@@ -4,7 +4,7 @@ import { SITE_TOOLS } from "@/data/site-tools";
 // The share image every page points at (/og-image.png, and /twitter-image.png re-exports it). Built once at build time.
 export const dynamic = "force-static";
 
-const COUNT = SITE_TOOLS.filter((t) => !t.alias).length;
+const COUNT = SITE_TOOLS.length;
 
 export function GET() {
   return new ImageResponse(

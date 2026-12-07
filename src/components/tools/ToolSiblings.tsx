@@ -11,7 +11,7 @@ export function ToolSiblings() {
   const cur = SITE_TOOLS.find(t => t.href === pathname);
   if (!cur) return null;
   // an alias page lists its group too, but aliases themselves stay out of the list
-  const list = SITE_TOOLS.filter(t => t.groupId === cur.groupId && !t.alias);
+  const list = SITE_TOOLS.filter(t => t.groupId === cur.groupId);
   return (
     <nav className="tool-notes group" aria-label={`More ${cur.group.toLowerCase()}`}>
       <h3><Link href={categoryHref(cur.groupId)}>{cur.group}</Link> <small>{list.length}</small></h3>
