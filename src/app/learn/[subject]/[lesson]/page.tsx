@@ -6,6 +6,7 @@ import BlogMarkdownRenderer from '@/components/blog/BlogMarkdownRenderer';
 import TableOfContents from '@/components/blog/TableOfContents';
 import ReadMarker from '@/components/blog/ReadMarker';
 import LessonCredit from '@/components/learn/LessonCredit';
+import ReadToggle from '@/components/learn/ReadToggle';
 import { lessonParams, loadLesson, loadSubjects, neighbors } from '@/lib/learn/load';
 
 type Props = { params: Promise<{ subject: string; lesson: string }> };
@@ -43,6 +44,7 @@ export default async function LessonPage({ params }: Props) {
             <span>{minutes} min read</span>
             <span>{l.level}</span>
             <span>Updated {l.updated}</span>
+            <ReadToggle path={l.href} />
           </p>
         </div>
         <div className={hasToc ? 'read' : 'read solo'} style={{ marginTop: 48 }}>

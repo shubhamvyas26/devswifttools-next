@@ -18,4 +18,6 @@ assert.deepEqual(byteSpot(STOPS_FRESH, 'go'), { index: 0, line: 'Your language n
 // An empty lessons stop (total 0) is never "finished"; Byte waits there.
 assert.equal(byteSpot([stop('language', 'Your language', 1, 1), stop('lld', 'LLD', 0, 0)], 'go').index, 1);
 assert.deepEqual(byteSpot([], null), { index: 0, line: 'Pick your language to start.' });
+// Marked done by hand: the stop counts as finished even with lessons unread, so Byte moves on.
+assert.equal(byteSpot([{ ...stop('language', 'Your language', 5, 5) }, { ...stop('dsa', 'DSA', 3, 0), done: true }, stop('lld', 'LLD', 4, 0)], 'go').index, 2);
 console.log('byte ok');

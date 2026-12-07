@@ -1,12 +1,11 @@
 'use client';
 import { useEffect, useRef } from 'react';
 import { markRead } from '@/lib/learn/read';
-import { useRead } from './useRead';
+import ReadToggle from '@/components/learn/ReadToggle';
 
-/** Placed at the end of an article: reaching it marks the article read. Shows the state once read. */
+/** Placed at the end of an article: reaching it marks the article read, and the toggle lets the reader undo it. */
 export default function ReadMarker({ path }: { path: string }) {
-  const el = useRef<HTMLParagraphElement>(null);
-  const read = useRead();
+  const el = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const node = el.current;
     if (!node) return;
@@ -14,9 +13,5 @@ export default function ReadMarker({ path }: { path: string }) {
     io.observe(node);
     return () => io.disconnect();
   }, [path]);
-  return (
-    <p ref={el} className="read-mark" aria-live="polite">
-      {read[path] ? '✓ Marked as read' : ''}
-    </p>
-  );
+  return <div ref={el} className="read-mark"><ReadToggle path={path} /></div>;
 }

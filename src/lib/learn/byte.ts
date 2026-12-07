@@ -2,9 +2,10 @@ import type { Stop } from './types.ts';
 
 export const LANG_KEY = 'dst-learn-lang';
 /** A reading-list stop has total 1: its subject page, marked read when opened. */
-export type MapStop = Stop & { total: number; read: number; status: 'lessons' | 'reading-list' };
+export type MapStop = Stop & { total: number; read: number; status: 'lessons' | 'reading-list'; done?: boolean };
 
-const finished = (s: MapStop) => s.total > 0 && s.read >= s.total;
+/** Finished when every lesson is read, or when the reader marked the stop done. */
+export const finished = (s: MapStop) => !!s.done || (s.total > 0 && s.read >= s.total);
 
 /** Where Byte stands on the interview map, and what it says. */
 export function byteSpot(stops: MapStop[], lang: string | null): { index: number; line: string } {
