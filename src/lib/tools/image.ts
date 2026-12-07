@@ -887,13 +887,11 @@ const heic: FileTool = {
     const png = o.mode === 'PNG', outs: FileOut[] = [];
     for (const f of files) {
       if (!isHeic(new Uint8Array(await f.slice(0, 12).arrayBuffer()))) throw new Error(`Not a HEIC/HEIF file: ${f.name}`);
-      let r: Blob | Blob[];
       try {
-        const heic2any = (await import('heic2any')).default;
-        r = await heic2any({ blob: f, toType: png ? 'image/png' : 'image/jpeg', quality: num(o.args[0], 90) / 100, multiple: true });
+        const { heicTo } = await import('heic-to/next');
+        const blob = await heicTo({ blob: f, type: png ? 'image/png' : 'image/jpeg', quality: num(o.args[0], 90) / 100 });
+        outs.push({ name: `${base(f.name)}.${png ? 'png' : 'jpg'}`, blob });
       } catch (e) { throw new Error(`${f.name}: could not decode this HEIC file (${why(e)}).`); }
-      const all = Array.isArray(r) ? r : [r];
-      outs.push({ name: `${base(f.name)}.${png ? 'png' : 'jpg'}`, blob: all[0], note: all.length > 1 ? `first of ${all.length} images in this file` : undefined });
     }
     return { files: outs };
   },

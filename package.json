@@ -39,7 +39,7 @@
     "gifenc": "^1.0.3",
     "gpt-tokenizer": "^4.1.2",
     "gray-matter": "^4.0.3",
-    "heic2any": "^0.0.4",
+    "heic-to": "^1.6.7",
     "highlight.js": "^11.11.1",
     "jsonpath-plus": "^11.3.0",
     "jsqr": "^1.4.0",

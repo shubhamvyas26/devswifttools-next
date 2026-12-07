@@ -12,7 +12,7 @@ const jsonTypesGuide = (what: string, lang: string, detail: string): G => [
   [['What if a field is null or an array is empty?', 'A null that appears next to a real value in another object is ignored, so the real type wins. A field that is only ever null, or an empty array, has no type to infer, so it becomes the language\'s "any" type. Edit it by hand.'], ['What if a key is missing from some objects?', 'The key is kept, with the type seen elsewhere. Fields are never marked optional.'], LOCAL]];
 
 const heicGuide = (to: string): G => [
-  `Open iPhone photos (HEIC or HEIF) as ${to}, which every app and website accepts. Several files at once are fine. If a file holds more than one image, the first is converted and the result says "first of N".`,
+  `Open iPhone photos (HEIC or HEIF) as ${to}, which every app and website accepts. Several files at once are fine. If a file holds several images, only the main one is converted.`,
   ['Drop one or more .heic files.', 'Pick JPG or PNG; for JPG, set the quality.', 'Download the files.'],
   ['Uploading iPhone photos to sites that reject HEIC', 'Opening photos on Windows or older software', 'Sharing a photo with someone'],
   [['Which files are accepted?', 'Only real HEIC/HEIF files, checked by their header, not the name. Anything else gives "Not a HEIC/HEIF file" with the file name.'], ['Is anything downloaded?', 'Only the converter code, as part of this site, the first time you use the tool. The photo itself is never uploaded.'], ['Is the quality the same?', 'PNG is lossless, so it is larger. JPG is smaller; 90 is a good default. Metadata such as the location may not carry over.'], LOCAL]];
