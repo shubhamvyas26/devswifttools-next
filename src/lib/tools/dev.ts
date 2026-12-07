@@ -699,7 +699,6 @@ export function parseRegex(src: string): RNode {
     if (c === '[') {
       const s = i - 1;
       if (body[i] === '^') i++;
-      if (body[i] === ']') i++;
       while (i < body.length && body[i] !== ']') i += body[i] === '\\' ? 2 : 1;
       if (i >= body.length) throw new SyntaxError('A character class is never closed: missing "]".');
       i++;
@@ -1037,8 +1036,9 @@ export const TOOLS: Record<string, Micro> = {
       const prices = o.args.map((a) => (/^\s*\d*\.?\d+\s*$/.test(a) ? +a : NaN));
       if (prices.length < 3 || prices.some(Number.isNaN)) return 'Error: Prices must be plain numbers of 0 or more.';
       if (s.length > TOKEN_MAX_CHARS) return `Error: Keep the text under ${TOKEN_MAX_CHARS.toLocaleString('en-US')} characters.`;
-      const { countTokens } = await import('gpt-tokenizer/encoding/o200k_base');
-      const n = countTokens(s), cost = (p: number) => `$${((n / 1e6) * p).toFixed(6)}`;
+      let n: number;
+      try { n = (await import('gpt-tokenizer/encoding/o200k_base')).encode(s, { disallowedSpecial: new Set() }).length; } catch (e) { return `Error: Could not count tokens: ${(e as Error).message}`; }
+      const cost = (p: number) => `$${((n / 1e6) * p).toFixed(6)}`;
       return [`Tokens: ${n}`, `Characters: ${[...s].length}`, `Words: ${s.split(/\s+/).filter(Boolean).length}`, '',
         `OpenAI (o200k_base, exact tokens): ${cost(prices[0])}`, `Claude (estimate): ${cost(prices[1])}`, `Gemini (estimate): ${cost(prices[2])}`].join('\n');
     },

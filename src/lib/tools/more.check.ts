@@ -203,6 +203,8 @@ assert.match(jsonToTypes('{"a":null}', 'go'), /A\s+interface\{\}/);
   const tc = (await run('llm-token-counter', 'hello world')) as string;
   assert.match(tc, /^Tokens: 2$/m);
   assert.match(tc, /^Characters: 11$/m);
+  assert.match((await run('llm-token-counter', 'a <|endoftext|> b')) as string, /^Tokens: \d+$/m);
+  for (const r of ['/a[^]b/', '/a[]b/', '/a[^]]b/']) assert.match((await run('regex-visualizer', r)) as string, /^<svg/, r);
   assert.match((await run('llm-token-counter', 'hello world', '', ['x', '1', '1'])) as string, /^Error:/);
 }
 
