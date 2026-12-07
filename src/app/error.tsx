@@ -2,102 +2,73 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { Home, RefreshCw, AlertTriangle } from "lucide-react";
+import { Footer } from "@/components/common/Footer";
+import { ISSUES_URL } from "@/data/site-tools";
 
-export default function Error({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string };
-  reset: () => void;
-}) {
+/** A prefilled GitHub issue: the visitor sees exactly what is sent and posts it themselves. */
+function issueUrl(error: Error & { digest?: string }) {
+  const stack = (error.stack || "").slice(0, 3000); // shortcut: GitHub rejects very long URLs, so the stack is cut at 3000 characters
+  const body = [
+    "**What I was doing**", "", "<!-- optional: a sentence helps -->", "",
+    "**Error**", "```", error.message || "(no message)", "```",
+    `- Page: ${location.href}`, `- Reference: ${error.digest || "none"}`,
+    `- Time: ${new Date().toISOString()}`, `- Browser: ${navigator.userAgent}`, "",
+    "<details><summary>Stack trace</summary>", "", "```", stack || "(none)", "```", "</details>",
+  ].join("\n");
+  const title = `Error: ${(error.message || "page crashed").slice(0, 80)}`;
+  return `${ISSUES_URL}?labels=bug&title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+}
+
+/** Any page that throws lands here: the 404's robot, unplugged, with a way back. Pure SVG + CSS; still under reduced motion. */
+export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
-    // Log error to console in development
-    console.error("Error:", error);
+    console.error(error);
   }, [error]);
 
   return (
-    <div className="min-h-screen bg-[#f6f7f9] dark:bg-[#0a0b0d] flex items-center justify-center px-6">
-      {/* Background Pattern */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-size-[32px_32px] mask-[radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)] pointer-events-none" />
-
-      <div className="relative z-10 max-w-2xl mx-auto text-center">
-        {/* Icon */}
-        <div className="mb-8 flex justify-center">
-          <div className="relative">
-            <div className="absolute inset-0 bg-red-500/20 blur-3xl rounded-full" />
-            <div className="relative p-6 bg-white dark:bg-slate-900/40 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-lg">
-              <AlertTriangle
-                size={64}
-                className="text-red-600 dark:text-red-400"
-              />
-            </div>
+    <div className="dst">
+      <section className="lost oops" aria-labelledby="oops-h">
+        <div className="wrap">
+          <svg className="lost-art" viewBox="0 0 320 260" aria-hidden="true">
+            <ellipse className="lost-shadow" cx="150" cy="232" rx="58" ry="8" />
+            <path className="oops-cable" d="M200 196c24 6 30 30 54 30" />
+            <g className="oops-plug">
+              <rect x="252" y="217" width="22" height="16" rx="4" />
+              <path d="M274 221h8M274 229h8" />
+            </g>
+            <g className="oops-socket"><rect x="296" y="210" width="12" height="30" rx="3" /></g>
+            <g className="lost-bob">
+              <rect className="lost-body" x="94" y="88" width="112" height="128" rx="56" />
+              <rect className="lost-face" x="112" y="110" width="76" height="52" rx="16" />
+              <path className="oops-eyes" d="M131 127l10 10M141 127l-10 10M159 127l10 10M169 127l-10 10" />
+              <path className="lost-line" d="M137 152q13 -7 26 0" />
+              <path className="lost-line" d="M150 88V66" />
+              <circle className="lost-tip oops-tip" cx="150" cy="62" r="6" />
+              <g className="oops-spark"><path d="M162 50l8 -8M164 62h11M160 40l3 -10" /></g>
+              <rect className="lost-body" x="118" y="208" width="22" height="14" rx="7" />
+              <rect className="lost-body" x="160" y="208" width="22" height="14" rx="7" />
+            </g>
+          </svg>
+          <p className="lost-code">Error</p>
+          <h1 id="oops-h">Something broke on this page.</h1>
+          <p className="lost-sub">That one is on us, not you. Trying again usually fixes it. If it keeps happening, report it and we will fix it.</p>
+          <div className="cta">
+            <button type="button" className="btn btn-primary" onClick={reset}>Try again</button>
+            <a className="btn btn-quiet" href={typeof window === "undefined" ? ISSUES_URL : issueUrl(error)} target="_blank" rel="noopener noreferrer">Report it on GitHub</a>
           </div>
-        </div>
-
-        {/* Error Message */}
-        <div className="mb-6">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 text-sm font-semibold mb-6">
-            <AlertTriangle size={16} />
-            Something Went Wrong
-          </div>
-
-          <h1 className="text-4xl font-bold text-slate-900 dark:text-white mb-4">
-            Oops! An error occurred
-          </h1>
-          <p className="text-lg text-slate-600 dark:text-slate-400 mb-8 max-w-md mx-auto">
-            Don't worry, this happens sometimes. Try refreshing the page or go
-            back home.
+          <p className="lost-hint">
+            The report opens a GitHub issue already filled in with the error, the page and your browser. Nothing is sent until you submit it.
+            {error.digest ? <> Reference <code>{error.digest}</code>.</> : null} Or go <Link href="/">back to the home page</Link>.
           </p>
-
-          {/* Error Details (Development Only) */}
           {process.env.NODE_ENV === "development" && (
-            <div className="mb-8 p-4 bg-slate-100 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-lg text-left overflow-auto">
-              <p className="text-sm font-mono text-slate-700 dark:text-slate-300 break-all">
-                {error.message || "An unexpected error occurred"}
-              </p>
-              {error.digest && (
-                <p className="text-xs text-slate-500 dark:text-slate-500 mt-2">
-                  Error ID: {error.digest}
-                </p>
-              )}
-            </div>
+            <details className="oops-detail">
+              <summary>What went wrong (shown in development only)</summary>
+              <pre>{error.message || "No message"}</pre>
+            </details>
           )}
         </div>
-
-        {/* Action Buttons */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-          <button
-            onClick={reset}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg shadow-lg shadow-indigo-600/20 transition-all group"
-          >
-            <RefreshCw
-              size={20}
-              className="group-hover:rotate-180 transition-transform duration-500"
-            />
-            Try Again
-          </button>
-
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-400 dark:hover:border-slate-600 text-slate-900 dark:text-white font-semibold rounded-lg transition-all"
-          >
-            <Home size={20} />
-            Go Home
-          </Link>
-        </div>
-
-        {/* Help Text */}
-        <p className="mt-12 text-sm text-slate-500 dark:text-slate-400">
-          If this problem persists, please{" "}
-          <a
-            href="mailto:support@devswifttools.com"
-            className="text-indigo-600 dark:text-indigo-400 hover:underline font-medium"
-          >
-            contact support
-          </a>
-        </p>
-      </div>
+      </section>
+      <Footer />
     </div>
   );
 }

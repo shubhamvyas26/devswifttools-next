@@ -23,6 +23,8 @@ html{scroll-padding-top:64px}
 @keyframes byte-say{from{opacity:0;scale:.6}}
 @keyframes byte-bob{50%{transform:translateY(-3px)}}
 @keyframes byte-blink{to{visibility:hidden}}
+@keyframes oops-flicker{0%,100%{opacity:1}8%{opacity:.15}12%{opacity:1}48%{opacity:.3}52%{opacity:1}}
+@keyframes oops-dangle{50%{transform:rotate(-6deg)}}
 @keyframes learn-rise{from{opacity:0;translate:0 18px;filter:blur(6px)}}
 
 .dst{
@@ -918,6 +920,7 @@ dialog.pal[open]{animation:dst-pop .22s var(--ease)}
   .lp{position:relative;display:grid;gap:56px 32px;padding:24px 56px 8px}
   .lp-road{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
   .lp-road path{fill:none;stroke:var(--acc-edge);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:6 7}
+  .lp-road .lp-road-done{stroke:var(--acc);stroke-width:3.5;stroke-dasharray:none}
   .lp-stop{position:relative;display:flex;justify-content:center}
   .lp-head{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:220px;padding:6px 10px;border:0;background:none;color:inherit;font:inherit;text-align:center;cursor:pointer;border-radius:12px}
   .lp-head:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -974,10 +977,11 @@ dialog.pal[open]{animation:dst-pop .22s var(--ease)}
   .lp-next{grid-column:1 / -1;font-size:14px;color:var(--mute)}
   @media (max-width:640px){.lp-panel-nav{grid-template-columns:1fr 1fr}.lp-panel-nav p{grid-column:1 / -1;grid-row:1;text-align:center}.lp-panel-body{padding:20px 16px}}
   .lp{--step:140ms}
-  .lp-reveal{fill:none;stroke:#fff;stroke-width:12;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0;animation:lp-draw calc(var(--n) * var(--step)) cubic-bezier(.45,0,.25,1) .15s backwards}
+  .lp-road .lp-reveal{fill:none;stroke:#fff;stroke-width:12;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0;animation:lp-draw calc(var(--n) * var(--step)) cubic-bezier(.45,0,.25,1) .15s backwards}
   .lp-node{animation:lp-land .55s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(var(--i) * var(--step) + .1s)}
   .lp-title,.lp-meta{animation:dst-in .45s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(var(--i) * var(--step) + .2s)}
   .byte{animation:byte-in .5s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(var(--n) * var(--step) + .3s)}
+  .lp[data-settled] .byte,.lp[data-settled] .byte-line{animation-delay:0s}
   .byte-line{transform-origin:0 100%;animation:byte-say .35s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(var(--n) * var(--step) + .6s)}
   @media (max-width:559px){.byte{left:auto;right:0;transform:none}}
   @media (max-width:559px){.lp{gap:28px;padding:8px 0}.lp-stop{justify-content:flex-start}.lp-head{flex-direction:row;flex-wrap:wrap;text-align:left;max-width:none}.lp-pop{left:0!important;right:auto!important}}
@@ -1166,6 +1170,19 @@ html.light .dst{
   .lost-sub{margin-top:14px;max-width:34em;color:var(--mute)}
   .lost .cta{justify-content:center;margin-top:28px}
   .lost-hint{margin-top:22px;font-size:14px;color:var(--dim)}
+  .oops-eyes{fill:none;stroke:var(--mute);stroke-width:3;stroke-linecap:round}
+  .oops-tip{fill:var(--err);animation:oops-flicker 2.4s steps(1) infinite}
+  .oops-spark path{fill:none;stroke:var(--warn);stroke-width:2.5;stroke-linecap:round}
+  .oops-spark{animation:oops-flicker 2.4s steps(1) infinite}
+  .oops-cable{fill:none;stroke:var(--line-hover);stroke-width:4;stroke-linecap:round}
+  .oops-plug rect,.oops-socket rect{fill:var(--raise-2);stroke:var(--line-hover);stroke-width:2}
+  .oops-plug path{stroke:var(--mute);stroke-width:2.5;stroke-linecap:round}
+  .oops-plug{transform-box:fill-box;transform-origin:0 50%;animation:oops-dangle 3s ease-in-out infinite}
+  .lost-hint a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+  .lost-hint code{font:500 12.5px var(--mono);color:var(--mute)}
+  .oops-detail{max-width:640px;margin:28px auto 0;text-align:left;border:1px solid var(--line-2);border-radius:12px;background:var(--raise)}
+  .oops-detail summary{padding:12px 16px;font-size:14px;font-weight:600;color:var(--mute);cursor:pointer}
+  .oops-detail pre{margin:0;padding:14px 16px;border-top:1px solid var(--line);font:500 13px/1.6 var(--mono);color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
 }
 
 /* Guide questions: expansion panels with a hairline between them */

@@ -672,5 +672,5 @@ export const categoryHref = (id: string) => `/tools/category/${id}`;
 export const matchTool = (t: SiteTool, q: string) =>
   q.toLowerCase().split(/\s+/).filter(Boolean).every(w => t.hay.includes(w.replace(/[→>-]/g, '')));
 
-export const ISSUES_URL = 'https://github.com/shubhamvyas26/ devswifttools/issues/new';
+export const ISSUES_URL = 'https://github.com/shubhamvyas26/devswifttools/issues/new';
 export const COFFEE_URL = 'https://buymeacoffee.com/shubhamvyas26';

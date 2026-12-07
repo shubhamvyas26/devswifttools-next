@@ -12,7 +12,7 @@ export type MapSubject = { id: string; title: string; href: string; lessons: str
 export type LessonRef = { title: string; subject: string };
 
 /** The interview path: numbered stops on a road, with Byte standing on the next one to do. */
-export default function InterviewMap({ stops, subjects, lessons }: { stops: Stop[]; subjects: Record<string, MapSubject>; lessons: Record<string, LessonRef> }) {
+export default function InterviewMap({ stops, subjects, lessons = {} }: { stops: Stop[]; subjects: Record<string, MapSubject>; lessons?: Record<string, LessonRef> }) {
   const read = useRead();
   const [lang, setLang] = useState<string | null>(null);
   useEffect(() => setLang(localStorage.getItem(LANG_KEY)), []);
@@ -36,6 +36,9 @@ export default function InterviewMap({ stops, subjects, lessons }: { stops: Stop
   const spot = byteSpot(map, lang);
   const done = map.length > 0 && spot.line.startsWith('Path done');
   const [view, setView] = useState<number | null>(null);
+  // After the opening sequence, Byte moving to a new stop should land at once, not wait out the entrance delay.
+  const [settled, setSettled] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setSettled(true), 2000); return () => clearTimeout(t); }, []);
 
   useLayoutEffect(() => {
     const el = box.current;
@@ -58,7 +61,7 @@ export default function InterviewMap({ stops, subjects, lessons }: { stops: Stop
   return (
     <section className="lp-wrap" aria-labelledby="map-h">
       <div className="section-h"><h2 id="map-h">Your path</h2><small>{map.length} stops, in the order to learn them</small></div>
-      <div className="lp" ref={box} style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, '--n': map.length } as React.CSSProperties} onMouseLeave={() => setOpen(null)}>
+      <div className="lp" ref={box} data-settled={settled || undefined} style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, '--n': map.length } as React.CSSProperties} onMouseLeave={() => setOpen(null)}>
         {pts.length === map.length && (
           <svg className="lp-road" aria-hidden="true">
             {/* The road draws itself: a solid stroke along the same path, revealed by its dash offset, masks the dashed road. */}
@@ -66,6 +69,8 @@ export default function InterviewMap({ stops, subjects, lessons }: { stops: Stop
               <path className="lp-reveal" d={road(pts, cols)} pathLength={1} />
             </mask>
             <path d={road(pts, cols)} mask="url(#lp-reveal)" />
+            {/* The stretch already walked: solid, from the start to Byte's stop (or the whole road when done). */}
+            {(done || spot.index > 0) && <path className="lp-road-done" d={road(pts.slice(0, done ? pts.length : spot.index + 1), cols)} mask="url(#lp-reveal)" />}
           </svg>
         )}
         {map.map((s, i) => {
