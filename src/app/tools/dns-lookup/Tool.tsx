@@ -18,7 +18,7 @@ export default function Tool() {
   const [res, setRes] = useState<{ status: string; answers: DnsAnswer[]; q: string } | null>(null);
   const ac = useRef<AbortController | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => () => ac.current?.abort(), []);
+  useEffect(() => () => { ac.current?.abort(); clearTimeout(timer.current); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- refs only
 
   const lookup = async (e?: React.FormEvent) => {
     e?.preventDefault();
