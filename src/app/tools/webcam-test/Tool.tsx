@@ -13,19 +13,27 @@ export default function Tool() {
   const [info, setInfo] = useState<MediaTrackSettings | null>(null);
   const [label, setLabel] = useState('');
   const [shot, setShot] = useState('');
+  const [starting, setStarting] = useState(false);
+  const alive = useRef(true);
   const video = useRef<HTMLVideoElement>(null);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
 
   useEffect(() => { if (video.current) video.current.srcObject = stream; return () => stream?.getTracks().forEach((t) => t.stop()); }, [stream]);
   useEffect(() => () => { if (shot) URL.revokeObjectURL(shot); }, [shot]);
 
   const start = async () => {
     setErr('');
+    if (!navigator.mediaDevices) { setErr('This page needs a secure (https) connection to use the camera.'); return; }
+    setStarting(true);
     try {
       const s = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1920 }, height: { ideal: 1080 } } });
+      if (!alive.current) { s.getTracks().forEach((t) => t.stop()); return; }
       const t = s.getVideoTracks()[0];
+      t.onended = () => { setStream(null); setInfo(null); setErr('The camera was disconnected or stopped.'); };
       setInfo(t.getSettings()); setLabel(t.label);
       setStream(s);
-    } catch (e) { setErr(mediaErrorText(e as Error)); }
+    } catch (e) { if (alive.current) setErr(mediaErrorText(e as Error)); }
+    finally { if (alive.current) setStarting(false); }
   };
   const stop = () => { setStream(null); setInfo(null); };
   const snap = () => {
@@ -46,7 +54,7 @@ export default function Tool() {
           {stream ? <>
             <button type="button" className="wb-btn primary" onClick={snap}>Take snapshot</button>
             <button type="button" className="wb-btn ghost" onClick={stop}>Turn off</button>
-          </> : <button type="button" className="wb-btn primary" onClick={start}>Start camera</button>}
+          </> : <button type="button" className="wb-btn primary" onClick={start} disabled={starting}>Start camera</button>}
         </>}
         status="The picture stays in this tab; nothing is recorded"
       >

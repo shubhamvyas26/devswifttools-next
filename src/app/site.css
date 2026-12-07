@@ -520,6 +520,7 @@ dialog.pal[open]{animation:dst-pop .22s var(--ease)}
   /* recorders */
   .cap-live{position:relative;display:grid;place-items:center;min-height:320px;background:var(--well)}
   .cap-live video{display:block;max-width:100%;max-height:60vh}
+  .cap-live video[hidden]{display:none}
   .cap-live video.mirror{transform:scaleX(-1)}
   .cap-note{margin:0;padding:24px;font-size:14px;color:var(--mute);text-align:center}
   .cap-count{position:absolute;inset:0;display:grid;place-items:center;font:700 96px var(--mono);color:#fff;text-shadow:0 2px 12px rgb(0 0 0 / .6)}

@@ -8,6 +8,7 @@ import { Workbench, StateChip } from '@/components/tools/Workbench';
 import { mediaErrorText } from '@/lib/tools/device';
 
 const SECS = 5;
+type Cap = { stream: MediaStream; ac: AudioContext; raf: number; tick: number; rec?: MediaRecorder; end?: number; cd?: number };
 
 export default function Tool() {
   const [on, setOn] = useState(false);
@@ -17,30 +18,39 @@ export default function Tool() {
   const [clip, setClip] = useState('');
   const [name, setName] = useState('');
   const bar = useRef<HTMLSpanElement>(null);
-  const s = useRef<{ stream: MediaStream; ac: AudioContext; raf: number; tick: number; rec?: MediaRecorder; end?: number } | null>(null);
+  const [starting, setStarting] = useState(false);
+  const alive = useRef(true);
+  const s = useRef<Cap | null>(null);
 
   const stop = () => {
     const c = s.current; s.current = null;
     if (!c) return;
-    cancelAnimationFrame(c.raf); clearInterval(c.tick); clearTimeout(c.end);
-    if (c.rec && c.rec.state !== 'inactive') c.rec.stop();
+    cancelAnimationFrame(c.raf); clearInterval(c.tick); clearTimeout(c.end); clearInterval(c.cd);
+    if (c.rec) { c.rec.onstop = null; if (c.rec.state !== 'inactive') c.rec.stop(); } // a partial clip is discarded
     c.stream.getTracks().forEach((t) => t.stop());
     c.ac.close();
     if (bar.current) bar.current.style.width = '0%';
     setOn(false); setLeft(0); setDb(null);
   };
-  useEffect(() => stop, []); // eslint-disable-line react-hooks/exhaustive-deps -- stop only touches refs and setters
+  useEffect(() => { alive.current = true; return () => { alive.current = false; stop(); }; }, []); // eslint-disable-line react-hooks/exhaustive-deps -- stop only touches refs and setters
   useEffect(() => () => { if (clip) URL.revokeObjectURL(clip); }, [clip]);
 
   const start = async () => {
     setErr('');
+    if (!navigator.mediaDevices) { setErr('This page needs a secure (https) connection to use the microphone.'); return; }
+    setStarting(true);
+    let stream: MediaStream | undefined, ctx: AudioContext | undefined;
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (!alive.current || s.current) { stream.getTracks().forEach((t) => t.stop()); return; }
       const track = stream.getAudioTracks()[0];
       setName(track?.label || 'Default microphone');
-      const ac = new AudioContext(), an = ac.createAnalyser(), buf = new Float32Array(an.fftSize);
+      const ac = (ctx = new AudioContext());
+      await ac.resume();
+      if (!alive.current) { stream.getTracks().forEach((t) => t.stop()); ac.close(); return; }
+      const an = ac.createAnalyser(), buf = new Float32Array(an.fftSize);
       ac.createMediaStreamSource(stream).connect(an);
-      const c: NonNullable<typeof s.current> = { stream, ac, raf: 0, tick: 0 };
+      const c: Cap = { stream, ac, raf: 0, tick: 0 };
       let peak = 0;
       const loop = () => {
         an.getFloatTimeDomainData(buf);
@@ -54,17 +64,18 @@ export default function Tool() {
       loop();
       c.tick = window.setInterval(() => setDb(peak > 0 ? Math.max(-60, Math.round(20 * Math.log10(peak))) : -60), 250);
       s.current = c; setOn(true);
-    } catch (e) { setErr(mediaErrorText(e as Error)); }
+    } catch (e) { stream?.getTracks().forEach((t) => t.stop()); ctx?.close(); if (alive.current) setErr(mediaErrorText(e as Error)); }
+    finally { if (alive.current) setStarting(false); }
   };
 
   const record = () => {
     const c = s.current; if (!c) return;
     const chunks: Blob[] = [], r = new MediaRecorder(c.stream);
     r.ondataavailable = (e) => e.data.size && chunks.push(e.data);
-    r.onstop = () => { setClip(URL.createObjectURL(new Blob(chunks, { type: r.mimeType || 'audio/webm' }))); setLeft(0); };
+    r.onstop = () => { if (!alive.current) return; setClip(URL.createObjectURL(new Blob(chunks, { type: r.mimeType || 'audio/webm' }))); setLeft(0); };
     r.start(); c.rec = r; setLeft(SECS); setClip('');
     let n = SECS;
-    const t = window.setInterval(() => { n--; setLeft(n); if (n <= 0) clearInterval(t); }, 1000);
+    c.cd = window.setInterval(() => { n--; setLeft(n); if (n <= 0) clearInterval(c.cd); }, 1000);
     c.end = window.setTimeout(() => r.state !== 'inactive' && r.stop(), SECS * 1000);
   };
 
@@ -79,7 +90,7 @@ export default function Tool() {
           {on ? <>
             <button type="button" className="wb-btn primary" onClick={record} disabled={left > 0}>Record {SECS} s</button>
             <button type="button" className="wb-btn ghost" onClick={stop}>Stop</button>
-          </> : <button type="button" className="wb-btn primary" onClick={start}>Start test</button>}
+          </> : <button type="button" className="wb-btn primary" onClick={start} disabled={starting}>Start test</button>}
         </>}
         status="Audio stays in this tab; the recording is gone when you close it"
       >
