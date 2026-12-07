@@ -826,8 +826,9 @@ export const TOOLS: Record<string, Micro> = {
     run: (_, o) => {
       const rw: string[] = [];
       if (o.args[0]) rw.push('RewriteCond %{HTTPS} off', 'RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]');
-      if (o.args[1] === 'Add www') rw.push('RewriteCond %{HTTP_HOST} !^www\\. [NC]', 'RewriteRule ^ https://www.%{HTTP_HOST}%{REQUEST_URI} [L,R=301]');
-      if (o.args[1] === 'Remove www') rw.push('RewriteCond %{HTTP_HOST} ^www\\.(.+)$ [NC]', 'RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]');
+      const sch = o.args[0] ? 'https' : '%{REQUEST_SCHEME}'; // keep the request's scheme unless HTTPS is forced
+      if (o.args[1] === 'Add www') rw.push('RewriteCond %{HTTP_HOST} !^www\\. [NC]', `RewriteRule ^ ${sch}://www.%{HTTP_HOST}%{REQUEST_URI} [L,R=301]`);
+      if (o.args[1] === 'Remove www') rw.push('RewriteCond %{HTTP_HOST} ^www\\.(.+)$ [NC]', `RewriteRule ^ ${sch}://%1%{REQUEST_URI} [L,R=301]`);
       const red = (o.args[2] ?? '').split(/\r?\n/).map((l) => l.trim().split(/\s+/)).filter((p) => p.length === 2).map(([a, b]) => `Redirect 301 ${a} ${b}`);
       const out = [...(rw.length ? ['<IfModule mod_rewrite.c>', 'RewriteEngine On', ...rw, '</IfModule>'] : []), ...red];
       return out.length ? out.join('\n') : '# Nothing selected';

@@ -140,7 +140,7 @@ export const MORE: Record<string, G> = {
     'Create Apache .htaccess rules: force HTTPS, add or remove www, and add 301 redirects.',
     ['Tick Force HTTPS if you want it.', 'Choose how to handle www.', 'List redirects as the old path, a space, then the new path.', 'Copy the rules or download .htaccess.'],
     ['Moving a site to HTTPS', 'Settling on one hostname', 'Redirecting old URLs after a rename'],
-    [['Which Apache modules are needed?', 'The HTTPS and www rules use mod_rewrite, and the redirect lines use mod_alias. Both are on in most hosting setups.'], ['Why are some redirect lines missing?', 'A line must have exactly two parts separated by spaces. Other lines are skipped.'], ['Does it work on Nginx?', 'No. Use the Nginx config generator instead.'], LOCAL]],
+    [['Which Apache modules are needed?', 'The HTTPS and www rules use mod_rewrite, and the redirect lines use mod_alias. Both are on in most hosting setups.'], ['Why are some redirect lines missing?', 'A line must have exactly two parts separated by spaces. Other lines are skipped.'], ['What if my site is behind a CDN or load balancer?', 'If TLS ends at the proxy, Apache sees plain HTTP and the HTTPS rule can loop. Check the X-Forwarded-Proto header instead of %{HTTPS}. The www rules keep the request\'s scheme unless Force HTTPS is ticked.'], ['Does it work on Nginx?', 'No. Use the Nginx config generator instead.'], LOCAL]],
   'nginx-config-generator': [
     'Generate an Nginx server block for a reverse proxy, a static site, a single-page app, or an HTTP to HTTPS redirect.',
     ['Pick a type.', 'Enter your domain names, plus the port or the root folder.', 'Copy the block or download nginx.conf.'],
