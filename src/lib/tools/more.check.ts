@@ -103,7 +103,7 @@ for (const t of ['go', 'java', 'python', 'csharp'] as const) assert.doesNotMatch
 const c = dockerRunToCompose('docker run -d --name web -p 8080:80 -e A=1 -v data:/data --restart always nginx:1.27');
 for (const s of ['web:', 'image: nginx:1.27', '- "8080:80"', 'A: "1"', '- data:/data', 'restart: always']) assert.ok(c.includes(s), s);
 assert.match(c, /\nvolumes:\n {2}data:$/);
-assert.match(dockerRunToCompose('docker run -it --rm --memory 512m --weird ubuntu bash -c "echo hi"'), /# Not converted.*--weird[\s\S]*image: ubuntu[\s\S]*tty: true[\s\S]*command: \["bash","-c","echo hi"\]/);
+assert.match(dockerRunToCompose('docker run -it --rm --memory 512m --weird=1 ubuntu bash -c "echo hi"'), /# Not converted.*--weird[\s\S]*image: ubuntu[\s\S]*tty: true[\s\S]*command: \["bash","-c","echo hi"\]/);
 assert.match(dockerRunToCompose('docker run -d'), /^Error:/);
 assert.match(dockerRunToCompose('ls -la'), /^Error:/);
 assert.match(dockerRunToCompose("docker run 'oops"), /^Error:/);
@@ -125,5 +125,26 @@ const mac = run('mac-address-generator', '') as string;
 assert.match(mac, /^([0-9A-F]{2}:){5}[0-9A-F]{2}$/);
 assert.equal(parseInt(mac.slice(0, 2), 16) & 3, 2); // locally administered, unicast
 assert.match(run('mac-address-generator', '', 'Dot', ['2', '1']) as string, /^([0-9a-f]{4}\.){2}[0-9a-f]{4}\n([0-9a-f]{4}\.){2}[0-9a-f]{4}$/);
+
+// fix round 1
+assert.match(dockerRunToCompose('docker run --restart no nginx'), /restart: "no"/);
+assert.match(dockerRunToCompose('docker run --name yes nginx'), /container_name: "yes"/);
+const vf = dockerRunToCompose('docker run --volumes-from db --pids-limit 100 nginx');
+assert.ok(vf.includes('image: nginx') && vf.includes('- db') && vf.includes('pids_limit: 100'), vf);
+assert.ok(dockerRunToCompose('docker run --some-new-flag val nginx').includes('image: nginx'));
+assert.ok(dockerRunToCompose('docker run --init --read-only nginx').includes('image: nginx'));
+const coll = jsonToTypes('{"owner":{"a":1},"items":[{"owner":{"b":1}}],"Owner":{"c":1},"owner2":{"d":1}}', 'go');
+const names = [...coll.matchAll(/^type (\w+) struct/gm)].map((m) => m[1]);
+assert.equal(names.length, 6); // Root, Owner, Items and three more Owner variants
+assert.equal(new Set(names).size, names.length, names.join());
+const ids = jsonToTypes('{"user_id":1,"userId":2}', 'go');
+assert.match(ids, /UserId\s+int\s+`json:"user_id"`/);
+assert.match(ids, /UserId2\s+int\s+`json:"userId"`/);
+assert.match(jsonToTypes('{"user_id":1,"userId":2}', 'csharp'), /UserId \{[\s\S]*UserId2 \{/);
+const nul = jsonToTypes('[{"a":{"x":1}},{"a":null}]', 'go');
+assert.match(nul, /A\s+A\s+`json:"a"`/);
+assert.match(nul, /X\s+int/);
+assert.match(jsonToTypes('[{"a":null},{"a":{"x":1}}]', 'java'), /public A a;/);
+assert.match(jsonToTypes('{"a":null}', 'go'), /A\s+interface\{\}/);
 
 console.log('more.check: ok');

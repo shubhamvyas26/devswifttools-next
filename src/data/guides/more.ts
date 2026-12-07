@@ -9,7 +9,7 @@ const jsonTypesGuide = (what: string, lang: string, detail: string): G => [
   `Paste a JSON sample and get ${what}. Nested objects become their own types named after the key, arrays of objects are merged so every key seen appears, and ${detail}`,
   ['Paste a JSON object, or an array of objects.', 'Set the name of the top-level type if you want something other than Root.', `Copy the ${lang} code.`],
   ['Typing an API response', 'Starting a model layer from sample data', 'Checking what shape a payload really has'],
-  [['What if a field is null or an array is empty?', 'There is no type to infer, so it becomes the language\'s "any" type. Edit it by hand.'], ['What if a key is missing from some objects?', 'The key is kept, with the type seen elsewhere. Fields are never marked optional.'], LOCAL]];
+  [['What if a field is null or an array is empty?', 'A null that appears next to a real value in another object is ignored, so the real type wins. A field that is only ever null, or an empty array, has no type to infer, so it becomes the language\'s "any" type. Edit it by hand.'], ['What if a key is missing from some objects?', 'The key is kept, with the type seen elsewhere. Fields are never marked optional.'], LOCAL]];
 
 export const MORE: Record<string, G> = {
   'pregnancy-due-date': [

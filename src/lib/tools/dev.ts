@@ -478,8 +478,10 @@ export function ulid(ms = Date.now()): string {
 
 const errText = (e: unknown) => `Error: ${e instanceof Error ? e.message : String(e)}`;
 
-type JT = { k: 'int' | 'float' | 'str' | 'bool' | 'any' } | { k: 'arr'; of: JT } | { k: 'obj'; f: Map<string, JT> };
+type JT = { k: 'int' | 'float' | 'str' | 'bool' | 'any' | 'null' } | { k: 'arr'; of: JT } | { k: 'obj'; f: Map<string, JT> };
 const mergeT = (a: JT, b: JT): JT => {
+  if (a.k === 'null') return b; // null says nothing about the type, so the other shape wins
+  if (b.k === 'null') return a;
   if (a.k === 'obj' && b.k === 'obj') { const f = new Map(a.f); for (const [k, v] of b.f) f.set(k, f.has(k) ? mergeT(f.get(k)!, v) : v); return { k: 'obj', f }; }
   if (a.k === 'arr' && b.k === 'arr') return { k: 'arr', of: mergeT(a.of, b.of) };
   if (a.k === b.k && a.k !== 'obj' && a.k !== 'arr') return a;
@@ -492,7 +494,7 @@ const inferT = (v: unknown): JT => {
   if (typeof v === 'boolean') return { k: 'bool' };
   if (Array.isArray(v)) return { k: 'arr', of: v.length ? v.map(inferT).reduce(mergeT) : { k: 'any' } };
   if (v && typeof v === 'object') return { k: 'obj', f: new Map(Object.entries(v).map(([k, x]) => [k, inferT(x)])) };
-  return { k: 'any' };
+  return { k: 'null' };
 };
 const pascal = (s: string) => {
   const p = s.split(/[^A-Za-z0-9]+/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join('') || 'Field';
@@ -515,20 +517,22 @@ export function jsonToTypes(json: string, lang: TypeLang, root = 'Root'): string
   try { t = inferT(JSON.parse(json)); } catch (e) { return errText(e); }
   while (t.k === 'arr') t = t.of; // a top-level array: describe its items
   if (t.k !== 'obj') return 'Error: The top level must be an object, or an array of objects.';
-  const out: string[] = [], used = new Map<string, number>();
-  const take = (k: string) => { const n = pascal(k), c = used.get(n) ?? 0; used.set(n, c + 1); return c ? n + (c + 1) : n; };
+  const out: string[] = [], used = new Set<string>();
+  const take = (k: string) => { const n = pascal(k); let r = n, c = 1; while (used.has(r)) r = n + ++c; used.add(r); return r; };
   const typeOf = (x: JT, key: string): string => {
     if (x.k === 'obj') { const n = take(key); build(n, x); return n; }
-    if (x.k !== 'arr') return PRIM[lang][x.k];
+    if (x.k !== 'arr') return PRIM[lang][x.k === 'null' ? 'any' : x.k];
     const inner = typeOf(x.of, key);
     return lang === 'go' ? `[]${inner}` : lang === 'python' ? `list[${inner}]` : `List<${lang === 'java' ? BOXED[inner] ?? inner : inner}>`;
   };
   const build = (name: string, o: Extract<JT, { k: 'obj' }>) => {
     const f = [...o.f].map(([k, v]) => [k, typeOf(v, k)] as const);
-    out.push(lang === 'go' ? `type ${name} struct {\n${f.map(([k, ty]) => `\t${pascal(k)} ${ty} \`json:"${k}"\``).join('\n')}\n}`
-      : lang === 'java' ? `class ${name} {\n${f.map(([k, ty]) => `    public ${ty} ${ident(k)};`).join('\n')}\n}`
-      : lang === 'python' ? `@dataclass\nclass ${name}:\n${f.map(([k, ty]) => `    ${ident(k)}: ${ty}`).join('\n') || '    pass'}`
-      : `public class ${name}\n{\n${f.map(([k, ty]) => `    public ${ty} ${pascal(k)} { get; set; }`).join('\n')}\n}`);
+    const seen = new Set<string>(), uniq = (id: string) => { let r = id, c = 1; while (seen.has(r)) r = id + ++c; seen.add(r); return r; };
+    const ids = f.map(([k]) => uniq(lang === 'go' || lang === 'csharp' ? pascal(k) : ident(k)));
+    out.push(lang === 'go' ? `type ${name} struct {\n${f.map(([k, ty], i) => `\t${ids[i]} ${ty} \`json:"${k}"\``).join('\n')}\n}`
+      : lang === 'java' ? `class ${name} {\n${f.map(([, ty], i) => `    public ${ty} ${ids[i]};`).join('\n')}\n}`
+      : lang === 'python' ? `@dataclass\nclass ${name}:\n${f.map(([, ty], i) => `    ${ids[i]}: ${ty}`).join('\n') || '    pass'}`
+      : `public class ${name}\n{\n${f.map(([, ty], i) => `    public ${ty} ${ids[i]} { get; set; }`).join('\n')}\n}`);
   };
   build(take(root), t);
   const body = out.join('\n\n'), head: string[] = [];
@@ -538,8 +542,11 @@ export function jsonToTypes(json: string, lang: TypeLang, root = 'Root'): string
   return (head.length ? `${head.join('\n')}\n\n` : '') + body;
 }
 
-const DOCKER_VALUE_FLAGS = new Set(['name', 'p', 'publish', 'e', 'env', 'v', 'volume', 'restart', 'network', 'net', 'w', 'workdir', 'u', 'user', 'h', 'hostname', 'env-file', 'entrypoint', 'm', 'memory', 'cpus', 'l', 'label', 'cap-add', 'cap-drop', 'add-host', 'dns', 'platform', 'pull', 'log-driver', 'stop-signal', 'shm-size', 'device', 'tmpfs', 'expose', 'health-cmd', 'health-interval', 'health-retries', 'health-timeout', 'ulimit', 'sysctl', 'group-add', 'mount', 'link', 'ip', 'mac-address', 'runtime', 'gpus', 'cgroup-parent', 'security-opt', 'stop-timeout', 'pid', 'ipc', 'init-path', 'log-opt', 'user-ns', 'cpu-shares', 'memory-swap']);
-const yq = (s: string) => (/^[\w./:@%+=,-]+$/.test(s) ? s : JSON.stringify(s));
+const DOCKER_VALUE_FLAGS = new Set(['a', 'add-host', 'annotation', 'attach', 'blkio-weight', 'blkio-weight-device', 'c', 'cap-add', 'cap-drop', 'cgroup-parent', 'cgroupns', 'cidfile', 'cpu-count', 'cpu-percent', 'cpu-period', 'cpu-quota', 'cpu-rt-period', 'cpu-rt-runtime', 'cpu-shares', 'cpus', 'cpuset-cpus', 'cpuset-mems', 'detach-keys', 'device', 'device-cgroup-rule', 'device-read-bps', 'device-read-iops', 'device-write-bps', 'device-write-iops', 'dns', 'dns-opt', 'dns-option', 'dns-search', 'domainname', 'e', 'entrypoint', 'env', 'env-file', 'expose', 'gpus', 'group-add', 'h', 'health-cmd', 'health-interval', 'health-retries', 'health-start-period', 'health-timeout', 'hostname', 'io-maxbandwidth', 'io-maxiops', 'ip', 'ip6', 'ipc', 'isolation', 'kernel-memory', 'l', 'label', 'label-file', 'link', 'link-local-ip', 'log-driver', 'log-opt', 'm', 'mac-address', 'memory', 'memory-reservation', 'memory-swap', 'memory-swappiness', 'mount', 'name', 'net', 'net-alias', 'network', 'network-alias', 'oom-score-adj', 'p', 'pid', 'pids-limit', 'platform', 'publish', 'pull', 'restart', 'restart-policy', 'runtime', 'security-opt', 'shm-size', 'stop-signal', 'stop-timeout', 'storage-opt', 'sysctl', 'tmpfs', 'u', 'ulimit', 'use-api-socket', 'user', 'userns', 'uts', 'v', 'volume', 'volumes-from', 'w', 'workdir']);
+// flags that never take a value; any other unknown --flag takes the next word unless that word is the image
+const DOCKER_BOOL_FLAGS = new Set(['rm', 'privileged', 'init', 'read-only', 'detach', 'd', 'interactive', 'i', 'tty', 't', 'publish-all', 'P', 'sig-proxy', 'no-healthcheck', 'oom-kill-disable', 'quiet', 'q', 'disable-content-trust', 'help']);
+// quoted when YAML would read it as a boolean, null or number (restart: no is false)
+const yq = (s: string) => (/^[\w./:@%+=,-]+$/.test(s) && !/^(y|n|yes|no|true|false|on|off|null|~|[-+.\d][\d_.eE+-]*|0x[\da-f]+)$/i.test(s) ? s : JSON.stringify(s));
 
 /** Turns one `docker run …` command into a docker-compose.yml service. Options with no compose field are listed as comments. */
 export function dockerRunToCompose(cmd: string): string {
@@ -563,14 +570,15 @@ export function dockerRunToCompose(cmd: string): string {
         val = name.slice(1); name = name[0];
       }
       if (DOCKER_VALUE_FLAGS.has(name)) { val ??= w[++i]; if (val === undefined) throw new Error(`--${name} needs a value.`); flag(name, val); }
-      else flag(name, '');
+      else if (val === undefined && !DOCKER_BOOL_FLAGS.has(name) && a.startsWith('--') && i + 2 < w.length && !w[i + 1].startsWith('-')) flag(name, w[++i]);
+      else flag(name, val ?? '');
     }
     if (!image) throw new Error('No image found. Put the image name after the options.');
     const get = (...k: string[]) => k.flatMap((x) => o[x] ?? []);
     const svc = (get('name')[0] ?? image.split('/').pop()!.split(/[:@]/)[0]) || 'app';
     const L = [`services:`, `  ${yq(svc)}:`, `    image: ${yq(image)}`];
     const list = (key: string, items: string[], q = (s: string) => yq(s)) => { if (items.length) L.push(`    ${key}:`, ...items.map((s) => `      - ${q(s)}`)); };
-    const one = (key: string, v?: string) => { if (v) L.push(`    ${key}: ${yq(v)}`); };
+    const one = (key: string, v?: string, num = false) => { if (v) L.push(`    ${key}: ${num && /^\d+(\.\d+)?$/.test(v) ? v : yq(v)}`); };
     one('container_name', get('name')[0]);
     list('ports', get('p', 'publish'), (s) => JSON.stringify(s));
     const env = get('e', 'env');
@@ -584,17 +592,19 @@ export function dockerRunToCompose(cmd: string): string {
     one('user', get('u', 'user')[0]);
     one('hostname', get('h', 'hostname')[0]);
     one('mem_limit', get('m', 'memory')[0]);
-    one('cpus', get('cpus')[0]);
+    one('cpus', get('cpus')[0], true);
     one('entrypoint', get('entrypoint')[0]);
     list('cap_add', get('cap-add')); list('cap_drop', get('cap-drop')); list('extra_hosts', get('add-host')); list('dns', get('dns')); list('devices', get('device'));
     list('expose', get('expose'), (s) => JSON.stringify(s));
     const labels = get('l', 'label');
     if (labels.length) L.push('    labels:', ...labels.map((s) => `      - ${JSON.stringify(s)}`));
+    list('volumes_from', get('volumes-from'));
+    one('pids_limit', get('pids-limit')[0], true);
     if (o.privileged) L.push('    privileged: true');
     if (o.t || o.tty) L.push('    tty: true');
     if (o.i || o.interactive) L.push('    stdin_open: true');
     if (rest.length) L.push(`    command: ${JSON.stringify(rest)}`);
-    for (const k of Object.keys(o)) if (!['d', 'i', 't', 'rm', 'detach', 'name', 'p', 'publish', 'e', 'env', 'env-file', 'v', 'volume', 'network', 'net', 'restart', 'w', 'workdir', 'u', 'user', 'h', 'hostname', 'm', 'memory', 'cpus', 'entrypoint', 'cap-add', 'cap-drop', 'add-host', 'dns', 'device', 'expose', 'l', 'label', 'privileged', 'interactive', 'tty'].includes(k)) skipped.push(`--${k}`);
+    for (const k of Object.keys(o)) if (!['d', 'i', 't', 'rm', 'detach', 'name', 'p', 'publish', 'e', 'env', 'env-file', 'v', 'volume', 'network', 'net', 'restart', 'w', 'workdir', 'u', 'user', 'h', 'hostname', 'm', 'memory', 'cpus', 'entrypoint', 'cap-add', 'cap-drop', 'add-host', 'dns', 'device', 'expose', 'l', 'label', 'privileged', 'interactive', 'tty', 'volumes-from', 'pids-limit'].includes(k)) skipped.push(`--${k}`);
     const named = [...new Set(vols.map((v) => v.split(':')[0]).filter((s) => s && !/^[./~$]/.test(s) && !s.startsWith('/')))];
     if (named.length) L.push('volumes:', ...named.map((n) => `  ${yq(n)}:`));
     return (skipped.length ? `# Not converted (no simple compose field): ${skipped.join(' ')}\n` : '') + L.join('\n');
