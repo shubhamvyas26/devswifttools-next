@@ -173,4 +173,22 @@ assert.match(jsonToTypes('{"a":null}', 'go'), /A\s+interface\{\}/);
   assert.equal((sc.match(/<\/script>/g) ?? []).length, 1, sc);
 }
 
+// CSS tools
+{
+  assert.ok((run('flexbox-playground', '', '', ['row', 'center', 'center', 'nowrap', '12', '4']) as string).includes('justify-content: center;'));
+  assert.match(run('flexbox-playground', '', '', ['row', 'center; } body { x', 'center', 'nowrap', '12', '4']) as string, /^Error/);
+  assert.match(run('flexbox-playground', '', '', ['row', 'center', 'center', 'nowrap', '-1', '4']) as string, /^Error/);
+  assert.ok((run('css-grid-generator', '', '', ['3', '2', '16']) as string).includes('grid-template-columns: repeat(3, 1fr);'));
+  assert.match(run('css-grid-generator', '', '', ['0', '2', '16']) as string, /^Error/);
+  assert.ok((run('cubic-bezier-generator', '', '', ['0.25', '0.1', '0.25', '1']) as string).includes('cubic-bezier(0.25, 0.1, 0.25, 1)'));
+  assert.match(run('cubic-bezier-generator', '', '', ['1.5', '0', '0', '1']) as string, /^Error/);
+  assert.match(run('cubic-bezier-generator', '', '', ['0.2', 'x', '0', '1']) as string, /^Error/);
+  assert.ok((run('clip-path-generator', '', 'Triangle') as string).includes('clip-path: polygon(50% 0%, 0% 100%, 100% 100%);'));
+  for (const m of TEXT['clip-path-generator'].modes!) assert.match(run('clip-path-generator', '', m) as string, /clip-path: (polygon|circle|ellipse|inset)\(/);
+  assert.equal(run('px-to-rem', '24', 'px → rem', ['16']), '1.5rem');
+  assert.equal(run('px-to-rem', '1.5', 'rem → px', ['16']), '24px');
+  const pv = TEXT['cubic-bezier-generator'].preview!(run('cubic-bezier-generator', '', '', ['0.25', '0.1', '0.25', '1']) as string, { mode: '', args: [] });
+  assert.ok(pv.includes('cubic-bezier(0.25, 0.1, 0.25, 1)') && pv.includes('<svg'));
+}
+
 console.log('more.check: ok');

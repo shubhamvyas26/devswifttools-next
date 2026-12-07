@@ -12,6 +12,26 @@ const jsonTypesGuide = (what: string, lang: string, detail: string): G => [
   [['What if a field is null or an array is empty?', 'A null that appears next to a real value in another object is ignored, so the real type wins. A field that is only ever null, or an empty array, has no type to infer, so it becomes the language\'s "any" type. Edit it by hand.'], ['What if a key is missing from some objects?', 'The key is kept, with the type seen elsewhere. Fields are never marked optional.'], LOCAL]];
 
 export const MORE: Record<string, G> = {
+  'flexbox-playground': [
+    'Pick a direction, how items line up on each axis, whether they wrap and how far apart they sit. The preview shows numbered boxes laid out with exactly the CSS you copy.',
+    ['Choose the direction, justify content, align items and wrap.', 'Set the gap and how many items to preview.', 'Copy the .container rule.'],
+    ['Working out which of justify-content and align-items does what', 'Centering something both ways', 'Starting point for a toolbar or card row'],
+    [['Why do justify and align swap in column mode?', 'Justify content always runs along the main axis, and align items across it. Changing the direction to column swaps which one is horizontal.'], ['What input is rejected?', 'Values outside the lists shown, a gap outside 0 to 200, or an item count outside 1 to 12 give an Error.'], LOCAL]],
+  'css-grid-generator': [
+    'Choose a number of columns and rows and a gap, and get a grid made of equal tracks written with repeat() and 1fr. The preview numbers each cell.',
+    ['Set the columns and rows.', 'Set the gap in pixels.', 'Copy the .grid rule.'],
+    ['Card galleries', 'Dashboard layouts', 'A quick equal-cell grid to build on'],
+    [['Can I make columns of different widths?', 'Not here. Every track is 1fr. Edit the copied grid-template-columns by hand for unequal tracks.'], ['What are the limits?', 'Columns and rows are whole numbers from 1 to 12, and the gap is 0 to 100 pixels.'], LOCAL]],
+  'cubic-bezier-generator': [
+    'Set the two control points of a cubic Bezier easing curve. The preview draws the curve and moves a ball along a track using that same timing function.',
+    ['Set x1, y1, x2 and y2. The defaults are the CSS ease curve.', 'Watch the curve and the ball.', 'Copy the transition-timing-function line.'],
+    ['Making an animation feel snappier or softer', 'Overshoot and bounce effects', 'Comparing easing options before you commit'],
+    [['Why are x values limited to 0 to 1?', 'CSS ignores a timing function whose x values fall outside that range. The y values may go from -2 to 3, which gives overshoot.'], ['Does the ball stop with reduced motion on?', 'Yes. If your system asks for reduced motion, the ball stays still.'], LOCAL]],
+  'clip-path-generator': [
+    'Pick a ready-made shape (triangle, trapezoid, pentagon, hexagon, star, arrow, circle, ellipse or inset) and copy the clip-path that draws it. The preview clips a gradient box.',
+    ['Choose a shape from the modes.', 'Check it in the preview.', 'Copy the .shape rule.'],
+    ['Angled image crops', 'Badges and arrows', 'Starting points for custom polygons'],
+    [['Can I drag points to edit the shape?', 'No. The shapes are fixed presets. Edit the percentages in the copied polygon by hand.'], ['Do clipped corners still take clicks?', 'No. Clicks outside the shape pass through, because the clipped area is not part of the element.'], LOCAL]],
   'pregnancy-due-date': [
     `Find your estimated due date from the first day of your last period. It uses Naegele's rule, which adds 280 days and then shifts the date by how far your cycle is from 28 days. It also shows roughly when conception happened and how far along you are today. ${NOTE}`,
     ['Enter the first day of your last period as YYYY-MM-DD.', 'Enter your usual cycle length in days (28 if you are unsure).', 'Read the due date, the conception estimate and today\'s week count.'],

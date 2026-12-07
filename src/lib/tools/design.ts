@@ -377,6 +377,67 @@ const svgToPng: FileTool = {
   },
 };
 
+// ---------- layout tools ----------
+/** Run a tool body; a thrown message becomes a readable "Error:" result. */
+const safe = <T extends unknown[]>(f: (...a: T) => string) => (...a: T): string => { try { return f(...a); } catch (e) { return `Error: ${(e as Error).message}`; } };
+const bound = (s: string | undefined, name: string, lo: number, hi: number, int = false) => {
+  const n = Number((s ?? '').trim());
+  if (!(s ?? '').trim() || !Number.isFinite(n) || n < lo || n > hi || (int && !Number.isInteger(n))) throw new Error(`${name} must be ${int ? 'a whole number' : 'a number'} from ${lo} to ${hi}.`);
+  return n;
+};
+const oneOf = (s: string | undefined, name: string, allowed: string[]) => {
+  const v = (s ?? '').trim();
+  if (!allowed.includes(v)) throw new Error(`${name} must be one of: ${allowed.join(', ')}.`);
+  return v;
+};
+const FLEX = {
+  dir: ['row', 'row-reverse', 'column', 'column-reverse'],
+  justify: ['flex-start', 'center', 'flex-end', 'space-between', 'space-around', 'space-evenly'],
+  align: ['stretch', 'flex-start', 'center', 'flex-end', 'baseline'],
+  wrap: ['nowrap', 'wrap', 'wrap-reverse'],
+};
+const flexbox = safe((o: Opts) => {
+  const [d, j, a, w] = [oneOf(o.args[0], 'Direction', FLEX.dir), oneOf(o.args[1], 'Justify', FLEX.justify), oneOf(o.args[2], 'Align', FLEX.align), oneOf(o.args[3], 'Wrap', FLEX.wrap)];
+  bound(o.args[5], 'Items', 1, 12, true);
+  return `.container {\n  display: flex;\n  flex-direction: ${d};\n  justify-content: ${j};\n  align-items: ${a};\n  flex-wrap: ${w};\n  gap: ${r(bound(o.args[4], 'Gap', 0, 200))}px;\n}`;
+});
+/** Numbered boxes of uneven size, so alignment and wrapping are visible. */
+const boxes = (n: number) => Array.from({ length: n }, (_, i) => `<i style="height:${36 + (i % 3) * 18}px">${i + 1}</i>`).join('');
+const FRAME = '.container{width:min(92vw,380px);height:230px;padding:10px;background:#fff;border:1px dashed #a1a1aa;border-radius:12px}.container>i{min-width:40px;padding:0 10px;display:grid;place-items:center;background:#6366f1;color:#fff;border-radius:8px;font:600 13px ui-monospace,monospace;font-style:normal}';
+
+const gridCss = safe((o: Opts) => {
+  const c = bound(o.args[0], 'Columns', 1, 12, true), rw = bound(o.args[1], 'Rows', 1, 12, true), g = bound(o.args[2], 'Gap', 0, 100);
+  return `.grid {\n  display: grid;\n  grid-template-columns: repeat(${c}, 1fr);\n  grid-template-rows: repeat(${rw}, 1fr);\n  gap: ${r(g)}px;\n}`;
+});
+
+const bezier = safe((o: Opts) => {
+  const [x1, y1, x2, y2] = [bound(o.args[0], 'x1', 0, 1), bound(o.args[1], 'y1', -2, 3), bound(o.args[2], 'x2', 0, 1), bound(o.args[3], 'y2', -2, 3)];
+  return `transition-timing-function: cubic-bezier(${r(x1, 3)}, ${r(y1, 3)}, ${r(x2, 3)}, ${r(y2, 3)});`;
+});
+const bezierPreview = (out: string) => {
+  const m = out.match(/cubic-bezier\(([^)]+)\)/);
+  if (!m) return '';
+  const [x1, y1, x2, y2] = m[1].split(',').map(Number);
+  const px = (x: number) => 20 + 180 * x, py = (y: number) => 200 - 180 * y;
+  const top = py(Math.max(1, y1, y2)) - 14, bottom = py(Math.min(0, y1, y2)) + 14;
+  const svg = `<svg viewBox="0 ${top} 220 ${bottom - top}" width="220" role="img" aria-label="Easing curve"><path d="M20 200H200M20 20V200" stroke="#d4d4d8" fill="none"/><path d="M${px(0)} ${py(0)}L${px(x1)} ${py(y1)}M${px(1)} ${py(1)}L${px(x2)} ${py(y2)}" stroke="#a1a1aa" stroke-dasharray="3 3" fill="none"/><path d="M${px(0)} ${py(0)}C${px(x1)} ${py(y1)} ${px(x2)} ${py(y2)} ${px(1)} ${py(1)}" stroke="#6366f1" stroke-width="3" fill="none"/><circle cx="${px(x1)}" cy="${py(y1)}" r="5" fill="#ec4899"/><circle cx="${px(x2)}" cy="${py(y2)}" r="5" fill="#ec4899"/></svg>`;
+  return page(
+    `.rail{position:relative;width:260px;height:28px;border-radius:14px;background:#e4e4e7}.ball{position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:#6366f1;animation:go 1.6s cubic-bezier(${m[1]}) infinite alternate}@keyframes go{to{transform:translateX(232px)}}small{color:#52525b}@media (prefers-reduced-motion:reduce){.ball{animation:none}}`,
+    `${svg}<div class="rail"><div class="ball"></div></div><small>Time runs left to right, progress bottom to top.</small>`);
+};
+
+const CLIPS: Record<string, string> = {
+  Triangle: 'polygon(50% 0%, 0% 100%, 100% 100%)',
+  Trapezoid: 'polygon(20% 0%, 80% 0%, 100% 100%, 0% 100%)',
+  Pentagon: 'polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%)',
+  Hexagon: 'polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%)',
+  Star: 'polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%)',
+  Arrow: 'polygon(0% 20%, 60% 20%, 60% 0%, 100% 50%, 60% 100%, 60% 80%, 0% 80%)',
+  Circle: 'circle(50% at 50% 50%)',
+  Ellipse: 'ellipse(50% 35% at 50% 50%)',
+  Inset: 'inset(10% round 16px)',
+};
+
 // ---------- registry ----------
 const CLAMP: Micro = {
   noInput: true, outLabel: 'CSS', form: true,
@@ -404,6 +465,28 @@ const SVG_VIEW: Micro = {
 };
 
 export const TOOLS: Record<string, AnyTool> = {
+  'flexbox-playground': {
+    noInput: true, outLabel: 'CSS', form: true,
+    args: [['Direction', 'row', `select:${FLEX.dir.join('|')}`], ['Justify content', 'flex-start', `select:${FLEX.justify.join('|')}`], ['Align items', 'stretch', `select:${FLEX.align.join('|')}`], ['Wrap', 'nowrap', `select:${FLEX.wrap.join('|')}`], ['Gap (px)', '12', 'range:0:60'], ['Items', '4', 'range:1:12']],
+    run: (_, o) => flexbox(o),
+    preview: (out, o) => out.startsWith('Error') ? '' : page(`${out}${FRAME}.container{align-content:flex-start}`, `<div class="container">${boxes(Math.round(num(o.args[5], 4)))}</div>`),
+  },
+  'css-grid-generator': {
+    noInput: true, outLabel: 'CSS', form: true,
+    args: [['Columns', '3', 'range:1:12'], ['Rows', '2', 'range:1:12'], ['Gap (px)', '16', 'range:0:60']],
+    run: (_, o) => gridCss(o),
+    preview: (out, o) => out.startsWith('Error') ? '' : page(`${out.replace('.grid', '.container')}${FRAME}.container>i{height:auto;min-width:0;padding:0}`, `<div class="container">${Array.from({ length: Math.round(num(o.args[0], 3) * num(o.args[1], 2)) }, (_, i) => `<i>${i + 1}</i>`).join('')}</div>`),
+  },
+  'cubic-bezier-generator': {
+    noInput: true, outLabel: 'CSS', form: true,
+    args: [['x1', '0.25', 'range:0:1:0.01'], ['y1', '0.1', 'range:-2:3:0.01'], ['x2', '0.25', 'range:0:1:0.01'], ['y2', '1', 'range:-2:3:0.01']],
+    run: (_, o) => bezier(o), preview: bezierPreview,
+  },
+  'clip-path-generator': {
+    noInput: true, outLabel: 'CSS', modes: Object.keys(CLIPS),
+    run: (_, o) => CLIPS[o.mode] ? `.shape {\n  clip-path: ${CLIPS[o.mode]};\n}` : `Error: pick one of ${Object.keys(CLIPS).join(', ')}.`,
+    preview: (out) => out.startsWith('Error') ? '' : page(`.frame{width:260px;height:260px;border:1px dashed #a1a1aa;border-radius:4px}${out}.shape{width:100%;height:100%;background:linear-gradient(135deg,#6366f1,#ec4899)}`, '<div class="frame"><div class="shape"></div></div>'),
+  },
   // sizing
   'clamp-generator': CLAMP,
   'responsive-font-calculator': CLAMP,
