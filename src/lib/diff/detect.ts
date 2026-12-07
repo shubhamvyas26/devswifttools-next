@@ -2,13 +2,19 @@ import { sniffDelimiter } from './csv.ts';
 import { parseTree } from './tree.ts';
 import type { Mode } from './types.ts';
 
+/** Share of lines that look like code: ending in { } ; ) or indented. */
+function codeShare(text: string): number {
+  const lines = text.split(/\r?\n/).filter((l) => l.trim());
+  return lines.length ? lines.filter((l) => /[{};)]\s*$/.test(l) || /^( {2,}|\t)/.test(l)).length / lines.length : 0;
+}
+
 function isProse(text: string): boolean {
   const lines = text.split(/\r?\n/).filter((l) => l.trim());
   if (!lines.length) return false;
   const lens = lines.map((l) => l.length).sort((p, q) => p - q);
   const median = lens[Math.floor(lens.length / 2)];
   const sentenceEnds = lines.filter((l) => /[.!?:]["')\]]?\s*$/.test(l)).length / lines.length;
-  const code = lines.filter((l) => /[{};)]\s*$/.test(l) || /^( {2,}|\t)/.test(l)).length / lines.length;
+  const code = codeShare(text);
   return code < 0.3 && (median >= 120 || sentenceEnds >= 0.6);
 }
 
@@ -28,7 +34,8 @@ export function detectOne(text: string, filename?: string): Mode {
   if (/^[\w"'-][^\n]*:(\s|$)|^- /m.test(t)) { const y = parseTree(t, 'yaml'); if (y.ok && typeof y.value === 'object' && y.value !== null) return 'yaml'; }
   // Prose before CSV: sentences often carry one comma per line, which would sniff as a delimiter.
   if (isProse(t)) return 'prose';
-  return sniffDelimiter(t) ? 'csv' : 'lines';
+  // Code where most lines end in ; or ) would otherwise sniff as semicolon CSV.
+  return sniffDelimiter(t) && codeShare(t) < 0.5 ? 'csv' : 'lines';
 }
 
 /** One mode for both sides: agreement wins; otherwise the more general of the two. */

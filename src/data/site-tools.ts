@@ -84,7 +84,7 @@ export const TOOL_GROUPS: ToolGroup[] = [
   ] },
   { id: 'text', label: 'Text', blurb: 'Clean, sort, count and compare text.', section: 'text', tools: [
     ['Case Converter', 'camelCase, snake_case, kebab-case and more.', '/tools/case-converter', 'case camel snake kebab pascal convert'],
-    ['Diff Checker', 'Compare two texts and see what changed.', '/tools/diffchecker', 'diff compare text'],
+    ['Diff Checker', 'Compare text, code, JSON, YAML, CSV, Word and PDF files.', '/tools/diffchecker', 'diff compare text json yaml csv docx pdf'],
     ['Text Diff', 'Compare two texts line by line.', '/tools/text-diff', 'text diff compare difference', 1],
     ['Markdown Diff', 'Compare two Markdown documents.', '/tools/markdown-diff', 'markdown diff compare readme docs', 1],
     ['Text Cleaner', 'Trim, collapse spaces, drop invisible characters.', '/tools/text-cleaner', 'text clean tidy whitespace'],

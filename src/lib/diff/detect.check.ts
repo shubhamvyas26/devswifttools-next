@@ -15,4 +15,6 @@ assert.equal(detectOne('', 'x.docx'), 'prose');
 assert.equal(detect('', '{"a":1}'), 'json');
 assert.equal(detectOne('anything', 'data.csv'), 'csv');
 assert.equal(detectOne('key: value', 'notes.txt'), 'lines'); // .txt never becomes YAML
+assert.equal(detectOne('const x = getUser();\nreturn total * rate;'), 'lines'); // code ending in ; is not CSV
+assert.equal(detectOne('a;b;c\n1;2;3'), 'csv');
 console.log('detect ok');

@@ -211,11 +211,14 @@ export const TOOL_GUIDES: Record<string, ToolGuide> = {
     ],
   },
   '/tools/diffchecker': {
-    intro: 'Compare two texts side by side and see exactly what changed: added, removed and modified lines, with the changed words marked inside each line.',
-    steps: ['Paste the original text on the left and the changed text on the right.', 'Press Compare.', 'Step through the changes with Previous and Next, or swap the sides.'],
-    goodFor: ['Comparing config files and API responses', 'Checking edits between document versions', 'Reviewing generated output'],
+    intro: 'Compare text, code, JSON, YAML, CSV, Word and PDF files. It picks how to compare for you: code by line, prose by sentence, JSON and YAML by meaning, CSV by row and column. Inside an edited line it marks the changed words, and goes down to single letters only for near-identical words such as a typo.',
+    steps: ['Paste the original on the left and the changed version on the right, or drop a file on either side.', 'Read the result below: it updates as you type and says how it compared.', 'Step through changes with the arrows or the n and p keys, then copy a patch or download a report.'],
+    goodFor: ['Config and API responses where key order does not matter', 'Spreadsheet exports with reordered rows or columns', 'Edits between versions of a Word document or PDF', 'Code reviews of a single file'],
     faqs: [
-      { q: 'Can it ignore whitespace or case?', a: 'Yes. Turn on Ignore extra spaces, Ignore case or Ignore punctuation to hide changes you do not care about.' },
+      { q: 'When does it compare by letter instead of by word?', a: 'Only when two lines are clearly the same line edited, and only for a word that is nearly the same on both sides, such as getUser and getUsers. A line that was rewritten shows as one removed and one added line, so you are not reading a scatter of tiny highlights.' },
+      { q: 'Why does reordering JSON keys show no changes?', a: 'JSON and YAML are compared as data, not text. Key order does not change the data, so it does not count. List items with an id, key, name, uuid or slug are matched by it, so a reorder shows as moved.' },
+      { q: 'How are CSV rows matched?', a: 'By the first column whose values are unique on both sides, such as id. You can pick another column or match by row order. Columns are matched by their header, so moving a column is not a change.' },
+      { q: 'Can I force a different comparison?', a: 'Yes. Use the Compared as menu to switch between Lines, Prose, JSON, YAML and CSV. Options let you ignore whitespace, case, line endings, blank lines and list order.' },
       { q: 'Is my data private?', a: LOCAL },
     ],
   },
