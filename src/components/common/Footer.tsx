@@ -12,7 +12,7 @@ export const Footer = () => (
         </div>
         <div><h4>Tools</h4><ul><li><Link href="/#formatters">Formatters</Link></li><li><Link href="/#converters">Converters</Link></li><li><Link href="/#data">Data &amp; security</Link></li><li><Link href="/#development">Development</Link></li></ul></div>
         <div><h4>Read</h4><ul><li><Link href="/learn">Learn</Link></li><li><Link href="/interview">Interview</Link></li></ul></div>
-        <div><h4>Project</h4><ul><li><Link href="/docs">Docs</Link></li><li><Link href="/feedback">Feedback &amp; suggestions</Link></li><li><a href="https://buymeacoffee.com/shubhamvyas26" target="_blank" rel="noopener noreferrer">Buy me a coffee</a></li></ul></div>
+        <div><h4>Project</h4><ul><li><Link href="/docs">Docs</Link></li><li><Link href="/feedback">Feedback &amp; suggestions</Link></li><li><a href="https://buymeacoffee.com/shubhamvyas" target="_blank" rel="noopener noreferrer">Buy me a coffee</a></li></ul></div>
       </div>
     </footer>
   </div>
