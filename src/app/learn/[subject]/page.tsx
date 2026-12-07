@@ -28,7 +28,7 @@ export default async function SubjectPage({ params }: Props) {
         <SubjectPath href={s.href} modules={s.modules} />
         {s.resources.length > 0 && (
           <section aria-labelledby="deeper-h">
-            <div className="section-h"><h2 id="deeper-h">Go deeper</h2><small>Free books, courses and docs, easiest first</small></div>
+            <div className="section-h"><h2 id="deeper-h">Free resources from across the internet</h2><small>Books, courses, docs and practice, easiest first</small></div>
             <div className="toc">
               {LEVELS.map((lv) => {
                 const rs = s.resources.filter((r) => r.level === lv);
