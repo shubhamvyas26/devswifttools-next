@@ -371,6 +371,9 @@ export const TOOL_GROUPS: ToolGroup[] = [
     ['Image to Base64', 'Turn an image into a data URI for HTML or CSS.', '/tools/image-to-base64', 'image to base64 data uri encode inline css html'],
   ] },
   { id: 'image-convert', label: 'Image converters', blurb: 'Change format: PNG, JPEG, WebP, ICO and GIF.', section: 'files', tools: [
+    ['HEIC to JPG', 'Open iPhone HEIC photos as JPEG.', '/tools/heic-to-jpg', 'heic to jpg heif iphone convert photo'],
+    ['HEIC to PNG', 'iPhone HEIC photos as lossless PNG.', '/tools/heic-to-png', 'heic to png heif iphone convert', 1],
+    ['Image to Text (OCR)', 'Read the text in a screenshot or photo.', '/tools/image-to-text', 'image to text ocr extract text screenshot scan'],
     ['Image Converter', 'Convert between PNG, JPEG and WebP.', '/tools/image-convert', 'image converter format png jpeg webp'],
     ['JPG to PNG', 'Convert JPEG photos to PNG.', '/tools/jpg-to-png', 'jpg to png jpeg convert'],
     ['PNG to JPG', 'Convert PNG to JPEG, with a background for transparency.', '/tools/png-to-jpg', 'png to jpg jpeg convert'],
@@ -420,6 +423,7 @@ export const TOOL_GROUPS: ToolGroup[] = [
     ['Pixelate Area', 'Pixelate a photo or a part of it.', '/tools/image-pixelate', 'pixelate image area censor', 1],
     ['Add Border & Frame', 'A colored border, with rounded corners if you like.', '/tools/image-border', 'image border frame padding'],
     ['Rounded Corners', 'Round the corners of an image.', '/tools/rounded-corners', 'rounded corners image radius'],
+    ['AI Background Remover', 'Cut a subject out of a photo with an AI model.', '/tools/ai-background-remover', 'ai background remover cutout remove photo background transparent'],
     ['Remove Solid Background', 'Make a flat background color transparent.', '/tools/remove-background', 'remove background transparent solid color'],
     ['Remove White Background', 'Turn white into transparent, for logos and products.', '/tools/remove-white-background', 'remove white background transparent logo png'],
     ['Green Screen Remover', 'Key out a green background.', '/tools/green-screen-remover', 'green screen chroma key remove background'],

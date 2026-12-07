@@ -869,6 +869,61 @@ const socialMaker: FileTool = {
   },
 };
 
+// ---------- HEIC, OCR, AI cut-out: heavy libraries, loaded with import() on Run only ----------
+/** An ISO-BMFF `ftyp` box whose brand is a HEIF one, in bytes 4–11. */
+export function isHeic(head: Uint8Array): boolean {
+  if (head.length < 12) return false;
+  const t = String.fromCharCode(...head.slice(4, 12));
+  return t.startsWith('ftyp') && ['heic', 'heix', 'mif1', 'msf1'].includes(t.slice(4));
+}
+/** Libraries throw strings, plain objects or Errors; turn any of them into one readable line. */
+const why = (e: unknown) => (e instanceof Error ? e.message : typeof e === 'object' && e && 'message' in e ? String((e as { message: unknown }).message) : String(e));
+const netHint = ' If you are offline, connect and try again: the first run downloads its files from a CDN. Your image is not uploaded.';
+
+const heic: FileTool = {
+  accept: '.heic,.heif,image/heic,image/heif', multiple: true, hint: 'HEIC or HEIF photos from an iPhone · add as many as you like',
+  modes: ['JPG', 'PNG'], args: [['Quality (JPG)', '90', 'range:10:100:5']],
+  run: async (files, o) => {
+    const png = o.mode === 'PNG', outs: FileOut[] = [];
+    for (const f of files) {
+      if (!isHeic(new Uint8Array(await f.slice(0, 12).arrayBuffer()))) throw new Error(`Not a HEIC/HEIF file: ${f.name}`);
+      let r: Blob | Blob[];
+      try {
+        const heic2any = (await import('heic2any')).default;
+        r = await heic2any({ blob: f, toType: png ? 'image/png' : 'image/jpeg', quality: num(o.args[0], 90) / 100, multiple: true });
+      } catch (e) { throw new Error(`${f.name}: could not decode this HEIC file (${why(e)}).`); }
+      const all = Array.isArray(r) ? r : [r];
+      outs.push({ name: `${base(f.name)}.${png ? 'png' : 'jpg'}`, blob: all[0], note: all.length > 1 ? `first of ${all.length} images in this file` : undefined });
+    }
+    return { files: outs };
+  },
+};
+
+const ocr: FileTool = {
+  accept: 'image/*', manual: true, hint: 'A screenshot or photo of text · the first run downloads the language data from a CDN',
+  args: [['Language', 'eng', 'select:eng|hin|spa|fra|deu|por|ita']],
+  run: async ([f], o) => {
+    let worker: { recognize: (i: Blob) => Promise<{ data: { text: string } }>; terminate: () => Promise<unknown> } | undefined;
+    try {
+      const { createWorker } = await import('tesseract.js');
+      worker = await createWorker(o.args[0] || 'eng');
+      return { text: (await worker.recognize(f)).data.text.trim() };
+    } catch (e) { throw new Error(`Could not read text from ${f.name}: ${why(e)}.${netHint}`); }
+    finally { await worker?.terminate().catch(() => {}); }
+  },
+};
+
+const aiCutout: FileTool = {
+  accept: 'image/*', manual: true, hint: 'Downloads a ~40 MB model the first time · the photo itself stays in this tab',
+  run: async ([f]) => {
+    try {
+      const { removeBackground } = await import('@imgly/background-removal');
+      const blob = await removeBackground(f, { output: { format: 'image/png' } });
+      return { files: [{ name: `${base(f.name)}-cutout.png`, blob, note: 'transparent PNG' }] };
+    } catch (e) { throw new Error(`Could not remove the background of ${f.name}: ${why(e)}.${netHint}`); }
+  },
+};
+
 export const TOOLS: Record<string, FileTool | Micro> = {
   'image-convert': convert('WebP'),
   'jpg-to-png': convert('PNG', 'JPEG photos'), 'png-to-jpg': convert('JPEG', 'PNG images'), 'jpg-to-webp': convert('WebP', 'JPEG photos'),
@@ -926,4 +981,7 @@ export const TOOLS: Record<string, FileTool | Micro> = {
   'exif-viewer': exif, 'image-metadata': exif, 'image-dimensions': exif,
   'exif-remover': stripMeta, 'remove-metadata': stripMeta,
   'qr-scanner': qrScan,
+  'heic-to-jpg': heic, 'heic-to-png': preset(heic, {}, { modes: ['PNG', 'JPG'] }),
+  'image-to-text': ocr,
+  'ai-background-remover': aiCutout,
 };

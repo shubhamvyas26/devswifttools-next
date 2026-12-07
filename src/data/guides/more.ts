@@ -11,6 +11,12 @@ const jsonTypesGuide = (what: string, lang: string, detail: string): G => [
   ['Typing an API response', 'Starting a model layer from sample data', 'Checking what shape a payload really has'],
   [['What if a field is null or an array is empty?', 'A null that appears next to a real value in another object is ignored, so the real type wins. A field that is only ever null, or an empty array, has no type to infer, so it becomes the language\'s "any" type. Edit it by hand.'], ['What if a key is missing from some objects?', 'The key is kept, with the type seen elsewhere. Fields are never marked optional.'], LOCAL]];
 
+const heicGuide = (to: string): G => [
+  `Open iPhone photos (HEIC or HEIF) as ${to}, which every app and website accepts. Several files at once are fine. If a file holds more than one image, the first is converted and the result says "first of N".`,
+  ['Drop one or more .heic files.', 'Pick JPG or PNG; for JPG, set the quality.', 'Download the files.'],
+  ['Uploading iPhone photos to sites that reject HEIC', 'Opening photos on Windows or older software', 'Sharing a photo with someone'],
+  [['Which files are accepted?', 'Only real HEIC/HEIF files, checked by their header, not the name. Anything else gives "Not a HEIC/HEIF file" with the file name.'], ['Is anything downloaded?', 'Only the converter code, as part of this site, the first time you use the tool. The photo itself is never uploaded.'], ['Is the quality the same?', 'PNG is lossless, so it is larger. JPG is smaller; 90 is a good default. Metadata such as the location may not carry over.'], LOCAL]];
+
 export const MORE: Record<string, G> = {
   'flexbox-playground': [
     'Pick a direction, how items line up on each axis, whether they wrap and how far apart they sit. The preview shows numbered boxes laid out with exactly the CSS you copy.',
@@ -186,4 +192,16 @@ export const MORE: Record<string, G> = {
     ['Paste or type your text.', 'Edit the three prices if you like. They are USD per 1M input tokens; check each provider\'s current price, the defaults are only placeholders.', 'Read the tokens, characters, words and cost lines.'],
     ['Checking a prompt against a context limit', 'Budgeting an API bill before a batch job', 'Seeing why a long word costs more than a short one'],
     [['Is the cost current?', 'No. The prices are values you can edit, not live data. Look up the provider\'s price page and type it in.'], ['Why is the Claude or Gemini number off?', 'Those models split text differently, so the o200k_base count is a rough guide. Treat it as an estimate.'], ['Does it count output tokens?', 'No. Only input tokens, at the price you give.'], ['Is my text uploaded?', 'No. The tokenizer is loaded into your browser when you first use this tool, and nothing you type is sent anywhere.']]],
+  'heic-to-jpg': heicGuide('JPG'),
+  'heic-to-png': heicGuide('PNG'),
+  'image-to-text': [
+    'Read the text in a screenshot or a photo of a page (OCR) and copy it. It works best on clear, straight, high-contrast text.',
+    ['Choose the language of the text.', 'Drop the image.', 'Press Run and copy the text.'],
+    ['Copying text out of a screenshot', 'Digitising a printed page', 'Pulling a code or number out of a photo'],
+    [['What is downloaded?', 'When you press Run, the recognition engine and the language data for the language you chose are fetched from a public CDN (the tesseract.js default). Only those files are downloaded. Your image is read in this tab and is never uploaded.'], ['Why is the first run slow?', 'Those files are a few megabytes. The browser may keep them for next time.'], ['Which languages?', 'English, Hindi, Spanish, French, German, Portuguese and Italian, as the codes eng, hin, spa, fra, deu, por and ita. Pick the right one: a wrong language gives poor text.'], ['Why is the text wrong?', 'Handwriting, curved lines, low contrast and tiny text are hard for OCR. A sharper, larger image helps.'], ['Does it work offline?', 'Not on the first run: it needs to download its files. If that fails you get an error message.']]],
+  'ai-background-remover': [
+    'Cut the subject out of a photo and get a PNG with a transparent background. An AI model runs in your browser, so it handles people, pets and products on busy backgrounds, which the solid-color tools cannot.',
+    ['Drop a photo.', 'Press Run. The first time takes longer while the model downloads.', 'Download the transparent PNG.'],
+    ['Product photos for a shop', 'Profile pictures and stickers', 'Placing a subject on a new background'],
+    [['What is downloaded?', 'About 40 MB of model and WebAssembly files, fetched from the IMG.LY CDN (the @imgly/background-removal default) when you press Run, and probably kept by the browser afterwards. Your photo is processed in this tab and is never uploaded.'], ['Why not run it automatically?', 'Because of that download. Nothing is fetched until you press Run.'], ['The edges are rough. Can I fix it?', 'Not here. Hair and glass are hard for any model. A larger photo with a clear subject usually gives better results.'], ['It says it failed. Why?', 'Most often the model could not be downloaded (offline or a blocked CDN), or the browser ran out of memory on a very large photo. Try again online, or with a smaller image.'], ['Is there a simpler option?', 'For a flat single-color background, Remove Solid Background is instant and downloads nothing.']]],
 };

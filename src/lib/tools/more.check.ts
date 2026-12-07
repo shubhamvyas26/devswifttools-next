@@ -5,6 +5,7 @@ import zlib from 'node:zlib';
 import { isFileTool, type Micro } from './types.ts';
 import { basicAuth, htpasswdSha, decodeSaml, parseCert } from './crypto.ts';
 import { dueDate, ovulation, waterMl, navyBodyFat, ibanValid } from './everyday.ts';
+import { isHeic } from './image.ts';
 import { ulid, jsonToTypes, dockerRunToCompose } from './dev.ts';
 
 const TEXT = Object.fromEntries(Object.values(MODULES).flatMap((m) => Object.entries(m)).filter(([, t]) => !isFileTool(t))) as Record<string, Micro>;
@@ -206,6 +207,14 @@ assert.match(jsonToTypes('{"a":null}', 'go'), /A\s+interface\{\}/);
   assert.match((await run('llm-token-counter', 'a <|endoftext|> b')) as string, /^Tokens: \d+$/m);
   for (const r of ['/a[^]b/', '/a[]b/', '/a[^]]b/']) assert.match((await run('regex-visualizer', r)) as string, /^<svg/, r);
   assert.match((await run('llm-token-counter', 'hello world', '', ['x', '1', '1'])) as string, /^Error:/);
+}
+
+{
+  const ftyp = (brand: string) => Uint8Array.from([0, 0, 0, 24, ...Buffer.from('ftyp' + brand)]);
+  assert.ok(isHeic(ftyp('heic')) && isHeic(ftyp('mif1')) && isHeic(ftyp('heix')) && isHeic(ftyp('msf1')));
+  assert.ok(!isHeic(ftyp('avif')) && !isHeic(ftyp('mp42')));
+  assert.ok(!isHeic(Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0, 0, 0, 0])));
+  assert.ok(!isHeic(new Uint8Array(4)));
 }
 
 console.log('more.check: ok');
