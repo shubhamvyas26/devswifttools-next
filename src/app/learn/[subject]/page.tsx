@@ -4,6 +4,8 @@ import { Footer } from '@/components/common/Footer';
 import SubjectPath from '@/components/learn/SubjectPath';
 import { loadSubjects } from '@/lib/learn/load';
 
+const LEVELS = ['beginner', 'intermediate', 'advanced'] as const;
+
 type Props = { params: Promise<{ subject: string }> };
 
 export const dynamicParams = false;
@@ -26,16 +28,25 @@ export default async function SubjectPage({ params }: Props) {
         <SubjectPath href={s.href} modules={s.modules} />
         {s.resources.length > 0 && (
           <section aria-labelledby="deeper-h">
-            <div className="section-h"><h2 id="deeper-h">Go deeper</h2><small>Free resources, easiest first</small></div>
-            <ul className="learn-res">
-              {[...s.resources].sort((a, b) => ['beginner', 'intermediate', 'advanced'].indexOf(a.level) - ['beginner', 'intermediate', 'advanced'].indexOf(b.level)).map((r) => (
-                <li key={r.url}>
-                  <a href={r.url} target="_blank" rel="noopener noreferrer">{r.title}</a>
-                  <span>{r.coverage}</span>
-                  <small>{r.format} · {r.level}</small>
-                </li>
-              ))}
-            </ul>
+            <div className="section-h"><h2 id="deeper-h">Go deeper</h2><small>Free books, courses and docs, easiest first</small></div>
+            <div className="toc">
+              {LEVELS.map((lv) => {
+                const rs = s.resources.filter((r) => r.level === lv);
+                return rs.length ? (
+                  <div key={lv} className="toc-row">
+                    <div className="toc-head"><h3>{lv[0].toUpperCase() + lv.slice(1)}</h3><small>{rs.length} free</small></div>
+                    <ul className="toc-res">
+                      {rs.map((r) => (
+                        <li key={r.url}>
+                          <a href={r.url} target="_blank" rel="noopener noreferrer">{r.title}<span className="sr-only"> (opens in a new tab)</span></a>
+                          <p><small>{r.format}</small> · {r.coverage}</p>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null;
+              })}
+            </div>
           </section>
         )}
       </PageFrame>
