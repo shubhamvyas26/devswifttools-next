@@ -25,8 +25,9 @@ export function parseAmount(s: string): number {
   let t = s.replace(/[\s ']/g, '');
   const c = t.lastIndexOf(','), d = t.lastIndexOf('.');
   if (c >= 0 && d >= 0) t = c > d ? t.replace(/\./g, '').replace(',', '.') : t.replace(/,/g, '');
-  else if (c >= 0) t = /^\d{1,3}(,\d{3})+$/.test(t) ? t.replace(/,/g, '') : t.replace(',', '.');
-  return /^\d*\.?\d+$|^\d+\.$/.test(t) ? Number(t) : NaN;
+  else if (c >= 0) t = /^[1-9]\d{0,2}(,\d{3})+$/.test(t) ? t.replace(/,/g, '') : t.replace(',', '.');
+  const n = /^\d*\.?\d+$|^\d+\.$/.test(t) ? Number(t) : NaN;
+  return Number.isFinite(n) ? n : NaN;
 }
 
 const TYPES: Record<number, string> = { 1: 'A', 2: 'NS', 5: 'CNAME', 6: 'SOA', 15: 'MX', 16: 'TXT', 28: 'AAAA', 257: 'CAA' };
@@ -40,7 +41,7 @@ export function parseDoh(json: unknown): { status: string; answers: DnsAnswer[] 
   if (Array.isArray(json.Answer)) {
     for (const a of json.Answer) {
       if (!isObj(a) || typeof a.name !== 'string' || typeof a.type !== 'number' || typeof a.data !== 'string') continue;
-      answers.push({ name: a.name, type: TYPES[a.type] ?? `TYPE${a.type}`, ttl: typeof a.TTL === 'number' ? a.TTL : 0, data: a.data });
+      answers.push({ name: a.name, type: TYPES[a.type] ?? `TYPE${a.type}`, ttl: typeof a.TTL === 'number' ? a.TTL : NaN, data: a.data });
     }
   }
   return { status, answers };
@@ -49,8 +50,10 @@ export function parseDoh(json: unknown): { status: string; answers: DnsAnswer[] 
 /** Normalises a typed name (IDN becomes punycode) or explains why it cannot be looked up. */
 export function dnsName(input: string): string | Error {
   const bad = new Error('Enter a domain name such as example.com.');
-  const t = input.trim().replace(/\.$/, '');
-  if (!t || /[\s/?#@:\\]/.test(t) || t.startsWith('.') || t.includes('..')) return bad;
+  const t = input.trim().replace(/\.+$/, '');
+  if (!t || /[\s/?#@:\\]/.test(t) || t.split('.').some((l) => !l)) return bad;
+  // URL parsing would rewrite numeric names (1.2.3, 127.1, 0x7f.1) into IPv4 addresses
+  if (/^(\d+|0x[0-9a-f]*)$/i.test(t.split('.').pop()!)) return new Error('That looks like an IP address; enter a domain name.');
   let h: string;
   try { h = new URL('http://' + t).hostname; } catch { return bad; }
   if (!h || h.length > 253) return new Error('That name is too long (253 characters at most).');

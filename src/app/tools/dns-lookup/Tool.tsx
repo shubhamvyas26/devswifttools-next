@@ -17,20 +17,22 @@ export default function Tool() {
   const [err, setErr] = useState('');
   const [res, setRes] = useState<{ status: string; answers: DnsAnswer[]; q: string } | null>(null);
   const ac = useRef<AbortController | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => ac.current?.abort(), []);
 
   const lookup = async (e?: React.FormEvent) => {
     e?.preventDefault();
     const host = dnsName(name);
-    if (host instanceof Error) { setErr(host.message); setRes(null); return; }
+    if (host instanceof Error) { ac.current?.abort(); clearTimeout(timer.current); setBusy(false); setErr(host.message); setRes(null); return; }
     ac.current?.abort(); // a slow older lookup must not overwrite this one
     const mine = (ac.current = new AbortController());
     let timedOut = false;
-    const timer = setTimeout(() => { timedOut = true; mine.abort(); }, TIMEOUT);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => { timedOut = true; mine.abort(); }, TIMEOUT);
     setBusy(true); setErr('');
     try {
       const r = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(host)}&type=${encodeURIComponent(type)}`, { headers: { Accept: 'application/dns-json' }, signal: mine.signal });
-      if (!r.ok) throw new Error('http');
+      if (!r.ok) { setRes(null); setErr(`The resolver rejected that request (HTTP ${r.status}).`); return; }
       const p = parseDoh(await r.json());
       if (p instanceof Error) throw p;
       setRes({ ...p, q: `${host} ${type}` });
@@ -39,7 +41,7 @@ export default function Tool() {
       setRes(null);
       setErr(timedOut ? 'The lookup took too long. Try again.' : "Couldn't reach the DNS resolver. Check your connection and try again.");
     } finally {
-      clearTimeout(timer);
+      if (ac.current === mine) clearTimeout(timer.current);
       if (ac.current === mine) setBusy(false);
     }
   };
@@ -68,7 +70,7 @@ export default function Tool() {
           <div className="dns-wrap">
             <table className="dns-table">
               <thead><tr><th>Name</th><th>Type</th><th>TTL</th><th>Data</th></tr></thead>
-              <tbody>{res.answers.map((a, i) => <tr key={i}><td>{a.name}</td><td>{a.type}</td><td>{a.ttl}s</td><td>{a.data}</td></tr>)}</tbody>
+              <tbody>{res.answers.map((a, i) => <tr key={i}><td>{a.name}</td><td>{a.type}</td><td>{Number.isFinite(a.ttl) ? `${a.ttl}s` : '—'}</td><td>{a.data}</td></tr>)}</tbody>
             </table>
           </div>
         ) : <p className="dv-hint dns-none">{ok ? `The name exists but has no ${type} records.` : res.status === 'NXDOMAIN' ? 'That name does not exist.' : `The resolver answered ${res.status}.`}</p>)}
