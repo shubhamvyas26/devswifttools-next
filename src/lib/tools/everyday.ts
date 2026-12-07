@@ -853,7 +853,48 @@ const unitTool = (cat: string, from: string, sample: string): Micro => {
   };
 };
 
+// ---------- health: dates and body measures ----------
+const iso = (t: number) => new Date(t).toISOString().slice(0, 10);
+const addDays = (d: string, n: number) => { const t = Date.parse(`${d}T00:00:00Z`); if (Number.isNaN(t)) throw new Error('Write the date as YYYY-MM-DD.'); return t + n * 864e5; };
+/** Naegele's rule: first day of the last period + 280 days, shifted by how far the cycle is from 28 days. */
+export const dueDate = (lmp: string, cycle: number) => iso(addDays(lmp, 280 + cycle - 28));
+/** Ovulation about 14 days before the next period; the fertile window is the 5 days before it and the day itself. */
+export function ovulation(lmp: string, cycle: number) { const d = cycle - 14; return { day: iso(addDays(lmp, d)), from: iso(addDays(lmp, d - 5)), to: iso(addDays(lmp, d)) }; }
+/** 35 ml per kg of body weight, plus 350 ml for every 30 minutes of exercise. */
+export const waterMl = (kg: number, exerciseMin: number) => Math.round(kg * 35 + (exerciseMin / 30) * 350);
+/** US Navy body-fat estimate, all lengths in cm. */
+export function navyBodyFat(sex: 'Male' | 'Female', heightCm: number, neckCm: number, waistCm: number, hipCm = 0): number {
+  const l = Math.log10;
+  return sex === 'Male'
+    ? 495 / (1.0324 - 0.19077 * l(waistCm - neckCm) + 0.15456 * l(heightCm)) - 450
+    : 495 / (1.29579 - 0.35004 * l(waistCm + hipCm - neckCm) + 0.221 * l(heightCm)) - 450;
+}
+const longDate = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+const cycleArg = (g: Get) => g(1, 21);
+const pregnancy = calc([['Last period (first day)', '2026-01-01', 'text'], ['Cycle length (days)', '28', 'number']], (g, o) => {
+  const c = cycleArg(g), due = dueDate(o.args[0], c), wk = Math.floor((Date.now() - addDays(o.args[0], 0)) / 864e5);
+  return [['Due date', longDate(due)], ['Conception about', longDate(iso(addDays(o.args[0], c - 14)))], ...(wk >= 0 && wk <= 294 ? [['Today', `${Math.floor(wk / 7)} weeks ${wk % 7} days`] as [string, string]] : [])];
+});
+const ovulationTool = calc([['Last period (first day)', '2026-01-01', 'text'], ['Cycle length (days)', '28', 'number']], (g, o) => {
+  const r = ovulation(o.args[0], cycleArg(g));
+  return [['Ovulation', longDate(r.day)], ['Fertile window', `${longDate(r.from)} to ${longDate(r.to)}`], ['Next period', longDate(iso(addDays(o.args[0], cycleArg(g))))]];
+});
+const water = calc([['Weight (kg)', '70', 'number'], ['Exercise (minutes a day)', '30', 'number']], (g) => {
+  const ml = waterMl(g(0, 1), g(1, 0));
+  return [['Water per day', `${fmt(ml / 1000, 2)} litres`], ['In millilitres', `${fmt(ml, 0)} ml`], ['In 250 ml glasses', fmt(ml / 250, 1)]];
+});
+const bodyFat = calc([['Sex', 'Male', 'select:Male|Female'], ['Height (cm)', '180', 'number'], ['Neck (cm)', '38', 'number'], ['Waist (cm)', '85', 'number'], ['Hip (cm, women)', '0', 'number']], (g, o) => {
+  const sex = o.args[0] as 'Male' | 'Female', h = g(1, 1), n = g(2, 1), w = g(3, 1), hip = g(4, 0);
+  if (sex === 'Female' && !hip) throw new Error('Women also need the hip measurement.');
+  if (w <= n) throw new Error('Waist must be larger than neck.');
+  const bf = navyBodyFat(sex, h, n, w, hip);
+  if (!Number.isFinite(bf)) throw new Error('Check the measurements.');
+  return [['Body fat', `${fmt(bf, 1)}%`]];
+});
+
 export const TOOLS: Record<string, Micro | FileTool> = {
+  'pregnancy-due-date': pregnancy, 'ovulation-calculator': ovulationTool, 'water-intake-calculator': water, 'body-fat-calculator': bodyFat,
+  'team-generator': { ...pick, args: [['How many teams', '2', 'number'], ['Mode', 'Make teams', 'select:Pick|Shuffle all|Make teams']] }, 'math-evaluator': scientific,
   'percentage-calculator': percentage, 'percentage-change': pctChange, 'ratio-calculator': ratio, 'compound-interest': compoundTool, 'cagr-calculator': cagr,
   'loan-calculator': loan(false), 'emi-calculator': loan(true), 'mortgage-calculator': mortgage, 'simple-interest': simple, 'sip-calculator': sip,
   'inflation-calculator': inflation, 'savings-goal': savingsGoal, 'rule-of-72': rule72, 'unit-price': unitPrice, 'vat-calculator': vat, 'weighted-average': weighted,

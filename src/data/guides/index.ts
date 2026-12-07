@@ -8,10 +8,11 @@ import { PDF } from './pdf.ts';
 import { AV } from './av.ts';
 import { EVERYDAY } from './everyday.ts';
 import { ALIASES } from './aliases.ts';
+import { MORE } from './more.ts';
 
 export type G = [intro: string, steps: string[], goodFor: string[], faqs: [q: string, a: string][]];
 
-const ALL: Record<string, G> = { ...CORE, ...DEV, ...DESIGN, ...MEDIA, ...PDF, ...AV, ...EVERYDAY, ...ALIASES };
+const ALL: Record<string, G> = { ...CORE, ...DEV, ...DESIGN, ...MEDIA, ...PDF, ...AV, ...EVERYDAY, ...ALIASES, ...MORE };
 
 export const MODULE_GUIDES: Record<string, ToolGuide> = Object.fromEntries(
   Object.entries(ALL).map(([slug, [intro, steps, goodFor, faqs]]) => [`/tools/${slug}`, { intro, steps, goodFor, faqs: faqs.map(([q, a]) => ({ q, a })) }]),

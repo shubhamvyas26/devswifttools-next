@@ -433,6 +433,7 @@ export const TOOL_GROUPS: ToolGroup[] = [
   ] },
   { id: 'calc', label: 'Calculators', blurb: 'Percentages, fractions, equations and a proper scientific calculator.', section: 'utility', tools: [
     ['Percentage Calculator', 'X% of Y, X as a % of Y, and the reverse.', '/tools/percentage-calculator', 'percentage calculator percent of what'],
+    ['Math Evaluator', 'Type an expression and get the answer, line by line.', '/tools/math-evaluator', 'math evaluator expression calculator parser formula', 1],
     ['Percentage Change', 'Increase or decrease from one number to another.', '/tools/percentage-change', 'percentage change increase decrease difference'],
     ['Scientific Calculator', 'Functions, powers, factorials, variables and ans.', '/tools/scientific-calculator', 'scientific calculator sin cos log online'],
     ['Scientific Calculator Pro', 'Line-by-line calculations with variables.', '/tools/scientific-calculator-pro', 'scientific calculator pro advanced variables', 1],
@@ -482,6 +483,11 @@ export const TOOL_GROUPS: ToolGroup[] = [
   ] },
   { id: 'life', label: 'Health, home & time', blurb: 'BMI, calories, costs, timers and a metronome.', section: 'utility', tools: [
     ['BMI Calculator', 'Body mass index, in metric or imperial.', '/tools/bmi-calculator', 'bmi calculator body mass index'],
+    ['Pregnancy Due Date Calculator', 'Due date and weeks so far from your last period.', '/tools/pregnancy-due-date', 'pregnancy due date calculator lmp naegele weeks'],
+    ['Ovulation Calculator', 'Ovulation day, fertile window and next period.', '/tools/ovulation-calculator', 'ovulation calculator fertile window cycle'],
+    ['Water Intake Calculator', 'Daily water from your weight and exercise.', '/tools/water-intake-calculator', 'water intake calculator hydration litres daily'],
+    ['Body Fat Calculator', 'US Navy body fat estimate from tape measurements.', '/tools/body-fat-calculator', 'body fat calculator navy percentage waist neck'],
+    ['Team Generator', 'Split a list of names into random teams.', '/tools/team-generator', 'team generator random teams split groups picker', 1],
     ['Calorie Calculator (TDEE)', 'Daily calories to maintain, lose or gain.', '/tools/calorie-calculator', 'calorie calculator tdee bmr maintenance'],
     ['Age Calculator', 'Exact age in years, months and days.', '/tools/age-calculator', 'age calculator birthday how old'],
     ['Running Pace Calculator', 'Pace, time and race predictions.', '/tools/pace-calculator', 'running pace calculator min per km mile marathon'],
