@@ -1,3 +1,10 @@
+%% @eyebrow: Distributed systems · Circuit breakers
+%% @title: Closed, open, half-open
+%% @direction: LR
+%% @col: __start=0, Closed=1, Open=2, HalfOpen=3
+%% @focal: Open
+%% @hot: Closed>Open
+%% @note: While open, calls fail at once instead of piling up on a dependency that is already struggling.
 stateDiagram-v2
     [*] --> Closed
     Closed --> Open: failures pass the threshold

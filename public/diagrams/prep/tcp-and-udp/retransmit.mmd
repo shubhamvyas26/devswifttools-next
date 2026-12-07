@@ -1,3 +1,7 @@
+%% @eyebrow: System design · TCP and UDP
+%% @title: TCP holds later data until the gap is filled
+%% @hot: 5, 8
+%% @note: Segment 3 arrived but waits; the app sees bytes only in order. This is head-of-line blocking.
 sequenceDiagram
     participant C as Client
     participant S as Server

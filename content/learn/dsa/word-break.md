@@ -360,6 +360,8 @@ class Main {
 }
 ```
 
+![Graph: in catsandog, the start can reach position 3 with cat or 4 with cats; both reach position 7, with sand or and; from 7 the rest, og, is not a word, and dog would need position 6, which is unreachable, so position 9 is never reached and the answer is False](/diagrams/dsa/word-break.svg)
+
 ### Walkthrough on the example
 
 `s = "catsandog"`, words `cats, dog, sand, and, cat`. Positions where a split can end:

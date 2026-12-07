@@ -1,0 +1,9 @@
+%% @eyebrow: Node.js · Testing
+%% @title: A few end-to-end tests on a wide base
+%% @focal: E2E
+%% @node: E2E | name: end-to-end | sub: a handful: sign-up, checkout, login
+%% @node: INT | name: integration | sub: tens: routes with a real database
+%% @node: UN | name: unit | sub: hundreds: logic in milliseconds
+%% @note: End-to-end tests prove the pieces fit; they're too slow and brittle to check every rule.
+flowchart TD
+  E2E[a] --- INT[b] --- UN[c]

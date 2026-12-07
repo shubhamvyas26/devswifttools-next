@@ -919,6 +919,8 @@ SET max_recursive_iterations = 100;
 
 ---
 
+![Flowchart: a recursive CTE starts with the anchor query, the CEO; the recursive part joins employees to the rows found in the previous round, repeating until a round finds nothing, and the result is the union of every round](/diagrams/databases/recursive-cte.svg)
+
 ## Question 89: Recursive CTE - Category Tree
 
 ### Problem

@@ -1,3 +1,7 @@
+%% @eyebrow: Distributed systems · Replication
+%% @title: Read repair fixes stale replicas on the way
+%% @hot: 5
+%% @note: Reads heal the replicas they touch; anti-entropy fixes the rest in the background.
 sequenceDiagram
     participant C as Client
     participant A as Replica A

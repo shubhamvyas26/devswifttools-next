@@ -1,3 +1,7 @@
+%% @eyebrow: System design · OSI model
+%% @title: Find the broken layer by testing from the bottom
+%% @focal: F
+%% @note: A TCP connect proves layers 1 to 4; the TLS error then pins the fault. Ping uses ICMP, which the web request never touches.
 flowchart TB
   C["nc -vz expired.badssl.com 443"] -->|"succeeded"| D["Layers 1 to 4 work"]
   D --> E["openssl s_client"]

@@ -134,6 +134,8 @@ loop:
 	}
 ```
 
+![Flowchart: the loop labelled loop ranges over messages and switches on the kind; a job is handled and the loop continues with the next message, while stop runs break loop, which leaves the for loop itself; a plain break there would only leave the switch](/diagrams/go/control-structures.svg)
+
 The same works for nested loops:
 
 ```go

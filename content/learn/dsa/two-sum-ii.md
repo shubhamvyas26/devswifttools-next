@@ -329,6 +329,8 @@ class Main {
 }
 ```
 
+![Flowchart: for 1, 2, 3, 4, 4, 9, 56, 90 and target 8, the sum of the ends is 91, too big, so right moves left three times to 1 + 4 = 5, too small; left then moves right three times to 4 + 4 = 8, found at positions 4 and 5](/diagrams/dsa/two-sum-ii.svg)
+
 ### Walkthrough on the example
 
 `numbers = [1, 2, 3, 4, 4, 9, 56, 90]`, `target = 8`:

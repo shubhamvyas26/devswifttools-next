@@ -27,6 +27,8 @@ With a 200 ms block injected, it reports a p99 of 203 ms. Healthy services stay 
 
 ## The phases
 
+![Flowchart of the Node event loop phases: timers, pending callbacks, poll for I/O, check for setImmediate, and close callbacks, then round again; process.nextTick callbacks and promise microtasks run after each callback](/diagrams/nodejs/event-loop-internals.svg)
+
 Each turn of libuv's loop goes through these phases in order:
 
 | Phase | Runs |

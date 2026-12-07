@@ -268,6 +268,8 @@ Total time: ~100-200 microseconds (including network)
 
 ---
 
+![Flowchart: thousands of client connections are watched by epoll; one main thread takes each ready socket, runs its command against data held in memory and writes the reply, with no locks because only that thread touches the data](/diagrams/databases/redis-event-loop.svg)
+
 ## Chapter 3: Data Structure Internals
 
 Redis's power comes from its data structures. Let's examine how they're actually implemented.

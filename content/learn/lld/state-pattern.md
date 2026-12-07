@@ -44,12 +44,7 @@ Every method has to know every status, and the rules for one status are spread a
 
 In the **state pattern**, each status becomes a **state object** that implements the same set of actions. The order (the **context**) holds its current state and forwards every action to it. A state does what's allowed in that state, refuses what isn't, and tells the context which state comes next. All the rules for "shipped" live in one class, and an action not listed for a state is refused by default.
 
-```text
-            pay            ship            deliver
- Placed ─────────▶ Paid ─────────▶ Shipped ─────────▶ Delivered
-   │                 │
-   └──── cancel ─────┴──▶ Cancelled
-```
+![State diagram: an order goes from Placed to Paid on pay, to Shipped on ship and to Delivered on deliver; cancel is allowed only from Placed or Paid and leads to Cancelled](/diagrams/lld/state-pattern.svg)
 
 The diagram is a **state machine**: states, and the events that move between them. The state pattern is one way to code a state machine so that it reads like the diagram.
 

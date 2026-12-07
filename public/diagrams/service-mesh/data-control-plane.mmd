@@ -1,0 +1,14 @@
+%% @eyebrow: Distributed systems · Service mesh
+%% @title: Data plane and control plane
+%% @focal: PX1, PX2
+%% @hot: PX1>PX2
+%% @zone: orders pod: A1, PX1
+%% @zone: inventory pod: PX2, A2
+%% @node: CP | kind: external | tag: CONTROL
+%% @note: Every call goes app, local proxy, remote proxy, app; the control plane only configures the proxies.
+flowchart LR
+  CP[Control plane: istiod, Linkerd] -.->|xDS: certs, routes| PX1
+  CP -.->|xDS: certs, routes| PX2
+  A1[orders] --> PX1[Proxy]
+  PX1 -->|mTLS| PX2[Proxy]
+  PX2 --> A2[inventory]

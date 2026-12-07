@@ -1,0 +1,17 @@
+%% @eyebrow: Go · Networking
+%% @title: Four round trips before the first byte
+%% @focal: S
+%% @hot: 7, 8
+%% @note: At 100 ms a round trip that's 400 ms for a new connection, and 100 ms on a reused one.
+sequenceDiagram
+  participant C as Client
+  participant D as DNS resolver
+  participant S as Server
+  C->>D: where is api.example.com?
+  D-->>C: 203.0.113.7 (round trip 1)
+  C->>S: TCP SYN
+  S-->>C: SYN-ACK (round trip 2)
+  C->>S: TLS 1.3 ClientHello + key share
+  S-->>C: ServerHello + key share + certificate (round trip 3)
+  C->>S: GET /orders
+  S-->>C: 200 OK (round trip 4)

@@ -474,6 +474,8 @@ class Main {
 }
 ```
 
+![Tree: root 5 allows any value; its left child 4 must be below 5 and its right child 6 above 5; 6's left child 3 must lie between 5 and 6, and it doesn't, so the tree is not a valid BST](/diagrams/dsa/validate-bst.svg)
+
 ### Walkthrough on the example
 
 `[5, 4, 6, null, null, 3, 7]`:

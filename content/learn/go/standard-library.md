@@ -96,6 +96,8 @@ return sc.Err()
 | `bufio` | `Scanner` for lines or words; buffered `Reader` and `Writer`. Always `Flush` a `Writer`. |
 | `path/filepath` | OS paths: `Join`, `Base`, `Ext`, `Abs`, `WalkDir`. Use `path` only for URLs and other slash-only paths. |
 
+![Flowchart: os.Open returns a file, gzip.NewReader wraps it to decompress, and bufio.NewScanner wraps that to hand back one line at a time, so a large gzipped log is read without loading the whole file](/diagrams/go/standard-library.svg)
+
 ## Encoding
 
 `encoding/json` turns structs into JSON and back through struct tags. Only exported fields are encoded, and `Unmarshal` needs a pointer:

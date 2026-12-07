@@ -1,0 +1,15 @@
+%% @eyebrow: Node.js · Prisma
+%% @title: One schema file feeds the client and the migrations
+%% @focal: SC
+%% @node: SC | kind: store | tag: FILE | name: schema.prisma | sub: models, relations
+%% @node: CL | name: Prisma Client | sub: prisma generate: typed queries
+%% @node: MG | kind: store | tag: SQL | name: migrations/ | sub: prisma migrate dev
+%% @node: APP | name: your code
+%% @node: DB | kind: store | tag: DB | name: PostgreSQL
+%% @note: Change the schema, then regenerate and migrate; the types and the tables never drift apart.
+flowchart LR
+  SC[s] --> CL[c]
+  SC --> MG[m]
+  APP[a] --> CL
+  CL --> DB[d]
+  MG --> DB

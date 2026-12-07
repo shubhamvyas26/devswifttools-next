@@ -1,0 +1,10 @@
+%% @eyebrow: JavaScript · Testing
+%% @title: Fake timers: skip the wait, keep the order
+%% @focal: T
+%% @node: F | name: mock.timers.enable() | sub: setTimeout now fake
+%% @node: C | name: call debouncedSave() ×3
+%% @node: T | name: mock.timers.tick(300) | sub: 300 ms pass instantly
+%% @node: A | kind: outcome | name: assert save ran once
+%% @note: The test runs in milliseconds and never flakes on a slow machine.
+flowchart LR
+  F[f] --> C[c] --> T[t] --> A[a]

@@ -1,0 +1,12 @@
+%% @eyebrow: DSA · Hash sets
+%% @title: Count only from the start of each run
+%% @focal: a
+%% @hot: a>b, b>c, c>d
+%% @zone: Run of 4: a, b, c, d
+%% @zone: Run of 2: e, f
+%% @zone: Run of 1: g
+%% @note: A number starts a run only if x − 1 is missing, so every number is walked at most once: O(n) overall.
+flowchart LR
+  a[−1: −2 missing, start] --> b[0] --> c[1] --> d[2]
+  e[5: 4 missing, start] --> f[6]
+  g[8: 7 missing, start]

@@ -33,6 +33,8 @@ A repeated nonce also lets an attacker forge GCM's authentication tags. The algo
 | Integrity | It wasn't changed | Hashes, MACs, AEAD tags |
 | Authenticity | It came from who it claims | MACs (shared key), signatures (key pair) |
 
+![Flowchart: confidentiality comes from encryption; integrity from hashes, MACs and AEAD tags; authenticity from MACs with a shared key or signatures with a key pair; AES-GCM, an AEAD, provides both confidentiality and integrity](/diagrams/go/crypto-package.svg)
+
 Security must rest on the secrecy of the *key*, never of the algorithm. And don't design your own scheme: combine standard building blocks, and prefer higher-level APIs that make misuse hard.
 
 ## Hashes and HMAC

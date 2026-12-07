@@ -1,0 +1,19 @@
+%% @eyebrow: Go · Compiler
+%% @title: From source to one executable
+%% @focal: ESC
+%% @zone: Front end: SC, PA, TC
+%% @zone: Middle: IR, IN, DV, ESC
+%% @zone: Back end: SSA, CG
+%% @node: SC | name: scan | sub: tokens, automatic semicolons
+%% @node: PA | name: parse | sub: syntax tree
+%% @node: TC | name: type check | sub: types2, generics
+%% @node: IR | name: IR | sub: the compiler's own tree
+%% @node: IN | name: inline
+%% @node: DV | name: devirtualise
+%% @node: ESC | name: escape analysis | sub: stack or heap
+%% @node: SSA | name: SSA | sub: ~50 optimisation passes
+%% @node: CG | name: code generation | sub: registers, machine code
+%% @node: LK | kind: outcome | name: linker | sub: ELF, Mach-O or PE
+%% @note: Escape analysis runs after inlining, so an inlined constructor's result can stay on the stack.
+flowchart LR
+  SC[a] --> PA[b] --> TC[c] --> IR[d] --> IN[e] --> DV[f] --> ESC[g] --> SSA[h] --> CG[i] --> LK[j]

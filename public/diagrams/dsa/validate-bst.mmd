@@ -1,0 +1,15 @@
+%% @eyebrow: DSA · Trees
+%% @title: Each node inherits a range from all its ancestors
+%% @focal: n3
+%% @hot: n5>n6, n6>n3
+%% @node: n5 | name: 5 | sub: (−∞, ∞)
+%% @node: n4 | name: 4 | sub: (−∞, 5)
+%% @node: n6 | name: 6 | sub: (5, ∞)
+%% @node: n3 | name: 3 | sub: needs (5, 6): fails
+%% @node: n7 | name: 7 | sub: (6, ∞)
+%% @note: 3 < 6 passes the parent check, but it sits in 5's right subtree, so it must also be above 5.
+flowchart TD
+  n5[a] --> n4[b]
+  n5 --> n6[c]
+  n6 --> n3[d]
+  n6 --> n7[e]

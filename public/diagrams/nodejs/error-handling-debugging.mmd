@@ -1,0 +1,11 @@
+%% @eyebrow: Node.js · Errors
+%% @title: Handle the expected; crash on the bugs
+%% @focal: PR
+%% @node: OP | name: operational | sub: timeout, ENOENT, invalid input
+%% @node: H | kind: outcome | name: handle | sub: retry, 4xx, fallback
+%% @node: PR | name: programmer error | sub: TypeError: cannot read properties of undefined
+%% @node: C | kind: outcome | name: log, exit, restart | sub: state may be corrupt
+%% @note: Catching a bug and carrying on leaves the process in a state nobody designed for.
+flowchart LR
+  OP[a] --> H[b]
+  PR[c] --> C[d]

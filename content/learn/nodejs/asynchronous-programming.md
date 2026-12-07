@@ -85,6 +85,8 @@ for await (const [message] of on(socket, "message", { signal })) {
 
 ## AbortSignal everywhere
 
+![Diagram: one AbortController's signal is passed to fetch, a timers/promises setTimeout and a stream pipeline; calling abort() once cancels all three, each rejecting with an AbortError](/diagrams/nodejs/asynchronous-programming.svg)
+
 Most core async APIs accept `{ signal }`: `fs/promises` reads and writes, `timers/promises`, `events.once`/`on`, `child_process`, `stream.pipeline`, `fetch` and `http` requests. An aborted operation rejects with an error named `AbortError`.
 
 ```js

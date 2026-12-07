@@ -1,0 +1,15 @@
+%% @eyebrow: JavaScript · async/await
+%% @title: Two awaits in a row wait twice
+%% @focal: P
+%% @zone: Sequential: 600 ms: S1, S2
+%% @zone: Parallel: about 300 ms: P, P1, P2
+%% @node: S1 | name: await getUser() | sub: 0–300 ms
+%% @node: S2 | name: await getOrders() | sub: 300–600 ms
+%% @node: P | name: await Promise.all([…]) | sub: both started at once
+%% @node: P1 | name: getUser() | sub: 0–300 ms
+%% @node: P2 | name: getOrders() | sub: 0–300 ms
+%% @note: Only await in sequence when the second call needs the first one's result.
+flowchart LR
+  S1[a] --> S2[b]
+  P[p] --> P1[c]
+  P --> P2[d]

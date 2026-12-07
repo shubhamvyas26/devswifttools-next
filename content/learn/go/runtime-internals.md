@@ -46,6 +46,8 @@ The operating system jumps to an assembly entry point, which sets up the first t
 
 `panic` creates a record and walks the current goroutine's deferred calls, running each one. If a deferred function calls `recover`, the panic stops and execution resumes as if that deferred function's caller had returned normally. If nothing recovers, the runtime prints the panic value and the stack of every goroutine, and exits with status 2.
 
+![Flowchart: panic walks the goroutine's deferred calls; if one of them calls recover, the panic stops and the function returns normally to its caller; if none does, the runtime prints the panic value and every goroutine's stack and exits with status 2](/diagrams/go/runtime-internals.svg)
+
 So `recover` has to live in the goroutine that might panic. Servers put it at the top of each request handler (`net/http` does this for you) and in any long-lived goroutine they start themselves:
 
 ```go

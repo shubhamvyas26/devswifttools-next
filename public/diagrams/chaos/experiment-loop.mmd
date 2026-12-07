@@ -1,0 +1,15 @@
+%% @eyebrow: Distributed systems · Chaos engineering
+%% @title: The chaos experiment loop
+%% @focal: AB
+%% @hot: AB>ST
+%% @note: A failed hypothesis is a good result: you found the weakness on your schedule, not the customer's.
+flowchart TD
+  SS[Steady state: orders per minute, p99] --> HY[Hypothesis: kill 1 of 3 payment instances, orders stay within 5%]
+  HY --> IN[Inject the failure: one instance, 1% of traffic]
+  IN --> CO[Compare with a control group]
+  CO --> AB{Metric breaks the abort condition?}
+  AB -->|yes| ST[Stop at once, remove the fault]
+  AB -->|no| OK{Hypothesis held?}
+  OK -->|yes| WI[Widen the scope next time]
+  OK -->|no| FX[Fix the weakness, then run it again]
+  ST --> FX

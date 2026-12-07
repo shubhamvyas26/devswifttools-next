@@ -1,0 +1,16 @@
+%% @eyebrow: Security · OAuth 2.0
+%% @title: Authorization code flow with PKCE
+%% @focal: AS
+%% @hot: 4
+%% @note: The code is useless without the verifier, which never left the app, so an intercepted redirect gives an attacker nothing.
+sequenceDiagram
+  participant U as User
+  participant A as App
+  participant AS as Authorisation server
+  participant R as API
+  A->>AS: redirect: client_id, scope, code_challenge
+  U->>AS: logs in, consents
+  AS-->>A: redirect back with a one-time code
+  A->>AS: code + code_verifier
+  AS-->>A: access token (+ refresh, ID token)
+  A->>R: Authorization: Bearer access token

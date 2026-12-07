@@ -1,0 +1,15 @@
+%% @eyebrow: Distributed systems · Deployment
+%% @title: A canary is judged against a baseline, not the fleet
+%% @focal: J
+%% @hot: CAN>J, J>UP
+%% @node: RB | kind: outcome
+%% @note: Canary and baseline start together and get the same share, so cold caches and time of day affect both equally.
+flowchart LR
+  LB[Router: split by percentage] -->|1%| CAN[Canary: new version]
+  LB -->|1%| BASE[Baseline: old version, same start time]
+  LB -->|98%| FLEET[Rest of the fleet: old version]
+  CAN --> J{Judge: errors, latency, orders per minute}
+  BASE --> J
+  J -->|pass| UP[Step up: 5%, 25%, 50%, 100%]
+  J -->|fail| RB[Route the share back]
+  UP -.->|check at each step| J

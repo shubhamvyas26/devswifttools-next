@@ -1,0 +1,10 @@
+%% @eyebrow: Go · Packages
+%% @title: What runs before main
+%% @focal: M
+%% @node: I | name: imported packages | sub: each initialised once, dependencies first
+%% @node: V | name: package variables | sub: appName = setName()
+%% @node: N | name: init functions | sub: top to bottom, several per file allowed
+%% @node: M | kind: outcome | name: main
+%% @note: Work hidden in init can't return an error and runs in every test that imports the package.
+flowchart LR
+  I[a] --> V[b] --> N[c] --> M[d]

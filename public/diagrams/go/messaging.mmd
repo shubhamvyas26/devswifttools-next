@@ -1,0 +1,17 @@
+%% @eyebrow: Go · Messaging
+%% @title: The transactional outbox
+%% @focal: OB
+%% @hot: SVC>OB
+%% @zone: One transaction: ORD, OB
+%% @node: ORD | kind: store | tag: TABLE | name: orders row
+%% @node: OB | kind: store | tag: TABLE | name: outbox row | sub: topic, key, payload
+%% @node: RL | name: relay | sub: polling or CDC (Debezium)
+%% @node: CON | name: consumers | sub: idempotent
+%% @note: Both rows commit or neither does; a relay crash can publish twice, never lose the event.
+flowchart LR
+  SVC[service] --> TX{t}
+  TX --> ORD[o]
+  TX --> OB[b]
+  OB -->|unpublished rows| RL[r]
+  RL -->|publish, then mark sent| K[[Kafka: orders]]
+  K --> CON[c]

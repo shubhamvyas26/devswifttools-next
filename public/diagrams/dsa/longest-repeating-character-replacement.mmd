@@ -1,0 +1,10 @@
+%% @eyebrow: DSA · Sliding window
+%% @title: Grow while one change is enough, otherwise slide
+%% @focal: W1
+%% @node: W1 | name: AABA | sub: most 3, 1 change: best 4
+%% @node: W2 | name: AABAB | sub: 2 changes > k: slide
+%% @node: W3 | name: ABABB | sub: 2 changes: slide
+%% @node: W4 | name: BABBA | sub: 2 changes: slide
+%% @note: Changes needed = window length − count of its most common letter; the window never shrinks below the best length.
+flowchart LR
+  W1[a] -->|add B| W2[b] -->|drop A, add B| W3[c] -->|drop A, add A| W4[d]

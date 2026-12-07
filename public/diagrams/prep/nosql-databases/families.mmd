@@ -1,3 +1,6 @@
+%% @eyebrow: System design · NoSQL
+%% @title: One order, five ways to store it
+%% @note: Pick the family by how you will read the data, not by what the data looks like.
 flowchart TB
     O["One order: id 42, customer Asha, items lamp and rug"]
     O --> KV["Key-value: key order:42 maps to an opaque value; fetch by key only"]

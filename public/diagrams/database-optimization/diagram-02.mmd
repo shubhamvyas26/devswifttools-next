@@ -1,12 +1,16 @@
+%% @eyebrow: Databases · Indexes
+%% @title: A scan reads every row; an index walks a tree
+%% @focal: LF
+%% @note: Ten million rows take ten million reads without an index, and about four with a B-tree.
 flowchart TB
-    subgraph "Without Index - Full Table Scan"
+    subgraph "Full table scan"
         T1["Row 1"] --> T2["Row 2"]
         T2 --> T3["Row 3"]
         T3 --> T4["..."]
         T4 --> TN["Row 10M"]
     end
 
-    subgraph "With B-Tree Index"
+    subgraph "B-tree index"
         R["Root Node"] --> L1["Left Branch"]
         R --> L2["Middle Branch"]
         R --> L3["Right Branch"]

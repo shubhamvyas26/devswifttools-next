@@ -1,3 +1,6 @@
+%% @eyebrow: System design · Sharding
+%% @title: Three ways to pick a shard
+%% @note: Hash spreads load evenly, range keeps neighbours together, a directory lets you move tenants one by one.
 flowchart LR
     subgraph H[Hash]
     K1[user 8812] -->|hash mod 4 = 2| HS2[(Shard 2)]

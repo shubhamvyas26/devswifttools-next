@@ -1,0 +1,20 @@
+%% @eyebrow: Distributed systems · Time
+%% @title: Spanner's commit wait
+%% @focal: TT
+%% @hot: 5
+%% @note: Waiting out the clock uncertainty is what lets timestamps match real-time order.
+sequenceDiagram
+    participant T1 as Transaction 1
+    participant TT as TrueTime
+    participant T2 as Transaction 2
+    T1->>TT: now()
+    TT-->>T1: [earliest, latest]
+    Note over T1: take s1 = latest, hold locks
+    T1->>TT: after(s1)?
+    TT-->>T1: not yet
+    Note over T1: wait out the uncertainty, a few ms
+    TT-->>T1: yes, s1 has definitely passed
+    Note over T1: commit, release locks
+    T2->>TT: now() after T1 committed
+    TT-->>T2: interval entirely later than s1
+    Note over T2: s2 > s1, so real-time order and timestamp order agree

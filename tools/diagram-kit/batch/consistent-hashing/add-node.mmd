@@ -1,0 +1,10 @@
+%% @eyebrow: Distributed systems · Consistent hashing
+%% @title: Adding a node moves only its slice
+%% @node: S | kind: input | tag: CHANGE
+%% @focal: M
+flowchart TD
+    S[Add node D at position 60] --> Q{Which keys move?}
+    Q -->|Keys 41 to 60| M[Move from C to D: about a fifth of all keys here]
+    Q -->|Everything else| N[Stays where it was]
+    M --> V[With 200 virtual nodes per server, D takes small slices from every server, so each gives up about the same share]
+    N --> X[Compare hash mod N: going from 3 to 4 servers moves about 75% of keys]

@@ -1,0 +1,9 @@
+%% @eyebrow: DSA · Two pointers
+%% @title: Compare from both ends, skip what doesn't count
+%% @focal: S3
+%% @node: S1 | name: a … a | sub: match, move both
+%% @node: S2 | name: b … _ | sub: right skips the underscore
+%% @node: S3 | kind: outcome | name: both on b | sub: pointers met: True
+%% @note: No cleaned copy of the string is built: each pointer skips non-alphanumeric characters as it goes.
+flowchart LR
+  S1[a] --> S2[b] --> S3[c]

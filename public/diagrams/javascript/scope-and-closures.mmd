@@ -1,0 +1,11 @@
+%% @eyebrow: JavaScript · Closures
+%% @title: Each counter keeps its own scope alive
+%% @focal: S1
+%% @node: A | name: a = makeCounter()
+%% @node: B | name: b = makeCounter()
+%% @node: S1 | kind: store | tag: SCOPE | name: scope 1 | sub: count = 2 after a(), a()
+%% @node: S2 | kind: store | tag: SCOPE | name: scope 2 | sub: count = 1 after b()
+%% @note: The variable lives as long as a function that can reach it does, not as long as makeCounter runs.
+flowchart LR
+  A[a] -->|closes over| S1[s]
+  B[b] -->|closes over| S2[t]

@@ -1,3 +1,7 @@
+%% @eyebrow: System design · Quadtrees
+%% @title: A quadtree splits only where it is crowded
+%% @focal: NE
+%% @note: Busy areas get small cells and quiet areas stay large, so every leaf holds a manageable number of drivers.
 flowchart TD
     R[Whole city] --> NW[North-west: 60 drivers, leaf]
     R --> NE[North-east: 400 drivers, split]

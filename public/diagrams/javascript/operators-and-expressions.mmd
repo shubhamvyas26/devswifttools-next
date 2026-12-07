@@ -1,0 +1,10 @@
+%% @eyebrow: JavaScript · Operators
+%% @title: || replaces falsy values; ?? only null and undefined
+%% @focal: NC
+%% @node: V | name: count = 0
+%% @node: OR | name: count \|\| 10 | sub: 10: 0 counts as falsy
+%% @node: NC | name: count ?? 10 | sub: 0: kept
+%% @note: Use ?? for defaults when 0, "" or false are real answers.
+flowchart LR
+  V[v] --> OR[o]
+  V --> NC[n]

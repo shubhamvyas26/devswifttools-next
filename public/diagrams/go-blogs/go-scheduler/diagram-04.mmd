@@ -1,3 +1,7 @@
+%% @eyebrow: Go · Scheduler
+%% @title: Asynchronous preemption since Go 1.14
+%% @focal: Preempt
+%% @note: A tight loop used to starve other goroutines; now the runtime sends a signal and preempts it.
 flowchart LR
     subgraph "Before 1.14"
         G1[Goroutine in loop] -->|never yields| Block[Others blocked]

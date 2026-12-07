@@ -1,3 +1,6 @@
+%% @eyebrow: Distributed systems · Performance
+%% @title: Following a slow p99 to its cause
+%% @note: A trace says where the time went; only then pick the tool for that kind of wait.
 flowchart TD
     S[p99 is too slow] --> T[Open a trace of a slow request]
     T --> W{Where is the time?}

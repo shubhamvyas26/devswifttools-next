@@ -1,0 +1,12 @@
+%% @eyebrow: Go · Operators
+%% @title: && stops at the first false
+%% @focal: A
+%% @node: A | kind: decision | name: user != nil
+%% @node: B | kind: decision | name: user.IsAdmin()
+%% @node: F | kind: outcome | name: false | sub: IsAdmin never called
+%% @node: R | kind: outcome | name: result of IsAdmin
+%% @note: Put the cheap or protective check on the left; || works the same way, stopping at the first true.
+flowchart LR
+  A{a} -->|false| F[f]
+  A -->|true| B{b}
+  B --> R[r]

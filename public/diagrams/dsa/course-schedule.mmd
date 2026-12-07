@@ -1,0 +1,14 @@
+%% @eyebrow: DSA · Graphs
+%% @title: Take what has no prerequisites left
+%% @focal: c0
+%% @zone: Can finish: c0, c1, c2, c3
+%% @zone: A cycle: can't finish: x0, x1, x2
+%% @note: Kahn's algorithm takes courses with in-degree 0; a cycle never gets one, so the count of taken courses falls short.
+flowchart LR
+  c0[course 0: in-degree 0] --> c1[course 1: in-degree 1]
+  c0 --> c2[course 2: in-degree 1]
+  c1 --> c3[course 3: in-degree 2]
+  c2 --> c3
+  x0[course 0: in-degree 1] --> x1[course 1: in-degree 1]
+  x1 --> x2[course 2: in-degree 1]
+  x2 --> x0

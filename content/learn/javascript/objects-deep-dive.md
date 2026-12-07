@@ -105,6 +105,8 @@ All three are **shallow**: `Object.freeze({ n: { m: 1 } })` still lets you chang
 
 ## Copying and merging
 
+![Diagram: a spread copy of user gets its own top-level properties but shares the nested address object with the original, while structuredClone copies the nested object too](/diagrams/javascript/objects-deep-dive.svg)
+
 | Method | Depth | Notes |
 |---|---|---|
 | `{ ...a, ...b }` | Shallow | Later keys win. Defines properties, so `__proto__` from JSON stays an ordinary key. |

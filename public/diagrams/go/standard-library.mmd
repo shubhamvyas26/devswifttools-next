@@ -1,0 +1,10 @@
+%% @eyebrow: Go · Standard library
+%% @title: io.Reader pieces snap together
+%% @focal: Z
+%% @node: F | kind: store | tag: FILE | name: os.Open | sub: access.log.gz
+%% @node: Z | name: gzip.NewReader | sub: decompresses as it reads
+%% @node: SC | name: bufio.NewScanner | sub: one line per Scan()
+%% @node: H | kind: outcome | name: handle(line)
+%% @note: Each piece only knows io.Reader, so memory stays flat however big the file is.
+flowchart LR
+  F[f] --> Z[z] --> SC[s] --> H[h]

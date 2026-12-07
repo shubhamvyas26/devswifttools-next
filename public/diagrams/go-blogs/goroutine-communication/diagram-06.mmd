@@ -1,3 +1,7 @@
+%% @eyebrow: Go · Goroutine communication
+%% @title: How select picks a case
+%% @focal: S
+%% @note: select waits for whichever case is ready first, picks at random among ties, and runs default only if none are ready.
 flowchart TB
     subgraph "Select Statement"
         S[select] --> C1{case ch1}

@@ -39,6 +39,8 @@ Conditions use truthiness: falsy values (`0`, `""`, `null`, `undefined`, `NaN`, 
 
 Prefer **early returns** for special cases over deep nesting. The main path stays at the left margin and reads top to bottom.
 
+![Flowchart: a function checks for a missing user, then an inactive account, then a zero amount, returning early from each, so the main work at the bottom runs only with valid input and no nesting](/diagrams/javascript/control-flow.svg)
+
 ## switch
 
 ```js

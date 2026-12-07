@@ -74,6 +74,8 @@ Send traces to any compatible backend (Jaeger, Grafana Tempo, Honeycomb, Datadog
 
 ## Health checks
 
+![Diagram: the orchestrator calls the liveness endpoint and restarts the container if it fails; the load balancer calls the readiness endpoint and stops sending traffic while it fails, for example during startup or when the database is unreachable](/diagrams/nodejs/logging-monitoring.svg)
+
 - **Liveness** (`/health/live`): the process can answer at all. Keep it trivial, or a slow database restarts healthy instances.
 - **Readiness** (`/health/ready`): dependencies are reachable and the instance should get traffic ([clustering](/learn/nodejs/clustering-load-balancing)).
 

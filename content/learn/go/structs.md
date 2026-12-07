@@ -112,6 +112,8 @@ b.Name = "Ravi"       // a.Name is still "Asha"
 b.Skills[0] = "rust"  // a.Skills[0] is now "rust" too
 ```
 
+![Diagram: b := a copies the struct, so a and b have separate Name fields, Asha and Ravi, but their Skills fields hold the same slice header pointing at one shared backing array, so writing b.Skills[0] changes a.Skills too](/diagrams/go/structs.svg)
+
 When a copy must be truly independent, copy the reference fields yourself: `b.Skills = slices.Clone(a.Skills)`.
 
 Some structs must never be copied at all, because they hold internal state that a copy would split in two. `sync.Mutex` and `sync.WaitGroup` are the usual ones. `go vet`'s `copylocks` check reports a struct containing a mutex being passed or assigned by value; pass a pointer instead.

@@ -68,11 +68,7 @@ Separating `Book` from `Copy` is the kind of decision interviewers look for: it 
 
 Say who **owns** whom and in which direction calls go:
 
-```text
-Library ──has many──▶ Book ──has many──▶ Copy
-   │                                       ▲
-   └──has many──▶ Member ──has many──▶ Loan ┘ (a loan points at one copy)
-```
+![Entity diagram: a Library has many Books, each with many Copies, and many Members, each with many Loans; each Loan points at one Copy](/diagrams/lld/how-an-lld-interview-runs.svg)
 
 Keep it small. A diagram with every field and getter is harder to read than one with the five boxes and the arrows that matter.
 

@@ -1,3 +1,10 @@
+%% @eyebrow: System design · Circuit breakers
+%% @title: The three states of a circuit breaker
+%% @direction: LR
+%% @col: __start=0, Closed=1, Open=2, HalfOpen=3
+%% @focal: Open
+%% @hot: Closed>Open
+%% @note: Open fails fast so a sick dependency gets time to recover; half-open lets a few trial calls test it.
 stateDiagram-v2
     [*] --> Closed
     Closed --> Open: failure rate over threshold

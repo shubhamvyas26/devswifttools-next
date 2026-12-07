@@ -1,3 +1,7 @@
+%% @eyebrow: Databases · Indexes
+%% @title: Should this column have an index?
+%% @focal: INDEX
+%% @note: Every index speeds some reads and slows every write.
 flowchart TD
     Q1{"Column in WHERE/JOIN/ORDER BY?"} -->|No| SKIP["Don't Index"]
     Q1 -->|Yes| Q2{"High cardinality?<br>Many unique values?"}

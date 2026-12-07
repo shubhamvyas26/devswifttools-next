@@ -1,3 +1,7 @@
+%% @eyebrow: Distributed systems · Scaling
+%% @title: Stateless app servers, state kept elsewhere
+%% @focal: LB
+%% @note: Because no instance holds anything special, any one can serve any request and any one can be removed.
 flowchart LR
     U[Users] --> LB[Load balancer, any instance will do]
     LB --> A1[App 1]

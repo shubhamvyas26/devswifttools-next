@@ -115,6 +115,8 @@ func logging(next http.Handler) http.Handler {
 handler := recoverer(logging(auth(mux)))
 ```
 
+![Flowchart: a request passes inward through the recoverer, logging and auth middleware to the router and handler, and the response passes back out through the same layers in reverse](/diagrams/go/http-apis.svg)
+
 Typical layers: panic recovery, logging, tracing, authentication, rate limiting, compression, CORS. Since Go 1.25, `http.CrossOriginProtection` provides CSRF defence for browser-facing endpoints by checking the `Sec-Fetch-Site` and `Origin` headers, with no tokens to manage.
 
 ## Server timeouts

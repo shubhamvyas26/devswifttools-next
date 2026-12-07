@@ -1,3 +1,8 @@
+%% @eyebrow: System design · Web crawler
+%% @title: The crawl loop
+%% @focal: F
+%% @hot: N>F
+%% @note: The frontier decides what to fetch next and how politely; every page feeds new links back into it.
 flowchart LR
     S[Seed URLs] --> F[URL frontier: per-host queues, priorities, delays]
     F --> FE[Fetchers]

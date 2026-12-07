@@ -72,6 +72,8 @@ await assert.rejects(() => charge(-1), { name: "RangeError" });
 
 ## Mocks and fake timers
 
+![Flowchart: a test installs fake timers, calls a debounced save three times, advances the fake clock by 300 milliseconds in one step, and asserts save ran once, without waiting in real time](/diagrams/javascript/testing-javascript.svg)
+
 Replace slow or external dependencies, and control time:
 
 ```js

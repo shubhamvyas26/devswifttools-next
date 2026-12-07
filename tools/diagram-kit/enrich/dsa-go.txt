@@ -1,0 +1,177 @@
+## prep/arrays-and-strings/memory.mmd
+eyebrow: DSA · Arrays
+title: Why array indexing is instant
+direction: LR
+focal: c3
+note: Every slot is the same size, so the address of any index is one multiply and one add away.
+
+## prep/big-o-in-plain-words/halving.mmd
+eyebrow: DSA · Big O
+title: Halving finds one of 16 numbers in 4 questions
+direction: TD
+focal: e
+note: Each question halves what is left, so n items need about log2 n questions: 20 for a million.
+
+## prep/hash-maps-and-sets/slots.mmd
+eyebrow: DSA · Hash maps
+title: Keys land in slots by their hash
+focal: s0
+note: cat and act add up to the same number, so they collide in slot 0 and share it.
+
+## prep/top-k-frequent-elements/heap.mmd
+eyebrow: DSA · Heaps
+title: A min-heap keeps the smallest on top
+focal: s0
+note: Every parent is no bigger than its children, so the root is always the minimum; children of slot i live at 2i + 1 and 2i + 2.
+
+## go-blogs/concurrency-patterns/diagram-01.mmd
+eyebrow: Go · Concurrency patterns
+title: A worker pool: few goroutines, many jobs
+focal: R
+note: A fixed number of workers pull from one jobs channel, which caps concurrency no matter how many jobs arrive.
+
+## go-blogs/concurrency-patterns/diagram-02.mmd
+eyebrow: Go · Concurrency patterns
+title: Fan out, then fan in
+focal: M
+note: Several goroutines share the work; one merge step turns their channels back into a single stream.
+
+## go-blogs/concurrency-patterns/diagram-03.mmd
+eyebrow: Go · Concurrency patterns
+title: A pipeline of stages joined by channels
+note: Each stage is a goroutine that reads one channel and writes the next, so all stages run at the same time.
+
+## go-blogs/context-package/diagram-01.mmd
+eyebrow: Go · context
+title: Cancellation only travels if you pass the context
+note: Without a context every layer keeps working for a user who already left; with one, cancel reaches all of them.
+
+## go-blogs/context-package/diagram-03.mmd
+eyebrow: Go · context
+title: One request context, passed all the way down
+note: Derive deadlines and values from r.Context(), pass it to every call, and check ctx.Done() wherever work can block.
+
+## go-blogs/error-handling/diagram-02.mmd
+eyebrow: Go · Errors
+title: Wrapped errors keep the original inside
+focal: E1
+hot: E4>E1
+note: Each layer adds context with %w, and errors.Is can still find os.ErrNotExist at the bottom of the chain.
+
+## go-blogs/error-handling/diagram-03.mmd
+eyebrow: Go · Errors
+title: What each layer does with an error
+note: Low levels return detail, middle levels wrap with context, and only the top level logs and decides what users see.
+
+## go-blogs/garbage-collector/diagram-03.mmd
+eyebrow: Go · Garbage collector
+title: Tri-color marking in three snapshots
+note: Everything reachable from a root ends up black; whatever is still white after marking is garbage.
+
+## go-blogs/garbage-collector/diagram-04.mmd
+eyebrow: Go · Garbage collector
+title: The four phases of a Go GC cycle
+focal: GC
+hot: 1, 5
+note: Only the two short orange pauses stop the program; marking and sweeping run alongside it.
+
+## go-blogs/garbage-collector/diagram-06.mmd
+eyebrow: Go · Garbage collector
+title: GOMEMLIMIT makes the GC work harder near the limit
+focal: B3
+note: A soft memory limit trades extra GC CPU for staying under the container's memory cap instead of being killed.
+
+## go-blogs/go-concurrency/diagram-03.mmd
+eyebrow: Go · Concurrency
+title: Threads cost megabytes, goroutines kilobytes
+note: Goroutine stacks start at about 2 KB and grow on demand, so a program can run hundreds of thousands of them.
+
+## go-blogs/go-scheduler/diagram-02.mmd
+eyebrow: Go · Scheduler
+title: The GMP model
+focal: P1, P2
+note: Goroutines (G) wait in a processor's (P) run queue; each P runs them on one OS thread (M) at a time.
+
+## go-blogs/go-scheduler/diagram-03.mmd
+eyebrow: Go · Scheduler
+title: Work stealing
+focal: P1
+hot: 3
+note: An idle processor checks the global queue, then steals half of a busy processor's local queue.
+
+## go-blogs/go-scheduler/diagram-04.mmd
+eyebrow: Go · Scheduler
+title: Asynchronous preemption since Go 1.14
+focal: Preempt
+note: A tight loop used to starve other goroutines; now the runtime sends a signal and preempts it.
+
+## go-blogs/go-scheduler/diagram-05.mmd
+eyebrow: Go · Scheduler
+title: A blocking syscall doesn't block the processor
+focal: P
+hot: 2, 3
+note: The processor leaves the blocked thread behind and keeps running other goroutines on another one.
+
+## go-blogs/goroutine-communication/diagram-01.mmd
+eyebrow: Go · Goroutine communication
+title: Two writers, one lost update
+focal: M
+note: Both threads read 5 and both write 6, so one increment disappears. This is a data race.
+
+## go-blogs/goroutine-communication/diagram-03.mmd
+eyebrow: Go · Goroutine communication
+title: An unbuffered channel is a handoff
+focal: Chan
+hot: 3
+note: The send blocks until a receiver takes the value, so the two goroutines meet at that point.
+
+## go-blogs/goroutine-communication/diagram-06.mmd
+eyebrow: Go · Goroutine communication
+title: How select picks a case
+focal: S
+note: select waits for whichever case is ready first, picks at random among ties, and runs default only if none are ready.
+
+## go-blogs/goroutine-leaks/diagram-01.mmd
+eyebrow: Go · Goroutine leaks
+title: A leaked goroutine never finishes
+focal: L3
+note: A goroutine blocked forever keeps its stack and everything it references alive until the process exits.
+
+## go-blogs/interfaces/diagram-01.mmd
+eyebrow: Go · Interfaces
+title: Go interfaces are satisfied implicitly
+note: A type satisfies an interface just by having its methods; there is no implements keyword.
+
+## go-blogs/interfaces/diagram-04.mmd
+eyebrow: Go · Interfaces
+title: A nil pointer inside an interface isn't nil
+focal: EQ2
+note: An interface is nil only when both its type and value are nil; a typed nil pointer makes it non-nil.
+
+## go-blogs/pointers/diagram-02.mmd
+eyebrow: Go · Pointers
+title: Pass by value versus pass by pointer
+note: A value parameter gets a copy, so changes stay inside the function; a pointer lets the function change the original.
+
+## go-blogs/pointers/diagram-03.mmd
+eyebrow: Go · Pointers
+title: Value or pointer?
+note: Default to values; reach for a pointer when you must modify, the struct is large, or nil has a meaning.
+
+## go-blogs/reflection/diagram-03.mmd
+eyebrow: Go · Reflection
+title: Only addressable values can be set
+focal: RW
+note: reflect.ValueOf(x) holds a copy; pass a pointer and call Elem() to get something you can change.
+
+## go-blogs/sync-package/diagram-02.mmd
+eyebrow: Go · sync
+title: A mutex lets one goroutine in at a time
+focal: M
+hot: 4, 5
+note: Goroutine 2 waits on Lock until Goroutine 1 unlocks, so their read-modify-write steps never interleave.
+
+## go-blogs/sync-package/diagram-03.mmd
+eyebrow: Go · sync
+title: RWMutex: many readers or one writer
+note: Readers share the lock; a writer waits for them to finish, and new readers wait behind the writer.

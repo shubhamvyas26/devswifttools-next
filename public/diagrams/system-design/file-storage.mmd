@@ -1,3 +1,8 @@
+%% @eyebrow: System design · File storage
+%% @title: File sync: bytes to object storage, metadata to a database
+%% @focal: MS
+%% @hot: C>OS
+%% @note: Clients upload chunks straight to object storage; the metadata commit is what makes a new version visible to other devices.
 flowchart LR
     C[Client] -->|metadata and commit| API[API]
     API --> MS[Metadata service] --> MDB[(Metadata DB, sharded by user)]

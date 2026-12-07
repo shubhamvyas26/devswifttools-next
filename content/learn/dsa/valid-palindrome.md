@@ -311,6 +311,8 @@ class Main {
 }
 ```
 
+![Flowchart: for ab_a, left and right start on the two a characters and match; right then skips the underscore and lands on b, where it meets left, so nothing is left to compare and the answer is True](/diagrams/dsa/valid-palindrome.svg)
+
 ### Walkthrough on the example
 
 Take `"0P"`. `left` is 0 on `0` and `right` is 1 on `P`. Both are letters or digits, so neither moves. Lowercased, `0` and `p` differ, so we return `False`. Digits count as characters to compare, so a digit never matches a letter.

@@ -572,6 +572,8 @@ class Main {
 }
 ```
 
+![Flowchart: the original square graph 1, 2, 3, 4 and its copy 1 prime to 4 prime, with the map linking each original node to its copy so a node seen again reuses its existing copy](/diagrams/dsa/clone-graph.svg)
+
 ### Walkthrough on the example
 
 The square `[[2, 4], [1, 3], [2, 4], [1, 3]]`, starting at 1. Primes mark copies:

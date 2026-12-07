@@ -1,0 +1,10 @@
+%% @eyebrow: Node.js · PostgreSQL
+%% @title: N+1: one query becomes fifty-one
+%% @focal: GOOD
+%% @node: P | name: SELECT * FROM posts LIMIT 50 | sub: 1 query
+%% @node: BAD | name: SELECT … FROM users WHERE id = $1 | sub: once per post: 50 queries
+%% @node: GOOD | name: WHERE id = ANY($1) | sub: all authors at once: 1 query, or a JOIN
+%% @note: 51 round trips at 1 ms each is 51 ms before any real work; ORMs hide this, so log your query count.
+flowchart LR
+  P[p] -.->|in a loop| BAD[b]
+  P -->|batch| GOOD[g]

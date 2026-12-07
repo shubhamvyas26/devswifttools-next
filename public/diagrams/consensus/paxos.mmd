@@ -1,3 +1,8 @@
+%% @eyebrow: Distributed systems · Consensus
+%% @title: Paxos: promise first, then accept
+%% @focal: P
+%% @hot: 4
+%% @note: Because Acceptor 2 already accepted "X", the proposer must carry "X" forward. That is how Paxos never changes a chosen value.
 sequenceDiagram
     participant P as Proposer
     participant A1 as Acceptor 1

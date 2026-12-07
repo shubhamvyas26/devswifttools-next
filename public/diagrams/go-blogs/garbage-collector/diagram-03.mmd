@@ -1,3 +1,6 @@
+%% @eyebrow: Go · Garbage collector
+%% @title: Tri-color marking in three snapshots
+%% @note: Everything reachable from a root ends up black; whatever is still white after marking is garbage.
 flowchart LR
     subgraph "Initial State (All White)"
         W1[Root: White] --> W2[Node 2: White]

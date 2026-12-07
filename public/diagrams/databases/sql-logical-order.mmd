@@ -1,0 +1,14 @@
+%% @eyebrow: SQL · Foundations
+%% @title: The order SQL actually runs a query
+%% @focal: S
+%% @node: F | name: 1. FROM / JOIN | sub: build the rows
+%% @node: W | name: 2. WHERE | sub: filter rows
+%% @node: G | name: 3. GROUP BY | sub: collapse into groups
+%% @node: H | name: 4. HAVING | sub: filter groups
+%% @node: S | name: 5. SELECT | sub: compute columns and aliases
+%% @node: O | name: 6. ORDER BY | sub: may use the aliases
+%% @node: L | kind: outcome | name: 7. LIMIT
+%% @note: That's why WHERE can't use a SELECT alias but ORDER BY can.
+flowchart LR
+  F[a] --> W[b] --> G[c] --> H[d]
+  H --> S[e] --> O[f] --> L[g]

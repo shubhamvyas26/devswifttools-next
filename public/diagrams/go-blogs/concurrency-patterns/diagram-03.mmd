@@ -1,3 +1,6 @@
+%% @eyebrow: Go · Concurrency patterns
+%% @title: A pipeline of stages joined by channels
+%% @note: Each stage is a goroutine that reads one channel and writes the next, so all stages run at the same time.
 flowchart LR
     subgraph "Pipeline"
         S1[Stage 1<br>Generate] --> S2[Stage 2<br>Transform]

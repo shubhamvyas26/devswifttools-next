@@ -112,6 +112,8 @@ The rules: await every promise you start (or return it to someone who will), and
 
 ## Where to handle errors
 
+![Flowchart: a database error thrown deep in saveOrder is not caught by placeOrder, which cannot fix it, and travels up to the request handler, the boundary that knows how to respond with a 500 and log it](/diagrams/javascript/error-handling.svg)
+
 - **Throw** where something can't continue.
 - **Add context** while the error travels up, with `cause`.
 - **Handle** where you can actually do something: retry, show a message, fall back, return an HTTP status.

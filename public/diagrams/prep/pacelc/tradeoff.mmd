@@ -1,3 +1,6 @@
+%% @eyebrow: System design · PACELC
+%% @title: PACELC: a choice during partitions, and one the rest of the time
+%% @note: Even with a healthy network you trade latency against consistency on every request.
 flowchart TD
     Q{"Is the network partitioned?"}
     Q -->|"Yes: P"| PA{"Choose"}

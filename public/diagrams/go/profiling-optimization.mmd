@@ -1,0 +1,13 @@
+%% @eyebrow: Go · Profiling
+%% @title: Profile-guided optimisation
+%% @focal: B
+%% @hot: P>B
+%% @node: PR | name: production | sub: a representative CPU profile
+%% @node: P | kind: store | tag: FILE | name: default.pgo | sub: in the main package
+%% @node: B | name: go build | sub: picks it up automatically
+%% @node: O | kind: outcome | name: 2–14% faster | sub: hot calls inlined, devirtualised
+%% @note: Refresh the profile as the code evolves; a stale one still helps, just less.
+flowchart TD
+  PR[a] -->|go tool pprof -proto| P[p]
+  P --> B[b]
+  B --> O[o]

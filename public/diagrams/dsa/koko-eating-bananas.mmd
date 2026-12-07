@@ -1,0 +1,10 @@
+%% @eyebrow: DSA · Binary search
+%% @title: Binary search on the answer, not the array
+%% @focal: A
+%% @node: A | kind: outcome
+%% @note: Faster is always fine once a speed works, so the speeds split into too slow, then fast enough; search for the boundary.
+flowchart TD
+  R1[speeds 1 to 11: try 6, 6 hours] -->|fast enough: hi = 6| R2[1 to 6: try 3, 10 hours]
+  R2 -->|too slow: lo = 4| R3[4 to 6: try 5, 8 hours]
+  R3 -->|fast enough: hi = 5| R4[4 to 5: try 4, 8 hours]
+  R4 -->|fast enough: hi = 4| A[lo = hi = 4]

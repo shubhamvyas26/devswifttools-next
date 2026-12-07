@@ -1,29 +1,19 @@
-flowchart TB
-    Start[Packet arrives at Router] --> Check{Check<br/>Destination IP}
-    Check --> Local{Is destination<br/>on local<br/>network?}
-    Local -->|Yes| Forward1[Forward directly<br/>to destination]
-    Local -->|No| Lookup[Lookup in<br/>Routing Table]
-
-    Lookup --> Match{Find<br/>matching<br/>route?}
-    Match -->|Yes - Specific Route| Forward2[Forward to<br/>next hop router]
-    Match -->|Yes - Default Route| Forward3[Forward to<br/>default gateway]
-    Match -->|No Match| Drop[Drop packet<br/>Send ICMP error]
-
-    Forward1 --> ARP1[ARP lookup for<br/>destination MAC]
-    Forward2 --> ARP2[ARP lookup for<br/>next hop MAC]
-    Forward3 --> ARP3[ARP lookup for<br/>gateway MAC]
-
-    ARP1 --> Transmit[Transmit packet<br/>out interface]
-    ARP2 --> Transmit
-    ARP3 --> Transmit
-
-    Transmit --> End([Packet forwarded])
-    Drop --> End2([Packet dropped])
-
-    style Start fill:#90EE90,stroke:#333,stroke-width:2px
-    style Check fill:#87CEEB,stroke:#333,stroke-width:2px
-    style Lookup fill:#FFE4B5,stroke:#333,stroke-width:2px
-    style Drop fill:#ff6666,stroke:#333,stroke-width:2px
-    style Transmit fill:#90EE90,stroke:#333,stroke-width:2px
-    style End fill:#90EE90,stroke:#333,stroke-width:2px
-    style End2 fill:#ff6666,stroke:#333,stroke-width:2px
+%% @eyebrow: Networking · Routers
+%% @title: How a router picks the next hop
+%% @focal: M
+%% @hot: M>N
+%% @node: A | name: packet arrives | sub: read the destination IP
+%% @node: L | kind: decision | name: on a local network?
+%% @node: D | kind: outcome | name: deliver directly
+%% @node: M | kind: decision | name: routing table match?
+%% @node: N | name: next-hop router | sub: most specific route wins
+%% @node: G | name: default gateway | sub: no specific route
+%% @node: X | kind: outcome | name: drop | sub: send ICMP unreachable
+%% @note: The longest matching prefix wins; the default route catches everything else.
+flowchart TD
+  A[a] --> L{{l}}
+  L -->|yes| D[d]
+  L -->|no| M{{m}}
+  M -->|specific| N[n]
+  M -->|default| G[g]
+  M -.->|none| X[x]

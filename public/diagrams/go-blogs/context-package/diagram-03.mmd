@@ -1,3 +1,6 @@
+%% @eyebrow: Go · context
+%% @title: One request context, passed all the way down
+%% @note: Derive deadlines and values from r.Context(), pass it to every call, and check ctx.Done() wherever work can block.
 flowchart TB
     subgraph "HTTP Request"
         R[Request arrives] --> H[Handler gets r.Context]

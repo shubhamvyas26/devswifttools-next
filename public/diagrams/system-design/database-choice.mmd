@@ -1,3 +1,6 @@
+%% @eyebrow: System design · Choosing a database
+%% @title: Which database fits?
+%% @note: Start relational unless one access pattern clearly needs something else.
 flowchart TD
     Q{Do you need transactions across rows, joins or strict constraints?} -->|yes| SQL[Relational: PostgreSQL, MySQL]
     Q -->|no| K{How is it read?}

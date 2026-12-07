@@ -1,0 +1,12 @@
+%% @eyebrow: DSA · Linked lists
+%% @title: Turn one arrow per step
+%% @focal: n3
+%% @zone: Reversed so far: n2, n1, nil
+%% @zone: Still to do: n3
+%% @node: P | tag: POINTER
+%% @node: C | tag: POINTER
+%% @note: Save cur.next, point cur back at prev, then move both forward; when cur is empty, prev is the new head.
+flowchart LR
+  P[prev] -.-> n2((2))
+  n2 --> n1((1)) --> nil((∅))
+  C[cur] -.-> n3((3))

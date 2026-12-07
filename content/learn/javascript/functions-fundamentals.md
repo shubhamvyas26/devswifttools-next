@@ -109,6 +109,8 @@ Functions that take or return functions are **higher-order functions**, and func
 
 ## Pure functions
 
+![Diagram: a pure function like total(items) reads only its arguments and returns a value; an impure one reads a global tax rate, writes to a log and mutates its input, so the same call can give different results](/diagrams/javascript/functions-fundamentals.svg)
+
 A pure function's result depends only on its arguments, and it changes nothing outside itself:
 
 ```js

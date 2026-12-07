@@ -1,0 +1,12 @@
+%% @eyebrow: Go · Generics
+%% @title: One compiled copy per memory shape
+%% @focal: PTR
+%% @node: PTR | name: copy for pointer shape | sub: + hidden dictionary per type
+%% @node: INT | name: copy for int
+%% @node: F64 | name: copy for float64
+%% @note: Plain values get code as fast as hand-written; method calls through a type parameter go via the dictionary and can't inline.
+flowchart LR
+  U["Max[*User]"] --> PTR[p]
+  O["Max[*Order]"] --> PTR
+  I["Max[int]"] --> INT[i]
+  F["Max[float64]"] --> F64[f]

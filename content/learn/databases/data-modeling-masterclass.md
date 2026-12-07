@@ -217,6 +217,8 @@ The lesson: choose databases based on workload characteristics, not benchmark he
 
 # Part II: Normalization Deep Dive
 
+![Diagram: a row store keeps each order's fields together on disk, so fetching one order is one read; a column store keeps each column together, so summing amount across millions of orders reads only that one column and compresses well](/diagrams/databases/row-vs-column.svg)
+
 ## Chapter 4: The Philosophy of Normalization
 
 Normalization is often taught as a set of mechanical rules: 1NF, 2NF, 3NF, BCNF. Students memorize definitions, apply them to textbook examples, and promptly forget everything after the exam. This is unfortunate because normalization embodies deep principles about data integrity that every database practitioner should understand intuitively.

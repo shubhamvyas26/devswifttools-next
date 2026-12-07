@@ -1,3 +1,6 @@
+%% @eyebrow: Go · Concurrency
+%% @title: Threads cost megabytes, goroutines kilobytes
+%% @note: Goroutine stacks start at about 2 KB and grow on demand, so a program can run hundreds of thousands of them.
 flowchart LR
     subgraph "OS Threads"
         T1[Thread 1<br>~1MB stack]

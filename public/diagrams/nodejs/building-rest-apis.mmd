@@ -1,0 +1,15 @@
+%% @eyebrow: Node.js · REST APIs
+%% @title: A retry with the same key charges once
+%% @focal: API
+%% @hot: 5
+%% @note: Store the key and the result in the same transaction as the work, or a crash between them breaks the guarantee.
+sequenceDiagram
+  participant C as Client
+  participant API as API
+  participant DB as Database
+  C->>API: POST /payments, Idempotency-Key: k-42
+  API->>DB: charge, save k-42 → 201 result
+  API--xC: response lost on the way back
+  C->>API: retry: same body, Idempotency-Key: k-42
+  API->>DB: k-42 already done
+  API-->>C: same 201 result, no second charge

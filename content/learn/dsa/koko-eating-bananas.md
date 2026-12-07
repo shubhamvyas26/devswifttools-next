@@ -292,6 +292,8 @@ class Main {
 }
 ```
 
+![Flowchart: binary search on Koko's speed for piles 3, 6, 7 and 11 in 8 hours: speed 6 takes 6 hours, fast enough; speed 3 takes 10, too slow; speed 5 takes 8, fast enough; speed 4 takes 8, fast enough, so 4 is the answer](/diagrams/dsa/koko-eating-bananas.svg)
+
 ### Walkthrough on the example
 
 `piles = [3, 6, 7, 11]`, `h = 8`:

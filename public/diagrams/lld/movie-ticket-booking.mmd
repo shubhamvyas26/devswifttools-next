@@ -1,0 +1,16 @@
+%% @eyebrow: LLD · Ticket booking
+%% @title: One lock per show, seats move free → held → booked
+%% @focal: SH
+%% @node: CI | name: Cinema
+%% @node: HA | name: Hall
+%% @node: SH | name: Show | sub: film, start, its own lock
+%% @node: SE | kind: store | tag: MAP | name: seats | sub: F7 → free | held(until) | booked
+%% @node: HO | name: Hold | sub: expires after a few minutes
+%% @node: BO | kind: outcome | name: Booking
+%% @note: Two people can book different shows at once; only buyers of the same show wait on each other.
+flowchart LR
+  CI[a] -->|has many| HA[b]
+  HA -->|has many| SH[c]
+  SH --> SE[d]
+  SH -->|has many| HO[e]
+  HO -->|confirm| BO[f]

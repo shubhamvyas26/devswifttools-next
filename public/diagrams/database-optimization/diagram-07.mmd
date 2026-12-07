@@ -1,3 +1,7 @@
+%% @eyebrow: Databases · Choosing
+%% @title: Which kind of database?
+%% @focal: SQL
+%% @note: When in doubt, start with SQL: most of the other answers are special cases.
 flowchart TD
     Q1{"Need ACID transactions?"} -->|Yes| SQL["Choose SQL"]
     Q1 -->|No| Q2{"Complex relationships<br>with JOINs?"}

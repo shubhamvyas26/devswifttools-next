@@ -1,0 +1,18 @@
+%% @eyebrow: LLD · Key-value store
+%% @title: Transactions as a stack of undo logs
+%% @focal: U
+%% @node: KV | name: KvStore
+%% @node: D | kind: store | tag: MAP | name: data | sub: key → value
+%% @node: CT | kind: store | tag: MAP | name: counts | sub: value → how many keys hold it
+%% @node: U | kind: store | tag: STACK | name: undo logs | sub: key → value before this transaction, or absent
+%% @node: B | name: begin() | sub: push an empty log
+%% @node: RB | name: rollback() | sub: pop, restore every key in it
+%% @node: CM | name: commit() | sub: pop, merge into the log below
+%% @note: Only the keys a transaction touched are logged, so nesting costs nothing until you write.
+flowchart LR
+  KV[kv] --> D[d]
+  KV --> CT[c]
+  KV --> U[u]
+  B[b] --> U
+  RB[r] --> U
+  CM[m] --> U

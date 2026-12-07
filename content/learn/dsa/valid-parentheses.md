@@ -263,6 +263,8 @@ class Main {
 }
 ```
 
+![Flowchart: for {[]} the stack pushes { and [, then ] pops [ and } pops {, leaving it empty, so the string is valid; for ([)] the stack pushes ( and [, then ) finds [ on top instead of (, so the string is invalid](/diagrams/dsa/valid-parentheses.svg)
+
 ### Walkthrough on the example
 
 `s = "([)]"`:

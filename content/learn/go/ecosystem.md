@@ -27,6 +27,8 @@ Before adding one, check:
 - **Clean `govulncheck` report.**
 - **Needed at all**: if it saves ten lines, copy the ten lines.
 
+![Flowchart: before adding a dependency, ask whether you need it at all, whether it is maintained and widely used, whether it has few transitive dependencies and a compatible licence, and whether govulncheck is clean; a no at any step means copy the few lines or look elsewhere](/diagrams/go/ecosystem.svg)
+
 ## Web and RPC
 
 | Library | Choose it when |

@@ -1,3 +1,7 @@
+%% @eyebrow: System design · Disaster recovery
+%% @title: RPO looks back, RTO looks forward
+%% @focal: DIS
+%% @note: RPO is how much recent data you can afford to lose; RTO is how long you can afford to be down.
 flowchart LR
     RP[Last good recovery point] -->|RPO: data you may lose| DIS[Disaster]
     DIS -->|RTO: downtime you may accept| UP[Service restored]

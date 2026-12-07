@@ -1,3 +1,6 @@
+%% @eyebrow: System design · Service discovery
+%% @title: Client-side versus server-side discovery
+%% @note: Client-side discovery saves a hop but puts logic in every client; server-side keeps clients simple behind one name.
 flowchart LR
     subgraph CS[Client-side discovery]
     O1[Order service] -->|1 where is inventory?| R1[(Registry)]

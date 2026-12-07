@@ -1,3 +1,7 @@
+%% @eyebrow: Concurrency · Semaphores
+%% @title: Three slots, five goroutines
+%% @focal: S
+%% @note: A buffered channel of size 3 is a semaphore: the fourth send blocks until someone releases.
 graph TB
     subgraph "Semaphore (capacity: 3)"
         S[Semaphore: 3 slots]

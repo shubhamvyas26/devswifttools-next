@@ -1,3 +1,8 @@
+%% @eyebrow: System design · News feed
+%% @title: News feed: fan out on write, merge celebrities on read
+%% @focal: FW, FC
+%% @hot: FW>FC
+%% @note: Normal posts are pushed into followers' feeds ahead of time; celebrity posts are pulled at read time to avoid millions of writes.
 flowchart LR
     C[Client] --> LB[Load balancer]
     LB --> PS[Post service] --> PDB[(Posts DB)]

@@ -24,6 +24,8 @@ That split, between the language and the environment hosting it, explains most o
 
 ## The language and its hosts
 
+![Diagram: the same ECMAScript core, with syntax, objects, promises and modules, runs inside different hosts: the browser adds the DOM, fetch and events; Node.js adds fs, http and process; Deno and Bun add their own APIs](/diagrams/javascript/what-is-javascript.svg)
+
 | Part | What it is | Examples |
 |---|---|---|
 | **ECMAScript** | The language standard: syntax, types, objects, functions, promises, modules | `let`, `class`, `Array.prototype.map`, `Promise` |

@@ -33,13 +33,7 @@ Then marketing made a "home office" bundle that contains the starter kit and a m
 
 The **composite pattern** gives single items (**leaves**) and groups (**composites**) the same interface. A composite holds children of that interface and answers each question by asking its children and combining their answers. Callers never check which kind they have, and nesting works to any depth because a composite's child can itself be a composite.
 
-```text
-           Bundle "home office" (5% off)
-           ├── Bundle "starter kit" (10% off)
-           │    ├── Product keyboard 50
-           │    └── Product mouse 30
-           └── Product monitor 200
-```
+![Tree: the home office bundle, 5 percent off, contains a starter kit bundle, 10 percent off, holding a keyboard at 50 and a mouse at 30, plus a monitor at 200; price() on any node asks its children and applies its own discount](/diagrams/lld/composite-pattern.svg)
 
 Every node answers `price()` and `count()`. A product returns its own values; a bundle sums its children and applies its discount.
 

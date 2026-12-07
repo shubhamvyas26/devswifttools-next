@@ -1,3 +1,7 @@
+%% @eyebrow: System design · Distributed transactions
+%% @title: A saga undoes finished steps when a later one fails
+%% @hot: H>CF, CF>RF, RF>X
+%% @note: No locks across services: each step commits on its own, and each has a compensating step that reverses it.
 flowchart LR
     S[Start order] --> P[Charge card]
     P --> F[Book flight]

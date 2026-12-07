@@ -1,0 +1,8 @@
+%% @eyebrow: DSA · Binary search
+%% @title: One half is always sorted; check if the target is in it
+%% @focal: F
+%% @node: F | kind: outcome
+%% @note: Comparing nums[lo] with nums[mid] tells you which half is sorted; a range check on that half decides where to go.
+flowchart TD
+  M1{"mid 3 holds 7: left 4..7 sorted. 0 in it?"} -->|no: lo = 4| M2{"mid 5 holds 1: left 0..1 sorted. 0 in it?"}
+  M2 -->|yes: hi = 4| F["mid 4 holds 0: found at 4"]

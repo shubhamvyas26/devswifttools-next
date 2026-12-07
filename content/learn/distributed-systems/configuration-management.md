@@ -38,6 +38,8 @@ The [twelve-factor app](https://12factor.net/config) advice still holds for the 
 - **Roll out gradually**: one canary instance or region first, watch metrics, then widen, just like code; see [deployment strategies](/learn/distributed-systems/deployment-strategies).
 - **Make defaults safe**: a missing value should fall back to something harmless.
 
+![Flowchart: a config change is edited in Git and reviewed, validated for types, units and ranges and rejected if invalid, stored in a versioned config service, pushed to one canary instance or region, and widened to all instances if metrics stay healthy or rolled back in one action if not; a service that cannot fetch or validate the new config keeps running on its last-known-good copy](/diagrams/configuration/safe-change.svg)
+
 ## Secrets
 
 Secrets go in a **secret manager** (HashiCorp Vault, AWS Secrets Manager, GCP Secret Manager, Kubernetes Secrets backed by a cloud KMS), are fetched at start-up or mounted as files, and never appear in logs, Git or container images. Prefer short-lived credentials issued per service (Vault's dynamic database credentials, cloud workload identity) over long-lived shared passwords, and rotate the rest automatically. See [security](/learn/distributed-systems/security).

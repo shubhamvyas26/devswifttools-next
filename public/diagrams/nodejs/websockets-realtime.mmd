@@ -1,0 +1,14 @@
+%% @eyebrow: Node.js · WebSockets
+%% @title: Servers share messages through pub/sub
+%% @focal: PS
+%% @node: A | kind: input | tag: CLIENT | name: client A
+%% @node: B | kind: input | tag: CLIENT | name: client B
+%% @node: S1 | name: server 1
+%% @node: S2 | name: server 2
+%% @node: PS | kind: queue | tag: REDIS | name: pub/sub channel | sub: room:42
+%% @note: Each server only knows its own sockets, so every message goes through the shared channel.
+flowchart LR
+  A[a] --> S1[s1]
+  S1 -->|publish| PS[p]
+  PS -->|subscribe| S2[s2]
+  S2 --> B[b]

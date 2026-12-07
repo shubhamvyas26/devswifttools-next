@@ -47,6 +47,8 @@ Nest only for true ownership (`/orders/42/items`), and keep it one level deep. A
 
 ## Idempotency
 
+![Sequence diagram: the client sends POST /payments with an Idempotency-Key; the server stores the key with the result after charging; the response is lost and the client retries with the same key; the server finds the key and returns the stored result without charging again](/diagrams/nodejs/building-rest-apis.svg)
+
 Networks fail after the server has acted but before the client hears back, so clients retry. Idempotent methods are safe to repeat. `POST` isn't: a retried "create payment" charges twice.
 
 The standard fix is an **idempotency key**: the client sends a unique `Idempotency-Key` header, and the server stores the key with the result. A repeat with the same key returns the stored result instead of acting again. Payment APIs such as Stripe's work this way.

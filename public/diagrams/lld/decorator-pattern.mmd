@@ -1,0 +1,10 @@
+%% @eyebrow: LLD · Decorator
+%% @title: Four wrappers, one interface
+%% @focal: CA
+%% @node: L | name: Logging | sub: price(sku)
+%% @node: R | name: Retrying | sub: price(sku)
+%% @node: CA | name: Caching | sub: price(sku): a hit stops here
+%% @node: RC | kind: external | tag: REMOTE | name: RemotePriceClient | sub: price(sku)
+%% @note: Each wrapper adds one behaviour and passes the call on; reordering them changes behaviour without changing any class.
+flowchart TD
+  C[caller] --> L[l] --> R[r] --> CA[ca] --> RC[rc]

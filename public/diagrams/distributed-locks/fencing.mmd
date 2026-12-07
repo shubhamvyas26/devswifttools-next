@@ -1,3 +1,8 @@
+%% @eyebrow: Distributed systems · Distributed locks
+%% @title: Fencing tokens stop a paused lock holder
+%% @focal: S
+%% @hot: 8
+%% @note: The storage rejects any token older than the newest it has seen, so a lock holder that wakes up late can do no harm.
 sequenceDiagram
     participant A as Worker A
     participant L as Lock service

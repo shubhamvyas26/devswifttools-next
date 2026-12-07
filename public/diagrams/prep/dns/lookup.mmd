@@ -1,3 +1,8 @@
+%% @eyebrow: System design · DNS
+%% @title: How a name becomes an address
+%% @focal: R
+%% @hot: 7
+%% @note: The resolver walks from the root down, then caches the answer for its TTL so later lookups take one hop.
 sequenceDiagram
     participant B as Browser
     participant R as Recursive resolver

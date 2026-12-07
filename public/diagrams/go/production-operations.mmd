@@ -1,0 +1,20 @@
+%% @eyebrow: Go · Production
+%% @title: Three ways to put a new version in front of users
+%% @focal: CN
+%% @zone: Rolling: RL, RA, RB
+%% @zone: Blue-green: BL, BB, BG
+%% @zone: Canary: CL, CO, CN
+%% @node: RA | name: v1 pods | sub: shrinking
+%% @node: RB | name: v2 pods | sub: growing
+%% @node: BB | kind: outcome | name: blue: v1 | sub: idle after the switch
+%% @node: BG | name: green: v2 | sub: all traffic at once
+%% @node: CO | name: v1 | sub: 95–99%
+%% @node: CN | name: v2 | sub: 1–5%, judged automatically
+%% @note: Rolling needs no extra capacity; blue-green gives instant rollback; canary limits the blast radius.
+flowchart LR
+  RL[router] --> RA[a]
+  RL --> RB[b]
+  BL[router] -.-> BB[c]
+  BL --> BG[d]
+  CL[router] --> CO[e]
+  CL --> CN[f]

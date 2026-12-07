@@ -1,0 +1,13 @@
+%% @eyebrow: DSA · Hash maps
+%% @title: Count up for one word, down for the other
+%% @focal: Z
+%% @zone: anagram and nagaram: s1, Z
+%% @zone: rat and car: s2, F
+%% @node: s1 | name: counts of anagram | sub: a 3, n 1, g 1, r 1, m 1
+%% @node: Z | kind: outcome | name: every count back to 0 | sub: True
+%% @node: s2 | name: counts of rat | sub: r 1, a 1, t 1
+%% @node: F | kind: outcome | name: c has no count | sub: False at once
+%% @note: Equal lengths plus no count going below zero means the letters match exactly.
+flowchart LR
+  s1[a] -->|read nagaram, subtract| Z[z]
+  s2[b] -->|read car| F[f]

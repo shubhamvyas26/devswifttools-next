@@ -395,6 +395,8 @@ class Main {
 }
 ```
 
+![Flowchart: in the first graph course 0 has no prerequisites and unlocks courses 1 and 2, which both unlock 3, so all four can be taken; in the second, courses 0, 1 and 2 form a cycle, every course waits on another, and none can be taken](/diagrams/dsa/course-schedule.svg)
+
 ### Walkthrough on the example
 
 4 courses, `[[1, 0], [2, 0], [3, 1], [3, 2]]`: 0 unlocks 1 and 2, which both unlock 3.

@@ -1,0 +1,12 @@
+%% @eyebrow: Go · HTTP
+%% @title: Middleware wraps the handler like an onion
+%% @focal: H
+%% @hot: RQ>REC, REC>LOG, LOG>AU, AU>H
+%% @node: H | name: mux and handler
+%% @node: REC | name: recoverer | sub: outermost: catches panics
+%% @note: recoverer(logging(auth(mux))): the request passes in through each layer and the response back out, so the outermost sees both first and last.
+flowchart LR
+  RQ[request] --> REC[r]
+  REC --> LOG[logging]
+  LOG --> AU[auth]
+  AU --> H[h]

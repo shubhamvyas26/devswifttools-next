@@ -40,6 +40,8 @@ double, triple := makeMultiplier(2), makeMultiplier(3)
 double(5), triple(5) // 10 15: each closure has its own factor
 ```
 
+![Diagram: makeMultiplier is called twice; double is a function value pointing at its own captured factor, 2, and triple at its own factor, 3; because the closures outlive the call, each factor moves to the heap](/diagrams/go/advanced-functions.svg)
+
 The closure holds the variable itself, not a snapshot. If the outer code changes the variable later, the closure sees the new value. When a closure outlives the function that created it, the variables it captured must outlive it too, so the compiler moves them to the heap: one small allocation per closure. When the closure doesn't escape, or the compiler inlines the whole thing, there's no extra cost at all. `go build -gcflags=-m` shows which happened.
 
 A function value's zero value is `nil`, and calling a nil function panics. Function values can only be compared with `nil`, not with each other.

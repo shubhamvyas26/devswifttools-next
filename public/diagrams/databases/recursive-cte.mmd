@@ -1,0 +1,16 @@
+%% @eyebrow: SQL · Recursive CTEs
+%% @title: How WITH RECURSIVE walks a hierarchy
+%% @focal: REC
+%% @direction: LR
+%% @col: A=0, REC=1, CHK=2, U=3
+%% @hot: REC>CHK
+%% @node: A | name: anchor | sub: WHERE manager_id IS NULL: the CEO
+%% @node: REC | name: recursive part | sub: JOIN employees ON manager_id = previous round's id
+%% @node: CHK | kind: decision | name: new rows found?
+%% @node: U | kind: outcome | name: UNION ALL of every round | sub: the whole tree, level by level
+%% @note: Each round sees only the previous round's rows; a cycle in the data makes it loop forever without a depth limit.
+flowchart LR
+  A[a] --> REC[r]
+  REC --> CHK{{c}}
+  CHK -->|yes, go again| REC
+  CHK -->|no| U[u]

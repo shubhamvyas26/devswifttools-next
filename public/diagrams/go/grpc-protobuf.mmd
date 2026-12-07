@@ -1,0 +1,14 @@
+%% @eyebrow: Go · gRPC
+%% @title: One deadline budget for the whole chain
+%% @focal: API
+%% @hot: 2
+%% @note: The deadline travels in the request, so each server's ctx carries only the time that's left.
+sequenceDiagram
+  participant C as Client
+  participant API as API server
+  participant INV as Inventory
+  participant DB as Database
+  C->>API: GetOrder, deadline 2 s
+  API->>INV: Reserve, 1.7 s left
+  INV->>DB: query, 1.5 s left
+  Note over C,DB: client gives up: ctx.Done() fires on every server

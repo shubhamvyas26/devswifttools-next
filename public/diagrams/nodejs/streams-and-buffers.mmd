@@ -1,0 +1,12 @@
+%% @eyebrow: Node.js · Streams
+%% @title: Backpressure: pause when the buffer is full
+%% @focal: BUF
+%% @node: R | name: readable | sub: fast: disk at 2 GB/s
+%% @node: BUF | kind: queue | tag: BUFFER | name: writable buffer | sub: highWaterMark: 64 KB
+%% @node: W | name: writable | sub: slow: network at 10 MB/s
+%% @node: PA | kind: outcome | name: source pauses | sub: until 'drain'
+%% @note: write() returns false when the buffer is full, and 'drain' says when to continue; pipeline() handles both for you.
+flowchart LR
+  R[r] -->|write()| BUF[b]
+  BUF --> W[w]
+  BUF -.->|write() returns false| PA[p]

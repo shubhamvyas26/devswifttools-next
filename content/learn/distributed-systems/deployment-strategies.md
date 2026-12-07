@@ -38,6 +38,8 @@ Rules of thumb:
 - Judge error rate and latency, and a business metric where you can (orders per minute).
 - Step up gradually: 1%, 5%, 25%, 50%, 100%, with an automated check at each step.
 
+![Flowchart: a router sends 1 percent of traffic to the canary running the new version, 1 percent to a baseline on the old version started at the same time, and the rest to the fleet; a judge compares canary and baseline on errors, latency and orders per minute, then either steps up to 5, 25, 50 and 100 percent, checking at each step, or routes the share back](/diagrams/deployment/canary.svg)
+
 ## A canary judge
 
 The judge below decides **wait**, **promote** or **rollback** at one step. It waits until the canary has served at least 1,000 requests. It rolls back if the canary's error rate is above both twice the baseline's and the baseline plus 0.5 percentage points (the second condition stops a tiny baseline rate, like 0.01%, from making any noise look like a doubling), or if the canary's p99 latency is more than 20% above the baseline's. Rates are compared by cross-multiplying, so no division or rounding is involved.

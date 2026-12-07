@@ -45,6 +45,8 @@ The test checks exactly seven seconds of waiting and finishes in microseconds, e
 
 Most bugs should be caught at the bottom, where tests are cheap and precise. Keep end-to-end tests for the critical user journeys: they give the most confidence and break the most often.
 
+![Diagram: the test pyramid has very few end-to-end tests that take minutes at the top, fewer integration tests with real databases taking seconds in the middle, and many unit tests taking milliseconds at the bottom](/diagrams/go/advanced-testing.svg)
+
 ## Test doubles
 
 Code that talks to a database, the network or the clock depends on a small interface, defined by the consumer, and tests pass in a substitute:

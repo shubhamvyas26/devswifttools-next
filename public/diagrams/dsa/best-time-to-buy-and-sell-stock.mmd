@@ -1,0 +1,8 @@
+%% @eyebrow: DSA · Arrays
+%% @title: Remember the cheapest day, sell on the best one
+%% @focal: d1, d4
+%% @hot: d1>d4
+%% @note: Each day only asks one question: how much if I sell today, having bought at the lowest price so far?
+flowchart LR
+  d0[day 0: 7] --> d1[day 1: 1, lowest so far] --> d2[day 2: 5, profit 4] --> d3[day 3: 3, profit 2] --> d4[day 4: 6, profit 5] --> d5[day 5: 4, profit 3]
+  d1 -.->|buy at 1, sell at 6: 5| d4

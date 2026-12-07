@@ -105,6 +105,8 @@ class Savings extends Account {
 
 Keep hierarchies shallow. Deep inheritance trees are hard to change; composition (an object that holds other objects and delegates to them) is usually more flexible.
 
+![Flowchart: new Dog("Rex") runs Dog's constructor, which must call super(name) before using this; super runs Animal's constructor, which creates and initialises the object; then Dog adds its own fields](/diagrams/javascript/es6-classes.svg)
+
 ## Classes differ from constructor functions
 
 - Class bodies are always in strict mode.

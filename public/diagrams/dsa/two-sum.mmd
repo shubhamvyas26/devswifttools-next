@@ -1,0 +1,15 @@
+%% @eyebrow: DSA · Hash maps
+%% @title: Ask for your partner, then leave your own position
+%% @focal: n4
+%% @hot: n4>M
+%% @node: M | kind: store | tag: MAP | name: seen | sub: 3 → 0, 8 → 1, 2 → 2, 11 → 3
+%% @node: n4 | name: 5 at index 4 | sub: needs 3
+%% @node: R | kind: outcome | name: return 0, 4
+%% @note: Checking before storing means a number never pairs with itself, and one pass finds the pair in O(n).
+flowchart LR
+  n0[3 needs 5] -->|not found, store| M[m]
+  n1[8 needs 0] -->|not found, store| M
+  n2[2 needs 6] -->|not found, store| M
+  n3[11 needs −3] -->|not found, store| M
+  n4[x] -->|3 is at 0| M
+  M --> R[r]

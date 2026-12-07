@@ -1,0 +1,16 @@
+%% @eyebrow: System design · Databases
+%% @title: Every program goes through the DBMS
+%% @focal: Q
+%% @zone: DBMS: Q, T, R, I, L
+%% @note: The programs never touch the files; the DBMS solves the concurrency, rule and crash problems once, for all of them.
+flowchart LR
+  A1[Shop app] --> Q
+  A2[Reporting job] --> Q
+  A3[Admin tool] --> Q
+  Q[Query engine: parses and plans each request] --> T[Transactions: concurrent changes stay consistent]
+  Q --> R[Rules: quantity >= 0]
+  Q --> I[Indexes: find rows without reading all]
+  T --> L[Log: committed changes survive a crash]
+  L --> F[(Data files on disk)]
+  R --> F
+  I --> F

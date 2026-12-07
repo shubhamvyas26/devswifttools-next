@@ -1,0 +1,12 @@
+%% @eyebrow: Distributed systems · Service discovery
+%% @title: A registry with leases
+%% @focal: REG
+%% @hot: C>REG
+%% @node: I3 | kind: outcome
+%% @note: Instances keep their entry alive by renewing a lease; a dead one simply stops renewing and drops out.
+flowchart LR
+  I1[inventory 1] -->|register, renew lease| REG[(Registry: Consul, etcd, EndpointSlices)]
+  I2[inventory 2] -->|renew lease| REG
+  I3[inventory 3: crashed] -.->|lease expires, removed| REG
+  C[orders] -->|where is inventory?| REG
+  C -->|call a live instance| I1

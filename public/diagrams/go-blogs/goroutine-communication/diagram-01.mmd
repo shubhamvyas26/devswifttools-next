@@ -1,3 +1,7 @@
+%% @eyebrow: Go · Goroutine communication
+%% @title: Two writers, one lost update
+%% @focal: M
+%% @note: Both threads read 5 and both write 6, so one increment disappears. This is a data race.
 flowchart LR
     subgraph "Shared Memory Problem"
         T1[Thread 1] -->|read counter| M[(Memory: counter = 5)]

@@ -1,0 +1,22 @@
+%% @eyebrow: System design · Payments
+%% @title: Taking a payment exactly once
+%% @focal: O
+%% @node: C | sub: sends an Idempotency-Key
+%% @node: O | sub: drives each payment to a final state
+%% @node: I | sub: key → stored response
+%% @node: F | sub: score before money moves | tag: SERVICE
+%% @node: REC | name: Nightly reconciliation | sub: against processor files | tag: JOB
+%% @node: Q | name: Review queue | sub: humans resolve mismatches | tag: QUEUE | kind: queue
+%% @zone: Money records: I, L
+%% @hot: C>G, G>O
+%% @note: A retried request with the same key gets the stored response back, so the card is never charged twice.
+flowchart TD
+    C[Merchant checkout] -->|POST /payments with Idempotency-Key| G[API gateway]
+    G --> O[Payment orchestrator]
+    O --> I[(Idempotency records)]
+    O --> F[Fraud scoring]
+    O --> PA[Processor adapter: card networks, UPI]
+    O --> L[(Double-entry ledger, PostgreSQL)]
+    O -->|events via outbox| K[[Kafka]]
+    K --> REC[Nightly reconciliation against processor files]
+    REC -->|mismatch| Q[Review queue]

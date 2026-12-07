@@ -1,54 +1,20 @@
-graph TB
-    subgraph "Producer"
-        P[Main Goroutine]
-    end
-
-    subgraph "Job Queue"
-        Q[Buffered Channel]
-        J1[Job 1]
-        J2[Job 2]
-        J3[Job 3]
-        J4[...]
-        J5[Job N]
-    end
-
-    subgraph "Worker Pool"
-        W1[Worker 1]
-        W2[Worker 2]
-        W3[Worker 3]
-        W4[Worker 4]
-        W5[Worker 5]
-    end
-
-    subgraph "Results"
-        R[Result Channel]
-    end
-
-    subgraph "Consumer"
-        C[Result Collector]
-    end
-
-    P --> Q
-    Q --> W1
-    Q --> W2
-    Q --> W3
-    Q --> W4
-    Q --> W5
-
-    W1 --> R
-    W2 --> R
-    W3 --> R
-    W4 --> R
-    W5 --> R
-
-    R --> C
-
-    style P fill:#90EE90
-    style Q fill:#FFD700
-    style W1 fill:#87CEEB
-    style W2 fill:#87CEEB
-    style W3 fill:#87CEEB
-    style W4 fill:#87CEEB
-    style W5 fill:#87CEEB
-    style R fill:#FFB6C1
-    style C fill:#DDA0DD
+%% @eyebrow: Concurrency · Worker pools
+%% @title: A fixed pool drains a job channel
+%% @focal: Q
+%% @node: P | name: producer | sub: main goroutine sends jobs
+%% @node: Q | kind: queue | tag: CHANNEL | name: jobs | sub: buffered channel
+%% @node: W1 | name: worker 1
+%% @node: W2 | name: worker 2
+%% @node: W3 | name: worker 3
+%% @node: RS | kind: queue | tag: CHANNEL | name: results
+%% @node: C | kind: outcome | name: collector | sub: reads until results is closed
+%% @note: Three workers means at most three jobs run at once, however many are queued.
+flowchart TD
+  P[p] --> Q[q]
+  Q --> W1[a]
+  Q --> W2[b]
+  Q --> W3[c]
+  W1 --> RS[r]
+  W2 --> RS
+  W3 --> RS
+  RS --> C[cc]

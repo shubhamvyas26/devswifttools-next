@@ -33,6 +33,8 @@ Go 1.24 rewrote the built-in map. Most tutorials and interview answers written b
 
 The result is fewer memory reads per lookup and denser storage than the old design.
 
+![Flowchart: a key's 64-bit hash splits into H1, 57 bits that choose the group to look in, and H2, a 7-bit fingerprint compared against all eight control bytes of that group in one operation; only slots whose fingerprint matches get a full key comparison](/diagrams/go/maps-internals.svg)
+
 ## The classic design (Go 1.23 and earlier)
 
 | Term | What it meant |

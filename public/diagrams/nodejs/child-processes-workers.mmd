@@ -1,0 +1,14 @@
+%% @eyebrow: Node.js · Processes and threads
+%% @title: Which one do you need?
+%% @focal: Q2
+%% @node: Q1 | kind: decision | name: run another program?
+%% @node: Q2 | kind: decision | name: CPU-heavy JavaScript?
+%% @node: CP | kind: outcome | name: child_process | sub: execFile, spawn
+%% @node: WT | kind: outcome | name: worker_threads | sub: a pool, one per core
+%% @node: EL | kind: outcome | name: neither | sub: I/O is already concurrent on the event loop
+%% @note: Workers don't speed up database calls or HTTP requests; they only help when JavaScript itself is the bottleneck.
+flowchart TD
+  Q1{a} -->|yes| CP[c]
+  Q1 -->|no| Q2{b}
+  Q2 -->|yes| WT[w]
+  Q2 -->|no| EL[e]

@@ -1,3 +1,8 @@
+%% @eyebrow: System design · URL shortener
+%% @title: URL shortener: reads hit the cache, writes lease ids
+%% @focal: A, R
+%% @hot: A>R
+%% @note: Almost every request is a redirect answered from Redis; ids come in leased blocks so app servers never clash.
 flowchart LR
     C[Client] --> E[CDN and load balancer]
     E --> A[App servers]

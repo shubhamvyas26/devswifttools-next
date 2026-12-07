@@ -81,6 +81,8 @@ EXPOSE 8080
 ENTRYPOINT ["/api"]
 ```
 
+![Flowchart: a multi-stage build downloads modules and compiles a static binary in a golang build stage, then copies only that binary into a distroless image that runs as a non-root user, giving an image of 10 to 20 megabytes](/diagrams/go/build-and-deployment.svg)
+
 - Images are 10–20 MB instead of around 1 GB, with almost nothing for an attacker to use.
 - `--platform=$BUILDPLATFORM` plus `GOARCH=$TARGETARCH` builds multi-architecture images (`docker buildx build --platform linux/amd64,linux/arm64`) by cross-compiling natively instead of emulating.
 - Run as non-root with a read-only filesystem.

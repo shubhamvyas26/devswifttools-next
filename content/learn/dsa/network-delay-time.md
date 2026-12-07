@@ -443,6 +443,8 @@ class Main {
 }
 ```
 
+![Graph: from node 1, the link to node 2 takes 1 and the link from 2 to 3 takes 2, so node 3 is reached at time 3; the direct link from 1 to 3 takes 4, so its heap entry is stale and skipped; the answer is 3](/diagrams/dsa/network-delay-time.svg)
+
 ### Walkthrough on the example
 
 `times = [[1, 2, 1], [2, 3, 2], [1, 3, 4]]`, `k = 1`:

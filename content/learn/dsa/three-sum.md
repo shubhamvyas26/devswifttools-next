@@ -419,6 +419,8 @@ class Main {
 }
 ```
 
+![Flowchart: in the sorted list -4, -1, -1, 0, 1, 2, fixing -1 needs a pair summing to 1; left on -1 and right on 2 records -1, -1, 2, then left on 0 and right on 1 records -1, 0, 1; the second -1 is skipped because it would find the same triples again](/diagrams/dsa/three-sum.svg)
+
 ### Walkthrough on the example
 
 Sorted, `[-1, 0, 1, 2, -1, -4]` becomes `[-4, -1, -1, 0, 1, 2]`.

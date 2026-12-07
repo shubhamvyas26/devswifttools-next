@@ -1,3 +1,6 @@
+%% @eyebrow: Distributed systems · Gossip
+%% @title: Gossip reaches everyone in a few rounds
+%% @note: Each node tells a few random peers per round, so the number who know grows exponentially.
 flowchart LR
     R0["Round 0: 1 node knows"] --> R1["Round 1: about 4 know"]
     R1 --> R2["Round 2: about 16"]

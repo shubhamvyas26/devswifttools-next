@@ -1,3 +1,7 @@
+%% @eyebrow: Concurrency · Fan-out, fan-in
+%% @title: Spread the work, then merge the results
+%% @focal: M
+%% @note: Workers read from one channel and write to another; the merge closes its output only after every worker is done.
 graph LR
     subgraph "Fan-Out"
         I[Input] --> W1[Worker 1]

@@ -1,0 +1,15 @@
+%% @eyebrow: LLD · State
+%% @title: Each state allows only its own transitions
+%% @focal: PD
+%% @node: PL | name: Placed
+%% @node: PD | name: Paid
+%% @node: SH | name: Shipped
+%% @node: DL | kind: outcome | name: Delivered
+%% @node: CN | kind: outcome | name: Cancelled
+%% @note: Shipped has no cancel(): asking a shipped order to cancel is an error, not a silent no-op.
+flowchart LR
+  PL[a] -->|pay| PD[b]
+  PD -->|ship| SH[c]
+  SH -->|deliver| DL[d]
+  PL -.->|cancel| CN[e]
+  PD -.->|cancel| CN

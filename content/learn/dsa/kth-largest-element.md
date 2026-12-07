@@ -296,6 +296,8 @@ class Main {
 }
 ```
 
+![Flowchart: for k = 2 over 3, 2, 1, 5, 6 and 4, a min-heap holding at most two values ends with 5 and 6; 1 and 4 never stay because they are smaller than the top, and the top, 5, is the second largest](/diagrams/dsa/kth-largest-element.svg)
+
 ### Walkthrough on the example
 
 `nums = [3, 2, 1, 5, 6, 4]`, `k = 2`:

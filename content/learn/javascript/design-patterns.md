@@ -110,6 +110,8 @@ const cost = shipping[order.method](order);
 
 ## Middleware: a chain of functions
 
+![Flowchart: a request passes through logger, auth and rateLimit middleware, each calling next() to hand on, before reaching the handler; any middleware can stop the chain by responding itself](/diagrams/javascript/design-patterns.svg)
+
 Express, Koa, Redux and many HTTP clients use middleware: functions that wrap a request and decide whether to call the next one.
 
 ```js

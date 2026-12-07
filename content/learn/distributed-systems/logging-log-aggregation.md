@@ -236,15 +236,7 @@ Use your language's structured logging library rather than writing your own: Go'
 
 ## Aggregation
 
-```text
-service ──stdout──▶ node agent (Fluent Bit, Vector, OpenTelemetry Collector)
-                        │ parse, add labels (service, pod, zone), drop noise, redact
-                        ▼
-                 buffer (Kafka, optional) ──▶ store + search (Elasticsearch/OpenSearch, Loki, ClickHouse, a vendor)
-                                                    │
-                                                    ▼
-                                         search UI, alerts on log patterns
-```
+![Flowchart: services write logs to stdout; a node agent such as Fluent Bit, Vector or the OpenTelemetry Collector parses them, adds labels, drops noise and redacts; an optional Kafka buffer absorbs bursts; a store such as OpenSearch, Loki or ClickHouse indexes them for the search UI and for alerts on log patterns](/diagrams/logging/aggregation.svg)
 
 - Services write to **stdout**; the platform's agent collects, so services don't need to know where logs go.
 - The agent adds labels, parses formats, and can drop or sample noisy lines before they cost money.

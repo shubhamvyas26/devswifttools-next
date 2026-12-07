@@ -1,0 +1,17 @@
+%% @eyebrow: Go · Networking internals
+%% @title: A blocking Read that doesn't block a thread
+%% @focal: RT
+%% @hot: 3
+%% @note: The goroutine waits, not the thread, so 100,000 idle connections cost 100,000 small goroutines, not 100,000 OS threads.
+sequenceDiagram
+  participant G as Goroutine
+  participant RT as Go runtime
+  participant K as Kernel (epoll)
+  G->>K: read() on a non-blocking socket
+  K-->>G: EAGAIN: no data yet
+  RT->>K: register the socket, park the goroutine
+  Note over RT: the thread runs other goroutines
+  K-->>RT: socket is readable
+  RT->>G: runnable again
+  G->>K: read() retried
+  K-->>G: the data

@@ -95,6 +95,8 @@ They return new sets and accept any set-like argument (something with `size`, `h
 
 ## WeakMap and WeakSet
 
+![Diagram: a Map entry keeps its key object alive even after the rest of the program drops it; a WeakMap entry does not, so once nothing else refers to the key, the garbage collector can remove the key and its value](/diagrams/javascript/collections.svg)
+
 A `WeakMap` holds its keys **weakly**: an entry doesn't keep its key object alive. When nothing else references the key, the garbage collector can remove the object and its entry.
 
 ```js

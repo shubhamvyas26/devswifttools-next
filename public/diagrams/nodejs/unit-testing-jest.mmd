@@ -1,0 +1,12 @@
+%% @eyebrow: Node.js · Unit tests
+%% @title: Put the logic where unit tests can reach it
+%% @focal: SV
+%% @node: RH | name: route handler | sub: thin: parse, call, respond
+%% @node: SV | name: service | sub: the logic; dependencies passed in
+%% @node: RP | name: repository | sub: SQL lives here
+%% @node: DB | kind: store | tag: DB | name: database
+%% @node: FK | kind: external | tag: FAKE | name: in-memory fake | sub: what unit tests pass in
+%% @note: Unit-test the service with fakes; cover the handler and repository with integration tests.
+flowchart TD
+  RH[a] --> SV[b] --> RP[c] --> DB[d]
+  FK[f] -.->|in tests| SV

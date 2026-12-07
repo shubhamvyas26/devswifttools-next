@@ -1,3 +1,6 @@
+%% @eyebrow: Go · context
+%% @title: Cancellation only travels if you pass the context
+%% @note: Without a context every layer keeps working for a user who already left; with one, cancel reaches all of them.
 flowchart LR
     subgraph "Without Context"
         U1[User Cancels] -.-> A1[API keeps working]

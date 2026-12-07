@@ -37,6 +37,8 @@ You don't need engine internals to write JavaScript. But knowing roughly what th
 
 ## Engines and their pipeline
 
+![Flowchart of V8's pipeline: source is parsed into an AST, compiled to bytecode and run by the Ignition interpreter; hot functions move up to the Sparkplug baseline compiler, then Maglev, then the TurboFan optimising compiler; when an optimisation assumption breaks, the code deoptimises back to bytecode](/diagrams/javascript/javascript-engines.svg)
+
 | Engine | Used by |
 |---|---|
 | V8 | Chrome, Edge, Node.js, Deno |

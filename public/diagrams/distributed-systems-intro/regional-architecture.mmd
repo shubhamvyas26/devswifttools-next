@@ -1,3 +1,8 @@
+%% @eyebrow: Distributed systems · Introduction
+%% @title: One region of a typical distributed app
+%% @focal: GW
+%% @zone: Services: US, PS, OS, PAY
+%% @note: Every arrow is a network call that can be slow, fail, or succeed without the caller knowing.
 flowchart TD
     U[Users worldwide] --> CDN[CDN: static files, TLS, DDoS filtering]
     CDN -->|nearest region| LB[Regional load balancer]

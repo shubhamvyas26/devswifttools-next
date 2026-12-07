@@ -48,6 +48,8 @@ type Good struct {
 } // 16 bytes
 ```
 
+![Diagram: Bad has bool, 7 bytes of padding, int64, bool and 7 more bytes of padding, 24 bytes in all; Good puts the int64 first, then both bools and 6 bytes of padding, 16 bytes](/diagrams/go/structs-internals.svg)
+
 Same fields, a third less memory. Go never reorders fields for you. You can measure all of this with the `unsafe` package, which reads these as compile-time constants:
 
 | Function | Returns |

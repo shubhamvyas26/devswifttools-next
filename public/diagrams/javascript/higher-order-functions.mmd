@@ -1,0 +1,12 @@
+%% @eyebrow: JavaScript · Higher-order functions
+%% @title: A function that builds functions
+%% @focal: M
+%% @node: M | name: multiplier(factor) | sub: returns n => n * factor
+%% @node: D | name: double | sub: remembers factor = 2
+%% @node: T | name: triple | sub: remembers factor = 3
+%% @node: R1 | kind: outcome | name: double(5) → 10
+%% @node: R2 | kind: outcome | name: triple(5) → 15
+%% @note: Each returned function closes over its own factor; that's a closure doing the work.
+flowchart LR
+  M[m] -->|multiplier(2)| D[d] --> R1[a]
+  M -->|multiplier(3)| T[t] --> R2[b]

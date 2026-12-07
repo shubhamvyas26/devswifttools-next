@@ -1,0 +1,9 @@
+%% @eyebrow: DSA · Dynamic programming
+%% @title: Each house: skip it, or take it plus the best two back
+%% @focal: h4
+%% @hot: h0>h2, h2>h4
+%% @note: best(i) = max(best(i − 1), best(i − 2) + money(i)): two running totals are all you keep.
+flowchart LR
+  h0[house 0: 2, best 2] --> h1[house 1: 7, best 7] --> h2[house 2: 9, best 11] --> h3[house 3: 3, best 11] --> h4[house 4: 1, best 12]
+  h0 -.->|take| h2
+  h2 -.->|take| h4

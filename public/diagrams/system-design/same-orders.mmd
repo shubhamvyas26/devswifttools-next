@@ -1,0 +1,17 @@
+%% @eyebrow: System design · SQL and NoSQL
+%% @title: Same orders, two questions, three stores
+%% @focal: REL
+%% @hot: Q2>REL
+%% @node: Q1 | kind: input | tag: QUESTION
+%% @node: Q2 | kind: input | tag: QUESTION
+%% @note: The difference is which questions you can ask, and how much you must know about them before you store the data.
+flowchart LR
+  Q1[Show me order 42] -->|fast| REL
+  Q1 -->|fast| KV
+  Q1 -->|fast| WC
+  Q2[Which Pune customers spent over ₹10,000 in March?] -->|one join| REL
+  Q2 -.->|read everything| KV
+  Q2 -->|only if planned| WC
+  REL[(Relational: tables, schema, SQL)]
+  KV[(Key-value: fetch by key only)]
+  WC[(Wide-column: one table per query)]

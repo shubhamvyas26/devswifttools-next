@@ -1,0 +1,12 @@
+%% @eyebrow: LLD · Rate limiter
+%% @title: One limiter per key, two algorithms behind one interface
+%% @focal: LI
+%% @node: RL | name: RateLimiter | sub: key → Limiter, via make_limiter()
+%% @node: LI | name: Limiter | sub: interface: allow(now_ms)
+%% @node: TB | name: TokenBucket | sub: allows bursts
+%% @node: FW | name: FixedWindow | sub: simple counter
+%% @note: Time is passed in, so tests can step the clock instead of sleeping.
+flowchart LR
+  RL[r] -->|holds many| LI[l]
+  TB[t] -.->|is a| LI
+  FW[f] -.->|is a| LI

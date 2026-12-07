@@ -1,0 +1,13 @@
+%% @eyebrow: LLD · Thread safety
+%% @title: Check-then-act, without a lock
+%% @focal: ACC
+%% @hot: 3, 4
+%% @note: Both threads passed the check before either acted; holding one lock across check and act closes the gap.
+sequenceDiagram
+  participant T1 as Thread 1
+  participant ACC as Account (balance 100)
+  participant T2 as Thread 2
+  T1->>ACC: balance >= 60? yes
+  T2->>ACC: balance >= 60? yes
+  T1->>ACC: balance -= 60 → 40
+  T2->>ACC: balance -= 60 → −20

@@ -1,3 +1,8 @@
+%% @eyebrow: System design · How a request travels
+%% @title: Step 3: inside the data centre
+%% @focal: A1
+%% @hot: U>LB, LB>A1, A1>C
+%% @note: The load balancer picks one app server; the cache answers most reads, and the database is touched only on a miss.
 flowchart LR
   U["Your browser"] -->|"1"| LB["Load balancer"]
   LB -->|"2"| A1["App server 1"]

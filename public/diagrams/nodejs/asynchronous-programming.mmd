@@ -1,0 +1,16 @@
+%% @eyebrow: Node.js · Async
+%% @title: One signal cancels everything it was passed to
+%% @focal: AC
+%% @node: AC | name: AbortController | sub: controller.abort() or AbortSignal.timeout(5000)
+%% @node: F | name: fetch(url, { signal })
+%% @node: T | name: setTimeout(ms, v, { signal }) | sub: node:timers/promises
+%% @node: P | name: pipeline(…, { signal })
+%% @node: X | kind: outcome | name: each rejects with AbortError
+%% @note: Pass the signal down every layer, and a cancelled request stops all the work it started.
+flowchart LR
+  AC[a] -->|signal| F[f]
+  AC -->|signal| T[t]
+  AC -->|signal| P[p]
+  F --> X[x]
+  T --> X
+  P --> X

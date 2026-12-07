@@ -1,3 +1,7 @@
+%% @eyebrow: Distributed systems · Consistency
+%% @title: Quorums overlap, so reads see the latest write
+%% @focal: N3
+%% @note: With W + R greater than N (3 + 3 > 5), every read set shares at least one replica with every write set.
 flowchart LR
     subgraph WQ["Write acknowledged by 3 of 5 (W = 3)"]
         N1[Replica 1]

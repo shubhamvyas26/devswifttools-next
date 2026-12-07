@@ -23,10 +23,7 @@ Doing it with subclasses gives `CachingPriceClient`, `RetryingPriceClient`, `Cac
 
 A **decorator** is an object that has the **same interface** as the object it wraps. It holds the wrapped object, does a little extra work, and passes the call through. Because a decorator *is* a `PriceClient`, decorators can wrap each other in any order, and the code that uses the client can't tell how many layers there are.
 
-```text
-caller ──▶ Logging ──▶ Retrying ──▶ Caching ──▶ RemotePriceClient
-           (all four have price(sku))
-```
+![Flowchart: the caller calls price(sku) on Logging, which wraps Retrying, which wraps Caching, which wraps the RemotePriceClient; all four implement the same price(sku) method](/diagrams/lld/decorator-pattern.svg)
 
 Layers are chosen when the object is **assembled**, usually at startup: production might use `Retrying(Caching(remote))` and staging `Logging(Retrying(Caching(remote)))`.
 

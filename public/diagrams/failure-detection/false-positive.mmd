@@ -1,3 +1,8 @@
+%% @eyebrow: Distributed systems · Failure detection
+%% @title: A pause looks exactly like a crash
+%% @focal: M
+%% @hot: 3
+%% @note: The monitor can't tell slow from dead, so work it reassigns must be fenced against the "dead" node coming back.
 sequenceDiagram
     participant N as Node B
     participant M as Monitor

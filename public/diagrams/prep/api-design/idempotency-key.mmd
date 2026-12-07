@@ -1,3 +1,8 @@
+%% @eyebrow: System design · API design
+%% @title: A retry with the same key charges once
+%% @focal: K
+%% @hot: 6, 8
+%% @note: The key turns "did my payment go through?" into a lookup, so retrying is always safe.
 sequenceDiagram
     participant C as Client
     participant S as Server

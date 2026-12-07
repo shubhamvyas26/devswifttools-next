@@ -32,6 +32,8 @@ Knowing which array methods change the array and which return a new one is the s
 
 ## Mutate or copy
 
+![Diagram: arr.sort() reorders the original array in place and returns it, so every other reference sees the change; arr.toSorted() returns a new sorted array and leaves the original untouched](/diagrams/javascript/arrays-and-iteration.svg)
+
 | Mutates the array | Returns a new array instead |
 |---|---|
 | `sort(fn)` | `toSorted(fn)` (ES2023) |

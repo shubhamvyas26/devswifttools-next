@@ -1,3 +1,8 @@
+%% @eyebrow: Distributed systems · Consistency
+%% @title: A stale read from a lagging replica
+%% @focal: R2
+%% @hot: 7
+%% @note: Reads spread across replicas can go back in time. Fix it by pinning a session to one replica or reading from the primary.
 sequenceDiagram
     participant A as Alice
     participant P as Primary

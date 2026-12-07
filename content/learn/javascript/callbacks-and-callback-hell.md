@@ -41,6 +41,8 @@ The function you pass is called by someone else, at some later time. That's fine
 
 ## Node's error-first convention
 
+![Flowchart: fs.readFile calls its callback with an error as the first argument; if err is set, the callback handles or passes it on and returns; otherwise it uses the data in the second argument](/diagrams/javascript/callbacks-and-callback-hell.svg)
+
 Node's callback APIs pass an error (or `null`) as the first argument and results after:
 
 ```js

@@ -1,0 +1,18 @@
+%% @eyebrow: JavaScript · this
+%% @title: How a call decides this
+%% @focal: M
+%% @node: N | kind: decision | name: called with new?
+%% @node: B | kind: decision | name: call, apply or bind?
+%% @node: M | kind: decision | name: called as obj.method()?
+%% @node: R1 | kind: outcome | name: the new object
+%% @node: R2 | kind: outcome | name: the object passed in
+%% @node: R3 | kind: outcome | name: obj
+%% @node: R4 | kind: outcome | name: undefined | sub: strict mode and modules
+%% @note: Arrow functions don't take part: they use the this of the code around them.
+flowchart TD
+  N{n} -->|yes| R1[a]
+  N -->|no| B{b}
+  B -->|yes| R2[c]
+  B -->|no| M{m}
+  M -->|yes| R3[d]
+  M -->|no| R4[e]

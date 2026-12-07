@@ -26,6 +26,8 @@ A liveness probe answers "is this process stuck, should it be restarted?". Resta
 
 Hexagonal, clean and onion are three drawings of one rule: **business logic in the centre, technology at the edges, dependencies pointing in.** The core then tests without a database, and an adapter can be replaced without touching the rules. In Go, this falls straight out of consumer-side interfaces ([design principles](/learn/go/design-principles)).
 
+![Diagram: inbound adapters for HTTP, gRPC and a queue consumer call the core through its ports, and outbound adapters for Postgres and a payment API implement interfaces the core defines, so every dependency points in toward the business logic](/diagrams/go/backend-architecture.svg)
+
 ```text
 shop/
 ├── cmd/api/main.go     wiring: build adapters, inject them, start the server

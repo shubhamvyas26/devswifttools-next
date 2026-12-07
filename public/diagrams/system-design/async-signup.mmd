@@ -1,3 +1,10 @@
+%% @eyebrow: System design · Async work
+%% @title: Answer the user first, do the slow work later
+%% @direction: LR
+%% @col: U=0, API=1, DB=2, Q=2, W1=3, W2=3, W3=3, DLQ=4
+%% @focal: Q
+%% @hot: API>U
+%% @note: The request only writes the user and publishes one event; workers handle email, analytics and CRM at their own pace.
 flowchart LR
     U[User] -->|sign up| API[API]
     API --> DB[(Users DB)]

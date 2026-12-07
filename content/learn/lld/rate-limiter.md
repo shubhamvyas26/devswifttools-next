@@ -46,11 +46,7 @@ Sharing counts across servers, persistence across restarts, and removing clients
 
 ## Class diagram
 
-```text
-RateLimiter ──holds many──▶ Limiter (interface: allow(now_ms))
-   │ make_limiter()                ▲                 ▲
-   └── a factory function     TokenBucket       FixedWindow
-```
+![Class diagram: RateLimiter holds one Limiter per key, created by make_limiter; Limiter is an interface with allow(now_ms), implemented by TokenBucket and FixedWindow](/diagrams/lld/rate-limiter.svg)
 
 `RateLimiter` doesn't know which algorithm it uses. It's given a function that makes a new `Limiter`, and calls it the first time it sees a client. That's the [strategy pattern](/learn/lld/strategy-pattern) for the algorithm, plus a small [factory](/learn/lld/factory-method-pattern) for creating one per client.
 

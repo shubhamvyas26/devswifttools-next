@@ -1,3 +1,8 @@
+%% @eyebrow: Go · Scheduler
+%% @title: A blocking syscall doesn't block the processor
+%% @focal: P
+%% @hot: 2, 3
+%% @note: The processor leaves the blocked thread behind and keeps running other goroutines on another one.
 sequenceDiagram
     participant G as Goroutine
     participant P as Processor

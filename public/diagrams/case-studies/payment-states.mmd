@@ -1,3 +1,8 @@
+%% @eyebrow: System design · Payments
+%% @title: The life of a payment
+%% @focal: Captured
+%% @hot: Created>Authorized, Authorized>Captured, Captured>Settled
+%% @note: The orange path is the happy path; every other state ends the payment or reverses it.
 stateDiagram-v2
     [*] --> Created
     Created --> Rejected: fraud check fails

@@ -1,0 +1,15 @@
+%% @eyebrow: Resilience · Circuit breakers
+%% @title: How one slow dependency takes down checkout
+%% @focal: P
+%% @hot: 4
+sequenceDiagram
+    participant U as Users
+    participant C as Checkout (200 threads)
+    participant P as Payments (slow)
+    U->>C: 100 requests a second
+    C->>P: charge, waits 30 s for the timeout
+    Note over C: After 2 s, all 200 threads wait on payments
+    U->>C: browse, cart, login
+    C-->>U: rejected: no threads left
+    Note over C,P: Payments is slow, but now checkout is down too
+    Note over C: With a breaker: after 20 slow or failed calls, fail fast and offer "pay later", threads stay free

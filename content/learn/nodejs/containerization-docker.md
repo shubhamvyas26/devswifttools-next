@@ -75,6 +75,8 @@ Distroless images (`gcr.io/distroless/nodejs`) go further, with no shell or pack
 
 ## PID 1 and SIGTERM
 
+![Sequence diagram: docker stop sends SIGTERM to PID 1; with node or tini as PID 1 and a handler, Node stops accepting connections, finishes in-flight requests and exits; if it is still running after 10 seconds, Docker sends SIGKILL](/diagrams/nodejs/containerization-docker.svg)
+
 When an orchestrator stops a container, it sends `SIGTERM`, waits a grace period (10 seconds in Docker, 30 in Kubernetes by default), then `SIGKILL`s it. Two things commonly go wrong:
 
 - **The shell form** (`CMD node server.js`) or `CMD ["npm", "start"]` puts a shell or npm in front of Node, and the signal may never reach your process.

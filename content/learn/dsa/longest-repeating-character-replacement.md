@@ -295,6 +295,8 @@ class Main {
 }
 ```
 
+![Flowchart: with k = 1 over AABABBA, the window AABA needs one change and sets the best to 4; adding B makes AABAB need two changes, so the window slides instead of growing, and it slides again for ABABB and BABBA, so the answer stays 4](/diagrams/dsa/longest-repeating-character-replacement.svg)
+
 ### Walkthrough on the example
 
 `s = "AABABBA"`, `k = 1`:

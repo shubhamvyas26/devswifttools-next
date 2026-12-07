@@ -1,3 +1,8 @@
+%% @eyebrow: Distributed systems · Sagas
+%% @title: Surviving an orchestrator crash
+%% @focal: O
+%% @hot: 5, 6
+%% @note: The saga store says where it stopped, and the idempotency key makes repeating the step safe.
 sequenceDiagram
     participant O as Orchestrator
     participant DB as Saga store

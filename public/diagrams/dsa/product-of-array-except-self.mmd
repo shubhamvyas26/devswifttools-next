@@ -1,0 +1,11 @@
+%% @eyebrow: DSA · Prefix products
+%% @title: Left products, then a running product from the right
+%% @focal: A
+%% @hot: P>A
+%% @node: N | name: nums | sub: 2 · 3 · 4 · 5
+%% @node: P | name: answer after the first walk | sub: 1 · 2 · 6 · 24
+%% @node: A | kind: outcome | name: answer | sub: 60 · 40 · 30 · 24
+%% @note: answer[i] = product to the left × product to the right, built in two passes with no division and one extra number.
+flowchart TD
+  N[n] -->|left to right: product of everything before i| P[p]
+  P -->|right to left: × suffix 1, 5, 20, 60| A[a]

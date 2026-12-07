@@ -1,3 +1,7 @@
+%% @eyebrow: Go · Concurrency patterns
+%% @title: A worker pool: few goroutines, many jobs
+%% @focal: R
+%% @note: A fixed number of workers pull from one jobs channel, which caps concurrency no matter how many jobs arrive.
 flowchart LR
     subgraph "Job Queue"
         J1[Job 1]

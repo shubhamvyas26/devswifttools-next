@@ -1,0 +1,12 @@
+%% @eyebrow: DSA · Graphs
+%% @title: Dijkstra finishes the closest node first
+%% @focal: n3
+%% @hot: n1>n2, n2>n3
+%% @node: n1 | name: node 1 | sub: start, dist 0
+%% @node: n2 | name: node 2 | sub: dist 1
+%% @node: n3 | name: node 3 | sub: dist 3: the answer
+%% @note: The heap pops (3, node 3) before (4, node 3), so the slower direct link arrives finished and is skipped.
+flowchart LR
+  n1[a] -->|1| n2[b]
+  n2 -->|2| n3[c]
+  n1 -.->|4: stale, skipped| n3

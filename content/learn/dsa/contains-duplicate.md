@@ -506,6 +506,8 @@ class Main {
 }
 ```
 
+![Flowchart: reading 5, 3 and 8 adds each to the set seen; the second 3 is already in the set, so the answer is True and the last number, 1, is never read](/diagrams/dsa/contains-duplicate.svg)
+
 ### Walkthrough on the example
 
 We start with `nums = [5, 3, 8, 3, 1]` and an empty `seen`.

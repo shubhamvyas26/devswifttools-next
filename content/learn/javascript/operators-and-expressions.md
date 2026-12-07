@@ -78,6 +78,8 @@ Sorting has the same trap: `[10, 9, 1].sort()` sorts as strings, giving `[1, 10,
 
 ## Logical operators short-circuit
 
+![Diagram: for count = 0, count || 10 gives 10 because 0 is falsy, while count ?? 10 gives 0 because ?? only replaces null and undefined](/diagrams/javascript/operators-and-expressions.svg)
+
 `&&` and `||` return one of their operands, not necessarily a boolean, and stop as soon as the answer is known:
 
 ```js

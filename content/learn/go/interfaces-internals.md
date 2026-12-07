@@ -30,6 +30,8 @@ Every interface value is two machine words, 16 bytes on a 64-bit system. For `va
 | Empty interface, `any` (runtime name `eface`) | Pointer to the concrete type's descriptor | Pointer to the data |
 | Interface with methods (`iface`) | Pointer to an **itab** | Pointer to the data |
 
+![Diagram: var w io.Writer = os.Stdout is two words: the first points at an itab recording *os.File as an io.Writer with the address of (*File).Write; the second points at the *os.File value](/diagrams/go/interfaces-internals.svg)
+
 An **itab** is a small table built once for each (interface type, concrete type) pair and cached. It records both types and holds the addresses of the concrete type's methods, in the order the interface declares them.
 
 The *dynamic type* and *dynamic value* are what the interface holds right now. The *static type* is the interface type written in the source.

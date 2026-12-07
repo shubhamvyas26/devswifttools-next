@@ -603,6 +603,8 @@ class Main {
 }
 ```
 
+![Diagram: the tree 4 with children 2 and 7, where 2 has 1 and 3 and 7 has 6 and 9, becomes its mirror: 4 with children 7 and 2, where 7 has 9 and 6 and 2 has 3 and 1](/diagrams/dsa/invert-binary-tree.svg)
+
 ### Walkthrough on the example
 
 `[4, 2, 7, 1, 3, 6, 9]`:

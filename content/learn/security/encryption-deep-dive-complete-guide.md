@@ -639,6 +639,8 @@ TLS 1.3 Improvements over TLS 1.2:
 
 ---
 
+![Flowchart: hybrid encryption generates a random AES key, encrypts the large message with it, and encrypts only the small AES key with the recipient's RSA public key; the recipient unwraps the AES key with their private key and decrypts the message](/diagrams/security/hybrid-encryption.svg)
+
 ## Chapter 5: Hashing (One-Way Functions)
 
 ### Hash Function Properties

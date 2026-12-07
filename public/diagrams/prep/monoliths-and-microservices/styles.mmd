@@ -1,3 +1,6 @@
+%% @eyebrow: System design · Architecture styles
+%% @title: Monolith, modular monolith, microservices
+%% @note: The middle option keeps one deploy but draws clear module lines, which is where most teams should start.
 flowchart LR
     subgraph MONO[Monolith]
     M1[One app: users, orders, payments mixed together] --> MDB[(One DB)]

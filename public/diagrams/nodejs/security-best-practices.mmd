@@ -1,0 +1,14 @@
+%% @eyebrow: Node.js · Security
+%% @title: SSRF: your server fetches what the attacker asks
+%% @focal: CHK
+%% @node: U | kind: external | tag: ATTACKER | name: url = http://169.254.169.254/…
+%% @node: CHK | kind: decision | name: resolved IP private or link-local?
+%% @node: X | kind: outcome | name: refuse
+%% @node: F | name: fetch | sub: public hosts only, or an allowlist
+%% @node: MD | kind: external | tag: METADATA | name: cloud metadata | sub: credentials, if unchecked
+%% @note: Check the resolved address, not the URL text, and turn redirects off, or a public host can bounce you inside.
+flowchart LR
+  U[u] --> CHK{c}
+  CHK -->|yes| X[x]
+  CHK -->|no| F[f]
+  U -.->|without the check| MD[m]

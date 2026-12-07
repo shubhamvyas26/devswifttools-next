@@ -1,0 +1,16 @@
+%% @eyebrow: Node.js · OAuth
+%% @title: Sign in with a provider: code flow with PKCE
+%% @focal: APP
+%% @hot: 4, 5
+%% @note: Check state against the value you stored, and validate the ID token's signature, issuer, audience and expiry before trusting it.
+sequenceDiagram
+  participant B as Browser
+  participant APP as Your app
+  participant P as Provider
+  APP->>B: redirect to /authorize: client_id, scope, state, code_challenge
+  B->>P: user signs in and consents
+  P-->>B: redirect to redirect_uri with code and state
+  B->>APP: code + state: does state match?
+  APP->>P: POST /token: code + code_verifier
+  P-->>APP: ID token + access token
+  APP-->>B: validated: session cookie set

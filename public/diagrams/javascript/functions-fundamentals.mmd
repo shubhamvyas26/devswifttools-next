@@ -1,0 +1,12 @@
+%% @eyebrow: JavaScript · Functions
+%% @title: Pure: same input, same output, nothing else touched
+%% @focal: PU
+%% @node: IN | name: items
+%% @node: PU | name: total(items) | sub: reads only its arguments
+%% @node: OUT | kind: outcome | name: a number
+%% @node: IM | name: totalWithTax(items) | sub: reads global taxRate, logs, sorts items in place
+%% @node: SE | kind: outcome | name: side effects | sub: result changes when the global does
+%% @note: Pure functions need no setup to test and are safe to cache, retry or run in parallel.
+flowchart LR
+  IN[i] --> PU[p] --> OUT[o]
+  IN --> IM[m] -.-> SE[s]

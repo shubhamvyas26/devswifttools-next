@@ -21,6 +21,8 @@ Any database answers the first quickly. The second needs data from orders, custo
 
 That's the real difference between SQL and NoSQL databases: not speed, not scale on their own, but which questions you can ask, and how much you must know about them before you store the data.
 
+![Flowchart: the question "show me order 42" is fast in a relational, key-value or wide-column store; the question about Pune customers who spent over 10,000 rupees in March is one SQL join in a relational database, needs reading everything in a key-value store, and works in a wide-column store only if a table was designed for it in advance](/diagrams/system-design/same-orders.svg)
+
 ## The two kinds
 
 [SQL (relational) databases](/learn/system-design/sql-databases) store data in tables with a predefined schema and relationships between them. [NoSQL (non-relational) databases](/learn/system-design/nosql-databases) are a family of other models, usually with flexible schemas, many of them designed from the start to spread across machines.

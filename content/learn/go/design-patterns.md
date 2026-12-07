@@ -90,6 +90,8 @@ client := &http.Client{Transport: loggingTransport{next: http.DefaultTransport}}
 
 The code using `client` doesn't know or care. That's the decorator's whole point, and in Go it's an ordinary struct.
 
+![Flowchart: the caller reads from a bufio.Reader, which wraps a gzip.Reader, which wraps an os.File; each one is an io.Reader that calls Read on the one inside it, adding buffering and decompression along the way](/diagrams/go/design-patterns.svg)
+
 ## Behaviour as a value
 
 | Pattern | Go form |

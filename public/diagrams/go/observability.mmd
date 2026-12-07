@@ -1,0 +1,12 @@
+%% @eyebrow: Go · Observability
+%% @title: Three signals from one request
+%% @focal: TR
+%% @node: LG | kind: store | tag: LOKI | name: logs | sub: what exactly happened
+%% @node: MT | kind: store | tag: PROMETHEUS | name: metrics | sub: how much, how fast, over time
+%% @node: TR | kind: store | tag: TEMPO | name: traces | sub: where the time went
+%% @note: Metrics tell you that something is wrong; the trace ID lets you jump from a log line to the trace that explains why.
+flowchart LR
+  R[request] --> LG[l]
+  R --> MT[m]
+  R --> TR[t]
+  LG -.->|trace ID in every line| TR

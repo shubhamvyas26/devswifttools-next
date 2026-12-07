@@ -1,0 +1,357 @@
+## bloom-filters/bits.mmd
+eyebrow: Distributed systems · Bloom filters
+title: A Bloom filter can say "no" for sure, "yes" only maybe
+focal: B
+note: Dave's three bits were all set by other keys, which is a false positive. A zero bit is always a definite no.
+
+## bloom-filters/lookup.mmd
+eyebrow: Distributed systems · Bloom filters
+title: Skipping files that can't hold the key
+hot: Q>F, F>N
+note: Most files are ruled out in memory, so a read touches the disk only for files that might hold the key.
+
+## cap-theorem/cap-proof.mmd
+eyebrow: Distributed systems · CAP theorem
+title: Why a partition forces a choice
+focal: S2
+hot: 3
+note: Server 2 never saw the write. It can answer with old data or refuse; it cannot do both.
+
+## cap-theorem/partition-choice.mmd
+eyebrow: Distributed systems · CAP theorem
+title: What the cut-off side does
+note: CP turns a partition into errors; AP turns it into divergent copies that must be merged later.
+
+## conflict-resolution/choose.mmd
+eyebrow: Distributed systems · Conflict resolution
+title: Picking a conflict strategy
+note: The cheapest conflict is the one that never happens: a single owner per record avoids most of them.
+
+## conflict-resolution/siblings.mmd
+eyebrow: Distributed systems · Conflict resolution
+title: Concurrent writes become siblings
+focal: S
+hot: 8, 9
+note: Version vectors show that neither write saw the other, so the store keeps both and the next writer merges them.
+
+## consensus/paxos.mmd
+eyebrow: Distributed systems · Consensus
+title: Paxos: promise first, then accept
+focal: P
+hot: 4
+note: Because Acceptor 2 already accepted "X", the proposer must carry "X" forward. That is how Paxos never changes a chosen value.
+
+## consensus/majority-split.mmd
+eyebrow: Distributed systems · Consensus
+title: Only the side with a majority can elect a leader
+note: Five nodes need three votes. The two-node side cannot reach them, so it stops taking writes.
+
+## consensus/raft-replication.mmd
+eyebrow: Distributed systems · Consensus
+title: Raft commits once a majority has the entry
+focal: L
+hot: 5, 7
+note: The leader replies as soon as a majority stored entry 8; slow followers catch up on the next heartbeat.
+
+## consensus/raft-states.mmd
+eyebrow: Distributed systems · Consensus
+title: The three roles of a Raft node
+direction: LR
+col: __start=0, Follower=1, Candidate=2, Leader=3
+focal: Leader
+hot: Follower>Candidate, Candidate>Leader
+note: Random election timeouts make split votes rare, and any higher term sends a node back to follower.
+
+## consistency-models/quorum.mmd
+eyebrow: Distributed systems · Consistency
+title: Quorums overlap, so reads see the latest write
+focal: N3
+note: With W + R greater than N (3 + 3 > 5), every read set shares at least one replica with every write set.
+
+## consistency-models/read-your-writes.mmd
+eyebrow: Distributed systems · Consistency
+title: Read your own writes with a log position
+focal: API
+hot: 8
+note: The session remembers where its last write landed; a replica that hasn't reached that point is skipped.
+
+## consistency-models/stale-read.mmd
+eyebrow: Distributed systems · Consistency
+title: A stale read from a lagging replica
+focal: R2
+hot: 7
+note: Reads spread across replicas can go back in time. Fix it by pinning a session to one replica or reading from the primary.
+
+## cqrs/cqrs-flow.mmd
+eyebrow: Distributed systems · CQRS
+title: One write model, many read models
+direction: LR
+col: UI=0, CH=1, QH=1, WM=2, BUS=3, P1=4, P2=4, P3=4, R1=5, R2=5, R3=5
+focal: BUS
+zone: Projections: P1, P2, P3
+note: Each projection builds the shape one screen needs; adding a view means adding a projection, not changing the write side.
+
+## crdts/gcounter.mmd
+eyebrow: Distributed systems · CRDTs
+title: A grow-only counter merges by taking maximums
+focal: M
+note: Each replica counts only its own increments, so taking the per-replica maximum never loses or double-counts one.
+
+## crdts/orset.mmd
+eyebrow: Distributed systems · CRDTs
+title: An observed-remove set: add wins
+hot: 2
+note: A remove only deletes the tags it has seen. A concurrent add brings a new tag, so the item survives.
+
+## database-interview/saga.mmd
+eyebrow: Distributed systems · Sagas
+title: A saga undoes what already succeeded
+hot: C>RB, RB>RA, RA>X
+note: Each step commits locally; when shipping fails, compensations run in reverse order.
+
+## database-interview/two-phase-commit.mmd
+eyebrow: Distributed systems · Two-phase commit
+title: Two-phase commit across two shards
+focal: C
+hot: 5, 6
+note: After both shards vote ready, only the coordinator's decision can release their locks.
+
+## distributed-deep-dive/should-you-distribute.mmd
+eyebrow: Distributed systems · When to distribute
+title: Do you need a distributed system yet?
+note: Each step down the tree adds moving parts. Stop at the first answer that carries your growth.
+
+## distributed-systems-intro/regional-architecture.mmd
+eyebrow: Distributed systems · Introduction
+title: One region of a typical distributed app
+focal: GW
+zone: Services: US, PS, OS, PAY
+note: Every arrow is a network call that can be slow, fail, or succeed without the caller knowing.
+
+## distributed-systems-intro/timeout-ambiguity.mmd
+eyebrow: Distributed systems · Introduction
+title: A timeout doesn't tell you what happened
+hot: 2
+note: Because the client can't tell the four cases apart, retries must be safe to repeat.
+
+## distributed-locks/fencing.mmd
+eyebrow: Distributed systems · Distributed locks
+title: Fencing tokens stop a paused lock holder
+focal: S
+hot: 8
+note: The storage rejects any token older than the newest it has seen, so a lock holder that wakes up late can do no harm.
+
+## distributed-transactions/outbox.mmd
+eyebrow: Distributed systems · Transactions
+title: The outbox: save and publish without losing either
+focal: R
+hot: 1
+note: The order and its event commit together; the relay may publish twice, so the consumer skips duplicates.
+
+## event-sourcing/command-flow.mmd
+eyebrow: Distributed systems · Event sourcing
+title: Handling a command against an event stream
+focal: ES
+hot: 5
+note: The expected version is an optimistic lock: if someone else appended first, the command reloads and checks again.
+
+## failure-detection/false-positive.mmd
+eyebrow: Distributed systems · Failure detection
+title: A pause looks exactly like a crash
+focal: M
+hot: 3
+note: The monitor can't tell slow from dead, so work it reassigns must be fenced against the "dead" node coming back.
+
+## failure-detection/probes.mmd
+eyebrow: Distributed systems · Failure detection
+title: Liveness or readiness?
+note: Liveness restarts, readiness only takes the instance out of rotation. Mixing them up turns a blip into an outage.
+
+## gossip/spread.mmd
+eyebrow: Distributed systems · Gossip
+title: Gossip reaches everyone in a few rounds
+note: Each node tells a few random peers per round, so the number who know grows exponentially.
+
+## gossip/swim.mmd
+eyebrow: Distributed systems · Gossip
+title: SWIM asks others before declaring a node dead
+focal: A
+hot: 2, 3
+note: Indirect pings rule out a bad link between A and B; suspicion gives B time to refute before it is declared dead.
+
+## interview-preparation/04-circuit-breaker.mmd
+eyebrow: Distributed systems · Circuit breakers
+title: Closed, open, half-open
+direction: LR
+col: __start=0, Closed=1, Open=2, HalfOpen=3
+focal: Open
+hot: Closed>Open
+note: While open, calls fail at once instead of piling up on a dependency that is already struggling.
+
+## message-queues/checkout-async.mmd
+eyebrow: Distributed systems · Message queues
+title: Wait only for what the customer needs
+focal: Q
+hot: 5
+note: Payment must finish before confirming; email and shipping can happen later, so they go through the queue.
+
+## multi-region/patterns.mmd
+eyebrow: Distributed systems · Multi-region
+title: Four ways to survive losing a region
+note: Each step down costs more and recovers faster; active-active also forces a decision about where writes go.
+
+## message-queues/delivery.mmd
+eyebrow: Distributed systems · Message queues
+title: At-least-once delivery, step by step
+hot: R>H, H>W, W>A
+note: A message is never lost while unacked, so consumers must be safe to run twice; poison messages end up in the DLQ.
+
+## multi-region/failover.mmd
+eyebrow: Distributed systems · Multi-region
+title: Failing over to another region
+focal: B
+hot: 3, 4
+note: Fence the old primary before promoting the new one, or both may accept writes.
+
+## network-fundamentals/tcp-tls-setup.mmd
+eyebrow: Distributed systems · Networking
+title: Two round trips before the first byte of the answer
+hot: 7
+note: TCP then TLS 1.3 each cost a round trip, which is why connections are pooled and reused.
+
+## network-fundamentals/dns-resolution.mmd
+eyebrow: Distributed systems · Networking
+title: Resolving a name, one level at a time
+focal: R
+hot: 7
+note: A short TTL makes changes spread fast but sends more lookups up the chain.
+
+## network-fundamentals/request-path.mmd
+eyebrow: Distributed systems · Networking
+title: One request, many hops, each with its own limits
+focal: GW
+note: Deadlines shrink as the request goes deeper, so an inner call never outlives the caller waiting for it.
+
+## partitioning/rebalance.mmd
+eyebrow: Distributed systems · Partitioning
+title: Rebalancing by moving whole partitions
+focal: D
+note: Fixing the partition count up front means a new node only changes the partition map, never which partition a key is in.
+
+## replication/failover.mmd
+eyebrow: Distributed systems · Replication
+title: Leader failover
+focal: F
+note: Fencing is the step that prevents two leaders: the old one must be unable to write before clients move.
+
+## replication/multi-leader-conflict.mmd
+eyebrow: Distributed systems · Replication
+title: Two leaders accept conflicting writes
+hot: 5, 6
+note: Each region answered quickly and locally; the price is a conflict that only shows up when they sync.
+
+## message-queues/queue-vs-topic.mmd
+eyebrow: Distributed systems · Message queues
+title: Queue shares work, topic copies it
+note: Add workers to a queue to go faster; add subscribers to a topic to do more things with each event.
+
+## performance/investigate.mmd
+eyebrow: Distributed systems · Performance
+title: Following a slow p99 to its cause
+note: A trace says where the time went; only then pick the tool for that kind of wait.
+
+## network-fundamentals/partition.mmd
+eyebrow: Distributed systems · Networking
+title: A network partition splits the cluster
+note: Both sides are healthy, they just can't reach each other. Only the majority side should keep accepting writes.
+
+## saga/orchestrator-crash.mmd
+eyebrow: Distributed systems · Sagas
+title: Surviving an orchestrator crash
+focal: O
+hot: 5, 6
+note: The saga store says where it stopped, and the idempotency key makes repeating the step safe.
+
+## replication/sync-async.mmd
+eyebrow: Distributed systems · Replication
+title: Synchronous and asynchronous followers
+focal: F1
+hot: 3, 4
+note: The commit waits for one follower only, a middle ground between safety and speed.
+
+## scaling/autoscale.mmd
+eyebrow: Distributed systems · Scaling
+title: The autoscaling loop
+direction: LR
+col: M=0, C=1, O=2, D=2, WU=3, I=3, W=3
+focal: C
+note: Scale out fast and in slowly, and remember new instances need minutes before they help.
+
+## scaling/stateless.mmd
+eyebrow: Distributed systems · Scaling
+title: Stateless app servers, state kept elsewhere
+focal: LB
+note: Because no instance holds anything special, any one can serve any request and any one can be removed.
+
+## partitioning/routing.mmd
+eyebrow: Distributed systems · Partitioning
+title: Three ways to find the node that owns a key
+focal: M
+note: All three read the same partition map; they differ only in who keeps a copy of it.
+
+## serialization/formats-by-boundary.mmd
+eyebrow: Distributed systems · Serialization
+title: A different format for each boundary
+focal: GW
+note: JSON where humans and browsers look, Protobuf between services, Avro with a registry on streams, Parquet for analytics.
+
+## replication/read-repair.mmd
+eyebrow: Distributed systems · Replication
+title: Read repair fixes stale replicas on the way
+hot: 5
+note: Reads heal the replicas they touch; anti-entropy fixes the rest in the background.
+
+## serialization/schema-registry.mmd
+eyebrow: Distributed systems · Serialization
+title: Messages carry a schema ID, not the schema
+focal: SR
+hot: 2
+note: The registry rejects incompatible schemas before any producer can write them.
+
+## scaling/database-ladder.mmd
+eyebrow: Distributed systems · Scaling
+title: The database scaling ladder
+note: Climb one rung at a time; sharding is the last step, not the first.
+
+## stream-processing/watermark.mmd
+eyebrow: Distributed systems · Stream processing
+title: Watermarks decide when a window is done
+focal: O
+hot: 5
+note: The watermark trades completeness for latency: wait longer and fewer events are late, but results come later.
+
+## stream-processing/fraud-pipeline.mmd
+eyebrow: Distributed systems · Stream processing
+title: A streaming fraud check
+focal: W
+note: Keying by card sends every event for one card to the same worker, so its window state stays local.
+
+## system-design-part6/17-choreography-saga.mmd
+eyebrow: Distributed systems · Sagas
+title: Choreography: services react to each other's events
+hot: 6, 7
+note: No one is in charge; each service knows which event to emit and which to undo. Easy to start, hard to follow later.
+
+## system-design-part6/18-orchestration-saga.mmd
+eyebrow: Distributed systems · Sagas
+title: Orchestration: one coordinator runs the steps
+focal: Orchestrator
+hot: 6, 7
+note: The orchestrator knows the whole flow, so compensations are explicit and easy to trace.
+
+## system-design-part6/19-saga-state-machine.mmd
+eyebrow: Distributed systems · Sagas
+title: The saga as a state machine
+focal: OrderCompleted
+hot: OrderCreated>InventoryReserved, InventoryReserved>PaymentProcessed, PaymentProcessed>ShippingScheduled, ShippingScheduled>OrderCompleted
+note: The orange path is the happy path; every failure walks back through compensations to Order cancelled.

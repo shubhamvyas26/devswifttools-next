@@ -384,6 +384,8 @@ class Main {
 }
 ```
 
+![Tree: backtracking over 1, 2 and 3 records a subset at every call: the empty set, then 1, 1 2, 1 2 3, 1 3, then 2, 2 3, then 3, eight subsets in all, each produced once](/diagrams/dsa/subsets.svg)
+
 ### Walkthrough on the example
 
 `nums = [1, 2, 3]`. Each line is one call to `search`, indented by depth; the recorded subset is `path` on arrival:

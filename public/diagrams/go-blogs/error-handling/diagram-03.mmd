@@ -1,3 +1,6 @@
+%% @eyebrow: Go · Errors
+%% @title: What each layer does with an error
+%% @note: Low levels return detail, middle levels wrap with context, and only the top level logs and decides what users see.
 flowchart TD
     Q1{What level?} -->|Low level| LP[Return detailed error]
     Q1 -->|Mid level| MP[Wrap with context]

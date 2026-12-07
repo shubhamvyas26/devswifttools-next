@@ -1,0 +1,14 @@
+%% @eyebrow: LLD · OOP
+%% @title: Four ideas, one goal: change one place
+%% @focal: EN
+%% @node: EN | name: Encapsulation | sub: rules live with the data they protect
+%% @node: AB | name: Abstraction | sub: callers see what, not how
+%% @node: CO | name: Composition | sub: build from parts, not deep inheritance
+%% @node: PO | name: Polymorphism | sub: one call, many behaviours
+%% @node: G | kind: outcome | name: a change touches one class
+%% @note: Each idea limits how far a change can spread.
+flowchart LR
+  EN[a] --> G[g]
+  AB[b] --> G
+  CO[c] --> G
+  PO[d] --> G

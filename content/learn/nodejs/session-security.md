@@ -44,6 +44,8 @@ If the session ID stays the same before and after login, an attacker who planted
 
 ## CSRF
 
+![Sequence diagram: a logged-in user visits an evil site whose hidden form posts to the bank's transfer endpoint; the browser would attach the bank session cookie, but with SameSite=Lax or a CSRF token check the request is rejected](/diagrams/nodejs/session-security.svg)
+
 Cookies are sent automatically, which is what **cross-site request forgery** abuses: a page on another site submits a form to `https://bank.example/transfer`, and the browser attaches the victim's session cookie.
 
 Defences, in layers:

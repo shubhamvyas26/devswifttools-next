@@ -45,13 +45,7 @@ Sharing the cache across servers (that's a distributed cache like Redis), and lo
 
 ## Class diagram
 
-```text
-Cache ──has──▶ EvictionPolicy (on_put, on_get, on_remove, victim)
-  │                    ▲               ▲
-  │                   Lru             Fifo
-  ├──has──▶ Clock (now)
-  └──holds many──▶ Entry (value, expires_at)
-```
+![Class diagram: the Cache holds many Entries with a value and expiry, has a Clock, and delegates eviction to an EvictionPolicy interface with on_put, on_get, on_remove and victim, implemented by Lru and Fifo](/diagrams/lld/lru-cache-design.svg)
 
 The policy only tracks **key order**. The cache owns the values. That split is what lets LRU and FIFO differ in one place: LRU moves a key to the back on every `get`, FIFO ignores `get`.
 

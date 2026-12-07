@@ -1,3 +1,9 @@
+%% @eyebrow: System design · CQRS
+%% @title: Commands write one model, queries read another
+%% @focal: PR
+%% @zone: Write side: CH, W
+%% @zone: Read side: QH, R
+%% @note: The projector keeps the read model up to date, so queries never compete with the rules that guard writes.
 flowchart LR
     U["Client"] -->|"command: place order"| CH["Command handler: checks rules"]
     CH -->|"writes"| W[("Write model: normalized, or an event store")]

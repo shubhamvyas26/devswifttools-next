@@ -1,3 +1,8 @@
+%% @eyebrow: System design · Single sign-on
+%% @title: Sign in once, open every app
+%% @focal: I
+%% @hot: 9, 10
+%% @note: The second app still redirects, but the identity provider already has a session, so it answers without asking again.
 sequenceDiagram
     participant U as User
     participant W as Wiki (app 1)

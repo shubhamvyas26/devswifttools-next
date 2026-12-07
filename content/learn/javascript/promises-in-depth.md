@@ -34,6 +34,8 @@ A promise is an object representing a result that isn't ready yet. Chaining, err
 
 ## States
 
+![State diagram: a promise starts pending and settles exactly once, either fulfilled with a value or rejected with a reason; once settled it never changes](/diagrams/javascript/promises-in-depth.svg)
+
 A promise is **pending**, then **settles** once, permanently: either **fulfilled** with a value or **rejected** with a reason (an error). Calling `resolve` or `reject` again is ignored.
 
 ```js

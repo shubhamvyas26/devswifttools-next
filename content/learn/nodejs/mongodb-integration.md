@@ -61,6 +61,8 @@ Doing both is common: the database for invariants, the application for friendly 
 
 ## Embed or reference
 
+![Diagram: an order document embeds its line items, which are always read with it and bounded in number, and references the customer by id, because the customer is shared by many orders and changes on its own](/diagrams/nodejs/mongodb-integration.svg)
+
 | Embed (sub-documents) | Reference (store an ID) |
 |---|---|
 | Data read together: an order's line items, an address | Data shared or read independently: products, users |

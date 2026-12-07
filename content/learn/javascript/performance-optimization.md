@@ -47,6 +47,8 @@ For code-level timing, `performance.now()` gives high-resolution timestamps, and
 
 ## Keep the main thread free
 
+![Diagram: a 300 millisecond task blocks the main thread so a click waits until it finishes; splitting the work into chunks that yield with scheduler.yield lets the click run between chunks](/diagrams/javascript/performance-optimization.svg)
+
 The main thread runs your JavaScript, handles input and renders, one at a time ([event loop](/learn/javascript/event-loop-and-call-stack)). Any task over 50 ms is a **long task** and delays the next interaction, which is what INP measures.
 
 - **Break up long work** and yield between chunks with `scheduler.yield()` or `setTimeout`.

@@ -1,0 +1,12 @@
+%% @eyebrow: Go · Interfaces
+%% @title: An interface value is two words
+%% @focal: TAB
+%% @zone: w, 16 bytes: W1, W2
+%% @node: W1 | name: word 1 | sub: tab
+%% @node: W2 | name: word 2 | sub: data
+%% @node: TAB | kind: store | tag: ITAB | name: itab | sub: *os.File as io.Writer · Write → (*File).Write
+%% @node: F | kind: store | tag: VALUE | name: *os.File | sub: os.Stdout
+%% @note: Calling w.Write loads the method address from the itab, built once per (interface, concrete type) pair and cached.
+flowchart LR
+  W1[a] --> TAB[t]
+  W2[b] --> F[f]

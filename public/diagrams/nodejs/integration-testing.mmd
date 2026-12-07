@@ -1,0 +1,10 @@
+%% @eyebrow: Node.js · Integration tests
+%% @title: A real database for every run
+%% @focal: TX
+%% @node: C | name: start postgres:17 container | sub: Testcontainers or compose
+%% @node: M | name: run migrations
+%% @node: TX | name: each test in a transaction | sub: rolled back afterwards
+%% @node: RM | kind: outcome | name: remove the container
+%% @note: Same engine and version as production, so the SQL you test is the SQL you ship.
+flowchart LR
+  C[a] --> M[b] --> TX[c] --> RM[d]

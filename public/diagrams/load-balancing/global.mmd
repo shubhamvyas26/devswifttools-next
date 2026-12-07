@@ -1,3 +1,13 @@
+%% @eyebrow: System design · Load balancing
+%% @title: From a user in Mumbai to a service instance
+%% @focal: L7
+%% @node: U | sub: resolves api.example.com
+%% @node: L4 | name: Layer 4 balancer | sub: spreads TCP connections | tag: LB
+%% @node: L7 | name: Layer 7 proxies | sub: TLS, path and header routing, retries | tag: PROXY
+%% @node: A | name: Orders service | sub: instances | tag: SERVICE
+%% @node: B | name: Search service | sub: instances | tag: SERVICE
+%% @zone: Mumbai region: AP, L4, L7, A, B
+%% @note: DNS picks the region; inside it, layer 4 spreads connections and layer 7 decides which service gets each request.
 flowchart TD
     U[User in Mumbai] --> DNS{GeoDNS or anycast}
     DNS -->|nearest healthy region| AP[Mumbai region load balancer]

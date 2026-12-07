@@ -25,6 +25,8 @@ A food-delivery app had a fallback for its recommendations service: if it failed
 
 A failed hypothesis is a success for the experiment: you found the weakness on your schedule.
 
+![Flowchart: define steady state as a business metric, state a hypothesis, inject the failure in a limited scope and compare against a control; if the metric breaks the abort condition, stop at once; if the hypothesis held, widen the scope; if not, fix the weakness and run the experiment again](/diagrams/chaos/experiment-loop.svg)
+
 ## What to break
 
 | Fault | Finds |

@@ -1,0 +1,15 @@
+%% @eyebrow: Distributed systems · Monitoring
+%% @title: From SLI to an alert worth waking up for
+%% @focal: BR
+%% @hot: BR>PG
+%% @node: PG | kind: outcome
+%% @node: TK | kind: outcome
+%% @node: SH | kind: outcome
+%% @note: Alert on spending the budget too fast, not on CPU; the short window makes the page stop soon after the problem does.
+flowchart LR
+  SLI[SLI: checkouts under 800 ms] --> SLO[SLO: 99.9% over 30 days]
+  SLO --> EB[Error budget: 0.1%, 100,000 bad a month]
+  EB --> BR{Burn rate?}
+  BR -->|over 14.4 for 1 h and 5 min| PG[Page someone]
+  BR -->|over 6 for 6 h and 30 min| TK[Open a ticket]
+  BR -->|budget left| SH[Keep shipping features]

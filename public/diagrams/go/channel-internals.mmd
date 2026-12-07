@@ -1,0 +1,14 @@
+%% @eyebrow: Go · Channels
+%% @title: A channel is a pointer to one locked struct
+%% @focal: H
+%% @node: CH | name: ch | sub: just a pointer
+%% @node: H | kind: store | tag: HEAP | name: hchan | sub: lock · qcount · closed
+%% @node: BUF | name: buf: ring buffer | sub: write at sendx, read at recvx
+%% @node: RQ | kind: queue | tag: FIFO | name: recvq | sub: sudogs of waiting receivers
+%% @node: SQ | kind: queue | tag: FIFO | name: sendq | sub: sudogs of waiting senders
+%% @note: Passing a channel copies the pointer, never the queue; blocked goroutines are served in arrival order.
+flowchart LR
+  CH[c] --> H[h]
+  H --> BUF[b]
+  H --> RQ[r]
+  H --> SQ[s]

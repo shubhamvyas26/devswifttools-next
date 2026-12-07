@@ -1,3 +1,8 @@
+%% @eyebrow: Distributed systems · Stream processing
+%% @title: Watermarks decide when a window is done
+%% @focal: O
+%% @hot: 5
+%% @note: The watermark trades completeness for latency: wait longer and fewer events are late, but results come later.
 sequenceDiagram
     participant S as Source
     participant O as Window operator

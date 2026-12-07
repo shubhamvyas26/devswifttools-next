@@ -295,6 +295,8 @@ class Main {
 }
 ```
 
+![Flowchart: on day 5 the temperature 72 arrives while days 4 (69), 3 (71) and 2 (75) wait on the stack; 69 and 71 are cooler, so they are popped with answers 1 and 2; 75 is warmer, so popping stops and day 5 is pushed](/diagrams/dsa/daily-temperatures.svg)
+
 ### Walkthrough on the example
 
 `temperatures = [73, 74, 75, 71, 69, 72, 76, 73]`. The stack shows days as `index:temp`.

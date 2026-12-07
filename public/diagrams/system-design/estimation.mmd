@@ -1,3 +1,7 @@
+%% @eyebrow: System design · Estimation
+%% @title: From users to servers in five steps
+%% @focal: QPS
+%% @note: There are about 100,000 seconds in a day, which makes the mental maths easy.
 flowchart LR
     U[Daily active users] -->|x actions per user| R[Actions per day]
     R -->|divide by 100,000, x 2 to 5 for peak| QPS[Peak requests per second]

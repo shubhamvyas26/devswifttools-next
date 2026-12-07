@@ -1,0 +1,10 @@
+%% @eyebrow: Node.js · Performance
+%% @title: Measure, profile, fix one thing, measure again
+%% @focal: PR
+%% @node: M | name: measure | sub: p95 latency under realistic load
+%% @node: PR | name: profile | sub: --cpu-prof, flame graph
+%% @node: FX | name: fix the top hotspot | sub: only that
+%% @node: M2 | kind: outcome | name: measure again | sub: keep it only if it helped
+%% @note: Without the second measurement you can't tell an improvement from noise.
+flowchart LR
+  M[a] --> PR[b] --> FX[c] --> M2[d]

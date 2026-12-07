@@ -265,6 +265,8 @@ class Main {
 }
 ```
 
+![Flowchart: searching for 9 in -1, 0, 3, 5, 9, 12, the first look is at position 2, which holds 3, so the left half is dropped; the second look is at position 4, which holds 9, so the answer is 4](/diagrams/dsa/binary-search.svg)
+
 ### Walkthrough on the example
 
 `nums = [-1, 0, 3, 5, 9, 12]`, `target = 9`:

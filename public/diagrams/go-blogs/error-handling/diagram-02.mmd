@@ -1,3 +1,8 @@
+%% @eyebrow: Go · Errors
+%% @title: Wrapped errors keep the original inside
+%% @focal: E1
+%% @hot: E4>E1
+%% @note: Each layer adds context with %w, and errors.Is can still find os.ErrNotExist at the bottom of the chain.
 flowchart TB
     subgraph "Error Wrapping Chain"
         E1[os.ErrNotExist] -->|wrapped by| E2[reading config file]

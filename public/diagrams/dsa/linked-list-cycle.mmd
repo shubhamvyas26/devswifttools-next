@@ -1,0 +1,9 @@
+%% @eyebrow: DSA · Linked lists
+%% @title: Fast catches slow inside the cycle
+%% @focal: m4
+%% @hot: m4>n2
+%% @node: m4 | sub: both meet here, step 3
+%% @note: Slow moves one node, fast moves two; inside a cycle fast gains one node a step, so it must land on slow.
+flowchart LR
+  n3((3)) --> n2((2)) --> n0((0)) --> m4[−4]
+  m4 -->|next points back| n2

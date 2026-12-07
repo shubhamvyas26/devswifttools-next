@@ -33,6 +33,8 @@ In most languages `this` means "the object this method belongs to". In JavaScrip
 
 ## The rules, in order of precedence
 
+![Flowchart: to find this, ask in order: was the function called with new, then this is the new object; was it called with call, apply or bind, then this is the given object; was it called as obj.method(), then this is obj; otherwise this is undefined in strict mode; arrow functions skip all of this and use the surrounding this](/diagrams/javascript/the-this-keyword.svg)
+
 | Call | `this` is |
 |---|---|
 | `new Fn()` | The newly created object |

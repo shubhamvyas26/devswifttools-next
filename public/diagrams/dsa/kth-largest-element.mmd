@@ -1,0 +1,15 @@
+%% @eyebrow: DSA · Heaps
+%% @title: A min-heap of size k keeps the k largest
+%% @focal: H5
+%% @hot: H4>H5
+%% @node: H1 | name: after 3 and 2 | sub: holds 2 and 3
+%% @node: H2 | name: after 1 | sub: holds 2 and 3
+%% @node: H3 | name: after 5 | sub: holds 3 and 5
+%% @node: H4 | name: after 6 | sub: holds 5 and 6
+%% @node: H5 | kind: outcome | name: after 4: top is 5 | sub: holds 5 and 6
+%% @note: The top is the smallest of the k largest so far, which is exactly the k-th largest.
+flowchart LR
+  H1[3, 2: heap 2, 3] -->|1: push, pop 1| H2[heap 2, 3]
+  H2 -->|5: push, pop 2| H3[heap 3, 5]
+  H3 -->|6: push, pop 3| H4[heap 5, 6]
+  H4 -->|4: push, pop 4| H5[heap 5, 6: top 5]

@@ -1,3 +1,8 @@
+%% @eyebrow: System design · Caching
+%% @title: Cache stampede: one expiry, a hundred queries
+%% @focal: D
+%% @hot: 3
+%% @note: The fix is to let one caller rebuild the value (a lock or single-flight) while the rest wait or serve the stale copy.
 sequenceDiagram
     participant C as 100 clients
     participant K as Cache

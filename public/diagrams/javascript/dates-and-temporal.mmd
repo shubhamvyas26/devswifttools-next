@@ -1,0 +1,14 @@
+%% @eyebrow: JavaScript · Dates
+%% @title: Pick the Temporal type that matches the question
+%% @focal: Z
+%% @node: I | name: Temporal.Instant | sub: an exact moment: logs, timestamps
+%% @node: Z | name: Temporal.ZonedDateTime | sub: instant + time zone: meetings, DST-safe arithmetic
+%% @node: PD | name: Temporal.PlainDate | sub: a calendar date: birthdays
+%% @node: PDT | name: Temporal.PlainDateTime | sub: wall-clock date and time, no zone
+%% @node: PT | name: Temporal.PlainTime | sub: opening hours
+%% @note: Date mixes all of these into one type; Temporal makes every conversion name its time zone.
+flowchart LR
+  I[i] <-->|toZonedDateTimeISO zone| Z[z]
+  Z -->|toPlainDateTime| PDT[p]
+  PDT --> PD[d]
+  PDT --> PT[t]

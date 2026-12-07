@@ -43,6 +43,8 @@ Rules if you must use `Date`:
 
 ## Temporal
 
+![Diagram of Temporal types: Instant is an exact moment; ZonedDateTime is an instant plus a time zone; PlainDate, PlainTime and PlainDateTime are wall-clock values with no time zone; converting between them is always explicit](/diagrams/javascript/dates-and-temporal.svg)
+
 Temporal separates the different things a "date" can mean into separate types:
 
 | Type | Represents | Example |

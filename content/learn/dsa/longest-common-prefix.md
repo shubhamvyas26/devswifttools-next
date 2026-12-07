@@ -547,6 +547,8 @@ class Main {
 }
 ```
 
+![Tree: the list flower, flow, flight splits into flower and the pair flow, flight; the pair splits into flow and flight, which share fl; then flower and fl share fl, the answer](/diagrams/dsa/longest-common-prefix.svg)
+
 ### Walkthrough on the example
 
 The first call gets `["flower", "flow", "flight"]`. That is more than one word, so it splits at the middle. With 3 words, `mid = 3 // 2 = 1`, so the left half is `["flower"]` and the right half is `["flow", "flight"]`.

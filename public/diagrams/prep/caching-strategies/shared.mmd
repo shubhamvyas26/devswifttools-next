@@ -1,3 +1,7 @@
+%% @eyebrow: System design · Caching
+%% @title: Private caches versus one shared cache
+%% @focal: X
+%% @note: Private caches disagree and each warms up alone. A shared cache gives every server the same answer.
 flowchart LR
     subgraph L[Cache on each server]
     S1[App server 1 + its own cache]

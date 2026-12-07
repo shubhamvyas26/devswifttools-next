@@ -53,9 +53,7 @@ Unknown routes get Express's default 404; add your own `app.use((req, res) => ..
 
 Middleware are functions `(req, res, next)` that run **in the order they're registered**. Each either ends the response or calls `next()`; calling `next(err)` skips to the error middleware.
 
-```text
-request → logging → security headers → body parser → auth → route handler → error handler
-```
+![Flowchart: an Express request passes through logging, security headers, the body parser and auth middleware to the route handler; any next(err) or thrown error skips ahead to the error handler at the end](/diagrams/nodejs/express-framework.svg)
 
 Order is behaviour: auth registered after a route doesn't protect it; a body parser registered after a route means `req.body` is undefined there.
 

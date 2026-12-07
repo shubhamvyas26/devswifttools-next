@@ -17,16 +17,7 @@ A **service mesh** moves that networking behaviour out of application code into 
 
 ## How it works
 
-```text
-              control plane (Istio istiod, Linkerd control plane)
-              certificates · routing rules · service discovery
-                 │ pushes config to every proxy (xDS)
-     ┌───────────┴─────────────┐
-┌────▼─────────────┐     ┌─────▼────────────┐
-│ orders  ──▶ proxy │═mTLS═▶│ proxy ──▶ inventory │
-└──────────────────┘     └──────────────────┘
-   data plane: every call goes app → local proxy → remote proxy → app
-```
+![Flowchart: in the data plane, the orders app calls its local proxy, which calls the inventory pod's proxy over mutual TLS, which passes the call to the inventory app; the control plane, such as Istio's istiod or Linkerd's, pushes certificates, routing rules and service endpoints to every proxy over xDS](/diagrams/service-mesh/data-control-plane.svg)
 
 - The **data plane** is the proxies. Istio uses **Envoy**; Linkerd uses its own lightweight Rust proxy.
 - The **control plane** tells proxies about services and endpoints, routing rules and policies, and issues each workload a certificate. Envoy's configuration API, **xDS**, has become a standard that gRPC clients can also speak directly (proxyless mesh).

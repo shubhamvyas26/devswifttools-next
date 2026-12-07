@@ -1,0 +1,14 @@
+%% @eyebrow: Distributed systems · Incident response
+%% @title: Who does what in an incident
+%% @focal: IC
+%% @node: U | kind: outcome
+%% @node: PM | kind: outcome
+%% @node: M | kind: outcome
+%% @note: The commander runs the response, not the debugging; everyone knows who decides.
+flowchart TD
+  IC[Incident commander: what next, and who does it] --> OL[Operations lead: investigates, applies fixes]
+  IC --> CL[Communications lead: status page, support]
+  IC --> SC[Scribe: actions, decisions, times]
+  OL --> M[Mitigate: roll back, flag off, fail over, shed load]
+  CL --> U[Stakeholders and users, on a schedule]
+  SC --> PM[Postmortem timeline]

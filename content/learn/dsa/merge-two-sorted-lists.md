@@ -436,6 +436,8 @@ class Main {
 }
 ```
 
+![Diagram: behind a dummy head, nodes are spliced in order: 1 from a, 1 from b, 2 from a, 3 from b, 4 from a, then the rest of b, 4](/diagrams/dsa/merge-two-sorted-lists.svg)
+
 ### Walkthrough on the example
 
 `a = 1 → 2 → 4`, `b = 1 → 3 → 4`:

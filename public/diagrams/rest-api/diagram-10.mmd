@@ -1,3 +1,7 @@
+%% @eyebrow: Web · Data access
+%% @title: Handlers talk to an interface
+%% @focal: C
+%% @note: Swapping Postgres for an in-memory fake in tests needs no handler changes.
 graph TB
     subgraph "Repository Pattern"
         A[Handler] --> B[Service]

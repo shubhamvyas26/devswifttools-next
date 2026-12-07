@@ -1,3 +1,7 @@
+%% @eyebrow: Distributed systems · CRDTs
+%% @title: An observed-remove set: add wins
+%% @hot: 2
+%% @note: A remove only deletes the tags it has seen. A concurrent add brings a new tag, so the item survives.
 sequenceDiagram
     participant A as Replica A
     participant B as Replica B

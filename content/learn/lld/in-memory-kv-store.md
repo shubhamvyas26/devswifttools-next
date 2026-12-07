@@ -44,15 +44,7 @@ Persistence to disk, many clients at once and isolation between them (covered un
 
 ## Class diagram
 
-```text
-KvStore
- ├── data: key → value
- ├── counts: value → how many keys hold it
- └── undo: stack of { key → value before this transaction (or absent) }
-        begin()    pushes an empty log
-        rollback() pops a log and restores every key in it
-        commit()   pops a log and merges it into the one below
-```
+![Diagram: the KvStore holds data mapping keys to values, counts mapping values to how many keys hold them, and a stack of undo logs; begin pushes an empty log, rollback pops a log and restores its keys, commit pops a log and merges it into the one below](/diagrams/lld/in-memory-kv-store.svg)
 
 ### Undo logs, not copies
 

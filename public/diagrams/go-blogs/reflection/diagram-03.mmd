@@ -1,3 +1,7 @@
+%% @eyebrow: Go · Reflection
+%% @title: Only addressable values can be set
+%% @focal: RW
+%% @note: reflect.ValueOf(x) holds a copy; pass a pointer and call Elem() to get something you can change.
 flowchart LR
     subgraph "Read Only"
         V1["ValueOf struct"] --> RO["CanSet: false"]

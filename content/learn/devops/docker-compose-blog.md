@@ -32,6 +32,8 @@ Instead of remembering complex `docker run` commands, you declare your entire st
 
 Docker Compose is perfect for local development, testing, and single host deployments. For production multi host clusters, you'd move to Kubernetes or Docker Swarm.
 
+![Diagram: one compose.yaml defines three services, web, api and postgres, on a shared default network where they reach each other by service name; postgres stores its data in a named volume, and only web publishes a port to the host](/diagrams/devops/compose-stack.svg)
+
 ## Anatomy of a Compose File
 
 A `docker-compose.yml` file has three main sections:

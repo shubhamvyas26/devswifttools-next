@@ -1,3 +1,8 @@
+%% @eyebrow: System design · Ride hailing
+%% @title: Matching riders with nearby drivers
+%% @focal: M, GI
+%% @hot: M>GI
+%% @note: Driver locations live in an in-memory geo index; a conditional update makes sure only one driver gets the trip.
 flowchart LR
     D[Driver app] -->|location every few seconds| LS[Location service]
     LS --> GI[(In-memory geo index)]

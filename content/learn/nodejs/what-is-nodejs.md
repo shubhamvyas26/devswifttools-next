@@ -36,6 +36,8 @@ The [architecture lesson](/learn/nodejs/nodejs-architecture-deep-dive) looks at 
 
 ## One thread, non-blocking I/O
 
+![Sequence diagram: the JavaScript thread starts a database query and a file read and keeps handling other requests; the operating system and libuv's thread pool do the waiting; when each finishes, its callback is queued and the event loop runs it on the JavaScript thread](/diagrams/nodejs/what-is-nodejs.svg)
+
 A traditional server gives each connection a thread that blocks while it waits for the database. Node instead starts the I/O, registers a callback (or promise), and moves on. When the operating system reports the result, the [event loop](/learn/nodejs/event-loop-internals) runs the callback.
 
 | Work | Where it runs | Blocks other requests? |

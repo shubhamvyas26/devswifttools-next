@@ -1,0 +1,15 @@
+%% @eyebrow: Go · Slices
+%% @title: A slice is a window onto an array
+%% @focal: S
+%% @hot: S>a1
+%% @zone: Backing array arr: a0, a1, a2, a3, a4, a5
+%% @node: S | name: s := arr[1:4] | sub: ptr · len 3 · cap 5
+%% @node: a1 | sub: s[0]
+%% @node: a2 | sub: s[1]
+%% @node: a3 | sub: s[2]
+%% @node: a4 | sub: within cap
+%% @node: a5 | sub: within cap
+%% @note: len counts what you can index; cap runs to the end of the backing array, which append can fill without copying.
+flowchart TB
+  S[s] -->|ptr| a1
+  a0[10] --- a1[20] --- a2[30] --- a3[40] --- a4[50] --- a5[60]

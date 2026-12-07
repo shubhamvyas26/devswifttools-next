@@ -1,3 +1,9 @@
+%% @eyebrow: System design · Consistent hashing
+%% @title: Adding a server moves only its neighbour's keys
+%% @direction: LR
+%% @col: A=0, K1=1, D=2, K2=3, B=4, K3=5, C=6
+%% @focal: D
+%% @note: Each key belongs to the next server clockwise. When D joins, only k1 moves (from B to D); every other key stays put.
 flowchart LR
     subgraph RING[Hash ring, clockwise]
     A((Server A)) --> K1[k1] --> D((New server D)) --> K2[k2] --> B((Server B)) --> K3[k3] --> C((Server C)) --> A

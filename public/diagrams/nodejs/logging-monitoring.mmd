@@ -1,0 +1,11 @@
+%% @eyebrow: Node.js · Monitoring
+%% @title: Liveness restarts; readiness removes from traffic
+%% @focal: RD
+%% @node: K | kind: external | tag: K8S | name: orchestrator
+%% @node: LB | name: load balancer
+%% @node: LV | name: GET /livez | sub: is the process stuck? fail: restart
+%% @node: RD | name: GET /readyz | sub: can it serve? fail: no traffic
+%% @note: Don't check dependencies in liveness, or a database blip restarts every pod at once.
+flowchart LR
+  K[k] --> LV[l]
+  LB[b] --> RD[r]

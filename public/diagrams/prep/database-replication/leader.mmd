@@ -1,3 +1,8 @@
+%% @eyebrow: System design · Replication
+%% @title: One primary takes writes, replicas serve reads
+%% @focal: P
+%% @hot: APP>P
+%% @note: Replicas lag by different amounts, so a read right after a write can miss it. Read your own writes from the primary.
 flowchart LR
     APP[App] -->|writes| P[(Primary)]
     P -->|change stream| R1[(Replica 1: 20 ms behind)]

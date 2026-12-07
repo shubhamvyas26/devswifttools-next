@@ -1,0 +1,14 @@
+%% @eyebrow: DSA · Sliding window
+%% @title: Expand until complete, then shrink until it isn't
+%% @focal: W5
+%% @node: W1 | name: ADOBEC | sub: complete, best 6
+%% @node: W2 | name: DOBECODEBA | sub: complete again
+%% @node: W3 | name: CODEBA | sub: 6, tie: keep the first
+%% @node: W4 | name: ODEBANC | sub: complete again
+%% @node: W5 | kind: outcome | name: BANC | sub: best 4
+%% @note: Each pointer only moves forward, so every character enters and leaves the window at most once: O(len s + len t).
+flowchart TD
+  W1[a] -->|drop A, expand to the next A| W2[b]
+  W2 -->|shrink past D, O, B, E| W3[c]
+  W3 -->|drop C, expand to the next C| W4[d]
+  W4 -->|shrink past O, D, E| W5[e]

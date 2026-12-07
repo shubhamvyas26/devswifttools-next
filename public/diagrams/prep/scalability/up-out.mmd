@@ -1,3 +1,6 @@
+%% @eyebrow: System design · Scalability
+%% @title: Scale up or scale out
+%% @note: A bigger server is simple but has a ceiling; more servers need a load balancer but can keep growing.
 flowchart LR
     subgraph UP[Scale up]
     S1[4-core server] ==>|replace with| S2[32-core server]

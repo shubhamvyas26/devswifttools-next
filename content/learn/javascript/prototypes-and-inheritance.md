@@ -32,6 +32,8 @@ JavaScript doesn't copy behaviour into objects from a class. Each object has a l
 
 ## The prototype chain
 
+![Diagram: looking up rex.toString checks the rex object, then Dog.prototype, then Animal.prototype, then Object.prototype, where it is found; a lookup that reaches null returns undefined](/diagrams/javascript/prototypes-and-inheritance.svg)
+
 Every object has an internal link to its prototype (or `null`). Reading a property checks the object itself, then its prototype, then the prototype's prototype, until it finds the property or reaches `null`:
 
 ```js

@@ -104,6 +104,8 @@ for (const o of orders) {
 
 That's fifty-one round trips where one or two would do. Use a `JOIN`, or fetch the related rows in one query with `WHERE id = ANY($1)`. ORMs make N+1 easy to write by accident ([Prisma](/learn/nodejs/prisma-orm)); log query counts per request to catch it.
 
+![Diagram: loading 50 posts and then each post's author one at a time makes 51 queries; fetching all authors with one WHERE id = ANY query or a JOIN makes 2 queries, or 1](/diagrams/nodejs/postgresql-integration.svg)
+
 ## Type surprises
 
 | Postgres type | Arrives in Node as | Why |

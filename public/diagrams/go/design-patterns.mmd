@@ -1,0 +1,11 @@
+%% @eyebrow: Go · Design patterns
+%% @title: Decorators: each io.Reader wraps another
+%% @focal: G
+%% @node: B | name: bufio.Reader | sub: io.Reader · adds buffering
+%% @node: G | name: gzip.Reader | sub: io.Reader · decompresses
+%% @node: F | kind: store | tag: FILE | name: *os.File | sub: io.Reader · reads the disk
+%% @note: Every layer has the same interface, so you can stack, remove or reorder them without the caller noticing.
+flowchart LR
+  C[caller] -->|Read| B[b]
+  B -->|Read| G[g]
+  G -->|Read| F[f]

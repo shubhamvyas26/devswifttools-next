@@ -432,6 +432,8 @@ class Main {
 }
 ```
 
+![Tree: choosing from 2, 3, 6 and 7 with target 7; taking 2, 2, 3 reaches 0 and records [2, 2, 3]; taking 7 records [7]; every other branch stops as soon as the next candidate is bigger than what is left](/diagrams/dsa/combination-sum.svg)
+
 ### Walkthrough on the example
 
 `candidates = [2, 3, 6, 7]`, `target = 7`. Each line is a choice, with the remaining target after it:

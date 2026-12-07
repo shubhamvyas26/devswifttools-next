@@ -45,12 +45,7 @@ Log rotation, shipping logs to a central server, and sampling (covered under ext
 
 ## Class diagram
 
-```text
-Logger (level, fields, clock) ──writes to many──▶ Sink (interface: write(record))
-   │ with(fields) → child Logger                    ▲            ▲
-   │   (shares sinks, adds fields)              ConsoleSink   MemorySink
-   └──builds──▶ Record (time, level, msg, fields)
-```
+![Class diagram: a Logger with level, fields and clock writes Records to many Sinks through the Sink interface, implemented by ConsoleSink and MemorySink; with(fields) returns a child Logger that shares the same sinks](/diagrams/lld/logger.svg)
 
 ### Why children share sinks
 

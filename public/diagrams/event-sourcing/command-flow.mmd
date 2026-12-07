@@ -1,3 +1,8 @@
+%% @eyebrow: Distributed systems · Event sourcing
+%% @title: Handling a command against an event stream
+%% @focal: ES
+%% @hot: 5
+%% @note: The expected version is an optimistic lock: if someone else appended first, the command reloads and checks again.
 sequenceDiagram
     participant U as Client
     participant H as Command handler

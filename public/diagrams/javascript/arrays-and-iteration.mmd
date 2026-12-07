@@ -1,0 +1,10 @@
+%% @eyebrow: JavaScript · Arrays
+%% @title: sort() changes the array; toSorted() copies it
+%% @focal: TS
+%% @node: A | kind: store | tag: ARRAY | name: arr | sub: [3, 1, 2], also held by state.items
+%% @node: S | name: arr.sort() | sub: same array, now [1, 2, 3]: state.items changed too
+%% @node: TS | name: arr.toSorted() | sub: a new [1, 2, 3]; arr stays [3, 1, 2]
+%% @note: The ES2023 copy methods, toSorted, toReversed, toSpliced and with, never touch the original.
+flowchart LR
+  A[a] -->|in place| S[s]
+  A -->|copy| TS[t]

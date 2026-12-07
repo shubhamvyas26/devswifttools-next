@@ -1,0 +1,16 @@
+%% @eyebrow: JavaScript · Control flow
+%% @title: Guard clauses keep the happy path flat
+%% @focal: W
+%% @node: G1 | kind: decision | name: !user?
+%% @node: G2 | kind: decision | name: !user.active?
+%% @node: G3 | kind: decision | name: amount <= 0?
+%% @node: X | kind: outcome | name: return early | sub: or throw
+%% @node: W | name: the real work | sub: no else, no nesting
+%% @note: Each check exits as soon as it fails, so the reader never tracks three levels of if.
+flowchart TD
+  G1{a} -->|no| G2{b}
+  G2 -->|no| G3{c}
+  G3 -->|no| W[w]
+  G1 -.->|yes| X[x]
+  G2 -.->|yes| X
+  G3 -.->|yes| X

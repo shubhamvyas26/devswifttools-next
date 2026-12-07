@@ -42,11 +42,7 @@ A **factory** is one place whose job is creating objects. Callers ask it for "a 
 
 The textbook **factory method** pattern puts the creation step in an overridable method of a base class. In everyday code, the most common form is a **simple factory**: a function or object that maps a key to a constructor. This lesson uses that form, with a **registry** so new channels can be added without editing the factory.
 
-```text
-notify_signup ──asks──▶ SenderFactory.create("push") ──▶ Push (as a Sender)
-                               │
-                        registry: email → Email, sms → Sms, push → Push
-```
+![Flowchart: notify_signup asks SenderFactory.create("push"); the factory looks up push in its registry of email, sms and push and returns a Push object typed as a Sender](/diagrams/lld/factory-method-pattern.svg)
 
 ## The code
 

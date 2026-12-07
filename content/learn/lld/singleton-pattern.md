@@ -220,6 +220,8 @@ class Main {
 - **Python:** "double-checked locking": check without the lock (fast, once the pool exists), take the lock, then **check again**, because another thread may have created the pool while this one waited for the lock. The test uses a `Barrier` so all 50 threads call `get_pool` at the same instant.
 - **JavaScript:** there's only one thread, so a plain `if (!pool)` is safe for synchronous creation. Asynchronous creation reopens the race: 100 callers can all see `pool` empty while the first one is still connecting. Storing the in-progress **promise** and handing it to every caller fixes that. The code uses top-level `await`, which works in ES modules and Node's module scripts.
 
+![Flowchart: the checkout, report and test code all call Config.instance() and get the same hidden object, so a test that changes it leaks into every later test](/diagrams/lld/singleton-pattern.svg)
+
 ## The case against singletons
 
 Interviewers often ask for the downsides, and there are real ones:

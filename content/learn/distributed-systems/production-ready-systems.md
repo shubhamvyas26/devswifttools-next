@@ -37,6 +37,8 @@ On every deploy, scale-in and node drain, instances are told to stop (SIGTERM in
 4. Stop consumers from taking new messages, finish or release the current ones.
 5. Exit when in-flight work reaches zero, or when the deadline arrives, whichever is first.
 
+![Sequence diagram: Kubernetes sends SIGTERM; the service fails its readiness check so the load balancer stops routing to it, keeps serving for a few seconds while callers notice, finishes the request already in flight, answers a late new request with 503, stops its consumers, and exits once in-flight work reaches zero, before the 30-second grace period ends](/diagrams/production/graceful-shutdown.svg)
+
 The drainer below tracks in-flight requests. Once draining starts, readiness reports false, new requests are refused, and the service may exit as soon as the last request finishes.
 
 

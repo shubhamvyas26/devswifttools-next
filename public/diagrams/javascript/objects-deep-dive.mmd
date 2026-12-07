@@ -1,0 +1,13 @@
+%% @eyebrow: JavaScript · Objects
+%% @title: Spread copies one level; structuredClone copies all
+%% @focal: SC
+%% @node: U | name: user | sub: name, address
+%% @node: SP | name: { ...user } | sub: new top level
+%% @node: AD | kind: store | tag: SHARED | name: address object | sub: one object, two owners
+%% @node: SC | name: structuredClone(user) | sub: its own address copy
+%% @node: AD2 | kind: store | tag: COPY | name: address copy
+%% @note: copy.address.city = "Pune" changes the original too unless the copy is deep.
+flowchart LR
+  U[u] --> AD[a]
+  SP[s] --> AD
+  SC[c] --> AD2[b]

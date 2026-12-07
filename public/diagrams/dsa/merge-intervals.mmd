@@ -1,0 +1,11 @@
+%% @eyebrow: DSA · Intervals
+%% @title: After sorting, one sweep absorbs every overlap
+%% @focal: A
+%% @node: A | kind: outcome
+%% @note: Sorted by start, an interval either starts by the last end (extend it) or begins a new one; nothing earlier can change.
+flowchart LR
+  A[1–10: output]
+  b[2–3] -->|2 ≤ 10| A
+  c[4–5] -->|4 ≤ 10| A
+  d[6–7] -->|6 ≤ 10| A
+  e[8–9] -->|8 ≤ 10| A

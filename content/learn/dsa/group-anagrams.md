@@ -465,6 +465,8 @@ class Main {
 }
 ```
 
+![Flowchart: eat, tea and ate all have one a, one e and one t, so they share a key and form one group; tan and nat share the key a, n, t; bat has its own key a, b, t](/diagrams/dsa/group-anagrams.svg)
+
 ### Walkthrough on the example
 
 We start with the same six words. For "eat", the tally starts as 26 zeros. Reading e adds 1 to slot 4, reading a adds 1 to slot 0, and reading t adds 1 to slot 19. Every other slot stays at 0. That tally is new, so it becomes a key with the group `["eat"]`.

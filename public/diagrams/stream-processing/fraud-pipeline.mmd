@@ -1,11 +1,15 @@
+%% @eyebrow: Distributed systems · Stream processing
+%% @title: A streaming fraud check
+%% @focal: W
+%% @note: Keying by card sends every event for one card to the same worker, so its window state stays local.
 flowchart LR
     T[Payment API] -->|transactions| K[[Kafka: payments, keyed by card]]
-    K --> F[Stream job]
     subgraph F[Stream job, parallel per card key]
         E[Enrich with card profile] --> W[Count and sum per card, 10-minute sliding window]
         W --> R{Over the rules or model threshold?}
     end
+    K --> E
     R -->|yes| A[[Kafka: fraud-alerts]]
     R -->|no| D[(Features store for the model)]
     A --> B[Block card, notify customer]
-    F -.->|state snapshots every 30 s| S3[(Checkpoint storage: S3)]
+    W -.->|state snapshots every 30 s| S3[(Checkpoint storage: S3)]

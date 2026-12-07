@@ -1,3 +1,8 @@
+%% @eyebrow: Distributed systems · Consistency
+%% @title: Read your own writes with a log position
+%% @focal: API
+%% @hot: 8
+%% @note: The session remembers where its last write landed; a replica that hasn't reached that point is skipped.
 sequenceDiagram
     participant U as User session
     participant API as API

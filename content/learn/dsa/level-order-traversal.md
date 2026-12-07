@@ -498,6 +498,8 @@ class Main {
 }
 ```
 
+![Diagram: the tree 3 with children 9 and 20, where 20 has children 15 and 7, read one level per round: row 3, then row 9 and 20, then row 15 and 7](/diagrams/dsa/level-order-traversal.svg)
+
 ### Walkthrough on the example
 
 `[3, 9, 20, null, null, 15, 7]`:

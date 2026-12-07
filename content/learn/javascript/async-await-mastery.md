@@ -61,6 +61,8 @@ try {
 
 ## Sequential or parallel
 
+![Timeline diagram: awaiting getUser and then getOrders one after the other takes 300 plus 300 milliseconds; starting both and awaiting Promise.all takes about 300 milliseconds in total](/diagrams/javascript/async-await-mastery.svg)
+
 Each `await` waits before the next line starts. That's right when a step needs the previous result, and slow when it doesn't:
 
 ```js

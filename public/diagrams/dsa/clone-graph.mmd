@@ -1,0 +1,16 @@
+%% @eyebrow: DSA · Graphs
+%% @title: The map makes each node's copy exactly once
+%% @focal: o1, c1
+%% @zone: Original: o1, o2, o3, o4
+%% @zone: Copy: c1, c2, c3, c4
+%% @note: Before copying a neighbour, look it up in the map: a node seen twice reuses its copy instead of looping forever.
+flowchart LR
+  o1((1)) --- o2((2))
+  o1 --- o4((4))
+  o2 --- o3((3))
+  o4 --- o3
+  c1((1′)) --- c2((2′))
+  c1 --- c4((4′))
+  c2 --- c3((3′))
+  c4 --- c3
+  o3 -.->|map: 1 → 1′, 2 → 2′, …| c1

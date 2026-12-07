@@ -1,3 +1,8 @@
+%% @eyebrow: DSA · Big O
+%% @title: Halving finds one of 16 numbers in 4 questions
+%% @direction: TD
+%% @focal: e
+%% @note: Each question halves what is left, so n items need about log2 n questions: 20 for a million.
 flowchart TB
   a["16 numbers left<br/>1 to 16"] -->|"question 1: bigger than 8?"| b["8 left"]
   b -->|"question 2"| c["4 left"]

@@ -1,0 +1,13 @@
+%% @eyebrow: Node.js · Basics
+%% @title: One thread starts the I/O; others do the waiting
+%% @focal: EL
+%% @hot: 2
+%% @note: That's why one Node process handles thousands of slow connections, and why one CPU-heavy loop stalls them all.
+sequenceDiagram
+  participant JS as JavaScript thread
+  participant EL as Event loop
+  participant IO as OS and libuv pool
+  JS->>IO: start query, start file read
+  Note over JS: handles other requests meanwhile
+  IO-->>EL: query done: queue the callback
+  EL->>JS: run the callback

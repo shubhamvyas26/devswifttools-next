@@ -1,0 +1,11 @@
+%% @eyebrow: Distributed systems · Logging
+%% @title: From stdout to search
+%% @focal: A
+%% @hot: S>A, A>K
+%% @note: Services only write to stdout; the agent decides where logs go, and the buffer absorbs an incident's spike.
+flowchart LR
+  S[Service] -->|stdout| A[Node agent: Fluent Bit, Vector]
+  A -->|parse, label, redact| K[[Buffer: Kafka, optional]]
+  K --> ST[(Store: OpenSearch, Loki)]
+  ST --> UI[Search UI]
+  ST --> AL[Alerts on log patterns]

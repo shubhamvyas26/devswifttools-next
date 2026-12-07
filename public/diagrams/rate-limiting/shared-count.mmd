@@ -1,0 +1,13 @@
+%% @eyebrow: Distributed systems · Rate limiting
+%% @title: Ten servers, one count
+%% @focal: R
+%% @hot: S3>R
+%% @note: Each server alone would allow the full limit, ten times over; one atomic counter per customer and window keeps the limit honest.
+flowchart LR
+  C[Client: customer 42] --> LB[Load balancer]
+  LB --> S1[Server 1]
+  LB --> S2[Server 2]
+  LB --> S3[Server 10]
+  S1 -->|INCR| R[(Redis: rl:42:12:01, TTL)]
+  S2 -->|INCR| R
+  S3 -->|INCR returns 101, over 100: refuse| R

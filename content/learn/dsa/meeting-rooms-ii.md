@@ -303,6 +303,8 @@ class Main {
 }
 ```
 
+![Flowchart: at time 11 four meetings are running, so four rooms are needed: room 1 holds 1 to 10 then 10 to 20, room 2 holds 2 to 7 then 8 to 12, room 3 holds 3 to 19, and room 4 holds 11 to 30](/diagrams/dsa/meeting-rooms-ii.svg)
+
 ### Walkthrough on the example
 
 `[[1, 10], [2, 7], [3, 19], [8, 12], [10, 20], [11, 30]]`. Starts: 1, 2, 3, 8, 10, 11. Ends: 7, 10, 12, 19, 20, 30.

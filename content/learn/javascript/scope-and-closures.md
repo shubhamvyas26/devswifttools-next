@@ -59,6 +59,8 @@ The TDZ turns "used too early" into a clear error rather than a silent `undefine
 
 ## Closures
 
+![Diagram: makeCounter returns increment, which keeps a reference to the count variable in makeCounter's scope; each call to makeCounter creates a new scope, so two counters count separately](/diagrams/javascript/scope-and-closures.svg)
+
 A function keeps a reference to the scope it was created in, even after that scope's function has returned:
 
 ```js

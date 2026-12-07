@@ -1,0 +1,10 @@
+%% @eyebrow: DSA · Two pointers
+%% @title: Too big: move right in. Too small: move left in
+%% @focal: S3
+%% @node: S1 | name: 1 + 90 = 91 | sub: too big
+%% @node: S2 | name: 1 + 4 = 5 | sub: too small
+%% @node: S3 | kind: outcome | name: 4 + 4 = 8 | sub: found: return 4, 5
+%% @note: Each move rules out every pair using the pointer it moves, so seven sums replace 28 pairs.
+flowchart LR
+  S1[a] -->|right moves in 3 times| S2[b]
+  S2 -->|left moves in 3 times| S3[c]

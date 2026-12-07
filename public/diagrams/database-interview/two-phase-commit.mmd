@@ -1,3 +1,8 @@
+%% @eyebrow: Distributed systems · Two-phase commit
+%% @title: Two-phase commit across two shards
+%% @focal: C
+%% @hot: 5, 6
+%% @note: After both shards vote ready, only the coordinator's decision can release their locks.
 sequenceDiagram
     participant C as Coordinator
     participant S1 as Shard 1

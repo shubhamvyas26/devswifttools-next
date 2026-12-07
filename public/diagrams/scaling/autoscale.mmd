@@ -1,3 +1,9 @@
+%% @eyebrow: Distributed systems · Scaling
+%% @title: The autoscaling loop
+%% @direction: LR
+%% @col: M=0, C=1, O=2, D=2, WU=3, I=3, W=3
+%% @focal: C
+%% @note: Scale out fast and in slowly, and remember new instances need minutes before they help.
 flowchart LR
     M[Metrics: CPU, requests per instance, queue age] --> C{Above target for 3 minutes?}
     C -->|Yes| O[Add instances, at most double at once]

@@ -41,10 +41,7 @@ A unit test checks a piece of logic **in isolation, in milliseconds**: pricing r
 
 Structure services so the logic is reachable without I/O:
 
-```text
-route handler  →  service (logic; dependencies passed in)  →  repository (database)
-     thin              unit-tested                              integration-tested
-```
+![Diagram: a thin route handler calls a service that holds the logic and receives its dependencies as arguments, which calls a repository that talks to the database; unit tests target the service with fakes, while the handler and repository are covered by integration tests](/diagrams/nodejs/unit-testing-jest.svg)
 
 ## Choosing a runner
 

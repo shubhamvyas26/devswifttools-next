@@ -1,0 +1,11 @@
+%% @eyebrow: Go · unsafe
+%% @title: The GC sees one of these, not the other
+%% @focal: U
+%% @node: P | name: unsafe.Pointer | sub: a real pointer
+%% @node: U | name: uintptr | sub: just an integer
+%% @node: O | kind: store | tag: HEAP | name: object | sub: kept alive
+%% @node: X | kind: outcome | name: freed or moved | sub: the number now points at garbage
+%% @note: Do address arithmetic in one expression, so the object stays referenced the whole time.
+flowchart LR
+  P[a] -->|GC traces it| O[o]
+  U[b] -.->|GC ignores it| X[x]

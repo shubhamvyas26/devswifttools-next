@@ -1,0 +1,11 @@
+%% @eyebrow: JavaScript · Engines
+%% @title: V8 compiles hot code in tiers
+%% @focal: TF
+%% @node: SRC | name: source | sub: parsed to an AST
+%% @node: IG | name: Ignition | sub: bytecode interpreter: starts fast
+%% @node: SP | name: Sparkplug | sub: baseline machine code
+%% @node: MG | name: Maglev | sub: quick optimising compiler
+%% @node: TF | name: TurboFan | sub: fully optimised, uses type feedback
+%% @note: Optimised code assumes the types it has seen; when a new type turns up, V8 deoptimises back to Ignition and starts climbing again.
+flowchart TD
+  SRC[s] --> IG[i] -->|warm| SP[p] -->|hot| MG[m] -->|hotter| TF[t]

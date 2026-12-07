@@ -392,6 +392,8 @@ class Main {
 }
 ```
 
+![Diagram: after step 2 of reversing 1, 2, 3, the reversed part is 2 pointing to 1 pointing to nothing, prev points at 2 and cur at 3, which still has to be turned around](/diagrams/dsa/reverse-linked-list.svg)
+
 ### Walkthrough on the example
 
 `1 → 2 → 3`:

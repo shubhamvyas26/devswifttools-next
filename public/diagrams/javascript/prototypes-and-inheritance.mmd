@@ -1,0 +1,12 @@
+%% @eyebrow: JavaScript · Prototypes
+%% @title: A property lookup walks the chain
+%% @focal: OP
+%% @hot: O>DP, DP>AP, AP>OP
+%% @node: O | name: rex | sub: own: name
+%% @node: DP | name: Dog.prototype | sub: bark()
+%% @node: AP | name: Animal.prototype | sub: eat()
+%% @node: OP | name: Object.prototype | sub: toString(): found here
+%% @node: N | kind: outcome | name: null | sub: not found: undefined
+%% @note: Writing rex.toString = … creates an own property that shadows the one below; it never changes the prototype.
+flowchart LR
+  O[o] --> DP[d] --> AP[a] --> OP[p] --> N[n]

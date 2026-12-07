@@ -1,0 +1,19 @@
+%% @eyebrow: Distributed systems · Tracing
+%% @title: The trace context travels with every call
+%% @focal: C
+%% @hot: 2, 4
+%% @note: Each hop keeps the trace id and sends its own span id as the parent; a queue must carry the header too, or the trace breaks there.
+sequenceDiagram
+  participant B as Browser
+  participant C as checkout-service
+  participant P as pricing-service
+  participant K as Kafka
+  participant W as email-worker
+  B->>C: POST /checkout
+  Note over C: span A, new trace 4bf9…
+  C->>P: traceparent: 00-4bf9…-A-01
+  Note over P: span B, parent A
+  P-->>C: price
+  C->>K: order.created, traceparent in headers
+  K->>W: deliver with headers
+  Note over W: span C, parent A, same trace

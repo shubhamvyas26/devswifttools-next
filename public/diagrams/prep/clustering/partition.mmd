@@ -1,3 +1,8 @@
+%% @eyebrow: System design · Clustering
+%% @title: After a split, only the majority can commit
+%% @focal: A
+%% @hot: W>A
+%% @note: With 5 nodes, a write needs 3 acknowledgements. The side with 2 nodes can't get them, so it stops accepting writes.
 flowchart LR
     subgraph M[Majority side: 3 of 5 nodes]
     A[Node A: elected leader] --- B[Node B]

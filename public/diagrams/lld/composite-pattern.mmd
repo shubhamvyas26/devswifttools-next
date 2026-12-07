@@ -1,0 +1,14 @@
+%% @eyebrow: LLD · Composite
+%% @title: Bundles and products answer the same price()
+%% @focal: B1
+%% @node: B1 | name: Bundle: home office | sub: 5% off · price() = 0.95 × (72 + 200) = 258.40
+%% @node: B2 | name: Bundle: starter kit | sub: 10% off · 0.9 × 80 = 72
+%% @node: K | kind: outcome | name: keyboard | sub: Product · 50
+%% @node: M | kind: outcome | name: mouse | sub: Product · 30
+%% @node: MO | kind: outcome | name: monitor | sub: Product · 200
+%% @note: The caller treats one product and a whole tree of bundles the same way.
+flowchart TD
+  B1[a] --> B2[b]
+  B1 --> MO[e]
+  B2 --> K[c]
+  B2 --> M[d]

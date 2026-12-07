@@ -366,6 +366,8 @@ class Main {
 }
 ```
 
+![Flowchart: sorted by start, the intervals 1 to 10, 2 to 3, 4 to 5, 6 to 7 and 8 to 9 all start before 10, so each one is absorbed into 1 to 10](/diagrams/dsa/merge-intervals.svg)
+
 ### Walkthrough on the example
 
 `[[2, 3], [4, 5], [6, 7], [8, 9], [1, 10]]`, sorted by start: `[1, 10], [2, 3], [4, 5], [6, 7], [8, 9]`.

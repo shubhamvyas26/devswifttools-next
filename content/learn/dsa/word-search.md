@@ -476,6 +476,8 @@ class Main {
 
 The tests also check that the board is unchanged afterwards: code that marks cells in place must always put the letters back, even when it returns `True` early.
 
+![Flowchart: searching for SEE, the S at row 1 column 0 has no E next to it, so it fails; the S at row 1 column 3 steps down to the E at row 2 column 3, then left to the E at row 2 column 2, spelling SEE](/diagrams/dsa/word-search.svg)
+
 ### Walkthrough on the example
 
 `word = "SEE"`. The board has two `S`s and three `E`s. The last letter is more common than the first, so the word stays as it is and the search starts from the two `S` cells. Neighbours are tried down, up, right, left:

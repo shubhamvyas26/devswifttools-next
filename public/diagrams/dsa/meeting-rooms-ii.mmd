@@ -1,0 +1,9 @@
+%% @eyebrow: DSA · Intervals
+%% @title: At 11 o'clock, four meetings overlap
+%% @focal: T
+%% @note: The sweep counts starts minus ends seen so far; the highest count is the number of rooms.
+flowchart LR
+  T[time 11: four running] --> R1[room 1: 1–10, then 10–20]
+  T --> R2[room 2: 2–7, then 8–12]
+  T --> R3[room 3: 3–19]
+  T --> R4[room 4: 11–30, the fourth room]

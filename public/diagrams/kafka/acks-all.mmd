@@ -1,3 +1,8 @@
+%% @eyebrow: Messaging · Kafka
+%% @title: What acks=all waits for
+%% @focal: L
+%% @hot: 7
+%% @note: The producer hears back only after every in-sync replica has the batch.
 sequenceDiagram
     participant Pr as Producer (acks=all)
     participant L as Leader, broker 1

@@ -1,0 +1,12 @@
+%% @eyebrow: Go · Functions
+%% @title: Each closure keeps its own captured variable
+%% @focal: F2, F3
+%% @node: F2 | kind: store | tag: HEAP | name: factor = 2
+%% @node: F3 | kind: store | tag: HEAP | name: factor = 3
+%% @node: M | name: makeMultiplier | sub: called twice
+%% @note: A closure holds the variable, not a copy; it escapes to the heap only when the closure outlives its function.
+flowchart LR
+  M[m] -->|returns| D[double]
+  M -->|returns| T[triple]
+  D -->|captures| F2[a]
+  T -->|captures| F3[b]

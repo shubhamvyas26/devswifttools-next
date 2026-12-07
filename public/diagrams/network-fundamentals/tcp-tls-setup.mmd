@@ -1,3 +1,7 @@
+%% @eyebrow: Distributed systems · Networking
+%% @title: Two round trips before the first byte of the answer
+%% @hot: 7
+%% @note: TCP then TLS 1.3 each cost a round trip, which is why connections are pooled and reused.
 sequenceDiagram
     participant C as Client
     participant S as Server

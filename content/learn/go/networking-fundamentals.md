@@ -82,6 +82,8 @@ TLS gives a connection confidentiality, integrity and authentication through cer
 
 So a brand new HTTPS request to a distant server pays roughly: one round trip for DNS, one for TCP, one for TLS, then one for the request itself. At 100 ms per round trip, that's 400 ms before the first byte of response. On a reused connection, it's 100 ms.
 
+![Sequence diagram: a brand new HTTPS request costs four round trips: a DNS lookup, the TCP handshake, the TLS 1.3 handshake where the client sends its key share and the server answers with its own and its certificate, and finally the request and response; at 100 ms per round trip that is 400 ms before the first byte](/diagrams/go/networking-fundamentals.svg)
+
 ## Connection reuse
 
 This is why every serious client keeps a **connection pool**: a set of open connections ready for the next request. In Go, `http.Client` does it for you through its `Transport`, as long as you:

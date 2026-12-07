@@ -1,0 +1,11 @@
+%% @eyebrow: DSA · Trees
+%% @title: One queue round per row
+%% @zone: Round 1: n3
+%% @zone: Round 2: n9, n20
+%% @zone: Round 3: n15, n7
+%% @note: At the start of each round the queue holds exactly one level; take that many nodes, queue their children.
+flowchart TD
+  n3((3)) --> n9((9))
+  n3 --> n20((20))
+  n20 --> n15((15))
+  n20 --> n7((7))

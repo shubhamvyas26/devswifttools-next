@@ -1,3 +1,6 @@
+%% @eyebrow: Distributed systems · Networking
+%% @title: A network partition splits the cluster
+%% @note: Both sides are healthy, they just can't reach each other. Only the majority side should keep accepting writes.
 flowchart LR
     subgraph Majority side
         A[Node A] --- B[Node B]

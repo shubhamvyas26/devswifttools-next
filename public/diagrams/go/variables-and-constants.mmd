@@ -1,0 +1,10 @@
+%% @eyebrow: Go · Variables
+%% @title: := inside braces makes a new x
+%% @focal: X2
+%% @node: X1 | name: x := 1 | sub: function scope
+%% @node: X2 | name: x := 2 | sub: inside if { }: a new x, shadows the outer; x++ → 3
+%% @node: X1B | kind: outcome | name: Println(x) | sub: prints 1: outer x untouched
+%% @note: Linters with a shadow check flag this when it's an accident.
+flowchart LR
+  X1[a] -->|enter the block| X2[b]
+  X2 -->|closing brace| X1B[c]

@@ -22,12 +22,7 @@ The **command pattern** wraps a request in an object. A command has an `execute`
 - **Redo:** pop from the redo stack, `execute` it again, and push it back onto the undo stack.
 - **A new command** clears the redo stack, because the redone future no longer follows from the present.
 
-```text
-History ──runs──▶ Command (execute, undo)
-   │                 ▲            ▲
-undo / redo      Insert(pos,text)  Delete(pos,len) — remembers what it removed
-stacks
-```
+![Diagram: the History object runs commands and keeps undo and redo stacks; Insert and Delete are commands with execute and undo, and Delete remembers the text it removed so it can put it back](/diagrams/lld/command-pattern.svg)
 
 ## The code
 

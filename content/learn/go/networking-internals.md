@@ -89,6 +89,8 @@ Deadlines are implemented as runtime timers that wake the waiting goroutine with
 2. On `EAGAIN`, the runtime registers the socket with the operating system's event mechanism and **parks the goroutine**. The thread goes off to run other goroutines.
 3. When the OS reports the socket readable, the scheduler marks the goroutine runnable, and its `Read` tries again and returns data.
 
+![Sequence diagram: a goroutine calls Read on a non-blocking socket with no data, gets EAGAIN, so the runtime registers the socket with epoll and parks the goroutine while its thread runs other goroutines; when the kernel reports the socket readable, the scheduler makes the goroutine runnable and its Read retries and returns the data](/diagrams/go/networking-internals.svg)
+
 The event mechanism differs per platform, behind one interface:
 
 | OS | Mechanism |

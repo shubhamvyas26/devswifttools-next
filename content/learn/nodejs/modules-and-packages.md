@@ -37,6 +37,8 @@ ES modules are the standard and the default for new code: set `"type": "module"`
 
 ## How Node resolves a bare specifier
 
+![Flowchart: import "lodash" looks for node_modules/lodash in the current directory, then each parent directory up to the root; in the package it reads package.json and uses the exports map to choose the file](/diagrams/nodejs/modules-and-packages.svg)
+
 For `import "lib"`, Node looks in `node_modules/lib` in the current directory, then each parent directory. Inside the package, `package.json` decides what's exposed:
 
 ```json

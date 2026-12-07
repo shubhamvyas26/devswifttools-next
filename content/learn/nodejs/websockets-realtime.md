@@ -72,6 +72,8 @@ Authenticate during the upgrade (`server.on("upgrade")` with `noServer: true` in
 
 ## Scaling out
 
+![Diagram: client A is connected to server 1 and client B to server 2; when A sends a message, server 1 publishes it to Redis pub/sub, and every server, including server 2, receives it and forwards it to its own connected clients](/diagrams/nodejs/websockets-realtime.svg)
+
 Each server instance only knows its own connections. With two instances, a message published on instance A never reaches clients connected to B. The usual fix is a **pub/sub backbone**: each instance subscribes to a channel in Redis (or NATS, Kafka) and broadcasts what it receives to its local clients.
 
 Load balancers need WebSocket support and long idle timeouts; sticky sessions are only needed for protocols with HTTP fallbacks such as Socket.IO's long-polling.

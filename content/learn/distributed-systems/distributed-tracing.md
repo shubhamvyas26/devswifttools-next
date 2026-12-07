@@ -43,6 +43,8 @@ traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
 
 A service receiving a request reads `traceparent`, creates its own span as a child of the parent span ID, and sends a new `traceparent` with the same trace ID and **its own** span ID to everything it calls. The same context must travel through message queues (as message headers) and through thread pools and async callbacks inside a service, which is where propagation most often breaks.
 
+![Sequence diagram: the browser calls checkout-service, which starts span A in a new trace; it calls pricing-service with a traceparent header carrying the trace id and span A, so pricing creates span B as A's child; checkout then publishes order.created to Kafka with traceparent in the message headers, and the email worker that consumes it creates span C in the same trace](/diagrams/tracing/propagation.svg)
+
 ## A traceparent propagator
 
 The code parses an incoming `traceparent`, rejecting malformed ones (wrong lengths, uppercase or non-hex characters, an all-zero ID, or the reserved version `ff`) and makes the header for an outgoing call: same trace ID, the new span's ID, same sampling flag. If the incoming header is missing or invalid, a service starts a new trace. Span IDs are passed in so the tests are repeatable; real code generates them randomly.

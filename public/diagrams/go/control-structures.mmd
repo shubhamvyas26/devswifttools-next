@@ -1,0 +1,13 @@
+%% @eyebrow: Go · Control flow
+%% @title: A labelled break leaves the loop, not the switch
+%% @focal: X
+%% @hot: S>X
+%% @node: F | name: loop: for msg := range messages
+%% @node: S | kind: decision | name: switch msg.Kind
+%% @node: X | kind: outcome | name: after the for loop
+%% @note: Inside a switch or select, a plain break only leaves that statement; label the loop to leave it.
+flowchart LR
+  F[f] --> S{s}
+  S -->|job: handle| F
+  S -.->|plain break: next message| F
+  S -->|stop: break loop| X[x]

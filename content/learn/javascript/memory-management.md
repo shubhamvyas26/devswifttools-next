@@ -28,6 +28,8 @@ JavaScript has automatic garbage collection, so you never free memory yourself. 
 
 ## Reachability
 
+![Graph: the garbage collector starts from the roots, globals and the current stack, and marks every object it can reach through references; the cache and user objects are reachable; an old session object that nothing points to any more is unreachable and is freed](/diagrams/javascript/memory-management.svg)
+
 The garbage collector starts from **roots**: global variables, the current call stack, and handles the host holds (active timers, registered event listeners, pending promises). Everything reachable from a root by following references is kept; everything else can be freed. Cycles aren't a problem: two objects referencing only each other are unreachable and get collected.
 
 So the question for any memory problem is: *what path keeps this object reachable?*

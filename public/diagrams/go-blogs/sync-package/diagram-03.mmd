@@ -1,3 +1,6 @@
+%% @eyebrow: Go · sync
+%% @title: RWMutex: many readers or one writer
+%% @note: Readers share the lock; a writer waits for them to finish, and new readers wait behind the writer.
 flowchart TB
     subgraph "RWMutex Behavior"
         subgraph "Multiple Readers OK"

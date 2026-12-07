@@ -52,6 +52,8 @@ arr := [6]int{10, 20, 30, 40, 50, 60}
 s := arr[1:4] // [20 30 40], len 3, cap 5 (it can grow up to arr's end)
 ```
 
+![Diagram: the array arr holds 10, 20, 30, 40, 50 and 60; the slice s = arr[1:4] is a header whose pointer points at 20, with length 3 covering 20, 30 and 40, and capacity 5 reaching to the end of the array](/diagrams/go/arrays-slices-maps.svg)
+
 Ways to make one:
 
 ```go

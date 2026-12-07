@@ -140,6 +140,8 @@ Prefer `??` to `||` for defaults: `0 || 10` is `10`, because `||` treats every f
 
 ## Values and references
 
+![Diagram: copying a number copies the value, so changing b leaves a alone; copying an object copies a reference, so x and y point at the same object and a change through y shows through x](/diagrams/javascript/variables-and-data-types.svg)
+
 Primitives are copied; objects are shared:
 
 ```js

@@ -1,0 +1,10 @@
+%% @eyebrow: JavaScript · Promises
+%% @title: Pending, then settled once
+%% @focal: P
+%% @node: P | name: pending
+%% @node: F | kind: outcome | name: fulfilled | sub: with a value
+%% @node: R | kind: outcome | name: rejected | sub: with a reason
+%% @note: Calling resolve or reject again after settling does nothing; .then callbacks always run as microtasks.
+flowchart LR
+  P[p] -->|resolve(value)| F[f]
+  P -->|reject(reason)| R[r]

@@ -92,6 +92,8 @@ try {
 
 Use the `wx` flag (`writeFile(path, data, { flag: "wx" })`) to create a file only if it doesn't exist, atomically.
 
+![Sequence diagram: process A checks that a file does not exist, process B creates it in between, then A writes and overwrites B's file; opening with the wx flag makes the check and the create one atomic step that fails with EEXIST](/diagrams/nodejs/file-system-operations.svg)
+
 ## Common error codes
 
 | Code | Means |

@@ -1,3 +1,7 @@
+%% @eyebrow: Distributed systems · CRDTs
+%% @title: A grow-only counter merges by taking maximums
+%% @focal: M
+%% @note: Each replica counts only its own increments, so taking the per-replica maximum never loses or double-counts one.
 flowchart LR
     A["Replica A: A=3, B=0  (value 3)"] -->|sends its state| M
     B["Replica B: A=1, B=2  (value 3)"] -->|sends its state| M

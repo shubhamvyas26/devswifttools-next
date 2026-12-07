@@ -32,6 +32,8 @@ To limit across servers, all of them must see the same count. The usual answer i
 
 The check and the increment must happen **atomically**. If two servers each read "99", both allow, and both write 100, the limit is broken. In Redis, put the logic in a Lua script (Redis runs each script without interleaving) or use `INCR`, which returns the new value atomically. Give keys a TTL so old windows disappear by themselves.
 
+![Flowchart: customer 42's requests are spread by a load balancer across ten servers; each server atomically increments the same Redis key for that customer and window, so all servers see one count and request 101 is refused when the limit is 100](/diagrams/rate-limiting/shared-count.svg)
+
 ## The sliding-window counter
 
 A **fixed window** (count per calendar minute) is cheap but lets through double the limit at a boundary: 100 requests at 12:00:59 and 100 more at 12:01:00. Keeping every request's timestamp (a sliding log) is exact but stores one entry per request.

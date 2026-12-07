@@ -1,3 +1,8 @@
+%% @eyebrow: System design · OAuth and OIDC
+%% @title: The authorization code flow with PKCE
+%% @focal: AS
+%% @hot: 6, 7
+%% @note: The browser only ever carries a one-time code; tokens go straight from the authorization server to the backend.
 sequenceDiagram
     participant U as User's browser
     participant A as App backend

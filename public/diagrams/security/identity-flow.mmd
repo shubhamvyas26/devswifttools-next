@@ -1,0 +1,13 @@
+%% @eyebrow: Distributed systems · Security
+%% @title: Every hop proves who is calling
+%% @focal: GW
+%% @hot: GW>O, O>P
+%% @node: IDP | kind: external | tag: JWKS
+%% @note: mTLS says which service is calling, the token says which user, and each service still checks the object itself.
+flowchart LR
+  U[User] -->|OAuth / OIDC login| GW[Gateway: authenticates the user]
+  GW -->|short-lived JWT| O[orders]
+  O -->|mTLS + narrower token| P[payments]
+  IDP[Identity provider: public keys] -.->|fetched and cached| O
+  IDP -.->|fetched and cached| P
+  P --> CHK{May user 42 charge order 8812?}

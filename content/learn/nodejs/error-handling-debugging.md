@@ -43,6 +43,8 @@ Good error handling in Node is mostly about keeping information like this, and a
 
 ## Two kinds of errors
 
+![Diagram: operational errors such as a timeout, a missing file or bad input are expected and handled with a retry, a 4xx response or a fallback; programmer errors such as reading a property of undefined are bugs, so the process logs, exits and is restarted](/diagrams/nodejs/error-handling-debugging.svg)
+
 | Operational errors | Programmer errors (bugs) |
 |---|---|
 | Expected failures of a correct program | The program itself is wrong |

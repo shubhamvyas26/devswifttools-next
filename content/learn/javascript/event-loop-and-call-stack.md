@@ -31,6 +31,8 @@ The engine keeps a **call stack** of functions currently running. Calling a func
 
 ## Tasks and microtasks
 
+![Flowchart: the event loop takes one task, such as a timer callback or click handler, runs it to completion, then drains every queued microtask, such as promise callbacks, then lets the browser render if needed, and repeats](/diagrams/javascript/event-loop-and-call-stack.svg)
+
 When the stack empties, the event loop picks the next job:
 
 | Queue | Filled by | Runs |

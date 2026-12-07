@@ -1,0 +1,13 @@
+%% @eyebrow: Go · Memory
+%% @title: Goroutine stacks grow by copying
+%% @focal: GROW
+%% @hot: S>GROW
+%% @node: S | name: new goroutine | sub: stack 2 KB minimum
+%% @node: GROW | name: copy to a stack twice the size | sub: frames copied, pointers rewritten
+%% @node: SHR | name: halved during GC | sub: when under a quarter is used
+%% @node: OV | kind: outcome | name: fatal stack overflow | sub: past 1 GB on 64-bit
+%% @note: Because stacks move, a stack variable's address can change, which is why uintptr copies of addresses are unsafe.
+flowchart LR
+  S[s] -->|function entry: not enough room| GROW[g]
+  GROW -.->|usage drops| SHR[h]
+  GROW -.->|keeps growing| OV[o]

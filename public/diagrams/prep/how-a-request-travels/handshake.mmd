@@ -1,3 +1,7 @@
+%% @eyebrow: System design · How a request travels
+%% @title: Step 2: three round trips before the page arrives
+%% @hot: 7
+%% @note: One round trip for TCP, one for TLS 1.3, one for the request. On a far-away server each one costs real time.
 sequenceDiagram
   participant C as Your browser
   participant S as Server

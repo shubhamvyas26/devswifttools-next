@@ -38,6 +38,8 @@ A frame holds, from high addresses to low: the return address, the saved frame p
 
 The compiler puts a short check at the start of nearly every function: compare the stack pointer with the goroutine's `stackguard0`, a marker near the bottom of its stack. If there isn't enough room for this function's frame, it calls `runtime.morestack` before touching the stack at all.
 
+![Flowchart: on entry, nearly every function compares the stack pointer with stackguard0; if there is room for its frame it runs; if not, it calls runtime.morestack, which copies the stack to one twice the size, and the function starts again](/diagrams/go/stack-internals.svg)
+
 No guard pages and no segmentation faults are involved. Tiny leaf functions marked `nosplit` skip the check and use a small reserved area below the guard. The same check doubles as the cooperative preemption point the [scheduler lesson](/learn/go/go-scheduler) describes: to preempt a goroutine, the runtime sets the guard so the next check fails.
 
 ## Growing by copying

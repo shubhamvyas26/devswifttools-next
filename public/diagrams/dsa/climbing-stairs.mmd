@@ -1,0 +1,12 @@
+%% @eyebrow: DSA · Dynamic programming
+%% @title: Every step is reached from the two below it
+%% @focal: s5
+%% @note: ways(n) = ways(n − 1) + ways(n − 2), so you only ever keep the last two numbers.
+flowchart LR
+  s1[step 1: 1 way] -->|+1| s2[step 2: 2 ways]
+  s1 -->|+2| s3[step 3: 3 ways]
+  s2 -->|+1| s3
+  s2 -->|+2| s4[step 4: 5 ways]
+  s3 -->|+1| s4
+  s3 -->|+2| s5[step 5: 8 ways]
+  s4 -->|+1| s5

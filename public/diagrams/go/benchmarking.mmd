@@ -1,0 +1,14 @@
+%% @eyebrow: Go · Benchmarking
+%% @title: Ten runs each, then let benchstat decide
+%% @focal: B
+%% @node: O | kind: store | tag: FILE | name: old.txt
+%% @node: N | kind: store | tag: FILE | name: new.txt
+%% @node: B | name: benchstat old.txt new.txt | sub: median ± spread · p-value
+%% @node: R | kind: outcome | name: −16.94% (p=0.000) or ~ | sub: ~ means no detectable change
+%% @note: One run says nothing about variance; ten each, on the same quiet machine, lets the statistics separate signal from noise.
+flowchart LR
+  OC[old code] -->|go test -bench -count=10| O[o]
+  NC[new code] -->|go test -bench -count=10| N[n]
+  O --> B[b]
+  N --> B
+  B --> R[r]

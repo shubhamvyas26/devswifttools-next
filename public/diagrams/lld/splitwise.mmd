@@ -1,0 +1,18 @@
+%% @eyebrow: LLD · Splitwise
+%% @title: Expenses come in, only net balances are kept
+%% @focal: BAL
+%% @node: LG | name: Ledger
+%% @node: EX | name: Expense | sub: payer, total, people
+%% @node: SP | name: Split | sub: interface: shares(total, people)
+%% @node: EQ | name: Equal
+%% @node: XA | name: Exact
+%% @node: PC | name: Percent
+%% @node: BAL | kind: store | tag: MAP | name: balances | sub: person → net paise
+%% @note: Integer paise and a fixed rule for the leftover paisa mean the balances always sum to zero.
+flowchart LR
+  LG[l] -->|records| EX[e]
+  EX -->|uses| SP[s]
+  EQ[a] -.->|is a| SP
+  XA[b] -.->|is a| SP
+  PC[c] -.->|is a| SP
+  LG --> BAL[n]

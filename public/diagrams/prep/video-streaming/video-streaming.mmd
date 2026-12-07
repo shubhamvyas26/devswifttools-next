@@ -1,3 +1,7 @@
+%% @eyebrow: System design · Video streaming
+%% @title: Upload once, stream from the edge
+%% @focal: TP, CDN
+%% @note: Each upload is transcoded into short segments at several bitrates; viewers fetch segments from the nearest edge.
 flowchart LR
     CR[Creator] -->|signed upload URL| RAW[(Object storage: raw)]
     CR --> API[API] --> MDB[(Metadata DB)]

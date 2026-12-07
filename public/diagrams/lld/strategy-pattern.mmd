@@ -1,0 +1,14 @@
+%% @eyebrow: LLD · Strategy
+%% @title: Checkout holds a rule, not an if-chain
+%% @focal: SR
+%% @node: C | name: Checkout
+%% @node: SR | name: ShippingRule | sub: interface: cost(order)
+%% @node: ST | name: Standard
+%% @node: EX | name: Express
+%% @node: FO | name: FreeOver(threshold)
+%% @note: A new shipping option is a new class; Checkout's code doesn't change.
+flowchart LR
+  C[c] -->|uses| SR[s]
+  ST[a] -.->|is a| SR
+  EX[b] -.->|is a| SR
+  FO[d] -.->|is a| SR

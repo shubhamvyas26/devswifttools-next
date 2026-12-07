@@ -1,0 +1,21 @@
+%% @eyebrow: DSA · Backtracking
+%% @title: The choice tree for target 7
+%% @focal: r1, r2
+%% @hot: n0>a, a>aa, aa>r1, n0>r2
+%% @node: r1 | kind: outcome | name: record [2, 2, 3] | sub: 0 left
+%% @node: r2 | kind: outcome | name: record [7] | sub: 0 left
+%% @node: x1 | kind: outcome
+%% @node: x2 | kind: outcome
+%% @node: x3 | kind: outcome
+%% @node: x4 | kind: outcome
+%% @note: Candidates are sorted, so the first one that's too big ends the whole loop, not just that branch.
+flowchart TD
+  n0[7 left] -->|2| a[5 left]
+  n0 -->|3| b[4 left]
+  n0 -->|6| x4[1 left: stop]
+  n0 -->|7| r2[0: record 7]
+  a -->|2| aa[3 left]
+  a -->|3| x1[2 left: stop]
+  aa -->|3| r1[0: record 2, 2, 3]
+  aa -->|2| x2[1 left: stop]
+  b -->|3| x3[1 left: stop]

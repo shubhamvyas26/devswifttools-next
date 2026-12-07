@@ -1,3 +1,7 @@
+%% @eyebrow: Messaging · Kafka
+%% @title: Partitions are shared out per consumer group
+%% @focal: A1
+%% @note: Each group gets every message; inside a group each partition has exactly one consumer.
 flowchart LR
     P[Producers: key = order ID] --> T
     subgraph T[Topic orders]

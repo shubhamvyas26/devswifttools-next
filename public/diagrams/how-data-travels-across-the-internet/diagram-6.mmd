@@ -1,35 +1,11 @@
-graph TB
-    subgraph "Data Packetization Process"
-        A[HTTP Request<br/>GET /index.html] --> B[TCP Layer]
-        B --> C[Add TCP Header<br/>Ports, Sequence, Checksum]
-        C --> D[IP Layer]
-        D --> E[Add IP Header<br/>Source/Dest IPs, TTL]
-        E --> F[Ethernet Layer]
-        F --> G[Add Ethernet Header<br/>MAC Addresses]
-        G --> H[Physical Transmission<br/>Electrical Signals]
-    end
-
-    subgraph "Packet Structure"
-        I[Ethernet<br/>Header<br/>14 bytes]
-        J[IP<br/>Header<br/>20 bytes]
-        K[TCP<br/>Header<br/>20 bytes]
-        L[Payload<br/>Data<br/>1-1460 bytes]
-        M[Ethernet<br/>Trailer<br/>4 bytes]
-    end
-
-    H --> I
-    I --> J
-    J --> K
-    K --> L
-    L --> M
-
-    style A fill:#FFE4B5,stroke:#333,stroke-width:2px
-    style C fill:#87CEEB,stroke:#333,stroke-width:2px
-    style E fill:#90EE90,stroke:#333,stroke-width:2px
-    style G fill:#FFB6C1,stroke:#333,stroke-width:2px
-    style H fill:#DDA0DD,stroke:#333,stroke-width:2px
-    style I fill:#FFB6C1,stroke:#333,stroke-width:2px
-    style J fill:#90EE90,stroke:#333,stroke-width:2px
-    style K fill:#87CEEB,stroke:#333,stroke-width:2px
-    style L fill:#FFE4B5,stroke:#333,stroke-width:2px
-    style M fill:#FFB6C1,stroke:#333,stroke-width:2px
+%% @eyebrow: Networking · Encapsulation
+%% @title: Each layer wraps the one above
+%% @focal: T
+%% @node: A | kind: backend | tag: APP | name: HTTP request | sub: GET /index.html
+%% @node: T | name: + TCP header | sub: ports, sequence number, checksum · 20 bytes
+%% @node: I | name: + IP header | sub: source and destination IP, TTL · 20 bytes
+%% @node: E | name: + Ethernet header | sub: MAC addresses · 14 bytes + 4-byte trailer
+%% @node: W | kind: outcome | name: bits on the wire | sub: electrical or optical signals
+%% @note: The receiver peels the headers off in reverse order, each layer reading only its own.
+flowchart TD
+  A[a] --> T[t] --> I[i] --> E[e] --> W[w]

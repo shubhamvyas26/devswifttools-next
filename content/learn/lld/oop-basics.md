@@ -47,6 +47,8 @@ Instead, give the wallet a **policy object** it consults before a withdrawal: no
 
 `wallet.withdraw` calls `policy.allows(amount, spent_today)` without knowing which policy it has. Each policy answers differently. That one call working across many types is polymorphism, and it's what makes composition useful.
 
+![Diagram of the four ideas: encapsulation keeps the rules with the data, abstraction shows what and hides how, composition builds objects from parts instead of deep inheritance, and polymorphism lets one call run different behaviour](/diagrams/lld/oop-basics.svg)
+
 ## The code
 
 The tests check that a balance can't go negative, that the daily limit applies and resets on a new day, and that a new policy needs no change to `Wallet`.

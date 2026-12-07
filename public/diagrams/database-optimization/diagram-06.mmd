@@ -1,3 +1,7 @@
+%% @eyebrow: Databases · Sharding
+%% @title: A router sends each user to one shard
+%% @focal: ROUTER
+%% @note: Each shard is its own primary with replicas; queries across shards get expensive.
 flowchart TB
     subgraph "Sharding Architecture"
         APP[Application] --> ROUTER[Shard Router]

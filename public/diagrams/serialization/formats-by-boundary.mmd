@@ -1,3 +1,7 @@
+%% @eyebrow: Distributed systems · Serialization
+%% @title: A different format for each boundary
+%% @focal: GW
+%% @note: JSON where humans and browsers look, Protobuf between services, Avro with a registry on streams, Parquet for analytics.
 flowchart TD
     B[Browser and mobile] -->|JSON over HTTPS| GW[API gateway]
     GW -->|Protobuf over gRPC| O[Order service]

@@ -31,6 +31,8 @@ row := db.QueryRowContext(ctx,
 // not found and not yours look the same: 404
 ```
 
+![Flowchart: a request for invoice 42 from account 7 runs a query scoped to both the id and the account; if a row comes back the invoice is returned, and if not the answer is 404, whether the invoice is missing or belongs to someone else](/diagrams/go/application-security.svg)
+
 Deny by default, check on the server for every request (hidden buttons aren't access control), and return 404 rather than 403 for other people's objects so you don't confirm they exist.
 
 | Model | How it works | Fits |

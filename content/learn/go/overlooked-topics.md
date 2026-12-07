@@ -56,6 +56,8 @@ This page is a revision sheet: forty topics, one line each, with a link to the l
 | 9 | **sync.Pool and the GC** | Each GC moves pooled objects to a victim cache and drops the previous victims, so pools are emptied within two cycles. |
 | 10 | **Timers** | A 4-ary heap per P, run by the scheduler; since Go 1.23, unreferenced timers are collected and timer channels are unbuffered. |
 
+![Sequence diagram: goroutine A writes x = 1 and then sends on a channel; goroutine B receives from the channel and then reads x; the send happens before the receive completes, so B is guaranteed to see 1](/diagrams/go/overlooked-topics.svg)
+
 ## Memory and the garbage collector
 
 | # | Topic | In one line |

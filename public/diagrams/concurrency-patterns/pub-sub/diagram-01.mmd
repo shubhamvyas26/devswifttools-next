@@ -1,3 +1,9 @@
+%% @eyebrow: Concurrency · Pub-sub
+%% @title: Publishers and subscribers only know topics
+%% @node: T1 | kind: queue | tag: TOPIC | name: user.created
+%% @node: T2 | kind: queue | tag: TOPIC | name: order.placed
+%% @node: T3 | kind: queue | tag: TOPIC | name: payment.completed
+%% @note: Adding a subscriber never touches a publisher: it just subscribes to the topic.
 graph TB
     subgraph "Publishers"
         P1[User Service]

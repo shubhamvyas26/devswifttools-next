@@ -552,6 +552,8 @@ class Main {
 }
 ```
 
+![Diagram: in the tree rooted at 3, node 5 has 6 in its left subtree and 4, under 2, in its right subtree; both sides report a find, so 5 is the lowest common ancestor of 6 and 4, and that answer is passed up to the root](/diagrams/dsa/lowest-common-ancestor.svg)
+
 ### Walkthrough on the example
 
 `p = 6`, `q = 4` in the tree above. Each row shows what a call returns:

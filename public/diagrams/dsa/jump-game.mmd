@@ -1,0 +1,11 @@
+%% @eyebrow: DSA · Greedy
+%% @title: Everything stops at the zero
+%% @focal: i3
+%% @hot: i0>i3
+%% @node: i4 | kind: outcome
+%% @note: Track the farthest index you can reach; the moment the loop passes it, the end is out of reach.
+flowchart LR
+  i0[index 0: 3] -->|reach 3| i3[index 3: 0, reach stays 3]
+  i1[index 1: 2] -->|reach 3| i3
+  i2[index 2: 1] -->|reach 3| i3
+  i3 -.->|4 > 3: unreachable| i4[index 4: last]

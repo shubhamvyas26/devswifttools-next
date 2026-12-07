@@ -1,3 +1,7 @@
+%% @eyebrow: Distributed systems · Replication
+%% @title: Leader failover
+%% @focal: F
+%% @note: Fencing is the step that prevents two leaders: the old one must be unable to write before clients move.
 flowchart TD
     H[Leader misses heartbeats for the timeout] --> D{Really dead, or just slow or cut off?}
     D -->|Cannot tell for sure| E[Majority of nodes agrees to replace it]

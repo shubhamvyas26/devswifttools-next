@@ -1,3 +1,9 @@
+%% @eyebrow: System design · Load balancers
+%% @title: A load balancer in front of each tier
+%% @zone: Web tier: W1, W2
+%% @zone: App tier: A1, A2
+%% @zone: Read replicas: R1, R2
+%% @note: Each tier scales on its own, and the internal balancer hides how many app servers exist.
 flowchart LR
     C[Clients] --> LB1[Public load balancer]
     LB1 --> W1[Web server 1]

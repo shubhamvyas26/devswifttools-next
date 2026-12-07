@@ -42,6 +42,8 @@ For anything above a minor incident, assign roles explicitly. One person may hol
 
 This structure comes from the Incident Command System used by emergency services, adapted by Google, PagerDuty and others. Its value is that everyone knows who decides.
 
+![Flowchart: the incident commander decides what happens next and allows one change at a time; the operations lead investigates and mitigates by rolling back, turning off a flag, failing over or shedding load; the communications lead updates the status page, support and stakeholders; the scribe records actions, decisions and times, which become the postmortem timeline](/diagrams/incidents/roles.svg)
+
 ## Mitigate first, diagnose later
 
 The first goal is to **stop the user impact**, not to find the root cause. The fastest mitigations are usually:

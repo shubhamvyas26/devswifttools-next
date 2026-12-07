@@ -1,0 +1,19 @@
+%% @eyebrow: Distributed systems · Production readiness
+%% @title: A graceful shutdown drops nothing
+%% @focal: S
+%% @hot: 2
+%% @note: Fail readiness first, keep serving while callers notice, finish what's in flight, then exit before the grace period ends.
+sequenceDiagram
+  participant K as Kubernetes
+  participant S as Service
+  participant LB as Load balancer
+  participant C as Client
+  K->>S: SIGTERM
+  S->>LB: readiness now fails
+  Note over S,LB: keep serving a few seconds while the LB notices
+  C->>S: request already in flight
+  S-->>C: finished normally
+  C->>S: late new request
+  S-->>C: 503, try another instance
+  Note over S: stop consumers, in-flight reaches 0
+  S->>K: exit, before the 30 s grace period

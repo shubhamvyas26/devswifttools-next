@@ -152,6 +152,8 @@ func main() { fmt.Println("4. main") }
 4. main
 ```
 
+![Flowchart: before main runs, Go initialises every imported package first, then the package's own variables, then its init functions from top to bottom, and only then calls main](/diagrams/go/project-structure.svg)
+
 Use `init` sparingly. Work hidden in startup can't return an error, runs in every test that imports the package, and slows every binary that links it. Prefer an explicit constructor that `main` calls.
 
 ## Questions interviewers ask

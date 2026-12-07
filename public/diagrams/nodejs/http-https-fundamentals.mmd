@@ -1,0 +1,11 @@
+%% @eyebrow: Node.js · HTTP
+%% @title: Three timeouts guard every connection
+%% @focal: RT
+%% @node: A | name: connection accepted
+%% @node: HT | name: headers arrive | sub: within headersTimeout: 60 s
+%% @node: RT | name: body arrives | sub: within requestTimeout: 300 s
+%% @node: R | name: response sent
+%% @node: KA | kind: outcome | name: idle | sub: closed after keepAliveTimeout: 5 s
+%% @note: Behind a load balancer, keepAliveTimeout must be longer than the balancer's idle timeout, or it reuses a socket Node just closed.
+flowchart TD
+  A[a] --> HT[b] --> RT[c] --> R[d] --> KA[e]

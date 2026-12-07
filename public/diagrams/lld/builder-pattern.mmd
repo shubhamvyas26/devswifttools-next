@@ -1,0 +1,10 @@
+%% @eyebrow: LLD · Builder
+%% @title: Name every setting, validate once
+%% @focal: BU
+%% @node: B | name: Request.builder(url)
+%% @node: O | name: .timeout(3) .retries(30) .header(…) | sub: each setting named, any order
+%% @node: BU | name: .build() | sub: checks every rule in one place
+%% @node: R | kind: outcome | name: Request | sub: immutable, always valid
+%% @note: Request(url, "GET", 30, 3, …) can swap two numbers silently; a builder can't.
+flowchart LR
+  B[b] --> O[o] --> BU[u] --> R[r]

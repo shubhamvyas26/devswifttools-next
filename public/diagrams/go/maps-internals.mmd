@@ -1,0 +1,18 @@
+%% @eyebrow: Go · Maps
+%% @title: A Swiss-table lookup
+%% @focal: CMP
+%% @hot: H2>CMP, CMP>EQ
+%% @node: HS | name: hash(key) | sub: 64 bits
+%% @node: H1 | name: H1 | sub: 57 bits: which group
+%% @node: H2 | name: H2 | sub: 7-bit fingerprint
+%% @node: G | kind: store | tag: GROUP | name: group of 8 slots | sub: one control byte per slot
+%% @node: CMP | name: match all 8 control bytes | sub: one SIMD compare
+%% @node: EQ | kind: outcome | name: == only on matches | sub: empty slot, no match: absent
+%% @note: Most misses are settled by the control word alone, without touching a single key.
+flowchart LR
+  HS[h] --> H1[a]
+  HS --> H2[b]
+  H1 --> G[g]
+  G --> CMP[c]
+  H2 --> CMP
+  CMP --> EQ[e]

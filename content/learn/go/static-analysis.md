@@ -134,6 +134,8 @@ go test -race ./...
 govulncheck ./...
 ```
 
+![Flowchart: a CI pipeline runs gofmt, then go vet, then staticcheck or golangci-lint, then go test with the race detector, then govulncheck; any failing step stops the merge](/diagrams/go/static-analysis.svg)
+
 ## Questions interviewers ask
 
 - **What does `go vet` catch?** Likely mistakes that compile: bad format verbs, copied locks, lost cancel functions, bad struct tags, IPv6-unsafe address formatting.

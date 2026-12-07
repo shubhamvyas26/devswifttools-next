@@ -1,0 +1,14 @@
+%% @eyebrow: LLD · Observer
+%% @title: The subject calls whoever subscribed
+%% @focal: OS
+%% @node: OS | name: OrderService | sub: subject: keeps a list
+%% @node: O1 | name: ReceiptMailer
+%% @node: O2 | name: StockReserver
+%% @node: O3 | name: Analytics
+%% @node: O4 | name: Loyalty
+%% @note: Adding a reaction is one more subscriber; OrderService never changes.
+flowchart LR
+  OS[o] -->|on_order_placed| O1[a]
+  OS --> O2[b]
+  OS --> O3[c]
+  OS --> O4[d]

@@ -1,0 +1,15 @@
+%% @eyebrow: Node.js · Redis
+%% @title: Cache-aside: miss, load, store with a TTL
+%% @focal: R
+%% @hot: 4
+%% @note: On writes, delete the key rather than updating it, so the next read reloads fresh data.
+sequenceDiagram
+  participant A as App
+  participant R as Redis
+  participant DB as PostgreSQL
+  A->>R: GET product:42
+  R-->>A: nil (miss)
+  A->>DB: SELECT … WHERE id = 42
+  A->>R: SET product:42 … EX 300
+  A->>R: next request: GET product:42
+  R-->>A: hit

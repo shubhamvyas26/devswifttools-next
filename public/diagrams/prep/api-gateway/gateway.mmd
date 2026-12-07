@@ -1,7 +1,12 @@
+%% @eyebrow: System design · API gateway
+%% @title: One front door for every client
+%% @focal: G
+%% @zone: Services: US, OS, CS
+%% @note: Clients talk to one address. The gateway checks who they are, limits them, and routes or fans out.
 flowchart LR
     W[Web app] --> G[API gateway: auth, rate limits, routing]
     M[Mobile app] --> G
     G -->|/users| US[Users service]
     G -->|/orders| OS[Orders service]
     G -->|/catalogue| CS[Catalogue service]
-    G -->|GET /home: fan out in parallel, return one response| US & OS & CS
+    G -->|GET /home fans out| US & OS & CS

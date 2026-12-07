@@ -1,0 +1,15 @@
+%% @eyebrow: Node.js · Modules
+%% @title: How import "lodash" finds a file
+%% @focal: EX
+%% @node: I | name: import "lodash"
+%% @node: N1 | name: ./node_modules/lodash?
+%% @node: N2 | name: ../node_modules/lodash? | sub: each parent up to /
+%% @node: EX | name: package.json "exports" | sub: picks import or require entry
+%% @node: F | kind: outcome | name: the file that loads
+%% @note: With an exports map, files not listed in it can't be imported at all.
+flowchart LR
+  I[i] --> N1[a]
+  N1 -.->|not found| N2[b]
+  N1 -->|found| EX[e]
+  N2 --> EX
+  EX --> F[f]

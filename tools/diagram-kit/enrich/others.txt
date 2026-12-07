@@ -1,0 +1,274 @@
+## concurrency-patterns/context-cancellation/diagram-01.mmd
+eyebrow: Concurrency · Context
+title: Cancel the parent, every child follows
+focal: G
+note: A context's Done channel closes when its parent's does, so one cancel reaches the whole tree.
+
+## concurrency-patterns/fan-out-fan-in/diagram-01.mmd
+eyebrow: Concurrency · Fan-out, fan-in
+title: Spread the work, then merge the results
+focal: M
+note: Workers read from one channel and write to another; the merge closes its output only after every worker is done.
+
+## concurrency-patterns/pipeline/diagram-01.mmd
+eyebrow: Concurrency · Pipelines
+title: Each stage is a goroutine between two channels
+direction: TD
+focal: D
+note: Stages run at the same time on different items, so throughput is set by the slowest stage.
+
+## concurrency-patterns/pub-sub/diagram-01.mmd
+eyebrow: Concurrency · Pub-sub
+title: Publishers and subscribers only know topics
+note: Adding a subscriber never touches a publisher: it just subscribes to the topic.
+
+## concurrency-patterns/semaphore/diagram-01.mmd
+eyebrow: Concurrency · Semaphores
+title: Three slots, five goroutines
+focal: S
+note: A buffered channel of size 3 is a semaphore: the fourth send blocks until someone releases.
+
+## concurrency-patterns/worker-pool/diagram-01.mmd
+eyebrow: Concurrency · Worker pools
+title: A fixed pool drains a job channel
+focal: Q
+note: The pool size caps concurrency, however many jobs arrive.
+
+## database-optimization/diagram-01.mmd
+eyebrow: Databases · Optimisation
+title: Four reasons databases get slow
+focal: S
+note: Find which cause you have before picking a fix.
+
+## database-optimization/diagram-02.mmd
+eyebrow: Databases · Indexes
+title: A scan reads every row; an index walks a tree
+focal: LF
+note: Ten million rows take ten million reads without an index, and about four with a B-tree.
+
+## database-optimization/diagram-03.mmd
+eyebrow: Databases · Indexes
+title: Should this column have an index?
+focal: INDEX
+note: Every index speeds some reads and slows every write.
+
+## database-optimization/diagram-04.mmd
+eyebrow: Databases · Caching
+title: Cache-aside: the application fills the cache
+focal: C
+note: On a miss the application reads the database and writes the cache itself.
+
+## database-optimization/diagram-05.mmd
+eyebrow: Databases · Replication
+title: Writes to the primary, reads from replicas
+focal: P
+note: Replicas lag a little, so reads that must see the latest write go to the primary.
+
+## database-optimization/diagram-06.mmd
+eyebrow: Databases · Sharding
+title: A router sends each user to one shard
+focal: ROUTER
+note: Each shard is its own primary with replicas; queries across shards get expensive.
+
+## database-optimization/diagram-07.mmd
+eyebrow: Databases · Choosing
+title: Which kind of database?
+focal: SQL
+note: When in doubt, start with SQL: most of the other answers are special cases.
+
+## database-optimization/diagram-08.mmd
+eyebrow: Databases · Optimisation
+title: Scale in this order
+focal: Q
+note: Query fixes and indexes solve most problems; sharding is the last and costliest step.
+
+## why-cloud-networks-are-faster/diagram-1.mmd
+eyebrow: DevOps · Networks
+title: A packet across the public internet
+note: Every hop adds a route lookup and a queue, 50–100 ms coast to coast.
+
+## why-cloud-networks-are-faster/diagram-2.mmd
+eyebrow: DevOps · Networks
+title: The same trip inside one cloud region
+note: Private fibre and hardware routing keep a round trip at 1–2 ms.
+
+## why-cloud-networks-are-faster/diagram-3.mmd
+eyebrow: DevOps · Networks
+title: Why the cloud's own network is faster
+note: Hardware offload, jumbo frames and a known path remove most of the variability.
+
+## why-cloud-networks-are-faster/diagram-4.mmd
+eyebrow: DevOps · Networks
+title: Keep chatty services in one region
+focal: Cache
+note: API servers talk to the cache and database many times per request, so those hops must be short.
+
+## prep/solid-principles/dip.mmd
+eyebrow: LLD · SOLID
+title: Depend on the interface, not the sender
+focal: N
+note: OrderService no longer changes when a new way of notifying is added.
+
+## how-data-travels-across-the-internet/diagram-1.mmd
+eyebrow: Networking · Packets
+title: Circuit switching wastes its lines
+note: A dedicated line sits idle during every silence, and the next caller finds it busy.
+
+## how-data-travels-across-the-internet/diagram-10.mmd
+eyebrow: Networking · Packets
+title: Inside one Ethernet frame
+note: About 58 bytes of headers wrap up to 1,460 bytes of your data.
+
+## how-data-travels-across-the-internet/diagram-11.mmd
+eyebrow: Networking · Routers
+title: What a router does with each packet
+focal: LPM
+note: A bad checksum or a TTL of zero ends the packet's trip; everything else gets a longest-prefix match.
+
+## how-data-travels-across-the-internet/diagram-12.mmd
+eyebrow: Networking · Routing
+title: Routers route around a broken link
+note: Routing protocols notice the failure and recompute paths within seconds.
+
+## how-data-travels-across-the-internet/diagram-2.mmd
+eyebrow: Networking · Packets
+title: Packets take their own paths
+note: Each packet is routed on its own and reassembled in order at the far end.
+
+## how-data-travels-across-the-internet/diagram-4.mmd
+eyebrow: Networking · History
+title: 1983: ARPANET switches to TCP/IP
+note: Splitting routing (IP) from reliability (TCP) is what let independent networks join one internet.
+
+## how-data-travels-across-the-internet/diagram-6.mmd
+eyebrow: Networking · Encapsulation
+title: Each layer wraps the one above
+note: Headers go on in order on the way down and come off in reverse at the other end.
+
+## how-data-travels-across-the-internet/diagram-7.mmd
+eyebrow: Networking · Routers
+title: How a router picks the next hop
+focal: Lookup
+note: The most specific matching route wins; the default route catches the rest.
+
+## how-data-travels-across-the-internet/diagram-8.mmd
+eyebrow: Networking · Hops
+title: One packet, six hops
+note: Each router decrements the TTL, so a looping packet dies instead of circling forever.
+
+## how-data-travels-across-the-internet/diagram-9.mmd
+eyebrow: Networking · The whole trip
+title: A request from browser to server
+direction: TD
+note: Everything on the way down is undone on the way up.
+
+## understanding-rpc/diagram-1.mmd
+eyebrow: Networking · RPC
+title: A remote call that looks local
+focal: D
+note: The stub hides the network, which is convenient until the network fails.
+
+## understanding-rpc/diagram-2.mmd
+eyebrow: Networking · RPC
+title: What RPC does for you
+note: Every step on the left is code you no longer write by hand.
+
+## understanding-rpc/diagram-3.mmd
+eyebrow: Networking · RPC
+title: One RPC, end to end
+note: Both stubs serialise and deserialise, so client and server code only see function calls.
+
+## understanding-rpc/diagram-4.mmd
+eyebrow: Networking · RPC
+title: RPC frameworks today
+focal: B
+note: gRPC with Protocol Buffers is the common default for service-to-service calls.
+
+## rest-api/diagram-01.mmd
+eyebrow: Web · REST APIs
+title: The layers a production request passes
+direction: TD
+focal: G
+note: Cheap checks come first, so bad requests are rejected before they reach the business logic.
+
+## rest-api/diagram-02.mmd
+eyebrow: Web · HTTP methods
+title: Safe, idempotent, or neither
+note: Safe methods change nothing; idempotent ones can be retried without changing the result.
+
+## rest-api/diagram-03.mmd
+eyebrow: Web · Status codes
+title: Status codes by family
+note: The first digit tells the client what kind of answer it got.
+
+## rest-api/diagram-04.mmd
+eyebrow: Web · URL design
+title: Nouns in the path, verbs in the method
+note: The same URL means different things under different methods.
+
+## rest-api/diagram-05.mmd
+eyebrow: Web · Middleware
+title: A request through the middleware chain
+note: Each layer can stop the request early or pass it on.
+
+## rest-api/diagram-06.mmd
+eyebrow: Web · Validation
+title: Validate in order, fail with the right code
+note: Malformed input gets 400; well-formed input that breaks a rule gets 422.
+
+## rest-api/diagram-07.mmd
+eyebrow: Web · Errors
+title: Whose fault is it?
+note: 4xx means the client must change the request; 5xx means retrying later may work.
+
+## rest-api/diagram-08.mmd
+eyebrow: Web · Authentication
+title: Login, then use the token
+note: The token proves identity on every later request, so the password is sent only once.
+
+## rest-api/diagram-09.mmd
+eyebrow: Web · Auth
+title: Who you are, then what you may do
+note: Authentication comes first; authorisation checks the role it established.
+
+## rest-api/diagram-10.mmd
+eyebrow: Web · Data access
+title: Handlers talk to an interface
+focal: C
+note: Swapping Postgres for an in-memory fake in tests needs no handler changes.
+
+## rest-api/diagram-11.mmd
+eyebrow: Web · Caching
+title: Cache reads, invalidate on write
+focal: B
+note: A stale cache is a correctness bug, so decide how entries leave before deciding how they arrive.
+
+## rest-api/diagram-12.mmd
+eyebrow: Web · Rate limiting
+title: Rate-limiting algorithms
+note: Token bucket allows short bursts; leaky bucket smooths everything to a fixed rate.
+
+## rest-api/diagram-13.mmd
+eyebrow: Web · Logging
+title: Log levels and structured logs
+note: JSON logs with a request ID can be searched; free text can only be read.
+
+## rest-api/diagram-14.mmd
+eyebrow: Web · Observability
+title: Three pillars of observability
+note: Metrics say something is wrong, logs say what, traces say where.
+
+## rest-api/diagram-15.mmd
+eyebrow: Web · HATEOAS
+title: Responses that carry their own links
+note: The client follows links instead of building URLs.
+
+## rest-api/diagram-16.mmd
+eyebrow: Web · Versioning
+title: Three ways to version an API
+note: Path versioning is the easiest to see, cache and route.
+
+## rest-api/diagram-17.mmd
+eyebrow: Web · Testing
+title: Many unit tests, fewer end-to-end
+note: Fast tests catch most bugs; a few slow ones prove the pieces fit.

@@ -1,0 +1,12 @@
+%% @eyebrow: DSA · Design
+%% @title: A map for lookup, a list for order
+%% @focal: M
+%% @zone: Doubly linked list, least to most recent: H, n1, n3, T
+%% @node: M | kind: store | tag: HASH MAP
+%% @node: X | kind: outcome
+%% @note: The map finds a node in O(1); the list moves or removes it in O(1), because each node knows both neighbours.
+flowchart LR
+  M[map: key → node] -.-> n1
+  M -.-> n3
+  H[head sentinel] --> n1[key 1] --> n3[key 3: just added] --> T[tail sentinel]
+  X[key 2: evicted from the head end] -.-> H

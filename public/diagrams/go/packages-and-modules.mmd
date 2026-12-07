@@ -1,0 +1,13 @@
+%% @eyebrow: Go · Modules
+%% @title: Minimal version selection picks v1.4.0
+%% @focal: V14
+%% @node: V12 | name: lib v1.2.0
+%% @node: V13 | name: lib v1.3.0
+%% @node: V14 | name: lib v1.4.0 | sub: highest required: used
+%% @node: V19 | kind: outcome | name: lib v1.9.0 | sub: exists, nobody requires it
+%% @note: The build changes only when a go.mod raises a requirement, so it's reproducible with no lock file.
+flowchart LR
+  S[your service] -->|requires| V12[a]
+  A[dependency A] -->|requires| V14[c]
+  B[dependency B] -->|requires| V13[b]
+  V19[d]

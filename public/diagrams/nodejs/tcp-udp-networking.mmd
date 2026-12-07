@@ -1,0 +1,12 @@
+%% @eyebrow: Node.js · TCP
+%% @title: A dead peer sends no goodbye
+%% @focal: S
+%% @hot: 3
+%% @note: Combine socket.setKeepAlive(true, 60000) with an application-level idle timeout, so half-open sockets don't pile up.
+sequenceDiagram
+  participant S as Server socket
+  participant P as Peer
+  Note over P: power lost: no FIN sent
+  S->>P: keepalive probe after 60 s idle
+  S->>P: more probes, no answer
+  S->>S: close: ETIMEDOUT

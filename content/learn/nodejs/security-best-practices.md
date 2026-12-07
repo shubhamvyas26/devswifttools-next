@@ -50,6 +50,8 @@ Some regular expressions take exponential time on certain inputs. The pattern `/
 
 ## SSRF
 
+![Flowchart: a feature fetches a user-supplied URL; an attacker gives http://169.254.169.254, the cloud metadata address, and the server fetches its own credentials; resolving the host and refusing private and link-local addresses, or allowlisting hosts, blocks it](/diagrams/nodejs/security-best-practices.svg)
+
 A feature that fetches a URL the user supplies ("import from URL", webhooks, link previews) can be pointed at **your** internal network: `http://169.254.169.254/` (the cloud metadata service, which hands out credentials), `http://localhost:6379`, internal admin panels.
 
 - Allow only `http`/`https`, and prefer an allow-list of hosts.

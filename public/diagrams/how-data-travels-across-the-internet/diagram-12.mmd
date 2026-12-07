@@ -1,41 +1,14 @@
-graph TB
-    subgraph "Normal Routing"
-        A[Router A] <-->|Link 1| B[Router B]
-        A <-->|Link 2| C[Router C]
-        B <-->|Link 3| D[Router D]
-        C <-->|Link 4| D
-    end
-
-    subgraph "Link Failure Occurs"
-        E[Router A] <-->|Link 1| F[Router B]
-        E <-.->|Link 2 FAILS| G[Router C]
-        F <-->|Link 3| H[Router D]
-        G <-->|Link 4| H
-    end
-
-    subgraph "Routers Detect and Reroute"
-        I[Router A] -->|Detects failure<br/>Updates routing table| J[Router B]
-        I -->|Notifies neighbors| J
-        J -->|Propagates update| K[Router D]
-        L[Router C] -->|Also detects failure| K
-    end
-
-    subgraph "New Path Established"
-        M[Router A] -->|New route via B| N[Router B]
-        N -->|Traffic flows| O[Router D]
-        P[Router C] -->|Isolated temporarily| O
-    end
-
-    A --> E
-    E --> I
-    I --> M
-
-    style A fill:#90EE90,stroke:#333,stroke-width:2px
-    style B fill:#90EE90,stroke:#333,stroke-width:2px
-    style C fill:#90EE90,stroke:#333,stroke-width:2px
-    style D fill:#90EE90,stroke:#333,stroke-width:2px
-    style G fill:#ff6666,stroke:#333,stroke-width:2px
-    style I fill:#FFE4B5,stroke:#333,stroke-width:2px
-    style J fill:#FFE4B5,stroke:#333,stroke-width:2px
-    style M fill:#87CEEB,stroke:#333,stroke-width:2px
-    style N fill:#87CEEB,stroke:#333,stroke-width:2px
+%% @eyebrow: Networking · Routing
+%% @title: When a link fails, traffic goes the other way
+%% @focal: C
+%% @hot: A>C, C>D
+%% @node: A | name: router A
+%% @node: B | name: router B | sub: link to D is down
+%% @node: C | name: router C | sub: new path
+%% @node: D | name: router D
+%% @note: Routers tell their neighbours about the failure and recompute their tables within seconds.
+flowchart LR
+  A[a] -.->|old path| B[b]
+  B -.->|link down| D[d]
+  A --> C[c]
+  C --> D

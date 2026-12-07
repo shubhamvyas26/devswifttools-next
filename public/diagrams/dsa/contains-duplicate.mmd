@@ -1,0 +1,8 @@
+%% @eyebrow: DSA · Hash sets
+%% @title: One pass with a set of what you've seen
+%% @focal: r3
+%% @node: r4 | kind: outcome
+%% @note: Each lookup is O(1) on average, so the whole check is O(n) and stops at the first repeat.
+flowchart LR
+  r0[5: new, seen 5] --> r1[3: new, seen 3, 5] --> r2[8: new, seen 3, 5, 8] --> r3[3: already seen, return True]
+  r3 -.-> r4[1: never read]

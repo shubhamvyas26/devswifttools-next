@@ -373,6 +373,8 @@ class Main {
 }
 ```
 
+![Flowchart: for s = ADOBECODEBANC and t = ABC, the window grows to ADOBEC, the first complete one, length 6; dropping A makes it incomplete, so it grows to DOBECODEBA and shrinks to CODEBA, a tie; dropping C, it grows to ODEBANC and shrinks to BANC, length 4, the answer](/diagrams/dsa/minimum-window-substring.svg)
+
 ### Walkthrough on the example
 
 `s = "ADOBECODEBANC"`, `t = "ABC"`. The window expands until `missing` reaches 0, then shrinks:

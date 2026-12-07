@@ -38,6 +38,8 @@ This coalesces within one process. Across many instances, add a short Redis lock
 
 ## Cache-aside
 
+![Sequence diagram: the app asks Redis for product:42, gets a miss, reads the product from PostgreSQL, writes it to Redis with a 300-second expiry and returns it; the next request is served from Redis](/diagrams/nodejs/redis-caching.svg)
+
 The pattern above is **cache-aside**: read from the cache, on a miss load from the source and store. Its companion is invalidation on writes:
 
 ```js

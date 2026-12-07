@@ -175,6 +175,8 @@ Containers are isolated but lightweight. Unlike virtual machines (which virtuali
 - **Immutable:** Don't modify running containers. Change the image and redeploy.
 - **Stateless:** Store persistent data in volumes, not containers.
 
+![Flowchart: docker build turns a Dockerfile into an image made of read-only layers; docker run starts any number of containers from that image, each adding its own thin writable layer on top](/diagrams/devops/image-to-containers.svg)
+
 ## Docker Volumes: Persisting Your Data
 
 Containers are ephemeral by design. When a container stops, its data vanishes. But databases, logs, and uploads need to persist. That's where **volumes** come in.

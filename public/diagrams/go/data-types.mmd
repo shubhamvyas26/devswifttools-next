@@ -1,0 +1,11 @@
+%% @eyebrow: Go · Strings
+%% @title: 8 characters, 11 bytes
+%% @focal: e
+%% @node: S | name: s := "héllo, 世" | sub: len(s) = 11
+%% @node: h | name: h | sub: 1 byte
+%% @node: e | name: é | sub: 2 bytes: 195 169
+%% @node: m | name: l l o , space | sub: 5 runes, 1 byte each
+%% @node: z | name: 世 | sub: 3 bytes
+%% @note: s[1] is 195, half of é; range and []rune decode UTF-8 so you work in characters.
+flowchart LR
+  S[s] --> h[a] --> e[b] --> m[c] --> z[d]

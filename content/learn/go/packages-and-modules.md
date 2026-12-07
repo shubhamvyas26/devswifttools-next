@@ -26,6 +26,8 @@ dependency B requires  lib v1.3.0
 → the build uses lib v1.4.0, even if v1.9.0 exists
 ```
 
+![Graph: your service requires lib v1.2.0, dependency A requires v1.4.0 and dependency B requires v1.3.0, so minimal version selection builds with v1.4.0, the highest version anyone explicitly requires, even though v1.9.0 exists](/diagrams/go/packages-and-modules.svg)
+
 A new release of `lib` changes nothing until someone raises a requirement. Builds are reproducible from `go.mod` alone, with no lock file; `go.sum` only verifies that downloads haven't been tampered with.
 
 ## Semantic import versioning

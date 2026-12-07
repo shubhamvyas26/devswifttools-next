@@ -1,3 +1,8 @@
+%% @eyebrow: System design · Event sourcing
+%% @title: Store what happened, derive what is
+%% @focal: ES
+%% @hot: AGG>ES
+%% @note: The event log is the source of truth. Current balance and every view are rebuilt by replaying it.
 flowchart LR
     CMD[Commands: deposit, withdraw] --> AGG[Wallet: check rules]
     AGG -->|append| ES[(Event store: Opened, Deposited 5,000, Withdrew 800)]

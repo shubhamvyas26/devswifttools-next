@@ -323,6 +323,8 @@ class Main {
 }
 ```
 
+![Flowchart: with coins 1, 3 and 4 and amount 6, greedy takes 4, then 1, then 1, three coins; the table finds 3 then 3, two coins](/diagrams/dsa/coin-change.svg)
+
 ### Walkthrough on the example
 
 `coins = [1, 3, 4]`, `amount = 6`. Each entry tries the last coin as 1, 3 or 4:

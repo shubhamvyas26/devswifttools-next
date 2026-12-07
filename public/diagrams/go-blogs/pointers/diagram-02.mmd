@@ -1,3 +1,6 @@
+%% @eyebrow: Go · Pointers
+%% @title: Pass by value versus pass by pointer
+%% @note: A value parameter gets a copy, so changes stay inside the function; a pointer lets the function change the original.
 flowchart TB
     subgraph "Pass by Value"
         O1[Original User<br>Name: Alice] -->|copy| C1[Copy in Function<br>Name: Alice]

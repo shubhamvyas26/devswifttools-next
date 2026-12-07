@@ -1,0 +1,19 @@
+%% @eyebrow: LLD · Library
+%% @title: Two indexes beside the entities
+%% @focal: FREE
+%% @node: LIB | name: Library
+%% @node: BK | name: Book | sub: ISBN
+%% @node: CP | name: Copy
+%% @node: MB | name: Member
+%% @node: LN | name: Loan | sub: one copy, one member, a due day
+%% @node: FREE | kind: store | tag: INDEX | name: free | sub: ISBN → free copy ids
+%% @node: LNS | kind: store | tag: INDEX | name: loans | sub: copy id → Loan
+%% @note: Checking out and returning are O(1) because neither has to scan every copy.
+flowchart TD
+  LIB[a] -->|has many| BK[b]
+  BK -->|has many| CP[c]
+  LIB -->|has many| MB[d]
+  MB -->|has many| LN[e]
+  LN --> CP
+  LIB --> FREE[f]
+  LIB --> LNS[g]

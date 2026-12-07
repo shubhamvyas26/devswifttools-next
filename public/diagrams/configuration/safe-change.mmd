@@ -1,0 +1,16 @@
+%% @eyebrow: Distributed systems · Configuration
+%% @title: A config change rolls out like code
+%% @focal: V
+%% @hot: V>CS, CS>CAN, CAN>W, W>ALL
+%% @node: R | kind: outcome
+%% @node: RB | kind: outcome
+%% @note: Validate before accepting, roll out to a canary first, and let every service fall back to the last config that worked.
+flowchart LR
+  E[Edit in Git: reviewed, versioned] --> V{Valid types, units, ranges?}
+  V -->|no| R[Rejected before it ships]
+  V -->|yes| CS[(Config service)]
+  CS -->|push| CAN[Canary instance or region]
+  CAN --> W{Metrics healthy?}
+  W -->|yes| ALL[All instances]
+  W -->|no| RB[Roll back in one action]
+  CS -.->|fetch fails or invalid| LKG[Service keeps last-known-good]

@@ -1,3 +1,6 @@
+%% @eyebrow: Distributed systems · Scaling
+%% @title: The database scaling ladder
+%% @note: Climb one rung at a time; sharding is the last step, not the first.
 flowchart TD
     A[Database is the bottleneck] --> B{Fixed the slow queries and indexes?}
     B -->|No| B1[Do that first: often a 10x win]

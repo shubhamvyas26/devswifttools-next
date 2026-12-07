@@ -1,3 +1,7 @@
+%% @eyebrow: System design · Indexes
+%% @title: A B-tree finds a row in a few page reads
+%% @hot: R>B2, B2>L1, L1>T
+%% @note: Each level narrows the range, so even millions of rows need only three or four page reads.
 flowchart TD
     R[Root page: a–h, i–q, r–z] --> B1[Branch: a–c, d–f, g–h]
     R --> B2[Branch: i–l, m–n, o–q]

@@ -1,3 +1,6 @@
+%% @eyebrow: System design · Message brokers
+%% @title: Queue or topic: one worker or every subscriber
+%% @note: A queue gives each job to exactly one worker; a topic gives every subscriber its own copy.
 flowchart LR
     subgraph Q[Point-to-point queue]
     P1[Producer] --> QU[[Jobs queue]]

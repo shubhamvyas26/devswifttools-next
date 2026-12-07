@@ -1,0 +1,12 @@
+%% @eyebrow: DSA · Stacks
+%% @title: Every entry remembers the minimum below it
+%% @focal: s2
+%% @hot: s3>s2
+%% @zone: Stack, top first: s3, s2, s1
+%% @node: s3 | name: −3 | sub: min −3
+%% @node: s2 | name: 0 | sub: min −2, already stored
+%% @node: s1 | name: −2 | sub: min −2
+%% @note: getMin reads the top pair, so it stays O(1) after any pop; nobody has to recompute the minimum.
+flowchart TD
+  s3[a] -->|pop| s2[b]
+  s2 --- s1[c]

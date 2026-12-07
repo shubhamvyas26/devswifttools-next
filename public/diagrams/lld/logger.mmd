@@ -1,0 +1,16 @@
+%% @eyebrow: LLD · Logger
+%% @title: Loggers build records; sinks write them
+%% @focal: S
+%% @node: L | name: Logger | sub: level, fields, clock
+%% @node: CH | name: child Logger | sub: with(fields): same sinks, more fields
+%% @node: R | kind: outcome | name: Record | sub: time, level, msg, fields
+%% @node: S | name: Sink | sub: interface: write(record)
+%% @node: CS | name: ConsoleSink
+%% @node: MS | name: MemorySink | sub: for tests
+%% @note: Children share their parent's sinks, so adding a field never opens a second file handle.
+flowchart LR
+  L[l] -->|with fields| CH[c]
+  L -->|builds| R[r]
+  L -->|writes to many| S[s]
+  CS[cs] -.->|is a| S
+  MS[ms] -.->|is a| S

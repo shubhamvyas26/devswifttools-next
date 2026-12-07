@@ -70,6 +70,8 @@ Two scaling traps specific to services: startup time (a pod that takes 60 second
 | **Blue-green** | Run the new version as a full second fleet, test it, switch all traffic at once | Instant rollback; double the cost during the switch |
 | **Canary** | Send 1–5% of real traffic to the new version, compare its errors and latency, then widen or abort automatically | Catches problems with real traffic at small blast radius. Argo Rollouts, Flagger. |
 
+![Diagram of three release strategies: rolling replaces pods a few at a time so both versions serve together; blue-green runs a full second fleet and switches all traffic at once; canary sends 1 to 5 percent of real traffic to the new version and widens or aborts based on its errors and latency](/diagrams/go/production-operations.svg)
+
 **Feature flags** separate *deploying* code from *releasing* behaviour: ship code switched off, turn it on gradually, and keep a kill switch. Remove flags once they've served their purpose; old flags become a maze of untested combinations.
 
 ## Rollbacks that work

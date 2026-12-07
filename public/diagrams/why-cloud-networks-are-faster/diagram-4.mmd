@@ -1,3 +1,7 @@
+%% @eyebrow: DevOps · Networks
+%% @title: Keep chatty services in one region
+%% @focal: Cache
+%% @note: API servers talk to the cache and database many times per request, so those hops must be short.
 graph TB
     subgraph "User Request Flow"
         User[User Request] --> LB[Load Balancer]

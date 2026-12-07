@@ -1,3 +1,7 @@
+%% @eyebrow: Web · Caching
+%% @title: Cache reads, invalidate on write
+%% @focal: B
+%% @note: A stale cache is a correctness bug, so decide how entries leave before deciding how they arrive.
 graph TB
     subgraph "Cache Strategies"
         A[Client Request] --> B{In Cache?}

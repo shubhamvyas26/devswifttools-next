@@ -1,3 +1,8 @@
+%% @eyebrow: System design · Load balancers
+%% @title: A backup load balancer takes over the virtual IP
+%% @focal: S
+%% @hot: 3
+%% @note: Clients never change the address they use; when advertisements stop, the backup claims it.
 sequenceDiagram
     participant C as Clients
     participant P as Load balancer A (master)

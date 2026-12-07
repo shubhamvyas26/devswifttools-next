@@ -1,0 +1,16 @@
+%% @eyebrow: Go · Ecosystem
+%% @title: Four questions before go get
+%% @focal: OK
+%% @hot: Q4>OK
+%% @node: OK | kind: outcome | name: add it
+%% @node: NO | kind: outcome | name: copy the ten lines, or look elsewhere
+%% @note: Every dependency is code you ship and must keep patched; the cheapest one is the one you didn't add.
+flowchart TD
+  Q1{Needed at all?} -->|yes| Q2{Maintained and widely used?}
+  Q2 -->|yes| Q3{Few transitive deps, compatible licence?}
+  Q3 -->|yes| Q4{govulncheck clean?}
+  Q4 -->|yes| OK[ok]
+  Q1 -.->|no| NO[no]
+  Q2 -.->|no| NO
+  Q3 -.->|no| NO
+  Q4 -.->|no| NO

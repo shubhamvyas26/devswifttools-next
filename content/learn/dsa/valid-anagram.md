@@ -347,6 +347,8 @@ class Main {
 }
 ```
 
+![Flowchart: counting anagram gives a 3, n 1, g 1, r 1, m 1; reading nagaram subtracts one per letter and every count reaches 0, so the answer is True; counting rat gives r 1, a 1, t 1, and the first letter of car, c, has no count, so the answer is False](/diagrams/dsa/valid-anagram.svg)
+
 ### Walkthrough on the example
 
 We start with `s = "anagram"` and `t = "nagaram"`. Both have 7 letters.

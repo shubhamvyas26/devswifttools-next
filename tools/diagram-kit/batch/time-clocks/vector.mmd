@@ -1,0 +1,14 @@
+%% @eyebrow: Distributed systems · Time
+%% @title: Vector clocks detect concurrency
+%% @note: Compare entry by entry: if each vector is ahead somewhere, the two events are concurrent.
+sequenceDiagram
+    participant A as Process A
+    participant B as Process B
+    participant C as Process C
+    Note over A: event [1,0,0]
+    A->>B: send [2,0,0]
+    Note over B: merge, then tick: [2,1,0]
+    Note over A: event [3,0,0]
+    B->>C: send [2,2,0]
+    Note over C: merge, then tick: [2,2,1]
+    Note over A,B: [3,0,0] vs [2,1,0]: each is ahead somewhere, so they are concurrent

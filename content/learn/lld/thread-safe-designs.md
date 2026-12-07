@@ -32,6 +32,8 @@ The engineer's fix was a lock per account: lock the source, then the destination
 
 Every design lesson in this course has a "what if two people do this at once?" question. This lesson collects the answers.
 
+![Sequence diagram: two threads each check that the balance of 100 covers 60, both see yes, both subtract 60, and the account ends at minus 20 because the check and the act were not done under one lock](/diagrams/lld/thread-safe-designs.svg)
+
 ## Four rules
 
 ### 1. Find the shared state and the check-then-act

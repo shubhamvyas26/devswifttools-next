@@ -1,0 +1,12 @@
+%% @eyebrow: Go · Testing
+%% @title: One table, one subtest per row
+%% @focal: T
+%% @node: T | name: TestDiscount | sub: for _, tt := range tests
+%% @node: S1 | name: no code | sub: 100 → 100
+%% @node: S2 | name: ten percent | sub: SAVE10: 100 → 90
+%% @node: S3 | name: unknown code | sub: BOGUS: wantErr
+%% @note: Each row is named, runs in parallel and fails on its own: go test -run 'TestDiscount/ten_percent'.
+flowchart LR
+  T[t] -->|t.Run| S1[a]
+  T -->|t.Run| S2[b]
+  T -->|t.Run| S3[c]

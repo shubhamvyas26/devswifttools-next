@@ -37,11 +37,7 @@ Now marketing wants a "same-day" rule that only applies in some cities, and a te
 
 The **strategy pattern** puts each way of doing a job behind a common interface, one class (or function) per way. The code that needs the job done, the **context**, holds a strategy and calls it, without knowing which one it has. Adding a rule means adding a class; the context and the other rules don't change.
 
-```text
-Checkout ──uses──▶ ShippingRule (interface: cost(order))
-                        ▲          ▲            ▲
-                   Standard     Express     FreeOver(threshold)
-```
+![Class diagram: Checkout uses a ShippingRule interface with cost(order), implemented by Standard, Express and FreeOver(threshold)](/diagrams/lld/strategy-pattern.svg)
 
 This is the "open for extension, closed for modification" idea from [SOLID](/learn/lld/solid-principles) in its most common form.
 

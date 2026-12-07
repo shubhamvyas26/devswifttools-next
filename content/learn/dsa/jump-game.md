@@ -308,6 +308,8 @@ class Main {
 }
 ```
 
+![Flowchart: in 3, 2, 1, 0, 4, every index before 3 can reach at most index 3, and index 3 holds 0, so the farthest reach stays 3 and the last index, 4, is never reached](/diagrams/dsa/jump-game.svg)
+
 ### Walkthrough on the example
 
 `nums = [3, 2, 1, 0, 4]`, last index 4:

@@ -1,3 +1,8 @@
+%% @eyebrow: Distributed systems · Message queues
+%% @title: Wait only for what the customer needs
+%% @focal: Q
+%% @hot: 5
+%% @note: Payment must finish before confirming; email and shipping can happen later, so they go through the queue.
 sequenceDiagram
     participant U as Customer
     participant C as Checkout

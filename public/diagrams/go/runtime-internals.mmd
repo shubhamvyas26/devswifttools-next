@@ -1,0 +1,13 @@
+%% @eyebrow: Go · Runtime
+%% @title: What happens after panic
+%% @focal: D
+%% @hot: P>D, D>R
+%% @node: P | name: panic(v) | sub: creates a panic record
+%% @node: D | kind: decision | name: a deferred call recovers?
+%% @node: R | kind: outcome | name: resumes | sub: as if the caller returned normally
+%% @node: X | kind: outcome | name: crash, exit status 2 | sub: prints v and every goroutine's stack
+%% @note: recover only works in the goroutine that panicked, so each long-lived goroutine needs its own.
+flowchart LR
+  P[p] -->|run deferred calls| D{d}
+  D -->|yes| R[r]
+  D -.->|none left| X[x]

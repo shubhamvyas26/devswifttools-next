@@ -1163,6 +1163,8 @@ Response:
 
 ---
 
+![Sequence diagram: the app sends the user to the authorisation server with a PKCE code challenge; the user logs in and consents; the server redirects back with a one-time code; the app exchanges the code plus the code verifier for tokens; the app calls the API with the access token](/diagrams/security/oauth-code-pkce.svg)
+
 ## Chapter 5: Authorization Models
 
 ### RBAC (Role-Based Access Control)

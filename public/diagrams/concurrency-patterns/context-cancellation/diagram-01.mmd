@@ -1,23 +1,19 @@
-graph TB
-    subgraph "Context Propagation"
-        A[Parent Context] --> B[Child Context 1]
-        A --> C[Child Context 2]
-        B --> D[Grandchild Context]
-        B --> E[Grandchild Context]
-        C --> F[Grandchild Context]
-    end
-
-    subgraph "Cancellation"
-        G[Cancel Parent]
-        G --> H[All Children Cancelled]
-    end
-
-    A -.->|cancel| G
-    G -.->|propagates| B
-    G -.->|propagates| C
-    G -.->|propagates| D
-    G -.->|propagates| E
-    G -.->|propagates| F
-
-    style A fill:#90EE90
-    style G fill:#FFB6C1
+%% @eyebrow: Concurrency · Context
+%% @title: Cancel the parent, every child follows
+%% @focal: P
+%% @hot: X>P, P>C1, P>C2
+%% @node: X | kind: external | tag: CALL | name: cancel()
+%% @node: P | name: parent ctx | sub: Done() closes
+%% @node: C1 | name: child 1 | sub: WithTimeout(parent)
+%% @node: C2 | name: child 2 | sub: WithValue(parent)
+%% @node: G1 | kind: outcome | name: grandchild
+%% @node: G2 | kind: outcome | name: grandchild
+%% @node: G3 | kind: outcome | name: grandchild
+%% @note: Cancellation flows down, never up: cancelling child 1 leaves the parent and child 2 running.
+flowchart TD
+  X[x] --> P[p]
+  P --> C1[c1]
+  P --> C2[c2]
+  C1 --> G1[g1]
+  C1 --> G2[g2]
+  C2 --> G3[g3]

@@ -1,0 +1,9 @@
+%% @eyebrow: Go · Testing
+%% @title: The test pyramid
+%% @focal: U
+%% @node: E2E | name: End to end | sub: very few · minutes · the deployed system
+%% @node: I | name: Integration | sub: fewer · seconds · real database and HTTP in containers
+%% @node: U | name: Unit | sub: many · milliseconds · one function, dependencies faked
+%% @note: Catch most bugs at the bottom, where tests are cheap and precise; keep end-to-end for the critical journeys.
+flowchart TD
+  E2E[a] --- I[b] --- U[c]

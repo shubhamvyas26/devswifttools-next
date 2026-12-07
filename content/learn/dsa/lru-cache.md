@@ -548,6 +548,8 @@ class Main {
 }
 ```
 
+![Diagram: an LRU cache with capacity 2 after put 3: a hash map points straight at each node of a doubly linked list ordered from least to most recently used; key 2 was evicted from the least recent end, and key 3 was added at the most recent end](/diagrams/dsa/lru-cache.svg)
+
 ### Walkthrough on the example
 
 Capacity 2. The list is shown from least to most recent, sentinels omitted:

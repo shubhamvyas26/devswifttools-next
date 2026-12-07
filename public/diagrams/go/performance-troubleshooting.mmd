@@ -1,0 +1,13 @@
+%% @eyebrow: Go · Troubleshooting
+%% @title: Start from the symptom, pick the tool
+%% @node: C | kind: decision | name: high CPU
+%% @node: M | kind: decision | name: memory keeps growing
+%% @node: H | kind: decision | name: memory high but stable
+%% @node: CP | name: CPU profile | sub: big mallocgc or GC: an allocation problem
+%% @node: HP | name: diff two heap snapshots | sub: inuse_space, minutes apart, plus goroutine count
+%% @node: GG | name: GOGC headroom | sub: compare live heap with RSS; set GOMEMLIMIT
+%% @note: Measure the symptom you actually have before reaching for a fix.
+flowchart LR
+  C{c} --> CP[p]
+  M{m} --> HP[h]
+  H{h2} --> GG[g]

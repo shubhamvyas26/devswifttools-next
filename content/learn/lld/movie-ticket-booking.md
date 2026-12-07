@@ -49,12 +49,7 @@ Cinemas, halls and films are plain data around this core; the hard part of the p
 
 ## Class diagram
 
-```text
-Cinema ──has many──▶ Hall ──has many──▶ Show (film, start, lock)
-                                          │
-                                          ├── seats: F7 → free | held(hold, until) | booked(booking)
-                                          └──has many──▶ Hold ──confirm──▶ Booking
-```
+![Class diagram: a Cinema has Halls, each with Shows; a Show has a lock and a seat map where each seat is free, held or booked; a Hold becomes a Booking when confirmed](/diagrams/lld/movie-ticket-booking.svg)
 
 ### Why the lock is per show
 

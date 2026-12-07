@@ -63,6 +63,8 @@ client := &http.Client{
 }
 ```
 
+![Flowchart: the client's root pool starts from the system certificate pool and adds the company CA from a PEM file; the server's certificate is verified against that pool and its hostname checked, so a private CA works without turning verification off](/diagrams/go/security-packages.svg)
+
 `InsecureSkipVerify: true` has no place in production code. If a test really needs it, keep it in the test file.
 
 ## TLS servers

@@ -1,0 +1,8 @@
+%% @eyebrow: DSA · Two pointers
+%% @title: Always move the shorter line
+%% @focal: S1
+%% @note: The shorter line limits every container it's part of, so moving it is the only move that can find a bigger area.
+flowchart LR
+  S0[ends 0 and 8: heights 1, 7, area 8] -->|left is shorter| S1[1 and 8: heights 8, 7, area 49]
+  S1 -->|right is shorter| S2[1 and 7: area 18]
+  S2 -->|… five more moves| S3[1 and 2: pointers meet, best 49]

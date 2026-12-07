@@ -1,0 +1,16 @@
+%% @eyebrow: Go · Runtime tour
+%% @title: Following one send through the runtime
+%% @focal: S
+%% @hot: 5
+%% @note: An unbuffered send copies the value straight into the waiting receiver; the buffer is never involved.
+sequenceDiagram
+  participant M as main goroutine
+  participant CH as hchan
+  participant S as scheduler
+  participant G as new goroutine
+  M->>CH: makechan: no buffer
+  M->>S: newproc: g into runnext
+  M->>CH: chanrecv: no sender, park as sudog
+  S->>G: schedule() runs it
+  G->>M: chansend: copy 1 straight to main, goready
+  S->>M: main runs again with v = 1

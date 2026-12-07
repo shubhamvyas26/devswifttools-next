@@ -130,6 +130,8 @@ if true {
 fmt.Println(x) // 1
 ```
 
+![Diagram: the function scope holds x = 1; the if block inside it declares a new x = 2, which shadows the outer one until the closing brace, where it is incremented to 3; after the brace the outer x is still 1](/diagrams/go/variables-and-constants.svg)
+
 `if`, `for` and `switch` statements can declare variables that live only for that statement. It keeps short-lived values out of the surrounding function:
 
 ```go

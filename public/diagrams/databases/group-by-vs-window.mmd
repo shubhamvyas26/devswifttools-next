@@ -1,0 +1,10 @@
+%% @eyebrow: SQL · Aggregations
+%% @title: GROUP BY collapses rows; a window keeps them
+%% @focal: WN
+%% @node: T | kind: store | tag: 6 ROWS | name: orders | sub: customer, amount
+%% @node: GB | name: GROUP BY customer | sub: 1 row per customer, details gone
+%% @node: WN | name: SUM(amount) OVER (PARTITION BY customer) | sub: all 6 rows, each with its customer's total
+%% @note: Use a window when you need the total next to the detail: share of total, running sums, ranks.
+flowchart LR
+  T[t] --> GB[g]
+  T --> WN[w]

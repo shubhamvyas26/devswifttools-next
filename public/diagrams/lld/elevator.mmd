@@ -1,0 +1,10 @@
+%% @eyebrow: LLD · Elevator
+%% @title: A dispatcher, its cars, and a swappable rule
+%% @focal: D
+%% @node: D | name: Dispatcher | sub: request(floor) picks a car
+%% @node: CAR | name: Car | sub: floor, direction, stops · add_stop(f), step()
+%% @node: COST | kind: external | tag: STRATEGY | name: cost(car, floor) | sub: swappable rule
+%% @note: Changing how cars are chosen means passing a different cost function, not editing the dispatcher.
+flowchart LR
+  D[d] -->|has many| CAR[c]
+  D -->|uses| COST[k]

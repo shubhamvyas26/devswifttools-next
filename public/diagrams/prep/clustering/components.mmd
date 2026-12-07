@@ -1,3 +1,8 @@
+%% @eyebrow: System design · Clustering
+%% @title: Inside a cluster
+%% @focal: L
+%% @zone: Workers: N1, N2, N3
+%% @note: The leader hands out work and gathers results; nodes keep their own data, with shared storage only if needed.
 flowchart LR
     C[Clients] --> L[Leader node: entry point, hands out work, gathers results]
     L --> N1[Node 1: compute + local storage]

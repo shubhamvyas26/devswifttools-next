@@ -1,3 +1,7 @@
+%% @eyebrow: System design · Notifications
+%% @title: One API, a queue per channel
+%% @focal: RT
+%% @note: Separate queues mean a slow email provider never delays push notifications.
 flowchart TD
     S[Internal services] --> API[Notification API]
     API --> NDB[(Notifications DB)]

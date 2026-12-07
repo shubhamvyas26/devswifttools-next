@@ -1,3 +1,6 @@
+%% @eyebrow: Go · Pointers
+%% @title: Value or pointer?
+%% @note: Default to values; reach for a pointer when you must modify, the struct is large, or nil has a meaning.
 flowchart TD
     Q1{Need to modify<br>the original?}
     Q1 -->|Yes| PTR1[Use pointer]

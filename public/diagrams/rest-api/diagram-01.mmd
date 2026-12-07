@@ -1,32 +1,14 @@
-graph TB
-    subgraph "Production Ready API Components"
-        A[Client Request] --> B[Load Balancer]
-        B --> C[Rate Limiter]
-        C --> D[Authentication]
-        D --> E[Authorization]
-        E --> F[Request Validation]
-        F --> G[Business Logic]
-        G --> H[Database/Cache]
-        H --> I[Response Formatting]
-        I --> J[Logging/Metrics]
-        J --> K[Client Response]
-    end
-
-    subgraph "Cross Cutting Concerns"
-        L[Structured Logging]
-        M[Distributed Tracing]
-        N[Health Checks]
-        O[Graceful Shutdown]
-        P[Circuit Breakers]
-    end
-
-    G -.-> L
-    G -.-> M
-    G -.-> N
-    G -.-> O
-    G -.-> P
-
-    style A fill:#90EE90
-    style K fill:#90EE90
-    style G fill:#87CEEB
-    style H fill:#FFB6C1
+%% @eyebrow: Web · REST APIs
+%% @title: The layers a production request passes
+%% @focal: BL
+%% @hot: V>BL
+%% @node: LB | name: load balancer
+%% @node: RL | name: rate limiter | sub: 429 when over the limit
+%% @node: AU | name: authentication | sub: 401: who are you?
+%% @node: AZ | name: authorisation | sub: 403: may you do this?
+%% @node: V | name: validation | sub: 400 / 422: is the input sane?
+%% @node: BL | name: business logic
+%% @node: DB | kind: store | tag: DB | name: database and cache
+%% @note: Cheap checks come first, so bad requests are turned away before they cost anything.
+flowchart TD
+  C[client] --> LB[lb] --> RL[rl] --> AU[au] --> AZ[az] --> V[v] --> BL[bl] --> DB[db]

@@ -1,0 +1,8 @@
+%% @eyebrow: DSA · Binary search
+%% @title: Each look throws away half the range
+%% @focal: R1
+%% @hot: R1>A
+%% @note: Six numbers need at most three looks; a million need about twenty.
+flowchart LR
+  R0[lo 0, hi 5: mid 2 holds 3] -->|3 < 9: lo = 3| R1[lo 3, hi 5: mid 4 holds 9]
+  R1 -->|9 = 9| A[return 4]

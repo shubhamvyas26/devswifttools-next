@@ -273,6 +273,8 @@ class Main {
 }
 ```
 
+![Flowchart: for houses holding 2, 7, 9, 3 and 1, the best total so far is 2, 7, 11, 11 and 12; each house either skips, keeping the previous best, or takes its money plus the best from two houses back; the winning plan takes houses 0, 2 and 4](/diagrams/dsa/house-robber.svg)
+
 ### Walkthrough on the example
 
 `nums = [2, 7, 9, 3, 1]`:

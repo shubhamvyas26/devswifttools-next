@@ -1,3 +1,7 @@
+%% @eyebrow: Distributed systems · Networking
+%% @title: One request, many hops, each with its own limits
+%% @focal: GW
+%% @note: Deadlines shrink as the request goes deeper, so an inner call never outlives the caller waiting for it.
 flowchart TD
     BR[Browser] -->|HTTP/3, or HTTP/2 fallback| CDN[CDN edge: TLS, DDoS, cache]
     CDN -->|pooled TLS 1.3 connections| LB[Load balancer: least connections, draining]

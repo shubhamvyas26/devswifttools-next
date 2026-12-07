@@ -1,34 +1,16 @@
+%% @eyebrow: Networking · RPC
+%% @title: One RPC, end to end
+%% @focal: CS
+%% @hot: 2, 6
+%% @note: Both stubs serialise and deserialise, so client and server code only ever see function calls.
 sequenceDiagram
-    participant Client as Your Code<br/>Client Computer
-    participant ClientStub as Client Stub<br/>Local Proxy
-    participant Network as Network<br/>Internet
-    participant ServerStub as Server Stub<br/>Remote Proxy
-    participant Server as Actual Function<br/>Remote Server
-
-    Note over Client: Calls getUserData&#40;userId&#41;
-    Client->>ClientStub: Function call with arguments
-    Note over ClientStub: Step 1: Serialize<br/>Package function name and arguments<br/>into network message
-
-    ClientStub->>Network: Send serialized request
-    Note over Network: Data travels across network<br/>Could be milliseconds or seconds
-
-    Network->>ServerStub: Request arrives
-    Note over ServerStub: Step 2: Deserialize<br/>Unpack function name and arguments<br/>from network message
-
-    ServerStub->>Server: Call actual function with arguments
-    Note over Server: Step 3: Execute<br/>Function runs on remote server<br/>Queries database, processes data
-
-    Server->>ServerStub: Return result
-    Note over ServerStub: Step 4: Serialize result<br/>Package return value into network message
-
-    ServerStub->>Network: Send serialized response
-    Network->>ClientStub: Response arrives
-
-    Note over ClientStub: Step 5: Deserialize result<br/>Unpack return value from network message
-
-    ClientStub->>Client: Return result
-    Note over Client: Gets result as if it was<br/>a local function call
-
-    rect rgb(59, 130, 246, 0.1)
-        Note over Client,Server: Total time: milliseconds<br/>Feels instant to your code
-    end
+  participant Y as Your code
+  participant CS as Client stub
+  participant SS as Server stub
+  participant F as Remote function
+  Y->>CS: getUserData(userId)
+  CS->>SS: serialised request over the network
+  SS->>F: deserialise, call with the arguments
+  F-->>SS: return value
+  SS-->>CS: serialised result
+  CS-->>Y: deserialised: looks like a local return

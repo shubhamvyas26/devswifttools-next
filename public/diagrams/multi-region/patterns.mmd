@@ -1,3 +1,6 @@
+%% @eyebrow: Distributed systems · Multi-region
+%% @title: Four ways to survive losing a region
+%% @note: Each step down costs more and recovers faster; active-active also forces a decision about where writes go.
 flowchart TD
     Q{What must survive a region failure, and how fast?} -->|Data only, hours of downtime OK| BR[Backup and restore in another region]
     Q -->|Service back in tens of minutes| PL[Pilot light: data replicated, minimal compute ready to scale]

@@ -50,6 +50,8 @@ For URLs, use the WHATWG `URL` class, global in Node and browsers: `new URL("../
 
 ## process
 
+![Diagram: the process object exposes argv for command-line arguments, env for configuration, signals such as SIGTERM through process.on, and exitCode for reporting success or failure](/diagrams/nodejs/core-modules.svg)
+
 - `process.env` holds environment variables, always as strings. Load a `.env` file with `node --env-file=.env app.js` (Node 20.6), or `--env-file-if-exists` (22.9); no `dotenv` needed.
 - `process.argv` is the command line; `process.exitCode = 1` sets the exit status without cutting off pending output, unlike `process.exit(1)`.
 - `process.on("SIGTERM", ...)` lets a server shut down gracefully ([deployment](/learn/nodejs/deployment-cicd)).

@@ -1,0 +1,16 @@
+%% @eyebrow: Go · Structs
+%% @title: b := a copies the header, not the slice
+%% @focal: ARR
+%% @zone: a: A1, A2
+%% @zone: b: B1, B2
+%% @node: A1 | name: Name | sub: "Asha"
+%% @node: A2 | name: Skills | sub: ptr · len 2 · cap 2
+%% @node: B1 | name: Name | sub: "Ravi"
+%% @node: B2 | name: Skills | sub: ptr · len 2 · cap 2
+%% @node: ARR | kind: store | tag: SHARED | name: backing array | sub: ["rust" "sql"]
+%% @note: slices.Clone(a.Skills) gives b an array of its own.
+flowchart LR
+  A2[a] --> ARR[r]
+  B2[b] --> ARR
+  A1[c]
+  B1[d]

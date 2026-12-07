@@ -1,3 +1,7 @@
+%% @eyebrow: Go · Interfaces
+%% @title: A nil pointer inside an interface isn't nil
+%% @focal: EQ2
+%% @note: An interface is nil only when both its type and value are nil; a typed nil pointer makes it non-nil.
 flowchart LR
     subgraph "Truly Nil Interface"
         N1[Type: nil] --> N2[Value: nil]

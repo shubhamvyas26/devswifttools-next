@@ -30,6 +30,8 @@ That's a **cardinality explosion**, and it illustrates the core rule of observab
 | **Metrics** | How much, how often, how fast, over time? | Aggregated numeric time series | Prometheus, Grafana |
 | **Traces** | Where did this request spend its time, across services? | A tree of timed spans | Jaeger, Tempo, Zipkin |
 
+![Flowchart: one request produces logs that say what exactly happened, metrics that say how much and how fast over time, and traces that say where the time went across services; the trace ID in every log line connects the logs to the trace](/diagrams/go/observability.svg)
+
 Monitoring tells you *that* something is wrong. Observability lets you find out *why*, including for problems nobody predicted. The **trace ID** ties the three together: put it in every log line, and you can jump from an alert to a trace to the exact log lines.
 
 ## Logs with log/slog

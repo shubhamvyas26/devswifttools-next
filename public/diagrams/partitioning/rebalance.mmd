@@ -1,3 +1,7 @@
+%% @eyebrow: Distributed systems · Partitioning
+%% @title: Rebalancing by moving whole partitions
+%% @focal: D
+%% @note: Fixing the partition count up front means a new node only changes the partition map, never which partition a key is in.
 flowchart TD
     A[Create 1,024 partitions up front, far more than nodes] --> B[10 nodes hold about 102 partitions each]
     B --> C[Add node 11]

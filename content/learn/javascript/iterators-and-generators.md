@@ -40,6 +40,8 @@ Arrays, maps and sets are *re-iterable*: each `for...of` asks for a fresh iterat
 
 ## Generators
 
+![Sequence diagram: the caller calls next() on a generator, which runs until its first yield and returns value 1 with done false; the next call resumes after that yield and returns 2; the last call runs to the end and returns done true](/diagrams/javascript/iterators-and-generators.svg)
+
 A generator function (`function*`) returns an iterator, running its body only as values are requested and pausing at each `yield`:
 
 ```js

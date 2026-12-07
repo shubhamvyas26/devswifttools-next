@@ -1,3 +1,10 @@
+%% @eyebrow: System design · Autocomplete
+%% @title: Autocomplete: build the trie offline, serve it from memory
+%% @direction: LR
+%% @col: L=0, AG=1, TB=2, SNAP=3, C=3, CDN=4, SS=5
+%% @focal: SS
+%% @hot: C>CDN, CDN>SS
+%% @note: Popular prefixes are answered by the CDN; the hourly snapshot keeps suggestions fresh without slowing reads.
 flowchart LR
     L[Search logs] --> AG[Aggregation: counts per query, last 24 h, filtered]
     AG -->|every hour| TB[Trie builder]

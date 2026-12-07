@@ -1,0 +1,9 @@
+%% @eyebrow: JavaScript · Modules
+%% @title: Three phases before any module code runs
+%% @focal: LK
+%% @node: CO | name: 1. construction | sub: fetch and parse every file in the graph
+%% @node: LK | name: 2. linking | sub: wire each import to the export's live binding
+%% @node: EV | name: 3. evaluation | sub: run top-level code once, dependencies first
+%% @note: Because imports are found before anything runs, a missing export fails the whole graph up front.
+flowchart LR
+  CO[c] --> LK[l] --> EV[e]

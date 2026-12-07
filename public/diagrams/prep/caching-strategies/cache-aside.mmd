@@ -1,3 +1,8 @@
+%% @eyebrow: System design · Caching
+%% @title: Cache-aside: the app fills the cache on a miss
+%% @focal: C
+%% @hot: 3, 5
+%% @note: Reads go to the cache first. Only a miss touches the database, and the answer is kept for next time.
 sequenceDiagram
     participant A as App
     participant C as Cache

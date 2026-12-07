@@ -1,3 +1,7 @@
+%% @eyebrow: Distributed systems · Partitioning
+%% @title: Three ways to find the node that owns a key
+%% @focal: M
+%% @note: All three read the same partition map; they differ only in who keeps a copy of it.
 flowchart LR
     subgraph Any node forwards
         C1[Client] --> N1[Any node] -->|forwards| N2[Owner node]

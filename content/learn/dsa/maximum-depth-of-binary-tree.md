@@ -458,6 +458,8 @@ class Main {
 }
 ```
 
+![Diagram: the tree 3 with children 9 and 20, where 20 has children 15 and 7, has three levels, so its depth is 3, along 3, 20, 15](/diagrams/dsa/maximum-depth-of-binary-tree.svg)
+
 ### Walkthrough on the example
 
 `[3, 9, 20, null, null, 15, 7]`:

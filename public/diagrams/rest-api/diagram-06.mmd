@@ -1,3 +1,6 @@
+%% @eyebrow: Web · Validation
+%% @title: Validate in order, fail with the right code
+%% @note: Malformed input gets 400; well-formed input that breaks a rule gets 422.
 flowchart TD
     A[Incoming Request] --> B{Valid JSON?}
     B -->|No| C[400 Bad Request]

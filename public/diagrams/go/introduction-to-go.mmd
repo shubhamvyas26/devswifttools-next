@@ -1,0 +1,11 @@
+%% @eyebrow: Go · Getting started
+%% @title: You only ever type go
+%% @focal: G
+%% @node: G | name: go | sub: drives compiler, linker and modules
+%% @note: One tool for building, testing, formatting and fetching, the same on every machine.
+flowchart LR
+  G[g] --> R[go run: build and run]
+  G --> B[go build: an executable here]
+  G --> I[go install: binary into GOBIN]
+  G --> T[go test: tests and benchmarks]
+  G --> M[go mod tidy: requirements]

@@ -1,3 +1,8 @@
+%% @eyebrow: Distributed systems · Conflict resolution
+%% @title: Concurrent writes become siblings
+%% @focal: S
+%% @hot: 8, 9
+%% @note: Version vectors show that neither write saw the other, so the store keeps both and the next writer merges them.
 sequenceDiagram
     participant P as Phone (offline)
     participant S as Store

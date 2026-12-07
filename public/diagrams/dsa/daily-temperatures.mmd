@@ -1,0 +1,10 @@
+%% @eyebrow: DSA · Monotonic stack
+%% @title: A warm day settles everyone cooler on the stack
+%% @focal: T
+%% @hot: T>D4, T>D3
+%% @zone: Stack, top first: D4, D3, D2
+%% @note: Each day is pushed once and popped once, so the whole pass is O(n).
+flowchart LR
+  T[day 5: 72 arrives] -->|69 < 72: answer 1| D4[day 4: 69]
+  T -->|71 < 72: answer 2| D3[day 3: 71]
+  T -.->|75 > 72: stop, push day 5| D2[day 2: 75]

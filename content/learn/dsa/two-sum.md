@@ -555,6 +555,8 @@ class Main {
 }
 ```
 
+![Flowchart: for 3, 8, 2, 11, 5 and target 8, each number first checks whether the number it needs is in seen, then stores itself with its position; 5 needs 3, which is in seen at position 0, so the answer is 0 and 4](/diagrams/dsa/two-sum.svg)
+
 ### Walkthrough on the example
 
 We start with `nums = [3, 8, 2, 11, 5]`, `target = 8` and an empty `seen`.

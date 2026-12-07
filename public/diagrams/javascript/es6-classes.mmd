@@ -1,0 +1,12 @@
+%% @eyebrow: JavaScript · Classes
+%% @title: super() must run before this exists
+%% @focal: SU
+%% @hot: D>SU, SU>A
+%% @node: N | name: new Dog("Rex")
+%% @node: D | name: Dog constructor | sub: this not usable yet
+%% @node: SU | name: super(name) | sub: calls Animal's constructor
+%% @node: A | name: Animal constructor | sub: creates this, sets name
+%% @node: F | kind: outcome | name: back in Dog | sub: this.tricks = []
+%% @note: Touching this before super() throws a ReferenceError.
+flowchart LR
+  N[n] --> D[d] --> SU[s] --> A[a] --> F[f]

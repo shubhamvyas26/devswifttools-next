@@ -1,3 +1,7 @@
+%% @eyebrow: Databases · Caching
+%% @title: Cache-aside: the application fills the cache
+%% @focal: C
+%% @note: On a miss the application reads the database and writes the cache itself.
 flowchart LR
     subgraph "Cache-Aside Pattern"
         A[Application] -->|1. Check Cache| C[Cache]

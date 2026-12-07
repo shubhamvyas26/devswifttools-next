@@ -1,0 +1,10 @@
+%% @eyebrow: Node.js · MongoDB
+%% @title: Embed what you read together; reference what's shared
+%% @focal: OR
+%% @node: OR | kind: store | tag: DOCUMENT | name: order | sub: items: [embedded], customerId
+%% @node: IT | name: line items | sub: embedded: read together, bounded
+%% @node: CU | kind: store | tag: DOCUMENT | name: customer | sub: referenced: shared, updated alone
+%% @note: Unbounded lists, like every order a customer ever made, should never be embedded.
+flowchart LR
+  OR[o] -->|contains| IT[i]
+  OR -.->|customerId| CU[c]

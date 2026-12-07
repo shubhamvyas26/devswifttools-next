@@ -1,3 +1,7 @@
+%% @eyebrow: System design · Geohashing
+%% @title: Each extra character zooms into a smaller cell
+%% @focal: V9
+%% @note: Places that share a longer prefix are close together, so "nearby" becomes a prefix search on a plain index.
 flowchart LR
     W[World: 32 cells] -->|pick t| T[t: about 5,000 km]
     T -->|pick d| TD[td: about 1,250 km]

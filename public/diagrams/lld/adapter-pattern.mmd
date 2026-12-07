@@ -1,0 +1,12 @@
+%% @eyebrow: LLD · Adapter
+%% @title: The adapter makes the old SDK fit the new interface
+%% @focal: AD
+%% @node: C | name: Checkout | sub: knows only PaymentGateway
+%% @node: PG | name: PaymentGateway | sub: interface: charge(paise)
+%% @node: AD | name: LegacyPayAdapter | sub: paise → "125.50", "05" → PaymentDeclined
+%% @node: SDK | kind: external | tag: VENDOR | name: LegacyPaySdk | sub: can't be changed
+%% @note: Checkout never learns the SDK exists; replacing the vendor means writing one new adapter.
+flowchart LR
+  C[c] -->|calls| PG[p]
+  AD[a] -.->|implements| PG
+  AD -->|translates to| SDK[s]

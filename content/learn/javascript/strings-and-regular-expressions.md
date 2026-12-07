@@ -35,6 +35,8 @@ This lesson covers strings, which are trickier than they look once real-world te
 
 ## Strings are immutable UTF-16
 
+![Diagram: the string "hi👍" has length 4, not 3, because the emoji is stored as two UTF-16 code units, a surrogate pair; iterating with for...of or [...str] gives 3 code points](/diagrams/javascript/strings-and-regular-expressions.svg)
+
 Every string method returns a new string; none changes the original. Strings are stored as UTF-16 **code units**, and `length` counts code units, not characters:
 
 ```js

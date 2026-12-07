@@ -58,6 +58,8 @@ if b != 0 && a/b > 2 { ... }
 
 `&&` stops at the first `false` and `||` at the first `true`, so the guard on the left protects the call on the right. Order your conditions so the cheap or protective check comes first.
 
+![Flowchart: in user != nil && user.IsAdmin(), the left side is checked first; if user is nil the whole condition is false and IsAdmin is never called, so the guard protects the call](/diagrams/go/operators.svg)
+
 ## Bitwise operators
 
 ```go

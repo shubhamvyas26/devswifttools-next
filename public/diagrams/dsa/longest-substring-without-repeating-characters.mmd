@@ -1,0 +1,11 @@
+%% @eyebrow: DSA · Sliding window
+%% @title: The window's left edge only moves forward
+%% @focal: w4
+%% @hot: w3>w4
+%% @node: w1 | name: a | sub: left 0
+%% @node: w2 | name: ab | sub: left 0, best 2
+%% @node: w3 | name: b | sub: left 2
+%% @node: w4 | name: ba | sub: left max(2, 1) = 2
+%% @note: Without the max, the old a at 0 would pull left back to 1 and the window bba would hide a repeat.
+flowchart LR
+  w1[1] -->|b: new| w2[2] -->|b: last seen 1| w3[3] -->|a: last seen 0, outside| w4[4]

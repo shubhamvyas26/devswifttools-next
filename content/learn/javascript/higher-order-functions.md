@@ -40,6 +40,8 @@ A function passed in is a **callback**. Before passing one, check what arguments
 
 ## Functions that return functions
 
+![Diagram: calling multiplier(2) returns a new function that remembers factor 2; calling that double(5) gives 10; multiplier(3) returns a separate function with its own factor](/diagrams/javascript/higher-order-functions.svg)
+
 A **factory** returns a function configured by its arguments, keeping them in a closure:
 
 ```js

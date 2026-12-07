@@ -1,3 +1,6 @@
+%% @eyebrow: System design · Storage
+%% @title: Block, file and object storage
+%% @note: Block is a raw disk for one server, file is a shared folder tree, object is a key-value store over HTTP.
 flowchart LR
     subgraph BLOCK[Block storage]
     V[(Raw volume)] --- SV[One server: file system and database]

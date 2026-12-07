@@ -1,0 +1,12 @@
+%% @eyebrow: Node.js · Sessions
+%% @title: CSRF rides on the victim's cookie
+%% @focal: BK
+%% @hot: 2
+%% @note: SameSite=Lax cookies aren't sent on cross-site POSTs; add a CSRF token for older browsers and same-site subdomains.
+sequenceDiagram
+  participant U as Victim's browser
+  participant EV as evil.example
+  participant BK as bank.example
+  EV-->>U: page with a hidden auto-submitting form
+  U->>BK: POST /transfer + the bank's session cookie
+  BK-->>U: SameSite=Lax or CSRF token check: rejected

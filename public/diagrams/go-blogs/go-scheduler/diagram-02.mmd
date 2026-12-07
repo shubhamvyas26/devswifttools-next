@@ -1,3 +1,7 @@
+%% @eyebrow: Go · Scheduler
+%% @title: The GMP model
+%% @focal: P1, P2
+%% @note: Goroutines (G) wait in a processor's (P) run queue; each P runs them on one OS thread (M) at a time.
 flowchart TB
     subgraph "GMP Model"
         subgraph "Goroutines"

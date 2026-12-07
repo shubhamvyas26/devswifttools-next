@@ -1,0 +1,13 @@
+%% @eyebrow: Go · Memory model
+%% @title: A sync event orders two goroutines
+%% @focal: CH
+%% @hot: 1
+%% @note: Without the channel (or a mutex, Once, WaitGroup or atomic) B might see x as 0, or the write might never become visible.
+sequenceDiagram
+  participant A as Goroutine A
+  participant CH as Channel
+  participant B as Goroutine B
+  Note over A: x = 1
+  A->>CH: ch <- struct{}{}
+  CH->>B: <-ch completes
+  Note over B: reads x: guaranteed 1

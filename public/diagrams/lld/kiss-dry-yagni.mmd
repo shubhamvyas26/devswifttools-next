@@ -1,0 +1,11 @@
+%% @eyebrow: LLD · Principles
+%% @title: Before you merge duplicate code
+%% @focal: Q
+%% @node: Q | kind: decision | name: same rule, must change together?
+%% @node: Y | kind: outcome | name: extract one function | sub: DRY
+%% @node: N | kind: outcome | name: leave them apart | sub: alike today, different reasons to change
+%% @note: Merging code that only looks alike couples two features, and the next change to one breaks the other.
+flowchart LR
+  D[two blocks look the same] --> Q{q}
+  Q -->|yes| Y[y]
+  Q -->|no| N[n]

@@ -44,13 +44,7 @@ Search, reservations, renewals and paying fines (covered under extensions).
 
 ## Class diagram
 
-```text
-Library ──has many──▶ Book ──has many──▶ Copy
-   │                                       ▲
-   ├──has many──▶ Member ──has many──▶ Loan ┘ (one copy, one member, a due day)
-   ├── free: ISBN → list of free copy ids
-   └── loans: copy id → Loan
-```
+![Class diagram: the Library has many Books with many Copies and many Members with many Loans, each Loan pointing at one Copy; two indexes, free copies by ISBN and loans by copy id, make lookups fast](/diagrams/lld/library-management.svg)
 
 ### Two lookups that make it fast
 

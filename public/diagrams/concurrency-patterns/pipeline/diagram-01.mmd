@@ -1,3 +1,8 @@
+%% @eyebrow: Concurrency · Pipelines
+%% @title: Each stage is a goroutine between two channels
+%% @direction: TD
+%% @focal: D
+%% @note: Stages run at the same time on different items, so throughput is set by the slowest stage.
 graph LR
     subgraph "Data Pipeline"
         A[Input Stream] --> B[Stage 1: Parse]

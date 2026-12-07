@@ -1,0 +1,15 @@
+%% @eyebrow: LLD · Interviews
+%% @title: Entities and relationships first
+%% @focal: LN
+%% @node: LIB | name: Library
+%% @node: BK | name: Book | sub: ISBN, title
+%% @node: CP | name: Copy | sub: one physical item
+%% @node: MB | name: Member
+%% @node: LN | name: Loan | sub: one copy, one member, a due date
+%% @note: Drawing this before any code shows the interviewer that a Loan links a Copy, not a Book.
+flowchart LR
+  LIB[a] -->|has many| BK[b]
+  BK -->|has many| CP[c]
+  LIB -->|has many| MB[d]
+  MB -->|has many| LN[e]
+  LN -->|points at| CP

@@ -41,11 +41,7 @@ Door timing, weight limits, emergency modes and up/down hall-button direction (c
 
 ## Class diagram
 
-```text
-Dispatcher ──has many──▶ Car (floor, direction, stops)
-     │                     add_stop(f), step()
-     └──uses──▶ cost(car, floor)   ← swappable rule
-```
+![Class diagram: the Dispatcher has many Cars, each with a floor, direction and stops, plus add_stop and step; it chooses a car using a swappable cost function](/diagrams/lld/elevator.svg)
 
 ### The LOOK rule, one step at a time
 

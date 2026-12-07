@@ -43,6 +43,8 @@ test("POST /users rejects an invalid email", async () => {
 
 ## A real database, on demand
 
+![Flowchart: the test suite starts a throwaway PostgreSQL container, runs the migrations, runs each test inside a transaction that is rolled back afterwards, and removes the container at the end](/diagrams/nodejs/integration-testing.svg)
+
 **Testcontainers** starts throwaway Docker containers from test code:
 
 ```js

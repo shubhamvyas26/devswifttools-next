@@ -1,3 +1,7 @@
+%% @eyebrow: Distributed systems · Message queues
+%% @title: At-least-once delivery, step by step
+%% @hot: R>H, H>W, W>A
+%% @note: A message is never lost while unacked, so consumers must be safe to run twice; poison messages end up in the DLQ.
 flowchart TD
     R[Consumer receives message] --> H[Message hidden for the visibility timeout]
     H --> W{Processed?}

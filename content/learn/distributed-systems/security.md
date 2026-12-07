@@ -43,6 +43,8 @@ The gateway authenticates the user (OAuth 2.0 / OpenID Connect), then passes ide
 - For calls deep in the chain, exchange the user's token for a narrower one for that service (OAuth token exchange), rather than forwarding a powerful token everywhere.
 - Do authorisation checks on the object, not just the route: "can user 42 read order 8812?" Broken object-level authorisation is first on the OWASP API Security Top 10 (2023).
 
+![Flowchart: the user logs in with OAuth or OpenID Connect at the gateway, which passes a short-lived signed JWT to the orders service; orders calls payments over mutual TLS with a narrower token from token exchange; both services verify tokens locally with the identity provider's cached public keys, and payments checks whether this user may act on this order](/diagrams/security/identity-flow.svg)
+
 ## Secrets and least privilege
 
 - Keep secrets in a secret manager, never in code, images or logs; see [configuration](/learn/distributed-systems/configuration-management).

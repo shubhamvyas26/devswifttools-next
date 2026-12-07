@@ -89,6 +89,8 @@ Starting a worker costs tens of milliseconds and some memory. For repeated jobs,
 
 ## Choosing
 
+![Flowchart: to run another program use child_process; to run CPU-heavy JavaScript in parallel use worker_threads; for I/O-bound work stay on the event loop, since it already runs I/O concurrently](/diagrams/nodejs/child-processes-workers.svg)
+
 | Need | Use |
 |---|---|
 | Run another program (ffmpeg, git, ImageMagick) | `execFile` / `spawn` |

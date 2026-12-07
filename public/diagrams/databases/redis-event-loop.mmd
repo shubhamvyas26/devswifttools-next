@@ -1,0 +1,12 @@
+%% @eyebrow: Databases · Redis
+%% @title: One thread, one event loop, all in memory
+%% @focal: T
+%% @node: C | kind: input | tag: CLIENTS | name: 10,000 clients | sub: open connections
+%% @node: E | name: epoll | sub: which sockets are ready?
+%% @node: T | name: main thread | sub: read, execute, reply, one command at a time
+%% @node: M | kind: store | tag: RAM | name: in-memory data | sub: strings, hashes, sorted sets
+%% @note: No locks and no disk on the hot path: each command takes microseconds, so one thread serves them all in turn.
+flowchart TD
+  C[c] --> E[e]
+  E -->|ready sockets| T[t]
+  T --> M[m]

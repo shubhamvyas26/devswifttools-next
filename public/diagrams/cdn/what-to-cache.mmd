@@ -1,3 +1,8 @@
+%% @eyebrow: Networking · CDN
+%% @title: Deciding what a CDN may cache
+%% @node: R | sub: any HTTP response | kind: input | tag: START
+%% @focal: C
+%% @note: Fingerprinted files are the easy win: they never change, so they can be cached for a year.
 flowchart TD
     R[Response] --> A{Same for every user?}
     A -->|Yes| B{File name changes when content changes?}

@@ -271,6 +271,8 @@ class Main {
 }
 ```
 
+![Flowchart: the pointers start at both ends with heights 1 and 7, area 8; the shorter left line moves in, giving heights 8 and 7 and area 49, the best; from then on the right pointer moves, until the pointers meet](/diagrams/dsa/container-with-most-water.svg)
+
 ### Walkthrough on the example
 
 `height = [1, 8, 6, 2, 5, 4, 8, 3, 7]`:

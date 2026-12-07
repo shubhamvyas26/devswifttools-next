@@ -1,3 +1,7 @@
+%% @eyebrow: System design · IP addresses
+%% @title: NAT: many devices behind one public address
+%% @focal: R
+%% @note: The router rewrites each connection to its own public port and remembers which device that port belongs to.
 flowchart LR
     L["Laptop 192.168.1.20:51000"] --> R["Router table<br/>40001 = 192.168.1.20:51000<br/>40002 = 192.168.1.21:51000"]
     P["Phone 192.168.1.21:51000"] --> R

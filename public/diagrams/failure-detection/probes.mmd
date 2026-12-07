@@ -1,3 +1,6 @@
+%% @eyebrow: Distributed systems · Failure detection
+%% @title: Liveness or readiness?
+%% @note: Liveness restarts, readiness only takes the instance out of rotation. Mixing them up turns a blip into an outage.
 flowchart TD
     P[What should a failed check do?] --> L{Is the process stuck and only a restart helps?}
     L -->|Yes| LV["Liveness: restart it. Check only the process itself, never its dependencies"]

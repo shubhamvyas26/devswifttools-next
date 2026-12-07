@@ -1,3 +1,7 @@
+%% @eyebrow: Distributed systems · Replication
+%% @title: Two leaders accept conflicting writes
+%% @hot: 5, 6
+%% @note: Each region answered quickly and locally; the price is a conflict that only shows up when they sync.
 sequenceDiagram
     participant U1 as User in US
     participant US as US leader

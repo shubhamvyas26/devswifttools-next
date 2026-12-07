@@ -1,0 +1,14 @@
+%% @eyebrow: DSA · Heaps
+%% @title: The heap holds one front per list
+%% @focal: H
+%% @hot: H>R
+%% @node: H | kind: store | tag: MIN-HEAP | name: fronts | sub: 1 from A, 1 from B, 2 from C
+%% @node: R | kind: outcome | name: result | sub: 1 → 1 → 2 → 3 → 4 → 4 → 5 → 6
+%% @note: With k lists the heap never holds more than k nodes, so each of the n pops costs O(log k).
+%% @col: A=0, B=0, C=0, H=1, R=2
+flowchart LR
+  A[A: 1 → 4 → 5] --> H
+  B[B: 1 → 3 → 4] --> H
+  C[C: 2 → 6] --> H
+  H[h] -->|pop the smallest| R[r]
+  R -.->|push that list's next node| H

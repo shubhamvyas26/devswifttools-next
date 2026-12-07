@@ -1,3 +1,6 @@
+%% @eyebrow: System design · IP addresses
+%% @title: The most specific route wins
+%% @note: A wrong /32 announcement beat Cloudflare's /24, so traffic for 1.1.1.1 went to the wrong network and was dropped.
 flowchart LR
   A["Before: packet for 1.1.1.1"] --> B{"Routes known: 1.1.1.0/24"}
   B --> C["Cloudflare"]

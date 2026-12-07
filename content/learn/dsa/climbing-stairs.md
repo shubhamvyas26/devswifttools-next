@@ -227,6 +227,8 @@ class Main {
 }
 ```
 
+![Flowchart: the ways to reach each step are the sum of the ways to reach the two steps below it, one step and two steps back: 1, 2, 3, 5 and 8 ways for steps 1 to 5](/diagrams/dsa/climbing-stairs.svg)
+
 ### Walkthrough on the example
 
 `n = 5`:

@@ -1,0 +1,11 @@
+%% @eyebrow: Node.js · Event loop
+%% @title: The phases of one loop iteration
+%% @focal: PO
+%% @node: TI | name: timers | sub: expired setTimeout, setInterval
+%% @node: PE | name: pending callbacks | sub: some deferred system errors
+%% @node: PO | name: poll | sub: wait for and run I/O callbacks
+%% @node: CH | name: check | sub: setImmediate
+%% @node: CL | name: close callbacks | sub: socket.on("close")
+%% @note: After every callback, Node drains process.nextTick callbacks first, then promise microtasks; then the loop goes round again.
+flowchart TD
+  TI[a] --> PE[b] --> PO[c] --> CH[d] --> CL[e]

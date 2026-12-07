@@ -42,6 +42,8 @@ Request.builder("https://api.example.com")   ← required settings go here
        .build()                               ← validate, then create
 ```
 
+![Flowchart: instead of a six-argument constructor, the caller starts a RequestBuilder with the URL, sets each option by name with timeout, retries and header calls, and build validates everything once and returns an immutable Request](/diagrams/lld/builder-pattern.svg)
+
 ## Each language's version
 
 The builder is classic in Java, where constructors have no named arguments. Other languages have built-in features that solve the same problem, and using them is more idiomatic than copying Java's shape:

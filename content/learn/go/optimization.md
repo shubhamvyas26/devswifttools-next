@@ -33,6 +33,8 @@ The CPU doesn't move single variables between cores; it moves 64-byte cache line
 3. **Fewer allocations.** Each costs once to allocate and again for the garbage collector to trace and free.
 4. **CPU-level tuning.** Cache locality, branch prediction, bounds checks.
 
+![Diagram: optimise in this order, from the biggest wins to the smallest: a better algorithm or data structure, then less I/O and fewer round trips, then fewer allocations, then CPU-level tuning](/diagrams/go/optimization.svg)
+
 Each step down gives smaller wins for more effort. Measure with the [profiling](/learn/go/profiling-optimization) and [benchmarking](/learn/go/benchmarking) tools before and after every change.
 
 ## Fewer allocations

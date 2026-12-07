@@ -253,6 +253,8 @@ class Main {
 }
 ```
 
+![Flowchart: prices over six days are 7, 1, 5, 3, 6 and 4; the lowest price so far drops to 1 on day 1 and stays there, and selling on day 4 at 6 gives the best profit, 5](/diagrams/dsa/best-time-to-buy-and-sell-stock.svg)
+
 ### Walkthrough on the example
 
 `prices = [7, 1, 5, 3, 6, 4]`:

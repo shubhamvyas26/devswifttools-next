@@ -56,6 +56,8 @@ The budget turns reliability into a decision rule. Budget left: ship features, r
 
 The Google SRE Workbook recommends **multi-window** alerts: page when the burn rate over the last hour is above 14.4 **and** over the last 5 minutes is also above 14.4. The long window makes sure it's significant; the short window makes sure it's still happening, so the alert stops soon after the problem does. A slower rule (6 hours and 30 minutes, above 6) opens a ticket rather than paging.
 
+![Flowchart: an SLI, the share of checkouts that succeed in under 800 ms, has an SLO of 99.9 percent over 30 days, leaving an error budget of 0.1 percent, about 100,000 bad requests a month; the burn rate decides the response: above 14.4 over both the last hour and the last 5 minutes pages someone, above 6 over 6 hours and 30 minutes opens a ticket, and budget left means keep shipping](/diagrams/metrics/error-budget.svg)
+
 ## A burn-rate check
 
 The code computes the burn rate check and the remaining budget with integer arithmetic. The SLO is given as the allowed bad requests per million (1,000 for 99.9%). The tests page for a real ongoing incident, don't page when the 1-hour window is high but the last 5 minutes have recovered, don't page for a slow leak, and compute that 40,000 bad requests out of 100 million leave 60% of a 99.9% budget.

@@ -1,0 +1,15 @@
+%% @eyebrow: Security · Encryption
+%% @title: Hybrid encryption: fast AES, safe key exchange
+%% @focal: K
+%% @node: M | name: message | sub: megabytes
+%% @node: K | name: random AES-256 key | sub: new for every message
+%% @node: CT | kind: store | tag: CIPHERTEXT | name: AES-GCM ciphertext
+%% @node: WK | kind: store | tag: 256 BYTES | name: wrapped key | sub: encrypted with recipient's RSA public key
+%% @node: R | kind: outcome | name: recipient | sub: private key unwraps, AES decrypts
+%% @note: Asymmetric crypto only ever touches the 32-byte key; the bulk work is fast symmetric encryption. TLS does the same.
+flowchart LR
+  M[m] --> CT[c]
+  K[k] --> CT
+  K --> WK[w]
+  CT --> R[r]
+  WK --> R

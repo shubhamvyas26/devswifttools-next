@@ -1,3 +1,8 @@
+%% @eyebrow: Distributed systems · Consensus
+%% @title: Raft commits once a majority has the entry
+%% @focal: L
+%% @hot: 5, 7
+%% @note: The leader replies as soon as a majority stored entry 8; slow followers catch up on the next heartbeat.
 sequenceDiagram
     participant C as Client
     participant L as Leader (term 4)

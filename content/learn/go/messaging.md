@@ -102,6 +102,8 @@ if _, err := tx.ExecContext(ctx,
 return tx.Commit() // both rows, or neither
 ```
 
+![Flowchart: the service writes the order row and an outbox row in one database transaction; a separate relay reads unpublished outbox rows, by polling or change-data capture, publishes them to Kafka and marks them sent; consumers are idempotent, so an event published twice after a relay crash does no harm](/diagrams/go/messaging.svg)
+
 A separate relay reads unpublished outbox rows, publishes them, and marks them sent, either by polling the table or with change-data capture such as Debezium. If the relay crashes after publishing but before marking, the event is published twice, which is fine, because consumers are idempotent. The event can never be lost.
 
 ## Retries and dead letters

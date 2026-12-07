@@ -41,10 +41,7 @@ Then the loyalty team wants to award points on every order, and fraud checks wan
 
 In the **observer pattern**, an object (the **subject**, or publisher) keeps a list of **observers** (subscribers) and notifies each one when something happens. Observers register themselves; the subject only knows that they have a method to call. Adding a reaction means adding a subscriber, not editing the subject.
 
-```text
-OrderService ──notifies──▶ [ ReceiptMailer, StockReserver, Analytics, Loyalty, ... ]
-     subject                        observers, each with on_order_placed(order)
-```
+![Flowchart: OrderService, the subject, notifies each registered observer, ReceiptMailer, StockReserver, Analytics and Loyalty, by calling on_order_placed(order)](/diagrams/lld/observer-pattern.svg)
 
 You already use this pattern: browser `addEventListener`, Node's `EventEmitter`, UI frameworks' change listeners and webhooks are all observers.
 

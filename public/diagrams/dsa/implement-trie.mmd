@@ -1,0 +1,9 @@
+%% @eyebrow: DSA · Tries
+%% @title: app and apple share one path
+%% @focal: p2, e
+%% @node: p2 | sub: end of app
+%% @node: e | sub: end of apple
+%% @node: p1 | sub: ap: not a word
+%% @note: Each node is one letter; a word-end flag tells search apart from startsWith.
+flowchart LR
+  root((root)) --> a((a)) --> p1[p] --> p2[p] --> l((l)) --> e[e]

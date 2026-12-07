@@ -1,0 +1,262 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diagram kit · old vs new</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f5f5;--fg:#2d3142;--dim:#5a6580;--line:rgba(45,49,66,.14);--card:#fff}
+html.dark{--bg:#14161b;--fg:#e6e8ee;--dim:#9aa3b5;--line:rgba(255,255,255,.12);--card:#1b1e24}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 Geist,system-ui,sans-serif}
+.top{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:14px 32px;display:flex;gap:24px;align-items:center}
+.top h1{font:400 26px 'Instrument Serif',serif;margin:0;flex:1}
+.top button{font:500 12px 'Geist Mono',monospace;letter-spacing:.08em;padding:8px 14px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:6px;cursor:pointer}
+main{padding:24px 32px 80px;max-width:1800px;margin:0 auto}
+.intro{max-width:760px;color:var(--dim);margin:8px 0 28px}
+nav{columns:3;font:13px 'Geist Mono',monospace;margin-bottom:32px}nav a{color:var(--dim);display:block;text-decoration:none}nav a:hover{color:var(--fg)}
+section{border-top:1px solid var(--line);padding:28px 0}
+header .path{font:12px 'Geist Mono',monospace;color:var(--dim);letter-spacing:.06em}
+h2{font:400 28px 'Instrument Serif',serif;margin:2px 0 16px}
+.pair{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:24px;align-items:start}
+figure{margin:0}figcaption{font:500 11px 'Geist Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:8px}
+.img{border:1px solid var(--line);border-radius:12px;padding:12px;overflow:auto;background:transparent}
+.img img{display:block;max-width:100%;height:auto}
+/* the site's own dark-mode treatment for diagram SVGs (src/app/site.css) */
+html.dark .img img{filter:invert(.9) hue-rotate(180deg)}
+details{margin-top:14px;color:var(--dim)}summary{cursor:pointer;font-size:13px}pre{font:12px/1.6 'Geist Mono',monospace;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto}
+</style></head><body>
+<div class="top"><h1>Diagram kit · old vs new</h1><span style="color:var(--dim);font:12px 'Geist Mono',monospace">18 diagrams · batch 1</span><button onclick="document.documentElement.classList.toggle('dark')">Light / dark</button></div>
+<main>
+<p class="intro">Left is what lessons show today. Right is the same .mmd run through the converter (tools/diagram-kit), with a few extra detail lines where they help: title, sublabels, zones, the key path, a one-line takeaway. Nothing in public/diagrams has been replaced. The dark toggle applies the site's real dark-mode filter.</p>
+<nav><a href="#case-studies-chat-architecture">case-studies/chat-architecture</a><a href="#case-studies-chat-delivery">case-studies/chat-delivery</a><a href="#case-studies-payment-architecture">case-studies/payment-architecture</a><a href="#case-studies-payment-states">case-studies/payment-states</a><a href="#case-studies-url-shortener">case-studies/url-shortener</a><a href="#cdn-request-flow">cdn/request-flow</a><a href="#cdn-what-to-cache">cdn/what-to-cache</a><a href="#circuit-breakers-cascade">circuit-breakers/cascade</a><a href="#consistent-hashing-add-node">consistent-hashing/add-node</a><a href="#consistent-hashing-ring">consistent-hashing/ring</a><a href="#kafka-acks-all">kafka/acks-all</a><a href="#kafka-partitions-groups">kafka/partitions-groups</a><a href="#load-balancing-global">load-balancing/global</a><a href="#load-balancing-health">load-balancing/health</a><a href="#load-balancing-pick-algorithm">load-balancing/pick-algorithm</a><a href="#time-clocks-commit-wait">time-clocks/commit-wait</a><a href="#time-clocks-lamport">time-clocks/lamport</a><a href="#time-clocks-vector">time-clocks/vector</a></nav>
+<section id="case-studies-chat-architecture">
+  <header><span class="path">case-studies/chat-architecture</span><h2>Where a chat message travels</h2></header>
+  <div class="pair">
+    <figure><figcaption>Now · Mermaid</figcaption><div class="img"><img src="../../../public/diagrams/case-studies/chat-architecture.svg" alt="old chat-architecture"></div></figure>
+    <figure><figcaption>New · diagram kit</figcaption><div class="img"><img src="../out/case-studies/chat-architecture.svg" alt="new chat-architecture"></div></figure>
+  </div>
+  <details><summary>Extra detail added to the .mmd (10 lines, Mermaid ignores them)</summary><pre>%% @eyebrow: System design · Chat
+%% @title: Where a chat message travels
+%% @focal: MS
+%% @node: A | sub: one WebSocket per device
+%% @node: LB | sub: keeps long-lived TCP connections
+%% @node: MS | sub: orders and stores every message
+%% @node: PN | name: Push notifications | sub: for users who are offline | tag: SERVICE
+%% @zone: Gateways: G1, G2
+%% @zone: State: DB, P
+%% @note: Gateways hold the sockets; the message service decides the order and finds which gateway holds the recipient.</pre></details>
+</section>
+<section id="case-studies-chat-delivery">
+  <header><span class="path">case-studies/chat-delivery</span><h2>Delivering one message, end to end</h2></header>
+  <div class="pair">
+    <figure><figcaption>Now · Mermaid</figcaption><div class="img"><img src="../../../public/diagrams/case-studies/chat-delivery.svg" alt="old chat-delivery"></div></figure>
+    <figure><figcaption>New · diagram kit</figcaption><div class="img"><img src="../out/case-studies/chat-delivery.svg" alt="new chat-delivery"></div></figure>
+  </div>
+  <details><summary>Extra detail added to the .mmd (5 lines, Mermaid ignores them)</summary><pre>%% @eyebrow: System design · Chat
+%% @title: Delivering one message, end to end
+%% @focal: MS
+%% @hot: 4
+%% @note: The ack in step 4 is what turns the client's temporary ID into the real sequence number.</pre></details>
+</section>
+<section id="case-studies-payment-architecture">
+  <header><span class="path">case-studies/payment-architecture</span><h2>Taking a payment exactly once</h2></header>
+  <div class="pair">
+    <figure><figcaption>Now · Mermaid</figcaption><div class="img"><img src="../../../public/diagrams/case-studies/payment-architecture.svg" alt="old payment-architecture"></div></figure>
+    <figure><figcaption>New · diagram kit</figcaption><div class="img"><img src="../out/case-studies/payment-architecture.svg" alt="new payment-architecture"></div></figure>
+  </div>
+  <details><summary>Extra detail added to the .mmd (12 lines, Mermaid ignores them)</summary><pre>%% @eyebrow: System design · Payments
+%% @title: Taking a payment exactly once
+%% @focal: O
+%% @node: C | sub: sends an Idempotency-Key
+%% @node: O | sub: drives each payment to a final state
+%% @node: I | sub: key → stored response
+%% @node: F | sub: score before money moves | tag: SERVICE
+%% @node: REC | name: Nightly reconciliation | sub: against processor files | tag: JOB
+%% @node: Q | name: Review queue | sub: humans resolve mismatches | tag: QUEUE | kind: queue
+%% @zone: Money records: I, L
+%% @hot: C>G, G>O
+%% @note: A retried request with the same key gets the stored response back, so the card is never charged twice.</pre></details>
+</section>
+<section id="case-studies-payment-states">
+  <header><span class="path">case-studies/payment-states</span><h2>The life of a payment</h2></header>
+  <div class="pair">
+    <figure><figcaption>Now · Mermaid</figcaption><div class="img"><img src="../../../public/diagrams/case-studies/payment-states.svg" alt="old payment-states"></div></figure>
+    <figure><figcaption>New · diagram kit</figcaption><div class="img"><img src="../out/case-studies/payment-states.svg" alt="new payment-states"></div></figure>
+  </div>
+  <details><summary>Extra detail added to the .mmd (5 lines, Mermaid ignores them)</summary><pre>%% @eyebrow: System design · Payments
+%% @title: The life of a payment
+%% @focal: Captured
+%% @hot: Created>Authorized, Authorized>Captured, Captured>Settled
+%% @note: The orange path is the happy path; every other state ends the payment or reverses it.</pre></details>
+</section>
+<section id="case-studies-url-shortener">
+  <header><span class="path">case-studies/url-shortener</span><h2>A click reads, a new link writes</h2></header>
+  <div class="pair">
+    <figure><figcaption>Now · Mermaid</figcaption><div class="img"><img src="../../../public/diagrams/case-studies/url-shortener.svg" alt="old url-shortener"></div></figure>
+    <figure><figcaption>New · diagram kit</figcaption><div class="img"><img src="../out/case-studies/url-shortener.svg" alt="new url-shortener"></div></figure>
+  </div>
+  <details><summary>Extra detail added to the .mmd (13 lines, Mermaid ignores them)</summary><pre>%% @eyebrow: System design · URL shortener
+%% @title: A click reads, a new link writes
+%% @focal: R
+%% @node: C | sub: user clicks a short link
+%% @node: E | sub: caches the 301 for popular codes
+%% @node: R | sub: code → long URL
+%% @node: K | sub: topic: clicks
+%% @node: API | sub: POST /links
+%% @node: ID | sub: base62, 7 characters | tag: SERVICE
+%% @zone: Storage: RC, DB, CH
+%% @hot: E>R, R>RC
+%% @col: C=0, E=1, R=2, API=2, ID=3, K=3, RC=4, DB=4, CH=4
+%% @note: Most clicks end at the edge or in Redis; PostgreSQL only sees cache misses and new links.</pre></details>
+</section>
+<section id="cdn-request-flow">
+  <header><span class="path">cdn/request-flow</span><h2>How a cached file reaches Chennai</h2></header>
+  <div class="pair">
+    <figure><figcaption>Now · Mermaid</figcaption><div class="img"><img src="../../../public/diagrams/cdn/request-flow.svg" alt="old request-flow"></div></figure>
+    <figure><figcaption>New · diagram kit</figcaption><div class="img"><img src="../out/cdn/request-flow.svg" alt="new request-flow"></div></figure>
+  </div>
+  <details><summary>Extra detail added to the .mmd (5 lines, Mermaid ignores them)</summary><pre>%% @eyebrow: Networking · CDN
+%% @title: How a cached file reaches Chennai
+%% @focal: E
+%% @hot: 2
+%% @note: Only the very first request for a file goes all the way to Virginia; the shield answers for every other edge after that.</pre></details>
+</section>
+<section id="cdn-what-to-cache">
+  <header><span class="path">cdn/what-to-cache</span><h2>Deciding what a CDN may cache</h2></header>
+  <div class="pair">
+    <figure><figcaption>Now · Mermaid</figcaption><div class="img"><img src="../../../public/diagrams/cdn/what-to-cache.svg" alt="old what-to-cache"></div></figure>
+    <figure><figcaption>New · diagram kit</figcaption><div class="img"><img src="../out/cdn/what-to-cache.svg" alt="new what-to-cache"></div></figure>
+  </div>
+  <details><summary>Extra detail added to the .mmd (5 lines, Mermaid ignores them)</summary><pre>%% @eyebrow: Networking · CDN
+%% @title: Deciding what a CDN may cache
+%% @node: R | sub: any HTTP response | kind: input | tag: START
+%% @focal: C
+%% @note: Fingerprinted files are the easy win: they never change, so they can be cached for a year.</pre></details>
+</section>
+<section id="circuit-breakers-cascade">
+  <header><span class="path">circuit-breakers/cascade</span><h2>How one slow dependency takes down checkout</h2></header>
+  <div class="pair">
+    <figure><figcaption>Now · Mermaid</figcaption><div class="img"><img src="../../../public/diagrams/circuit-breakers/cascade.svg" alt="old cascade"></div></figure>
+    <figure><figcaption>New · diagram kit</figcaption><div class="img"><img src="../out/circuit-breakers/cascade.svg" alt="new cascade"></div></figure>
+  </div>
+  <details><summary>Extra detail added to the .mmd (4 lines, Mermaid ignores them)</summary><pre>%% @eyebrow: Resilience · Circuit breakers
+%% @title: How one slow dependency takes down checkout
+%% @focal: P
+%% @hot: 4</pre></details>
+</section>
+<section id="consistent-hashing-add-node">
+  <header><span class="path">consistent-hashing/add-node</span><h2>Adding a node moves only its slice</h2></header>
+  <div class="pair">
+    <figure><figcaption>Now · Mermaid</figcaption><div class="img"><img src="../../../public/diagrams/consistent-hashing/add-node.svg" alt="old add-node"></div></figure>
+    <figure><figcaption>New · diagram kit</figcaption><div class="img"><img src="../out/consistent-hashing/add-node.svg" alt="new add-node"></div></figure>
+  </div>
+  <details><summary>Extra detail added to the .mmd (4 lines, Mermaid ignores them)</summary><pre>%% @eyebrow: Distributed systems · Consistent hashing
+%% @title: Adding a node moves only its slice
+%% @node: S | kind: input | tag: CHANGE
+%% @focal: M</pre></details>
+</section>
+<section id="consistent-hashing-ring">
+  <header><span class="path">consistent-hashing/ring</span><h2>Keys walk clockwise to the next node</h2></header>
+  <div class="pair">
+    <figure><figcaption>Now · Mermaid</figcaption><div class="img"><img src="../../../public/diagrams/consistent-hashing/ring.svg" alt="old ring"></div></figure>
+    <figure><figcaption>New · diagram kit</figcaption><div class="img"><img src="../out/consistent-hashing/ring.svg" alt="new ring"></div></figure>
+  </div>
+  <details><summary>Extra detail added to the .mmd (5 lines, Mermaid ignores them)</summary><pre>%% @eyebrow: Distributed systems · Consistent hashing
+%% @title: Keys walk clockwise to the next node
+%% @focal: B
+%% @node: K1 | name: cart:17 | sub: hashes to 23 | tag: KEY | kind: input
+%% @node: K2 | name: cart:99 | sub: hashes to 88 | tag: KEY | kind: input</pre></details>
+</section>
+<section id="kafka-acks-all">
+  <header><span class="path">kafka/acks-all</span><h2>What acks=all waits for</h2></header>
+  <div class="pair">
+    <figure><figcaption>Now · Mermaid</figcaption><div class="img"><img src="../../../public/diagrams/kafka/acks-all.svg" alt="old acks-all"></div></figure>
+    <figure><figcaption>New · diagram kit</figcaption><div class="img"><img src="../out/kafka/acks-all.svg" alt="new acks-all"></div></figure>
+  </div>
+  <details><summary>Extra detail added to the .mmd (5 lines, Mermaid ignores them)</summary><pre>%% @eyebrow: Messaging · Kafka
+%% @title: What acks=all waits for
+%% @focal: L
+%% @hot: 7
+%% @note: The producer hears back only after every in-sync replica has the batch.</pre></details>
+</section>
+<section id="kafka-partitions-groups">
+  <header><span class="path">kafka/partitions-groups</span><h2>Partitions are shared out per consumer group</h2></header>
+  <div class="pair">
+    <figure><figcaption>Now · Mermaid</figcaption><div class="img"><img src="../../../public/diagrams/kafka/partitions-groups.svg" alt="old partitions-groups"></div></figure>
+    <figure><figcaption>New · diagram kit</figcaption><div class="img"><img src="../out/kafka/partitions-groups.svg" alt="new partitions-groups"></div></figure>
+  </div>
+  <details><summary>Extra detail added to the .mmd (4 lines, Mermaid ignores them)</summary><pre>%% @eyebrow: Messaging · Kafka
+%% @title: Partitions are shared out per consumer group
+%% @focal: A1
+%% @note: Each group gets every message; inside a group each partition has exactly one consumer.</pre></details>
+</section>
+<section id="load-balancing-global">
+  <header><span class="path">load-balancing/global</span><h2>From a user in Mumbai to a service instance</h2></header>
+  <div class="pair">
+    <figure><figcaption>Now · Mermaid</figcaption><div class="img"><img src="../../../public/diagrams/load-balancing/global.svg" alt="old global"></div></figure>
+    <figure><figcaption>New · diagram kit</figcaption><div class="img"><img src="../out/load-balancing/global.svg" alt="new global"></div></figure>
+  </div>
+  <details><summary>Extra detail added to the .mmd (10 lines, Mermaid ignores them)</summary><pre>%% @eyebrow: System design · Load balancing
+%% @title: From a user in Mumbai to a service instance
+%% @focal: L7
+%% @node: U | sub: resolves api.example.com
+%% @node: L4 | name: Layer 4 balancer | sub: spreads TCP connections | tag: LB
+%% @node: L7 | name: Layer 7 proxies | sub: TLS, path and header routing, retries | tag: PROXY
+%% @node: A | name: Orders service | sub: instances | tag: SERVICE
+%% @node: B | name: Search service | sub: instances | tag: SERVICE
+%% @zone: Mumbai region: AP, L4, L7, A, B
+%% @note: DNS picks the region; inside it, layer 4 spreads connections and layer 7 decides which service gets each request.</pre></details>
+</section>
+<section id="load-balancing-health">
+  <header><span class="path">load-balancing/health</span><h2>A server's health, as the balancer sees it</h2></header>
+  <div class="pair">
+    <figure><figcaption>Now · Mermaid</figcaption><div class="img"><img src="../../../public/diagrams/load-balancing/health.svg" alt="old health"></div></figure>
+    <figure><figcaption>New · diagram kit</figcaption><div class="img"><img src="../out/load-balancing/health.svg" alt="new health"></div></figure>
+  </div>
+  <details><summary>Extra detail added to the .mmd (4 lines, Mermaid ignores them)</summary><pre>%% @eyebrow: System design · Load balancing
+%% @title: A server's health, as the balancer sees it
+%% @focal: Healthy
+%% @hot: SlowStart>Healthy</pre></details>
+</section>
+<section id="load-balancing-pick-algorithm">
+  <header><span class="path">load-balancing/pick-algorithm</span><h2>Picking a balancing algorithm</h2></header>
+  <div class="pair">
+    <figure><figcaption>Now · Mermaid</figcaption><div class="img"><img src="../../../public/diagrams/load-balancing/pick-algorithm.svg" alt="old pick-algorithm"></div></figure>
+    <figure><figcaption>New · diagram kit</figcaption><div class="img"><img src="../out/load-balancing/pick-algorithm.svg" alt="new pick-algorithm"></div></figure>
+  </div>
+  <details><summary>Extra detail added to the .mmd (5 lines, Mermaid ignores them)</summary><pre>%% @eyebrow: System design · Load balancing
+%% @title: Picking a balancing algorithm
+%% @node: S | kind: input | tag: START
+%% @focal: P2C
+%% @note: Power of two choices is the default worth reaching for when many balancers make decisions independently.</pre></details>
+</section>
+<section id="time-clocks-commit-wait">
+  <header><span class="path">time-clocks/commit-wait</span><h2>Spanner's commit wait</h2></header>
+  <div class="pair">
+    <figure><figcaption>Now · Mermaid</figcaption><div class="img"><img src="../../../public/diagrams/time-clocks/commit-wait.svg" alt="old commit-wait"></div></figure>
+    <figure><figcaption>New · diagram kit</figcaption><div class="img"><img src="../out/time-clocks/commit-wait.svg" alt="new commit-wait"></div></figure>
+  </div>
+  <details><summary>Extra detail added to the .mmd (5 lines, Mermaid ignores them)</summary><pre>%% @eyebrow: Distributed systems · Time
+%% @title: Spanner's commit wait
+%% @focal: TT
+%% @hot: 5
+%% @note: Waiting out the clock uncertainty is what lets timestamps match real-time order.</pre></details>
+</section>
+<section id="time-clocks-lamport">
+  <header><span class="path">time-clocks/lamport</span><h2>Lamport clocks: max, then add one</h2></header>
+  <div class="pair">
+    <figure><figcaption>Now · Mermaid</figcaption><div class="img"><img src="../../../public/diagrams/time-clocks/lamport.svg" alt="old lamport"></div></figure>
+    <figure><figcaption>New · diagram kit</figcaption><div class="img"><img src="../out/time-clocks/lamport.svg" alt="new lamport"></div></figure>
+  </div>
+  <details><summary>Extra detail added to the .mmd (3 lines, Mermaid ignores them)</summary><pre>%% @eyebrow: Distributed systems · Time
+%% @title: Lamport clocks: max, then add one
+%% @note: Lamport clocks give an order that respects cause and effect, but equal or smaller numbers do not mean "happened before".</pre></details>
+</section>
+<section id="time-clocks-vector">
+  <header><span class="path">time-clocks/vector</span><h2>Vector clocks detect concurrency</h2></header>
+  <div class="pair">
+    <figure><figcaption>Now · Mermaid</figcaption><div class="img"><img src="../../../public/diagrams/time-clocks/vector.svg" alt="old vector"></div></figure>
+    <figure><figcaption>New · diagram kit</figcaption><div class="img"><img src="../out/time-clocks/vector.svg" alt="new vector"></div></figure>
+  </div>
+  <details><summary>Extra detail added to the .mmd (3 lines, Mermaid ignores them)</summary><pre>%% @eyebrow: Distributed systems · Time
+%% @title: Vector clocks detect concurrency
+%% @note: Compare entry by entry: if each vector is ahead somewhere, the two events are concurrent.</pre></details>
+</section>
+</main></body></html>

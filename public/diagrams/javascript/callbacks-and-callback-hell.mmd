@@ -1,0 +1,12 @@
+%% @eyebrow: JavaScript · Callbacks
+%% @title: Error first, then the result
+%% @focal: C
+%% @node: R | name: fs.readFile(path, cb)
+%% @node: C | kind: decision | name: cb(err, data): err set?
+%% @node: E | kind: outcome | name: handle or pass err on, then return
+%% @node: D | kind: outcome | name: use data
+%% @note: Forgetting the return after handling err runs the success path with undefined data.
+flowchart LR
+  R[r] -->|later| C{c}
+  C -->|yes| E[e]
+  C -->|no| D[d]

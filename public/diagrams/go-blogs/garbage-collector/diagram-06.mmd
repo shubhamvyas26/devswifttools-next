@@ -1,3 +1,7 @@
+%% @eyebrow: Go · Garbage collector
+%% @title: GOMEMLIMIT makes the GC work harder near the limit
+%% @focal: B3
+%% @note: A soft memory limit trades extra GC CPU for staying under the container's memory cap instead of being killed.
 flowchart LR
     subgraph "Without GOMEMLIMIT"
         A1[Heap Grows] --> A2[OOM Kill]

@@ -33,6 +33,8 @@ type slice struct {
 }
 ```
 
+![Diagram: two slice headers, s with len 5 and cap 5 and t = s[1:3] with len 2 and cap 4, each three words: a pointer, a length and a capacity; both pointers lead into the same backing array of five ints](/diagrams/go/slices-internals.svg)
+
 Passing a slice to a function copies these three words, not the elements. Several headers can point into the same backing array, and the array stays alive as long as any of them does. That sharing makes slicing cheap, and it's behind every slice surprise.
 
 | Operation | New header? | New array? |

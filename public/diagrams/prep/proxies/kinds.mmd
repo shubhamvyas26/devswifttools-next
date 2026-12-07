@@ -1,3 +1,6 @@
+%% @eyebrow: System design · Proxies
+%% @title: Forward proxies serve clients, reverse proxies serve servers
+%% @note: A forward proxy hides who is asking; a reverse proxy hides who is answering.
 flowchart LR
     subgraph FWD[Forward proxy: works for clients]
     C1[Client] & C2[Client] --> FP[Forward proxy]

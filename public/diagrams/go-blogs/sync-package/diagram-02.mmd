@@ -1,3 +1,8 @@
+%% @eyebrow: Go · sync
+%% @title: A mutex lets one goroutine in at a time
+%% @focal: M
+%% @hot: 4, 5
+%% @note: Goroutine 2 waits on Lock until Goroutine 1 unlocks, so their read-modify-write steps never interleave.
 sequenceDiagram
     participant G1 as Goroutine 1
     participant M as Mutex

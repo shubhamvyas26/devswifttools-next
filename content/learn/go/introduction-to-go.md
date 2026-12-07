@@ -80,6 +80,8 @@ Cross-compiling is two environment variables. This builds a Linux ARM binary fro
 GOOS=linux GOARCH=arm64 go build -o app .
 ```
 
+![Flowchart: the single go command drives everything: go run compiles and runs, go build produces an executable, go install puts a binary in GOBIN, go test runs tests, and go mod tidy manages module requirements](/diagrams/go/introduction-to-go.svg)
+
 ## Environment variables worth knowing
 
 Before 2019 all Go code had to live inside one directory, `GOPATH`. Today each project is a module that can live anywhere. `GOPATH` survives only as the place where downloaded modules are cached and installed tools go. `go env` shows every setting; `go env -w NAME=value` sets one permanently.

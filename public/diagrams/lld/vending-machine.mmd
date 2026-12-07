@@ -1,0 +1,14 @@
+%% @eyebrow: LLD · Vending machine
+%% @title: The machine delegates to its current state
+%% @focal: ST
+%% @node: VM | name: VendingMachine
+%% @node: ST | name: State | sub: Idle or HasMoney
+%% @node: SL | kind: store | tag: LIST | name: slots | sub: name, price, count
+%% @node: CB | kind: store | tag: MAP | name: coin box | sub: coin → how many
+%% @node: IN | kind: store | tag: LIST | name: inserted | sub: coins for this sale
+%% @note: Change is made from the coin box, so the machine refuses a sale it can't give change for.
+flowchart LR
+  VM[v] -->|has| ST[s]
+  VM -->|has many| SL[l]
+  VM --> CB[c]
+  VM --> IN[i]

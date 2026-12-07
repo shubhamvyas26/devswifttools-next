@@ -1,0 +1,13 @@
+%% @eyebrow: Go · Deployment
+%% @title: Build with the toolchain, ship only the binary
+%% @focal: RT
+%% @hot: B>RT
+%% @zone: Stage 1: build: SRC, B
+%% @zone: Stage 2: runtime: RT
+%% @node: SRC | name: go.mod, go.sum, then source | sub: go mod download is cached
+%% @node: B | name: golang:1.27 | sub: CGO_ENABLED=0 go build -trimpath
+%% @node: RT | name: distroless static, nonroot | sub: /api only · 10–20 MB
+%% @note: The compiler, sources and shell never reach production, so there is almost nothing for an attacker to use.
+flowchart LR
+  SRC[s] --> B[b]
+  B -->|COPY --from=build /out/api| RT[r]

@@ -1,3 +1,6 @@
+%% @eyebrow: System design · OSI model
+%% @title: Each layer wraps the one above
+%% @note: The request travels inside three envelopes, and the receiver opens them in reverse order.
 flowchart TB
   H["HTTP request: GET /"] -->|"TCP adds its header"| S["TCP header + GET /"]
   S -->|"IP adds its header"| P["IP header + TCP header + GET /"]

@@ -44,11 +44,7 @@ Groups and permissions, currencies, notifications, and recording payments as the
 
 ## Class diagram
 
-```text
-Ledger ──records──▶ Expense (payer, total, people) ──uses──▶ Split (interface: shares)
-   │                                                         ▲      ▲       ▲
-   └── balances: person → net paise                        Equal  Exact  Percent
-```
+![Class diagram: the Ledger records Expenses, each with a payer, a total and people, using a Split interface implemented by Equal, Exact and Percent; the Ledger keeps only net balances per person in paise](/diagrams/lld/splitwise.svg)
 
 ### Why keep only net balances
 

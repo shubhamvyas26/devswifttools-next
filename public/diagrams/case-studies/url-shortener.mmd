@@ -1,3 +1,16 @@
+%% @eyebrow: System design · URL shortener
+%% @title: A click reads, a new link writes
+%% @focal: R
+%% @node: C | sub: user clicks a short link
+%% @node: E | sub: caches the 301 for popular codes
+%% @node: R | sub: code → long URL
+%% @node: K | sub: topic: clicks
+%% @node: API | sub: POST /links
+%% @node: ID | sub: base62, 7 characters | tag: SERVICE
+%% @zone: Storage: RC, DB, CH
+%% @hot: E>R, R>RC
+%% @col: C=0, E=1, R=2, API=2, ID=3, K=3, RC=4, DB=4, CH=4
+%% @note: Most clicks end at the edge or in Redis; PostgreSQL only sees cache misses and new links.
 flowchart LR
     C[Browser] -->|GET /aZ3kQ9x| E[CDN edge]
     E -->|cache miss| R[Redirect service]

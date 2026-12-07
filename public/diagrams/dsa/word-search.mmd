@@ -1,0 +1,13 @@
+%% @eyebrow: DSA · Backtracking
+%% @title: Two starts for SEE, one path that works
+%% @focal: e2
+%% @hot: s2>e1, e1>e2
+%% @node: s1 | name: S at (1,0) | sub: neighbours A, A, F: fail
+%% @node: s2 | name: S at (1,3) | sub: marked # while in use
+%% @node: e1 | name: E at (2,3)
+%% @node: e2 | kind: outcome | name: E at (2,2) | sub: SEE found
+%% @note: Marking a cell before recursing and restoring it after stops a path from reusing a cell, with no extra visited set.
+flowchart LR
+  s1[a]
+  s2[b] -->|down| e1[c]
+  e1 -->|left| e2[d]

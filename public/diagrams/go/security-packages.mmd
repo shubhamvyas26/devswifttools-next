@@ -1,0 +1,17 @@
+%% @eyebrow: Go · Security
+%% @title: Trust a private CA, keep verification on
+%% @focal: POOL
+%% @hot: POOL>V
+%% @node: SYS | kind: store | tag: SYSTEM | name: x509.SystemCertPool()
+%% @node: CA | kind: store | tag: PEM | name: company-ca.pem
+%% @node: POOL | name: RootCAs pool | sub: system roots + your CA
+%% @node: V | kind: decision | name: chain and hostname valid?
+%% @node: OK | kind: outcome | name: request goes ahead
+%% @node: NO | kind: outcome | name: handshake fails
+%% @note: InsecureSkipVerify would accept any certificate, including an attacker's.
+flowchart LR
+  SYS[a] --> POOL[p]
+  CA[b] -->|AppendCertsFromPEM| POOL
+  POOL --> V{v}
+  V -->|yes| OK[o]
+  V -.->|no| NO[n]

@@ -1,0 +1,12 @@
+%% @eyebrow: DSA · Backtracking
+%% @title: Every call records one subset
+%% @focal: r
+%% @note: Each call only adds numbers after the last one it used, so no subset appears twice: 2ⁿ calls for n numbers.
+flowchart TD
+  r["∅"] -->|add 1| a["1"]
+  r -->|add 2| b["2"]
+  r -->|add 3| c["3"]
+  a -->|add 2| ab["1 · 2"]
+  a -->|add 3| ac["1 · 3"]
+  ab -->|add 3| abc["1 · 2 · 3"]
+  b -->|add 3| bc["2 · 3"]

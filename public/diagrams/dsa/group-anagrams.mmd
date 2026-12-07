@@ -1,0 +1,14 @@
+%% @eyebrow: DSA · Hash maps
+%% @title: Words with the same letter counts share a key
+%% @focal: K1
+%% @node: K1 | kind: store | tag: KEY | name: a1 e1 t1 | sub: one a, one e, one t
+%% @node: K2 | kind: store | tag: KEY | name: a1 n1 t1 | sub: one a, one n, one t
+%% @node: K3 | kind: store | tag: KEY | name: a1 b1 t1 | sub: one a, one b, one t
+%% @note: The count of each letter is the same for every anagram, so it works as a map key; building it is O(length), no sorting.
+flowchart LR
+  w1[eat] --> K1[a 1, e 1, t 1]
+  w2[tea] --> K1
+  w4[ate] --> K1
+  w3[tan] --> K2[a 1, n 1, t 1]
+  w5[nat] --> K2
+  w6[bat] --> K3[a 1, b 1, t 1]

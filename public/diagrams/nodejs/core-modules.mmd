@@ -1,0 +1,14 @@
+%% @eyebrow: Node.js · Core modules
+%% @title: What process gives you
+%% @focal: P
+%% @node: P | name: process
+%% @node: A | name: process.argv | sub: command-line arguments
+%% @node: E | name: process.env | sub: configuration, always strings
+%% @node: S | name: process.on("SIGTERM") | sub: shut down cleanly
+%% @node: X | name: process.exitCode = 1 | sub: report failure, let the loop drain
+%% @note: Prefer setting exitCode over calling process.exit(), which can cut off pending writes.
+flowchart LR
+  P[p] --> A[a]
+  P --> E[e]
+  P --> S[s]
+  P --> X[x]

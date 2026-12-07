@@ -68,6 +68,8 @@ A missing or lying `Content-Length` (chunked uploads) still needs a running byte
 
 ## Server timeouts
 
+![Flowchart of a connection's lifetime with Node's server timeouts: the headers must arrive within headersTimeout, 60 seconds by default, the whole request within requestTimeout, 300 seconds, and an idle keep-alive connection is closed after keepAliveTimeout, 5 seconds](/diagrams/nodejs/http-https-fundamentals.svg)
+
 Node's defaults, verified on Node 26:
 
 | Setting | Default | Protects against |

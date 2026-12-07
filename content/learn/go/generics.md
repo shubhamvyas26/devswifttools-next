@@ -191,6 +191,8 @@ A good test: if every type parameter in a signature could be replaced by an inte
 
 Go doesn't generate a fully separate copy of a function for every type (C++'s approach), and it doesn't erase types (Java's). It groups types by their memory shape: all pointer types share one copy, `int` gets its own, and so on. A hidden dictionary argument supplies the type-specific details. The practical result is that generic code is usually as fast as hand-written code for plain values, but calling methods through a type parameter can cost a little more than calling the concrete type. Measure before rewriting hot paths around this.
 
+![Flowchart: calls to a generic Max with *User and *Order share one compiled copy for the pointer shape, passed a hidden dictionary with the type details, while Max with int and Max with float64 each get their own copy](/diagrams/go/generics.svg)
+
 ## Questions interviewers ask
 
 - **What does a constraint do?** It defines which types a type parameter may be, and so which operations the generic code can use on it.

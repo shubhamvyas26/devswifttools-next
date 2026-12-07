@@ -115,6 +115,8 @@ The profile you need is the one from *before* the incident. Continuous profilers
 
 A CPU profile from production also makes the build faster. Save a representative one as `default.pgo` in the main package's directory, and `go build` uses it automatically to inline hot calls more aggressively and devirtualise hot interface calls. Typical gains are 2–14%, with no code change. Refresh the profile now and then as the code evolves; a stale one still helps, just less. The [compiler lesson](/learn/go/compiler-internals) explains what it does.
 
+![Flowchart: a CPU profile collected in production is saved as default.pgo in the main package directory; go build picks it up automatically to inline hot calls and devirtualise hot interface calls, giving a binary typically 2 to 14 percent faster with no code change](/diagrams/go/profiling-optimization.svg)
+
 ## A routine for any slowdown
 
 1. **Is it CPU?** CPU profile. If one function dominates, you're nearly done.

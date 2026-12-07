@@ -103,6 +103,8 @@ Join-8     49.6n ± 2%    41.2n ± 1%  -16.94% (p=0.000 n=10)
 Encode-8   1.21µ ± 3%    1.19µ ± 4%       ~ (p=0.393 n=10)
 ```
 
+![Flowchart: run the benchmarks ten times on the old code into old.txt and ten times on the new code into new.txt, then benchstat compares them, reporting the median, the spread and a p-value, with a tilde meaning no detectable change](/diagrams/go/benchmarking.svg)
+
 `benchstat` (from `golang.org/x/perf/cmd/benchstat`) reports the median, the spread, and whether the difference is statistically significant. A `~` means "no detectable change": exactly what the PR in the opening should have shown. Run before and after on the same machine, plugged in, with nothing else busy.
 
 ## Why microbenchmarks mislead

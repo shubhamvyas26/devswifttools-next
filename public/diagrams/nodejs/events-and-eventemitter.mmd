@@ -1,0 +1,16 @@
+%% @eyebrow: Node.js · Events
+%% @title: emit() runs every listener before it returns
+%% @focal: E
+%% @hot: 2, 4
+%% @note: A listener that throws makes emit() throw; one that blocks blocks the caller.
+sequenceDiagram
+  participant C as Caller
+  participant E as emitter
+  participant L1 as listener 1
+  participant L2 as listener 2
+  C->>E: emit("order", o)
+  E->>L1: call, wait
+  L1-->>E: returns
+  E->>L2: call, wait
+  L2-->>E: returns
+  E-->>C: true

@@ -655,6 +655,8 @@ class Main {
 }
 ```
 
+![Flowchart: for 2, 3, 4 and 5, a walk from the left fills answer with the products to the left of each position, 1, 2, 6 and 24; a walk back from the right multiplies in a running suffix product, giving 60, 40, 30 and 24](/diagrams/dsa/product-of-array-except-self.svg)
+
 ### Walkthrough on the example
 
 The first walk fills `answer` with the left products, `[1, 2, 6, 24]`, just as `left` was filled in the last approach.

@@ -46,6 +46,8 @@ Split by **business capability** (orders, billing, shipping), not by technical l
 
 ## Communication
 
+![Diagram: the order service calls the payment service synchronously and waits for the answer it needs; it publishes an OrderPlaced event to a broker, which the email and analytics services consume on their own time](/diagrams/nodejs/microservices-architecture.svg)
+
 | Style | Use when | Watch for |
 |---|---|---|
 | **Synchronous** (HTTP/JSON, gRPC) | The caller needs an answer now: "is this coupon valid?" | Availability and latency multiply along the chain |

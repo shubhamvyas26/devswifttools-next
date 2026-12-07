@@ -1,0 +1,13 @@
+%% @eyebrow: SQL · Joins
+%% @title: INNER drops the unmatched; LEFT keeps them
+%% @focal: LJ
+%% @node: C | kind: store | tag: TABLE | name: customers | sub: Asha, Ravi, Meera
+%% @node: O | kind: store | tag: TABLE | name: orders | sub: Asha ×2, Ravi ×1
+%% @node: IJ | name: INNER JOIN | sub: Asha, Asha, Ravi: 3 rows
+%% @node: LJ | name: LEFT JOIN | sub: Asha, Asha, Ravi, Meera + NULL: 4 rows
+%% @note: To find customers with no orders, LEFT JOIN and keep the rows WHERE orders.id IS NULL.
+flowchart LR
+  C[c] --> IJ[i]
+  O[o] --> IJ
+  C --> LJ[l]
+  O --> LJ

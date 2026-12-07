@@ -1,0 +1,16 @@
+%% @eyebrow: LLD · Cache
+%% @title: The eviction rule is a plug-in
+%% @focal: EP
+%% @node: C | name: Cache
+%% @node: EP | name: EvictionPolicy | sub: on_put, on_get, on_remove, victim
+%% @node: LRU | name: Lru
+%% @node: FI | name: Fifo
+%% @node: CL | kind: external | tag: CLOCK | name: Clock | sub: now(): fake in tests
+%% @node: EN | kind: store | tag: MAP | name: Entry | sub: value, expires_at
+%% @note: The cache asks the policy for a victim when full; switching LRU for FIFO is a constructor argument.
+flowchart LR
+  C[c] -->|has| EP[e]
+  LRU[l] -.->|is a| EP
+  FI[f] -.->|is a| EP
+  C -->|has| CL[k]
+  C -->|holds many| EN[n]

@@ -1,3 +1,7 @@
+%% @eyebrow: System design · Idempotency
+%% @title: What the server does with an idempotency key
+%% @hot: R>I, I>P, P>OK
+%% @note: The atomic insert decides who processes the request; everyone else gets the saved answer or a clear error.
 flowchart TD
     R[Request with Idempotency-Key] --> I{Insert key atomically}
     I -->|new key| P[Process, save response with the key] --> OK[Return response]

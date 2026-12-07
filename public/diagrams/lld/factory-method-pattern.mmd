@@ -1,0 +1,12 @@
+%% @eyebrow: LLD · Factory
+%% @title: The caller names a kind; the factory picks the class
+%% @focal: F
+%% @node: N | name: notify_signup | sub: knows only Sender
+%% @node: F | name: SenderFactory.create("push")
+%% @node: REG | kind: store | tag: REGISTRY | name: registry | sub: email → Email, sms → Sms, push → Push
+%% @node: P | kind: outcome | name: Push | sub: returned as a Sender
+%% @note: Adding WhatsApp means one class and one registry line; notify_signup doesn't change.
+flowchart LR
+  N[n] -->|asks| F[f]
+  F --> REG[r]
+  F --> P[p]

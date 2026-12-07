@@ -1,0 +1,12 @@
+%% @eyebrow: Node.js · File system
+%% @title: The file can change between the check and the write
+%% @focal: FS
+%% @hot: 3
+%% @note: Use open(path, "wx") and handle EEXIST: the operating system does the check and the create as one step.
+sequenceDiagram
+  participant A as Process A
+  participant FS as File system
+  participant B as Process B
+  A->>FS: access("out.json"): doesn't exist
+  B->>FS: creates out.json
+  A->>FS: writeFile: overwrites B's file

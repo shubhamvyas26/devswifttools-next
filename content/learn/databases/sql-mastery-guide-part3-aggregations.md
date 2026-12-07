@@ -952,6 +952,8 @@ FROM orders;
 
 ---
 
+![Diagram: six order rows grouped with GROUP BY customer collapse into one row per customer, while SUM(amount) OVER (PARTITION BY customer) keeps all six rows and adds the customer total to each](/diagrams/databases/group-by-vs-window.svg)
+
 ## Question 65: RANK and DENSE_RANK
 
 ### Problem

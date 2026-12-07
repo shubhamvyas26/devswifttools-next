@@ -1,0 +1,11 @@
+%% @eyebrow: JavaScript · Strings
+%% @title: length counts UTF-16 units, not characters
+%% @focal: E
+%% @node: H | name: "h" | sub: 1 unit
+%% @node: I | name: "i" | sub: 1 unit
+%% @node: E | name: "👍" | sub: 2 units: \uD83D \uDC4D
+%% @node: L | kind: outcome | name: "hi👍".length === 4 | sub: [..."hi👍"].length === 3
+%% @note: Slicing in the middle of a surrogate pair produces a broken character; Intl.Segmenter counts what users see.
+flowchart LR
+  H[h] --- I[i] --- E[e]
+  E --> L[l]

@@ -1,3 +1,8 @@
+%% @eyebrow: System design · Transactions
+%% @title: The states of a transaction
+%% @focal: Committed
+%% @hot: Active>PartiallyCommitted, PartiallyCommitted>Committed
+%% @note: A transaction counts as committed only once the commit record is in the log; anything before that can still roll back.
 stateDiagram-v2
     [*] --> Active: BEGIN
     Active --> PartiallyCommitted: last statement ran

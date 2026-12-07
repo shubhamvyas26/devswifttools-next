@@ -135,6 +135,8 @@ DRY is about **knowledge**, not about text that looks alike. Two functions that 
 
 A useful test is: *if this changes, must the other one change too?* If yes, give it one home. If not, leave the copies alone. Many teams wait for the third copy before extracting anything (the "rule of three"), because by then the real shared shape is clear.
 
+![Flowchart: when two pieces of code look the same, ask whether they encode the same rule that must change together; if yes, extract one function; if they only look alike today, leave them separate](/diagrams/lld/kiss-dry-yagni.svg)
+
 ## KISS: Keep It Simple
 
 KISS means **choose the simplest design that meets the requirements you have**. Simple doesn't mean short or clever; it means a reader can see what the code does and why.

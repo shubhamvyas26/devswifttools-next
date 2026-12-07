@@ -47,13 +47,7 @@ All amounts are in **paise**, whole numbers, so there's no rounding.
 
 ## Class diagram
 
-```text
-VendingMachine ──has──▶ State ◀── Idle, HasMoney
-      │
-      ├──has many──▶ Slot (name, price, count)
-      ├── coin box: {100: n, 200: n, 500: n, 1000: n}
-      └── inserted: coins for the current sale
-```
+![Diagram: the VendingMachine has a current State, Idle or HasMoney, many Slots with name, price and count, a coin box with counts per coin, and the coins inserted for the current sale](/diagrams/lld/vending-machine.svg)
 
 ### States
 

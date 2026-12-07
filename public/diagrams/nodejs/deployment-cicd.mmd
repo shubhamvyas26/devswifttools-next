@@ -1,0 +1,11 @@
+%% @eyebrow: Node.js · CI/CD
+%% @title: Build once, promote the same image
+%% @focal: IMG
+%% @node: PU | kind: external | tag: GIT | name: push to main
+%% @node: CK | name: lint, types, tests
+%% @node: IMG | kind: store | tag: IMAGE | name: build image | sub: tagged with the commit SHA
+%% @node: STG | name: staging | sub: smoke tests
+%% @node: PRD | kind: outcome | name: production | sub: canary, then everyone
+%% @note: Never rebuild for production: the image that passed staging is the one that ships.
+flowchart TD
+  PU[a] --> CK[b] --> IMG[c] --> STG[d] --> PRD[e]

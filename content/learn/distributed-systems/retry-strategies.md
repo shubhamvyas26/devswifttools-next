@@ -51,6 +51,8 @@ AWS's analysis of the options ("Exponential Backoff and Jitter", 2015) found ful
 - **A retry budget.** Allow retries to be at most, say, 10% of a client's requests over the last minute. During a real outage almost every request fails, the budget runs out, and the client stops adding load. Envoy and Finagle support this directly.
 - **A circuit breaker.** When failure is sustained, stop calling entirely for a while; see [circuit breakers](/learn/distributed-systems/circuit-breakers). Put retries inside the breaker, so an open circuit stops them too.
 
+![Flowchart: the browser, gateway, API and database client each make up to 4 attempts, so one failure at the database becomes 4 times 4 times 4 times 4, 256 attempts](/diagrams/retries/amplification.svg)
+
 ## A retry helper
 
 The helper below retries a function with full-jitter backoff. It stops on success, on an error that isn't retryable, after the maximum attempts, or when the next wait would pass the deadline. The random source and the sleep are passed in, so the tests run instantly and give the same result every time: with random fixed at 0.5, the waits are half the ceiling, 50, 100 and 200 ms.

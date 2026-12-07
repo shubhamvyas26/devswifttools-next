@@ -1,0 +1,14 @@
+%% @eyebrow: Node.js · Microservices
+%% @title: Call when you need the answer; publish when you don't
+%% @focal: O
+%% @node: O | name: orders service
+%% @node: P | name: payments service | sub: sync: the order needs the result
+%% @node: B | kind: queue | tag: BROKER | name: OrderPlaced event
+%% @node: EM | name: email service
+%% @node: AN | name: analytics service
+%% @note: Every synchronous call adds the other service's downtime to yours; events don't.
+flowchart LR
+  O[o] -->|HTTP or gRPC, waits| P[p]
+  O -->|publish| B[b]
+  B --> EM[e]
+  B --> AN[a]

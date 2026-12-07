@@ -1,0 +1,16 @@
+%% @eyebrow: JavaScript · Event loop
+%% @title: One task, all the microtasks, then render
+%% @focal: MT
+%% @hot: T>MT
+%% @node: T | name: run one task | sub: setTimeout callback, click handler, script
+%% @node: MT | name: drain the microtask queue | sub: promise callbacks, queueMicrotask, await continuations
+%% @node: R | kind: decision | name: time to render?
+%% @node: P | name: rAF callbacks, style, layout, paint
+%% @node: N | kind: outcome | name: next task | sub: and round again
+%% @note: A microtask that queues another microtask runs before the next render, which is how a promise loop can freeze a page.
+flowchart TD
+  T[t] --> MT[m]
+  MT --> R{{r}}
+  R -->|yes| P[p]
+  R -->|no| N[n]
+  P --> N

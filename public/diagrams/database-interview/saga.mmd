@@ -1,3 +1,7 @@
+%% @eyebrow: Distributed systems · Sagas
+%% @title: A saga undoes what already succeeded
+%% @hot: C>RB, RB>RA, RA>X
+%% @note: Each step commits locally; when shipping fails, compensations run in reverse order.
 flowchart LR
     A[Reserve stock] -->|ok| B[Charge card]
     B -->|ok| C[Book shipment]

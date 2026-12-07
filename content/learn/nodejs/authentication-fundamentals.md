@@ -49,6 +49,8 @@ Both functions are async on purpose: they run on libuv's thread pool, not the ev
 
 ## After login: sessions or tokens
 
+![Diagram: with a session, the browser sends a random session ID in a cookie and the server looks it up in a store on every request, so it can revoke it instantly; with a signed token such as a JWT, the server verifies the signature locally with no lookup, but cannot revoke it before it expires](/diagrams/nodejs/authentication-fundamentals.svg)
+
 Once the password checks out, the server issues something the client sends with later requests.
 
 | | Server-side sessions | Self-contained tokens (JWT) |

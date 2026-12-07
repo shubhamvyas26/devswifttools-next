@@ -1,0 +1,12 @@
+%% @eyebrow: Go · Optimisation
+%% @title: Work from the biggest wins down
+%% @focal: A1
+%% @node: A1 | name: 1. better algorithm | sub: map lookup instead of a scan, O(n²) → O(n log n)
+%% @node: A2 | name: 2. less I/O | sub: batch writes, cache reads, reuse connections
+%% @node: A3 | name: 3. fewer allocations | sub: less work for the GC too
+%% @node: A4 | name: 4. CPU-level tuning | sub: cache locality, branches, bounds checks
+%% @note: One avoided network round trip is worth millions of instructions; profile first to know which step you're on.
+flowchart TD
+  A1[a] -->|smaller wins, more effort| A2[b]
+  A2 --> A3[c]
+  A3 --> A4[d]

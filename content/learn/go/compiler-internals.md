@@ -35,6 +35,8 @@ The compiler (`cmd/compile`, often called "gc") turns one package at a time into
 
 The public `go/ast`, `go/parser` and `go/types` packages do the front half of this for tools like `gofmt`, `gopls` and linters.
 
+![Flowchart: the Go compiler scans source into tokens, parses them into a syntax tree, type checks it, builds its own IR, inlines small functions, devirtualises interface calls, runs escape analysis, converts to SSA with about fifty passes, and generates machine code; the linker then joins the object files and the runtime into one executable](/diagrams/go/compiler-internals.svg)
+
 ## Inlining
 
 Inlining copies a small function's body into its caller. It saves the call, but the real benefit is what it enables: escape analysis, constant folding and bounds-check elimination can now see through the boundary.

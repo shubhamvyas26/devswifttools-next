@@ -1,3 +1,6 @@
+%% @eyebrow: System design · Clustering
+%% @title: Active-active versus active-passive
+%% @note: Active-active uses every node but must handle conflicting writes; active-passive wastes a standby but keeps one writer.
 flowchart LR
     subgraph AA[Active-active]
     LB1[Load balancer] --> NA[Node A: serves]

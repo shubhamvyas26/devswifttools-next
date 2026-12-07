@@ -56,6 +56,8 @@ order.off("paid", sendReceipt);      // remove a listener
 
 ## Listeners run synchronously
 
+![Sequence diagram: emitter.emit("order") calls the first listener and waits for it to return, then calls the second, and only then does emit return to the caller, so a slow or throwing listener affects the caller directly](/diagrams/nodejs/events-and-eventemitter.svg)
+
 `emit` calls each listener **in order, synchronously**, before it returns. A slow listener delays the emitter and everything after it; a throwing listener throws out of `emit`. If a listener needs to do slow work, it should start it asynchronously and return.
 
 ## Async listeners

@@ -1,0 +1,14 @@
+%% @eyebrow: DSA · Divide and conquer
+%% @title: Split the list, merge the prefixes
+%% @focal: n0
+%% @node: n0 | name: flower, flow, flight | sub: returns fl
+%% @node: n1 | name: flower | sub: base case
+%% @node: n2 | name: flow, flight | sub: returns fl
+%% @node: n3 | name: flow | sub: base case
+%% @node: n4 | name: flight | sub: base case
+%% @note: Each call returns the prefix of its half; merging two prefixes is a column-by-column compare.
+flowchart TD
+  n0[all] --> n1[left]
+  n0 --> n2[right]
+  n2 --> n3[a]
+  n2 --> n4[b]

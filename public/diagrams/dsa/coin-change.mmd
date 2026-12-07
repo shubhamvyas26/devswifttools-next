@@ -1,0 +1,11 @@
+%% @eyebrow: DSA · Dynamic programming
+%% @title: Greedy takes 4 first; the table finds 3 + 3
+%% @focal: a6
+%% @hot: a0>a3, a3>a6
+%% @note: dp[a] tries every coin as the last one, so it can't be fooled by a big coin that leaves an awkward remainder.
+flowchart LR
+  a0[0] -->|coin 3| a3[3: dp 1]
+  a3 -->|coin 3| a6[6: dp 2]
+  a0 -.->|coin 4| a4[4]
+  a4 -.->|coin 1| a5[5]
+  a5 -.->|coin 1, 3 coins| a6

@@ -30,13 +30,7 @@ GitHub's login is plain OAuth: you get an access token and call its API to find 
 
 ## The authorization code flow with PKCE
 
-```text
-1. App → browser → provider:  /authorize?client_id&redirect_uri&scope&state&code_challenge
-2. User signs in and consents at the provider
-3. Provider → browser → app:  /callback?code=…&state=…
-4. App → provider (server to server): code + code_verifier + client secret → tokens
-5. App validates the ID token (or calls the user-info API), finds or creates the user, starts a session
-```
+![Sequence diagram: the app redirects the browser to the provider's authorize endpoint with client_id, redirect_uri, scope, state and a PKCE code_challenge; the user signs in and consents; the provider redirects back with a code and the state; the app checks the state and exchanges the code plus code_verifier for tokens; the app validates the ID token and signs the user in](/diagrams/nodejs/oauth-social-auth.svg)
 
 **PKCE** (Proof Key for Code Exchange): the app creates a random `code_verifier`, sends its SHA-256 hash (`code_challenge`) in step 1, and the verifier itself in step 4. A stolen authorisation code is useless without the verifier. It's required for mobile apps and SPAs, and recommended for every client; OAuth 2.1 makes it mandatory.
 

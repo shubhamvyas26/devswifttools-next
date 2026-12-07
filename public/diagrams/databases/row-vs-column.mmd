@@ -1,0 +1,19 @@
+%% @eyebrow: Databases · Storage
+%% @title: Same table, two layouts on disk
+%% @focal: CA
+%% @zone: Row store (OLTP): R1, R2
+%% @zone: Column store (OLAP): CI, CA, CD
+%% @node: R1 | kind: store | tag: PAGE | name: row 1 | sub: id 1 · Asha · 250 · 2026-03-01
+%% @node: R2 | kind: store | tag: PAGE | name: row 2 | sub: id 2 · Ravi · 90 · 2026-03-01
+%% @node: CI | kind: store | tag: COLUMN | name: id | sub: 1, 2, 3 …
+%% @node: CA | kind: store | tag: COLUMN | name: amount | sub: 250, 90, 410 …
+%% @node: CD | kind: store | tag: COLUMN | name: created_at | sub: 2026-03-01, …
+%% @node: Q1 | name: SELECT * WHERE id = 2 | sub: one row, one read
+%% @node: Q2 | name: SELECT SUM(amount) | sub: one column, millions of rows
+%% @note: Row stores win at fetching whole records; column stores win at scanning one field across everything.
+flowchart LR
+  Q1[a] --> R2[r2]
+  Q2[b] --> CA[ca]
+  R1[r1]
+  CI[ci]
+  CD[cd]

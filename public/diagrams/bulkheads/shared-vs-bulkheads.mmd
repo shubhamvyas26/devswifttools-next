@@ -1,0 +1,15 @@
+%% @eyebrow: Distributed systems · Bulkheads
+%% @title: One slow airline: shared pool versus bulkheads
+%% @focal: PX
+%% @hot: PX>FB
+%% @zone: One shared pool: SP, AX1, H1
+%% @zone: A limit per dependency: PX, AX2, FB, PH, OK
+%% @node: H1 | kind: outcome
+%% @node: OK | kind: outcome
+%% @note: The slow dependency can only use up its own share; when that share is full, calls fail at once and the rest of the site never notices.
+flowchart LR
+  SP[200 shared threads, all waiting] --> AX1[Airline X: 40 s per call]
+  H1[Hotels, login, home: no thread left] -.-> SP
+  PX[Airline X: at most 20 in flight] --> AX2[Airline X: 40 s per call]
+  PX -->|full: fail fast| FB[Fallback: show other airlines]
+  PH[Hotels, login, home: own pool] --> OK[Respond normally]

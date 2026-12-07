@@ -1,0 +1,10 @@
+%% @eyebrow: JavaScript · Collections
+%% @title: A WeakMap doesn't keep its keys alive
+%% @focal: WM
+%% @node: K | name: element | sub: removed from the page, no other references
+%% @node: M | kind: store | tag: MAP | name: Map | sub: still holds it: a leak
+%% @node: WM | kind: store | tag: WEAKMAP | name: WeakMap | sub: entry collected with the key
+%% @note: That's why WeakMap keys must be objects and why you can't iterate one: entries can vanish at any time.
+flowchart LR
+  M[m] -->|strong ref| K[k]
+  WM[w] -.->|weak ref| K

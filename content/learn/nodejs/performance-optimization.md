@@ -20,6 +20,8 @@ Most Node performance problems look like this. Not slow JavaScript, but too much
 
 ## Measure first
 
+![Flowchart: measure the slow path under realistic load, profile it to find the hottest function, fix only that, and measure again to confirm the gain before looking for the next one](/diagrams/nodejs/performance-optimization.svg)
+
 - **Latency percentiles**, not averages: p50 tells you the typical request, p99 the worst 1% (which, with many calls per page, most users eventually hit).
 - **Throughput** (requests per second) at a target latency.
 - **Event-loop delay and utilisation**: the clearest sign the main thread is overloaded ([event loop](/learn/nodejs/event-loop-internals)).

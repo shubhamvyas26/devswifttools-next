@@ -1,3 +1,13 @@
+%% @eyebrow: System design · Chat
+%% @title: Where a chat message travels
+%% @focal: MS
+%% @node: A | sub: one WebSocket per device
+%% @node: LB | sub: keeps long-lived TCP connections
+%% @node: MS | sub: orders and stores every message
+%% @node: PN | name: Push notifications | sub: for users who are offline | tag: SERVICE
+%% @zone: Gateways: G1, G2
+%% @zone: State: DB, P
+%% @note: Gateways hold the sockets; the message service decides the order and finds which gateway holds the recipient.
 flowchart LR
     A[Phone and web clients] -->|WebSocket| LB[Layer 4 load balancer]
     LB --> G1[Gateway 1]

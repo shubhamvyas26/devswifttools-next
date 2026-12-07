@@ -1,0 +1,12 @@
+%% @eyebrow: LLD · Command
+%% @title: Every edit is an object that can undo itself
+%% @focal: CMD
+%% @node: H | name: History | sub: undo stack, redo stack
+%% @node: CMD | name: Command | sub: interface: execute(), undo()
+%% @node: I | name: Insert(pos, text)
+%% @node: D | name: Delete(pos, len) | sub: remembers the text it removed
+%% @note: Undo pops a command and calls its undo(); redo runs it again. History never needs to know what an edit does.
+flowchart LR
+  H[h] -->|runs, stacks| CMD[c]
+  I[i] -.->|is a| CMD
+  D[d] -.->|is a| CMD

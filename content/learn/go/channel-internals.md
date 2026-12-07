@@ -34,6 +34,8 @@ type hchan struct { // runtime/chan.go, simplified
 }
 ```
 
+![Diagram: a channel variable is a pointer to an hchan struct on the heap; the struct, guarded by one lock, holds a ring buffer read at recvx and written at sendx, plus two first-in-first-out queues of sudogs for goroutines waiting to receive and to send](/diagrams/go/channel-internals.svg)
+
 The buffer is a ring: `sendx` and `recvx` wrap around. The two wait queues hold *sudogs*, small records meaning "goroutine G is waiting here, and this is where its value is or should go". Both queues are first in, first out, so blocked goroutines are served in arrival order.
 
 ## Send and receive

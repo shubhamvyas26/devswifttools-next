@@ -1,0 +1,14 @@
+%% @eyebrow: Node.js · Express
+%% @title: Middleware runs in the order you add it
+%% @focal: RH
+%% @node: LG | name: logging
+%% @node: SH | name: security headers
+%% @node: BP | name: body parser | sub: express.json()
+%% @node: AU | name: auth
+%% @node: RH | name: route handler
+%% @node: EH | kind: outcome | name: error handler | sub: (err, req, res, next)
+%% @note: The error handler goes last; in Express 5, a rejected promise in a handler reaches it automatically.
+flowchart TD
+  LG[a] --> SH[b] --> BP[c] --> AU[d] --> RH[e]
+  AU -.->|next(err)| EH[f]
+  RH -.->|throws| EH

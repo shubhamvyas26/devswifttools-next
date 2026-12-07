@@ -1,0 +1,12 @@
+%% @eyebrow: DSA · Stacks
+%% @title: A closer must match the latest opener
+%% @focal: X
+%% @zone: "{[]}": valid: v1, v2, v3
+%% @zone: "([)]": invalid: x1, X
+%% @node: v3 | kind: outcome
+%% @node: X | kind: outcome
+%% @note: The stack's top is always the most recently opened bracket, the only one a closer may match.
+flowchart LR
+  v1["push {, push ["] -->|"] pops ["| v2["stack: {"]
+  v2 -->|"} pops {"| v3["stack empty: True"]
+  x1["push (, push ["] -->|") meets [ on top"| X["mismatch: False"]

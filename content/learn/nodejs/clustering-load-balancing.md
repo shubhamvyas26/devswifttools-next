@@ -21,6 +21,8 @@ The same thing happens to in-memory sessions (users logged out at random, depend
 
 ## The cluster module
 
+![Diagram: the primary process forks one worker per CPU core; incoming connections on port 3000 are handed out across the workers, and the primary forks a replacement when a worker dies](/diagrams/nodejs/clustering-load-balancing.svg)
+
 ```js
 import cluster from "node:cluster";
 import { availableParallelism } from "node:os";

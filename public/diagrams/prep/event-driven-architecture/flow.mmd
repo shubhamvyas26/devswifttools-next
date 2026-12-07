@@ -1,3 +1,8 @@
+%% @eyebrow: System design · Event-driven architecture
+%% @title: Producers announce, consumers subscribe
+%% @focal: R
+%% @zone: Consumers: INV, EM, FR, AN
+%% @note: Producers don't know who listens, so a new consumer such as fraud checks can join without changing them.
 flowchart LR
     OS[Order service] -->|order.placed| R{{Event router}}
     PS[Payment service] -->|payment.authorized| R

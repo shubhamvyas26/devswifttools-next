@@ -1,0 +1,10 @@
+%% @eyebrow: JavaScript · Patterns
+%% @title: Middleware: each function calls next()
+%% @focal: AU
+%% @node: L | name: logger | sub: next()
+%% @node: AU | name: auth | sub: no token: respond 401, stop
+%% @node: RL | name: rateLimit | sub: next()
+%% @node: H | kind: outcome | name: handler
+%% @note: Order matters: put cheap rejections early and logging outermost.
+flowchart LR
+  R[request] --> L[l] --> AU[a] --> RL[r] --> H[h]

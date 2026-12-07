@@ -117,6 +117,8 @@ One `ClientConn` multiplexes many concurrent calls over HTTP/2 connections and r
 
 The client's context deadline is sent with the request, and the server's `ctx` gets the same deadline. When the server calls another service with that `ctx`, the remaining time goes along again. A whole chain of calls shares one budget, and when the client gives up, every server in the chain sees `ctx.Done()`. Always set a deadline on outgoing calls; a call without one can wait forever.
 
+![Sequence diagram: the client calls the API with a 2-second deadline; the API spends 300 milliseconds and calls inventory with the 1.7 seconds left, which calls the database with what remains; when the client gives up, every server in the chain sees ctx.Done()](/diagrams/go/grpc-protobuf.svg)
+
 ## Status codes
 
 gRPC errors carry a code and a message. The ones you'll use most:

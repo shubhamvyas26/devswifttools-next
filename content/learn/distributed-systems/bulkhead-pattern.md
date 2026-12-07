@@ -15,6 +15,8 @@ A travel site's search page calls a dozen airline APIs. One airline's API starts
 
 A ship's hull is divided into watertight compartments, **bulkheads**, so a breach floods one compartment and the ship stays afloat. The software pattern does the same: give each dependency, or each kind of work, **its own limited share** of a resource, so exhausting one share can't starve the rest.
 
+![Flowchart: with one shared pool of 200 threads, all threads end up waiting on an airline taking 40 seconds per call, so hotel search, login and the home page get no threads; with bulkheads, airline X may have at most 20 calls in flight and fails fast to a fallback when full, while other airlines and the rest of the site keep their own limits and respond normally](/diagrams/bulkheads/shared-vs-bulkheads.svg)
+
 ## What gets partitioned
 
 | Resource | Bulkhead | Example |

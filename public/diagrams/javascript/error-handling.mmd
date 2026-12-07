@@ -1,0 +1,10 @@
+%% @eyebrow: JavaScript · Errors
+%% @title: Catch where you can do something about it
+%% @focal: B
+%% @node: DB | name: db.insert() | sub: throws: connection lost
+%% @node: S | name: saveOrder() | sub: no try: can't fix it
+%% @node: P | name: placeOrder() | sub: no try: can't fix it
+%% @node: B | name: request handler | sub: catch: log, respond 500
+%% @note: A catch that only logs and rethrows adds noise; let errors travel to the layer that can decide.
+flowchart LR
+  DB[d] -->|throws| S[s] -->|propagates| P[p] -->|propagates| B[b]

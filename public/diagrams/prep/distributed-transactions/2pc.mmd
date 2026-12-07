@@ -1,3 +1,8 @@
+%% @eyebrow: System design · Distributed transactions
+%% @title: Two-phase commit: vote, then decide
+%% @focal: C
+%% @hot: 5, 6
+%% @note: Once everyone votes yes, the logged decision is final. If the coordinator dies here, participants wait with rows locked.
 sequenceDiagram
     participant C as Coordinator
     participant A as Orders DB

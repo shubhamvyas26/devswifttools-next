@@ -33,11 +33,7 @@ Amounts are rupee strings instead of whole paise, results are status codes inste
 
 An **adapter** is a class that implements the interface your code expects (the **target**) and, inside, calls the class you actually have (the **adaptee**), translating in both directions: arguments going in, results and errors coming out. Your code keeps talking to one interface; the adapter is the only place that knows the other provider exists.
 
-```text
-Checkout ──▶ PaymentGateway ◀── implemented by ── LegacyPayAdapter ──▶ LegacyPaySdk
-                                                   (converts paise → "125.50",
-                                                    "05" → PaymentDeclined)
-```
+![Class diagram: Checkout depends on the PaymentGateway interface; LegacyPayAdapter implements it by calling the LegacyPaySdk, converting paise to a "125.50" string and the SDK's "05" code into PaymentDeclined](/diagrams/lld/adapter-pattern.svg)
 
 It's the software version of a travel plug adapter: neither the socket nor the device changes.
 

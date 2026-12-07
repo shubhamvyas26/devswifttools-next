@@ -1,3 +1,7 @@
+%% @eyebrow: Distributed systems · Bloom filters
+%% @title: Skipping files that can't hold the key
+%% @hot: Q>F, F>N
+%% @note: Most files are ruled out in memory, so a read touches the disk only for files that might hold the key.
 flowchart TD
     Q[Read key user:42] --> F{Bloom filter for this SSTable: all 7 bits set?}
     F -->|No: at least one bit is 0| N[Definitely not here: skip the file, no disk read]

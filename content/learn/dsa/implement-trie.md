@@ -369,6 +369,8 @@ class Main {
 }
 ```
 
+![Diagram: a trie holding app and apple is one path from the root through a, p and p, where app ends, then l and e, where apple ends; searching for ap reaches a node that is not a word end, so it returns False](/diagrams/dsa/implement-trie.svg)
+
 ### Walkthrough on the example
 
 After `insert("apple")` and `insert("app")`, the trie is one path; `*` marks nodes where a word ends:

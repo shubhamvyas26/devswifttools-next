@@ -22,6 +22,8 @@ In a dynamic system, addresses change constantly: autoscaling, deploys, crashed 
 - **Health**: entries must disappear when an instance dies. Either the registry checks each instance (health checks), or each instance renews a **lease** with periodic heartbeats and is removed when the lease expires.
 - **Lookup**: callers ask the registry, directly or through DNS or a proxy.
 
+![Flowchart: inventory instances register with the registry, such as Consul, etcd or Kubernetes EndpointSlices, and renew a lease with heartbeats; a crashed instance stops renewing, its lease expires and it is removed; the orders service asks the registry where inventory is and calls a live instance](/diagrams/service-discovery/registry.svg)
+
 ## Client-side or server-side discovery
 
 | | Client-side | Server-side |

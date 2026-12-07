@@ -50,6 +50,8 @@ A lock held across processes is a lease in etcd, ZooKeeper, Redis or a database 
 
 The fix is a **fencing token**: every time the lock is granted, it comes with a number that only increases. The protected resource remembers the highest token it has seen and rejects writes carrying a lower one. Without fencing, a distributed lock is a performance hint, not a safety guarantee.
 
+![Sequence diagram: client 1 gets the lock with fencing token 33, then pauses for a long GC and its lease expires; client 2 gets the lock with token 34 and writes with it; client 1 wakes and writes with token 33, and storage rejects it because it has already seen 34](/diagrams/go/distributed-systems.svg)
+
 ## Transactions across services
 
 | Approach | How | Trade-off |

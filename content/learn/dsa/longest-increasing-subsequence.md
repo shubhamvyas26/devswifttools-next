@@ -299,6 +299,8 @@ class Main {
 }
 ```
 
+![Flowchart: the tails list for 10, 9, 2, 5, 3, 7, 101 and 18 goes 10, then 9, then 2, then 2 and 5, then 2 and 3, then 2, 3 and 7, then 2, 3, 7 and 101, and finally 2, 3, 7 and 18; its length, 4, is the answer](/diagrams/dsa/longest-increasing-subsequence.svg)
+
 ### Walkthrough on the example
 
 `nums = [10, 9, 2, 5, 3, 7, 101, 18]`:

@@ -1,3 +1,7 @@
+%% @eyebrow: DSA · Heaps
+%% @title: A min-heap keeps the smallest on top
+%% @focal: s0
+%% @note: Every parent is no bigger than its children, so the root is always the minimum; children of slot i live at 2i + 1 and 2i + 2.
 flowchart TD
   s0["slot 0<br/>1"] --> s1["slot 1<br/>3"]
   s0 --> s2["slot 2<br/>2"]

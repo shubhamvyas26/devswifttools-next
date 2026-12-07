@@ -1,0 +1,14 @@
+%% @eyebrow: Node.js · Clustering
+%% @title: One primary, one worker per core, one port
+%% @focal: P
+%% @node: IN | kind: external | tag: TRAFFIC | name: connections on :3000
+%% @node: P | name: primary | sub: forks workers, restarts any that die
+%% @node: W1 | name: worker 1 | sub: its own event loop and memory
+%% @node: W2 | name: worker 2
+%% @node: W3 | name: worker 3
+%% @note: Workers share nothing in memory, so sessions and caches must live somewhere shared, such as Redis.
+flowchart LR
+  IN[i] --> P[p]
+  P --> W1[a]
+  P --> W2[b]
+  P --> W3[c]

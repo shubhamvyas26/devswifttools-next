@@ -1,0 +1,15 @@
+%% @eyebrow: DevOps · Docker Compose
+%% @title: One file, a whole stack
+%% @focal: API
+%% @zone: Default network, names resolve as hosts: WEB, API, DB
+%% @node: H | kind: external | tag: HOST | name: localhost:8080
+%% @node: WEB | name: web | sub: ports: 8080:80
+%% @node: API | name: api | sub: DATABASE_URL=postgres://db:5432
+%% @node: DB | kind: store | tag: DB | name: db (postgres) | sub: depends_on healthcheck
+%% @node: V | kind: store | tag: VOLUME | name: pgdata | sub: survives docker compose down
+%% @note: docker compose up starts all three in dependency order; only web is reachable from the host.
+flowchart TD
+  H[h] --> WEB[w]
+  WEB --> API[a]
+  API --> DB[d]
+  DB --- V[v]

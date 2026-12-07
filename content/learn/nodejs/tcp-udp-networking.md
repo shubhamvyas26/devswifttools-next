@@ -56,6 +56,8 @@ Each `socket` is a [duplex stream](/learn/nodejs/streams-and-buffers): you can `
 
 ## Connections that die quietly
 
+![Sequence diagram: a peer's machine loses power without sending FIN; with keepalive enabled, after the idle delay the kernel sends probes, gets no answer and closes the socket with ETIMEDOUT; without it the socket would stay open forever](/diagrams/nodejs/tcp-udp-networking.svg)
+
 If a client's machine loses power or its network drops, no packet says so. The server's socket stays "open" indefinitely, holding memory: a **half-open** connection. Defences:
 
 - `socket.setTimeout(ms)` emits `timeout` after inactivity; then `socket.destroy()`.

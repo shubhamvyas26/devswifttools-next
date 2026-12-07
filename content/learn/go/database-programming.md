@@ -56,6 +56,8 @@ if n, _ := res.RowsAffected(); n == 0 {
 }
 ```
 
+![Sequence diagram: two requests try to buy the last ticket at once, each sending UPDATE events SET remaining = remaining - 1 WHERE id = 7 AND remaining > 0; the database applies the first, which affects one row, and the second then finds remaining is 0 and affects no rows, so that buyer gets ErrSoldOut](/diagrams/go/database-programming.svg)
+
 **Optimistic locking.** For read-modify-write logic that can't be one statement, add a `version` column and make the write conditional on it:
 
 ```go

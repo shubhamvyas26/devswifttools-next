@@ -57,6 +57,8 @@ v := <-ch               // 3
 
 No OS thread blocked, and no system call was made. Every name in that story is a function you can open in `chan.go` and `proc.go`.
 
+![Sequence diagram: main calls makechan, then newproc puts the new goroutine in the P's runnext slot; main's receive finds no sender, so it parks on the channel's receive queue; schedule runs the new goroutine, whose send finds main waiting, copies the value straight to it and makes main runnable again](/diagrams/go/runtime-tour.svg)
+
 ## A reading order
 
 | Step | Read | Why |

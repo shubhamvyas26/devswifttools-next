@@ -1,0 +1,12 @@
+%% @eyebrow: DSA · Two pointers
+%% @title: Fix one number, two-pointer the rest
+%% @focal: I
+%% @node: I | name: fix −1 at index 1 | sub: need a pair summing to 1
+%% @node: P1 | kind: outcome | name: −1 + 2 = 1 | sub: record −1, −1, 2
+%% @node: P2 | kind: outcome | name: 0 + 1 = 1 | sub: record −1, 0, 1
+%% @node: SK | name: −1 at index 2 | sub: same value: skip
+%% @note: Sorting makes duplicates neighbours, so skipping equal values at each pointer keeps every triple unique.
+flowchart TD
+  I[i] -->|left −1, right 2| P1[a]
+  P1 -->|move both in| P2[b]
+  P2 -->|pointers meet| SK[c]

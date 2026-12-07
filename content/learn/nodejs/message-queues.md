@@ -56,6 +56,8 @@ It also handles delayed jobs, repeatable (cron) jobs, rate limiting, priorities,
 
 ## Failures, retries and dead letters
 
+![Flowchart: a worker takes a job; if it fails, the job is retried with exponential backoff; after the last attempt it moves to the dead-letter queue for a person to inspect](/diagrams/nodejs/message-queues.svg)
+
 - **Retry with exponential backoff and jitter** for transient failures (timeouts, 503s), with a limit.
 - **Don't retry permanent failures** (invalid data, a deleted user): fail immediately.
 - After the last attempt, move the job to a **dead-letter queue** (BullMQ keeps failed jobs in a failed set) and alert. Someone fixes the cause and replays them.

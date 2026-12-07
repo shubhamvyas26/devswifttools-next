@@ -50,6 +50,8 @@ A DBMS is the software between the data and the people or programs that use it. 
 
 Underneath, a DBMS does the jobs from the opening: it keeps data consistent when many users change it at once ([transactions](/learn/system-design/transactions)), enforces rules about what data is allowed, survives crashes without losing committed changes, and finds data quickly without reading all of it ([indexes](/learn/system-design/indexes)).
 
+![Flowchart: a shop app, a reporting job and an admin tool all send requests to the DBMS; its query engine uses transactions to keep concurrent changes consistent, rules such as quantity of at least zero, indexes to find rows without reading everything, and a log so committed changes survive a crash, all over the data files on disk](/diagrams/system-design/dbms.svg)
+
 ## Components
 
 Most databases share these parts:

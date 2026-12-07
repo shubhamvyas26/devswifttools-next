@@ -1,0 +1,12 @@
+%% @eyebrow: JavaScript · Basics
+%% @title: One language, different hosts
+%% @focal: ES
+%% @node: ES | name: ECMAScript | sub: syntax, objects, promises, modules
+%% @node: BR | name: browser | sub: DOM, fetch, events, localStorage
+%% @node: NO | name: Node.js | sub: fs, http, process, streams
+%% @node: OT | name: Deno, Bun | sub: their own APIs, web-standard fetch
+%% @note: setTimeout and console come from the host, not the language.
+flowchart TD
+  ES[e] --> BR[b]
+  ES --> NO[n]
+  ES --> OT[o]

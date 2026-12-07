@@ -391,6 +391,8 @@ class Main {
 }
 ```
 
+![Diagram: the list 3, 2, 0, minus 4, where minus 4 points back to 2; slow moves one node a step and fast moves two, and after three steps both are on minus 4, which proves the cycle](/diagrams/dsa/linked-list-cycle.svg)
+
 ### Walkthrough on the example
 
 `3 → 2 → 0 → −4`, with `−4` pointing back to `2`. Nodes are named by value:

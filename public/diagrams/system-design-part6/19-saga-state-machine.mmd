@@ -1,3 +1,8 @@
+%% @eyebrow: Distributed systems · Sagas
+%% @title: The saga as a state machine
+%% @focal: OrderCompleted
+%% @hot: OrderCreated>InventoryReserved, InventoryReserved>PaymentProcessed, PaymentProcessed>ShippingScheduled, ShippingScheduled>OrderCompleted
+%% @note: The orange path is the happy path; every failure walks back through compensations to Order cancelled.
 stateDiagram-v2
     [*] --> OrderCreated: Create Order
 

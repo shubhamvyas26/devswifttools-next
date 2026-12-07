@@ -1,3 +1,7 @@
+%% @eyebrow: System design · Load balancers
+%% @title: Health checks decide who gets traffic
+%% @focal: LB
+%% @note: A server that fails several checks in a row is taken out; it returns once it passes again.
 flowchart LR
     C[Clients] --> LB[Load balancer]
     LB -->|traffic| A[App server 1: healthy]

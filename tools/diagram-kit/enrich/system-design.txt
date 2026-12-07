@@ -1,0 +1,484 @@
+## prep/acid-and-base/models.mmd
+eyebrow: System design · ACID and BASE
+title: ACID answers now, BASE answers soon
+focal: B
+hot: 8
+note: The ACID primary never shows an old value. A BASE replica can, until replication catches up.
+
+## prep/api-design/idempotency-key.mmd
+eyebrow: System design · API design
+title: A retry with the same key charges once
+focal: K
+hot: 6, 8
+note: The key turns "did my payment go through?" into a lookup, so retrying is always safe.
+
+## prep/api-gateway/gateway.mmd
+eyebrow: System design · API gateway
+title: One front door for every client
+focal: G
+zone: Services: US, OS, CS
+note: Clients talk to one address. The gateway checks who they are, limits them, and routes or fans out.
+
+## prep/availability/chain.mmd
+eyebrow: System design · Availability
+title: A chain is only as available as its weakest link
+focal: DB
+node: DB | sub: single point of failure
+note: Parallel pairs reach 99.9999% and better; the lone database caps the whole request at about 99.95%.
+
+## prep/caching-strategies/cache-aside.mmd
+eyebrow: System design · Caching
+title: Cache-aside: the app fills the cache on a miss
+focal: C
+hot: 3, 5
+note: Reads go to the cache first. Only a miss touches the database, and the answer is kept for next time.
+
+## prep/caching-strategies/shared.mmd
+eyebrow: System design · Caching
+title: Private caches versus one shared cache
+focal: X
+note: Private caches disagree and each warms up alone. A shared cache gives every server the same answer.
+
+## prep/caching-strategies/stampede.mmd
+eyebrow: System design · Caching
+title: Cache stampede: one expiry, a hundred queries
+focal: D
+hot: 3
+note: The fix is to let one caller rebuild the value (a lock or single-flight) while the rest wait or serve the stale copy.
+
+## prep/caching-strategies/writes.mmd
+eyebrow: System design · Caching
+title: Three ways to handle a write
+col: A1=0, A2=0, A3=0, C1=1, C2=1, C3=1, D1=2, D2=2, D3=2
+note: Write-through is safe but slower, write-around keeps the cache clean, write-back is fastest but can lose writes if the cache dies.
+
+## prep/cap-and-pacelc/partition.mmd
+eyebrow: System design · CAP
+title: During a partition you pick one: answer or be right
+focal: A
+note: CP refuses rather than return stale data; AP answers now and reconciles once the link heals.
+
+## prep/cdn/edges.mmd
+eyebrow: System design · CDN
+title: Edges near users, one origin behind them
+focal: O
+zone: Edges: E1, E2, E3
+note: Each edge asks the origin once per object, then serves everyone nearby from its own copy.
+
+## prep/circuit-breakers/breaker-states.mmd
+eyebrow: System design · Circuit breakers
+title: The three states of a circuit breaker
+direction: LR
+col: __start=0, Closed=1, Open=2, HalfOpen=3
+focal: Open
+hot: Closed>Open
+note: Open fails fast so a sick dependency gets time to recover; half-open lets a few trial calls test it.
+
+## prep/clustering/components.mmd
+eyebrow: System design · Clustering
+title: Inside a cluster
+focal: L
+zone: Workers: N1, N2, N3
+note: The leader hands out work and gathers results; nodes keep their own data, with shared storage only if needed.
+
+## prep/clustering/modes.mmd
+eyebrow: System design · Clustering
+title: Active-active versus active-passive
+note: Active-active uses every node but must handle conflicting writes; active-passive wastes a standby but keeps one writer.
+
+## prep/clustering/partition.mmd
+eyebrow: System design · Clustering
+title: After a split, only the majority can commit
+focal: A
+hot: W>A
+note: With 5 nodes, a write needs 3 acknowledgements. The side with 2 nodes can't get them, so it stops accepting writes.
+
+## prep/consistent-hashing/ring.mmd
+eyebrow: System design · Consistent hashing
+title: Adding a server moves only its neighbour's keys
+direction: LR
+col: A=0, K1=1, D=2, K2=3, B=4, K3=5, C=6
+focal: D
+note: Each key belongs to the next server clockwise. When D joins, only k1 moves (from B to D); every other key stays put.
+
+## prep/cqrs/split.mmd
+eyebrow: System design · CQRS
+title: Commands write one model, queries read another
+focal: PR
+zone: Write side: CH, W
+zone: Read side: QH, R
+note: The projector keeps the read model up to date, so queries never compete with the rules that guard writes.
+
+## prep/database-federation/split.mmd
+eyebrow: System design · Federation
+title: Federation: one database per business area
+focal: WH
+note: Each service owns its data and scales on its own; cross-area reports move to a warehouse fed by change data capture.
+
+## prep/database-replication/leader.mmd
+eyebrow: System design · Replication
+title: One primary takes writes, replicas serve reads
+focal: P
+hot: APP>P
+note: Replicas lag by different amounts, so a read right after a write can miss it. Read your own writes from the primary.
+
+## prep/disaster-recovery/rto-rpo.mmd
+eyebrow: System design · Disaster recovery
+title: RPO looks back, RTO looks forward
+focal: DIS
+note: RPO is how much recent data you can afford to lose; RTO is how long you can afford to be down.
+
+## prep/distributed-transactions/2pc.mmd
+eyebrow: System design · Distributed transactions
+title: Two-phase commit: vote, then decide
+focal: C
+hot: 5, 6
+note: Once everyone votes yes, the logged decision is final. If the coordinator dies here, participants wait with rows locked.
+
+## prep/distributed-transactions/saga.mmd
+eyebrow: System design · Distributed transactions
+title: A saga undoes finished steps when a later one fails
+hot: H>CF, CF>RF, RF>X
+note: No locks across services: each step commits on its own, and each has a compensating step that reverses it.
+
+## prep/dns/lookup.mmd
+eyebrow: System design · DNS
+title: How a name becomes an address
+focal: R
+hot: 7
+note: The resolver walks from the root down, then caches the answer for its TTL so later lookups take one hop.
+
+## prep/dns/outage.mmd
+eyebrow: System design · DNS
+title: Healthy nameservers nobody can reach
+focal: F
+hot: 2
+note: The servers were up, but with their routes withdrawn no resolver could reach them, so every lookup failed.
+
+## prep/enterprise-service-bus/hub.mmd
+eyebrow: System design · Enterprise service bus
+title: Every system talks through one smart hub
+focal: ESB
+note: The bus does the translation and routing, which makes it convenient and also the single place every change must pass through.
+
+## prep/event-driven-architecture/flow.mmd
+eyebrow: System design · Event-driven architecture
+title: Producers announce, consumers subscribe
+focal: R
+zone: Consumers: INV, EM, FR, AN
+note: Producers don't know who listens, so a new consumer such as fraud checks can join without changing them.
+
+## prep/event-sourcing/store.mmd
+eyebrow: System design · Event sourcing
+title: Store what happened, derive what is
+focal: ES
+hot: AGG>ES
+note: The event log is the source of truth. Current balance and every view are rebuilt by replaying it.
+
+## prep/geohashing-and-quadtrees/geohash-cells.mmd
+eyebrow: System design · Geohashing
+title: Each extra character zooms into a smaller cell
+focal: V9
+note: Places that share a longer prefix are close together, so "nearby" becomes a prefix search on a plain index.
+
+## prep/geohashing-and-quadtrees/quadtree.mmd
+eyebrow: System design · Quadtrees
+title: A quadtree splits only where it is crowded
+focal: NE
+note: Busy areas get small cells and quiet areas stay large, so every leaf holds a manageable number of drivers.
+
+## prep/how-a-request-travels/dns.mmd
+eyebrow: System design · How a request travels
+title: Step 1: find the address
+focal: R
+hot: 7
+note: Four hops the first time; for the next 300 seconds the resolver answers from its cache.
+
+## prep/how-a-request-travels/handshake.mmd
+eyebrow: System design · How a request travels
+title: Step 2: three round trips before the page arrives
+hot: 7
+note: One round trip for TCP, one for TLS 1.3, one for the request. On a far-away server each one costs real time.
+
+## prep/how-a-request-travels/inside.mmd
+eyebrow: System design · How a request travels
+title: Step 3: inside the data centre
+focal: A1
+hot: U>LB, LB>A1, A1>C
+note: The load balancer picks one app server; the cache answers most reads, and the database is touched only on a miss.
+
+## prep/how-a-system-design-interview-runs/interview-flow.mmd
+eyebrow: System design · Interviews
+title: How 45 minutes are usually spent
+node: A | name: 1. Requirements | sub: 5 min | tag: STEP
+node: B | name: 2. Estimates | sub: 5 min | tag: STEP
+node: C | name: 3. API and data model | sub: 5 min | tag: STEP
+node: D | name: 4. High-level design | sub: 10 min | tag: STEP
+node: E | name: 5. Deep dives and bottlenecks | sub: 20 min | tag: STEP
+focal: E
+note: Half the time goes to deep dives, so agree on scope and the rough design quickly.
+
+## prep/idempotency/idempotency-flow.mmd
+eyebrow: System design · Idempotency
+title: What the server does with an idempotency key
+hot: R>I, I>P, P>OK
+note: The atomic insert decides who processes the request; everyone else gets the saved answer or a clear error.
+
+## prep/indexes/btree.mmd
+eyebrow: System design · Indexes
+title: A B-tree finds a row in a few page reads
+hot: R>B2, B2>L1, L1>T
+note: Each level narrows the range, so even millions of rows need only three or four page reads.
+
+## prep/ip-addresses/nat.mmd
+eyebrow: System design · IP addresses
+title: NAT: many devices behind one public address
+focal: R
+note: The router rewrites each connection to its own public port and remembers which device that port belongs to.
+
+## prep/ip-addresses/prefix.mmd
+eyebrow: System design · IP addresses
+title: The most specific route wins
+note: A wrong /32 announcement beat Cloudflare's /24, so traffic for 1.1.1.1 went to the wrong network and was dropped.
+
+## prep/load-balancers/failover.mmd
+eyebrow: System design · Load balancers
+title: A backup load balancer takes over the virtual IP
+focal: S
+hot: 3
+note: Clients never change the address they use; when advertisements stop, the backup claims it.
+
+## prep/load-balancers/health.mmd
+eyebrow: System design · Load balancers
+title: Health checks decide who gets traffic
+focal: LB
+note: A server that fails several checks in a row is taken out; it returns once it passes again.
+
+## prep/load-balancers/tiers.mmd
+eyebrow: System design · Load balancers
+title: A load balancer in front of each tier
+zone: Web tier: W1, W2
+zone: App tier: A1, A2
+zone: Read replicas: R1, R2
+note: Each tier scales on its own, and the internal balancer hides how many app servers exist.
+
+## prep/message-brokers/patterns.mmd
+eyebrow: System design · Message brokers
+title: Queue or topic: one worker or every subscriber
+note: A queue gives each job to exactly one worker; a topic gives every subscriber its own copy.
+
+## prep/message-queues/flow.mmd
+eyebrow: System design · Message queues
+title: The life of a message in a queue
+focal: Q
+node: DLQ | sub: parked for a human to look at
+note: A message is deleted only after a worker acks it; repeated failures move it aside instead of blocking the queue.
+
+## prep/monoliths-and-microservices/styles.mmd
+eyebrow: System design · Architecture styles
+title: Monolith, modular monolith, microservices
+note: The middle option keeps one deploy but draws clear module lines, which is where most teams should start.
+
+## prep/n-tier-architecture/three-tier.mmd
+eyebrow: System design · N-tier architecture
+title: Three tiers, each with one job
+note: Clients show, app servers decide, the database remembers. Each tier can scale and fail on its own.
+
+## prep/news-feed/news-feed.mmd
+eyebrow: System design · News feed
+title: News feed: fan out on write, merge celebrities on read
+focal: FW, FC
+hot: FW>FC
+note: Normal posts are pushed into followers' feeds ahead of time; celebrity posts are pulled at read time to avoid millions of writes.
+
+## prep/normalization-and-denormalization/split.mmd
+eyebrow: System design · Normalization
+title: Normalizing: store each fact once
+note: The team lead now lives in one row of teams, so changing it is one update instead of one per employee.
+
+## prep/nosql-databases/families.mmd
+eyebrow: System design · NoSQL
+title: One order, five ways to store it
+note: Pick the family by how you will read the data, not by what the data looks like.
+
+## prep/oauth-and-oidc/oauth-code-flow.mmd
+eyebrow: System design · OAuth and OIDC
+title: The authorization code flow with PKCE
+focal: AS
+hot: 6, 7
+note: The browser only ever carries a one-time code; tokens go straight from the authorization server to the backend.
+
+## prep/osi-model/layers.mmd
+eyebrow: System design · OSI model
+title: Seven layers, two owners
+note: Your code lives in the top three; the kernel and network hardware handle the rest.
+
+## prep/osi-model/probe.mmd
+eyebrow: System design · OSI model
+title: Find the broken layer by testing from the bottom
+focal: F
+note: A TCP connect proves layers 1 to 4; the TLS error then pins the fault. Ping uses ICMP, which the web request never touches.
+
+## prep/osi-model/wrap.mmd
+eyebrow: System design · OSI model
+title: Each layer wraps the one above
+note: The request travels inside three envelopes, and the receiver opens them in reverse order.
+
+## prep/pacelc/tradeoff.mmd
+eyebrow: System design · PACELC
+title: PACELC: a choice during partitions, and one the rest of the time
+note: Even with a healthy network you trade latency against consistency on every request.
+
+## prep/proxies/kinds.mmd
+eyebrow: System design · Proxies
+title: Forward proxies serve clients, reverse proxies serve servers
+note: A forward proxy hides who is asking; a reverse proxy hides who is answering.
+
+## prep/publish-subscribe/fanout.mmd
+eyebrow: System design · Publish-subscribe
+title: One publish, a copy for every subscriber
+focal: T
+note: Subscribers can filter and fail independently; the publisher sends once and moves on.
+
+## prep/rate-limiting/rate-algorithms.mmd
+eyebrow: System design · Rate limiting
+title: Five ways to count requests
+note: Token bucket allows short bursts; leaky bucket smooths them; window counters trade accuracy for memory.
+
+## prep/real-time-updates/options.mmd
+eyebrow: System design · Real-time updates
+title: Long polling, server-sent events, WebSocket
+note: Long polling reopens a request per event; SSE keeps one stream open from the server; WebSocket lets both sides talk.
+
+## prep/ride-hailing/ride-hailing.mmd
+eyebrow: System design · Ride hailing
+title: Matching riders with nearby drivers
+focal: M, GI
+hot: M>GI
+note: Driver locations live in an in-memory geo index; a conditional update makes sure only one driver gets the trip.
+
+## prep/scalability/up-out.mmd
+eyebrow: System design · Scalability
+title: Scale up or scale out
+note: A bigger server is simple but has a ceiling; more servers need a load balancer but can keep growing.
+
+## prep/service-discovery/discovery-modes.mmd
+eyebrow: System design · Service discovery
+title: Client-side versus server-side discovery
+note: Client-side discovery saves a hop but puts logic in every client; server-side keeps clients simple behind one name.
+
+## prep/sharding/schemes.mmd
+eyebrow: System design · Sharding
+title: Three ways to pick a shard
+note: Hash spreads load evenly, range keeps neighbours together, a directory lets you move tenants one by one.
+
+## prep/sla-slo-sli/sli-slo-sla.mmd
+eyebrow: System design · Reliability targets
+title: SLI measures, SLO targets, SLA promises
+focal: SLO
+note: The gap between 100% and the SLO is the error budget, and it decides whether you ship or fix.
+
+## prep/storage/kinds.mmd
+eyebrow: System design · Storage
+title: Block, file and object storage
+note: Block is a raw disk for one server, file is a shared folder tree, object is a key-value store over HTTP.
+
+## prep/tcp-and-udp/amplify.mmd
+eyebrow: System design · TCP and UDP
+title: UDP amplification: a small lie, a huge reply
+focal: M
+hot: 2
+note: With no handshake, the server trusts the forged source address and floods the victim with its replies.
+
+## prep/tcp-and-udp/retransmit.mmd
+eyebrow: System design · TCP and UDP
+title: TCP holds later data until the gap is filled
+hot: 5, 8
+note: Segment 3 arrived but waits; the app sees bytes only in order. This is head-of-line blocking.
+
+## prep/tls-and-mtls/tls13-handshake.mmd
+eyebrow: System design · TLS
+title: The TLS 1.3 handshake
+hot: 3
+note: Both sides derive keys from the key shares in the first round trip; the certificate proves the server is who it says.
+
+## prep/transactions/states.mmd
+eyebrow: System design · Transactions
+title: The states of a transaction
+focal: Committed
+hot: Active>PartiallyCommitted, PartiallyCommitted>Committed
+note: A transaction counts as committed only once the commit record is in the log; anything before that can still roll back.
+
+## prep/url-shortener/url-shortener.mmd
+eyebrow: System design · URL shortener
+title: URL shortener: reads hit the cache, writes lease ids
+focal: A, R
+hot: A>R
+note: Almost every request is a redirect answered from Redis; ids come in leased blocks so app servers never clash.
+
+## prep/video-streaming/video-streaming.mmd
+eyebrow: System design · Video streaming
+title: Upload once, stream from the edge
+focal: TP, CDN
+note: Each upload is transcoded into short segments at several bitrates; viewers fetch segments from the nearest edge.
+
+## prep/vms-and-containers/vm-vs-container.mmd
+eyebrow: System design · VMs and containers
+title: A guest OS per app, or one shared kernel
+note: VMs isolate at the hardware level and boot in minutes; containers share the host kernel and start in seconds.
+
+## system-design/async-signup.mmd
+eyebrow: System design · Async work
+title: Answer the user first, do the slow work later
+direction: LR
+col: U=0, API=1, DB=2, Q=2, W1=3, W2=3, W3=3, DLQ=4
+focal: Q
+hot: API>U
+note: The request only writes the user and publishes one event; workers handle email, analytics and CRM at their own pace.
+
+## system-design/database-choice.mmd
+eyebrow: System design · Choosing a database
+title: Which database fits?
+note: Start relational unless one access pattern clearly needs something else.
+
+## system-design/estimation.mmd
+eyebrow: System design · Estimation
+title: From users to servers in five steps
+focal: QPS
+note: There are about 100,000 seconds in a day, which makes the mental maths easy.
+
+## system-design/file-storage.mmd
+eyebrow: System design · File storage
+title: File sync: bytes to object storage, metadata to a database
+focal: MS
+hot: C>OS
+note: Clients upload chunks straight to object storage; the metadata commit is what makes a new version visible to other devices.
+
+## system-design/notification-system.mmd
+eyebrow: System design · Notifications
+title: One API, a queue per channel
+focal: RT
+note: Separate queues mean a slow email provider never delays push notifications.
+
+## system-design/search-autocomplete.mmd
+eyebrow: System design · Autocomplete
+title: Autocomplete: build the trie offline, serve it from memory
+direction: LR
+col: L=0, AG=1, TB=2, SNAP=3, C=3, CDN=4, SS=5
+focal: SS
+hot: C>CDN, CDN>SS
+note: Popular prefixes are answered by the CDN; the hourly snapshot keeps suggestions fresh without slowing reads.
+
+## system-design/web-crawler.mmd
+eyebrow: System design · Web crawler
+title: The crawl loop
+focal: F
+hot: N>F
+note: The frontier decides what to fetch next and how politely; every page feeds new links back into it.
+
+## prep/single-sign-on/sso-flow.mmd
+eyebrow: System design · Single sign-on
+title: Sign in once, open every app
+focal: I
+hot: 9, 10
+note: The second app still redirects, but the identity provider already has a session, so it answers without asking again.

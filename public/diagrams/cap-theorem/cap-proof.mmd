@@ -1,3 +1,8 @@
+%% @eyebrow: Distributed systems · CAP theorem
+%% @title: Why a partition forces a choice
+%% @focal: S2
+%% @hot: 3
+%% @note: Server 2 never saw the write. It can answer with old data or refuse; it cannot do both.
 sequenceDiagram
     participant A as Client A
     participant S1 as Server 1

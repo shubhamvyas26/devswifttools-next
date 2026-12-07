@@ -1,3 +1,8 @@
+%% @eyebrow: Distributed systems · Serialization
+%% @title: Messages carry a schema ID, not the schema
+%% @focal: SR
+%% @hot: 2
+%% @note: The registry rejects incompatible schemas before any producer can write them.
 sequenceDiagram
     participant P as Producer
     participant SR as Schema registry

@@ -1,0 +1,12 @@
+%% @eyebrow: JavaScript · Rest and spread
+%% @title: Rest gathers, spread scatters
+%% @focal: V
+%% @node: C | name: log("warn", 1, 2, 3)
+%% @node: LV | name: level | sub: "warn"
+%% @node: V | kind: store | tag: ARRAY | name: values | sub: [1, 2, 3]: a real array
+%% @node: SP | name: Math.max(...values) | sub: spread back into 1, 2, 3
+%% @note: The same three dots: in a parameter list they collect, in a call or literal they expand.
+flowchart LR
+  C[c] --> LV[l]
+  C -->|...values| V[v]
+  V -->|...values| SP[s]

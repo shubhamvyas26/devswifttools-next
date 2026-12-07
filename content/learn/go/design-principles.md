@@ -72,6 +72,8 @@ func (r *OrderRepo) Save(ctx context.Context, o order.Order) error { /* ... */ }
 
 The import arrow now points *toward* the business logic: `postgres` imports `order`, never the other way round. You can swap storage, test `order` with an in-memory fake, and the cycle in the opening can't happen. See [interfaces](/learn/go/interfaces) for why consumer-side interfaces work so naturally in Go.
 
+![Diagram: package order declares the Repository interface its Service needs; package postgres imports order and implements that interface with OrderRepo; main imports both and wires an OrderRepo into the Service, so the business logic never imports the database package](/diagrams/go/design-principles.svg)
+
 ## Dependency injection
 
 Give a component its collaborators instead of letting it create them or reach for globals. In Go that's just constructor parameters, wired by hand in `main`:

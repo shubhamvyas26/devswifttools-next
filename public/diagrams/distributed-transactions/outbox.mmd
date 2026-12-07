@@ -1,3 +1,8 @@
+%% @eyebrow: Distributed systems · Transactions
+%% @title: The outbox: save and publish without losing either
+%% @focal: R
+%% @hot: 1
+%% @note: The order and its event commit together; the relay may publish twice, so the consumer skips duplicates.
 sequenceDiagram
     participant S as Order service
     participant DB as Orders database

@@ -535,6 +535,8 @@ class Main {
 }
 ```
 
+![Flowchart: the fronts of lists 1, 4, 5 and 1, 3, 4 and 2, 6 go into a min-heap; each round pops the smallest front into the result and pushes the next node from the same list, producing 1, 1, 2, 3, 4, 4, 5, 6](/diagrams/dsa/merge-k-sorted-lists.svg)
+
 ### Walkthrough on the example
 
 Lists A = `1 → 4 → 5`, B = `1 → 3 → 4`, C = `2 → 6`. The heap shows the fronts as `value(list)`:

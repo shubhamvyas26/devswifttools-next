@@ -1,3 +1,8 @@
+%% @eyebrow: Distributed systems · Gossip
+%% @title: SWIM asks others before declaring a node dead
+%% @focal: A
+%% @hot: 2, 3
+%% @note: Indirect pings rule out a bad link between A and B; suspicion gives B time to refute before it is declared dead.
 sequenceDiagram
     participant A as Node A
     participant C as Node C

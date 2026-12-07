@@ -33,6 +33,8 @@ Go's allocator descends from Google's TCMalloc. Its central idea: the common cas
 
 An allocation walks down this list only as far as it must. Nearly all allocations end at the first layer.
 
+![Flowchart: an allocation first tries the mcache of its P, which needs no lock; if that span is full it asks the mcentral for its size class, which has a per-class lock; if that has no free span it asks the mheap, which takes a lock; only if the heap is out of pages does it ask the operating system with mmap](/diagrams/go/allocator-internals.svg)
+
 ## Pages, spans and size classes
 
 - The runtime manages the heap in **8 KB pages**, independent of the operating system's page size.

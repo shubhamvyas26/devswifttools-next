@@ -1,3 +1,8 @@
+%% @eyebrow: System design · CDN
+%% @title: Edges near users, one origin behind them
+%% @focal: O
+%% @zone: Edges: E1, E2, E3
+%% @note: Each edge asks the origin once per object, then serves everyone nearby from its own copy.
 flowchart LR
     U1[Users in Delhi] --> E1[Delhi edge]
     U2[Users in Singapore] --> E2[Singapore edge]

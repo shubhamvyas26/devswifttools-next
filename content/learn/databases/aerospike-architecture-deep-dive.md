@@ -375,6 +375,8 @@ SCENARIO 4: Predictable Latency Under Load
 
 ---
 
+![Flowchart: a read hashes the key to a 20-byte digest, looks it up in the primary index kept in RAM, which holds the record's exact location on the SSD, and then does a single device read straight from the raw SSD, bypassing the filesystem](/diagrams/databases/aerospike-hybrid-memory.svg)
+
 ## Chapter 3: Aerospike Data Model
 
 ### 3.1 Hierarchical Structure

@@ -1,0 +1,12 @@
+%% @eyebrow: Go · Security
+%% @title: Let the query enforce ownership
+%% @focal: Q
+%% @node: R | kind: input | tag: REQUEST | name: GET /invoices/42 | sub: from account 7
+%% @node: Q | kind: decision | name: WHERE id = 42 AND account_id = 7
+%% @node: OK | kind: outcome | name: 200 | sub: your invoice
+%% @node: NF | kind: outcome | name: 404 | sub: missing or not yours: same answer
+%% @note: A 404 for someone else's object doesn't even confirm it exists; and a forgotten check can't leak a row the query never returns.
+flowchart LR
+  R[r] --> Q{q}
+  Q -->|row found| OK[ok]
+  Q -->|no row| NF[nf]

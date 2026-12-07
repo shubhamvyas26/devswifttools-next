@@ -1,0 +1,13 @@
+%% @eyebrow: JavaScript · Performance
+%% @title: Long tasks make clicks wait
+%% @focal: Y
+%% @zone: One long task: L, C1
+%% @zone: Chunked: Y, C2
+%% @node: L | name: 300 ms task | sub: main thread busy throughout
+%% @node: C1 | kind: outcome | name: click handled | sub: after 300 ms: feels broken
+%% @node: Y | name: 6 × 50 ms chunks | sub: await scheduler.yield() between them
+%% @node: C2 | kind: outcome | name: click handled | sub: within 50 ms
+%% @note: Interaction to Next Paint measures exactly this delay.
+flowchart LR
+  L[l] --> C1[a]
+  Y[y] --> C2[b]

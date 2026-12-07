@@ -1,3 +1,8 @@
+%% @eyebrow: Distributed systems · Multi-region
+%% @title: Failing over to another region
+%% @focal: B
+%% @hot: 3, 4
+%% @note: Fence the old primary before promoting the new one, or both may accept writes.
 sequenceDiagram
     participant GLB as Global routing
     participant A as Mumbai (primary)

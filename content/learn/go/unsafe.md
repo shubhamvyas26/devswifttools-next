@@ -27,6 +27,8 @@ The runtime, the `syscall` layer and a handful of very hot libraries need to ste
 | `unsafe.Pointer` | A pointer to anything. Any `*T` converts to it and back to any `*U`. | Yes: it keeps the target alive. |
 | `uintptr` | An integer that happens to hold an address. | No: it's just a number. |
 
+![Diagram: an unsafe.Pointer to an object is seen by the garbage collector and keeps the object alive; a uintptr holding the same address is just a number, so the object can be freed or its stack moved, leaving the uintptr pointing at garbage](/diagrams/go/unsafe.svg)
+
 That difference is the root of most `unsafe` bugs. An object referenced only by a `uintptr` can be freed, and a goroutine's stack can move to a new address when it grows, leaving the number pointing at garbage.
 
 So address arithmetic must happen inside one expression, where the compiler keeps the object alive:

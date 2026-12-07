@@ -1,0 +1,15 @@
+%% @eyebrow: Go · Design principles
+%% @title: The interface lives with the code that uses it
+%% @focal: O
+%% @zone: package order: O, R
+%% @zone: package postgres: P
+%% @node: O | name: Service | sub: business rules
+%% @node: R | name: Repository | sub: interface: Save, ByID
+%% @node: P | kind: store | tag: ADAPTER | name: OrderRepo | sub: *sql.DB inside
+%% @node: M | kind: external | tag: MAIN | name: main | sub: wires the two together
+%% @note: Arrows show imports: postgres depends on order, never the other way round.
+flowchart LR
+  O[o] -->|needs| R[r]
+  P[p] -->|implements| R
+  M[m] --> P
+  M --> O

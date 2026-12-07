@@ -1,0 +1,16 @@
+%% @eyebrow: JavaScript · Values
+%% @title: Primitives copy the value; objects copy a reference
+%% @focal: O
+%% @zone: let b = a: A, B
+%% @zone: const y = x: X, Y
+%% @node: A | name: a | sub: 1
+%% @node: B | name: b | sub: 1, then 2: a unchanged
+%% @node: X | name: x
+%% @node: Y | name: y | sub: y.n = 2
+%% @node: O | kind: store | tag: OBJECT | name: { n: 2 } | sub: one object
+%% @note: const stops reassigning y, not changing the object it points at.
+flowchart LR
+  X[x] --> O[o]
+  Y[y] --> O
+  A[a]
+  B[b]

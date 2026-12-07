@@ -1,0 +1,14 @@
+%% @eyebrow: Node.js · Authentication
+%% @title: Sessions look up; tokens verify
+%% @focal: ST
+%% @zone: Session: C1, S1, ST
+%% @zone: Signed token: C2, S2
+%% @node: C1 | kind: input | tag: BROWSER | name: cookie: sid=8f3a…
+%% @node: S1 | name: server | sub: looks the id up every request
+%% @node: ST | kind: store | tag: REDIS | name: session store | sub: delete the row: logged out now
+%% @node: C2 | kind: input | tag: CLIENT | name: Authorization: Bearer eyJ…
+%% @node: S2 | name: server | sub: checks signature and exp, no lookup
+%% @note: Tokens save a lookup but stay valid until they expire, so keep them short-lived.
+flowchart LR
+  C1[a] --> S1[b] --> ST[c]
+  C2[d] --> S2[e]

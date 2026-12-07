@@ -1,3 +1,8 @@
+%% @eyebrow: System design · DNS
+%% @title: Healthy nameservers nobody can reach
+%% @focal: F
+%% @hot: 2
+%% @note: The servers were up, but with their routes withdrawn no resolver could reach them, so every lookup failed.
 sequenceDiagram
     participant B as Browser
     participant R as Recursive resolver

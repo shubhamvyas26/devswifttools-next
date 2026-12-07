@@ -64,6 +64,8 @@ db.SetConnMaxIdleTime(5 * time.Minute)
 
 `db.Stats()` reports open, in-use and idle connections and how long queries waited for one. Export it as metrics; a rising wait count is the first sign of the bug above.
 
+![Flowchart: many request handlers share one *sql.DB, which is a pool: a query borrows an idle connection or opens a new one under the limit, and waits when the pool is at its limit; the connections talk to PostgreSQL](/diagrams/go/database-packages.svg)
+
 ## Querying without leaking
 
 ```go

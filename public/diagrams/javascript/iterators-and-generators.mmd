@@ -1,0 +1,14 @@
+%% @eyebrow: JavaScript · Generators
+%% @title: A generator pauses at every yield
+%% @focal: G
+%% @hot: 2
+%% @note: Nothing runs until the first next(); between calls the generator's local variables just wait.
+sequenceDiagram
+  participant C as Caller
+  participant G as function* count()
+  C->>G: next()
+  G-->>C: yield 1: { value: 1, done: false }
+  C->>G: next(): resumes after yield 1
+  G-->>C: yield 2: { value: 2, done: false }
+  C->>G: next()
+  G-->>C: returns: { value: undefined, done: true }

@@ -1,0 +1,11 @@
+%% @eyebrow: Distributed systems · Retries
+%% @title: Retries at every layer multiply
+%% @focal: DB
+%% @hot: D>DB
+%% @node: D | kind: backend | tag: LIBRARY
+%% @note: Retry at one layer, close to the failure, and let the others fail fast.
+flowchart LR
+  B[Browser] -->|×4| G[Gateway]
+  G -->|×4| A[API]
+  A -->|×4| D[Database client]
+  D -->|×4 = 256 attempts| DB[(Database: one failure)]

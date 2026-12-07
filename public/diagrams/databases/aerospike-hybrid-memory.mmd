@@ -1,0 +1,13 @@
+%% @eyebrow: Databases · Aerospike
+%% @title: Index in RAM, data on SSD, one read
+%% @focal: IDX
+%% @hot: IDX>SSD
+%% @node: K | name: get(key) | sub: hashed to a 20-byte digest
+%% @node: IDX | kind: store | tag: RAM | name: primary index | sub: digest → device, offset
+%% @node: SSD | kind: store | tag: SSD | name: raw SSD | sub: no filesystem in the way
+%% @node: R | kind: outcome | name: record | sub: about 1 ms at the tail
+%% @note: Only the 64-byte index entry per record needs RAM, so a node can hold terabytes on flash.
+flowchart LR
+  K[k] --> IDX[i]
+  IDX -->|one device read| SSD[s]
+  SSD --> R[r]

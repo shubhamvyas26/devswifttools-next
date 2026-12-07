@@ -1,0 +1,12 @@
+%% @eyebrow: Go · Functions
+%% @title: Deferred calls run last in, first out
+%% @focal: R
+%% @hot: R>D2
+%% @zone: Deferred, top first: D2, D1
+%% @node: D2 | name: out.Close() | sub: deferred second, runs first
+%% @node: D1 | name: in.Close() | sub: deferred first, runs last
+%% @node: R | kind: outcome | name: return | sub: normal, early or panic
+%% @note: Each defer sits next to the thing it cleans up, and no later return can skip it.
+flowchart LR
+  R[r] -->|1st| D2[d2]
+  R -->|2nd| D1[d1]

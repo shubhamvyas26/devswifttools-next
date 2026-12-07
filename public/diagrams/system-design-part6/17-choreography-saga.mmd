@@ -1,3 +1,7 @@
+%% @eyebrow: Distributed systems · Sagas
+%% @title: Choreography: services react to each other's events
+%% @hot: 6, 7
+%% @note: No one is in charge; each service knows which event to emit and which to undo. Easy to start, hard to follow later.
 sequenceDiagram
     participant Order
     participant Inventory

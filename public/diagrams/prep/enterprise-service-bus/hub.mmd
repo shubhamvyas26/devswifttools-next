@@ -1,3 +1,7 @@
+%% @eyebrow: System design · Enterprise service bus
+%% @title: Every system talks through one smart hub
+%% @focal: ESB
+%% @note: The bus does the translation and routing, which makes it convenient and also the single place every change must pass through.
 flowchart TB
     CRM["CRM"] <--> ESB
     ERP["ERP"] <--> ESB

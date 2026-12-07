@@ -1,3 +1,8 @@
+%% @eyebrow: System design · Availability
+%% @title: A chain is only as available as its weakest link
+%% @focal: DB
+%% @node: DB | sub: single point of failure
+%% @note: Parallel pairs reach 99.9999% and better; the lone database caps the whole request at about 99.95%.
 flowchart LR
     U[Request] --> LBS
     subgraph LBS[Load balancers in parallel]

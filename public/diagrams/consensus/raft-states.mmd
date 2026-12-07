@@ -1,3 +1,10 @@
+%% @eyebrow: Distributed systems · Consensus
+%% @title: The three roles of a Raft node
+%% @direction: LR
+%% @col: __start=0, Follower=1, Candidate=2, Leader=3
+%% @focal: Leader
+%% @hot: Follower>Candidate, Candidate>Leader
+%% @note: Random election timeouts make split votes rare, and any higher term sends a node back to follower.
 stateDiagram-v2
     [*] --> Follower
     Follower --> Candidate: no heartbeat within a random 150-300 ms

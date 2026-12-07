@@ -1,3 +1,7 @@
+%% @eyebrow: System design · Federation
+%% @title: Federation: one database per business area
+%% @focal: WH
+%% @note: Each service owns its data and scales on its own; cross-area reports move to a warehouse fed by change data capture.
 flowchart LR
     subgraph BEFORE[Before]
     APP[App] --> ONE[(One DB: users, products, orders, reviews)]

@@ -1,3 +1,8 @@
+%% @eyebrow: Go · Goroutine communication
+%% @title: An unbuffered channel is a handoff
+%% @focal: Chan
+%% @hot: 3
+%% @note: The send blocks until a receiver takes the value, so the two goroutines meet at that point.
 sequenceDiagram
     participant Sender as Sender Goroutine
     participant Chan as Channel

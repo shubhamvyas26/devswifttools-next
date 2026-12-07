@@ -24,17 +24,7 @@ That pool is invisible until it's the bottleneck. This lesson opens up the runti
 
 ## The layers
 
-```text
-Your JavaScript
-  │
-Node's JavaScript library    node:fs, node:http, node:stream …
-  │
-Node's C++ bindings          connect JS functions to C/C++ code
-  │
-V8 (runs JavaScript) · libuv (event loop, I/O, thread pool) · OpenSSL, zlib, llhttp, c-ares …
-  │
-Operating system             epoll (Linux), kqueue (macOS), IOCP (Windows)
-```
+![Layer diagram: your JavaScript calls Node's JavaScript library such as node:fs and node:http, which calls C++ bindings, which use V8 to run JavaScript and libuv for the event loop and thread pool, which talk to the operating system](/diagrams/nodejs/nodejs-architecture-deep-dive.svg)
 
 | Component | Job |
 |---|---|

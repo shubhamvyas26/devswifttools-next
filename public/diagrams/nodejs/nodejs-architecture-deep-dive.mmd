@@ -1,0 +1,15 @@
+%% @eyebrow: Node.js · Architecture
+%% @title: The layers under your code
+%% @focal: UV
+%% @node: JS | name: your JavaScript
+%% @node: LIB | name: Node's JS library | sub: node:fs, node:http, node:stream
+%% @node: CPP | name: C++ bindings | sub: connect JS functions to C and C++
+%% @node: V8 | name: V8 | sub: runs JavaScript, garbage collection
+%% @node: UV | name: libuv | sub: event loop, thread pool, async I/O
+%% @node: OS | kind: external | tag: OS | name: operating system | sub: epoll, kqueue, IOCP, files
+%% @note: Network I/O uses the OS's async interfaces; file I/O, DNS lookups and crypto use libuv's thread pool.
+flowchart TD
+  JS[a] --> LIB[b] --> CPP[c]
+  CPP --> V8[d]
+  CPP --> UV[e]
+  UV --> OS[f]

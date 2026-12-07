@@ -1,3 +1,6 @@
+%% @eyebrow: System design · Rate limiting
+%% @title: Five ways to count requests
+%% @note: Token bucket allows short bursts; leaky bucket smooths them; window counters trade accuracy for memory.
 flowchart TB
     subgraph TB[Token bucket]
     R1[Refill 5 per second] --> BK[(Bucket, up to 10 tokens)] --> S1[Each request spends 1]

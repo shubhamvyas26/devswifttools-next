@@ -1,25 +1,10 @@
-graph TB
-    subgraph "Three Pillars of Observability"
-        A[Metrics] --> A1[What is happening?]
-        A1 --> A2[Request rate, error rate, latency]
-
-        B[Logs] --> B1[What happened?]
-        B1 --> B2[Detailed event records]
-
-        C[Traces] --> C1[How did it happen?]
-        C1 --> C2[Request flow across services]
-    end
-
-    subgraph "Tools"
-        D[Prometheus] --> A
-        E[Grafana] --> A
-        F[ELK Stack] --> B
-        G[Jaeger] --> C
-        H[OpenTelemetry] --> A
-        H --> B
-        H --> C
-    end
-
-    style A fill:#87CEEB
-    style B fill:#90EE90
-    style C fill:#FFD700
+%% @eyebrow: Web · Observability
+%% @title: Three pillars of observability
+%% @node: M | kind: store | tag: PROMETHEUS | name: metrics | sub: what is happening? rate, errors, latency
+%% @node: L | kind: store | tag: LOKI | name: logs | sub: what happened? detailed events
+%% @node: T | kind: store | tag: JAEGER | name: traces | sub: how did it happen? the path across services
+%% @note: Metrics say something is wrong, logs say what, traces say where; OpenTelemetry can emit all three.
+flowchart LR
+  R[request] --> M[m]
+  R --> L[l]
+  R --> T[t]

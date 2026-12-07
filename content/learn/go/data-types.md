@@ -58,6 +58,8 @@ utf8.RuneCountInString(s) // 8: characters (runes)
 | `[]byte(s)` | A mutable copy of the bytes |
 | `[]rune(s)` | A copy as code points; `len` of it is the character count |
 
+![Diagram: the string héllo, 世 is 11 bytes but 8 runes: h takes 1 byte, é takes 2 (195 and 169), l, l, o, comma and space take 1 each, and 世 takes 3](/diagrams/go/data-types.svg)
+
 So the fix for the name bug is to cut on runes:
 
 ```go

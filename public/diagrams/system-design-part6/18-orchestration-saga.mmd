@@ -1,3 +1,8 @@
+%% @eyebrow: Distributed systems · Sagas
+%% @title: Orchestration: one coordinator runs the steps
+%% @focal: Orchestrator
+%% @hot: 6, 7
+%% @note: The orchestrator knows the whole flow, so compensations are explicit and easy to trace.
 sequenceDiagram
     participant Orchestrator
     participant Order

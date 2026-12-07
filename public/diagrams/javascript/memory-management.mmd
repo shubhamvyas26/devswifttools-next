@@ -1,0 +1,11 @@
+%% @eyebrow: JavaScript · Memory
+%% @title: Reachable from a root, or garbage
+%% @focal: G
+%% @node: R | kind: external | tag: ROOTS | name: roots | sub: globals, the stack
+%% @node: C | kind: store | tag: OBJECT | name: cache
+%% @node: U | kind: store | tag: OBJECT | name: user
+%% @node: G | kind: outcome | name: old session | sub: no path from a root: freed
+%% @note: A leak is something still reachable that you no longer need, such as a listener or a growing cache.
+flowchart LR
+  R[r] --> C[c] --> U[u]
+  G[g]

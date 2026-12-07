@@ -1,0 +1,13 @@
+%% @eyebrow: Go · Databases
+%% @title: Check and change in one statement
+%% @focal: DB
+%% @hot: 3, 4
+%% @note: The database serialises the two updates on the row, so the check can't go stale between reading and writing.
+sequenceDiagram
+  participant A as Request A
+  participant DB as PostgreSQL
+  participant B as Request B
+  A->>DB: UPDATE … SET remaining = remaining − 1 WHERE remaining > 0
+  B->>DB: the same UPDATE, at the same moment
+  DB-->>A: 1 row affected: ticket sold
+  DB-->>B: 0 rows affected: ErrSoldOut

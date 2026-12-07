@@ -1,0 +1,17 @@
+%% @eyebrow: Go · database/sql
+%% @title: One *sql.DB, shared by every request
+%% @focal: P
+%% @zone: Pool: C1, C2
+%% @node: P | name: *sql.DB | sub: a pool, safe for concurrent use
+%% @node: H3 | name: handler 3 | sub: waits: pool at MaxOpenConns
+%% @node: C1 | name: conn 1 | sub: in use
+%% @node: C2 | name: conn 2 | sub: in use
+%% @note: Create it once at startup; each query borrows a connection and must give it back, which is why rows must be closed.
+flowchart LR
+  H1[handler 1] --> P[p]
+  H2[handler 2] --> P
+  H3[h3] -.-> P
+  P --> C1[c1]
+  P --> C2[c2]
+  C1 --> DB[(PostgreSQL)]
+  C2 --> DB

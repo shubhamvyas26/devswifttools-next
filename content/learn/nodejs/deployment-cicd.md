@@ -25,6 +25,8 @@ More steps, and no outage. The same idea applies to API changes between services
 
 ## The pipeline
 
+![Flowchart: a push runs lint, type-check and tests, builds one container image tagged with the commit, deploys it to staging, runs smoke tests, and promotes the same image to production](/diagrams/nodejs/deployment-cicd.svg)
+
 A typical pipeline on every push and pull request:
 
 ```yaml

@@ -70,6 +70,8 @@ testing.AllocsPerRun(1000, func() { sink = escapes() })   // 1
 
 A goroutine starts with a small stack, 2 KB minimum. Since Go 1.19 the starting size adapts to the average stack use of recent goroutines. Every function checks on entry that enough room remains. When it doesn't, the runtime allocates a stack twice the size, copies the frames over, and rewrites every pointer into the old stack. During garbage collection, a goroutine using under a quarter of its stack gets it halved.
 
+![Flowchart: a goroutine starts with a small stack of at least 2 KB; when a function finds too little room on entry, the runtime allocates a stack twice the size, copies the frames and rewrites pointers into it; during garbage collection a goroutine using under a quarter of its stack gets it halved; past 1 GB the program dies with stack overflow](/diagrams/go/memory-management.svg)
+
 This is why Go can run hundreds of thousands of goroutines, why recursion can go deep, and why a stack variable's address can change, which is the reason `uintptr` copies of addresses are unsafe. The maximum is 1 GB on 64-bit systems; going past it is a fatal `stack overflow`. The [stack internals lesson](/learn/go/stack-internals) goes deeper.
 
 ## Writing code that allocates less

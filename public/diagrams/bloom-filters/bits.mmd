@@ -1,3 +1,7 @@
+%% @eyebrow: Distributed systems · Bloom filters
+%% @title: A Bloom filter can say "no" for sure, "yes" only maybe
+%% @focal: B
+%% @note: Dave's three bits were all set by other keys, which is a false positive. A zero bit is always a definite no.
 flowchart LR
     A["add 'alice': hashes to bits 2, 9, 13"] --> B["Bit array: bits 2, 5, 9, 11, 13 set"]
     C["add 'bob': hashes to bits 5, 9, 11"] --> B

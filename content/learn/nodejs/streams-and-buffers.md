@@ -53,6 +53,8 @@ Streams emit events (`data`, `end`, `error`, `finish`, `close`) and are [event e
 
 ## Backpressure
 
+![Flowchart: a fast readable file stream writes into a slow writable network stream; when the writable's buffer passes highWaterMark, write returns false and the source pauses; when the buffer empties, drain fires and the source resumes](/diagrams/nodejs/streams-and-buffers.svg)
+
 If the source is faster than the destination, say a fast disk feeding a slow client, data has to wait somewhere. Each stream has a buffer limit, its `highWaterMark` (64 KB for file streams, 16 objects in object mode). `writable.write(chunk)` returns `false` when the buffer is over that limit; the producer should then stop and wait for the `drain` event.
 
 Ignoring that return value buffers everything in memory, the same problem streams were meant to solve. `pipeline` handles it for you, which is the main reason to use it.

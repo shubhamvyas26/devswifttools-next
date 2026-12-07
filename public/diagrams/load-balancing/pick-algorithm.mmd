@@ -1,3 +1,8 @@
+%% @eyebrow: System design · Load balancing
+%% @title: Picking a balancing algorithm
+%% @node: S | kind: input | tag: START
+%% @focal: P2C
+%% @note: Power of two choices is the default worth reaching for when many balancers make decisions independently.
 flowchart TD
     S[Choosing how to spread requests] --> Q1{Must the same key reach the same server?}
     Q1 -->|Yes, for caches or local state| CH[Consistent hashing on that key]

@@ -25,6 +25,8 @@ Playwright's locators retry until the element exists, is visible and enabled, an
 
 ## What end-to-end tests are for
 
+![Diagram: many fast unit tests at the bottom, fewer integration tests in the middle, and a handful of end-to-end tests at the top that cover the critical user journeys such as sign-up and checkout](/diagrams/nodejs/e2e-testing.svg)
+
 They run the real system (browser, front end, API, database) and catch what nothing else does: broken wiring between the parts, configuration, routing, authentication flows and real browser behaviour. They're also the slowest, most expensive and most brittle tests you have.
 
 So keep them for **critical journeys**: sign-up and login, the core workflow, checkout and payment, anything whose failure costs money or trust. A few dozen good journeys beat hundreds of thin ones. Push everything else down to [integration](/learn/nodejs/integration-testing) and [unit](/learn/nodejs/unit-testing-jest) tests.

@@ -435,6 +435,8 @@ class Main {
 }
 ```
 
+![Flowchart: the set holds -1, 0, 1, 2, 5, 6 and 8; only numbers whose predecessor is missing start a count: -1 walks through 0, 1 and 2 for a run of 4, 5 walks to 6 for a run of 2, and 8 is a run of 1](/diagrams/dsa/longest-consecutive-sequence.svg)
+
 ### Walkthrough on the example
 
 `seen` holds −1, 0, 1, 2, 5, 6 and 8. The two 1s became one. Python's set hands its numbers out in the order 0, 1, 2, 5, 6, 8, −1, for a reason explained under "How the code works". The order doesn't matter to the answer.

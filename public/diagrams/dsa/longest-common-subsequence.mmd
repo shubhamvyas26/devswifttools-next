@@ -1,0 +1,11 @@
+%% @eyebrow: DSA · Dynamic programming
+%% @title: Where each cell of the LCS table comes from
+%% @focal: C
+%% @hot: C>D
+%% @note: Each cell only looks up, left and diagonally up-left, so one row (plus one saved value) is all the memory you need.
+flowchart LR
+  C{text1[i] = text2[j]?} -->|yes| D["diagonal + 1"]
+  C -->|no| M["max of up and left"]
+  UL["diagonal: both strings one shorter"] -.-> D
+  U["up: drop text1's character"] -.-> M
+  LF["left: drop text2's character"] -.-> M

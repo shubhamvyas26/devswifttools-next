@@ -1,0 +1,13 @@
+%% @eyebrow: DSA · Trees
+%% @title: Depth is the number of levels
+%% @focal: n15
+%% @hot: n3>n20, n20>n15
+%% @zone: depth 1: n3
+%% @zone: depth 2: n9, n20
+%% @zone: depth 3: n15, n7
+%% @note: Breadth-first, each round empties one level and adds 1; depth-first, depth = 1 + the deeper child.
+flowchart TD
+  n3((3)) --> n9((9))
+  n3 --> n20((20))
+  n20 --> n15((15))
+  n20 --> n7((7))

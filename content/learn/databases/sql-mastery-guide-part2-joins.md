@@ -376,6 +376,8 @@ user_id | date
 
 ---
 
+![Diagram: joining customers to orders, an INNER JOIN returns only Asha and Ravi, who have orders, while a LEFT JOIN also returns Meera, who has none, with NULL in the order columns](/diagrams/databases/inner-vs-left-join.svg)
+
 ## Section 3: RIGHT JOIN and FULL JOIN
 
 ### Question 35: RIGHT JOIN

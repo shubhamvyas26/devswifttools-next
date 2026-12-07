@@ -1,27 +1,19 @@
-graph TB
-    subgraph "Error Categories"
-        A[Client Errors 4xx] --> A1[Bad Input]
-        A --> A2[Auth Issues]
-        A --> A3[Not Found]
-
-        B[Server Errors 5xx] --> B1[Internal Failures]
-        B --> B2[Dependency Failures]
-        B --> B3[Timeouts]
-    end
-
-    subgraph "Error Response"
-        C[Error Code]
-        D[Human Message]
-        E[Field Details]
-        F[Request ID]
-    end
-
-    A1 --> C
-    A1 --> D
-    A1 --> E
-    B1 --> C
-    B1 --> D
-    B1 --> F
-
-    style A fill:#FFB6C1
-    style B fill:#FF6B6B
+%% @eyebrow: Web · Errors
+%% @title: Whose fault is it?
+%% @focal: C4
+%% @node: C4 | name: 4xx: the client's | sub: fix the request, don't retry as is
+%% @node: S5 | name: 5xx: the server's | sub: retrying later may work
+%% @node: A1 | name: 400 / 422 | sub: bad input
+%% @node: A2 | name: 401 / 403 | sub: auth
+%% @node: A3 | name: 404 | sub: not found
+%% @node: B1 | name: 500 | sub: internal failure
+%% @node: B2 | name: 502 / 503 | sub: a dependency is down
+%% @node: B3 | name: 504 | sub: timeout
+%% @note: Every error body carries a code, a human message, field details and the request ID.
+flowchart TD
+  C4[a] --> A1[d]
+  C4 --> A2[e]
+  C4 --> A3[f]
+  S5[b] --> B1[g]
+  S5 --> B2[h]
+  S5 --> B3[i]

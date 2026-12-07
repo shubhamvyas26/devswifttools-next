@@ -1,3 +1,8 @@
+%% @eyebrow: System design · Message queues
+%% @title: The life of a message in a queue
+%% @focal: Q
+%% @node: DLQ | sub: parked for a human to look at
+%% @note: A message is deleted only after a worker acks it; repeated failures move it aside instead of blocking the queue.
 flowchart LR
     P1["Producer"] -->|"send"| Q[("Queue")]
     P2["Producer"] -->|"send"| Q

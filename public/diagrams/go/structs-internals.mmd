@@ -1,0 +1,14 @@
+%% @eyebrow: Go · Structs
+%% @title: Field order decides the padding
+%% @focal: G2
+%% @zone: Bad, 24 bytes: B1, B2, B3
+%% @zone: Good, 16 bytes: G1, G2
+%% @node: B1 | name: a bool | sub: 1 byte + 7 padding
+%% @node: B2 | name: b int64 | sub: 8 bytes
+%% @node: B3 | name: c bool | sub: 1 byte + 7 padding
+%% @node: G1 | name: b int64 | sub: 8 bytes
+%% @node: G2 | name: a bool, c bool | sub: 2 bytes + 6 padding
+%% @note: Go never reorders fields; sorting them largest first usually removes most padding.
+flowchart TD
+  B1[a] --- B2[b] --- B3[c]
+  G1[d] --- G2[e]

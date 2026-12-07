@@ -162,6 +162,8 @@ func copyFile(dst, src string) error {
 }
 ```
 
+![Diagram: copyFile defers in.Close() after opening the source and out.Close() after creating the destination; the deferred calls sit on a stack, so when the function returns out.Close() runs first and in.Close() second](/diagrams/go/functions.svg)
+
 Put the `defer` right after the thing you need to clean up succeeds. The open and the close then sit together, and no later `return` can skip the cleanup.
 
 Three rules cover the surprises:

@@ -1,0 +1,15 @@
+%% @eyebrow: Go · Architecture
+%% @title: Business logic in the centre, dependencies pointing in
+%% @focal: C
+%% @zone: Inbound adapters: H, G, K
+%% @zone: Outbound adapters: P, X
+%% @node: C | name: core | sub: business rules · defines the ports
+%% @node: P | kind: store | tag: ADAPTER | name: Postgres repository | sub: implements OrderStore
+%% @node: X | tag: ADAPTER | name: payment client | sub: implements Payments
+%% @note: The core never imports the database; adapters import the core, so the rules test without infrastructure.
+flowchart LR
+  H[HTTP handler] --> C[c]
+  G[gRPC server] --> C
+  K[queue consumer] --> C
+  P[p] -->|implements a port| C
+  X[x] -->|implements a port| C

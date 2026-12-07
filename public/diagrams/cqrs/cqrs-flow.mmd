@@ -1,3 +1,10 @@
+%% @eyebrow: Distributed systems · CQRS
+%% @title: One write model, many read models
+%% @direction: LR
+%% @col: UI=0, CH=1, QH=1, WM=2, BUS=3, P1=4, P2=4, P3=4, R1=5, R2=5, R3=5
+%% @focal: BUS
+%% @zone: Projections: P1, P2, P3
+%% @note: Each projection builds the shape one screen needs; adding a view means adding a projection, not changing the write side.
 flowchart LR
     UI[App] -->|commands: PlaceOrder, CancelOrder| CH[Command handlers]
     CH --> WM[(Write model: normalised, transactional)]

@@ -73,6 +73,8 @@ The `= {}` default for the whole parameter matters: without it, calling `createU
 
 ## Rest: collecting
 
+![Diagram: calling log("warn", 1, 2, 3) on a function declared as log(level, ...values) puts "warn" into level and collects the remaining arguments into the real array values [1, 2, 3]; spreading that array in a call expands it back into separate arguments](/diagrams/javascript/destructuring-and-spread.svg)
+
 The same `...` syntax collects in three places:
 
 | Where | Collects into |

@@ -80,6 +80,8 @@ func TestDiscount(t *testing.T) {
 
 Adding a case is one line. `t.Run` makes each case a **subtest** with its own name and result, runnable on its own with `-run 'TestDiscount/ten_percent'`. Since Go 1.22, the loop variable `tt` is fresh on each iteration, so parallel subtests capture the right case without the old `tt := tt` line.
 
+![Flowchart: TestDiscount loops over a table of cases and calls t.Run for each, creating subtests named no code, ten percent and unknown code that run in parallel and pass or fail separately](/diagrams/go/testing-strategies.svg)
+
 ## Helpers and cleanup
 
 ```go

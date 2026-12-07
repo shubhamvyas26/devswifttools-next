@@ -267,6 +267,8 @@ FROM products;
 
 ---
 
+![Diagram: SQL runs a query in a different order from how it is written: FROM and JOIN first, then WHERE, GROUP BY, HAVING, SELECT, ORDER BY and finally LIMIT](/diagrams/databases/sql-logical-order.svg)
+
 ## Section 2: WHERE Clause
 
 ### Question 5: Simple Equality Filter

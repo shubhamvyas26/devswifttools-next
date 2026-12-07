@@ -1,0 +1,12 @@
+%% @eyebrow: Go · Static analysis
+%% @title: Five checks, cheapest first
+%% @focal: R
+%% @node: FMT | name: gofmt -l | sub: formatting
+%% @node: V | name: go vet | sub: mistakes that compile
+%% @node: SC | name: staticcheck | sub: or golangci-lint
+%% @node: R | name: go test -race | sub: tests plus data races
+%% @node: VU | name: govulncheck | sub: known vulnerabilities you call
+%% @node: OK | kind: outcome | name: merge
+%% @note: Fast checks fail first, so a formatting slip never waits behind a ten-minute test run.
+flowchart TD
+  FMT[a] --> V[b] --> SC[c] --> R[d] --> VU[e] --> OK[f]

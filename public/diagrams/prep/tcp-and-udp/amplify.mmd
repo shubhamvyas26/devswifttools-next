@@ -1,3 +1,8 @@
+%% @eyebrow: System design · TCP and UDP
+%% @title: UDP amplification: a small lie, a huge reply
+%% @focal: M
+%% @hot: 2
+%% @note: With no handshake, the server trusts the forged source address and floods the victim with its replies.
 sequenceDiagram
     participant A as Attacker
     participant M as Open memcached server

@@ -1,0 +1,15 @@
+%% @eyebrow: Go · Stacks
+%% @title: The check at the top of every function
+%% @focal: C
+%% @hot: C>M, M>G
+%% @node: F | name: function entry
+%% @node: C | kind: decision | name: SP above stackguard0 + frame?
+%% @node: RUN | kind: outcome | name: run the body
+%% @node: M | name: runtime.morestack
+%% @node: G | name: copy to a 2× stack | sub: then restart the function
+%% @note: The same check doubles as a preemption point: the scheduler sets stackguard0 to force the slow path.
+flowchart LR
+  F[f] --> C{c}
+  C -->|yes| RUN[r]
+  C -->|no| M[m]
+  M --> G[g]

@@ -1,3 +1,7 @@
+%% @eyebrow: Databases · Replication
+%% @title: Writes to the primary, reads from replicas
+%% @focal: P
+%% @note: Replicas lag a little, so reads that must see the latest write go to the primary.
 flowchart TB
     subgraph "Primary-Replica Replication"
         APP[Application] -->|Writes| P[Primary DB]

@@ -1,3 +1,8 @@
+%% @eyebrow: Go · Scheduler
+%% @title: Work stealing
+%% @focal: P1
+%% @hot: 3
+%% @note: An idle processor checks the global queue, then steals half of a busy processor's local queue.
 sequenceDiagram
     participant P1 as P1 (empty)
     participant GRQ as Global Queue

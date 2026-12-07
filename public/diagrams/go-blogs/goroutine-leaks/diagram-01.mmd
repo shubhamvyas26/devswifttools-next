@@ -1,3 +1,7 @@
+%% @eyebrow: Go · Goroutine leaks
+%% @title: A leaked goroutine never finishes
+%% @focal: L3
+%% @note: A goroutine blocked forever keeps its stack and everything it references alive until the process exits.
 flowchart TB
     subgraph "Normal Goroutine"
         N1[Start] --> N2[Work]

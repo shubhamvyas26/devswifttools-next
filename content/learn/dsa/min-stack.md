@@ -318,6 +318,8 @@ class Main {
 }
 ```
 
+![Diagram: the stack holds pairs of value and minimum so far: minus 3 with minimum minus 3 on top, then 0 with minimum minus 2, then minus 2 with minimum minus 2; popping minus 3 leaves 0 on top, whose pair already stores the minimum, minus 2](/diagrams/dsa/min-stack.svg)
+
 ### Walkthrough on the example
 
 | Operation | Stack (bottom → top) | Returns |

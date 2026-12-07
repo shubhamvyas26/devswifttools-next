@@ -1,0 +1,14 @@
+%% @eyebrow: Go · Allocator
+%% @title: An allocation goes only as deep as it must
+%% @focal: MC
+%% @hot: A>MC
+%% @node: MC | name: mcache | sub: one per P · no lock
+%% @node: CE | name: mcentral | sub: one per size class · per-class lock
+%% @node: MH | kind: store | tag: HEAP | name: mheap | sub: every page and span · one lock
+%% @node: OS | kind: external | tag: OS | name: operating system | sub: more address space via mmap
+%% @note: Nearly every allocation ends at the mcache, which is why the common case takes no locks at all.
+flowchart LR
+  A[new object] --> MC[a]
+  MC -.->|span full| CE[b]
+  CE -.->|no free span| MH[c]
+  MH -.->|out of pages| OS[d]

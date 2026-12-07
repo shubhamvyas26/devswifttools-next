@@ -40,6 +40,8 @@ Averages hide exactly the problems users feel. Troubleshooting starts with the r
 | **Runnable but not running** | More runnable goroutines than Ps; container CPU throttling | Execution trace, `/sched/latencies:seconds`, the cgroup's `cpu.stat` throttling counters. |
 | **Heap in use far above live data** | Fragmentation: a few long-lived objects pinning mostly empty spans | `HeapInuse` much larger than `HeapAlloc`. |
 
+![Flowchart: high CPU points to a CPU profile, treating large mallocgc and GC worker time as an allocation problem; memory that keeps growing points to diffing two heap snapshots and watching the goroutine count; memory that is high but stable is usually GOGC headroom, checked by comparing the live heap with RSS and setting GOMEMLIMIT](/diagrams/go/performance-troubleshooting.svg)
+
 ## Tail latency
 
 When p99 is far above p50, the usual suspects are:

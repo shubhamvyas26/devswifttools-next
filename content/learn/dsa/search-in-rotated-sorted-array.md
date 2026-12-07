@@ -272,6 +272,8 @@ class Main {
 }
 ```
 
+![Flowchart: searching for 0 in 4, 5, 6, 7, 0, 1, 2: the middle holds 7 and the left half 4 to 7 is sorted but doesn't contain 0, so the search moves right; next the middle holds 1 and the left half 0 to 1 is sorted and contains 0, so the search moves left and finds 0 at position 4](/diagrams/dsa/search-in-rotated-sorted-array.svg)
+
 ### Walkthrough on the example
 
 `nums = [4, 5, 6, 7, 0, 1, 2]`, `target = 0`:

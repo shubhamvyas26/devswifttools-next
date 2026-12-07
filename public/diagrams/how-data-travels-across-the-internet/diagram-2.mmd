@@ -1,3 +1,6 @@
+%% @eyebrow: Networking · Packets
+%% @title: Packets take their own paths
+%% @note: Each packet is routed on its own and reassembled in order at the far end.
 flowchart TB
     Start([Start: Application Data]) --> Break[Break into Packets]
     Break --> P1[Packet 1<br/>Header + Data]

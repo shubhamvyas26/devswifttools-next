@@ -1,0 +1,13 @@
+%% @eyebrow: Go · Cryptography
+%% @title: Three guarantees and what provides them
+%% @focal: AEAD
+%% @node: AEAD | name: AES-GCM (AEAD) | sub: encrypts and tags in one call
+%% @node: H | name: hashes and MACs | sub: SHA-256, HMAC
+%% @node: SIG | name: signatures | sub: Ed25519, ECDSA: key pair
+%% @note: Prefer the building block that covers more than one guarantee, like AEAD, so you can't forget half the job.
+flowchart LR
+  C[Confidentiality] --> AEAD[a]
+  I[Integrity] --> AEAD
+  I --> H[h]
+  A[Authenticity] -->|shared key| H
+  A -->|key pair| SIG[s]

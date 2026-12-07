@@ -264,6 +264,8 @@ class Main {
 }
 ```
 
+![Flowchart: for abba the window grows to ab; the second b was last seen at 1, so left jumps to 2; the last a was last seen at 0, which is already outside the window, so left stays at 2 and the window is ba](/diagrams/dsa/longest-substring-without-repeating-characters.svg)
+
 ### Walkthrough on the example
 
 `s = "abba"`:

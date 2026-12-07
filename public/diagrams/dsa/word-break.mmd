@@ -1,0 +1,17 @@
+%% @eyebrow: DSA · Dynamic programming
+%% @title: ok[i]: can a split end at position i?
+%% @focal: p9
+%% @node: p0 | name: 0 | sub: start
+%% @node: p3 | name: 3 | sub: cat
+%% @node: p4 | name: 4 | sub: cats
+%% @node: p7 | name: 7 | sub: catsand
+%% @node: p9 | kind: outcome | name: 9 | sub: unreachable: False
+%% @node: p6 | kind: outcome | name: 6 | sub: never reached
+%% @note: ok[i] is true when some word ends at i and starts at a reachable j; the answer is ok[len(s)].
+flowchart LR
+  p0[a] -->|cat| p3[b]
+  p0 -->|cats| p4[c]
+  p3 -->|sand| p7[d]
+  p4 -->|and| p7
+  p7 -.->|og: not a word| p9[e]
+  p6[f] -.->|dog| p9

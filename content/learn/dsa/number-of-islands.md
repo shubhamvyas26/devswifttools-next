@@ -451,6 +451,8 @@ class Main {
 
 The tests here include a 300 × 300 grid of land, one island of 90,000 cells, which the queue handles without trouble.
 
+![Diagram: the land cells form three islands: cells (0,0), (0,1), (1,0) and (1,1) are connected; (2,2) is alone; (3,3) and (3,4) are connected; each new land cell found by the scan starts a flood fill that sinks its whole island](/diagrams/dsa/number-of-islands.svg)
+
 ### Walkthrough on the example
 
 Scanning row by row:

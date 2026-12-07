@@ -1,3 +1,7 @@
+%% @eyebrow: System design · Reliability targets
+%% @title: SLI measures, SLO targets, SLA promises
+%% @focal: SLO
+%% @note: The gap between 100% and the SLO is the error budget, and it decides whether you ship or fix.
 flowchart LR
     SLI[SLI: share of checkout requests OK within 500 ms] --> SLO[SLO: 99.9% over 28 days]
     SLO --> EB[Error budget: 0.1%, about 40 minutes]

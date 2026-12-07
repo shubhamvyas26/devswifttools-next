@@ -1,0 +1,12 @@
+%% @eyebrow: LLD · Singleton
+%% @title: Everyone reaches the same hidden object
+%% @focal: I
+%% @node: A | name: checkout
+%% @node: B | name: reports
+%% @node: T | name: test A | sub: sets currency = "USD"
+%% @node: I | kind: store | tag: GLOBAL | name: Config.instance() | sub: one object for the whole process
+%% @note: Nothing in a function's signature shows it depends on the singleton, which is why it surprises tests.
+flowchart LR
+  A[a] --> I[i]
+  B[b] --> I
+  T[t] --> I

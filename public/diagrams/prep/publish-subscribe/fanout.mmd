@@ -1,3 +1,7 @@
+%% @eyebrow: System design · Publish-subscribe
+%% @title: One publish, a copy for every subscriber
+%% @focal: T
+%% @note: Subscribers can filter and fail independently; the publisher sends once and moves on.
 flowchart LR
     O["Order service"] -->|"publish: order placed"| T{{"Topic: orders"}}
     T -->|"copy"| I["Inventory queue"]

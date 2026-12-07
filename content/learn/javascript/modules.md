@@ -59,6 +59,8 @@ count = 5; // TypeError: assignment to an import
 
 ## How modules load
 
+![Flowchart: loading ES modules happens in three phases: construction fetches and parses every file in the import graph, linking connects each import to the exporting module's live binding, and evaluation runs each module's top-level code once, dependencies first](/diagrams/javascript/modules.svg)
+
 | Phase | What happens |
 |---|---|
 | 1. Parse | Read each file, find its `import` statements, fetch dependencies, recursively |

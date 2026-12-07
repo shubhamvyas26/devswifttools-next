@@ -1,0 +1,12 @@
+%% @eyebrow: DevOps · Docker
+%% @title: One image, many containers
+%% @focal: IMG
+%% @node: DF | kind: store | tag: FILE | name: Dockerfile
+%% @node: IMG | kind: store | tag: IMAGE | name: image | sub: read-only layers: base, deps, app
+%% @node: C1 | name: container 1 | sub: + its own writable layer
+%% @node: C2 | name: container 2 | sub: + its own writable layer
+%% @note: Containers share the image's layers; whatever one writes is lost when it's removed, unless it's in a volume.
+flowchart LR
+  DF[d] -->|docker build| IMG[i]
+  IMG -->|docker run| C1[a]
+  IMG -->|docker run| C2[b]

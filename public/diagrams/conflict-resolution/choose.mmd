@@ -1,3 +1,6 @@
+%% @eyebrow: Distributed systems · Conflict resolution
+%% @title: Picking a conflict strategy
+%% @note: The cheapest conflict is the one that never happens: a single owner per record avoids most of them.
 flowchart TD
     C[Two replicas changed the same data concurrently] --> A{Is losing one change acceptable?}
     A -->|Yes: caches, last-seen, presence| LWW[Last write wins, on a hybrid logical clock]

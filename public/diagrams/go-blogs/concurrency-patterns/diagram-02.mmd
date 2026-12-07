@@ -1,3 +1,7 @@
+%% @eyebrow: Go · Concurrency patterns
+%% @title: Fan out, then fan in
+%% @focal: M
+%% @note: Several goroutines share the work; one merge step turns their channels back into a single stream.
 flowchart LR
     subgraph "Fan Out"
         I[Input] --> G1[Goroutine 1]

@@ -1,0 +1,15 @@
+%% @eyebrow: Node.js · Docker
+%% @title: docker stop gives you 10 seconds
+%% @focal: N
+%% @hot: 2
+%% @note: Run node directly (not via npm or sh) or under tini, or SIGTERM never reaches your handler.
+sequenceDiagram
+  participant D as docker stop
+  participant N as node (PID 1)
+  participant R as In-flight requests
+  D->>N: SIGTERM
+  N->>N: server.close(): stop accepting
+  N->>R: let them finish
+  R-->>N: done
+  N-->>D: exit 0
+  Note over D,N: still running at 10 s: SIGKILL, requests cut off

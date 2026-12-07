@@ -1,0 +1,16 @@
+%% @eyebrow: Node.js · Queues
+%% @title: Retry with backoff, then park it
+%% @focal: R
+%% @node: Q | kind: queue | tag: QUEUE | name: jobs
+%% @node: W | name: worker
+%% @node: R | kind: decision | name: attempts left?
+%% @node: B | name: retry after backoff | sub: 1 s, 2 s, 4 s …
+%% @node: DL | kind: queue | tag: DLQ | name: dead-letter queue | sub: alert, inspect, replay
+%% @node: OK | kind: outcome | name: done
+%% @note: Jobs must be idempotent: a retry after a timeout may run work that already succeeded.
+flowchart LR
+  Q[q] --> W[w]
+  W -->|success| OK[o]
+  W -->|fails| R{r}
+  R -->|yes| B[b]
+  R -->|no| DL[d]

@@ -1,0 +1,14 @@
+%% @eyebrow: DSA · Graphs
+%% @title: Three islands, three flood fills
+%% @focal: a
+%% @zone: Island 1: a, b, c, d
+%% @zone: Island 2: e
+%% @zone: Island 3: f, g
+%% @note: The scan counts a cell only if it's still land; the fill from it sinks every cell it can reach up, down, left or right.
+flowchart LR
+  a["(0,0) found: count 1"] --- b["(0,1)"]
+  a --- c["(1,0)"]
+  b --- d["(1,1)"]
+  c --- d
+  e["(2,2) found: count 2"]
+  f["(3,3) found: count 3"] --- g["(3,4)"]

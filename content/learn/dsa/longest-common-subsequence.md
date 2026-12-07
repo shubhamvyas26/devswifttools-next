@@ -163,6 +163,8 @@ class Main {
 }
 ```
 
+![Flowchart: each table cell compares one character from each string; if they match, it takes the diagonal cell plus one; if not, it takes the larger of the cell above, which drops a character of the first string, and the cell to the left, which drops one of the second](/diagrams/dsa/longest-common-subsequence.svg)
+
 ### Walkthrough on the example
 
 `text1 = "abcde"` (rows), `text2 = "ace"` (columns). Matches are in bold; each one is the diagonal entry plus 1:

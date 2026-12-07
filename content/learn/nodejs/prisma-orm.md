@@ -42,6 +42,8 @@ Use an ORM for everyday CRUD, and drop to SQL where it earns it: reports, bulk u
 
 ## Prisma's pieces
 
+![Flowchart: schema.prisma is the single source of truth; prisma generate turns it into a typed client used by your code; prisma migrate turns schema changes into SQL migration files applied to the database](/diagrams/nodejs/prisma-orm.svg)
+
 **The schema** (`prisma/schema.prisma`) describes models and relations:
 
 ```prisma
