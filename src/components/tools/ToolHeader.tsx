@@ -14,9 +14,11 @@ interface ToolHeaderProps {
   description: string;
   onSample?: () => void;
   actions?: React.ReactNode;
+  /** replaces "Nothing leaves this tab." where the browser's own service may be involved */
+  tail?: string;
 }
 
-export function ToolHeader({ title, description, onSample, actions }: ToolHeaderProps) {
+export function ToolHeader({ title, description, onSample, actions, tail = "Nothing leaves this tab." }: ToolHeaderProps) {
   const pathname = usePathname();
   const tool = SITE_TOOLS.find(t => t.href === pathname);
   // The catalogue's one-line description beats long SEO copy in the claim.
@@ -29,7 +31,7 @@ export function ToolHeader({ title, description, onSample, actions }: ToolHeader
           {tool && <>/<Link href={categoryHref(tool.groupId)}><b>{tool.group}</b></Link></>}
         </nav>
         <h1>{title}</h1>
-        <p className="claim">{claim.replace(/\.?$/, ".")} <b>Nothing leaves this tab.</b></p>
+        <p className="claim">{claim.replace(/\.?$/, ".")} <b>{tail}</b></p>
       </div>
       <div className="cta">
         {actions}

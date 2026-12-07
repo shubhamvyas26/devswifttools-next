@@ -613,6 +613,10 @@ export const TOOL_GROUPS: ToolGroup[] = [
     ['Webcam Recorder', 'Record video from your camera.', '/tools/webcam-recorder', 'webcam recorder record camera video'],
     ['Voice Recorder', 'Record your microphone.', '/tools/voice-recorder', 'voice recorder microphone audio record online'],
     ['Webcam Photo', 'Take a photo with your camera, with a timer.', '/tools/webcam-photo', 'webcam photo camera selfie take picture'],
+    ['Text to Speech', 'Hear text read aloud with your device\'s voices.', '/tools/text-to-speech', 'text to speech tts read aloud voice synthesis'],
+    ['Speech to Text', 'Speak and get the words as text.', '/tools/speech-to-text', 'speech to text dictation voice typing transcribe'],
+    ['Mic Test', 'Check your microphone with a live level meter and playback.', '/tools/mic-test', 'mic test microphone check level audio input'],
+    ['Webcam Test', 'Check your camera, its resolution and frame rate.', '/tools/webcam-test', 'webcam test camera check resolution fps'],
   ] },
   { id: 'pdf-view', label: 'View & edit', blurb: 'Read, present and edit PDFs right in the page.', section: 'pdf', tools: [
     ['PDF Viewer', 'Read a PDF with zoom, page jump and search.', '/tools/pdf-viewer', 'pdf viewer reader open read online'],

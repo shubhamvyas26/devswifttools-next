@@ -6,6 +6,7 @@ import { isFileTool, type Micro } from './types.ts';
 import { basicAuth, htpasswdSha, decodeSaml, parseCert } from './crypto.ts';
 import { dueDate, ovulation, waterMl, navyBodyFat, ibanValid } from './everyday.ts';
 import { isHeic } from './image.ts';
+import { speechSupport, mediaErrorText } from './device.ts';
 import { ulid, jsonToTypes, dockerRunToCompose } from './dev.ts';
 
 const TEXT = Object.fromEntries(Object.values(MODULES).flatMap((m) => Object.entries(m)).filter(([, t]) => !isFileTool(t))) as Record<string, Micro>;
@@ -215,6 +216,16 @@ assert.match(jsonToTypes('{"a":null}', 'go'), /A\s+interface\{\}/);
   assert.ok(!isHeic(ftyp('avif')) && !isHeic(ftyp('mp42')));
   assert.ok(!isHeic(Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0, 0, 0, 0])));
   assert.ok(!isHeic(new Uint8Array(4)));
+}
+
+{
+  assert.deepEqual(speechSupport({ speechSynthesis: {} }), { tts: true, stt: false });
+  assert.deepEqual(speechSupport({ webkitSpeechRecognition: function () {} }), { tts: false, stt: true });
+  assert.deepEqual(speechSupport({}), { tts: false, stt: false });
+  assert.match(mediaErrorText({ name: 'NotAllowedError' }), /^Permission denied/);
+  assert.equal(mediaErrorText({ name: 'NotFoundError' }), 'No device found.');
+  assert.equal(mediaErrorText({ name: 'NotReadableError' }), 'The device is in use by another app.');
+  assert.equal(mediaErrorText({ name: 'Weird' }), 'Could not start: Weird');
 }
 
 console.log('more.check: ok');

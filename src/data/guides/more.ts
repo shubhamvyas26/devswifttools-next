@@ -204,4 +204,28 @@ export const MORE: Record<string, G> = {
     ['Drop a photo.', 'Press Run. The first time takes longer while the model downloads.', 'Download the transparent PNG.'],
     ['Product photos for a shop', 'Profile pictures and stickers', 'Placing a subject on a new background'],
     [['What is downloaded?', 'About 40 MB of model and WebAssembly files, fetched from the IMG.LY CDN (the @imgly/background-removal default) when you press Run, and probably kept by the browser afterwards. Your photo is processed in this tab and is never uploaded.'], ['Why not run it automatically?', 'Because of that download. Nothing is fetched until you press Run.'], ['The edges are rough. Can I fix it?', 'Not here. Hair and glass are hard for any model. A larger photo with a clear subject usually gives better results.'], ['It says it failed. Why?', 'Most often the model could not be downloaded (offline or a blocked CDN), or the browser ran out of memory on a very large photo. Try again online, or with a smaller image.'], ['Is there a simpler option?', 'For a flat single-color background, Remove Solid Background is instant and downloads nothing.']]],
+  'text-to-speech': [
+    'Type or paste text and hear it read aloud by a voice from your browser or operating system. Pick the voice, the speed and the pitch.',
+    ['Type or paste the text.', 'Choose a voice, a speed and a pitch.', 'Press Play. Pause and Resume hold your place; Stop ends it.'],
+    ['Proofreading by ear', 'Hearing how a word or name is pronounced', 'Listening to a long text while you do something else'],
+    [['Is my text sent anywhere?', 'Voices marked "on this device" run locally. Voices marked "online" are cloud voices: your browser sends the text to its vendor\'s speech service to read it. The list shows on-device voices first, and a notice appears when you pick an online one. This site never receives your text either way.'], ['Can I download the audio?', 'No. Browsers play speech through the speakers and do not let a page capture it.'], ['Why are there different voices on each computer?', 'The voices come from your browser and operating system, so the list differs between devices.'], ['It says speech is not supported.', 'Your browser has no speech synthesis. Try a current Chrome, Edge, Safari or Firefox.']],
+  ],
+  'speech-to-text': [
+    'Press Start, speak, and your words appear as text. Unfinished words show in grey and settle as you pause. Copy the result when you are done.',
+    ['Choose the language you will speak.', 'Press Start and allow the microphone.', 'Speak, then press Stop and copy the text.'],
+    ['Dictating a note or a draft', 'Capturing an idea hands-free', 'Checking how well a microphone is understood'],
+    [['Where is my voice processed?', 'By your browser, not by this site, and this site never receives the audio. Where the browser offers on-device recognition for the language (Chrome does for some), it is used and nothing is sent. Where it does not, the page tells you before you start: the browser\'s own speech service, run by its vendor, processes the audio. You can still go ahead.'], ['Which browsers work?', 'Chrome, Edge and Safari have speech recognition. Firefox does not yet, and the page says so.'], ['Why does it stop on its own?', 'Browsers end a session after a long silence. Press Start again; the text so far is kept.'], ['What if the microphone is blocked?', 'The page shows a permission message. Allow the microphone in the site settings and reload.']],
+  ],
+  'mic-test': [
+    'Check that your microphone works. A live bar shows how loud it is, and you can record five seconds and play them back to hear how you sound.',
+    ['Press Start test and allow the microphone.', 'Speak: the bar and the dB number should move.', 'Press Record 5 s, then play the clip back.'],
+    ['Checking a headset before a call', 'Finding out if the wrong microphone is selected', 'Comparing how loud you are across devices'],
+    [['Is the audio uploaded?', 'No. It is analysed and recorded in this tab, and the recording disappears when you close it.'], ['What does the number mean?', 'It is the loudness of the signal in dB relative to full scale: 0 is the loudest the browser can capture, and about -60 or lower is silence.'], ['The bar does not move.', 'The browser may be using a different microphone, or the microphone is muted at system level. The page shows the name of the device it is using.'], ['What if permission was denied?', 'The page says so. Allow the microphone in your browser\'s site settings and reload.']],
+  ],
+  'webcam-test': [
+    'Check that your camera works. You see a live preview, the resolution and frame rate the camera reports, and you can take a snapshot.',
+    ['Press Start camera and allow access.', 'Read the camera name, resolution and frame rate.', 'Press Take snapshot to keep a PNG.'],
+    ['Checking a camera before a meeting', 'Finding out what resolution it really delivers', 'Testing a new or external webcam'],
+    [['Is the video uploaded?', 'No. The picture is shown in this tab and nothing is recorded. A snapshot stays in the page until you download it.'], ['Why is the resolution lower than the camera\'s maximum?', 'The page asks for up to 1920 by 1080 and the browser gives what the camera and the connection can deliver. The number shown is what it reports.'], ['The camera does not start.', 'The page shows the reason: permission denied, no camera found, or the camera is in use by another app. Close other apps that use it, and allow access in the site settings.'], ['Is the camera turned off afterwards?', 'Yes, when you press Turn off or leave the page.']],
+  ],
 };
