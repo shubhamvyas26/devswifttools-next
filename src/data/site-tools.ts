@@ -92,6 +92,7 @@ export const TOOL_GROUPS: ToolGroup[] = [
     ['Punycode Converter', 'Convert internationalized domain names to xn-- form and back.', '/tools/punycode-converter', 'punycode idn xn-- domain unicode idna'],
   ] },
   { id: 'text', label: 'Text', blurb: 'Clean, sort, count and compare text.', section: 'text', tools: [
+    ['Typing Test', 'Test your typing speed and accuracy in 30, 60 or 120 seconds.', '/tools/typing-test', 'typing test speed wpm words per minute accuracy practice'],
     ['Case Converter', 'camelCase, snake_case, kebab-case and more.', '/tools/case-converter', 'case camel snake kebab pascal convert'],
     ['Diff Checker', 'Compare text, code, JSON, YAML, CSV, Word and PDF files.', '/tools/diffchecker', 'diff compare text json yaml csv docx pdf'],
     ['Text Diff', 'Compare two texts line by line.', '/tools/text-diff', 'text diff compare difference', 1],
@@ -168,6 +169,7 @@ export const TOOL_GROUPS: ToolGroup[] = [
     ['Browser Info', 'Screen, features and settings of this browser.', '/tools/browser-info', 'browser info screen features webgl what is my browser'],
   ] },
   { id: 'dev', label: 'Dev utilities', blurb: 'Small jobs from a working day.', section: 'code', tools: [
+    ['Mermaid Live Editor', 'Write Mermaid code and see the diagram, then save it as SVG or PNG.', '/tools/mermaid-editor', 'mermaid live editor diagram flowchart sequence uml gantt render svg png'],
     ['Cron Expression Builder', 'Read cron schedules in plain English.', '/tools/cron-expression', 'cron crontab schedule expression'],
     ['Git Branch Name Generator', 'Clean branch names from a ticket title.', '/tools/git-branch-name', 'git branch name ticket jira'],
     ['LLM Token Counter', 'Count tokens for GPT models and estimate cost.', '/tools/llm-token-counter', 'llm token counter gpt openai claude gemini tokenizer cost price context'],
@@ -522,6 +524,7 @@ export const TOOL_GROUPS: ToolGroup[] = [
     ['Ovulation Calculator', 'Ovulation day, fertile window and next period.', '/tools/ovulation-calculator', 'ovulation calculator fertile window cycle'],
     ['Water Intake Calculator', 'Daily water from your weight and exercise.', '/tools/water-intake-calculator', 'water intake calculator hydration litres daily'],
     ['Body Fat Calculator', 'US Navy body fat estimate from tape measurements.', '/tools/body-fat-calculator', 'body fat calculator navy percentage waist neck'],
+    ['Spin the Wheel', 'Put names on a wheel and spin it for a random pick.', '/tools/spin-the-wheel', 'spin the wheel random name picker raffle decide giveaway'],
     ['Team Generator', 'Split a list of names into random teams.', '/tools/team-generator', 'team generator random teams split groups picker', 1],
     ['Calorie Calculator (TDEE)', 'Daily calories to maintain, lose or gain.', '/tools/calorie-calculator', 'calorie calculator tdee bmr maintenance'],
     ['Age Calculator', 'Exact age in years, months and days.', '/tools/age-calculator', 'age calculator birthday how old'],

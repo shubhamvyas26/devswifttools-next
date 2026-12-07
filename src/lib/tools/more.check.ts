@@ -7,6 +7,7 @@ import { basicAuth, htpasswdSha, decodeSaml, parseCert } from './crypto.ts';
 import { dueDate, ovulation, waterMl, navyBodyFat, ibanValid } from './everyday.ts';
 import { isHeic } from './image.ts';
 import { speechSupport, mediaErrorText } from './device.ts';
+import { typingStats, wheelPick } from './play.ts';
 import { ulid, jsonToTypes, dockerRunToCompose } from './dev.ts';
 
 const TEXT = Object.fromEntries(Object.values(MODULES).flatMap((m) => Object.entries(m)).filter(([, t]) => !isFileTool(t))) as Record<string, Micro>;
@@ -226,6 +227,18 @@ assert.match(jsonToTypes('{"a":null}', 'go'), /A\s+interface\{\}/);
   assert.equal(mediaErrorText({ name: 'NotFoundError' }), 'No device found.');
   assert.equal(mediaErrorText({ name: 'NotReadableError' }), 'The device is in use by another app.');
   assert.equal(mediaErrorText({ name: 'Weird' }), 'Could not start: Weird');
+}
+
+{
+  assert.deepEqual(typingStats('hello world', 'hello world', 60000), { wpm: 2, accuracy: 100, errors: 0 });
+  assert.deepEqual(typingStats('abcd', 'abxd', 60000), { wpm: 1, accuracy: 75, errors: 1 });
+  assert.deepEqual(typingStats('abc', '', 60000), { wpm: 0, accuracy: 100, errors: 0 });
+  assert.deepEqual(typingStats('abc', 'abc', 0), { wpm: 0, accuracy: 100, errors: 0 });
+  assert.equal(typingStats('a'.repeat(100), 'a'.repeat(100), 30000).wpm, 40);
+  assert.equal(typingStats('ab', 'abcd', 60000).errors, 2); // extra characters are errors
+  assert.equal(wheelPick(4, 0), 0); assert.equal(wheelPick(4, 0.99), 3); assert.equal(wheelPick(4, 0.5), 2);
+  assert.equal(wheelPick(1, 0.999), 0); assert.equal(wheelPick(0, 0.5), -1);
+  assert.equal(wheelPick(3, 1), 2); // never out of range
 }
 
 console.log('more.check: ok');
