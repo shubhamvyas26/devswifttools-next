@@ -56,3 +56,54 @@ Every entry below can run in the browser, so none of them break the privacy-firs
 | Income tax / PPF / FD (India) | rules change every year; needs upkeep |
 
 Suggested next step: build Tier 1 first. It has the most searches for the least code, and every tool in it fits the existing `micro.ts` and FileTool patterns.
+
+## Status (built 2026-12-08)
+
+The catalogue now has 600 tools. Libraries swapped from the plan: `heic-to` instead of `heic2any` (current libheif), and `api.frankfurter.dev` (ECB rates) for the currency converter.
+
+### Tier 1
+- ✅ HEIC to JPG / PNG: `/tools/heic-to-jpg`, `/tools/heic-to-png`
+- ✅ Image to Text (OCR): `/tools/image-to-text`
+- ✅ Text to Speech: `/tools/text-to-speech`
+- ✅ Speech to Text: `/tools/speech-to-text`
+- ✅ Typing Speed Test: `/tools/typing-test`
+- ✅ Mic Test: `/tools/mic-test`; Webcam Test: `/tools/webcam-test`
+- ✅ Spin the Wheel: `/tools/spin-the-wheel`
+- ✅ Team Generator: `/tools/team-generator` (already existed as an alias of Random Picker)
+- ✅ Pregnancy Due Date: `/tools/pregnancy-due-date`; Ovulation: `/tools/ovulation-calculator`
+- ✅ Water Intake: `/tools/water-intake-calculator`; Body Fat: `/tools/body-fat-calculator`
+
+### Tier 2
+- ✅ Bcrypt: `/tools/bcrypt-generator`
+- ✅ ULID: `/tools/ulid-generator`
+- ✅ TOML ⇄ JSON / YAML: `/tools/toml-converter`
+- ✅ docker run → Compose: `/tools/docker-run-to-compose`
+- ✅ JSON → Go / Java / Python / C#: `/tools/json-to-go`, `/tools/json-to-java`, `/tools/json-to-python`, `/tools/json-to-csharp`
+- ✅ Gzip / Deflate: `/tools/gzip-compressor`
+- ✅ X.509 / CSR decoder: `/tools/x509-decoder`
+- ✅ htpasswd and Basic Auth: `/tools/htpasswd-generator`, `/tools/basic-auth-generator`
+- ✅ Punycode / IDN: `/tools/punycode-converter`
+- ✅ Markdown table: `/tools/markdown-table-generator`
+- ✅ Mermaid live editor: `/tools/mermaid-editor`
+- ✅ Regex visualizer: `/tools/regex-visualizer`
+- ✅ LLM token counter: `/tools/llm-token-counter`
+- ✅ Math evaluator: `/tools/math-evaluator`
+- ✅ robots.txt, sitemap, .htaccess, nginx, meta tags, schema.org: `/tools/robots-txt-generator`, `/tools/sitemap-generator`, `/tools/htaccess-generator`, `/tools/nginx-config-generator`, `/tools/meta-tag-generator`, `/tools/schema-markup-generator`
+- ✅ Flexbox, grid, cubic-bezier, clip-path: `/tools/flexbox-playground`, `/tools/css-grid-generator`, `/tools/cubic-bezier-generator`, `/tools/clip-path-generator`
+- ➖ px ⇄ rem: already existed, not rebuilt
+- ✅ PGP: `/tools/pgp-tool`
+- ✅ IBAN: `/tools/iban-validator`; BIP39: `/tools/bip39-generator`; MAC address: `/tools/mac-address-generator`
+- ✅ SAML decoder: `/tools/saml-decoder`
+- ✅ Zalgo text: `/tools/zalgo-text`
+
+### Tier 3
+- ✅ Currency converter: `/tools/currency-converter`
+- ✅ DNS lookup (DNS over HTTPS): `/tools/dns-lookup`
+- ✅ AI background remover: `/tools/ai-background-remover`
+
+### Left out, with the reason
+- Grammar check, paraphraser, plagiarism checker: need a server-side model.
+- WHOIS and SSL checker: need a server (DNS was built through DNS over HTTPS).
+- Word / Excel / PPT ⇄ PDF: the layouts come out poor.
+- Income tax / PPF / FD (India): rules change every year and need upkeep.
+- AI upscaler: not built; it was not in the spec scope.
