@@ -1,6 +1,6 @@
 /** Networking: IPv4 subnets, CIDR split and merge, IPv6, and Unix permissions. Pure functions, no network access. */
 import type { Micro } from './types.ts';
-import { each, lines } from './micro.ts';
+import { each, lines, generator, randBytes } from './micro.ts';
 
 export const ip2n = (s: string): number => {
   const p = s.trim().split('.');
@@ -193,4 +193,13 @@ export const TOOLS: Record<string, Micro> = {
   },
   'ipv6-calculator': { sample: '2001:0db8:0000:0000:0000:ff00:0042:8329/64\nfe80::1%eth0\n::ffff:192.0.2.128', placeholder: 'IPv6 addresses, optionally with /prefix, one per line', run: (s) => each(s, (l) => `${l}\n${info6(l)}\n`) },
   'chmod-calculator': { sample: '755', placeholder: '755, rwxr-xr-x, -rw-r--r--, u=rwx,g=rx,o= or 4755', run: (s) => chmod(lines(s)[0]) },
+  'mac-address-generator': generator({
+    modes: ['Colon', 'Hyphen', 'Dot', 'None'], args: [['Count', '1', 'number'], ['Lowercase', '', 'check']], outLabel: 'MAC addresses',
+    run: (_, o) => Array.from({ length: Math.min(100, Math.max(1, Math.round(+o.args[0]) || 1)) }, () => {
+      const b = randBytes(6); b[0] = (b[0] & 0xfc) | 2; // locally administered, unicast
+      const h = Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
+      const m = o.mode === 'Dot' ? h.match(/.{4}/g)!.join('.') : o.mode === 'None' ? h : h.match(/../g)!.join(o.mode === 'Hyphen' ? '-' : ':');
+      return o.args[1] ? m : m.toUpperCase();
+    }).join('\n'),
+  }),
 };

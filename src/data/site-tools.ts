@@ -37,6 +37,7 @@ export const TOOL_GROUPS: ToolGroup[] = [
     ['SQL Minifier', 'Put a query on one line without touching its strings.', '/tools/sql-minifier', 'sql minify compress one line'],
     ['CSS Minifier', 'Strip comments and whitespace from CSS.', '/tools/css-minifier', 'css minify compress'],
     ['HTML Minifier', 'Remove comments and whitespace between tags.', '/tools/html-minifier', 'html minify compress'],
+    ['Markdown Table Generator', 'Make a Markdown table from CSV or pasted rows.', '/tools/markdown-table-generator', 'markdown table generator csv github readme'],
   ] },
   { id: 'json', label: 'JSON', blurb: 'Reshape, escape and type JSON.', section: 'code', tools: [
     ['JSON → TypeScript', 'Generate TypeScript interfaces from JSON.', '/tools/json-to-typescript', 'json typescript ts interface types'],
@@ -62,6 +63,12 @@ export const TOOL_GROUPS: ToolGroup[] = [
     ['HTML → Markdown', 'Convert HTML into clean Markdown.', '/tools/html-to-markdown', 'html markdown md convert turndown'],
     ['Base64 → Image', 'Preview and save images from Base64.', '/tools/base64-to-image', 'base64 image png decode'],
     ['Color Converter', 'HEX, RGB and HSL, with a contrast check.', '/tools/color-converter', 'color colour hex rgb hsl contrast wcag'],
+    ['TOML ↔ JSON', 'Convert TOML to JSON and back.', '/tools/toml-converter', 'toml json convert config cargo pyproject'],
+    ['JSON → Go Struct', 'Go structs with json tags from a JSON sample.', '/tools/json-to-go', 'json go golang struct type generate'],
+    ['JSON → Java Class', 'Java classes from a JSON sample.', '/tools/json-to-java', 'json java class pojo type generate'],
+    ['JSON → Python Dataclass', 'Python dataclasses from a JSON sample.', '/tools/json-to-python', 'json python dataclass type generate'],
+    ['JSON → C# Class', 'C# classes from a JSON sample.', '/tools/json-to-csharp', 'json csharp c# dotnet class poco type generate'],
+    ['Docker Run → Compose', 'Turn a docker run command into docker-compose.yml.', '/tools/docker-run-to-compose', 'docker run compose yaml convert container'],
   ] },
   { id: 'encoding', label: 'Encoding & decoding', blurb: 'Bytes, escapes and ciphers, both ways.', section: 'code', tools: [
     ['Base64 Encoder', 'Encode and decode Base64 text.', '/tools/base64-generator', 'base64 encode decode'],
@@ -81,6 +88,8 @@ export const TOOL_GROUPS: ToolGroup[] = [
     ['ROT13', 'The classic letter-rotation cipher.', '/tools/rot13', 'rot13 caesar cipher'],
     ['Morse Code', 'Text to Morse code and back.', '/tools/morse-code', 'morse code translate'],
     ['ASCII Table', 'All 128 ASCII codes in decimal, hex, octal and binary.', '/tools/ascii-table', 'ascii table codes hex control characters'],
+    ['Gzip Compressor', 'Compress text to Base64 gzip, or decompress it.', '/tools/gzip-compressor', 'gzip compress decompress deflate base64'],
+    ['Punycode Converter', 'Convert internationalized domain names to xn-- form and back.', '/tools/punycode-converter', 'punycode idn xn-- domain unicode idna'],
   ] },
   { id: 'text', label: 'Text', blurb: 'Clean, sort, count and compare text.', section: 'text', tools: [
     ['Case Converter', 'camelCase, snake_case, kebab-case and more.', '/tools/case-converter', 'case camel snake kebab pascal convert'],
@@ -291,6 +300,8 @@ export const TOOL_GROUPS: ToolGroup[] = [
     ['Random Number Generator', 'Secure random numbers, unique or sorted.', '/tools/random-number', 'random number integer range'],
     ['Random Color Generator', 'Random colors as HEX, RGB and HSL.', '/tools/random-color', 'random color colour hex'],
     ['Lorem Ipsum Generator', 'Placeholder paragraphs, sentences or words.', '/tools/lorem-ipsum', 'lorem ipsum placeholder dummy text'],
+    ['ULID Generator', 'Sortable 26-character IDs that start with the time.', '/tools/ulid-generator', 'ulid id sortable unique identifier timestamp'],
+    ['MAC Address Generator', 'Random locally administered MAC addresses.', '/tools/mac-address-generator', 'mac address random hardware ethernet vm'],
   ] },
   { id: 'time', label: 'Date & time', blurb: 'Timestamps, zones, durations and calendars.', section: 'utility', tools: [
     ['Timestamp Converter', 'Unix epoch to dates and back.', '/tools/timestamp-converter', 'timestamp unix epoch date time convert'],
@@ -475,6 +486,7 @@ export const TOOL_GROUPS: ToolGroup[] = [
     ['Split Bill Calculator', 'Each person\'s share, with tip and rounding.', '/tools/split-bill', 'split bill calculator share friends'],
     ['Hourly / Annual Salary', 'Convert pay between hourly, monthly and yearly.', '/tools/salary-calculator', 'salary calculator hourly annual wage convert'],
     ['Freelance Rate Calculator', 'The hourly rate that pays what you need.', '/tools/freelance-rate-calculator', 'freelance rate calculator hourly day rate contractor'],
+    ['IBAN Validator', 'Check an IBAN\'s format and checksum.', '/tools/iban-validator', 'iban validator bank account check digits sepa'],
   ] },
   { id: 'business', label: 'Business & marketing', blurb: 'Margins, break-even and ad metrics.', section: 'utility', tools: [
     ['Profit Margin Calculator', 'Profit, margin and markup from cost and price.', '/tools/profit-margin', 'profit margin calculator gross margin'],
@@ -537,6 +549,7 @@ export const TOOL_GROUPS: ToolGroup[] = [
     ['YouTube Banner', 'A 2560 × 1440 channel banner.', '/tools/youtube-banner-image', 'youtube banner channel art size', 1],
     ['Social Image Resizer', 'Fit a photo to Instagram, X, LinkedIn or YouTube sizes.', '/tools/social-image-resizer', 'social media image resizer instagram size'],
     ['Profile Picture Maker', 'A round profile picture with a colored ring.', '/tools/profile-picture-maker', 'profile picture maker circle avatar pfp'],
+    ['Zalgo Text Generator', 'Ẓ̷a̴l̸g̶o̷ glitch text to copy and paste.', '/tools/zalgo-text', 'zalgo glitch creepy cursed text generator'],
   ] },
   { id: 'audio-edit', label: 'Edit audio', blurb: 'Trim, fade, speed up and clean up sound files.', section: 'av', tools: [
     ['Audio Trimmer', 'Cut a clip out of an audio file, with optional fades.', '/tools/audio-trimmer', 'audio trimmer cut mp3 wav clip ringtone'],

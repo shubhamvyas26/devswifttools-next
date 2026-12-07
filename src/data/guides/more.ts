@@ -5,6 +5,12 @@ const LOCAL: [string, string] = ['Is anything uploaded?', 'No. It runs in your b
 const DATE_FAQ: [string, string] = ['How do I write the date?', 'As year-month-day, for example 2026-01-01. Anything else is rejected with a message.'];
 const NOTE = 'This is an estimate for planning, not medical advice.';
 
+const jsonTypesGuide = (what: string, lang: string, detail: string): G => [
+  `Paste a JSON sample and get ${what}. Nested objects become their own types named after the key, arrays of objects are merged so every key seen appears, and ${detail}`,
+  ['Paste a JSON object, or an array of objects.', 'Set the name of the top-level type if you want something other than Root.', `Copy the ${lang} code.`],
+  ['Typing an API response', 'Starting a model layer from sample data', 'Checking what shape a payload really has'],
+  [['What if a field is null or an array is empty?', 'There is no type to infer, so it becomes the language\'s "any" type. Edit it by hand.'], ['What if a key is missing from some objects?', 'The key is kept, with the type seen elsewhere. Fields are never marked optional.'], LOCAL]];
+
 export const MORE: Record<string, G> = {
   'pregnancy-due-date': [
     `Find your estimated due date from the first day of your last period. It uses Naegele's rule, which adds 280 days and then shifts the date by how far your cycle is from 28 days. It also shows roughly when conception happened and how far along you are today. ${NOTE}`,
@@ -71,4 +77,53 @@ export const MORE: Record<string, G> = {
     ['Pick Generate keys, and set a name and email.', 'To encrypt, paste the message and the recipient\'s public key. To decrypt, paste the message and your private key.', 'Copy the result.'],
     ['Sending a secret to someone who has a PGP key', 'Trying PGP without installing GnuPG', 'Making a throwaway key for testing'],
     [['Is the private key protected?', 'The generated key has no passphrase and exists only in this tab. Copy it somewhere safe or it is gone when you close the page.'], ['Does it work with GnuPG?', 'Yes. The keys use the widely supported Curve25519 format, so GnuPG 2.1 and later can use them.'], LOCAL]],
+  'ulid-generator': [
+    'Generate ULIDs: 26-character IDs whose first 10 characters are the current time in milliseconds and whose last 16 are random, written in Crockford base32. They sort in time order, which UUIDs do not.',
+    ['Choose how many IDs you want (1 to 100).', 'Read the list; press Regenerate for new ones.', 'Copy the IDs.'],
+    ['Database keys that should sort by creation time', 'Log and event IDs', 'Replacing UUIDs where order matters'],
+    [['Are two ULIDs made in the same millisecond ordered?', 'No. The random part is fresh each time, so only the millisecond is guaranteed to sort. Monotonic ULID libraries add a counter; this tool does not.'], ['Where does the randomness come from?', 'Your browser\'s secure random generator.'], LOCAL]],
+  'toml-converter': [
+    'Convert TOML config files (Cargo.toml, pyproject.toml and the like) to JSON, or JSON to TOML. Parsing follows TOML 1.0 and reports the line of any mistake.',
+    ['Pick TOML → JSON or JSON → TOML.', 'Paste your text.', 'Copy the result.'],
+    ['Reading a TOML file as JSON', 'Generating a TOML config from data', 'Checking TOML syntax'],
+    [['What happens to dates?', 'TOML dates become ISO 8601 strings in JSON. Going back, they are plain strings, since JSON has no date type.'], ['Why can JSON to TOML fail?', 'TOML has no null, and its top level must be a table (an object). Input outside that is rejected with a message.'], LOCAL]],
+  'json-to-go': jsonTypesGuide('Go structs with `json` tags', 'Go', 'Fields are exported (capitalised) and keep the original key in the tag. Whole numbers become int, other numbers float64, and mixed arrays []interface{}.'),
+  'json-to-java': jsonTypesGuide('Java classes', 'Java', 'Whole numbers become int, other numbers double, and lists use List with boxed types such as Integer. Mixed arrays become List<Object>.'),
+  'json-to-python': jsonTypesGuide('Python dataclasses', 'Python', 'Whole numbers become int, other numbers float, and lists use list[...]. Mixed arrays become list[Any].'),
+  'json-to-csharp': jsonTypesGuide('C# classes', 'C#', 'Properties are PascalCase with { get; set; }. Whole numbers become int, other numbers double, and lists use List<T>. Mixed arrays become List<object>.'),
+  'docker-run-to-compose': [
+    'Paste a docker run command and get a docker-compose.yml service. It maps ports, environment variables, volumes, networks, restart policy, name, user, working directory, memory, CPUs, capabilities, labels and the command, and creates the top-level volumes block for named volumes.',
+    ['Paste your docker run command (line continuations with a backslash are fine).', 'Read the generated docker-compose.yml.', 'Copy or download it, then run docker compose up.'],
+    ['Moving a one-off container into a project', 'Documenting how a container is started', 'Sharing a setup as a file'],
+    [['What about options it does not know?', 'They are listed in a comment at the top of the output so nothing is dropped silently. Add them by hand.'], ['Does it run Docker?', 'No. It only rewrites the text of the command.'], LOCAL]],
+  'markdown-table-generator': [
+    'Turn CSV or tab-separated rows into a GitHub-style Markdown table. The first row becomes the header, and you choose left, center or right alignment.',
+    ['Paste rows, with the header first. Quotes around cells that contain commas work.', 'Pick the alignment.', 'Copy the table into your README or issue.'],
+    ['README tables', 'Pasting spreadsheet ranges into Markdown', 'Documentation'],
+    [['What happens to a pipe character in a cell?', 'It is escaped as \\| so it does not split the cell.'], ['Does it pad the columns to line up?', 'No. Markdown renders the same either way, so the source is kept compact.'], LOCAL]],
+  'gzip-compressor': [
+    'Compress text with gzip and get the result as Base64, or paste Base64 gzip data to get the text back. It uses your browser\'s built-in compression, so the output is a standard gzip stream.',
+    ['Pick Compress or Decompress.', 'Paste text (or Base64 gzip data).', 'Copy the result.'],
+    ['Checking how well text compresses', 'Embedding compressed data in config or a URL', 'Decoding a gzip payload from a log'],
+    [['Can it handle files?', 'No, only text. The output is Base64, which is about a third larger than the raw gzip bytes.'], ['Why does decompression fail?', 'The input must be Base64 of gzip data, and the result must be valid UTF-8 text. Raw binary results are not shown.'], LOCAL]],
+  'punycode-converter': [
+    'Convert internationalized domain names to their ASCII xn-- form (Punycode) and back. The ASCII form is what DNS and certificates use for names like münchen.de.',
+    ['Pick To Punycode or To Unicode.', 'Enter domain names, one per line.', 'Copy the result.'],
+    ['Setting up DNS or certificates for a non-ASCII domain', 'Spotting lookalike domains', 'Reading xn-- names in logs'],
+    [['Does it change the case?', 'To Punycode follows the browser\'s URL rules, which lowercase the name and apply the standard IDNA mapping. To Unicode decodes xn-- labels and leaves other labels as they are.'], ['What is rejected?', 'Names with spaces or forbidden characters, and xn-- labels that are not valid Punycode, give an Error message.'], LOCAL]],
+  'zalgo-text': [
+    'Add stacks of combining marks above, through and below each letter to make glitchy, cursed-looking text. Pick Mini, Normal or Maxi, and press Regenerate for a different result each time.',
+    ['Type or paste your text.', 'Pick how corrupted it should be.', 'Copy the result.'],
+    ['Spooky captions and usernames', 'Memes and game text', 'Testing how your app handles combining characters'],
+    [['Will it work everywhere?', 'Most apps show it, but some cut off or ignore the extra marks. Maxi can overlap the lines above and below.'], ['Can I undo it?', 'Yes. Removing the combining marks (Unicode category M) gives the original text back.'], LOCAL]],
+  'mac-address-generator': [
+    'Generate random MAC addresses for virtual machines, containers and test data. Each one has the locally administered bit set and the multicast bit cleared, so it will not clash with a real manufacturer\'s address.',
+    ['Choose how many addresses you want and the separator style.', 'Tick Lowercase if you need it.', 'Copy the list.'],
+    ['Virtual machine and container network setups', 'Test fixtures', 'Examples in documentation'],
+    [['Are these real device addresses?', 'No. They are random and flagged as locally administered, so they match no vendor.'], ['Where does the randomness come from?', 'Your browser\'s secure random generator.'], LOCAL]],
+  'iban-validator': [
+    'Check IBANs, one per line. It confirms the shape (two letters, two digits, then up to 30 letters or digits) and the mod-97 checksum from ISO 13616, and prints each IBAN in groups of four.',
+    ['Paste one IBAN per line; spaces are fine.', 'Read ✓ or ✗ beside each.', 'Fix any marked ✗ and check again.'],
+    ['Catching typos before a transfer', 'Form and import validation checks', 'Test data'],
+    [['Does valid mean the account exists?', 'No. It only proves the checksum works out. It does not check the exact length for each country or contact any bank.'], ['Are my numbers sent anywhere?', 'No. The check is arithmetic in your browser.'], LOCAL]],
 };

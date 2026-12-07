@@ -4,7 +4,8 @@ import { MODULES } from './registry.ts';
 import zlib from 'node:zlib';
 import { isFileTool, type Micro } from './types.ts';
 import { basicAuth, htpasswdSha, decodeSaml, parseCert } from './crypto.ts';
-import { dueDate, ovulation, waterMl, navyBodyFat } from './everyday.ts';
+import { dueDate, ovulation, waterMl, navyBodyFat, ibanValid } from './everyday.ts';
+import { ulid, jsonToTypes, dockerRunToCompose } from './dev.ts';
 
 const TEXT = Object.fromEntries(Object.values(MODULES).flatMap((m) => Object.entries(m)).filter(([, t]) => !isFileTool(t))) as Record<string, Micro>;
 const run = (slug: string, input: string, mode?: string, args?: string[], input2?: string) => {
@@ -78,5 +79,51 @@ const ct = (await run('pgp-tool', 'secret hello', 'Encrypt', [], pub)) as string
 assert.match(ct, /BEGIN PGP MESSAGE/);
 assert.equal(await run('pgp-tool', ct, 'Decrypt', [], priv), 'secret hello');
 assert.match((await run('pgp-tool', ct, 'Decrypt', [], 'junk')) as string, /^Error:/);
+
+// converters and generators
+assert.equal(ulid(1469922850259).slice(0, 10), '01ARZ3NDEK'); // ULID spec example (the brief's 1469918176385 gives 01ARYZ6S41)
+assert.match(ulid(), /^[0-9A-HJKMNP-TV-Z]{26}$/);
+assert.equal(await run('toml-converter', 'a = 1\n[b]\nc = "x"', 'TOML → JSON'), '{\n  "a": 1,\n  "b": {\n    "c": "x"\n  }\n}');
+assert.match((await run('toml-converter', '{"a":1,"b":{"c":"x"}}', 'JSON → TOML')) as string, /a = 1\n\n\[b\]\nc = "x"/);
+assert.match((await run('toml-converter', 'a = = 1', 'TOML → JSON')) as string, /^Error:/);
+assert.match((await run('toml-converter', '{bad', 'JSON → TOML')) as string, /^Error:/);
+const j = '{"id":1,"price":1.5,"name":"x","tags":["a"]}';
+assert.match(jsonToTypes(j, 'go'), /Id\s+int\s+`json:"id"`/);
+assert.match(jsonToTypes(j, 'go'), /Price\s+float64/);
+assert.match(jsonToTypes(j, 'python'), /tags: list\[str\]/);
+assert.match(jsonToTypes(j, 'java'), /List<String> tags/);
+assert.match(jsonToTypes(j, 'csharp'), /public List<string> Tags \{ get; set; \}/);
+assert.match(jsonToTypes('{bad', 'go'), /^Error:/);
+assert.match(jsonToTypes('5', 'go'), /^Error:/);
+const nested = '[{"a":1,"o":{"n":[1,2.5]}},{"a":2,"b":true,"mix":[1,"x"]}]';
+assert.match(jsonToTypes(nested, 'go'), /type O struct[\s\S]*N\s+\[\]float64[\s\S]*B\s+bool[\s\S]*Mix\s+\[\]interface\{\}/);
+assert.match(jsonToTypes(nested, 'java'), /List<Object> mix/);
+assert.match(jsonToTypes('{"xs":[1]}', 'java'), /List<Integer> xs/);
+for (const t of ['go', 'java', 'python', 'csharp'] as const) assert.doesNotMatch(run(`json-to-${t}`, TEXT[`json-to-${t}`].sample!) as string, /^Error/);
+const c = dockerRunToCompose('docker run -d --name web -p 8080:80 -e A=1 -v data:/data --restart always nginx:1.27');
+for (const s of ['web:', 'image: nginx:1.27', '- "8080:80"', 'A: "1"', '- data:/data', 'restart: always']) assert.ok(c.includes(s), s);
+assert.match(c, /\nvolumes:\n {2}data:$/);
+assert.match(dockerRunToCompose('docker run -it --rm --memory 512m --weird ubuntu bash -c "echo hi"'), /# Not converted.*--weird[\s\S]*image: ubuntu[\s\S]*tty: true[\s\S]*command: \["bash","-c","echo hi"\]/);
+assert.match(dockerRunToCompose('docker run -d'), /^Error:/);
+assert.match(dockerRunToCompose('ls -la'), /^Error:/);
+assert.match(dockerRunToCompose("docker run 'oops"), /^Error:/);
+assert.equal(run('markdown-table-generator', 'a,b\n1,2'), '| a | b |\n| --- | --- |\n| 1 | 2 |');
+assert.equal(run('markdown-table-generator', 'a,b\n1|x,2', 'Left', ['Center']), '| a | b |\n| :---: | :---: |\n| 1\\|x | 2 |');
+assert.equal(await run('gzip-compressor', (await run('gzip-compressor', 'hello', 'Compress')) as string, 'Decompress'), 'hello');
+assert.match((await run('gzip-compressor', 'hello', 'Compress')) as string, /^H4sI/);
+assert.match((await run('gzip-compressor', '!!!', 'Decompress')) as string, /^Error:/);
+assert.equal(run('punycode-converter', 'münchen.de', 'To Punycode'), 'xn--mnchen-3ya.de');
+assert.equal(run('punycode-converter', 'xn--mnchen-3ya.de', 'To Unicode'), 'münchen.de');
+assert.equal(run('punycode-converter', 'bücher.example', 'To Punycode'), 'xn--bcher-kva.example');
+assert.equal(run('punycode-converter', run('punycode-converter', '日本語.jp', 'To Punycode') as string, 'To Unicode'), '日本語.jp');
+assert.match(run('punycode-converter', 'xn--!!!.com', 'To Unicode') as string, /^Error:/);
+assert.match(run('punycode-converter', 'a b.com', 'To Punycode') as string, /^Error:/);
+assert.equal((run('zalgo-text', 'hi') as string).normalize('NFD').replace(/\p{M}/gu, ''), 'hi');
+assert.ok(ibanValid('GB82 WEST 1234 5698 7654 32') && !ibanValid('GB82 WEST 1234 5698 7654 33') && !ibanValid('nope') && ibanValid('de89370400440532013000'));
+assert.match(run('iban-validator', 'GB82 WEST 1234 5698 7654 32') as string, /✓ valid \(GB\)/);
+const mac = run('mac-address-generator', '') as string;
+assert.match(mac, /^([0-9A-F]{2}:){5}[0-9A-F]{2}$/);
+assert.equal(parseInt(mac.slice(0, 2), 16) & 3, 2); // locally administered, unicast
+assert.match(run('mac-address-generator', '', 'Dot', ['2', '1']) as string, /^([0-9a-f]{4}\.){2}[0-9a-f]{4}\n([0-9a-f]{4}\.){2}[0-9a-f]{4}$/);
 
 console.log('more.check: ok');

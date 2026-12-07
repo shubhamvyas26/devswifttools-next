@@ -1,6 +1,6 @@
 /** Developer tools: HTTP request code, SemVer, SQL, JSON, User-Agent, playgrounds, code images and QR codes. */
 import type { Micro, Opts } from './types.ts';
-import { lines, each, parseCsv, multiline } from './micro.ts';
+import { lines, each, parseCsv, multiline, generator, randBytes } from './micro.ts';
 
 export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const svgPage = (svg: string, bg = '#f4f4f5') => `<!doctype html><meta charset="utf-8"><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:${bg}">${svg.replace('<svg', '<svg style="max-width:92vw;max-height:92vh;height:auto"')}</body>`;
@@ -467,6 +467,140 @@ const qrTool = (build: (o: Opts) => string, fields: [string, string, ('text' | '
 const wifiEsc = (s: string) => s.replace(/([\\;,:"])/g, '\\$1');
 const vEsc = (s: string) => s.replace(/([\\;,])/g, '\\$1').replace(/\n/g, '\\n');
 
+// ---------- ULID, JSON to types, docker run to compose, Markdown table ----------
+const CROCK = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+/** A ULID: 48-bit millisecond time, then 80 random bits, in Crockford base32. */
+export function ulid(ms = Date.now()): string {
+  let t = '', n = ms;
+  for (let i = 0; i < 10; i++) { t = CROCK[n % 32] + t; n = Math.floor(n / 32); }
+  return t + Array.from(randBytes(16), (b) => CROCK[b % 32]).join('');
+}
+
+const errText = (e: unknown) => `Error: ${e instanceof Error ? e.message : String(e)}`;
+
+type JT = { k: 'int' | 'float' | 'str' | 'bool' | 'any' } | { k: 'arr'; of: JT } | { k: 'obj'; f: Map<string, JT> };
+const mergeT = (a: JT, b: JT): JT => {
+  if (a.k === 'obj' && b.k === 'obj') { const f = new Map(a.f); for (const [k, v] of b.f) f.set(k, f.has(k) ? mergeT(f.get(k)!, v) : v); return { k: 'obj', f }; }
+  if (a.k === 'arr' && b.k === 'arr') return { k: 'arr', of: mergeT(a.of, b.of) };
+  if (a.k === b.k && a.k !== 'obj' && a.k !== 'arr') return a;
+  if ((a.k === 'int' && b.k === 'float') || (a.k === 'float' && b.k === 'int')) return { k: 'float' };
+  return { k: 'any' };
+};
+const inferT = (v: unknown): JT => {
+  if (typeof v === 'number') return { k: Number.isInteger(v) ? 'int' : 'float' };
+  if (typeof v === 'string') return { k: 'str' };
+  if (typeof v === 'boolean') return { k: 'bool' };
+  if (Array.isArray(v)) return { k: 'arr', of: v.length ? v.map(inferT).reduce(mergeT) : { k: 'any' } };
+  if (v && typeof v === 'object') return { k: 'obj', f: new Map(Object.entries(v).map(([k, x]) => [k, inferT(x)])) };
+  return { k: 'any' };
+};
+const pascal = (s: string) => {
+  const p = s.split(/[^A-Za-z0-9]+/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join('') || 'Field';
+  return /^\d/.test(p) ? `N${p}` : p;
+};
+const ident = (s: string) => { const r = s.replace(/\W+/g, '_') || 'field'; return /^\d/.test(r) ? `_${r}` : r; };
+
+export type TypeLang = 'go' | 'java' | 'python' | 'csharp';
+const PRIM: Record<TypeLang, Record<string, string>> = {
+  go: { int: 'int', float: 'float64', str: 'string', bool: 'bool', any: 'interface{}' },
+  java: { int: 'int', float: 'double', str: 'String', bool: 'boolean', any: 'Object' },
+  python: { int: 'int', float: 'float', str: 'str', bool: 'bool', any: 'Any' },
+  csharp: { int: 'int', float: 'double', str: 'string', bool: 'bool', any: 'object' },
+};
+const BOXED: Record<string, string> = { int: 'Integer', double: 'Double', boolean: 'Boolean' };
+
+/** Go structs, Java classes, Python dataclasses or C# classes for a JSON sample. Bad JSON gives an "Error:" string. */
+export function jsonToTypes(json: string, lang: TypeLang, root = 'Root'): string {
+  let t: JT;
+  try { t = inferT(JSON.parse(json)); } catch (e) { return errText(e); }
+  while (t.k === 'arr') t = t.of; // a top-level array: describe its items
+  if (t.k !== 'obj') return 'Error: The top level must be an object, or an array of objects.';
+  const out: string[] = [], used = new Map<string, number>();
+  const take = (k: string) => { const n = pascal(k), c = used.get(n) ?? 0; used.set(n, c + 1); return c ? n + (c + 1) : n; };
+  const typeOf = (x: JT, key: string): string => {
+    if (x.k === 'obj') { const n = take(key); build(n, x); return n; }
+    if (x.k !== 'arr') return PRIM[lang][x.k];
+    const inner = typeOf(x.of, key);
+    return lang === 'go' ? `[]${inner}` : lang === 'python' ? `list[${inner}]` : `List<${lang === 'java' ? BOXED[inner] ?? inner : inner}>`;
+  };
+  const build = (name: string, o: Extract<JT, { k: 'obj' }>) => {
+    const f = [...o.f].map(([k, v]) => [k, typeOf(v, k)] as const);
+    out.push(lang === 'go' ? `type ${name} struct {\n${f.map(([k, ty]) => `\t${pascal(k)} ${ty} \`json:"${k}"\``).join('\n')}\n}`
+      : lang === 'java' ? `class ${name} {\n${f.map(([k, ty]) => `    public ${ty} ${ident(k)};`).join('\n')}\n}`
+      : lang === 'python' ? `@dataclass\nclass ${name}:\n${f.map(([k, ty]) => `    ${ident(k)}: ${ty}`).join('\n') || '    pass'}`
+      : `public class ${name}\n{\n${f.map(([k, ty]) => `    public ${ty} ${pascal(k)} { get; set; }`).join('\n')}\n}`);
+  };
+  build(take(root), t);
+  const body = out.join('\n\n'), head: string[] = [];
+  if (lang === 'java' && body.includes('List<')) head.push('import java.util.List;');
+  if (lang === 'csharp' && body.includes('List<')) head.push('using System.Collections.Generic;');
+  if (lang === 'python') { head.push('from dataclasses import dataclass'); if (/\bAny\b/.test(body)) head.push('from typing import Any'); }
+  return (head.length ? `${head.join('\n')}\n\n` : '') + body;
+}
+
+const DOCKER_VALUE_FLAGS = new Set(['name', 'p', 'publish', 'e', 'env', 'v', 'volume', 'restart', 'network', 'net', 'w', 'workdir', 'u', 'user', 'h', 'hostname', 'env-file', 'entrypoint', 'm', 'memory', 'cpus', 'l', 'label', 'cap-add', 'cap-drop', 'add-host', 'dns', 'platform', 'pull', 'log-driver', 'stop-signal', 'shm-size', 'device', 'tmpfs', 'expose', 'health-cmd', 'health-interval', 'health-retries', 'health-timeout', 'ulimit', 'sysctl', 'group-add', 'mount', 'link', 'ip', 'mac-address', 'runtime', 'gpus', 'cgroup-parent', 'security-opt', 'stop-timeout', 'pid', 'ipc', 'init-path', 'log-opt', 'user-ns', 'cpu-shares', 'memory-swap']);
+const yq = (s: string) => (/^[\w./:@%+=,-]+$/.test(s) ? s : JSON.stringify(s));
+
+/** Turns one `docker run …` command into a docker-compose.yml service. Options with no compose field are listed as comments. */
+export function dockerRunToCompose(cmd: string): string {
+  try {
+    const w = shellWords(cmd.trim());
+    if (w[0] === 'sudo') w.shift();
+    if (w[0] !== 'docker') throw new Error('Start with "docker run".');
+    w.shift();
+    if ((w[0] as string) === 'container') w.shift();
+    if (w.shift() !== 'run') throw new Error('Start with "docker run".');
+    const o: Record<string, string[]> = {}, skipped: string[] = [], flag = (k: string, v: string) => (o[k] ??= []).push(v);
+    let image = '', rest: string[] = [];
+    for (let i = 0; i < w.length; i++) {
+      const a = w[i];
+      if (!a.startsWith('-') || a === '-') { image = a; rest = w.slice(i + 1); break; }
+      let name = a.replace(/^--?/, ''), val: string | undefined;
+      const eq = name.indexOf('=');
+      if (a.startsWith('--') && eq > 0) { val = name.slice(eq + 1); name = name.slice(0, eq); }
+      if (!a.startsWith('--') && name.length > 1) { // -dit, or -p8080:80
+        if (/^[dit]+$/.test(name)) { for (const c of name) flag(c, ''); continue; }
+        val = name.slice(1); name = name[0];
+      }
+      if (DOCKER_VALUE_FLAGS.has(name)) { val ??= w[++i]; if (val === undefined) throw new Error(`--${name} needs a value.`); flag(name, val); }
+      else flag(name, '');
+    }
+    if (!image) throw new Error('No image found. Put the image name after the options.');
+    const get = (...k: string[]) => k.flatMap((x) => o[x] ?? []);
+    const svc = (get('name')[0] ?? image.split('/').pop()!.split(/[:@]/)[0]) || 'app';
+    const L = [`services:`, `  ${yq(svc)}:`, `    image: ${yq(image)}`];
+    const list = (key: string, items: string[], q = (s: string) => yq(s)) => { if (items.length) L.push(`    ${key}:`, ...items.map((s) => `      - ${q(s)}`)); };
+    const one = (key: string, v?: string) => { if (v) L.push(`    ${key}: ${yq(v)}`); };
+    one('container_name', get('name')[0]);
+    list('ports', get('p', 'publish'), (s) => JSON.stringify(s));
+    const env = get('e', 'env');
+    if (env.length) L.push('    environment:', ...env.map((e) => { const j = e.indexOf('='); return j < 0 ? `      ${yq(e)}:` : `      ${yq(e.slice(0, j))}: ${JSON.stringify(e.slice(j + 1))}`; }));
+    list('env_file', get('env-file'));
+    const vols = get('v', 'volume');
+    list('volumes', vols);
+    list('networks', get('network', 'net'));
+    one('restart', get('restart')[0]);
+    one('working_dir', get('w', 'workdir')[0]);
+    one('user', get('u', 'user')[0]);
+    one('hostname', get('h', 'hostname')[0]);
+    one('mem_limit', get('m', 'memory')[0]);
+    one('cpus', get('cpus')[0]);
+    one('entrypoint', get('entrypoint')[0]);
+    list('cap_add', get('cap-add')); list('cap_drop', get('cap-drop')); list('extra_hosts', get('add-host')); list('dns', get('dns')); list('devices', get('device'));
+    list('expose', get('expose'), (s) => JSON.stringify(s));
+    const labels = get('l', 'label');
+    if (labels.length) L.push('    labels:', ...labels.map((s) => `      - ${JSON.stringify(s)}`));
+    if (o.privileged) L.push('    privileged: true');
+    if (o.t || o.tty) L.push('    tty: true');
+    if (o.i || o.interactive) L.push('    stdin_open: true');
+    if (rest.length) L.push(`    command: ${JSON.stringify(rest)}`);
+    for (const k of Object.keys(o)) if (!['d', 'i', 't', 'rm', 'detach', 'name', 'p', 'publish', 'e', 'env', 'env-file', 'v', 'volume', 'network', 'net', 'restart', 'w', 'workdir', 'u', 'user', 'h', 'hostname', 'm', 'memory', 'cpus', 'entrypoint', 'cap-add', 'cap-drop', 'add-host', 'dns', 'device', 'expose', 'l', 'label', 'privileged', 'interactive', 'tty'].includes(k)) skipped.push(`--${k}`);
+    const named = [...new Set(vols.map((v) => v.split(':')[0]).filter((s) => s && !/^[./~$]/.test(s) && !s.startsWith('/')))];
+    if (named.length) L.push('volumes:', ...named.map((n) => `  ${yq(n)}:`));
+    return (skipped.length ? `# Not converted (no simple compose field): ${skipped.join(' ')}\n` : '') + L.join('\n');
+  } catch (e) { return errText(e); }
+}
+
 export const TOOLS: Record<string, Micro> = {
   'curl-converter': {
     modes: LANGS.filter((l) => l !== 'cURL'), outLabel: 'Code',
@@ -600,4 +734,38 @@ export const TOOLS: Record<string, Micro> = {
     const parts = name.trim().split(/\s+/), last = parts.length > 1 ? parts.pop()! : '';
     return ['BEGIN:VCARD', 'VERSION:3.0', `N:${vEsc(last)};${vEsc(parts.join(' '))};;;`, `FN:${vEsc(name.trim())}`, org && `ORG:${vEsc(org)}`, title && `TITLE:${vEsc(title)}`, phone && `TEL;TYPE=CELL:${phone}`, email && `EMAIL:${email}`, url && `URL:${url}`, addr && `ADR;TYPE=WORK:;;${vEsc(addr)};;;;`, 'END:VCARD'].filter(Boolean).join('\n');
   }, [['Full name', 'Ada Lovelace'], ['Organization', 'Analytical Engines Ltd'], ['Title', 'Engineer'], ['Phone', '+44 20 7946 0958'], ['Email', 'ada@example.com'], ['Website', 'https://example.com'], ['Address', '']]),
+  'ulid-generator': generator({
+    args: [['Count', '5', 'number']], outLabel: 'ULIDs',
+    run: (_, o) => Array.from({ length: Math.min(100, Math.max(1, Math.round(+o.args[0]) || 1)) }, () => ulid()).join('\n'),
+  }),
+  'toml-converter': {
+    modes: ['TOML → JSON', 'JSON → TOML'], twoWay: true, slow: true,
+    sample: '# a project file\ntitle = "Example"\nports = [8000, 8001]\n\n[owner]\nname = "Ada"\n',
+    placeholder: 'Paste TOML (or JSON, in the second mode)',
+    run: async (s, o) => {
+      try {
+        const toml = await import('smol-toml');
+        return o.mode === 'TOML → JSON' ? JSON.stringify(toml.parse(s), (_, v) => (typeof v === 'bigint' ? (Number.isSafeInteger(Number(v)) ? Number(v) : String(v)) : v), 2) : toml.stringify(JSON.parse(s));
+      } catch (e) { return errText(e); }
+    },
+  },
+  'json-to-go': { sample: '{"id":1,"name":"Ada","price":1.5,"tags":["a","b"],"owner":{"email":"ada@example.com"}}', outLabel: 'Go', args: [['Root name', 'Root']], run: (s, o) => jsonToTypes(s, 'go', o.args[0].trim() || 'Root') },
+  'json-to-java': { sample: '{"id":1,"name":"Ada","price":1.5,"tags":["a","b"],"owner":{"email":"ada@example.com"}}', outLabel: 'Java', args: [['Root name', 'Root']], run: (s, o) => jsonToTypes(s, 'java', o.args[0].trim() || 'Root') },
+  'json-to-python': { sample: '{"id":1,"name":"Ada","price":1.5,"tags":["a","b"],"owner":{"email":"ada@example.com"}}', outLabel: 'Python', args: [['Root name', 'Root']], run: (s, o) => jsonToTypes(s, 'python', o.args[0].trim() || 'Root') },
+  'json-to-csharp': { sample: '{"id":1,"name":"Ada","price":1.5,"tags":["a","b"],"owner":{"email":"ada@example.com"}}', outLabel: 'C#', args: [['Root name', 'Root']], run: (s, o) => jsonToTypes(s, 'csharp', o.args[0].trim() || 'Root') },
+  'docker-run-to-compose': {
+    sample: 'docker run -d --name web -p 8080:80 -e MODE=prod -v data:/data --restart unless-stopped nginx:1.27', outLabel: 'docker-compose.yml',
+    placeholder: 'Paste a docker run command', download: ['docker-compose.yml', 'text/yaml'], run: (s) => dockerRunToCompose(s),
+  },
+  'markdown-table-generator': {
+    args: [['Align', 'Left', 'select:Left|Center|Right']], sample: 'Name,Role,Years\nAda,Engineer,12\nGrace,Admiral,40', placeholder: 'Paste CSV or tab-separated rows; the first row is the header', outLabel: 'Markdown',
+    run: (s, o) => {
+      const rows = parseCsv(s.trim()).filter((r) => r.some((c) => c.trim()));
+      if (!rows.length) return '';
+      const n = Math.max(...rows.map((r) => r.length)), cell = (c = '') => c.trim().replace(/\|/g, '\\|').replace(/\n/g, '<br>');
+      const line = (r: string[]) => `| ${Array.from({ length: n }, (_, i) => cell(r[i])).join(' | ')} |`;
+      const rule = { Left: '---', Center: ':---:', Right: '---:' }[o.args[0]] ?? '---';
+      return [line(rows[0]), `| ${Array(n).fill(rule).join(' | ')} |`, ...rows.slice(1).map(line)].join('\n');
+    },
+  },
 };

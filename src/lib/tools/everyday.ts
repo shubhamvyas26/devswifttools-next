@@ -892,6 +892,16 @@ const bodyFat = calc([['Sex', 'Male', 'select:Male|Female'], ['Height (cm)', '18
   return [['Body fat', `${fmt(bf, 1)}%`]];
 });
 
+/** IBAN check: the shape, then the mod-97 checksum (ISO 13616). It does not check country-specific lengths or that the account exists. */
+export function ibanValid(s: string): boolean {
+  const t = s.replace(/\s+/g, '').toUpperCase();
+  if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(t)) return false;
+  const n = (t.slice(4) + t.slice(0, 4)).replace(/[A-Z]/g, (c) => String(c.charCodeAt(0) - 55));
+  let r = 0;
+  for (const d of n) r = (r * 10 + +d) % 97;
+  return r === 1;
+}
+
 export const TOOLS: Record<string, Micro | FileTool> = {
   'pregnancy-due-date': pregnancy, 'ovulation-calculator': ovulationTool, 'water-intake-calculator': water, 'body-fat-calculator': bodyFat,
   'team-generator': { ...pick, args: [['How many teams', '2', 'number'], ['Mode', 'Make teams', 'select:Pick|Shuffle all|Make teams']] }, 'math-evaluator': scientific,
@@ -909,4 +919,13 @@ export const TOOLS: Record<string, Micro | FileTool> = {
   'barcode-generator': barcode, 'ean-barcode': ean, 'upc-barcode': upc, 'countdown-timer': countdown,
   'invoice-generator': docTool('invoice'), 'receipt-generator': docTool('receipt'), 'quote-generator': docTool('quote'), 'bill-generator': docTool('bill'), 'proforma-invoice': docTool('proforma'),
   'credit-note': docTool('credit'), 'purchase-order': docTool('po'), 'expense-report': docTool('expenses'), 'packing-slip': docTool('slip'), 'invoice-hours': docTool('hours'),
+  'iban-validator': {
+    sample: 'GB82 WEST 1234 5698 7654 32\nDE89 3704 0044 0532 0130 00\nGB82 WEST 1234 5698 7654 33', placeholder: 'One IBAN per line', outLabel: 'Result',
+    run: (s) => lines(s).map((l) => {
+      const t = l.trim();
+      if (!t) return '';
+      const c = t.replace(/\s+/g, '').toUpperCase();
+      return `${c.replace(/(.{4})/g, '$1 ').trim()}  ${ibanValid(c) ? `✓ valid (${c.slice(0, 2)})` : '✗ not a valid IBAN'}`;
+    }).join('\n'),
+  },
 };

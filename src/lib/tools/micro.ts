@@ -414,6 +414,43 @@ const statsTool: Micro = { run: stats, sample: '12, 15, 15, 18, 21, 22, 22, 22, 
 const analyzer: Micro = { run: analyze, sample: 'Write the plan first.\n\nThen build the smallest thing that works, and measure it. Most tools are simpler than they look.', outLabel: 'Counts' };
 export const multiline = (s: string) => s.replace(/\n(?=\S)/g, '\n\n');
 
+// ---------- gzip, Punycode, zalgo ----------
+const errMsg = (e: unknown) => `Error: ${e instanceof Error ? e.message : String(e)}`;
+const pump = async (bytes: Uint8Array, t: CompressionStream | DecompressionStream) =>
+  new Uint8Array(await new Response(new Blob([bytes as BlobPart]).stream().pipeThrough(t as unknown as ReadableWritablePair)).arrayBuffer());
+
+/** RFC 3492 decoder for the part of an xn-- label after the prefix. */
+function punyDecode(input: string): string {
+  const base = 36, tMin = 1, tMax = 26;
+  const adapt = (d: number, n: number, first: boolean) => {
+    d = first ? Math.floor(d / 700) : d >> 1; d += Math.floor(d / n);
+    let k = 0; for (; d > ((base - tMin) * tMax >> 1); k += base) d = Math.floor(d / (base - tMin));
+    return k + Math.floor((base - tMin + 1) * d / (d + 38));
+  };
+  let n = 128, i = 0, bias = 72;
+  const b = input.lastIndexOf('-'), out: number[] = [];
+  for (let j = 0; j < Math.max(b, 0); j++) { if (input.charCodeAt(j) > 127) throw new Error('Bad Punycode label.'); out.push(input.charCodeAt(j)); }
+  for (let x = b > 0 ? b + 1 : 0; x < input.length;) {
+    const old = i; let w = 1;
+    for (let k = base; ; k += base) {
+      if (x >= input.length) throw new Error('Bad Punycode label.');
+      const c = input.charCodeAt(x++);
+      const d = c >= 48 && c <= 57 ? c - 22 : c >= 65 && c <= 90 ? c - 65 : c >= 97 && c <= 122 ? c - 97 : base;
+      if (d >= base) throw new Error('Bad Punycode label.');
+      i += d * w;
+      const t = k <= bias ? tMin : k >= bias + tMax ? tMax : k - bias;
+      if (d < t) break;
+      w *= base - t;
+    }
+    const len = out.length + 1;
+    bias = adapt(i - old, len, old === 0); n += Math.floor(i / len); i %= len;
+    if (n > 0x10ffff) throw new Error('Bad Punycode label.');
+    out.splice(i++, 0, n);
+  }
+  return String.fromCodePoint(...out);
+}
+const toUnicodeHost = (h: string) => h.split('.').map((l) => (/^xn--/i.test(l) ? punyDecode(l.slice(4)) : l)).join('.');
+
 export const MICRO: Record<string, Micro> = {
   // ---- encoding ----
   'html-entities': {
@@ -999,4 +1036,29 @@ export const MICRO: Record<string, Micro> = {
   uppercase: caseOf('UPPER CASE', 'hello world\nquiet text'),
   'title-case': caseOf('Title Case', 'the quick brown fox\nparseHTTPResponse'),
   'sentence-case': caseOf('Sentence case', 'THE QUICK BROWN FOX\nhello world'),
+  'gzip-compressor': {
+    modes: ['Compress', 'Decompress'], twoWay: true, slow: true, sample: 'Hello, gzip! '.repeat(8).trim(), outLabel: 'Result', placeholder: 'Text to compress, or Base64 of a gzip file to decompress',
+    run: async (s, o) => {
+      try {
+        if (o.mode === 'Compress') return b64(await pump(enc.encode(s), new CompressionStream('gzip')));
+        const bin = atob(s.replace(/\s+/g, ''));
+        return fromBytes(Array.from(await pump(Uint8Array.from(bin, (c) => c.charCodeAt(0)), new DecompressionStream('gzip'))));
+      } catch (e) { return o.mode === 'Compress' ? errMsg(e) : 'Error: That is not valid Base64 gzip data.'; }
+    },
+  },
+  'punycode-converter': {
+    modes: ['To Punycode', 'To Unicode'], twoWay: true, sample: 'münchen.de\nbücher.example\n日本語.jp', placeholder: 'Domain names, one per line',
+    run: (s, o) => {
+      try {
+        return lines(s).map((l) => { const t = l.trim(); return !t ? '' : o.mode === 'To Punycode' ? new URL(`http://${t}`).hostname : toUnicodeHost(t.toLowerCase()); }).join('\n');
+      } catch (e) { return `Error: ${e instanceof TypeError ? 'That is not a valid domain name.' : (e as Error).message}`; }
+    },
+  },
+  'zalgo-text': {
+    random: true, modes: ['Mini', 'Normal', 'Maxi'], sample: 'hi', placeholder: 'Text to corrupt', outLabel: 'Zalgo',
+    run: (s, o) => {
+      const per = { Mini: 2, Normal: 6, Maxi: 14 }[o.mode] ?? 6;
+      return Array.from(s, (c) => (/\s/.test(c) ? c : c + Array.from({ length: 1 + randInt(per) }, () => String.fromCharCode(0x300 + randInt(0x70))).join(''))).join('');
+    },
+  },
 };
