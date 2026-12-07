@@ -1,0 +1,5 @@
+flowchart LR
+    subgraph RING[Hash ring, clockwise]
+    A((Server A)) --> K1[k1] --> D((New server D)) --> K2[k2] --> B((Server B)) --> K3[k3] --> C((Server C)) --> A
+    end
+    D -.->|takes k1 from B| B

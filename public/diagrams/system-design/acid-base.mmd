@@ -1,0 +1,16 @@
+sequenceDiagram
+    participant U as User
+    participant P as ACID primary
+    participant A as BASE replica A
+    participant B as BASE replica B
+    U->>P: write x = 2
+    P-->>U: committed
+    U->>P: read x
+    P-->>U: 2
+    U->>A: write y = 2
+    A-->>U: ok
+    U->>B: read y
+    B-->>U: 1 (not replicated yet)
+    A->>B: replicate y = 2
+    U->>B: read y
+    B-->>U: 2

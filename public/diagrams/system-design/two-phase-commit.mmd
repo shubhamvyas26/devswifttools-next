@@ -1,0 +1,14 @@
+sequenceDiagram
+    participant C as Coordinator
+    participant A as Orders DB
+    participant B as Inventory DB
+    C->>A: prepare
+    C->>B: prepare
+    A-->>C: yes (changes durable, rows locked)
+    B-->>C: yes (changes durable, rows locked)
+    Note over C: log the decision: commit
+    C->>A: commit
+    C->>B: commit
+    A-->>C: done
+    B-->>C: done
+    Note over C,B: Any "no" vote means every participant rolls back

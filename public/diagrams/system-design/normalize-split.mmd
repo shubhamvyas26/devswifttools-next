@@ -1,0 +1,4 @@
+flowchart LR
+    W["employees (wide): id, name, team, team_lead"] ==>|split| E["employees: id, name, team_id"]
+    W ==>|split| T["teams: id, name, lead"]
+    E -->|team_id references| T

@@ -22,7 +22,18 @@
 - id: data
   title: Data
   lessons:
+    - sql-and-nosql-databases
     - choosing-a-database
+    - database-replication
+    - indexes
+    - normalization-and-denormalization
+    - transactions
+    - acid-and-base
+    - cap-and-pacelc
+    - distributed-transactions
+    - sharding
+    - consistent-hashing
+    - database-federation
 - id: architecture-and-communication
   title: Architecture and communication
   lessons:
