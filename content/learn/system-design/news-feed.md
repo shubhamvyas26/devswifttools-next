@@ -86,15 +86,7 @@ A reader's feed is then "my precomputed list" merged with "recent posts from the
 
 ## High-level design
 
-```text
-                  ┌──▶ post service ──▶ posts DB
-client ──▶ LB ────┤         │
-                  │         └──publish "post created"──▶ queue ──▶ fan-out workers
-                  │                                                  │ for each non-celebrity author's follower:
-                  │                                                  └──▶ feed cache: LPUSH + trim to 500
-                  └──▶ feed service ──▶ feed cache (ids) ──▶ post cache (bodies) ──▶ posts DB on miss
-                             └── + recent posts of followed celebrities
-```
+![Flowchart: the post service stores a post and publishes an event; fan-out workers push the post id into each follower's feed cache; the feed service reads ids from the feed cache, hydrates them from the post cache and merges in recent celebrity posts](/diagrams/system-design/news-feed.svg)
 
 **Posting:** store the post, return, and publish an event. Fan-out workers read the author's follower list in pages and append the post id to each follower's feed list, trimming it to ~500 entries. This runs [asynchronously](/learn/system-design/async-processing), which is why a post takes a few seconds to appear everywhere.
 

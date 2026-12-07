@@ -306,14 +306,7 @@ While building, each query walks down the trie one character at a time, and at *
 
 ## High-level design
 
-```text
-search logs ──▶ stream/batch aggregation (counts per query, last 24 h, filtered)
-                          │ every hour
-                          ▼
-                   trie builder ──▶ serialized trie snapshot ──▶ object storage
-                                                                    │ servers download & swap
-client ──(debounced keystrokes)──▶ CDN/edge cache ──▶ suggestion servers (trie in memory) ──▶ top 5
-```
+![Flowchart: search logs are aggregated into query counts, an hourly trie builder writes a snapshot to object storage, suggestion servers download and swap it into memory, and debounced keystrokes reach them through a CDN edge cache to get the top five suggestions](/diagrams/system-design/search-autocomplete.svg)
 
 **Offline:** search logs flow into an aggregation job that counts queries over a sliding window (the last day, with recent hours weighted higher so trends rise quickly). Filters remove blocked terms, personal data (queries that look like phone numbers or emails), and rare queries (fewer than, say, 10 distinct users, which also protects privacy). The builder produces a new trie snapshot every hour.
 

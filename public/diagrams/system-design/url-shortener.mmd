@@ -1,0 +1,8 @@
+flowchart LR
+    C[Client] --> E[CDN and load balancer]
+    E --> A[App servers]
+    A -->|lookup code| R[(Redis cache)]
+    R -.->|miss| DB[(Links DB, sharded by code)]
+    A -->|lease a block of ids| ID[ID coordinator]
+    A -->|click event| Q[[Queue]]
+    Q --> CC[Click counter]

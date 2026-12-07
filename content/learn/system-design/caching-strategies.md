@@ -29,6 +29,8 @@ The closer to the user, the faster and the harder to invalidate. A CDN copy save
 
 ## How data gets in, and how writes are handled
 
+![Sequence diagram of cache-aside: the app asks the cache for product 42, misses, reads the database, and stores the row in the cache with a five-minute TTL; on update it writes the database first and then deletes the cache key](/diagrams/system-design/cache-aside.svg)
+
 | Pattern | Reads | Writes | Trade-off |
 |---|---|---|---|
 | **Cache-aside** (lazy loading) | app checks cache; on a miss reads DB and fills the cache | app writes DB, then **deletes** the cache key | simple, most common; first read after a change is a miss |

@@ -1,0 +1,8 @@
+flowchart TD
+    Q{Do you need transactions across rows, joins or strict constraints?} -->|yes| SQL[Relational: PostgreSQL, MySQL]
+    Q -->|no| K{How is it read?}
+    K -->|by one key, very fast| KV[Key-value: Redis, DynamoDB]
+    K -->|whole documents with nested fields| DOC[Document: MongoDB]
+    K -->|huge write volume, by partition and time| WC[Wide-column: Cassandra]
+    K -->|relationships many hops deep| G[Graph: Neo4j]
+    K -->|full-text search| S[Search index: Elasticsearch]

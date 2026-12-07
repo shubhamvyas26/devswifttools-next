@@ -71,21 +71,7 @@ devices            user_id, push_token, platform, last_seen
 
 ## High-level design
 
-```text
-services ──▶ Notification API ──▶ notifications DB
-                  │
-                  ▼
-           validate, apply preferences, render template
-                  │
-     ┌────────────┼──────────────┬──────────────┐
-     ▼            ▼              ▼              ▼
- push queue   SMS queue    email queue     in-app store
- (high/normal/bulk lanes per queue)
-     │            │              │
- push workers  SMS workers   email workers ──▶ providers (APNs, FCM, SMS gateway, email)
-     │            │              │
-     └──── delivery status ◀── provider callbacks (webhooks)
-```
+![Flowchart: services call the notification API, which stores the notification and routes it through preferences and templates into separate push, SMS and email queues plus an in-app store; channel workers call APNs, FCM, the SMS gateway and the email provider, whose delivery webhooks update the database](/diagrams/system-design/notification-system.svg)
 
 1. The API stores the notification (rejecting a repeated idempotency key) and returns `202`.
 2. A **router** loads preferences, drops opted-out channels, delays non-urgent messages that fall in quiet hours, renders the template per channel and language, and puts one message per channel on that channel's queue.

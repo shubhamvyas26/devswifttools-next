@@ -1,0 +1,9 @@
+flowchart LR
+    U[User] -->|sign up| API[API]
+    API --> DB[(Users DB)]
+    API -->|201 in 80 ms| U
+    API -->|user.created| Q[[Queue]]
+    Q --> W1[Welcome email worker]
+    Q --> W2[Analytics worker]
+    Q --> W3[CRM sync worker]
+    W1 -.->|fails 5 times| DLQ[[Dead-letter queue]]

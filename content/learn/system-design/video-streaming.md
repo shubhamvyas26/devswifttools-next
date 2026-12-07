@@ -84,14 +84,7 @@ The player downloads the **manifest**, then fetches segments one at a time over 
 
 ## High-level design
 
-```text
-creator ──▶ API ──▶ signed URLs ──▶ object storage (raw) ──▶ transcoding pipeline ──▶ object storage (segments)
-                │                                                                        │
-                └──▶ metadata DB (videos, status, owner)                                 ▼
-viewer ──▶ API (metadata, manifest URL) ─────────────────────────────▶ CDN edge ◀── origin shield
-viewer ──▶ CDN: manifest + segments (≈ all the bytes)
-viewer ──▶ view events ──▶ queue ──▶ counters
-```
+![Flowchart: creators upload raw video to object storage through signed URLs; a transcoding pipeline writes segments that flow through an origin shield to CDN edges; viewers get metadata from the API and fetch manifests and segments from the CDN, while view events go through a queue to counters](/diagrams/system-design/video-streaming.svg)
 
 ## Deep dives
 

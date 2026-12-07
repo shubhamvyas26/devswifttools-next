@@ -1,0 +1,6 @@
+flowchart LR
+    C[Client] -->|metadata and commit| API[API]
+    API --> MS[Metadata service] --> MDB[(Metadata DB, sharded by user)]
+    MS --> CL[(Change log)]
+    CL --> NS[Notification service] -->|long-poll or WebSocket| D[Other devices]
+    C -->|chunk bytes via signed URLs| OS[(Object storage, replicated across zones)]

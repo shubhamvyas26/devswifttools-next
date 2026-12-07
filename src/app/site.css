@@ -944,13 +944,17 @@ dialog.pal[open]{animation:dst-pop .22s var(--ease)}
   .learn-shelf-h h2{font-size:20px;font-weight:800;letter-spacing:-.02em}
   .learn-shelf-h h2 a:hover{color:var(--acc)}
   .learn-shelf-h small{font:500 12.5px var(--mono);color:var(--dim)}
-  .learn-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(200px,240px);gap:12px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x proximity}
-  .learn-card{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:104px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--raise);scroll-snap-align:start;transition:border-color .15s}
-  .learn-card:hover{border-color:var(--line-hover)}
-  .learn-card:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-  .learn-card b{font-size:14.5px;line-height:1.35;color:var(--ink)}
-  .learn-card small{font:500 12px var(--mono);color:var(--dim);text-transform:capitalize}
-  .learn-card.ours{border-color:var(--acc-edge);background:var(--acc-wash)}
+  .learn-subjects{list-style:none;margin:32px 0 0;padding:0}
+  .learn-subjects>li{border-bottom:1px solid var(--line);padding:16px 0}
+  .learn-subject{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px}
+  .learn-subject b{font-size:18px;font-weight:800;letter-spacing:-.01em;color:var(--ink)}
+  .learn-subject:hover b{color:var(--acc)}
+  .learn-subject small{font:500 12.5px var(--mono);color:var(--dim)}
+  .learn-subject span{grid-column:1 / -1;font-size:14.5px;color:var(--mute)}
+  .learn-links{list-style:disc;margin:10px 0 0;padding-left:20px}
+  .learn-links li{padding:3px 0}
+  .learn-links a{color:var(--acc);text-decoration:underline;text-underline-offset:3px}
+  .learn-links small{margin-left:8px;font:500 12px var(--mono);color:var(--dim);text-transform:capitalize}
   .learn-module{margin:0 0 18px;padding:16px 18px;border:1px solid var(--line);border-radius:12px}
   .learn-module h3{font-size:15px;font-weight:800;margin:0 0 8px}
   .learn-module ol{margin:0;padding-left:22px;color:var(--mute);line-height:1.9}

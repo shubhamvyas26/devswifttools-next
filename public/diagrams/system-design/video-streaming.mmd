@@ -1,0 +1,8 @@
+flowchart LR
+    CR[Creator] -->|signed upload URL| RAW[(Object storage: raw)]
+    CR --> API[API] --> MDB[(Metadata DB)]
+    RAW --> TP[Transcoding pipeline] --> SEG[(Object storage: segments)]
+    SEG --> SH[Origin shield] --> CDN[CDN edge]
+    V[Viewer] -->|metadata, manifest URL| API
+    V -->|manifest and segments| CDN
+    V -->|view events| Q[[Queue]] --> CNT[Counters]

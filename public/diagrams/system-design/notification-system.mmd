@@ -1,0 +1,12 @@
+flowchart TD
+    S[Internal services] --> API[Notification API]
+    API --> NDB[(Notifications DB)]
+    API --> RT[Router: preferences, quiet hours, templates]
+    RT --> PQ[[Push queue]]
+    RT --> SQ[[SMS queue]]
+    RT --> EQ[[Email queue]]
+    RT --> IA[(In-app store)]
+    PQ --> PW[Push workers] --> P1[APNs and FCM]
+    SQ --> SW[SMS workers] --> P2[SMS gateway]
+    EQ --> EW[Email workers] --> P3[Email provider]
+    P1 & P2 & P3 -.->|delivery webhooks| NDB

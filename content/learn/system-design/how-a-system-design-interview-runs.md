@@ -28,6 +28,8 @@ A system design interview isn't a test of how many products you can name. It's a
 | 4. High-level design | The boxes and arrows for the main flows | 10 min |
 | 5. Deep dives | Two or three hard parts, chosen with the interviewer: scaling, failure, consistency | 15–20 min |
 
+![Flowchart of a 45-minute interview in five stages: requirements 5 minutes, estimates 5, API and data model 5, high-level design 10, deep dives and bottlenecks 20](/diagrams/system-design/interview-flow.svg)
+
 ### 1. Requirements
 
 Split them in two and write both down.

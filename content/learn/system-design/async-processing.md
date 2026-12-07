@@ -19,6 +19,8 @@ Only one of those steps, creating the account, had to finish before the user saw
 
 A **producer** puts a message ("user 42 signed up") on a **queue** and returns immediately. **Workers** (consumers) take messages off the queue and do the work in the background. The queue holds messages until they're processed, so a slow or failed consumer delays work instead of failing the request.
 
+![Flowchart: the sign-up API writes the user and answers in 80 ms, then publishes user.created to a queue; welcome email, analytics and CRM workers consume it independently, and a message that fails five times goes to a dead-letter queue](/diagrams/system-design/async-signup.svg)
+
 ```text
 client ──▶ API ──write──▶ database
             │

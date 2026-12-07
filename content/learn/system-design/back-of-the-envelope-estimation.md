@@ -60,6 +60,8 @@ Roughly, and very dependent on the work: a stateless app server handles **thousa
 
 ## The method
 
+![Flowchart: daily active users times actions per user gives actions per day; divide by 100,000 and multiply by 2 to 5 for peak requests per second; split reads and writes; writes times size times days kept times three replicas gives storage; requests per second times response size gives bandwidth](/diagrams/system-design/estimation.svg)
+
 1. **Start from users and actions.** Daily active users × actions per user per day = actions per day.
 2. **Convert to per second.** Divide by 10⁵. Multiply by 2 to 5 for the **peak**.
 3. **Split reads and writes.** Most products read far more than they write; the ratio decides whether caching matters.

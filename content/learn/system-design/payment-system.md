@@ -48,6 +48,8 @@ These rates are modest for a relational database. The design is driven by **corr
 
 ## Payment flow
 
+![State diagram: a payment starts Created, then becomes Rejected by fraud checks, Declined, or Authorized; an authorization is Captured or Voided; a captured payment is Settled or Refunded, and a settled one can still be Refunded](/diagrams/case-studies/payment-states.svg)
+
 ```text
 customer ──▶ checkout ──▶ payment service ──create payment (idempotency key)──▶ PSP
                                │                                                 │
@@ -348,6 +350,8 @@ In India, the PSP routes payments over these rails, which affect design:
 Payouts to sellers usually batch through the PSP's payout API over IMPS or NEFT, each payout with its own idempotency key and status tracking, because bank transfers can also time out and complete later.
 
 ## High-level design
+
+![Flowchart: merchant checkout posts payments with an idempotency key through the API gateway to the payment orchestrator, which checks idempotency records, scores fraud, calls the processor adapter, writes the double-entry ledger and publishes events via an outbox to Kafka for nightly reconciliation, with mismatches sent to a review queue](/diagrams/case-studies/payment-architecture.svg)
 
 ```text
 checkout ──▶ payment service ──▶ PSP (cards, UPI, net banking)

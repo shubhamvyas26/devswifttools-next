@@ -35,6 +35,8 @@ A common answer: REST (or GraphQL) at the edge for apps and partners, gRPC betwe
 
 The fix for the double charge: the client generates a unique **idempotency key** (a UUID) once per user action and sends it with every attempt:
 
+![Sequence diagram: the client posts a payment with idempotency key k1; the server records k1, charges and saves the response; the response is lost; the client retries with k1 and the server returns the saved response without charging again](/diagrams/system-design/idempotency-key.svg)
+
 ```text
 POST /payments
 Idempotency-Key: 6f1c2a9e-...

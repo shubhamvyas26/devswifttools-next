@@ -1,0 +1,12 @@
+sequenceDiagram
+    participant C as Client
+    participant S as Server
+    participant K as Idempotency store
+    C->>S: POST /payments, Idempotency-Key k1
+    S->>K: insert k1 (unique)
+    S->>S: charge, save response under k1
+    S--xC: response lost (timeout)
+    C->>S: retry, same key k1
+    S->>K: k1 exists
+    K-->>S: saved response
+    S-->>C: same 201, no second charge

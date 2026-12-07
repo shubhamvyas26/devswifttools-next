@@ -292,12 +292,7 @@ class Main {
 
 ## High-level design
 
-```text
-                     ┌──▶ app servers ──▶ cache (Redis) ──miss──▶ links DB (sharded by code)
-client ──▶ CDN/LB ───┤        │
-                     │        └──lease id blocks──▶ id coordinator
-                     └── analytics events ──▶ queue ──▶ click counter
-```
+![Flowchart: clients reach app servers through a CDN and load balancer; app servers look codes up in Redis and fall back to the sharded links database, lease id blocks from a coordinator, and send click events through a queue to a click counter](/diagrams/system-design/url-shortener.svg)
 
 **Create:** an app server takes the next id from its leased block, computes the code, and writes the row. With a custom alias, it inserts the alias as the code, and the primary key rejects duplicates with `409 Conflict`.
 

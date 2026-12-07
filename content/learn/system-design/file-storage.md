@@ -88,13 +88,7 @@ changes      user_id (or namespace_id), seq, file_id, version, kind   — the ch
 
 ## High-level design
 
-```text
-                 ┌──metadata──▶ metadata service ──▶ metadata DB (sharded by user/namespace)
-client ──▶ API ──┤                    │
-   │             └──notify──▶ change log ──▶ notification service ──▶ other devices (long-poll / WebSocket)
-   │
-   └──chunk bytes (signed URLs)──▶ object storage (S3-like, replicated across zones)
-```
+![Flowchart: the client sends metadata and commits to the API and metadata service, which writes the sharded metadata database and a change log that notifies the user's other devices; chunk bytes go straight to replicated object storage through signed URLs](/diagrams/system-design/file-storage.svg)
 
 **Uploading an edit:**
 

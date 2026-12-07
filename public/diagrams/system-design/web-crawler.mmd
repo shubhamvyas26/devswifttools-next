@@ -1,0 +1,9 @@
+flowchart LR
+    S[Seed URLs] --> F[URL frontier: per-host queues, priorities, delays]
+    F --> FE[Fetchers]
+    FE --> DNS[(DNS and robots.txt caches)]
+    FE --> RAW[(Raw page store)]
+    RAW --> P[Parser]
+    P --> DD[Content dedup by hash] --> IX[Indexer]
+    P -->|extracted links| N[Normalise, filter, seen-URL check]
+    N -->|new URLs| F

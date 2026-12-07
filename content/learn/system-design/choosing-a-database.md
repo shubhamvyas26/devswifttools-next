@@ -33,6 +33,8 @@ Many real systems use several: PostgreSQL for orders, Redis for sessions and cac
 
 ### 1. How will it be queried?
 
+![Decision flowchart: if you need multi-row transactions, joins or strict constraints, use a relational database; otherwise pick by access pattern: key-value for single-key lookups, document stores for nested documents, wide-column for huge partitioned write volume, graph for deep relationships, and a search index for full text](/diagrams/system-design/database-choice.svg)
+
 Write the main queries down first. "Get user by id" fits anything. "Orders for a customer, newest first" fits a relational index or a wide-column table keyed by customer. "Products matching 'red running shoe' under ₹3,000" needs a search index. "Revenue by region by month" needs joins and aggregates, which relational databases (or a separate analytics warehouse) do best.
 
 ### 2. How correct must it be?

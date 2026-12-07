@@ -1,0 +1,6 @@
+flowchart LR
+    U[Daily active users] -->|x actions per user| R[Actions per day]
+    R -->|divide by 100,000, x 2 to 5 for peak| QPS[Peak requests per second]
+    R -->|split by read:write ratio| RW[Reads and writes]
+    RW -->|writes x size x days kept x 3 replicas| S[Storage]
+    QPS -->|x response size| BW[Bandwidth]

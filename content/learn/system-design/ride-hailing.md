@@ -450,14 +450,7 @@ both   ← trip updates over WebSocket: driver location, status, ETA
 
 ## High-level design
 
-```text
-drivers ──location──▶ location service ──▶ in-memory geo index (Redis GEO or sharded by city/cell)
-                            └──▶ stream ──▶ location history store (trips, analytics)
-riders ──request──▶ ride service ──▶ matching service ──query nearby──▶ geo index
-                         │                 └──offer──▶ driver app
-                         └──▶ trips DB (ride state, driver assignment)  ◀── accept (conditional update)
-both ◀──live updates── WebSocket gateway
-```
+![Flowchart: driver apps send locations to the location service, which updates an in-memory geo index and a history stream; a rider's request goes to the ride service and matching service, which queries nearby drivers and offers the ride; the driver accepts with a conditional update in the trips database, and a WebSocket gateway pushes live updates to both apps](/diagrams/system-design/ride-hailing.svg)
 
 ## Deep dives
 

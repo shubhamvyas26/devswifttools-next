@@ -70,6 +70,8 @@ Messages are always read **by chat, in order**, so a wide-column store such as C
 
 ## High-level design
 
+![Flowchart: phones and web clients hold WebSocket connections through a layer 4 load balancer to gateways; gateways forward to the message service, which stores messages in Cassandra by conversation, looks up who is connected where in Redis, routes to gateways through Kafka and sends push notifications to offline users](/diagrams/case-studies/chat-architecture.svg)
+
 ```text
             WebSocket                                 ┌──▶ message store (Cassandra)
 client A ◀════════▶ chat server 7 ──▶ message service ┤
@@ -92,6 +94,8 @@ Sending a message from A to B:
 ### Ordering
 
 Every chat has its own sequence counter. Messages in a chat are numbered 1, 2, 3… by the message service, and every device displays them by `seq`, so everyone sees the same order even if messages arrived over different paths. A global order across all chats isn't needed and wouldn't scale. The counter can be an atomic increment in Redis per chat, or a conditional update on `chats.last_seq` in the database. Timestamps from phones aren't used for ordering; device clocks drift (see [time and clocks](/learn/distributed-systems/time-clocks-ordering)).
+
+![Sequence diagram: Asha's phone sends a message with a client ID; the message service assigns sequence 1042, stores it and acks; it asks Redis which gateway Ben is on and delivers through Gateway 2; Ben's laptop acknowledges up to 1042; if Ben is offline he gets a push and fetches everything after his last sequence on reconnect](/diagrams/case-studies/chat-delivery.svg)
 
 ### No loss, no duplicates
 

@@ -1,0 +1,7 @@
+flowchart LR
+    L[Search logs] --> AG[Aggregation: counts per query, last 24 h, filtered]
+    AG -->|every hour| TB[Trie builder]
+    TB --> SNAP[(Trie snapshot in object storage)]
+    SNAP -->|download and swap| SS[Suggestion servers, trie in memory]
+    C[Client, debounced keystrokes] --> CDN[CDN edge cache] --> SS
+    SS -->|top 5| C

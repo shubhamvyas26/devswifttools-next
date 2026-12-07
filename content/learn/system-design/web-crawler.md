@@ -48,16 +48,7 @@ Fetching 400 pages a second takes only a few dozen machines; the real constraint
 
 ## High-level design
 
-```text
-seeds ──▶ URL frontier ──▶ fetchers ──▶ DNS cache, robots.txt cache
-             ▲   (per-host queues,           │
-             │    priorities, delays)        ▼
-             │                         raw page store (object storage)
-             │                               │
-             │                          parser ──▶ content dedup (hash) ──▶ to indexer
-             │                               │
-             └── URL filter & dedup ◀── extracted links (normalised)
-```
+![Flowchart: seed URLs enter a frontier of per-host queues; fetchers use DNS and robots.txt caches and store raw pages; a parser deduplicates content for the indexer and sends normalised, unseen links back into the frontier](/diagrams/system-design/web-crawler.svg)
 
 1. **Fetchers** take the next URL that's allowed to be fetched now from the **frontier**.
 2. They resolve DNS (cached; DNS is a common bottleneck), check the host's cached `robots.txt`, download with a timeout and size limit, and store the raw page.
