@@ -28,7 +28,12 @@ export default function Shelves({ subjects, directories }: { subjects: Subject[]
   const narrowed = !!q || f.level !== 'all' || f.format !== 'all';
   const dirs = f.format === 'all' && f.level === 'all' ? directories.filter((d) => !q || `${d.title} ${d.coverage}`.toLowerCase().includes(q)) : [];
   const courses = subjects.filter((s) => s.status === 'lessons');
-  const lists = subjects.filter((s) => s.status !== 'lessons');
+  // Reading lists sit under their area (subjects.yaml `group`), in file order.
+  const groups = subjects.filter((s) => s.status !== 'lessons').reduce((m, s) => {
+    const g = s.group ?? 'More reading lists';
+    m.set(g, [...(m.get(g) ?? []), s]);
+    return m;
+  }, new Map<string, Subject[]>());
 
   const entry = (s: Subject, i: number) => {
     const lessons = s.modules.flatMap((m) => m.lessons);
@@ -37,11 +42,7 @@ export default function Shelves({ subjects, directories }: { subjects: Subject[]
       <li key={s.id} style={{ '--i': i } as React.CSSProperties}>
         <Link href={s.href}>{s.title}</Link>
         <p>{s.blurb}</p>
-        <span className="toc-count">
-          {lessons.length ? (done ? `${done} of ${lessons.length} read` : `${lessons.length} lessons`) : null}
-          {lessons.length && s.resources.length ? ' · ' : null}
-          {s.resources.length ? `${s.resources.length} resources` : null}
-        </span>
+        {s.status === 'lessons' && <span className="toc-count">{done ? `${done} of ${lessons.length} read` : `${lessons.length} lessons`}</span>}
       </li>
     );
   };
@@ -100,17 +101,17 @@ export default function Shelves({ subjects, directories }: { subjects: Subject[]
             </div>
             <ul className="toc-res toc-subjects">{courses.map(entry)}</ul>
           </section>
-          {lists.length > 0 && (
-            <section className="toc-row" aria-labelledby="lists-h" style={{ '--r': 1 } as React.CSSProperties}>
+          {[...groups].map(([g, list], gi) => (
+            <section key={g} className="toc-row" aria-label={g} style={{ '--r': gi + 1 } as React.CSSProperties}>
               <div className="toc-head">
-                <h2 id="lists-h">Reading lists</h2>
-                <p>The best free books, courses and docs on the subject, easiest first.</p>
+                <h2>{g}</h2>
+                <p>{gi === 0 ? 'Reading lists: the best free books, courses and docs, easiest first.' : 'Reading lists, easiest first.'}</p>
               </div>
-              <ul className="toc-res toc-subjects">{lists.map(entry)}</ul>
+              <ul className="toc-res toc-subjects">{list.map(entry)}</ul>
             </section>
-          )}
+          ))}
           {dirs.length > 0 && (
-            <section className="toc-row" aria-labelledby="dirs-h" style={{ '--r': 2 } as React.CSSProperties}>
+            <section className="toc-row" aria-labelledby="dirs-h" style={{ '--r': groups.size + 1 } as React.CSSProperties}>
               <div className="toc-head">
                 <h2 id="dirs-h">Directories</h2>
                 <p>Big lists that link to even more.</p>
