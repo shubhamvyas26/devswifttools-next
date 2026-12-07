@@ -126,4 +126,34 @@ export const MORE: Record<string, G> = {
     ['Paste one IBAN per line; spaces are fine.', 'Read ✓ or ✗ beside each.', 'Fix any marked ✗ and check again.'],
     ['Catching typos before a transfer', 'Form and import validation checks', 'Test data'],
     [['Does valid mean the account exists?', 'No. It only proves the checksum works out. It does not check the exact length for each country or contact any bank.'], ['Are my numbers sent anywhere?', 'No. The check is arithmetic in your browser.'], LOCAL]],
+  'robots-txt-generator': [
+    'Write a robots.txt file: pick the crawlers, list the paths they should skip and add your sitemap address.',
+    ['Enter a user-agent (* means every crawler; separate several with commas).', 'List the paths to disallow, one per line.', 'Add your sitemap URL and copy or download the file.'],
+    ['Keeping admin or staging paths out of crawls', 'Pointing crawlers at your sitemap', 'A starting file for a new site'],
+    [['Does robots.txt hide pages?', 'No. It asks well-behaved crawlers not to fetch a path. The file is public, and a blocked URL can still appear in results if other sites link to it.'], ['With no paths listed, what happens?', 'You get an empty Disallow line, which allows everything.'], ['What happens to line breaks in the fields?', 'The user-agent and sitemap fields are joined onto one line, so a pasted newline cannot add a directive.'], LOCAL]],
+  'sitemap-generator': [
+    'Turn a list of URLs into a sitemap.xml file, with each address escaped so characters such as & stay valid XML.',
+    ['Paste one full URL per line.', 'Pick a change frequency if you want one.', 'Copy the XML or download sitemap.xml.'],
+    ['Small sites that have no sitemap plugin', 'Quick sitemaps for landing pages', 'Checking how a URL list will be escaped'],
+    [['Which URLs are accepted?', 'Lines must start with http:// or https://. Anything else gives an Error naming the line.'], ['Is there a size limit?', 'Search engines accept up to 50,000 URLs per file. The tool does not enforce it, and it does not split files.'], ['Does it add dates or priority?', 'No. Only the address and, if you pick one, the change frequency.'], LOCAL]],
+  'htaccess-generator': [
+    'Create Apache .htaccess rules: force HTTPS, add or remove www, and add 301 redirects.',
+    ['Tick Force HTTPS if you want it.', 'Choose how to handle www.', 'List redirects as the old path, a space, then the new path.', 'Copy the rules or download .htaccess.'],
+    ['Moving a site to HTTPS', 'Settling on one hostname', 'Redirecting old URLs after a rename'],
+    [['Which Apache modules are needed?', 'The HTTPS and www rules use mod_rewrite, and the redirect lines use mod_alias. Both are on in most hosting setups.'], ['Why are some redirect lines missing?', 'A line must have exactly two parts separated by spaces. Other lines are skipped.'], ['Does it work on Nginx?', 'No. Use the Nginx config generator instead.'], LOCAL]],
+  'nginx-config-generator': [
+    'Generate an Nginx server block for a reverse proxy, a static site, a single-page app, or an HTTP to HTTPS redirect.',
+    ['Pick a type.', 'Enter your domain names, plus the port or the root folder.', 'Copy the block or download nginx.conf.'],
+    ['Putting a Node, Go or Python app behind Nginx', 'Serving a built front end', 'Starting point before adding TLS settings'],
+    [['Does it set up TLS?', 'No. It listens on port 80 only. Add a 443 block with your certificate, or use the redirect type once you have one.'], ['What input is rejected?', 'Domains with characters outside letters, digits, dots, hyphens and *, ports outside 1 to 65535, and root folders that are not simple absolute paths give an Error.'], ['Does it test the config?', 'No. Run nginx -t on your server before reloading.'], LOCAL]],
+  'meta-tag-generator': [
+    'Build the head tags for a page: title, description, canonical link, Open Graph and Twitter card tags. Values are HTML-escaped, so quotes in a title are safe.',
+    ['Fill in the title, description, URL and image.', 'Copy the tags into your page head.'],
+    ['Link previews on social networks and chat apps', 'Basic SEO tags for a new page', 'Checking how a title with quotes will be escaped'],
+    [['Which Twitter card is used?', 'summary_large_image when you give an image URL, otherwise summary.'], ['Are empty fields skipped?', 'Yes. A tag with no value is left out. A title is required.'], ['Does it check lengths or fetch the image?', 'No. It does neither, and no request is made.'], LOCAL]],
+  'schema-markup-generator': [
+    'Create schema.org JSON-LD structured data for an article, product, FAQ, organization or local business, wrapped in a script tag ready to paste into your page.',
+    ['Pick a type.', 'Fill in the fields. For FAQ, type each question on one line and its answer on the next.', 'Copy the script tag into your page.'],
+    ['Rich results for FAQs and products', 'Organization details for search engines', 'Starting markup to adjust by hand'],
+    [['How is the price read?', 'Write a number with an optional 3-letter currency, like 19.99 EUR. The currency defaults to USD.'], ['Is it safe to paste user text?', 'Values go through JSON encoding, and a closing script tag or comment opener in them is escaped so it cannot end the block early.'], ['Does it validate against Google rules?', 'No. Test the result with a rich results checker before you publish.'], LOCAL]],
 };

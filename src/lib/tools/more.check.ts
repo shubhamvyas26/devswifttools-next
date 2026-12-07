@@ -147,4 +147,27 @@ assert.match(nul, /X\s+int/);
 assert.match(jsonToTypes('[{"a":null},{"a":{"x":1}}]', 'java'), /public A a;/);
 assert.match(jsonToTypes('{"a":null}', 'go'), /A\s+interface\{\}/);
 
+// web config generators
+{
+  const r = run('robots-txt-generator', '', '', ['*', '/admin\n/tmp', 'https://x.com/sitemap.xml']) as string;
+  assert.ok(r.includes('User-agent: *\nDisallow: /admin\nDisallow: /tmp') && r.includes('Sitemap: https://x.com/sitemap.xml'));
+  const inj = run('robots-txt-generator', '', '', ['*\nDisallow: /', '/a', 'https://x.com/s.xml\nUser-agent: evil']) as string;
+  assert.ok(!/^Disallow: \/$/m.test(inj) && !/^User-agent: evil/m.test(inj), inj);
+  assert.ok((run('sitemap-generator', 'https://a.com/?a=1&b=2') as string).includes('<loc>https://a.com/?a=1&amp;b=2</loc>'));
+  assert.match(run('sitemap-generator', 'nope') as string, /^Error/);
+  assert.ok((run('htaccess-generator', '', '', ['1', '', '']) as string).includes('RewriteCond %{HTTPS} off'));
+  const ht = run('htaccess-generator', '', '', ['', 'Remove www', '/old /new\n/a\nbad']) as string;
+  assert.ok(ht.includes('Redirect 301 /old /new') && ht.includes('^www\\.(.+)$') && !ht.includes('bad'), ht);
+  assert.ok((run('nginx-config-generator', '', 'Reverse proxy', ['example.com', '3000']) as string).includes('proxy_pass http://127.0.0.1:3000;'));
+  assert.match(run('nginx-config-generator', '', 'Reverse proxy', ['example.com; }\nevil', '3000']) as string, /^Error/);
+  assert.match(run('nginx-config-generator', '', 'Reverse proxy', ['example.com', '99999']) as string, /^Error/);
+  const m = run('meta-tag-generator', '', '', ['A "quoted" title', 'Desc', 'https://x.com', 'https://x.com/og.png']) as string;
+  assert.ok(m.includes('&quot;quoted&quot;') && m.includes('property="og:title"') && m.includes('name="twitter:card"'));
+  const bad = run('meta-tag-generator', '', '', ['T">\n<script>', 'D', '', '']) as string;
+  assert.ok(!bad.includes('<script>') && !bad.includes('T">'), bad);
+  assert.equal(JSON.parse((run('schema-markup-generator', 'Q?\nA.', 'FAQ') as string).replace(/<\/?script[^>]*>/g, ''))['@type'], 'FAQPage');
+  const sc = run('schema-markup-generator', 'x', 'Article', ['</script><b>', '', '', '']) as string;
+  assert.equal((sc.match(/<\/script>/g) ?? []).length, 1, sc);
+}
+
 console.log('more.check: ok');

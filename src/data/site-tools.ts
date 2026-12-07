@@ -158,6 +158,12 @@ export const TOOL_GROUPS: ToolGroup[] = [
     ['UTM Link Builder', 'Campaign links with utm_ parameters, checked.', '/tools/utm-builder', 'utm campaign link builder analytics'],
     ['User-Agent Parser', 'Browser, engine, OS and device from a User-Agent.', '/tools/user-agent', 'user agent parse browser os bot'],
     ['Keyboard Tester', 'See key, code and modifiers for every key press, and test each key.', '/tools/keyboard-tester', 'keyboard tester key code keycode event inspector'],
+    ['robots.txt Generator', 'Build a robots.txt with disallow rules and a sitemap line.', '/tools/robots-txt-generator', 'robots txt crawler seo disallow generator'],
+    ['Sitemap Generator', 'A sitemap.xml from a list of URLs.', '/tools/sitemap-generator', 'sitemap xml seo urls generator'],
+    ['.htaccess Generator', 'HTTPS, www and redirect rules for Apache.', '/tools/htaccess-generator', 'htaccess apache redirect https www rewrite generator'],
+    ['Nginx Config Generator', 'A server block for a proxy, static site or SPA.', '/tools/nginx-config-generator', 'nginx config server block reverse proxy spa generator'],
+    ['Meta Tag Generator', 'Title, description, Open Graph and Twitter tags.', '/tools/meta-tag-generator', 'meta tags seo open graph twitter card og generator'],
+    ['Schema Markup Generator', 'JSON-LD for articles, products, FAQs and businesses.', '/tools/schema-markup-generator', 'schema org json-ld structured data seo faq product generator'],
     ['Browser Info', 'Screen, features and settings of this browser.', '/tools/browser-info', 'browser info screen features webgl what is my browser'],
   ] },
   { id: 'dev', label: 'Dev utilities', blurb: 'Small jobs from a working day.', section: 'code', tools: [

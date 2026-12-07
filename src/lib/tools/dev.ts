@@ -5,6 +5,28 @@ import { lines, each, parseCsv, multiline, generator, randBytes } from './micro.
 export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const svgPage = (svg: string, bg = '#f4f4f5') => `<!doctype html><meta charset="utf-8"><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:${bg}">${svg.replace('<svg', '<svg style="max-width:92vw;max-height:92vh;height:auto"')}</body>`;
 
+// ---------- web config generators ----------
+const one = (s = '') => s.replace(/[\r\n]+/g, ' ').trim(); // single-line field: a newline would start a new directive
+const xe = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]!));
+const ldScript = (o: unknown) => `<script type="application/ld+json">\n${JSON.stringify(o, null, 2).replace(/<\//g, '<\\/').replace(/<!--/g, '\\u003c!--')}\n</script>`;
+const schemaOf = (mode: string, text: string, [name, url, image, extra]: string[]) => {
+  const n = one(name), u = one(url), img = one(image), x = one(extra), d = text.trim();
+  if (mode === 'FAQ') {
+    const l = d.split(/\r?\n/).map((t) => t.trim()).filter(Boolean);
+    if (!l.length || l.length % 2) throw new Error('Give pairs of lines: a question, then its answer.');
+    return { '@type': 'FAQPage', mainEntity: Array.from({ length: l.length / 2 }, (_, i) => ({ '@type': 'Question', name: l[2 * i], acceptedAnswer: { '@type': 'Answer', text: l[2 * i + 1] } })) };
+  }
+  if (!n) throw new Error('Enter a name.');
+  const put = (o: Record<string, unknown>) => Object.fromEntries(Object.entries(o).filter(([, v]) => v));
+  if (mode === 'Article') return put({ '@type': 'Article', headline: n, description: d, image: img, mainEntityOfPage: u, author: x && { '@type': 'Person', name: x } });
+  if (mode === 'Product') {
+    const p = x && /^(\d+(?:\.\d+)?)\s*([A-Za-z]{3})?$/.exec(x);
+    if (x && !p) throw new Error('Write the price like 19.99 USD.');
+    return put({ '@type': 'Product', name: n, description: d, image: img, url: u, offers: p && { '@type': 'Offer', price: p[1], priceCurrency: (p[2] ?? 'USD').toUpperCase() } });
+  }
+  return put({ '@type': mode, name: n, description: d, url: u, ...(mode === 'Organization' ? { logo: img } : { image: img }), telephone: x });
+};
+
 // ---------- HTTP requests ----------
 export interface Req { method: string; url: string; headers: [string, string][]; body?: string; form?: [string, string][]; user?: string; insecure?: boolean }
 
@@ -776,6 +798,75 @@ export const TOOLS: Record<string, Micro> = {
       const line = (r: string[]) => `| ${Array.from({ length: n }, (_, i) => cell(r[i])).join(' | ')} |`;
       const rule = { Left: '---', Center: ':---:', Right: '---:' }[o.args[0]] ?? '---';
       return [line(rows[0]), `| ${Array(n).fill(rule).join(' | ')} |`, ...rows.slice(1).map(line)].join('\n');
+    },
+  },
+  'robots-txt-generator': {
+    noInput: true, form: true, outLabel: 'robots.txt', download: ['robots.txt', 'text/plain'],
+    args: [['User-agent (comma separated)', '*'], ['Disallow paths (one per line)', '/admin\n/tmp', 'textarea'], ['Sitemap URL', 'https://example.com/sitemap.xml']],
+    run: (_, o) => {
+      const uas = one(o.args[0]).split(',').map((x) => x.trim()).filter(Boolean), dis = o.args[1].split(/\r?\n/).map((x) => x.trim()).filter(Boolean), sm = one(o.args[2]);
+      return [...(uas.length ? uas : ['*']).map((u) => `User-agent: ${u}`), ...(dis.length ? dis.map((p) => `Disallow: ${p}`) : ['Disallow:']), ...(sm ? ['', `Sitemap: ${sm}`] : [])].join('\n');
+    },
+  },
+  'sitemap-generator': {
+    sample: 'https://example.com/\nhttps://example.com/about\nhttps://example.com/blog?page=1&sort=new', placeholder: 'One full URL per line', outLabel: 'sitemap.xml', download: ['sitemap.xml', 'application/xml'],
+    args: [['Change frequency', 'none', 'select:none|always|hourly|daily|weekly|monthly|yearly|never']],
+    run: (s, o) => {
+      const urls = s.split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+      if (!urls.length) return '';
+      const badUrl = urls.find((u) => !/^https?:\/\/\S+$/i.test(u));
+      if (badUrl) return `Error: not an http(s) URL: ${badUrl}`;
+      const cf = o.args[0] && o.args[0] !== 'none' ? `<changefreq>${o.args[0]}</changefreq>` : '';
+      return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${xe(u)}</loc>${cf}</url>`).join('\n')}\n</urlset>`;
+    },
+  },
+  'htaccess-generator': {
+    noInput: true, form: true, outLabel: '.htaccess', download: ['.htaccess', 'text/plain'],
+    args: [['Force HTTPS', '1', 'check'], ['www', 'Leave as is', 'select:Leave as is|Add www|Remove www'], ['Redirects (old path, space, new path)', '/old-page /new-page', 'textarea']],
+    run: (_, o) => {
+      const rw: string[] = [];
+      if (o.args[0]) rw.push('RewriteCond %{HTTPS} off', 'RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]');
+      if (o.args[1] === 'Add www') rw.push('RewriteCond %{HTTP_HOST} !^www\\. [NC]', 'RewriteRule ^ https://www.%{HTTP_HOST}%{REQUEST_URI} [L,R=301]');
+      if (o.args[1] === 'Remove www') rw.push('RewriteCond %{HTTP_HOST} ^www\\.(.+)$ [NC]', 'RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]');
+      const red = (o.args[2] ?? '').split(/\r?\n/).map((l) => l.trim().split(/\s+/)).filter((p) => p.length === 2).map(([a, b]) => `Redirect 301 ${a} ${b}`);
+      const out = [...(rw.length ? ['<IfModule mod_rewrite.c>', 'RewriteEngine On', ...rw, '</IfModule>'] : []), ...red];
+      return out.length ? out.join('\n') : '# Nothing selected';
+    },
+  },
+  'nginx-config-generator': {
+    noInput: true, form: true, outLabel: 'nginx.conf', download: ['nginx.conf', 'text/plain'],
+    modes: ['Reverse proxy', 'Static site', 'Single-page app', 'Redirect to HTTPS'],
+    args: [['Domain(s), space separated', 'example.com www.example.com'], ['Upstream port (reverse proxy)', '3000', 'number'], ['Root folder (static and SPA)', '/var/www/html']],
+    run: (_, o) => {
+      const names = one(o.args[0]), port = Number(o.args[1]), root = one(o.args[2]);
+      if (!/^[\w.*-]+( [\w.*-]+)*$/.test(names)) return 'Error: domains may only contain letters, digits, dots, hyphens and *, separated by spaces.';
+      const head = `server {\n    listen 80;\n    server_name ${names};\n`;
+      if (o.mode === 'Redirect to HTTPS') return `${head}    return 301 https://$host$request_uri;\n}`;
+      if (o.mode === 'Reverse proxy') {
+        if (!Number.isInteger(port) || port < 1 || port > 65535) return 'Error: the port must be a whole number from 1 to 65535.';
+        return `${head}\n    location / {\n        proxy_pass http://127.0.0.1:${port};\n        proxy_http_version 1.1;\n        proxy_set_header Host $host;\n        proxy_set_header X-Real-IP $remote_addr;\n        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n        proxy_set_header X-Forwarded-Proto $scheme;\n        proxy_set_header Upgrade $http_upgrade;\n        proxy_set_header Connection "upgrade";\n    }\n}`;
+      }
+      if (!/^\/[\w./-]*$/.test(root)) return 'Error: the root folder must be an absolute path with letters, digits, dots, hyphens, underscores and slashes only.';
+      return `${head}    root ${root};\n    index index.html;\n\n    location / {\n        try_files $uri $uri/ ${o.mode === 'Single-page app' ? '/index.html' : '=404'};\n    }\n}`;
+    },
+  },
+  'meta-tag-generator': {
+    noInput: true, form: true, outLabel: 'HTML head tags',
+    args: [['Title', 'My page title'], ['Description', 'A short summary of the page, under 160 characters.', 'textarea'], ['Page URL', 'https://example.com/page'], ['Image URL', 'https://example.com/og.png'], ['Site name', 'Example']],
+    run: (_, o) => {
+      const [t, d, u, img, site] = [0, 1, 2, 3, 4].map((i) => xe(one(o.args[i]))), at = (k: string, v: string, a = 'name') => (v ? `<meta ${a}="${k}" content="${v}">` : '');
+      if (!t) return '';
+      return [`<title>${t}</title>`, '<meta charset="utf-8">', '<meta name="viewport" content="width=device-width, initial-scale=1">', at('description', d), u && `<link rel="canonical" href="${u}">`,
+        at('og:type', 'website', 'property'), at('og:title', t, 'property'), at('og:description', d, 'property'), at('og:url', u, 'property'), at('og:image', img, 'property'), at('og:site_name', site, 'property'),
+        at('twitter:card', img ? 'summary_large_image' : 'summary'), at('twitter:title', t), at('twitter:description', d), at('twitter:image', img)].filter(Boolean).join('\n');
+    },
+  },
+  'schema-markup-generator': {
+    modes: ['Article', 'Product', 'FAQ', 'Organization', 'LocalBusiness'], sample: 'A short description of the page or business.', outLabel: 'JSON-LD',
+    placeholder: 'Description. For FAQ: a question line, then its answer line, repeated.',
+    args: [['Name or headline', 'Example'], ['URL', 'https://example.com'], ['Image or logo URL', ''], ['Extra: author, price (19.99 USD) or phone', '']],
+    run: (s, o) => {
+      try { return ldScript({ '@context': 'https://schema.org', ...schemaOf(o.mode, s, o.args) }); } catch (e) { return `Error: ${(e as Error).message}`; }
     },
   },
 };
