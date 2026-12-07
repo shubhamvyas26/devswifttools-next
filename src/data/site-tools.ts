@@ -276,6 +276,13 @@ export const TOOL_GROUPS: ToolGroup[] = [
     ['Encrypt / Decrypt Text', 'AES-256-GCM with a password, all in your browser.', '/tools/encrypt-text', 'encrypt decrypt text aes password secret message'],
     ['Decrypt Text', 'Decrypt text encrypted with a password.', '/tools/decrypt-text', 'decrypt text password aes', 1],
     ['Passphrase Generator', 'Memorable random word passphrases, with entropy.', '/tools/passphrase-generator', 'passphrase diceware words password memorable'],
+    ['Bcrypt Generator', 'Hash a password with bcrypt, or check one against a hash.', '/tools/bcrypt-generator', 'bcrypt hash password verify compare cost'],
+    ['htpasswd Generator', 'A ready-to-paste htpasswd line with bcrypt or SHA-1.', '/tools/htpasswd-generator', 'htpasswd apache nginx basic auth password file'],
+    ['Basic Auth Generator', 'The Authorization: Basic header for a username and password.', '/tools/basic-auth-generator', 'basic auth authorization header base64 http'],
+    ['BIP39 Mnemonic Generator', 'Make or validate a 12 to 24 word recovery phrase.', '/tools/bip39-generator', 'bip39 mnemonic seed phrase recovery wallet'],
+    ['SAML Decoder', 'Decode a SAMLRequest or SAMLResponse into readable XML.', '/tools/saml-decoder', 'saml request response decode xml sso assertion'],
+    ['X.509 Certificate Decoder', 'Read a certificate or CSR: subject, dates, SANs, key.', '/tools/x509-decoder', 'x509 certificate csr pem decode ssl tls san'],
+    ['PGP Tool', 'Generate keys, encrypt and decrypt text with OpenPGP.', '/tools/pgp-tool', 'pgp gpg openpgp encrypt decrypt key pair'],
   ] },
   { id: 'generators', label: 'Generators', blurb: 'IDs, random values and placeholder text.', section: 'code', tools: [
     ['UUID / GUID Generator', 'Generate UUIDs and GUIDs.', '/tools/uuid-generator', 'uuid guid id'],

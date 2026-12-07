@@ -36,4 +36,39 @@ export const MORE: Record<string, G> = {
     ['Type one calculation per line, or press Load sample.', 'Pick degrees or radians for trigonometry.', 'Read each answer on the right.'],
     ['Checking homework or a formula', 'Quick sums with variables', 'Evaluating an expression without opening a spreadsheet'],
     [['Which functions are supported?', 'sin, cos, tan, asin, acos, atan, sinh, cosh, tanh, sqrt, cbrt, ln, log, log2, exp, abs, floor, ceil and round, plus factorials like 10!.'], ['Can I use variables?', 'Yes. Write r = 2.5 on one line and use r on the lines after it.'], LOCAL]],
+  'bcrypt-generator': [
+    'Hash a password with bcrypt, or check a password against an existing bcrypt hash. You pick the cost from 4 to 14; each step doubles the work. The hash is made with the bcryptjs library in your browser.',
+    ['Choose Hash or Verify.', 'Type the password. To verify, paste the hash in the second box.', 'Read the hash, or Match / No match.'],
+    ['Seeding a user table in development', 'Checking that a stored hash matches a password', 'Trying different cost values'],
+    [['What cost should I use?', 'Raise it until one hash takes about a quarter of a second on your server. 10 to 12 is common; higher costs are slow in a browser tab.'], ['Is the hash different every time?', 'Yes. A fresh random salt is made for each hash, and Verify reads the salt back out of the hash.'], LOCAL]],
+  'htpasswd-generator': [
+    'Make one line for an Apache or nginx htpasswd file from a username and password. It writes a bcrypt hash by default ($2y$, cost 10) or the older {SHA} form, which is an unsalted SHA-1.',
+    ['Enter the username.', 'Pick bcrypt or SHA-1 and type the password.', 'Copy the line into your htpasswd file.'],
+    ['Protecting a staging site with basic auth', 'Adding a user without installing apache2-utils', 'Seeding Docker or CI configs'],
+    [['Which algorithm is safer?', 'bcrypt. {SHA} has no salt and is fast to crack, so use it only when a server cannot read bcrypt.'], ['Can the username have a colon?', 'No. The file uses a colon to split username from hash, so the tool refuses it.'], LOCAL]],
+  'basic-auth-generator': [
+    'Build the HTTP Authorization header for Basic authentication. It joins the username and password with a colon, encodes them as Base64 (UTF-8) and adds the Basic prefix, as RFC 7617 describes.',
+    ['Enter the username.', 'Type the password.', 'Copy the Authorization header.'],
+    ['Calling an API with curl or Postman', 'Testing a protected staging site', 'Checking what a client sends'],
+    [['Is Basic auth encrypted?', 'No. Base64 is only an encoding, so anyone who sees the header can read it. Use it over HTTPS only.'], ['Can the username have a colon?', 'The username cannot, because the first colon splits the two. The password may.'], LOCAL]],
+  'bip39-generator': [
+    'Generate a random BIP39 recovery phrase of 12, 15, 18, 21 or 24 words, or check that a phrase you have is valid. It uses the English word list and checks the built-in checksum.',
+    ['Choose Generate or Validate.', 'To generate, pick the number of words. To validate, paste the phrase.', 'Copy the phrase, or read Valid / Invalid with the reason.'],
+    ['Testing wallet software with throwaway phrases', 'Finding a typo in a written-down phrase', 'Learning how mnemonics work'],
+    [['Should I use it for a real wallet?', 'Prefer a hardware wallet or wallet app for real money. Anything shown on a web page can be seen by browser extensions.'], ['What does Invalid mean?', 'Either a word is not in the list, the word count is wrong, or the checksum fails, which usually means a typo or a swapped word.'], LOCAL]],
+  'saml-decoder': [
+    'Paste a SAMLRequest or SAMLResponse and read the XML. It takes plain Base64 (HTTP-POST binding) and the URL-encoded, deflated form used by the HTTP-Redirect binding, and prints the XML with one tag per line.',
+    ['Copy the SAMLRequest or SAMLResponse value from the URL or form.', 'Paste it in.', 'Read the XML.'],
+    ['Debugging single sign-on logins', 'Checking an issuer, audience or destination', 'Looking at a SAML assertion'],
+    [['Does it check the signature?', 'No. It only decodes the message; it does not verify any signature.'], ['What if it says Error?', 'The value is not Base64, or is not deflated XML. Make sure you copied the whole value.'], LOCAL]],
+  'x509-decoder': [
+    'Paste a PEM certificate or certificate signing request (CSR) and read its subject, issuer, validity dates, subject alternative names and key type. It reads the DER bytes directly in your browser.',
+    ['Paste a block that begins with BEGIN CERTIFICATE or BEGIN CERTIFICATE REQUEST.', 'Read the fields on the right.'],
+    ['Checking when a certificate expires', 'Confirming the names a CSR asks for', 'Comparing a cert to what a server returns'],
+    [['Does it verify the chain or signature?', 'No. It only reads the fields; it does not check trust, signatures or revocation.'], ['Which keys does it name?', 'RSA with its size, EC with its curve (P-256, P-384, P-521), Ed25519 and X25519. Other keys show their OID number.'], LOCAL]],
+  'pgp-tool': [
+    'Create an OpenPGP key pair, encrypt a message to a public key, or decrypt one with a private key. Keys are Curve25519 and are made by the openpgp library, loaded only when you use this tool.',
+    ['Pick Generate keys, and set a name and email.', 'To encrypt, paste the message and the recipient\'s public key. To decrypt, paste the message and your private key.', 'Copy the result.'],
+    ['Sending a secret to someone who has a PGP key', 'Trying PGP without installing GnuPG', 'Making a throwaway key for testing'],
+    [['Is the private key protected?', 'The generated key has no passphrase and exists only in this tab. Copy it somewhere safe or it is gone when you close the page.'], ['Does it work with GnuPG?', 'Yes. The keys use the widely supported Curve25519 format, so GnuPG 2.1 and later can use them.'], LOCAL]],
 };

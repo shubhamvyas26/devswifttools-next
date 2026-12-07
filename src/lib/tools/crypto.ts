@@ -165,6 +165,116 @@ export function passphrase(count: number, sep: string, caps: boolean, digit: boo
 }
 const entropy = (count: number, digit: boolean) => count * Math.log2(WORDS.length) + (digit ? Math.log2(10 * count) : 0);
 
+
+// ---------- security text tools ----------
+export const basicAuth = (user: string, pass: string) => `Basic ${b64(enc.encode(`${user}:${pass}`))}`;
+export const htpasswdSha = (user: string, pass: string) => `${user}:{SHA}${b64(sha1(enc.encode(pass)))}`;
+// htpasswd's {SHA} needs a synchronous SHA-1 and WebCrypto is async, so this is a small one.
+function sha1(m: Uint8Array): Uint8Array {
+  const l = m.length, n = (((l + 8) >> 6) + 1) * 16, w = new Uint32Array(n);
+  m.forEach((b, i) => { w[i >> 2] |= b << (24 - (i % 4) * 8); });
+  w[l >> 2] |= 0x80 << (24 - (l % 4) * 8); w[n - 1] = l * 8;
+  const h = [0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476, 0xc3d2e1f0], x = new Uint32Array(80);
+  const rol = (v: number, c: number) => (v << c) | (v >>> (32 - c));
+  for (let i = 0; i < n; i += 16) {
+    for (let t = 0; t < 80; t++) x[t] = t < 16 ? w[i + t] : rol(x[t - 3] ^ x[t - 8] ^ x[t - 14] ^ x[t - 16], 1);
+    let [a, b, c, d, e] = h;
+    for (let t = 0; t < 80; t++) {
+      const [f, k] = t < 20 ? [(b & c) | (~b & d), 0x5a827999] : t < 40 ? [b ^ c ^ d, 0x6ed9eba1] : t < 60 ? [(b & c) | (b & d) | (c & d), 0x8f1bbcdc] : [b ^ c ^ d, 0xca62c1d6];
+      const tmp = (rol(a, 5) + f + e + k + x[t]) | 0;
+      e = d; d = c; c = rol(b, 30); b = a; a = tmp;
+    }
+    h[0] = (h[0] + a) | 0; h[1] = (h[1] + b) | 0; h[2] = (h[2] + c) | 0; h[3] = (h[3] + d) | 0; h[4] = (h[4] + e) | 0;
+  }
+  return new Uint8Array(h.flatMap((v) => [v >>> 24, (v >>> 16) & 255, (v >>> 8) & 255, v & 255]));
+}
+
+const errMsg = (e: unknown) => `Error: ${e instanceof Error ? e.message : String(e)}`;
+
+/** SAML messages: HTTP-POST is plain Base64 XML; HTTP-Redirect is URL-encoded, raw-deflated, then Base64. */
+export async function decodeSaml(input: string): Promise<string> {
+  try {
+    let s = input.trim();
+    if (s.includes('%')) s = decodeURIComponent(s);
+    const bytes = fromB64(s);
+    let xml: string;
+    if (bytes[0] === 0x3c) xml = new TextDecoder().decode(bytes);
+    else xml = await new Response(new Blob([buf(bytes)]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+    return xml.replace(/>\s*</g, '>\n<');
+  } catch { return 'Error: that is not Base64 SAML XML, plain or deflated. Paste the SAMLRequest or SAMLResponse value.'; }
+}
+
+// Minimal DER reader: enough for the fields of an X.509 certificate or a PKCS#10 request.
+type Tlv = { tag: number; v: Uint8Array };
+function tlvs(d: Uint8Array): Tlv[] {
+  const out: Tlv[] = [];
+  for (let p = 0; p < d.length;) {
+    const tag = d[p++]; let len = d[p++];
+    if (len & 0x80) { const n = len & 0x7f; len = 0; for (let i = 0; i < n; i++) len = len * 256 + d[p++]; }
+    if (p + len > d.length) throw new Error('The DER data is truncated.');
+    out.push({ tag, v: d.subarray(p, p + len) }); p += len;
+  }
+  return out;
+}
+const oid = (v: Uint8Array) => {
+  const a = [Math.floor(v[0] / 40), v[0] % 40]; let n = 0;
+  for (const b of v.subarray(1)) { n = n * 128 + (b & 127); if (!(b & 128)) { a.push(n); n = 0; } }
+  return a.join('.');
+};
+const OIDS: Record<string, string> = { '2.5.4.3': 'CN', '2.5.4.6': 'C', '2.5.4.7': 'L', '2.5.4.8': 'ST', '2.5.4.10': 'O', '2.5.4.11': 'OU', '1.2.840.113549.1.9.1': 'emailAddress',
+  '1.2.840.10045.2.1': 'EC', '1.2.840.113549.1.1.1': 'RSA', '1.3.101.112': 'Ed25519', '1.3.101.110': 'X25519', '1.2.840.10045.3.1.7': 'P-256', '1.3.132.0.34': 'P-384', '1.3.132.0.35': 'P-521' };
+const name = (d: Uint8Array) => tlvs(d).flatMap((set) => tlvs(set.v)).map((atv) => { const [o, val] = tlvs(atv.v); return `${OIDS[oid(o.v)] ?? oid(o.v)}=${new TextDecoder().decode(val.v)}`; }).join(', ');
+const when = (t: Tlv) => { const s = new TextDecoder().decode(t.v), y = t.tag === 0x17 ? (+s.slice(0, 2) < 50 ? '20' : '19') + s.slice(0, 2) : s.slice(0, 4), r = t.tag === 0x17 ? s.slice(2) : s.slice(4); return `${y}-${r.slice(0, 2)}-${r.slice(2, 4)} ${r.slice(4, 6)}:${r.slice(6, 8)}:${r.slice(8, 10)} UTC`; };
+function sanOf(exts: Uint8Array): string[] {
+  for (const e of tlvs(exts)) {
+    const [o, ...rest] = tlvs(e.v);
+    if (oid(o.v) !== '2.5.29.17') continue;
+    return tlvs(tlvs(rest[rest.length - 1].v)[0].v).map((g) => {
+      if (g.tag === 0x82) return `DNS:${new TextDecoder().decode(g.v)}`;
+      if (g.tag === 0x81) return `email:${new TextDecoder().decode(g.v)}`;
+      if (g.tag === 0x86) return `URI:${new TextDecoder().decode(g.v)}`;
+      if (g.tag === 0x87) return `IP:${g.v.length === 4 ? [...g.v].join('.') : [...g.v].map((b) => b.toString(16).padStart(2, '0')).join('').replace(/(.{4})(?=.)/g, '$1:')}`;
+      return `other:${g.tag.toString(16)}`;
+    });
+  }
+  return [];
+}
+function keyOf(spki: Uint8Array): string {
+  const [alg, bits] = tlvs(spki), [o, param] = tlvs(alg.v), n = oid(o.v);
+  if (n === '1.2.840.113549.1.1.1') { const m = tlvs(tlvs(bits.v.subarray(1))[0].v)[0].v; return `RSA ${(m.length - (m[0] === 0 ? 1 : 0)) * 8} bit`; }
+  if (n === '1.2.840.10045.2.1' && param) return `EC ${OIDS[oid(param.v)] ?? oid(param.v)}`;
+  return OIDS[n] ?? n;
+}
+export function parseCert(pem: string): { subject: string; issuer: string; notBefore: string; notAfter: string; san: string[]; keyAlg: string } {
+  const m = pem.match(/-----BEGIN ([A-Z0-9 ]+)-----([\s\S]+?)-----END \1-----/);
+  if (!m || !/^(NEW )?CERTIFICATE( REQUEST)?$/.test(m[1])) throw new Error('Paste a PEM block that starts with BEGIN CERTIFICATE or BEGIN CERTIFICATE REQUEST.');
+  const csr = m[1].endsWith('REQUEST');
+  let f: Tlv[];
+  try { f = tlvs(tlvs(fromB64(m[2]))[0].v); f = tlvs(f[0].v); } catch (e) { throw new Error(e instanceof Error && /truncated/.test(e.message) ? e.message : 'The Base64 or DER inside the block is damaged.'); }
+  if (csr) { // version, subject, spki, [0] attributes
+    let san: string[] = [];
+    for (const a of tlvs(f[3]?.v ?? new Uint8Array())) { const [o, set] = tlvs(a.v); if (oid(o.v) === '1.2.840.113549.1.9.14') san = sanOf(tlvs(set.v)[0].v); }
+    return { subject: name(f[1].v), issuer: '', notBefore: '', notAfter: '', san, keyAlg: keyOf(f[2].v) };
+  }
+  if (f[0].tag === 0xa0) f = f.slice(1); // skip the [0] version
+  // serial, sigAlg, issuer, validity, subject, spki, ... [3] extensions
+  const [nb, na] = tlvs(f[3].v), ext = f.find((t) => t.tag === 0xa3);
+  return { subject: name(f[4].v), issuer: name(f[2].v), notBefore: when(nb), notAfter: when(na), san: ext ? sanOf(tlvs(ext.v)[0].v) : [], keyAlg: keyOf(f[5].v) };
+}
+
+export const SAMPLE_CERT = `-----BEGIN CERTIFICATE-----
+MIIBezCCASGgAwIBAgIUEdx097osLtWk2rcnSJfVhMqvvYwwCgYIKoZIzj0EAwIw
+FzEVMBMGA1UEAwwMZXhhbXBsZS50ZXN0MB4XDTI2MTIwNzE5NDMzN1oXDTM2MTIw
+NDE5NDMzN1owFzEVMBMGA1UEAwwMZXhhbXBsZS50ZXN0MFkwEwYHKoZIzj0CAQYI
+KoZIzj0DAQcDQgAEwry+d5QWOT7ZR6leUT2thrhq2zdgYKibzPgTWx0LCZYPmFqW
+IQQlIE3WiEc6DOGerzzWOqEs+3x+3kkUnhlIm6NLMEkwHQYDVR0OBBYEFOvk6rqV
+inAASqIzG7HtBY6QNGy0MA8GA1UdEwEB/wQFMAMBAf8wFwYDVR0RBBAwDoIMZXhh
+bXBsZS50ZXN0MAoGCCqGSM49BAMCA0gAMEUCIFueNJ7/ivfNfUIpfM01S4LMxD7D
+EqEEkUE3KK9LYb3mAiEAvyDrW9vn9v2dLcfMKJYjSPqHF2ZbPLWhl5jHQL5FjSA=
+-----END CERTIFICATE-----`;
+const SAMPLE_SAML = 'fY+9CsJAEIRfJWyf5JLCYskdBGwC2qhY2MgRFhK4P283kMcXYxMbYZphhvmYjq13CftFpnCh10IsxepdYNwCDUsOGC3PjMF6YpQRr/35hG2lMOUocYwOiuGo4dlAcafMcwwa2kpBMTAvNAQWG0RDq9pDqZpSNTelcNMDTPfh4NbMO/J/sGWmLHMMYCaRxFjXnCparU+OKiGWrt7tmq/7vWne';
+const PGP_KEY = /-----BEGIN PGP (PUBLIC|PRIVATE) KEY BLOCK-----/;
+
 export const TOOLS: Record<string, Micro> = {
   'jwt-generator': {
     modes: ['Sign', 'Verify'], args: [['Algorithm', 'HS256', 'select:HS256|HS384|HS512'], ['Secret', 'change-me-to-a-long-random-secret'], ['Expires in', '1h']], slow: true,
@@ -217,6 +327,71 @@ export const TOOLS: Record<string, Micro> = {
       const [n, sep, caps, digit, many] = [+o.args[0], o.args[1], !!o.args[2], !!o.args[3], Math.min(50, Math.max(1, +o.args[4] || 1))];
       const bits = entropy(n, digit);
       return `${Array.from({ length: many }, () => passphrase(n, sep, caps, digit)).join('\n')}\n\n# ~${Math.floor(bits)} bits of entropy each (${WORDS.length} words). 60+ bits is strong for most accounts; 77+ for long-lived master passwords.`;
+    },
+  },
+  'bcrypt-generator': {
+    modes: ['Hash', 'Verify'], args: [['Cost', '10', 'range:4:14']], slow: true, sample: 'hunter2', inLabel: 'Password',
+    input2: { label: 'Hash to check (Verify)', placeholder: '$2b$10$…' }, outLabel: 'Result',
+    run: async (s, o) => {
+      const bcrypt = (await import('bcryptjs')).default;
+      if (o.mode === 'Hash') return bcrypt.hash(s, Math.min(14, Math.max(4, +o.args[0] || 10)));
+      try { return (await bcrypt.compare(s, (o.input2 ?? '').trim())) ? 'Match' : 'No match'; } catch { return 'Error: that is not a bcrypt hash.'; }
+    },
+  },
+  'htpasswd-generator': {
+    args: [['Username', 'admin'], ['Algorithm', 'bcrypt', 'select:bcrypt|SHA-1']], slow: true, sample: 'password', inLabel: 'Password', outLabel: 'htpasswd line',
+    run: async (s, o) => {
+      const user = o.args[0].trim();
+      if (!user || user.includes(':')) return 'Error: the username cannot be empty or contain a colon.';
+      if (o.args[1] === 'SHA-1') return htpasswdSha(user, s);
+      return `${user}:${(await (await import('bcryptjs')).default.hash(s, 10)).replace(/^\$2[ab]\$/, '$2y$')}`;
+    },
+  },
+  'basic-auth-generator': {
+    args: [['Username', 'Aladdin']], sample: 'open sesame', inLabel: 'Password', outLabel: 'Header',
+    run: (s, o) => `Authorization: ${basicAuth(o.args[0], s)}`,
+  },
+  'bip39-generator': {
+    modes: ['Generate', 'Validate'], args: [['Words', '12', 'select:12|15|18|21|24']], random: true,
+    sample: 'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about', inLabel: 'Phrase to validate', outLabel: 'Mnemonic',
+    run: async (s, o) => {
+      const { generateMnemonic, validateMnemonic } = await import('@scure/bip39');
+      const { wordlist } = await import('@scure/bip39/wordlists/english.js');
+      if (o.mode === 'Generate') return generateMnemonic(wordlist, { 12: 128, 15: 160, 18: 192, 21: 224, 24: 256 }[+o.args[0]] ?? 128);
+      const w = s.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      if (![12, 15, 18, 21, 24].includes(w.length)) return `Invalid: ${w.length} words (a phrase has 12, 15, 18, 21 or 24).`;
+      const bad = w.find((x) => !wordlist.includes(x));
+      if (bad) return `Invalid: "${bad}" is not in the BIP39 English list.`;
+      return validateMnemonic(w.join(' '), wordlist) ? 'Valid' : 'Invalid: the checksum does not match.';
+    },
+  },
+  'saml-decoder': { sample: SAMPLE_SAML, inLabel: 'SAMLRequest / SAMLResponse', outLabel: 'XML', placeholder: 'Base64 (or URL-encoded, deflated) SAML value', run: (s) => decodeSaml(s) },
+  'x509-decoder': {
+    sample: SAMPLE_CERT, inLabel: 'PEM certificate or CSR', outLabel: 'Details',
+    run: (s) => {
+      try {
+        const c = parseCert(s);
+        return [`Subject: ${c.subject}`, c.issuer && `Issuer: ${c.issuer}`, c.notBefore && `Not before: ${c.notBefore}`, c.notAfter && `Not after: ${c.notAfter}`, `Key: ${c.keyAlg}`, `SAN: ${c.san.join(', ') || 'none'}`].filter(Boolean).join('\n');
+      } catch (e) { return errMsg(e); }
+    },
+  },
+  'pgp-tool': {
+    modes: ['Generate keys', 'Encrypt', 'Decrypt'], args: [['Name', 'Anonymous'], ['Email', 'user@example.com']], slow: true, random: true,
+    sample: 'Meet at the usual place at 7.', inLabel: 'Message (Encrypt / Decrypt)', outLabel: 'Result',
+    input2: { label: 'Key: public to encrypt, private to decrypt', placeholder: '-----BEGIN PGP … KEY BLOCK-----' },
+    run: async (s, o) => {
+      try {
+        const pgp = await import('openpgp');
+        if (o.mode === 'Generate keys') {
+          const { publicKey, privateKey } = await pgp.generateKey({ type: 'ecc', curve: 'curve25519Legacy', userIDs: [{ name: o.args[0], email: o.args[1] }], format: 'armored' });
+          return `${publicKey}\n\n${privateKey}\n\n# The private key has no passphrase. Keep it secret; it exists only in this tab.`;
+        }
+        const k = (o.input2 ?? '').match(/-----BEGIN PGP (PUBLIC|PRIVATE) KEY BLOCK-----[\s\S]+?-----END PGP \1 KEY BLOCK-----/)?.[0];
+        if (!k || !PGP_KEY.test(k)) return 'Error: paste a PGP key block in the key box.';
+        if (o.mode === 'Encrypt') return await pgp.encrypt({ message: await pgp.createMessage({ text: s }), encryptionKeys: await pgp.readKey({ armoredKey: k }) });
+        const { data } = await pgp.decrypt({ message: await pgp.readMessage({ armoredMessage: s }), decryptionKeys: await pgp.readPrivateKey({ armoredKey: k }) });
+        return String(data);
+      } catch (e) { return errMsg(e); }
     },
   },
 };
