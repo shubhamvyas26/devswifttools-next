@@ -136,6 +136,7 @@ export const TOOL_GROUPS: ToolGroup[] = [
   ] },
   { id: 'extract', label: 'Extract & regex', blurb: 'Pull structured bits out of text.', section: 'code', tools: [
     ['Regex Tester', 'Live matches and capture groups.', '/tools/regex-tester', 'regex regexp regular expression match test'],
+    ['Regex Visualizer', 'Draw a regular expression as a railroad diagram.', '/tools/regex-visualizer', 'regex visualizer railroad diagram regexper explain visualize'],
     ['Regex Match Extractor', 'Every match or capture group, as a list.', '/tools/regex-match-extractor', 'regex extract matches groups'],
     ['Regex Splitter', 'Split text on a regular expression.', '/tools/regex-splitter', 'regex split'],
     ['Regex Escape', 'Escape special characters for a literal match.', '/tools/regex-escape', 'regex escape literal'],
@@ -169,6 +170,7 @@ export const TOOL_GROUPS: ToolGroup[] = [
   { id: 'dev', label: 'Dev utilities', blurb: 'Small jobs from a working day.', section: 'code', tools: [
     ['Cron Expression Builder', 'Read cron schedules in plain English.', '/tools/cron-expression', 'cron crontab schedule expression'],
     ['Git Branch Name Generator', 'Clean branch names from a ticket title.', '/tools/git-branch-name', 'git branch name ticket jira'],
+    ['LLM Token Counter', 'Count tokens for GPT models and estimate cost.', '/tools/llm-token-counter', 'llm token counter gpt openai claude gemini tokenizer cost price context'],
     ['SemVer Parser', 'Major, minor, patch, pre-release and the next versions.', '/tools/semver-parser', 'semver version parse npm'],
     ['SQL IN Clause Generator', 'A list of values to IN (…), deduplicated.', '/tools/sql-in-clause', 'sql in clause list values'],
     ['SemVer Range Checker', 'Test versions against npm ranges, sort and bump.', '/tools/semver-calculator', 'semver range caret tilde satisfies bump sort npm'],

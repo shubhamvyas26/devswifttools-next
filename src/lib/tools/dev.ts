@@ -633,6 +633,160 @@ export function dockerRunToCompose(cmd: string): string {
   } catch (e) { return errText(e); }
 }
 
+// ---------- regex railroad diagram ----------
+export type RNode =
+  | { t: 'seq'; items: RNode[] } | { t: 'alt'; alts: RNode[] }
+  | { t: 'repeat'; node: RNode; min: number; max: number; lazy: boolean }
+  | { t: 'group'; node: RNode; label: string }
+  | { t: 'literal'; text: string } | { t: 'class'; text: string }
+  | { t: 'anchor'; text: string } | { t: 'escape'; text: string; label: string };
+
+const RX_MAX_SRC = 2000, RX_MAX_NODES = 400, RX_MAX_DEPTH = 24;
+const ESC_NAMES: Record<string, string> = { d: 'digit', D: 'not a digit', w: 'word character', W: 'not a word character', s: 'whitespace', S: 'not whitespace', n: 'newline', r: 'carriage return', t: 'tab', f: 'form feed', v: 'vertical tab', '0': 'null' };
+
+export function parseRegex(src: string): RNode {
+  let body = src.trim();
+  const m = /^\/([\s\S]*)\/([a-z]*)$/.exec(body);
+  if (m) body = m[1];
+  if (!body) throw new SyntaxError('Enter a regular expression.');
+  if (body.length > RX_MAX_SRC) throw new SyntaxError(`Keep the pattern under ${RX_MAX_SRC} characters.`);
+  let i = 0, nodes = 0, caps = 0;
+  const bump = () => { if (++nodes > RX_MAX_NODES) throw new SyntaxError(`Too many parts: the diagram stops at ${RX_MAX_NODES}.`); };
+  const alt = (depth: number): RNode => {
+    if (depth > RX_MAX_DEPTH) throw new SyntaxError('Groups are nested too deeply.');
+    const alts = [seq(depth)];
+    while (body[i] === '|') { i++; alts.push(seq(depth)); }
+    return alts.length === 1 ? alts[0] : (bump(), { t: 'alt', alts });
+  };
+  const seq = (depth: number): RNode => {
+    const items: RNode[] = [];
+    while (i < body.length && body[i] !== '|' && body[i] !== ')') {
+      let a = atom(depth);
+      const q = quant();
+      if (q) { if (a.t === 'anchor') throw new SyntaxError('Nothing to repeat: an anchor cannot be repeated.'); bump(); a = { t: 'repeat', node: a, ...q }; }
+      const last = items[items.length - 1];
+      if (a.t === 'literal' && last?.t === 'literal') last.text += a.text; else items.push(a);
+    }
+    return items.length === 1 ? items[0] : (bump(), { t: 'seq', items });
+  };
+  const quant = () => {
+    const c = body[i]; let min: number, max: number;
+    if (c === '*') { min = 0; max = Infinity; i++; } else if (c === '+') { min = 1; max = Infinity; i++; } else if (c === '?') { min = 0; max = 1; i++; }
+    else if (c === '{') {
+      const q = /^\{(\d+)(,(\d*))?\}/.exec(body.slice(i));
+      if (!q) return null;
+      min = +q[1]; max = q[2] ? (q[3] ? +q[3] : Infinity) : min;
+      if (max < min) throw new SyntaxError('In {n,m} the first number must not be larger than the second.');
+      i += q[0].length;
+    } else return null;
+    const lazy = body[i] === '?'; if (lazy) i++;
+    return { min, max, lazy };
+  };
+  const atom = (depth: number): RNode => {
+    const c = body[i++]; bump();
+    if (c === '(') {
+      let label = `group ${++caps}`;
+      const h = /^\?(<[=!]|[:=!]|<([A-Za-z_]\w*)>)/.exec(body.slice(i));
+      if (h) {
+        i += h[0].length; caps--;
+        label = h[1] === ':' ? 'non-capturing' : h[1] === '=' ? 'followed by' : h[1] === '!' ? 'not followed by' : h[1] === '<=' ? 'preceded by' : h[1] === '<!' ? 'not preceded by' : `group ${++caps}: ${h[2]}`;
+      } else if (body[i] === '?') throw new SyntaxError('Unsupported group syntax after "(?".');
+      const inner = alt(depth + 1);
+      if (body[i] !== ')') throw new SyntaxError('A group is never closed: missing ")".');
+      i++;
+      return { t: 'group', node: inner, label };
+    }
+    if (c === '[') {
+      const s = i - 1;
+      if (body[i] === '^') i++;
+      if (body[i] === ']') i++;
+      while (i < body.length && body[i] !== ']') i += body[i] === '\\' ? 2 : 1;
+      if (i >= body.length) throw new SyntaxError('A character class is never closed: missing "]".');
+      i++;
+      return { t: 'class', text: body.slice(s, i) };
+    }
+    if (c === '^' || c === '$') return { t: 'anchor', text: c === '^' ? 'start' : 'end' };
+    if (c === '.') return { t: 'escape', text: '.', label: 'any character' };
+    if (c === '*' || c === '+' || c === '?') throw new SyntaxError(`Nothing to repeat before "${c}".`);
+    if (c === '\\') {
+      const e = body[i++];
+      if (e === undefined) throw new SyntaxError('The pattern ends with a lone backslash.');
+      if (e === 'b' || e === 'B') return { t: 'anchor', text: e === 'b' ? 'word boundary' : 'not a word boundary' };
+      if (/[1-9]/.test(e)) return { t: 'escape', text: '\\' + e, label: `same as group ${e}` };
+      if (e in ESC_NAMES) return { t: 'escape', text: '\\' + e, label: ESC_NAMES[e] };
+      if (e === 'x' || e === 'u') { const h = /^(\{[0-9a-fA-F]+\}|[0-9a-fA-F]{2,4})/.exec(body.slice(i)); const t = '\\' + e + (h ? h[0] : ''); i += h ? h[0].length : 0; return { t: 'escape', text: t, label: 'character code' }; }
+      if (e === 'k' || e === 'p' || e === 'P') { const h = /^(<[^>]*>|\{[^}]*\})/.exec(body.slice(i)); const t = '\\' + e + (h ? h[0] : ''); i += h ? h[0].length : 0; return { t: 'escape', text: t, label: e === 'k' ? 'named backreference' : 'unicode property' }; }
+      return { t: 'literal', text: e };
+    }
+    if (c === ')') throw new SyntaxError('Unmatched ")".');
+    return { t: 'literal', text: c };
+  };
+  const out = alt(0);
+  if (i < body.length) throw new SyntaxError('Unmatched ")".');
+  return out;
+}
+
+interface Box { w: number; a: number; b: number; draw: (x: number, y: number) => string }
+const RX = { line: '#a1a1aa', ink: '#18181b', mute: '#71717a', acc: '#6366f1', font: 'ui-monospace,SFMono-Regular,Menlo,Consolas,monospace' };
+const hline = (x1: number, x2: number, y: number) => x2 > x1 ? `<path d="M${x1} ${y}H${x2}"/>` : '';
+const rtext = (s: string, x: number, y: number, size: number, fill: string, extra = '') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" fill="${fill}"${extra}>${esc(s)}</text>`;
+const tw = (s: string, size: number) => Math.ceil(s.length * size * 0.62);
+
+function term(text: string, caption: string | null, fill: string, stroke: string, ink: string, rx = 6): Box {
+  const w = Math.max(32, tw(text, 13) + 20), a = caption ? 24 : 15;
+  return { w, a, b: 15, draw: (x, y) => `<rect x="${x}" y="${y - 15}" width="${w}" height="30" rx="${rx}" fill="${fill}" stroke="${stroke}"/>${rtext(text, x + w / 2, y + 4.5, 13, ink)}` + (caption ? rtext(caption, x + w / 2, y - 20, 10.5, RX.mute, ' font-family="system-ui,sans-serif"') : '') };
+}
+
+function lay(n: RNode): Box {
+  switch (n.t) {
+    case 'literal': return term(n.text, null, '#fafafa', '#d4d4d8', RX.ink);
+    case 'class': return term(n.text, n.text.startsWith('[^') ? 'none of' : 'one of', '#eef2ff', '#a5b4fc', '#3730a3');
+    case 'escape': return term(n.text, n.label, '#eef2ff', '#a5b4fc', '#3730a3');
+    case 'anchor': return term(n.text, null, '#3f3f46', '#3f3f46', '#fafafa', 15);
+    case 'seq': {
+      const bs = n.items.map(lay), gap = 18;
+      const w = bs.reduce((s, b) => s + b.w, 0) + gap * (bs.length - 1);
+      return { w, a: Math.max(...bs.map((b) => b.a)), b: Math.max(...bs.map((b) => b.b)), draw: (x, y) => { let cx = x, s = ''; bs.forEach((b, k) => { if (k) s += hline(cx, cx + gap, y); s += b.draw(cx, y); cx += b.w + gap; }); return s; } };
+    }
+    case 'alt': {
+      const bs = n.alts.map(lay), iw = Math.max(...bs.map((b) => b.w)), w = iw + 48, g = 12;
+      const ys: number[] = []; let top = 0;
+      bs.forEach((b, k) => { top += k ? bs[k - 1].b + g + b.a : 0; ys.push(top); });
+      return { w, a: bs[0].a, b: ys[ys.length - 1] + bs[bs.length - 1].b, draw: (x, y) => bs.map((b, k) => {
+        const dy = ys[k], bx = x + 24 + (iw - b.w) / 2;
+        const l = dy ? `<path d="M${x} ${y}h4q8 0 8 8v${dy - 16}q0 8 8 8h4"/><path d="M${x + w} ${y}h-4q-8 0-8 8v${dy - 16}q0 8-8 8h-4"/>` : '';
+        return l + hline(dy ? x + 20 : x, bx, y + dy) + hline(bx + b.w, dy ? x + w - 20 : x + w, y + dy) + b.draw(bx, y + dy);
+      }).join('') };
+    }
+    case 'group': {
+      const c = lay(n.node), p = 14, w = c.w + p * 2;
+      return { w, a: c.a + 22, b: c.b + p, draw: (x, y) => `<rect x="${x}" y="${y - c.a - 20}" width="${w}" height="${c.a + c.b + 20 + p}" rx="8" fill="none" stroke="#d4d4d8" stroke-dasharray="4 3"/>` + `<text x="${x + 8}" y="${y - c.a - 7}" font-size="10.5" fill="${RX.mute}" font-family="system-ui,sans-serif">${esc(n.label)}</text>` + hline(x, x + p, y) + c.draw(x + p, y) + hline(x + p + c.w, x + w, y) };
+    }
+    case 'repeat': {
+      const c = lay(n.node), loop = n.max > 1, skip = n.min === 0, w = c.w + 48;
+      const label = (n.max === Infinity ? (n.min === 0 ? '0 or more' : n.min === 1 ? '1 or more' : `${n.min} or more`) : n.min === n.max ? `${n.min} times` : n.min === 0 && n.max === 1 ? 'optional' : `${n.min} to ${n.max} times`) + (n.lazy ? ', lazy' : '');
+      const sa = skip ? 22 : 0, lb = loop ? 38 : 0;
+      return { w, a: c.a + sa, b: c.b + lb, draw: (x, y) => {
+        let s = hline(x, x + 24, y) + c.draw(x + 24, y) + hline(x + 24 + c.w, x + w, y);
+        if (loop) { const ly = y + c.b + 14; s += `<path d="M${x + 24 + c.w} ${y}h4q8 0 8 8v${ly - y - 16}q0 8-8 8H${x + 20}q-8 0-8-8v${-(ly - y - 16)}q0-8 8-8h4"/>` + `<path d="M${x + 12} ${y + 6}l-3.5 6h7z" fill="${RX.line}" stroke="none"/>` + rtext(label, x + w / 2, ly + 17, 10.5, RX.mute, ' font-family="system-ui,sans-serif"'); }
+        if (skip) { s += `<path d="M${x + 8} ${y}q8 0 8 -8v${-(c.a + 14 - 16)}q0 -8 8 -8h${c.w - 8 + 8}q8 0 8 8v${c.a + 14 - 16}q0 8 8 8"/>`; if (!loop) s += rtext(label, x + w / 2, y - c.a - 20, 10.5, RX.mute, ' font-family="system-ui,sans-serif"'); }
+        return s;
+      } };
+    }
+  }
+}
+
+/** Renders a parsed pattern as an SVG railroad diagram. */
+export function railroad(n: RNode): string {
+  const b = lay(n), pad = 16, cap = 14;
+  const w = b.w + 2 * (pad + cap + 14), top = Math.max(b.a, 24) + pad + 6, h = top + b.b + pad + 6, y = top, x0 = pad + cap + 14;
+  const dot = (cx: number) => `<circle cx="${cx}" cy="${y}" r="${cap / 2}" fill="${RX.acc}" stroke="none"/>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" role="img" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="${RX.font}"><title>Regex railroad diagram</title><rect width="100%" height="100%" fill="#fff"/><g fill="none" stroke="${RX.line}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${hline(pad + cap, x0, y)}${b.draw(x0, y)}${hline(x0 + b.w, w - pad - cap, y)}${dot(pad + cap / 2)}${dot(w - pad - cap / 2)}</g></svg>`;
+}
+
+// ---------- LLM token counter ----------
+const TOKEN_MAX_CHARS = 2_000_000;
+
 export const TOOLS: Record<string, Micro> = {
   'curl-converter': {
     modes: LANGS.filter((l) => l !== 'cURL'), outLabel: 'Code',
@@ -868,6 +1022,25 @@ export const TOOLS: Record<string, Micro> = {
     args: [['Name or headline', 'Example'], ['URL', 'https://example.com'], ['Image or logo URL', ''], ['Extra: author, price (19.99 USD) or phone', '']],
     run: (s, o) => {
       try { return ldScript({ '@context': 'https://schema.org', ...schemaOf(o.mode, s, o.args) }); } catch (e) { return `Error: ${(e as Error).message}`; }
+    },
+  },
+  'regex-visualizer': {
+    sample: '/^(https?):\\/\\/([\\w.-]+)(?::(\\d{2,5}))?(\\/\\S*)?$/', outLabel: 'SVG', png: -1, download: ['regex-diagram.svg', 'image/svg+xml'],
+    placeholder: 'Paste a regular expression, with or without /slashes/',
+    run: (s) => { try { return railroad(parseRegex(s)); } catch (e) { return `Error: ${(e as Error).message}`; } },
+    preview: (out) => out.startsWith('<svg') ? svgPage(out, '#fff') : '',
+  },
+  'llm-token-counter': {
+    sample: 'Tokens are the pieces a model reads. A short word is often one token; a long or rare word splits into several.', outLabel: 'Count',
+    args: [['OpenAI price (USD per 1M input tokens)', '2.5', 'number'], ['Claude price (USD per 1M input tokens)', '3', 'number'], ['Gemini price (USD per 1M input tokens)', '1.25', 'number']],
+    run: async (s, o) => {
+      const prices = o.args.map((a) => (/^\s*\d*\.?\d+\s*$/.test(a) ? +a : NaN));
+      if (prices.length < 3 || prices.some(Number.isNaN)) return 'Error: Prices must be plain numbers of 0 or more.';
+      if (s.length > TOKEN_MAX_CHARS) return `Error: Keep the text under ${TOKEN_MAX_CHARS.toLocaleString('en-US')} characters.`;
+      const { countTokens } = await import('gpt-tokenizer/encoding/o200k_base');
+      const n = countTokens(s), cost = (p: number) => `$${((n / 1e6) * p).toFixed(6)}`;
+      return [`Tokens: ${n}`, `Characters: ${[...s].length}`, `Words: ${s.split(/\s+/).filter(Boolean).length}`, '',
+        `OpenAI (o200k_base, exact tokens): ${cost(prices[0])}`, `Claude (estimate): ${cost(prices[1])}`, `Gemini (estimate): ${cost(prices[2])}`].join('\n');
     },
   },
 };

@@ -191,4 +191,19 @@ assert.match(jsonToTypes('{"a":null}', 'go'), /A\s+interface\{\}/);
   assert.ok(pv.includes('cubic-bezier(0.25, 0.1, 0.25, 1)') && pv.includes('<svg'));
 }
 
+// Regex visualizer and token counter
+{
+  const svg = (await run('regex-visualizer', '/a(b|c)+d/')) as string;
+  assert.match(svg, /^<svg/);
+  for (const t of ['>a<', '>b<', '>c<', '>d<', '1 or more']) assert.ok(svg.includes(t), t);
+  assert.match((await run('regex-visualizer', '/a(b/')) as string, /^Error:/);
+  const x = (await run('regex-visualizer', '/<script>&"\'[<>&]x{2,3}\\d\\b^$.*?/')) as string;
+  assert.ok(!x.includes('<script>') && !/&(?!amp;|lt;|gt;|quot;|apos;|#)/.test(x), x);
+  assert.match((await run('regex-visualizer', '/' + 'a|'.repeat(5000) + 'b/')) as string, /^Error:/);
+  const tc = (await run('llm-token-counter', 'hello world')) as string;
+  assert.match(tc, /^Tokens: 2$/m);
+  assert.match(tc, /^Characters: 11$/m);
+  assert.match((await run('llm-token-counter', 'hello world', '', ['x', '1', '1'])) as string, /^Error:/);
+}
+
 console.log('more.check: ok');
