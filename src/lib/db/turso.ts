@@ -1,10 +1,20 @@
 import { createClient, type Client, type ResultSet } from '@libsql/client'
 
-// Initialize Turso client
-export const db: Client = createClient({
-  url: process.env.TURSO_DATABASE_URL!,
-  authToken: process.env.TURSO_AUTH_TOKEN!,
-})
+// Created on first use, not at import: `next build` imports routes to collect page data,
+// and build environments (Cloudflare) don't have the database secrets.
+let client: Client | null = null
+function getClient(): Client {
+  if (!client) {
+    const url = process.env.TURSO_DATABASE_URL
+    if (!url) throw new Error('TURSO_DATABASE_URL is not set')
+    client = createClient({ url, authToken: process.env.TURSO_AUTH_TOKEN })
+  }
+  return client
+}
+
+export const db = {
+  execute: ((...args: Parameters<Client['execute']>) => getClient().execute(...args)) as Client['execute'],
+}
 
 // Type-safe query helpers
 export async function query<T = any>(sql: string, args: any[] = []): Promise<T[]> {
@@ -28,7 +38,7 @@ export async function transaction<T>(
   // Note: Turso/libSQL doesn't support transactions in the same way as Postgres
   // For now, we'll execute operations sequentially
   // TODO: Implement proper transaction support when available
-  return await callback(db)
+  return await callback(getClient())
 }
 
 // Batch operations
