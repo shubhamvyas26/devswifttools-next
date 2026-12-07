@@ -6,17 +6,30 @@ summary: >-
   what each costs, and why untested backups don't count.
 status: published
 updated: '2026-12-07'
+last_verified: '2026-12-07'
+benchmarked: false
 level: intermediate
 ---
-## The backups that didn't restore
+## What do you mean by a disaster?
 
-In 2017, an engineer at a well-known code-hosting company accidentally deleted a production database directory during an incident. The team turned to their backups and discovered, one by one, that the regular database dumps had been silently failing, a disk snapshot process wasn't enabled, and replication had been broken by the incident itself. They recovered from a six-hour-old copy made by chance for testing, and lost six hours of data for every user. They livestreamed the recovery, which is why everyone learned from it. Every backup they thought they had existed only on paper.
+AWS's guide to disaster recovery starts by asking what you're recovering from. If losing one data centre is the disaster you plan for, and your system already runs across several, "you may only require a backup and restore approach to disaster recovery. If your definition of a disaster goes beyond the disruption or loss of a physical data center to that of a Region or if you are subject to regulatory requirements that require it, then you should consider Pilot Light, Warm Standby, or Multi-Site Active/Active" ([AWS, *Disaster Recovery of Workloads on AWS*](https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html)).
 
-**Disaster recovery** (DR) is how you get a service and its data back after something big: a region outage, a fire, ransomware, a bad deletion or a corrupting bug.
+Disaster recovery (DR) is how you get your systems working again after an event such as a natural disaster, a cyber attack or a major business disruption. It relies on copies of data, and the means to process it, in a separate location the disaster didn't reach. When servers go down, the business recovers its data and restores service from that second location. DR rarely comes up in system design interviews, but it's worth understanding, and the right amount of it depends on how you answer AWS's question.
+
+## Why it matters
+
+Good disaster recovery:
+
+- keeps interruptions and downtime short;
+- limits the damage, including lost data;
+- restores service quickly and predictably;
+- keeps customers, who stay with services they can rely on.
+
+How bad can it get? In 2017 GitLab accidentally deleted a production database and found that several of its backup methods hadn't been working; the [storage lesson](/learn/system-design/storage) tells that story.
 
 ## Two numbers
 
-![Timeline: the last good recovery point happens, then the disaster strikes, then service is restored; the gap from the recovery point to the disaster is the RPO, the data you can lose, and the gap from the disaster to restoration is the RTO, the downtime you can accept](/diagrams/system-design/rto-rpo.svg)
+![Timeline: the last good recovery point happens, then the disaster strikes, then service is restored; the gap from the recovery point to the disaster is the RPO, the data you can lose, and the gap from the disaster to restoration is the RTO, the downtime you can accept](/diagrams/prep/disaster-recovery/rto-rpo.svg)
 
 - **RPO (recovery point objective):** how much data you can afford to lose, measured in time. RPO of 1 hour means backups or replication at least hourly.
 - **RTO (recovery time objective):** how long you can afford to be down. RTO of 4 hours means the whole recovery, including people noticing and deciding, finishes within 4 hours.
@@ -51,6 +64,10 @@ Multi-region active-active also needs answers for writes in two places at once; 
 - DNS and traffic switching that's been exercised; see [DNS](/learn/system-design/dns).
 - Regular game days that actually fail over, because a failover that's never been tried will not work the first time.
 
+### Cold and hot sites
+
+Older DR plans describe the same range in terms of sites. A **cold site** is a second location with basic infrastructure ready, where systems are set up only after a disaster: cheap, and slow to recover, like backup and restore or pilot light. A **hot site** keeps up-to-date copies of data and running systems at all times: more expensive and slower to set up, but it cuts downtime dramatically, like warm standby or active/active.
+
 ## Questions interviewers ask
 
 1. **What are RTO and RPO?** RTO is the acceptable downtime; RPO is the acceptable data loss, measured in time.
@@ -58,3 +75,8 @@ Multi-region active-active also needs answers for writes in two places at once; 
 3. **Is a read replica in another region a backup?** No; it copies deletions and corruption, so you still need point-in-time backups.
 4. **Pilot light versus warm standby?** Pilot light keeps data replicated and core pieces ready but mostly off; warm standby runs a smaller full copy that can scale up quickly.
 5. **How do you know your backups work?** Restore them regularly, automatically, and time the restore.
+
+## Sources
+
+- AWS, [Disaster Recovery of Workloads on AWS: disaster recovery options in the cloud](https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html)
+- GitLab, [Postmortem of database outage of January 31](https://about.gitlab.com/blog/postmortem-of-database-outage-of-january-31/)

@@ -1,0 +1,7 @@
+flowchart LR
+    APP[App] -->|writes| P[(Primary)]
+    P -->|change stream| R1[(Replica 1: 20 ms behind)]
+    P -->|change stream| R2[(Replica 2: 2 s behind)]
+    APP -->|reads| R1
+    APP -->|reads| R2
+    R2 -.->|may miss a write made just now| APP

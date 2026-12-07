@@ -1,0 +1,10 @@
+flowchart LR
+    subgraph H[Hash]
+    K1[user 8812] -->|hash mod 4 = 2| HS2[(Shard 2)]
+    end
+    subgraph R[Range]
+    K2[user 1,450,000] -->|1M to 2M| RS2[(Shard 2)]
+    end
+    subgraph DIR[Directory]
+    K3[tenant acme] --> LT[(Lookup table: acme to shard 7)] --> DS7[(Shard 7)]
+    end

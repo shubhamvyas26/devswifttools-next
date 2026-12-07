@@ -1,0 +1,6 @@
+flowchart TB
+  C["nc -vz expired.badssl.com 443"] -->|"succeeded"| D["Layers 1 to 4 work"]
+  D --> E["openssl s_client"]
+  E -->|"certificate has expired"| F["Fault is in TLS"]
+  F --> G["curl: error 60, page never sent"]
+  P["ping expired.badssl.com"] -.->|"no echo replies came back"| N["Says nothing about the site:<br/>ICMP is not on the web request's path"]

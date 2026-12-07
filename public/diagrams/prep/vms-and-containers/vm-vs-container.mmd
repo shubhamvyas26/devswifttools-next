@@ -1,0 +1,20 @@
+flowchart TB
+    subgraph VMS[Virtual machines]
+    direction TB
+    V1[App A + libraries + guest OS] 
+    V2[App B + libraries + guest OS]
+    V3[App C + libraries + guest OS]
+    HV[Hypervisor]
+    HW1[Hardware]
+    V1 & V2 & V3 --> HV --> HW1
+    end
+    subgraph CTS[Containers]
+    direction TB
+    C1[App A + libraries]
+    C2[App B + libraries]
+    C3[App C + libraries]
+    RT[Container runtime]
+    OS[Host OS, one shared kernel]
+    HW2[Hardware]
+    C1 & C2 & C3 --> RT --> OS --> HW2
+    end

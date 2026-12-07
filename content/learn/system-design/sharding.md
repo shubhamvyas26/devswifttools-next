@@ -1,70 +1,115 @@
 ---
 title: Sharding
 summary: >-
-  Splitting one database's rows across many machines: horizontal versus
-  vertical partitioning, choosing a shard key, hash, range, list and
-  composite schemes, routing, hot shards, cross-shard queries, and
-  resharding.
+  How to split a database across machines: horizontal and vertical
+  partitioning, sharding and choosing a shard key, hash, list, range,
+  directory and composite schemes, routing, the costs, and when sharding
+  is and isn't the right move.
 status: published
 updated: '2026-12-07'
+last_verified: '2026-12-07'
+benchmarked: false
 level: intermediate
 ---
-## The one shard that caught fire
+## The database that would have stopped accepting writes
 
-A messaging app sharded its messages table by `group_id` across 16 databases. Load was even for months. Then a celebrity created a fan group with two million members, and every message in it landed on shard 11. Shard 11's CPU hit 100%, its replicas fell minutes behind, and every other group that happened to live on shard 11 slowed down with it. The other fifteen shards were at 20%. The shard key spread groups evenly; it didn't spread **load** evenly.
+By 2020, Notion kept all its data in one PostgreSQL database, and the database was struggling to keep up. The warning sign was specific: PostgreSQL's VACUUM process, which reclaims space from deleted rows, "began to stall consistently". Worse was the prospect of transaction ID wraparound, "a safety mechanism in which Postgres would stop processing all writes to avoid clobbering existing data" ([Notion's engineering blog](https://www.notion.com/blog/sharding-postgres-at-notion)). One machine had reached the limit of what it could maintain.
 
-## Why shard
+Notion split its data into "480 logical shards evenly distributed across 32 physical databases", each piece holding the data for a subset of workspaces. That's sharding, and the decisions Notion had to make (which tables to split, by which key, into how many pieces) are the ones this lesson is about.
 
-One database machine has limits: how many writes per second it can take, how much data its disks hold, how much of the working set fits in memory. [Read replicas](/learn/system-design/database-replication) help with reads, not writes. **Sharding** (horizontal partitioning) splits the rows of a table across several databases, each holding a subset. Every shard has the same schema and handles only its share of reads and writes.
+## Data partitioning
 
-**Vertical partitioning** is different: split columns or tables apart, for example moving large `profile_photo` blobs or the whole `analytics_events` table to another store. It's simpler and often comes first. Splitting whole tables by business function is [database federation](/learn/system-design/database-federation).
+Partitioning is breaking a database into smaller parts, often spread across several machines, to make it easier to manage, faster and more available. Two common ways:
+
+- **Horizontal partitioning (sharding):** split a table's **rows** into groups, using the value of a partition key, so each group holds some of the rows with the same columns. This is sharding, and the rest of the lesson is about it.
+- **Vertical partitioning:** split a table's **columns**, or whole tables, into separate pieces. For example, move large `profile_photo` blobs, or the whole `analytics_events` table, to another store. It's simpler and often comes first. Splitting whole tables apart by business function is [database federation](/learn/system-design/database-federation).
+
+## What sharding is
+
+Sharding splits one table's rows across several databases, called **shards** (or partitions). Each shard has the same schema and holds a subset of the rows, and each row lives on exactly one shard.
+
+The reason is that past a certain point, adding more machines is cheaper and more practical than buying a bigger one ([scalability](/learn/system-design/scalability)). [Read replicas](/learn/system-design/database-replication) spread reads, but every write still goes to one primary; sharding spreads writes too. It can be done in the application, in a proxy, or by the database itself.
 
 ## Choosing the shard key
 
-The shard key decides everything. A good one:
+The partition key, or shard key, decides which shard each row lives on, and it shapes everything else. A good one:
 
-- **spreads data and load evenly** (high cardinality, no single giant value);
-- **matches the main queries**, so most requests hit one shard: shard orders by `customer_id` if most queries are "this customer's orders";
-- **keeps data that's changed together on one shard**, so transactions stay local.
+- **spreads data and load evenly**, with many distinct values and no single giant one;
+- **matches the main queries**, so most requests touch one shard: shard orders by `customer_id` if most queries ask for one customer's orders;
+- **keeps data that changes together on one shard**, so transactions stay local.
 
-## Schemes
+Notion's blog states the trade-off well: "distributed joins are expensive and transactionality guarantees are typically limited to a single host". Since Notion is used by teams, it partitioned by workspace, so all of one workspace's data sits together.
 
-![Diagram of three schemes: hash sharding sends hash of user id modulo four to one of four shards; range sharding sends user ids 1 to 1 million to shard 1, 1 to 2 million to shard 2 and so on; directory sharding looks each tenant up in a mapping table that names its shard](/diagrams/system-design/shard-schemes.svg)
+## Partitioning criteria
 
-| Scheme | How a row's shard is chosen | Good | Bad |
-|---|---|---|---|
-| Hash | `hash(key) mod n`, or a hash ring | Even spread | Range queries hit every shard; changing `n` moves most keys |
-| Range | Key ranges per shard (`A–F`, `G–M`…) | Range scans on one shard | Hot spots when new keys cluster, like timestamps or rising ids |
-| List | Explicit values per shard (`IN`, `SG` → shard 2) | Data residency by country | Uneven sizes |
-| Directory | A lookup table maps each key or tenant to a shard | Move any tenant anywhere | The lookup table is extra infrastructure to keep available |
-| Composite | Combine, e.g. list by region, then hash within it | Fits complex needs | More to reason about |
+![Diagram of three schemes: hash sharding sends hash of user id modulo four to one of four shards; range sharding sends user ids 1 to 1 million to shard 1, 1 to 2 million to shard 2 and so on; directory sharding looks each tenant up in a mapping table that names its shard](/diagrams/prep/sharding/schemes.svg)
 
-Plain `hash mod n` moves almost every key when you add a shard. [Consistent hashing](/learn/system-design/consistent-hashing) or a fixed number of logical partitions (say 1,024, assigned to physical machines and moved whole) avoids that.
+### Hash-based
+
+A hash function of the key picks the shard, for example `hash(user_id) mod 4`. Hashing spreads rows evenly, even when keys are sequential. The drawback is changing the number of shards: with `mod n`, adding a shard moves almost every row. [Consistent hashing](/learn/system-design/consistent-hashing), or a fixed number of logical shards (like Notion's 480) mapped onto physical machines and moved whole, avoids that.
+
+### List-based
+
+Each shard holds an explicit list of key values, such as country codes: `IN` and `SG` go to shard 2. It's useful for keeping data in a particular region, but shard sizes can be very uneven.
+
+### Range-based
+
+Each shard holds a contiguous range of key values, for example user ids 1 to 1,000,000 on shard 1. Ranges don't overlap. A correction to a common description, which calls both bounds non-inclusive: in PostgreSQL, "Each range's bounds are understood as being inclusive at the lower end and exclusive at the upper end", so with ranges 1 to 10 and 10 to 20, the value 10 belongs to the second ([PostgreSQL docs](https://www.postgresql.org/docs/current/ddl-partitioning.html)).
+
+Ranges make range queries fast, since they hit one shard, but create hot spots when new keys cluster at one end, as timestamps and rising ids do: every new row goes to the last shard.
+
+### Directory-based
+
+A lookup table maps each key, or each tenant, to its shard. Any tenant can be moved anywhere, and big customers can get their own shard. The lookup table is one more piece of infrastructure that must always be available.
+
+### Composite
+
+Combine two or more methods: partition by one method, then split each partition further, by the same method or another. For example, list by region, then hash within each region.
 
 ## Routing
 
 Something must know which shard holds a key:
 
-- **In the application**, with a shard map loaded from config.
-- **In a proxy** such as Vitess (MySQL) or Citus (PostgreSQL), so the app talks to what looks like one database.
-- **Built into the database**, as in MongoDB, Cassandra, DynamoDB, CockroachDB and Spanner.
+- **The application**, with a shard map loaded from configuration.
+- **A proxy** such as Vitess for MySQL or Citus for PostgreSQL, so the application talks to what looks like one database.
+- **The database itself**, as in MongoDB, Cassandra, DynamoDB, CockroachDB and Spanner.
 
-## The costs
+## Advantages
 
-- **Cross-shard queries** ("top 10 products across all orders") must ask every shard and merge results: slow, and fragile at the tail. Keep such queries off the request path, or build a separate read model or warehouse for them.
-- **Cross-shard transactions** need [distributed transactions](/learn/system-design/distributed-transactions) or a redesign so they don't happen.
-- **Unique constraints and ids** across shards need a global id scheme (Snowflake-style ids, or a range allocator).
-- **Hot shards**, as in the story. Mitigations: split a hot key by adding a suffix (`group_42#0` … `group_42#7`) and fan reads across the pieces, give big tenants their own shard via a directory, cache hot reads.
-- **Resharding** while live: copy data to new shards, keep it in sync with change data capture, switch reads and writes over, then delete the old copies. Plan for it from the start by using many logical partitions.
+- **Availability:** shards are independent, so one shard failing affects only its share of the data, and each can be managed separately.
+- **Scalability:** data, reads and writes are spread across many machines.
+- **Security:** sensitive data can be kept in separate partitions with tighter controls.
+- **Query performance:** a query searches one smaller shard rather than the whole data set.
+- **Manageability:** tables and indexes are split into smaller pieces that are quicker to back up, restore and maintain.
 
-## When not to shard
+## Disadvantages
 
-Sharding is a one-way door. Before it: scale the machine up, add read replicas and caching, archive old data, move large blobs to object storage, and split out unrelated tables. Many companies never need to shard, and many that do could have waited years.
+- **Complexity:** routing, rebalancing and operations all get harder.
+- **Joins across shards:** a query that needs data from several shards has to fetch from each and combine the results. That's slow, and fragile, since the slowest shard decides the response time. Keep such queries off the request path, or build a separate read model or warehouse for them.
+- **Transactions across shards** need [distributed transactions](/learn/system-design/distributed-transactions), or a redesign so they don't happen.
+- **Unique ids and constraints** across shards need a global scheme, such as Snowflake-style ids.
+- **Rebalancing:** when data or load is uneven, such as one huge tenant on one shard, data has to be moved. A hot key can be split by adding a suffix (`group_42#0` to `group_42#7`) and reading from all the pieces; a big tenant can be moved to its own shard. Moving data while the system is live means copying it, keeping the copy in sync, switching over, then deleting the original.
+
+## When to use sharding
+
+Sharding can be the right choice when you need to:
+
+- use many ordinary machines instead of one very large one;
+- keep data in particular geographic regions;
+- scale quickly by adding shards;
+- reduce the load on each machine;
+- handle more concurrent connections than one database can.
+
+But sharding is hard to undo. Before it, try the simpler steps: a bigger machine, read replicas and caching, archiving old data, moving large files to object storage, and splitting out unrelated tables. Many systems never need to shard, and many that do could have waited years.
 
 ## Questions interviewers ask
 
-1. **How do you pick a shard key?** For even load, for the main query to hit one shard, and so that data changed together lives together.
-2. **Hash or range sharding?** Hash for even spread with point lookups; range when you need range scans and keys don't arrive in order.
-3. **What is a hot shard and how do you fix it?** One shard with far more load than others; split the hot key, isolate big tenants, or cache.
-4. **How do you query across shards?** Scatter-gather to all shards and merge, or better, maintain a separate read model for those queries.
-5. **How do you add shards without downtime?** Use many logical partitions or consistent hashing, copy and sync data with change capture, then switch traffic over.
+1. **What makes a good shard key?** Many distinct values, even load, and a match with the main query pattern so most requests hit one shard.
+2. **Why is `hash mod n` a problem when you add a shard?** Almost every key maps to a different shard and has to move; consistent hashing or logical shards fix that.
+3. **How would you shard a multi-tenant SaaS product?** By tenant id, as Notion did by workspace, with a directory so big tenants can be moved.
+4. **What goes wrong with range sharding on a timestamp?** Every new row lands on the newest shard, which becomes a hot spot.
+
+## Sources
+
+- Notion, [Herding elephants: lessons learned from sharding Postgres at Notion](https://www.notion.com/blog/sharding-postgres-at-notion)
+- PostgreSQL, [table partitioning](https://www.postgresql.org/docs/current/ddl-partitioning.html)

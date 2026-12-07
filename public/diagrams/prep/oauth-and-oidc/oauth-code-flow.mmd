@@ -1,0 +1,14 @@
+sequenceDiagram
+    participant U as User's browser
+    participant A as App backend
+    participant AS as Authorization server
+    participant API as Calendar API
+    U->>A: Connect calendar
+    A-->>U: redirect: scopes, state, PKCE challenge
+    U->>AS: sign in and approve calendar.read
+    AS-->>U: redirect back with a one-time code
+    U->>A: code and state
+    A->>AS: code + PKCE verifier
+    AS-->>A: access token, refresh token, ID token
+    A->>API: GET events, Bearer access token
+    API-->>A: events

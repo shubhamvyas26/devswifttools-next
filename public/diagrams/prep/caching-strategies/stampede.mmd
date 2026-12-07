@@ -1,0 +1,11 @@
+sequenceDiagram
+    participant C as 100 clients
+    participant K as Cache
+    participant D as Database
+    Note over K: The "report" key has just expired
+    C->>K: GET report (all at once)
+    K-->>C: miss, miss, miss ...
+    C->>D: 100 copies of the same 80 ms query
+    Note over D: Each query competes with the others
+    D-->>C: 100 answers, the last after about 2.5 s
+    C->>K: SET report (100 times, same value)

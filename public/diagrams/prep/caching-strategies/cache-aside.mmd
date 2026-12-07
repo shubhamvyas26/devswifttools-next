@@ -1,0 +1,10 @@
+sequenceDiagram
+    participant A as App
+    participant C as Cache
+    participant D as Database
+    A->>C: GET product:42
+    C-->>A: miss
+    A->>D: SELECT product 42
+    D-->>A: row
+    A->>C: SET product:42, TTL 5 min
+    Note over A,D: On update: write the database first, then delete the cache key

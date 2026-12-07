@@ -7,17 +7,19 @@ summary: >-
   rate.
 status: published
 updated: '2026-12-07'
+last_verified: '2026-12-07'
+benchmarked: false
 level: intermediate
 ---
-## Green dashboards, angry customers
+## The outage Google planned on purpose
 
-A team's dashboard showed 100% uptime for the month: every health check against `/healthz` had passed. Meanwhile, support was flooded. Login took eight seconds for users of one bank's single sign-on, and 3% of payments failed with a timeout. The servers were up. The service, as customers experienced it, wasn't. The team was measuring the wrong thing.
+Chubby is Google's lock service, which many other Google systems rely on. It was so reliable that teams began building services that assumed it would never go down, so when it did, they failed too. Google's SRE book describes the fix: "SRE makes sure that global Chubby meets, but does not significantly exceed, its service level objective. In any given quarter, if a true failure has not dropped availability below the target, a controlled outage will be synthesized by intentionally taking down the system" ([Google SRE book, *Service Level Objectives*](https://sre.google/sre-book/service-level-objectives/)).
 
-SLIs, SLOs and SLAs are the vocabulary for measuring reliability the way users feel it, and deciding how much unreliability is acceptable.
+Being more reliable than promised had become a problem, because users built on the reliability they saw, not the one they were promised. SLIs, SLOs and SLAs are how a company defines, measures and keeps the promises it makes about a service, so that both the team and its users know what to expect, and the team can improve how it handles incidents. They come mostly from the business and reliability side of engineering, and every system design uses them.
 
 ## The three terms
 
-![Flowchart: the SLI is what you measure, for example the share of checkout requests that succeed within 500 ms; the SLO is the internal target, 99.9% over 28 days; the error budget is what's left, 0.1% or about 40 minutes; the SLA is the external contract, 99.5% with service credits if missed, set looser than the SLO](/diagrams/system-design/sli-slo-sla.svg)
+![Flowchart: the SLI is what you measure, for example the share of checkout requests that succeed within 500 ms; the SLO is the internal target, 99.9% over 28 days; the error budget is what's left, 0.1% or about 40 minutes; the SLA is the external contract, 99.5% with service credits if missed, set looser than the SLO](/diagrams/prep/sla-slo-sli/sli-slo-sla.svg)
 
 - **SLI (service level indicator):** a measurement of how the service is doing, as a ratio of good events to all events. "Share of checkout requests that returned successfully within 500 ms."
 - **SLO (service level objective):** the target for an SLI over a window. "99.9% of checkout requests succeed within 500 ms, over 28 days." Owned by the engineering team.
@@ -67,3 +69,7 @@ State SLOs with the non-functional requirements: "checkout: 99.95% of requests s
 3. **What's an error budget used for?** Deciding when to keep shipping and when to stop and fix reliability.
 4. **Why not aim for 100%?** It's unachievable, users can't perceive the difference, and it would block every change.
 5. **Why measure latency with percentiles?** Averages hide the slow tail that a meaningful share of users actually experience.
+
+## Sources
+
+- Google, [Site Reliability Engineering: Service Level Objectives](https://sre.google/sre-book/service-level-objectives/)

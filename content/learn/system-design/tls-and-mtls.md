@@ -7,11 +7,15 @@ summary: >-
   prove who they are to each other.
 status: published
 updated: '2026-12-07'
+last_verified: '2026-12-07'
+benchmarked: false
 level: intermediate
 ---
-## The certificate that expired at midnight
+## The day old phones stopped trusting websites
 
-At 00:00 one night, a company's mobile app stopped working for every user. The API was up; the servers were healthy. The TLS certificate on the API's load balancer had expired, and every phone refused to connect. The renewal reminder had gone to the inbox of an engineer who'd left the year before. The fix took five minutes; finding it took two hours. Since then, certificates there are issued and renewed automatically, and expiry dates are monitored like any other alert.
+On 30 September 2021, a certificate much of the web relied on expired. Let's Encrypt, which issues free TLS certificates for a large share of websites, had relied on a cross-signature from an older root certificate, DST Root CA X3, so that its certificates would be trusted on old devices. Its notice that day: "As planned, the DST Root CA X3 cross-sign has expired, and we're now using our own ISRG Root X1 for trust on almost all devices" ([Let's Encrypt](https://letsencrypt.org/docs/dst-root-ca-x3-expiration-september-2021/)).
+
+"Almost all": devices too old to have the newer root in their trust store, and some software with outdated certificate handling, could no longer make secure connections to those sites. Nothing about the sites had changed. TLS depends on a chain of trust from a site's certificate up to a root the client already trusts, and every link in that chain expires.
 
 ## SSL and TLS
 
@@ -25,7 +29,7 @@ TLS gives a connection three properties:
 
 ## The handshake and certificates
 
-![Sequence diagram of a TLS 1.3 handshake: the client says hello with its supported ciphers and a key share; the server replies with its own key share, its certificate chain and a signature proving it holds the private key, and both derive the session keys; the client checks that the certificate chain leads to a trusted root, that the name matches and that it hasn't expired, then sends finished, and encrypted application data flows, all within one round trip](/diagrams/system-design/tls13-handshake.svg)
+![Sequence diagram of a TLS 1.3 handshake: the client says hello with its supported ciphers and a key share; the server replies with its own key share, its certificate chain and a signature proving it holds the private key, and both derive the session keys; the client checks that the certificate chain leads to a trusted root, that the name matches and that it hasn't expired, then sends finished, and encrypted application data flows, all within one round trip](/diagrams/prep/tls-and-mtls/tls13-handshake.svg)
 
 - The two sides agree on fresh session keys (with ephemeral Diffie-Hellman), so recording traffic today and stealing the server's key later doesn't decrypt it: **forward secrecy**.
 - The server sends its **certificate chain**: its own certificate, signed by an intermediate, signed by a **root certificate authority** that's built into the operating system or browser.
@@ -48,6 +52,14 @@ Normal TLS authenticates only the server. In **mutual TLS (mTLS)**, the client a
 
 Managing thousands of short-lived certificates by hand is impossible. **Service meshes** (Istio, Linkerd) issue and rotate them automatically and do mTLS in the sidecar proxies, without application changes; see [service discovery](/learn/system-design/service-discovery).
 
+## Why SSL mattered, and what replaced it
+
+Originally, data on the web travelled as plain text that anyone intercepting it could read. SSL (Secure Sockets Layer), developed by Netscape in the mid-1990s, encrypted traffic between browsers and servers, protecting privacy and stopping attacks such as tampering with data in transit. Every version of SSL is now insecure and formally prohibited: SSL 2.0 in 2011 ([RFC 6176](https://www.rfc-editor.org/rfc/rfc6176)) and SSL 3.0 in 2015 ([RFC 7568](https://www.rfc-editor.org/rfc/rfc7568)). TLS (Transport Layer Security) evolved from it, and is what "SSL" means in practice today. Certificate sellers still say "SSL certificate" out of habit; the same certificates are used with TLS.
+
+## mTLS and zero trust
+
+Microservices increasingly use mTLS in a zero trust model: no service is trusted because of where it sits on the network, and every connection proves both sides' identities with certificates. Service meshes make this practical by issuing and rotating a certificate for every service automatically.
+
 ## Questions interviewers ask
 
 1. **What three things does TLS provide?** Encryption, authentication of the server, and integrity of the data.
@@ -55,3 +67,8 @@ Managing thousands of short-lived certificates by hand is impossible. **Service 
 3. **Where would you terminate TLS?** At the load balancer or CDN for simplicity, re-encrypting to backends when internal traffic must be protected.
 4. **What is mutual TLS for?** Letting both sides authenticate with certificates, typically between services in a zero-trust network.
 5. **What's forward secrecy?** Fresh session keys per connection, so a later stolen server key can't decrypt recorded traffic.
+
+## Sources
+
+- Let's Encrypt, [DST Root CA X3 expiration (September 2021)](https://letsencrypt.org/docs/dst-root-ca-x3-expiration-september-2021/)
+- IETF, [RFC 8446: TLS 1.3](https://www.rfc-editor.org/rfc/rfc8446), [RFC 6176](https://www.rfc-editor.org/rfc/rfc6176) and [RFC 7568](https://www.rfc-editor.org/rfc/rfc7568)

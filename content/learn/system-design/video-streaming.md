@@ -7,11 +7,13 @@ summary: >-
   where the cost really goes.
 status: published
 updated: '2026-12-07'
+last_verified: '2026-12-07'
+benchmarked: false
 level: intermediate
 ---
 ## The problem
 
-A learning platform served lecture videos as single MP4 files from its own servers. Students on mobile data waited for the video to buffer, and when their signal dropped, playback stopped instead of getting blurrier. When a popular course launched, the servers' outgoing bandwidth maxed out and everyone's video stalled. Uploading a 3 GB lecture failed at 90% on a flaky connection and had to start again.
+Netflix doesn't stream from a few central data centres. "Open Connect is the name of the global network that is responsible for delivering Netflix TV shows and movies to our members world-wide", and its servers, called Open Connect Appliances, are often "deployed directly inside ISP networks", close to viewers, filled overnight with the titles they're likely to watch ([Netflix, *Open Connect Overview*](https://openconnect.netflix.com/Open-Connect-Overview.pdf)). Video is so heavy that where the bytes come from matters more than almost anything else in the design.
 
 Video streaming is mostly about **bandwidth**: getting a lot of bytes close to viewers cheaply, in a form that adapts to their connection.
 
@@ -84,7 +86,7 @@ The player downloads the **manifest**, then fetches segments one at a time over 
 
 ## High-level design
 
-![Flowchart: creators upload raw video to object storage through signed URLs; a transcoding pipeline writes segments that flow through an origin shield to CDN edges; viewers get metadata from the API and fetch manifests and segments from the CDN, while view events go through a queue to counters](/diagrams/system-design/video-streaming.svg)
+![Flowchart: creators upload raw video to object storage through signed URLs; a transcoding pipeline writes segments that flow through an origin shield to CDN edges; viewers get metadata from the API and fetch manifests and segments from the CDN, while view events go through a queue to counters](/diagrams/prep/video-streaming/video-streaming.svg)
 
 ## Deep dives
 
@@ -104,6 +106,20 @@ Video metadata (title, owner, status, renditions) is small and relational: a sha
 
 Scan uploads for malware and policy violations before publishing; rate-limit uploads per account; keep raw uploads for a while so videos can be re-transcoded when codecs improve.
 
+## More of the detailed design
+
+### Data partitioning
+
+To scale the databases out, partition the data. [Sharding](/learn/system-design/sharding) (horizontal partitioning) is a good first step, using hash-based, list-based, range-based or composite partitioning. Any of these can still spread data and load unevenly, which [consistent hashing](/learn/system-design/consistent-hashing) helps with. Shard video metadata by video id, and per-user data (history, lists) by user id.
+
+### Geo-blocking
+
+Licensing deals limit which titles can be shown in which countries. Work out the viewer's location from their IP address (or their profile's region), and enforce it at the edge: Amazon CloudFront, for example, can restrict content by country ([AWS](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/georestrictions.html)). The catalogue each user browses should be filtered the same way.
+
+### Metrics and analytics
+
+Capture viewing events from every service, process them with a batch or streaming engine such as Apache Spark, and use them for recommendations, encoding decisions and capacity planning.
+
 ## Bottlenecks and trade-offs
 
 | Decision | Benefit | Cost |
@@ -121,3 +137,8 @@ Scan uploads for malware and policy violations before publishing; rate-limit upl
 - **Where does most of the cost go?** Bandwidth and storage; CDNs, efficient codecs and storage tiers reduce them.
 - **How do you count billions of views?** Stream view events through a queue and aggregate before writing.
 - **Why a CDN?** Terabits per second of video can only be served from caches close to viewers.
+
+## Sources
+
+- Netflix, [Open Connect Overview](https://openconnect.netflix.com/Open-Connect-Overview.pdf)
+- AWS, [CloudFront geographic restrictions](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/georestrictions.html)

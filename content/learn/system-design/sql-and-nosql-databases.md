@@ -1,73 +1,90 @@
 ---
-title: SQL and NoSQL databases
+title: SQL vs NoSQL databases
 summary: >-
-  What a database management system gives you, how relational databases
-  work (schemas, keys, joins, materialized views, the N+1 problem), the
-  NoSQL families and what each is good and bad at, and a fair comparison.
+  How relational and non-relational databases differ in storage, schema,
+  querying, scaling and reliability, where the usual comparison is out
+  of date, and the reasons to pick one or the other.
 status: published
 updated: '2026-12-07'
+last_verified: '2026-12-07'
+benchmarked: false
 level: beginner
 ---
-## The page that ran 301 queries
+## Two questions about the same orders
 
-An order-history page took four seconds to load for long-time customers. The code looked innocent: load the customer's orders, then for each order, load its items. For a customer with 300 orders, that was 1 query plus 300 more, each a network round trip. Rewriting it as one query with a join, or one query for all items `WHERE order_id IN (…)`, brought the page to 60 ms. The database wasn't slow. The way the code asked it questions was.
+A shop stores orders. Two questions come in:
 
-## What a DBMS does for you
+1. "Show me order 42."
+2. "Which customers in Pune spent more than ₹10,000 in March, on products from one supplier?"
 
-A database management system is more than a place to keep data. It gives you:
+Any database answers the first quickly. The second needs data from orders, customers and products combined in a way nobody planned for when the data was stored. A relational database answers it with one SQL query and a join. A key-value store, which only knows how to fetch by key, can't answer it at all without reading everything. A wide-column store can, if you designed a table for exactly that question in advance.
 
-- a **query language** or API to find data without reading all of it;
-- **indexes** so those queries stay fast as data grows;
-- **concurrency control**, so two users changing the same row don't corrupt it;
-- **durability**: once it says "saved", a crash won't lose it;
-- **access control, backups, replication** and monitoring.
+That's the real difference between SQL and NoSQL databases: not speed, not scale on their own, but which questions you can ask, and how much you must know about them before you store the data.
 
-Writing your own storage on files gives you none of these, which is why "just use a file" rarely survives contact with a second user.
+## The two kinds
 
-## Relational (SQL) databases
+[SQL (relational) databases](/learn/system-design/sql-databases) store data in tables with a predefined schema and relationships between them. [NoSQL (non-relational) databases](/learn/system-design/nosql-databases) are a family of other models, usually with flexible schemas, many of them designed from the start to spread across machines.
 
-A relational database stores data in **tables** with a fixed **schema**: named, typed columns. Each row has a **primary key**; **foreign keys** link rows across tables; **joins** combine them at query time. You describe what you want in SQL and the query planner decides how to get it.
+## High-level differences
 
-![Entity diagram: a customers table with id and name, an orders table with id, customer_id and created_at, and an order_items table with order_id, product_id and quantity; each customer has many orders and each order has many items, linked by foreign keys](/diagrams/system-design/sql-schema.svg)
+### Storage
 
-Strengths: transactions across many rows, constraints that keep bad data out, and flexible queries you didn't plan for. PostgreSQL and MySQL are the defaults; Amazon Aurora, Google AlloyDB and CockroachDB are cloud or distributed variants.
+SQL databases store data in tables: each row is one entity and each column one attribute of it. NoSQL databases use other models: key-value pairs, documents, graphs, wide-column partitions or time series.
 
-Two features worth naming in a design:
+### Schema
 
-- **Materialized views** store the result of an expensive query (daily sales per store, say) as a table that's refreshed on a schedule or on change. Reads become a simple lookup; the price is staleness and refresh cost.
-- **The N+1 problem**, from the story above: fetching a list, then one query per item. It's common with ORMs and GraphQL resolvers. Fix it with a join, an `IN` query, or a batching loader that collects ids for a few milliseconds and makes one call.
+In a SQL database, every row follows the table's schema: the columns are decided before data goes in, and each row has a value (or NULL) for each. The schema can change later, but that takes a migration.
 
-## NoSQL families
+In most NoSQL databases the schema is flexible: fields can be added as you go, and records don't all need the same fields. The schema doesn't disappear, though; it moves into your application code, which now has to cope with every shape of record ever written.
 
-"NoSQL" covers several unrelated designs that gave up some relational features to gain scale or flexibility.
+### Querying
 
-| Family | Data looks like | Good at | Weak at | Examples |
-|---|---|---|---|---|
-| Key-value | Key → opaque value | Very fast lookups by key, sessions, caches, counters | Anything except lookup by key | Redis, DynamoDB, Memcached |
-| Document | Key → JSON-like document with nested fields | Objects read and written whole, evolving fields | Joins across documents, multi-document invariants | MongoDB, Couchbase, Firestore |
-| Wide-column | Partition key → rows sorted by a clustering key | Huge write volumes, time series per device or user | Queries that don't follow the partition key | Cassandra, ScyllaDB, Bigtable |
-| Graph | Nodes and edges with properties | Many-hop relationship queries: friends of friends, fraud rings | Bulk scans, simple lookups | Neo4j, Amazon Neptune |
-| Time series | Timestamped measurements | Ingesting metrics, downsampling, time-window queries | General queries | InfluxDB, TimescaleDB, Prometheus |
-| Search | Inverted index of text | Full-text search, relevance, facets | Being the source of truth | Elasticsearch, OpenSearch |
+SQL databases use SQL, a standard and very expressive language for defining and querying data, including joins across tables.
 
-Most NoSQL stores scale out by **partitioning** data by key across many machines automatically, which is their main draw. In return, you design tables around your queries up front: in Cassandra or DynamoDB, a query that doesn't use the partition key either isn't allowed or scans everything.
+NoSQL databases each have their own way to query, usually centred on one collection, table or key at a time. Many are designed around the queries you know in advance, and make others slow or impossible.
 
-## A fair comparison
+### Scalability
 
-| | Relational | NoSQL (typical) |
-|---|---|---|
-| Schema | Enforced by the database; changed with migrations | Enforced by your application code |
-| Queries | Ad hoc, with joins | Planned around access patterns |
-| Transactions | Multi-row ACID by default | Often per-item or per-partition; some (MongoDB, DynamoDB) now offer multi-item transactions |
-| Scaling writes | Scale up, then shard by hand or use a distributed SQL database | Built-in partitioning |
-| Consistency | Strong on the primary | Often tunable; eventually consistent replicas are common |
+The classic summary is that SQL databases scale up, by moving to a bigger server, while NoSQL databases scale out, by adding servers, often spreading data across them automatically. That's broadly true of the most common databases in each group: a single PostgreSQL or MySQL primary has to be [sharded](/learn/system-design/sharding) by hand to spread writes, while Cassandra or DynamoDB spread data across machines by design.
 
-The old line "SQL doesn't scale" isn't true: large companies run enormous sharded MySQL and PostgreSQL fleets. The honest version is that NoSQL makes horizontal scale the default and makes you give up ad hoc queries for it. For a new product, start relational unless the access pattern is clearly key-based at huge scale. [Choosing a database](/learn/system-design/choosing-a-database) has the questions that decide.
+It isn't a law, though. Distributed SQL databases such as Google's [Spanner](https://research.google/pubs/spanner-googles-globally-distributed-database-2/) and CockroachDB scale out while keeping SQL and transactions, and many NoSQL databases run perfectly well on one server.
+
+### Reliability
+
+Most relational databases provide [ACID](/learn/system-design/acid-and-base) transactions, so when a group of changes must happen completely or not at all, such as moving money between accounts, they're the safer choice.
+
+Many NoSQL databases relaxed those guarantees in exchange for performance and scaling, but the gap has narrowed: MongoDB supports multi-document transactions ([MongoDB docs](https://www.mongodb.com/docs/manual/core/transactions/)) and DynamoDB supports all-or-nothing transactions across items ([AWS docs](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transaction-apis.html)), usually with limits on size and cost. Check the specific database rather than the category.
+
+## Reasons to pick each
+
+**SQL, when you have:**
+
+- Structured data that fits a fixed schema
+- Data with many relationships
+- A need for joins and questions you can't predict in advance
+- Transactions across several records
+- Lookups by indexed fields, which are very fast
+
+**NoSQL, when you have:**
+
+- A schema that changes often, or records of genuinely different shapes
+- Data that isn't very relational, or is always read as one unit
+- Access patterns that are known in advance and don't need joins
+- Very large data volumes or write rates that must spread across many machines
+- A need for very high throughput on simple reads and writes
+
+Many systems use both: a relational database for orders and payments, a key-value store for sessions and caching, a search index for search. [Choosing a database](/learn/system-design/choosing-a-database) walks through the decision.
 
 ## Questions interviewers ask
 
-1. **What is the N+1 query problem and how do you fix it?** One query for a list plus one per item; fix it with a join, a single `IN` query, or a batching loader.
-2. **When would you choose a document database over a relational one?** When objects are read and written whole, fields vary, and you don't need cross-object transactions or joins.
-3. **Why do Cassandra tables get designed around queries?** Data is partitioned by key, so efficient queries must name the partition key; each access pattern often gets its own table.
-4. **What is a materialized view?** A stored, periodically refreshed result of a query, trading freshness for fast reads.
-5. **Can relational databases scale horizontally?** Yes, with read replicas, manual sharding or distributed SQL, but it's more work than in key-partitioned NoSQL stores.
+1. **What's the main difference between SQL and NoSQL?** The data model and what it lets you ask: tables with joins and a fixed schema, versus models built around known access patterns.
+2. **Do NoSQL databases scale better?** Many are designed to scale out by default; relational databases can too, with sharding or a distributed SQL database, at more effort.
+3. **Can NoSQL databases do transactions?** Many can now, often with limits. Check the specific database.
+4. **Which would you use for a bank's ledger?** A relational database, for transactions and constraints.
+5. **Which for storing a billion IoT readings a day?** A time-series or wide-column database, built for high write rates and time-range reads.
+
+## Sources
+
+- MongoDB, [transactions](https://www.mongodb.com/docs/manual/core/transactions/)
+- AWS, [DynamoDB transactions](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transaction-apis.html)
+- Corbett et al., [Spanner: Google's Globally-Distributed Database](https://research.google/pubs/spanner-googles-globally-distributed-database-2/)

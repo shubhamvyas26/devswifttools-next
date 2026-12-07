@@ -1,0 +1,10 @@
+flowchart LR
+    D[Driver app] -->|location every few seconds| LS[Location service]
+    LS --> GI[(In-memory geo index)]
+    LS --> ST[[Stream]] --> H[(Location history)]
+    R[Rider app] -->|request ride| RS[Ride service]
+    RS --> M[Matching service] -->|nearby drivers| GI
+    M -->|offer| D
+    D -->|accept: conditional update| TDB[(Trips DB)]
+    RS --> TDB
+    WS[WebSocket gateway] -->|live updates| D & R

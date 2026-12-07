@@ -7,43 +7,72 @@ summary: >-
   encoder in four languages, and which to use when.
 status: published
 updated: '2026-12-07'
+last_verified: '2026-12-07'
+benchmarked: false
 level: intermediate
 ---
-## The query that scanned every driver
+## Two dimensions, one index
 
-A ride app's first version found nearby drivers with:
+Try finding the drivers near a point with an ordinary query:
 
 ```sql
 SELECT * FROM drivers
 WHERE lat BETWEEN 12.96 AND 12.98 AND lon BETWEEN 77.58 AND 77.60;
 ```
 
-It worked with 500 drivers in testing. In Bengaluru at 6 p.m., with 80,000 drivers sending a location every four seconds, it was hopeless. An index on `lat` narrows rows to a thin band across the whole world at that latitude, an index on `lon` to a thin band at that longitude, and the database must intersect two huge sets. Ordinary indexes sort one dimension, and location has two.
+An index on `lat` narrows the rows to a thin band right round the world at that latitude. An index on `lon` narrows them to a thin band from pole to pole. The database has to intersect two huge sets to find the few rows in the small square where they cross. Ordinary [indexes](/learn/system-design/indexes) sort one dimension, and location has two.
 
-Spatial indexes fix that by turning "near in two dimensions" into something a one-dimensional index can handle.
+Redis solves this in its geo commands by turning two numbers into one. Its documentation explains: "The way the sorted set is populated is using a technique called Geohash. Latitude and Longitude bits are interleaved to form a unique 52-bit integer" ([Redis docs](https://redis.io/docs/latest/commands/geoadd/)). Once a location is one sortable value, an ordinary sorted index can find nearby points. That's the idea behind geohashing, and quadtrees solve the same problem differently.
 
 ## Geohashing
 
-A **geohash** encodes a latitude and longitude as a short string. It works by repeatedly halving the world:
+Geohashing is a geocoding method that encodes a latitude and longitude as a short string of letters and digits. It was created by Gustavo Niemeyer in 2008, who launched it with the [geohash.org](http://geohash.org/) service. <!-- UNSOURCED: Niemeyer as creator, 2008; his announcement post at blog.labix.org returned HTTP 500 on 7 December 2026 -->
 
-1. Split longitude −180…180 in half. East half? Write `1`, else `0`. Keep that half.
+For example, San Francisco, at `37.7564, -122.4016`, is `9q8yy9mf` as an 8-character geohash (checked with the encoder below).
+
+### How it works
+
+A geohash is a hierarchical spatial index written in a base-32 alphabet. The first character picks one of 32 cells covering the world. Each of those cells is split into 32 smaller cells, picked by the second character, and so on. Underneath, it repeatedly halves the world:
+
+1. Split longitude −180…180 in half. If the point is in the east half, write `1`, otherwise `0`, and keep that half.
 2. Do the same for latitude −90…90.
 3. Alternate longitude and latitude bits, narrowing the box each time.
 4. Every 5 bits become one base-32 character.
 
-![Diagram: the world is split into 32 cells, each labelled with one character; the cell t is split again into 32 smaller cells such as td, and td into tdr, so each extra character picks a smaller box inside the previous one; MG Road and a point 100 metres away share the prefix tdr1v9, Koramangala shares only tdr1, and Delhi only t](/diagrams/system-design/geohash-cells.svg)
+![Diagram: the world is split into 32 cells, each labelled with one character; the cell t is split again into 32 smaller cells such as td, and td into tdr, so each extra character picks a smaller box inside the previous one; MG Road and a point 100 metres away share the prefix tdr1v9, Koramangala shares only tdr1, and Delhi only t](/diagrams/prep/geohashing-and-quadtrees/geohash-cells.svg)
 
-Each character narrows the box by a factor of 32:
+The key property: **points that share a longer prefix are in the same smaller cell.** `9q8yy9mf` and `9q8yy9vx` share the prefix `9q8yy9`, so both are inside the same cell about 1.2 km × 0.6 km. The longer the string, the more precise the location. Store each point's geohash in an ordinary indexed column, and "near me" becomes a prefix query: `WHERE geohash LIKE 'tdr1v9%'`. (The converse doesn't hold: nearby points don't always share a prefix, as the next section explains.)
 
-| Length | Cell size, roughly |
-|---|---|
-| 4 | 39 km × 20 km |
-| 5 | 4.9 km × 4.9 km |
-| 6 | 1.2 km × 0.6 km |
-| 7 | 153 m × 153 m |
-| 8 | 38 m × 19 m |
+Geohashes also give a degree of privacy: by storing or sharing a short geohash, you reveal only that someone is somewhere inside a cell, not their exact position.
 
-The key property: **points that share a longer prefix are in the same smaller box.** Store each driver's geohash in an ordinary indexed column, and "drivers near me" becomes a prefix query: `WHERE geohash LIKE 'tdr1v9%'`. Redis's `GEOADD`/`GEOSEARCH`, Elasticsearch, MongoDB and DynamoDB geo libraries are built on this idea.
+Cell sizes at the equator, computed from the number of longitude and latitude bits at each length (cells get narrower away from the equator):
+
+| Length | Cell width | Cell height |
+|---|---|---|
+| 1 | 5,009 km | 4,976 km |
+| 2 | 1,252 km | 622 km |
+| 3 | 156.5 km | 155.5 km |
+| 4 | 39.1 km | 19.4 km |
+| 5 | 4.89 km | 4.86 km |
+| 6 | 1.22 km | 0.61 km |
+| 7 | 153 m | 152 m |
+| 8 | 38.2 m | 19.0 m |
+| 9 | 4.78 m | 4.75 m |
+| 10 | 1.19 m | 0.59 m |
+| 11 | 149 mm | 148 mm |
+| 12 | 37.3 mm | 18.5 mm |
+
+A correction: a widely copied version of this table gives length 2 as 1,250 km × 1,250 km. Even lengths have one more longitude bit than latitude bits, so their cells are about twice as wide as they are tall: 1,252 km × 622 km.
+
+### Use cases
+
+- A simple way to store a location in a database, in one indexed column.
+- Easy to share, for example in a URL, and easier to remember than two coordinates.
+- Finding nearby points with simple string comparisons on an ordinary index.
+
+### Examples
+
+Geohashing is supported by many databases and libraries: [Redis](https://redis.io/docs/latest/commands/geoadd/) geo commands, [MySQL](https://dev.mysql.com/doc/refman/8.4/en/spatial-geohash-functions.html) spatial geohash functions, and geo libraries for [Amazon DynamoDB](https://aws.amazon.com/dynamodb/) and [Google Cloud Firestore](https://cloud.google.com/firestore).
 
 ### The edge problem
 
@@ -228,13 +257,37 @@ console.log('ok');
 
 ## Quadtrees
 
-A geohash grid is the same everywhere: a 1 km cell in central Mumbai may hold 3,000 drivers, and one in the Thar desert none. A **quadtree** adapts. Start with one box for the whole map. When a box holds more than a threshold of points (say 100), split it into four quadrants, and repeat. Dense areas end up with many small boxes, sparse areas with a few big ones.
+A quadtree is a tree in which every internal node has exactly four children. It's used to divide a two-dimensional space by splitting it into four quadrants, then splitting each quadrant again, as needed. Each leaf holds the points, or other spatial information, in its region. Quadtrees are the two-dimensional relatives of binary trees (one dimension) and octrees (three).
 
-![Diagram of a quadtree: the root box covering the city splits into four quadrants; the busy north-east quadrant holding 400 drivers splits again into four, one of which splits once more, while the quiet south-west quadrant with 12 drivers stays a single leaf](/diagrams/system-design/quadtree.svg)
+A geohash grid is the same everywhere: a 1 km cell in central Mumbai may hold 3,000 drivers, and one in the Thar desert none. A quadtree adapts. Start with one box for the whole map. When a box holds more than a threshold of points, say 100, split it into four, and repeat. Dense areas end up with many small boxes, sparse areas with a few big ones, and you save work by splitting only where the threshold is crossed.
 
-To find nearby points, walk down from the root into the boxes that overlap your search circle, collect their points, and check distances. Each box holds a bounded number of points, so a search touches only a few leaves.
+![Diagram of a quadtree: the root box covering the city splits into four quadrants; the busy north-east quadrant holding 400 drivers splits again into four, one of which splits once more, while the quiet south-west quadrant with 12 drivers stays a single leaf](/diagrams/prep/geohashing-and-quadtrees/quadtree.svg)
 
-Quadtrees usually live **in memory** on dedicated location servers, rebuilt or updated as points move. They're the 2D cousin of octrees (3D) and k-d trees. Google's S2 library and Uber's H3 (hexagons) are production-grade descendants that also deal with the earth being round.
+To find nearby points, walk down from the root into the boxes that overlap your search area, collect their points, and check the real distances. Each box holds a bounded number of points, so a search touches only a few leaves.
+
+### Types of quadtree
+
+Quadtrees are classified by what they store: areas, points, lines or curves. Common types:
+
+- Point quadtrees
+- Point-region (PR) quadtrees
+- Polygonal map (PM) quadtrees
+- Compressed quadtrees
+- Edge quadtrees
+
+### Why we need them
+
+Latitude and longitude alone let you compute the distance between two points, but finding everything near a point then means computing the distance to every point you have. Quadtrees let you search a two-dimensional range efficiently, whether the points are latitude and longitude or (x, y) coordinates, by ruling out whole regions at once.
+
+Quadtrees usually live in memory, on dedicated location servers, updated as points move. Google's S2 library and Uber's H3 (hexagons) are production-grade descendants that also account for the earth being round.
+
+### Use cases
+
+- Image representation, processing and compression.
+- Spatial indexing and range queries.
+- Location-based services, such as maps and ride-hailing.
+- Mesh generation and computer graphics.
+- Storing sparse data.
 
 ## Which to use
 
@@ -255,3 +308,9 @@ For a ride-hailing design, a common answer is driver locations in Redis keyed by
 3. **What's the geohash edge problem and its fix?** Nearby points across a boundary share no prefix; search the eight neighbouring cells too.
 4. **Why use a quadtree instead of a fixed grid?** It splits only crowded areas, so each cell holds a bounded number of points regardless of density.
 5. **How would you store moving driver locations?** In memory, such as Redis geo sets or an in-memory quadtree, updated every few seconds, with history streamed elsewhere.
+
+## Sources
+
+- Redis, [GEOADD](https://redis.io/docs/latest/commands/geoadd/)
+- MySQL, [spatial geohash functions](https://dev.mysql.com/doc/refman/8.4/en/spatial-geohash-functions.html)
+- Cell sizes: computed from the geohash bit layout (longitude gets the extra bit at odd positions), 111.32 km per degree of longitude at the equator and 110.57 km per degree of latitude

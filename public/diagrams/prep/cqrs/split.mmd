@@ -1,0 +1,7 @@
+flowchart LR
+    U["Client"] -->|"command: place order"| CH["Command handler: checks rules"]
+    CH -->|"writes"| W[("Write model: normalized, or an event store")]
+    W -->|"changes or events"| PR["Projector"]
+    PR -->|"updates"| R[("Read model: denormalized views")]
+    U -->|"query: my orders"| QH["Query handler"]
+    QH -->|"reads"| R

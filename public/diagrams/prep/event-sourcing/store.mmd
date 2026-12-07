@@ -1,0 +1,9 @@
+flowchart LR
+    CMD[Commands: deposit, withdraw] --> AGG[Wallet: check rules]
+    AGG -->|append| ES[(Event store: Opened, Deposited 5,000, Withdrew 800)]
+    ES -->|replay| ST[Current state: balance 4,200]
+    ST --> AGG
+    ES -->|events| PJ[Projections]
+    PJ --> RM1[(Statement view)]
+    PJ --> RM2[(Balance lookup)]
+    Q[Queries] --> RM1 & RM2

@@ -1,0 +1,10 @@
+flowchart LR
+    subgraph BLOCK[Block storage]
+    V[(Raw volume)] --- SV[One server: file system and database]
+    end
+    subgraph FILE[File storage]
+    SH[(Shared folder tree)] --- F1[Server 1] & F2[Server 2]
+    end
+    subgraph OBJ[Object storage]
+    BK[(Bucket: key to object)] ---|HTTP| AP[Apps] & BR[Browsers] & CD[CDN]
+    end

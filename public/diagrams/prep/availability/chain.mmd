@@ -1,0 +1,12 @@
+flowchart LR
+    U[Request] --> LBS
+    subgraph LBS[Load balancers in parallel]
+    L1[LB 99.99%]
+    L2[LB 99.99%]
+    end
+    LBS --> APPS
+    subgraph APPS[App servers in parallel]
+    A1[App 99.9%]
+    A2[App 99.9%]
+    end
+    APPS --> DB[(One database 99.95%)]

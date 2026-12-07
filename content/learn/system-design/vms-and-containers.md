@@ -7,17 +7,19 @@ summary: >-
   and microVMs fit.
 status: published
 updated: '2026-12-07'
+last_verified: '2026-12-07'
+benchmarked: false
 level: beginner
 ---
-## "It works on my machine"
+## A standard unit of software
 
-A team's report generator worked on every developer laptop and failed in production with a font error. Production had a slightly older version of a system library the PDF renderer depended on. Fixing it meant asking operations to upgrade a library on shared servers, which might break the two other apps running there. Once the service shipped as a container image, the exact library versions travelled with it, and the server only needed to run containers.
+Docker defines its product's core idea in one sentence: "A container is a standard unit of software that packages up code and all its dependencies so the application runs quickly and reliably from one computing environment to another" ([Docker](https://www.docker.com/resources/what-container/)).
 
-Both virtual machines and containers solve "run this software, isolated, anywhere". They do it at different layers.
+The problem it solves is old and familiar: an application works on a developer's laptop and fails in production, because production has a slightly different version of some library the application depends on. Fixing it means changing the server, which may break other applications on it. Virtual machines solved part of this problem first; containers solved it more cheaply. This lesson covers both.
 
 ## The two models
 
-![Side-by-side stacks: on the left, physical hardware runs a hypervisor, which runs three virtual machines, each with its own guest operating system kernel, libraries and app; on the right, physical hardware runs one host operating system and a container runtime, which runs three containers that each hold only an app and its libraries and all share the host kernel](/diagrams/system-design/vm-vs-container.svg)
+![Side-by-side stacks: on the left, physical hardware runs a hypervisor, which runs three virtual machines, each with its own guest operating system kernel, libraries and app; on the right, physical hardware runs one host operating system and a container runtime, which runs three containers that each hold only an app and its libraries and all share the host kernel](/diagrams/prep/vms-and-containers/vm-vs-container.svg)
 
 **A virtual machine** emulates a whole computer. A **hypervisor** (KVM, Xen, VMware ESXi, Hyper-V) splits the physical machine's CPU, memory, disks and network among VMs, and each VM boots its own full operating system. Cloud instances such as EC2 are VMs.
 
@@ -55,6 +57,21 @@ Both virtual machines and containers solve "run this software, isolated, anywher
 - **Images go stale.** Rebuild regularly and scan them for known vulnerabilities.
 - **Containers are disposable.** Anything written inside one is lost when it's replaced; keep state in databases, object storage or volumes. This is the same rule that makes apps [scale out](/learn/system-design/scalability).
 
+## Why use a virtual machine?
+
+A virtual machine (VM) is a complete virtual computer, with its own CPU, memory, network interface and storage, created on physical hardware. Software called a **hypervisor**, or virtual machine monitor, separates the machine's resources from the hardware and shares them out: it treats CPU, memory and storage as a pool that can be divided among VMs and moved between them. VMs are isolated from each other, many can run on one server, and they can be moved between servers to balance load.
+
+- **Server consolidation:** most operating systems and applications use only a small part of a server's resources. Running many virtual servers on each physical one makes much better use of the hardware.
+- **Isolation:** whatever runs inside a VM can't interfere with the rest of the host, so VMs are good for testing new applications or setting up production environments, and for running different operating systems side by side.
+
+## Why use containers?
+
+- **Separation of responsibility:** developers own the application and its dependencies; operations teams own deployment and running it.
+- **Portability:** a container runs the same almost anywhere, which makes development and deployment much easier.
+- **Isolation:** each application gets its own logically isolated view of the operating system: CPU, memory, storage and network.
+- **Faster development:** developers stop worrying about differences between environments.
+- **Efficiency:** containers are lightweight and use only the resources they need.
+
 ## Questions interviewers ask
 
 1. **What's the main difference between a VM and a container?** A VM virtualises hardware and runs its own kernel; a container is an isolated process sharing the host's kernel.
@@ -62,3 +79,7 @@ Both virtual machines and containers solve "run this software, isolated, anywher
 3. **Are containers as isolated as VMs?** No; they share a kernel, so untrusted code needs extra sandboxing or microVMs.
 4. **What do namespaces and cgroups do?** Namespaces limit what a process can see; cgroups limit how much it can use.
 5. **Where does Kubernetes fit?** It schedules and manages containers across a cluster of machines, usually VMs.
+
+## Sources
+
+- Docker, [What is a container?](https://www.docker.com/resources/what-container/)

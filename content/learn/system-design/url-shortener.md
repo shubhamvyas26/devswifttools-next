@@ -7,6 +7,8 @@ summary: >-
   analytics follow-ups.
 status: published
 updated: '2026-12-07'
+last_verified: '2026-12-07'
+benchmarked: false
 level: beginner
 ---
 ## The problem
@@ -292,7 +294,7 @@ class Main {
 
 ## High-level design
 
-![Flowchart: clients reach app servers through a CDN and load balancer; app servers look codes up in Redis and fall back to the sharded links database, lease id blocks from a coordinator, and send click events through a queue to a click counter](/diagrams/system-design/url-shortener.svg)
+![Flowchart: clients reach app servers through a CDN and load balancer; app servers look codes up in Redis and fall back to the sharded links database, lease id blocks from a coordinator, and send click events through a queue to a click counter](/diagrams/prep/url-shortener/url-shortener.svg)
 
 **Create:** an app server takes the next id from its leased block, computes the code, and writes the row. With a custom alias, it inserts the alias as the code, and the primary key rejects duplicates with `409 Conflict`.
 
@@ -313,6 +315,35 @@ Cache "not found" for a minute too, so scanners requesting random codes don't al
 ### High availability
 
 Redirects must keep working when things fail. App servers are stateless, behind a load balancer. Read replicas and the cache keep serving redirects if a primary is briefly down; only link creation pauses. Across regions, replicate links asynchronously: a link created in one region may take a second to resolve in another, which is acceptable for this product.
+
+## More of the detailed design
+
+### Why an API key?
+
+Create and delete calls take an API key, so each developer can be limited to a set number of requests per second or minute, a standard way to prevent abuse of developer APIs ([rate limiting](/learn/system-design/rate-limiting)).
+
+### A key generation service
+
+Instead of generating a code when a link is created, a standalone key generation service (KGS) can generate unique codes ahead of time and store them in their own database. Creating a link then takes the next unused code: no collisions, no retries.
+
+Two servers mustn't hand out the same code. Keep unused and used codes in two tables, and move each code to the used table, with locking, as it's handed out; each application server can also take a batch of codes into memory to speed things up.
+
+How big is the key database? Six base-62 characters give 62⁶ ≈ 56.8 billion codes. At 6 bytes each, that's about 341 GB for the service's whole lifetime, and it doesn't grow the way the links table does. (A common version of this calculation gives 300 GB in one place and 390 GB in another; 6 × 56.8 billion bytes is 341 GB.)
+
+### Data partitioning
+
+To scale the databases out, partition the data. [Sharding](/learn/system-design/sharding) (horizontal partitioning) is a good first step, using hash-based, list-based, range-based or composite partitioning. Any of these can still spread data and load unevenly, which [consistent hashing](/learn/system-design/consistent-hashing) helps with.
+
+### Database cleanup
+
+If expired links are removed rather than kept:
+
+- **Active cleanup:** a separate, lightweight job, such as a scheduled cron job, periodically deletes expired links from the database and cache.
+- **Passive cleanup:** delete an entry when someone tries to use an expired link. This lazily cleans the database and cache as links are visited.
+
+### Security
+
+For private links, keep a table of which users may open which link, and return `401 Unauthorized` to anyone else. An [API gateway](/learn/system-design/api-gateway) can also provide authorisation, rate limiting and load balancing.
 
 ## Bottlenecks and trade-offs
 
@@ -338,3 +369,7 @@ Redirects must keep working when things fail. App servers are stateless, behind 
 - **301 or 302?** 302, so every click reaches the service for analytics and expiry; 301 is cached by browsers.
 - **How do you handle 10,000 redirects a second?** A cache in front of the database (and the CDN for hot links); links are immutable, so caching is safe.
 - **How would you shard?** By hash of the code for redirects, with a separate table by owner for "my links".
+
+## Sources
+
+- Key-space arithmetic: 62⁶ = 56,800,235,584 codes; × 6 bytes = 340.8 GB

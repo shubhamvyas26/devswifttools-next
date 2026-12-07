@@ -1,0 +1,8 @@
+flowchart LR
+    P1["Producer"] -->|"send"| Q[("Queue")]
+    P2["Producer"] -->|"send"| Q
+    Q -->|"receive"| W1["Worker 1"]
+    Q -->|"receive"| W2["Worker 2"]
+    W1 -.->|"ack: delete"| Q
+    W2 -.->|"failed: retry later"| Q
+    Q -->|"after 3 failed attempts"| DLQ[("Dead-letter queue")]

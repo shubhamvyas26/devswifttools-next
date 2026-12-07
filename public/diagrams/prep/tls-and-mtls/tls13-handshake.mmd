@@ -1,0 +1,11 @@
+sequenceDiagram
+    participant C as Client
+    participant S as Server
+    C->>S: ClientHello: ciphers, key share
+    S->>C: ServerHello: key share
+    S->>C: certificate chain and signature
+    S->>C: Finished
+    Note over C: verify chain to a trusted root, hostname, dates
+    C->>S: Finished
+    C->>S: encrypted request
+    S->>C: encrypted response

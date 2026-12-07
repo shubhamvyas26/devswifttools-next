@@ -7,11 +7,15 @@ summary: >-
   idempotent handling gives effectively-once results.
 status: published
 updated: '2026-12-07'
+last_verified: '2026-12-07'
+benchmarked: false
 level: intermediate
 ---
-## Charged twice for one coffee
+## Did the payment go through?
 
-A customer paid for a coffee in an app on a weak signal. The payment request reached the server and the card was charged, but the response was lost on the way back. The app saw a timeout and did the obvious thing: it retried. The server, seeing what looked like a brand-new request, charged the card again. Nothing was wrong with the network handling or the payment code. The problem was that the operation wasn't safe to repeat.
+A request to charge a card is sent, and the connection breaks before the answer comes back. Stripe's engineers put the client's position plainly: "In some cases, the failure is definitive enough that the client knows with good certainty that it's safe to simply retry it. For example, a total failure to even establish a connection to the server. In many others though, the success of the operation is ambiguous from the perspective of the client" ([Stripe, *Designing robust and predictable APIs with idempotency*](https://stripe.com/blog/idempotency)).
+
+The server might never have received the request. It might have charged the card and lost the response. It might still be working on it. The only way to recover is to try again, and without idempotency, trying again can charge the card twice. Stripe's answer, idempotency keys on every request that changes something, is the subject of this lesson.
 
 ## What idempotent means
 
@@ -39,7 +43,7 @@ Idempotent describes the **effect on the server**, not the response. A repeated 
 
 For operations that aren't naturally idempotent, like `POST /payments`, the client generates a unique key (a UUID) once per logical operation and sends it on every attempt, usually in an `Idempotency-Key` header. The server records the key and the outcome:
 
-![Flowchart of server-side handling: when a request with an idempotency key arrives, the server atomically inserts the key with status in progress; if the insert succeeds it processes the request, saves the response under the key and returns it; if the key exists with a saved response and the same payload fingerprint it returns the saved response; if the fingerprint differs it returns 422; if the original is still in progress it returns 409 so the client retries later](/diagrams/system-design/idempotency-flow.svg)
+![Flowchart of server-side handling: when a request with an idempotency key arrives, the server atomically inserts the key with status in progress; if the insert succeeds it processes the request, saves the response under the key and returns it; if the key exists with a saved response and the same payload fingerprint it returns the saved response; if the fingerprint differs it returns 422; if the original is still in progress it returns 409 so the client retries later](/diagrams/prep/idempotency/idempotency-flow.svg)
 
 The details that make it correct:
 
@@ -73,3 +77,8 @@ The costs are real but small: a key store with lookups on every request, logic f
 3. **How do idempotency keys work?** The client sends one unique key for all attempts; the server stores it with the outcome and returns the saved outcome for repeats.
 4. **Why store a hash of the request with the key?** To reject a reused key with a different payload instead of returning the wrong response.
 5. **Can you get exactly-once delivery?** Not over a network; at-least-once delivery with idempotent processing gives effectively-once results.
+
+## Sources
+
+- Stripe, [Designing robust and predictable APIs with idempotency](https://stripe.com/blog/idempotency), 2017
+- IETF, [RFC 9110: idempotent methods](https://www.rfc-editor.org/rfc/rfc9110#name-idempotent-methods)

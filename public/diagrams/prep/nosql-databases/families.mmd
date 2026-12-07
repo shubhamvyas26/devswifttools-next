@@ -1,0 +1,7 @@
+flowchart TB
+    O["One order: id 42, customer Asha, items lamp and rug"]
+    O --> KV["Key-value: key order:42 maps to an opaque value; fetch by key only"]
+    O --> DOC["Document: one JSON document with nested items; query by any field"]
+    O --> WC["Wide-column: partition customer Asha, rows sorted by order time; read a slice"]
+    O --> G["Graph: nodes Asha, order 42, lamp, rug; edges PLACED and CONTAINS"]
+    O --> TS["Time series: point at a timestamp, e.g. order_total 120 at 10:02"]

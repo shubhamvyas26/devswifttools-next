@@ -1,72 +1,85 @@
 ---
-title: CAP and PACELC
+title: CAP theorem
 summary: >-
-  What the CAP theorem really says (during a partition, choose
-  consistency or availability), why "CA" isn't an option for a
-  distributed system, what PACELC adds about latency in normal running,
-  and how real databases sit on these choices.
+  What the CAP theorem says about consistency, availability and partition
+  tolerance, why "pick two of three" misleads, what CP, AP and so-called CA
+  systems do during a network partition, and how to use it in a design.
 status: published
 updated: '2026-12-07'
+last_verified: '2026-12-07'
+benchmarked: false
 level: intermediate
 ---
-## The cut cable
+## The cash machine that can't reach the bank
 
-An airline ran its seat inventory in two data centres, one in Mumbai and one in Chennai, each serving its own region and replicating to the other. A construction crew cut the fibre between them. Both data centres were healthy and both could still reach their customers; they just couldn't reach each other. The airline had to choose, right then: keep selling seats in both cities and risk selling the same seat twice, or stop sales in one city until the link came back. There is no third option. That's the CAP theorem.
+A cash machine is connected to the bank's systems. The connection drops. A customer asks for money. The machine can't check the balance, so it has two choices: refuse, and be correct but useless, or pay out, and risk the account going below zero.
+
+Eric Brewer, who first stated the CAP theorem, used exactly this example. Refusing all withdrawals during a partition would keep the balance right, "but that would compromise availability. Instead, using stand-in mode (partition mode), modern ATMs limit the net withdrawal to at most k, where k might be $200" ([Brewer, *CAP Twelve Years Later*](https://www.infoq.com/articles/cap-twelve-years-later-how-the-rules-have-changed/)). The bank chose availability, bounded the risk, and settles any overdraft afterwards. Every system that keeps copies of data on more than one machine faces the same choice whenever those machines lose contact.
 
 ## What CAP says
 
-For data replicated across machines:
+The CAP theorem says a distributed system can't fully provide all three of these at once:
 
-- **Consistency (C):** every read sees the most recent write, as if there were one copy.
-- **Availability (A):** every request to a working node gets a non-error answer.
-- **Partition tolerance (P):** the system keeps running when the network between nodes drops messages.
+### Consistency
 
-The theorem: **when a partition happens, you can keep C or A, not both.** A node cut off from the others either refuses requests (keeping C) or answers with what it has (keeping A, possibly stale).
+Every client sees the same data at the same time, whichever node it connects to. For that to hold, a write to one node must reach the others before the write counts as successful. Formally this is linearizability: the system behaves as if there were one copy of the data.
 
-![Diagram: a client reaches node A, which has lost its link to node B; a CP system makes node A refuse the write or read with an error until the partition heals, so data stays consistent; an AP system lets node A accept the write and answer, so both sides keep working but may disagree until they reconcile](/diagrams/system-design/cap-partition.svg)
+### Availability
 
-## Why "CA" isn't a real choice
+Every request to a node that hasn't failed gets a response, not an error, even when other nodes are down.
 
-You'll see the theorem summarised as "pick two of three". That's misleading. Networks do partition: switches fail, cables get cut, cloud zones lose contact. A distributed system doesn't get to opt out of P. So the real choice is **CP or AP, made for the moments when a partition happens**. A single-node PostgreSQL is sometimes called "CA", but only because it isn't distributed; if its one machine is unreachable, it's simply unavailable.
+### Partition tolerance
 
-| Type | During a partition | Examples |
-|---|---|---|
-| CP | Minority side refuses requests | etcd, ZooKeeper, Spanner, HBase, MongoDB with majority writes |
-| AP | Every side answers, reconciles later | Cassandra, DynamoDB (default reads), CouchDB, DNS |
+The system keeps working when the network between nodes loses or delays messages, splitting the nodes into groups that can't reach each other. A partition-tolerant system survives any network failure short of the whole network failing.
 
-Many databases are tunable. Cassandra with `QUORUM` reads and writes behaves much more like CP; with `ONE`, it's AP.
+The theorem was conjectured by Brewer in 2000 and proved by Seth Gilbert and Nancy Lynch in 2002. As they later put it, "Since it is impossible to achieve both consistency and availability in an unreliable system, it is necessary in practice to sacrifice one of these two desired properties" ([Gilbert and Lynch, 2012](https://groups.csail.mit.edu/tds/papers/Gilbert/Brewer2.pdf)).
 
-## PACELC: the rest of the time
+![Diagram: a client reaches node A, which has lost its link to node B; a CP system makes node A refuse the write or read with an error until the partition heals, so data stays consistent; an AP system lets node A accept the write and answer, so both sides keep working but may disagree until they reconcile](/diagrams/prep/cap-and-pacelc/partition.svg)
 
-Partitions are rare. CAP says nothing about the other 99.9% of the time, but there's a trade-off then too. PACELC states it:
+## The consistency-availability trade-off
 
-> If there's a **P**artition, choose **A** or **C**; **E**lse, choose **L**atency or **C**onsistency.
+CAP is often summarised as "pick two of three". Brewer himself wrote that "The '2 of 3' formulation was always misleading because it tended to oversimplify the tensions among properties" ([Brewer](https://www.infoq.com/articles/cap-twelve-years-later-how-the-rules-have-changed/)).
 
-Even with a perfect network, keeping replicas consistent means waiting for other nodes to confirm each write, often in another zone or region. Answering from the nearest copy without waiting is faster but may be stale.
+Networks do fail: switches break, cables get cut, cloud zones lose contact. A distributed system can't opt out of partitions, so it must tolerate them (P). The real choice is between consistency and availability, and only **while a partition is happening**. The rest of the time, a system can have both.
 
-| System | On partition | Else | Notes |
-|---|---|---|---|
-| Cassandra, DynamoDB | A | L | Fast local reads and writes; eventual consistency |
-| Spanner, CockroachDB | C | C | Waits for a majority, so cross-region writes cost tens of milliseconds |
-| MongoDB (majority) | C | C | Tunable down to faster, weaker settings |
-| PostgreSQL with async replicas | C on the primary | L on replicas | Reads from replicas are fast and maybe stale |
+### CP: consistent, not always available
 
-PACELC is usually the more useful framing in a design interview, because latency is a cost you pay on every request, not only during rare failures.
+During a partition, a CP system refuses requests on the side that can't confirm it has the latest data, usually the minority side, until the partition heals. Data stays correct; some requests fail.
+
+**Examples:** etcd, ZooKeeper, Apache [HBase](https://hbase.apache.org/), Spanner, and [MongoDB](https://www.mongodb.com/) with majority reads and writes.
+
+### AP: available, not always consistent
+
+During a partition, every side keeps answering, and a node cut off from the rest may return older data. When the partition heals, the nodes sync and repair the differences, as Dynamo's shopping carts did ([ACID and BASE](/learn/system-design/acid-and-base)).
+
+**Examples:** [Apache Cassandra](https://cassandra.apache.org/), [CouchDB](https://couchdb.apache.org/), DynamoDB with its default reads, DNS.
+
+Many databases are tunable rather than one or the other. Cassandra with `QUORUM` reads and writes behaves much more like CP; with `ONE`, it's AP.
+
+### CA: only without a network to partition
+
+A CA system would provide consistency and availability across all nodes, and so can't survive a partition between them. In practice "CA" describes a database on one machine, such as a single [PostgreSQL](https://www.postgresql.org/) or [MariaDB](https://mariadb.org/) server. It's consistent and available only because there's no network inside it to fail; if that one machine is unreachable, it's simply unavailable. Once you add replicas, you're choosing between CP and AP again.
 
 ## Using it in a design
 
-Choose per kind of data, as with [ACID and BASE](/learn/system-design/acid-and-base):
+Choose per kind of data, as with ACID and BASE:
 
-- **Seat inventory, payments, unique usernames:** CP. Being briefly unavailable beats double-booking.
-- **Shopping cart, likes, feeds, presence:** AP. Being briefly stale beats failing.
-- Say what users see during a partition: "checkout returns 'try again' in the cut-off region; browsing still works from cache."
+- **Seat inventory, payments, unique usernames:** CP. Being briefly unavailable beats selling a seat twice.
+- **Shopping carts, likes, feeds, online status:** AP. Being briefly out of date beats failing.
+- **Or bound the risk**, as the cash machine does: stay available during a partition, but limit what can go wrong, and reconcile afterwards.
 
-The [CAP theorem deep dive](/learn/distributed-systems/cap-theorem) and [consistency models](/learn/distributed-systems/consistency-models) go further.
+Say what users see during a partition: "checkout returns 'try again' in the cut-off region; browsing still works from cache."
+
+CAP only describes behaviour during a partition. [PACELC](/learn/system-design/pacelc) covers the trade-off a replicated system makes the rest of the time, between latency and consistency. The [CAP theorem deep dive](/learn/distributed-systems/cap-theorem) goes further.
 
 ## Questions interviewers ask
 
-1. **State the CAP theorem precisely.** When a network partition happens, a replicated system must give up either consistency or availability.
-2. **Why can't a distributed database be CA?** Partitions happen whether you choose them or not, so the only real choice is what to give up when they do.
-3. **What does PACELC add?** Even without partitions, there's a trade-off between latency and consistency.
-4. **Is Cassandra CP or AP?** AP by default; with quorum reads and writes it behaves much more like CP.
-5. **For a ticket-booking system, CP or AP?** CP for seat inventory, so a seat is never sold twice, while browsing can be AP.
+1. **What does CAP actually say?** During a network partition, a replicated system must give up either consistency or availability.
+2. **Why isn't "CA" a real choice for a distributed system?** Partitions happen whether you choose them or not; only a single-node system avoids them.
+3. **Is Cassandra CP or AP?** AP by default, and close to CP with quorum reads and writes.
+4. **Your design has a payment service and a feed. Which is CP and which is AP?** Payments CP, feed AP.
+
+## Sources
+
+- Eric Brewer, [CAP Twelve Years Later: How the "Rules" Have Changed](https://www.infoq.com/articles/cap-twelve-years-later-how-the-rules-have-changed/), 2012
+- Seth Gilbert and Nancy Lynch, [Perspectives on the CAP Theorem](https://groups.csail.mit.edu/tds/papers/Gilbert/Brewer2.pdf), 2012

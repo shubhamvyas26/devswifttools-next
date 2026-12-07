@@ -1,0 +1,9 @@
+stateDiagram-v2
+    [*] --> Active: BEGIN
+    Active --> PartiallyCommitted: last statement ran
+    PartiallyCommitted --> Committed: commit written to the log
+    Active --> Failed: a statement fails
+    PartiallyCommitted --> Failed: commit fails
+    Failed --> Aborted: rollback undoes changes
+    Committed --> [*]
+    Aborted --> [*]

@@ -1,0 +1,5 @@
+flowchart LR
+    U1[Users in Delhi] --> E1[Delhi edge]
+    U2[Users in Singapore] --> E2[Singapore edge]
+    U3[Users in London] --> E3[London edge]
+    E1 & E2 & E3 -.->|miss: fetch once, then cache| O[(Origin in Mumbai)]

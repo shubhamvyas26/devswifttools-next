@@ -7,11 +7,13 @@ summary: >-
   ranking, and the follow-ups interviewers ask.
 status: published
 updated: '2026-12-07'
+last_verified: '2026-12-07'
+benchmarked: false
 level: intermediate
 ---
 ## The problem
 
-A social app built its home feed with one query: "posts by everyone I follow, newest first, limit 20". With a thousand users it was instant. With 50 million, each feed request joined a follow list of hundreds of accounts against a posts table of billions of rows, and feed loads took seconds. The database spent most of its time answering the same expensive question over and over, for users whose feeds had barely changed.
+Here's the arithmetic that shapes every news feed design. Suppose an account with 100 million followers posts once. If the system builds feeds when posts are written ("fan-out on write"), that one post means 100 million feed updates. If it builds feeds when they're read ("fan-out on read"), each of those followers' feed loads must fetch and merge posts from everyone they follow, every time. One choice makes celebrities' posts expensive; the other makes every page view expensive. Real systems combine the two, and most of this design is about where to draw the line.
 
 The news feed question is about one trade-off: do the work **when a post is written**, or **when a feed is read**?
 
@@ -86,7 +88,7 @@ A reader's feed is then "my precomputed list" merged with "recent posts from the
 
 ## High-level design
 
-![Flowchart: the post service stores a post and publishes an event; fan-out workers push the post id into each follower's feed cache; the feed service reads ids from the feed cache, hydrates them from the post cache and merges in recent celebrity posts](/diagrams/system-design/news-feed.svg)
+![Flowchart: the post service stores a post and publishes an event; fan-out workers push the post id into each follower's feed cache; the feed service reads ids from the feed cache, hydrates them from the post cache and merges in recent celebrity posts](/diagrams/prep/news-feed/news-feed.svg)
 
 **Posting:** store the post, return, and publish an event. Fan-out workers read the author's follower list in pages and append the post id to each follower's feed list, trimming it to ~500 entries. This runs [asynchronously](/learn/system-design/async-processing), which is why a post takes a few seconds to appear everywhere.
 
@@ -114,6 +116,32 @@ Chronological is simplest. A ranked feed scores a few hundred candidate posts (f
 
 Filter at read time: when hydrating, drop posts that are deleted, from blocked or muted users, or no longer visible to the reader. Fan-out lists may hold stale ids; the read path is the guard.
 
+## More of the detailed design
+
+### Retweets and reposts
+
+The simplest way: a repost is a new post by the reposting user, with a type of `repost` and a reference to the original post's id instead of its own content. A separate reposts table is cleaner once reposts need their own counts and queries.
+
+### Notifications
+
+Push notifications go through a message broker such as Kafka to a notification service, which sends them through Firebase Cloud Messaging (Android) or the Apple Push Notification service (iOS); the [chat system](/learn/system-design/chat-system) covers this in more detail.
+
+### Data partitioning
+
+To scale the databases out, partition the data. [Sharding](/learn/system-design/sharding) (horizontal partitioning) is a good first step, using hash-based, list-based, range-based or composite partitioning. Any of these can still spread data and load unevenly, which [consistent hashing](/learn/system-design/consistent-hashing) helps with. Shard posts by author id, and timelines by the reader's user id.
+
+### Mutual friends
+
+To suggest people to follow, model users as a social graph: each user a node, each follow a directed edge. Walking out from a user to the people their followings follow finds candidates; a [graph database](/learn/system-design/nosql-databases) suits this, and a machine-learned ranking makes the suggestions better.
+
+### Metrics and analytics
+
+Publish events (posts, likes, views) to Kafka, and process them with a batch or streaming engine such as Apache Spark, keeping results in a warehouse rather than the live databases.
+
+### Media and CDN
+
+Store images and videos in [object storage](/learn/system-design/storage), and serve them through a [CDN](/learn/system-design/cdn).
+
 ## Bottlenecks and trade-offs
 
 | Decision | Benefit | Cost |
@@ -131,3 +159,7 @@ Filter at read time: when hydrating, drop posts that are deleted, from blocked o
 - **What happens if the feed cache is lost?** Rebuild it by pulling recent posts from followees; the data of record is in the posts store.
 - **How do you rank the feed?** Score a few hundred candidates by recency, affinity and engagement at read time, after fan-out supplies them.
 - **Why not push to inactive users?** It wastes writes; build their feed when they return.
+
+## Sources
+
+- Fan-out arithmetic: 1 post × 100,000,000 followers = 100,000,000 timeline writes

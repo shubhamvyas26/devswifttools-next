@@ -1,0 +1,11 @@
+sequenceDiagram
+    participant C as Clients
+    participant P as Load balancer A (master)
+    participant S as Load balancer B (backup)
+    Note over P: Holds the virtual IP that clients connect to
+    P->>S: VRRP advertisement: I am master
+    C->>P: requests to the virtual IP
+    Note over P: A fails
+    Note over S: Advertisements stop arriving
+    Note over S: B takes over the virtual IP
+    C->>S: requests to the same virtual IP

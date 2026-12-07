@@ -1,0 +1,14 @@
+sequenceDiagram
+    participant C as Client
+    participant S as Server
+    C->>S: SYN
+    S->>C: SYN-ACK
+    C->>S: ACK and segment 1
+    S-->>C: ACK up to 1
+    C--xS: segment 2 (lost)
+    C->>S: segment 3
+    Note over S: 3 is held back, the app gets nothing yet
+    S-->>C: still ACK up to 1
+    C->>S: segment 2 (retransmit)
+    Note over S: deliver 2 and 3 to the app, in order
+    S-->>C: ACK up to 3

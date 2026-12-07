@@ -1,6 +1,7 @@
 - id: start-here
   title: Start here
   lessons:
+    - what-is-system-design
     - how-a-request-travels
     - how-a-system-design-interview-runs
     - back-of-the-envelope-estimation
@@ -22,6 +23,9 @@
 - id: data
   title: Data
   lessons:
+    - databases-and-dbms
+    - sql-databases
+    - nosql-databases
     - sql-and-nosql-databases
     - choosing-a-database
     - database-replication
@@ -30,6 +34,7 @@
     - transactions
     - acid-and-base
     - cap-and-pacelc
+    - pacelc
     - distributed-transactions
     - sharding
     - consistent-hashing
@@ -44,8 +49,12 @@
     - real-time-updates
     - async-processing
     - message-brokers
+    - message-queues
+    - publish-subscribe
+    - enterprise-service-bus
     - event-driven-architecture
-    - event-sourcing-and-cqrs
+    - event-sourcing
+    - cqrs
 - id: reliability-and-security
   title: Reliability, location and security
   lessons:

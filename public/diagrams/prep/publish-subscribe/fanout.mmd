@@ -1,0 +1,6 @@
+flowchart LR
+    O["Order service"] -->|"publish: order placed"| T{{"Topic: orders"}}
+    T -->|"copy"| I["Inventory queue"]
+    T -->|"copy"| E["Email function"]
+    T -->|"copy, filter: total over 10000"| F["Fraud check webhook"]
+    T -->|"copy"| A["Analytics"]

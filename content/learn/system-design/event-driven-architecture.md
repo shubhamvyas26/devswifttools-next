@@ -1,71 +1,98 @@
 ---
 title: Event-driven architecture
 summary: >-
-  Building systems where services react to events instead of calling each
-  other: what an event is, producers, routers and consumers, event
-  notification versus event-carried state, the common patterns, and the
-  costs in ordering, duplicates and debugging.
+  What event-driven architecture is, what an event is, the three
+  components (producers, routers, consumers), how much data an event
+  should carry, the patterns built on events, and the advantages,
+  challenges and use cases.
 status: published
 updated: '2026-12-07'
+last_verified: '2026-12-07'
+benchmarked: false
 level: intermediate
 ---
-## Adding fraud checks without touching checkout
+## One word, four different designs
 
-A payments company wanted a new fraud model to look at every payment. In their old design, that would have meant changing the payment service to call the fraud service, testing the change, and scheduling a release of the most sensitive service they had. Instead, the payment service already published a `payment.authorized` event for every payment. The fraud team subscribed a new consumer to that stream, ran it in shadow mode for two weeks, and switched it on. Nobody touched the payment service.
+"Event-driven" gets used for very different things. In 2017 Martin Fowler and his colleagues at Thoughtworks noticed that when people said a system was event-driven, they could mean any of four patterns, and wrote them down ([Fowler, *What do you mean by "Event-Driven"?*](https://martinfowler.com/articles/201701-event-driven.html)). The first and simplest: "Event Notification: This happens when a system sends event messages to notify other systems of a change in its domain. A key element of event notification is that the source system doesn't really care much about the response."
 
-That's the main promise of **event-driven architecture**: producers announce what happened, and anyone can react, without the producer knowing or changing.
+That last sentence is the heart of event-driven architecture. A service announces what happened and moves on. It doesn't wait, doesn't know who's listening, and doesn't depend on them.
 
-## What an event is
+## What event-driven architecture is
 
-An event is a record of **something that happened**, named in the past tense: `order.placed`, `payment.failed`, `user.email_changed`. It's a fact, not a request. Compare:
+Event-driven architecture (EDA) uses events as the way parts of a system communicate, usually through a [message broker](/learn/system-design/message-brokers) that carries events from the services that publish them to the services that consume them, asynchronously. The publisher doesn't know who consumes an event, and consumers don't know about each other. EDA is a way of building loosely coupled services, so that each can change, scale and fail without the others noticing.
 
-| | Command | Event |
-|---|---|---|
-| Example | `ChargeCard`, `SendEmail` | `PaymentCaptured`, `EmailBounced` |
-| Says | Please do this | This happened |
-| Receivers | Exactly one handler | Zero, one or many subscribers |
-| Can be refused | Yes | No; it already happened |
+## What is an event?
 
-## The parts
+An event is a record of a change of state: something that happened, such as "order placed", "payment failed" or "user signed up". It doesn't say what should happen next, or how the rest of the system should change; it only announces the change. Events usually come from something a user did, or from another event.
 
-![Flowchart: producers such as the order and payment services publish events to an event router or broker; the router delivers each event to every interested consumer, such as inventory, email, fraud and analytics; consumers don't know about each other or the producer, and new consumers can subscribe without changing anything else](/diagrams/system-design/eda-flow.svg)
+Naming matters: events are facts in the past tense (`OrderPlaced`), unlike commands, which are requests (`PlaceOrder`) that a receiver may refuse.
 
-- **Producers** publish events when their state changes.
-- **The router** (a broker or log such as Kafka, SNS, EventBridge, NATS or Google Pub/Sub) stores and delivers them.
-- **Consumers** subscribe and react: update their own data, send a message, start a workflow.
+## Components
+
+- **Event producers** publish events to the router.
+- **Event routers** filter events and pass each one to the consumers that want it.
+- **Event consumers** react to events, updating their own data or starting their own work.
+
+![Flowchart: producers such as the order and payment services publish events to an event router or broker; the router delivers each event to every interested consumer, such as inventory, email, fraud and analytics; consumers don't know about each other or the producer, and new consumers can subscribe without changing anything else](/diagrams/prep/event-driven-architecture/flow.svg)
 
 ## How much to put in an event
 
-- **Event notification:** a thin event, `{ "type": "order.placed", "orderId": "o_91" }`. Consumers call back to the order service for details. Small and always current, but every consumer adds load to the producer, and the producer must be up.
-- **Event-carried state transfer:** the event carries what consumers need: items, amounts, customer id. Consumers keep their own copies and never call back. More decoupled, bigger events, and the event's schema becomes a contract to version carefully.
+Fowler's article names the trade-off:
 
-Most systems carry enough state for the common consumers and keep a stable id for anything else.
+- **Event notification:** a thin event, such as `{"type": "order.placed", "orderId": "o_91"}`. Consumers call the order service back for details. Small and always current, but every consumer adds load to the producer, and the producer must be up.
+- **Event-carried state transfer:** the event carries what consumers need, such as items, amounts and customer id, and consumers keep their own copies without calling back. More decoupled, but events are bigger, and their schema becomes a contract to version carefully.
 
-## Patterns built on events
+Most systems carry enough data for the common consumers, plus a stable id for anything else.
 
-- [**Publish-subscribe**](/learn/system-design/message-brokers) for fan-out.
-- [**Sagas**](/learn/system-design/distributed-transactions) that coordinate multi-service workflows through events and compensations.
-- [**Event sourcing**](/learn/system-design/event-sourcing-and-cqrs), which stores events as the source of truth.
-- [**CQRS**](/learn/system-design/event-sourcing-and-cqrs), which builds read models from events.
-- **Change data capture**, which turns database changes into events without changing the producer's code (Debezium reading the PostgreSQL write-ahead log, for example).
+## Patterns
 
-## What it costs
+There are several ways to build on events, depending on the need:
 
-- **Eventual consistency.** The inventory count updates a moment after the order. The UI must not promise more than is true.
-- **Duplicates and retries.** At-least-once delivery means consumers must be [idempotent](/learn/system-design/idempotency).
-- **Ordering.** Events for one entity should go to one partition (key by `orderId`) so they arrive in order; across entities, don't assume order.
-- **Publishing reliably.** Writing to the database and publishing the event must not half-happen; use the outbox pattern from [async processing](/learn/system-design/async-processing).
-- **Hard to follow.** "What happens when an order is placed?" has no single place in the code. Keep an event catalogue, use a schema registry, and trace with correlation ids.
-- **Schema changes.** Add fields freely; never remove or rename one that consumers use without a versioned migration.
+- [**Sagas**](/learn/system-design/distributed-transactions), which coordinate a workflow across services through events and compensating actions.
+- [**Publish-subscribe**](/learn/system-design/publish-subscribe), which fans one event out to many consumers.
+- [**Event sourcing**](/learn/system-design/event-sourcing), which stores events as the source of truth for data.
+- [**CQRS**](/learn/system-design/cqrs), which builds separate read models, often from events.
+- **Change data capture**, which turns database changes into events without changing the producer's code, for example Debezium reading PostgreSQL's write-ahead log.
 
-## When it fits
+## Advantages
 
-Good: many consumers of the same facts, integrations between teams, audit trails, analytics pipelines, workflows that can finish a moment later. Poor: a user waiting on the screen for an answer that depends on several services, or simple CRUD with one consumer. A synchronous call is easier there.
+- Producers and consumers are decoupled.
+- Scales well, and spreads naturally across machines.
+- New consumers can be added without changing anything else.
+- Teams can move faster, since they rarely need to coordinate changes.
+
+## Challenges
+
+- **Guaranteed delivery:** writing to your database and publishing the event must not half-happen. The outbox pattern, in [async processing](/learn/system-design/async-processing), solves it.
+- **Error handling is hard:** a failed consumer has to retry, and eventually set events aside, without losing them or blocking others.
+- **Complexity:** "what happens when an order is placed?" has no single place in the code. Keep a catalogue of events, use a schema registry, and trace with correlation ids.
+- **Exactly-once, in-order processing:** most brokers deliver at least once, so consumers must be [idempotent](/learn/system-design/idempotency). Events about one entity should go to one partition (keyed by `orderId`) so they arrive in order; across entities, don't assume any order.
+- **Eventual consistency:** consumers act a moment later, so the interface mustn't promise more than is true yet.
+
+## Use cases
+
+- Collecting metadata and metrics.
+- Server and security logs.
+- Integrating systems built on different technologies.
+- Fan-out and parallel processing.
+
+It fits poorly where a user is waiting on screen for an answer that depends on several services, or for simple create-read-update-delete with one consumer: a synchronous call is easier there.
+
+## Examples
+
+- [NATS](https://nats.io/)
+- [Apache Kafka](https://kafka.apache.org/)
+- [Amazon EventBridge](https://aws.amazon.com/eventbridge/)
+- [Amazon SNS](https://aws.amazon.com/sns/)
+- [Google Cloud Pub/Sub](https://cloud.google.com/pubsub)
 
 ## Questions interviewers ask
 
-1. **Event or command?** An event says something happened and may have many listeners; a command asks one handler to do something.
-2. **What does event-driven architecture buy you?** Producers and consumers are decoupled, so new consumers can be added without changing producers.
-3. **How do you keep events for one order in order?** Use the order id as the partition key so they go to one partition.
-4. **How do you avoid losing an event when the database write succeeds but the publish fails?** Write the event to an outbox table in the same transaction and publish it from there.
-5. **When would you avoid an event-driven design?** When the user needs an immediate answer combining several services, or the flow is simple CRUD.
+1. **What's the difference between an event and a command?** An event reports something that happened; a command asks for something to happen and can be refused.
+2. **Thin events or fat events?** Thin events keep consumers current but couple them to the producer; fat events decouple them but make the schema a contract.
+3. **How do you publish an event reliably along with a database write?** The outbox pattern: write the event to a table in the same transaction, and relay it to the broker afterwards.
+4. **How do you keep events about one order in order?** Partition by order id.
+
+## Sources
+
+- Martin Fowler, [What do you mean by "Event-Driven"?](https://martinfowler.com/articles/201701-event-driven.html), 2017

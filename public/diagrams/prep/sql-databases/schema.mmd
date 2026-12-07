@@ -1,0 +1,17 @@
+erDiagram
+    CUSTOMERS ||--o{ ORDERS : places
+    ORDERS ||--|{ ORDER_ITEMS : contains
+    CUSTOMERS {
+        bigint id PK
+        text name
+    }
+    ORDERS {
+        bigint id PK
+        bigint customer_id FK
+        timestamptz created_at
+    }
+    ORDER_ITEMS {
+        bigint order_id FK
+        bigint product_id
+        int quantity
+    }

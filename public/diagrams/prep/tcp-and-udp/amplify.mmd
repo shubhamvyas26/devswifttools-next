@@ -1,0 +1,8 @@
+sequenceDiagram
+    participant A as Attacker
+    participant M as Open memcached server
+    participant G as GitHub
+    A->>M: small UDP request, source address forged as GitHub's
+    Note over M: UDP has no handshake, so the server can't check who really asked
+    M->>G: reply many times larger, sent to the forged address
+    Note over G: tens of thousands of endpoints at once: 1.35 Tbps at the peak

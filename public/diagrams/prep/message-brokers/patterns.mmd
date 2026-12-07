@@ -1,0 +1,13 @@
+flowchart LR
+    subgraph Q[Point-to-point queue]
+    P1[Producer] --> QU[[Jobs queue]]
+    QU --> W1[Worker 1: job 1]
+    QU --> W2[Worker 2: job 2]
+    QU --> W3[Worker 3: job 3]
+    end
+    subgraph T[Publish-subscribe topic]
+    OS[Order service] --> TP{{Topic: order placed}}
+    TP --> I[Inventory: copy]
+    TP --> E[Email: copy]
+    TP --> AN[Analytics: copy]
+    end

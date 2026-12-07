@@ -1,0 +1,7 @@
+flowchart LR
+    subgraph UP[Scale up]
+    S1[4-core server] ==>|replace with| S2[32-core server]
+    end
+    subgraph OUT[Scale out]
+    LB[Load balancer] --> A[4 cores] & B[4 cores] & C[4 cores] & E[4 cores]
+    end

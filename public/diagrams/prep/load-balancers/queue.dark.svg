@@ -1,0 +1,25 @@
+<!-- src-sha1: 1a4e4856534075334da20bf6b0fb2e3dccb8fedd -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" font-family="system-ui, sans-serif" font-size="12" role="img" aria-label="Open requests on the slow server over time">
+<line x1="70" x2="620" y1="310.0" y2="310.0" stroke="#30363d"/>
+<text x="62" y="314.0" text-anchor="end" fill="#e6edf3">0</text>
+<line x1="70" x2="620" y1="240.0" y2="240.0" stroke="#30363d"/>
+<text x="62" y="244.0" text-anchor="end" fill="#e6edf3">4,000</text>
+<line x1="70" x2="620" y1="170.0" y2="170.0" stroke="#30363d"/>
+<text x="62" y="174.0" text-anchor="end" fill="#e6edf3">8,000</text>
+<line x1="70" x2="620" y1="100.0" y2="100.0" stroke="#30363d"/>
+<text x="62" y="104.0" text-anchor="end" fill="#e6edf3">12,000</text>
+<line x1="70" x2="620" y1="30.0" y2="30.0" stroke="#30363d"/>
+<text x="62" y="34.0" text-anchor="end" fill="#e6edf3">16,000</text>
+<text x="70.0" y="328" text-anchor="middle" fill="#e6edf3">0</text>
+<text x="180.0" y="328" text-anchor="middle" fill="#e6edf3">50</text>
+<text x="290.0" y="328" text-anchor="middle" fill="#e6edf3">100</text>
+<text x="400.0" y="328" text-anchor="middle" fill="#e6edf3">150</text>
+<text x="510.0" y="328" text-anchor="middle" fill="#e6edf3">200</text>
+<text x="620.0" y="328" text-anchor="middle" fill="#e6edf3">250</text>
+<text x="345.0" y="350" text-anchor="middle" fill="#e6edf3">simulated seconds</text>
+<text x="16" y="170.0" text-anchor="middle" fill="#e6edf3" transform="rotate(-90 16 170.0)">open requests on the slow server</text>
+<polyline fill="none" stroke="#ff7b72" stroke-width="2.5" points="70.0,310.0 81.0,304.8 92.0,299.6 103.0,294.6 114.0,289.5 125.0,284.1 136.0,278.9 147.0,274.2 158.0,269.5 169.0,264.3 180.0,258.6 191.0,253.6 202.0,248.2 213.0,243.2 224.0,238.1 235.0,232.7 246.0,227.3 257.0,222.0 268.0,217.3 279.0,211.7 290.0,206.3 301.0,201.3 312.0,196.0 323.0,190.5 334.0,185.1 345.0,180.1 356.0,174.4 367.0,169.3 378.0,164.1 389.0,158.8 400.0,153.3 411.0,148.1 422.0,142.5 433.0,136.8 444.0,131.6 455.0,126.3 466.0,121.2 477.0,115.9 488.0,110.5 499.0,105.2 510.0,99.8 521.0,94.4 532.0,89.0 543.0,83.8 554.0,78.8 565.0,73.8 576.0,68.7 587.0,63.6 598.0,58.3 609.0,52.9 620.0,48.1"/>
+<polyline fill="none" stroke="#79c0ff" stroke-width="2.5" points="70.0,310.0 81.0,309.9 92.0,310.0 103.0,310.0 114.0,310.0 125.0,309.9 136.0,310.0 147.0,310.0 158.0,309.9 169.0,310.0 180.0,310.0 191.0,309.9 202.0,310.0 213.0,309.9 224.0,309.9 235.0,310.0 246.0,310.0 257.0,309.9 268.0,310.0 279.0,310.0 290.0,310.0 301.0,310.0 312.0,309.9 323.0,309.9 334.0,310.0 345.0,309.9 356.0,310.0 367.0,310.0 378.0,309.9 389.0,310.0 400.0,309.9 411.0,309.9 422.0,309.9 433.0,309.9 444.0,309.9 455.0,309.9 466.0,310.0 477.0,310.0 488.0,309.9 499.0,310.0 510.0,309.9 521.0,309.9 532.0,309.9 543.0,309.9 554.0,309.9 565.0,310.0 576.0,309.9 587.0,310.0 598.0,310.0 609.0,310.0 620.0,310.0"/>
+<text x="372.5" y="152.1" fill="#ff7b72" text-anchor="end">round robin</text>
+<text x="620" y="302.0" fill="#79c0ff" text-anchor="end">least connections: stays near zero</text>
+</svg>

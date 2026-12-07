@@ -1,0 +1,10 @@
+flowchart LR
+    subgraph BEFORE[Before]
+    APP[App] --> ONE[(One DB: users, products, orders, reviews)]
+    end
+    subgraph AFTER[After federation]
+    US[Users service] --> UDB[(Users DB)]
+    CS[Catalogue service] --> PDB[(Products DB)]
+    OS[Orders service] --> ODB[(Orders DB)]
+    UDB & PDB & ODB -.->|change data capture| WH[(Warehouse for reports)]
+    end

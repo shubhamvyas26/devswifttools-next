@@ -1,0 +1,6 @@
+flowchart TD
+    R[Root page: a–h, i–q, r–z] --> B1[Branch: a–c, d–f, g–h]
+    R --> B2[Branch: i–l, m–n, o–q]
+    R --> B3[Branch: r–t, u–w, x–z]
+    B2 --> L1[Leaf: maya@…, meera@…, mohan@…]
+    L1 -->|row pointer| T[(Table row for meera@…)]

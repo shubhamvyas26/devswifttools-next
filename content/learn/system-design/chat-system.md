@@ -7,11 +7,13 @@ summary: >-
   presence, and storing billions of messages.
 status: published
 updated: '2026-12-07'
+last_verified: '2026-12-07'
+benchmarked: false
 level: advanced
 ---
 ## The problem
 
-A team built chat on top of an HTTP API: the app asked "any new messages?" every 3 seconds. Ten million open apps meant over 3 million requests a second, almost all answering "no", and messages still arrived up to 3 seconds late. Battery use complaints followed.
+In 2011 WhatsApp wrote about its servers handling a million TCP connections each, and a few months later updated it: "we are now able to easily push our systems to over 2 million tcp connections!!" ([WhatsApp blog, *1 million is so 2011*](https://blog.whatsapp.com/1-million-is-so-2011)). A chat system is, at its core, an enormous number of open connections that each carry very little, and everything in its design follows from holding them cheaply and getting each message to the right one fast.
 
 Chat needs the server to **push** messages the moment they arrive, which means keeping a connection open to every online device, and knowing which server holds each one.
 
@@ -57,6 +59,15 @@ client → server  {type: "delivered" | "read", chat_id, up_to_seq}
 ```
 
 REST handles everything that isn't real time: login, creating groups, uploading media, fetching older history.
+
+### Join or leave a channel
+
+```text
+joinGroup(userID, channelID)  → boolean
+leaveGroup(userID, channelID) → boolean
+```
+
+Adds the user to, or removes them from, a chat or group, and returns whether it worked.
 
 ## Data model
 
@@ -119,6 +130,24 @@ Online status changes constantly. A chat server sets `presence:user → online` 
 
 Chat servers are stateful (they hold sockets), so the load balancer must keep a connection on one server for its lifetime (L4 load balancing or sticky WebSocket routing). When a server is drained for deployment, it tells clients to reconnect elsewhere, and they resync by `seq`. A server crash drops its connections; clients reconnect with backoff and jitter to avoid a [thundering herd](/learn/system-design/caching-strategies), and the session registry entries expire.
 
+## More of the detailed design
+
+### Data partitioning
+
+To scale the databases out, partition the data. [Sharding](/learn/system-design/sharding) (horizontal partitioning) is a good first step, using hash-based, list-based, range-based or composite partitioning. Any of these can still spread data and load unevenly, which [consistent hashing](/learn/system-design/consistent-hashing) helps with. Partition messages by conversation id, so one conversation's history is on one shard and reads in order.
+
+### Caching
+
+Users expect the latest messages, so caching needs care. But many users request the same messages, especially in group chats, so cache recent messages per conversation in Redis or Memcached, with least-recently-used eviction; on a miss, read from the database and fill the cache. Paginate message history, so a phone on a weak network fetches old messages only when the user scrolls back.
+
+### Media and CDN
+
+Most storage goes on media: images, videos, voice notes. Store them in [object storage](/learn/system-design/storage) such as Amazon S3, and serve them through a [CDN](/learn/system-design/cdn), which keeps them close to users and cuts bandwidth costs. Messages carry only a reference to the media.
+
+### API gateway
+
+Chat uses several protocols: HTTP for most calls, WebSockets for live messages. Rather than running separate load balancers for each, an [API gateway](/learn/system-design/api-gateway) that supports them all can sit in front, and also handle authentication, rate limiting and versioning.
+
 ## Bottlenecks and trade-offs
 
 | Decision | Benefit | Cost |
@@ -137,3 +166,7 @@ Chat servers are stateful (they hold sockets), so the load balancer must keep a 
 - **What makes the "sent" tick trustworthy?** The server acknowledges only after the message is durably stored.
 - **How does a phone catch up after being offline?** It sends its last seq per chat and the server returns everything newer.
 - **How do you store billions of messages?** A wide-column store partitioned by chat and sorted by seq, bucketed by time for huge chats.
+
+## Sources
+
+- WhatsApp, [1 million is so 2011](https://blog.whatsapp.com/1-million-is-so-2011), 2012

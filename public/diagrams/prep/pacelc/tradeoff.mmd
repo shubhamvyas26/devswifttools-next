@@ -1,0 +1,8 @@
+flowchart TD
+    Q{"Is the network partitioned?"}
+    Q -->|"Yes: P"| PA{"Choose"}
+    Q -->|"No: Else"| EL{"Choose"}
+    PA --> A["A: keep answering, data may be stale"]
+    PA --> C1["C: refuse requests that can't be confirmed"]
+    EL --> L["L: answer from the nearest copy now, may be stale"]
+    EL --> C2["C: wait for other replicas to confirm, slower"]

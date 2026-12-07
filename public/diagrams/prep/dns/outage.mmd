@@ -1,0 +1,9 @@
+sequenceDiagram
+    participant B as Browser
+    participant R as Recursive resolver
+    participant F as Facebook's nameservers
+    Note over F: Still running, but their BGP routes were withdrawn
+    B->>R: facebook.com?
+    R-xF: facebook.com? (no route to these addresses)
+    R-->>B: no answer: the lookup fails
+    Note over B: Without an address, the browser has nothing to connect to

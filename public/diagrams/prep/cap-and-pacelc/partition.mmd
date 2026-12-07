@@ -1,0 +1,5 @@
+flowchart LR
+    C[Client] --> A[Node A]
+    A x--x|partition: link cut| B[Node B]
+    A --> CP[CP choice: refuse with an error until the link heals]
+    A --> AP[AP choice: accept and answer, reconcile with B later]

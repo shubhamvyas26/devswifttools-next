@@ -7,13 +7,23 @@ summary: >-
   languages, and rate limiting across many servers.
 status: published
 updated: '2026-12-07'
+last_verified: '2026-12-07'
+benchmarked: false
 level: intermediate
 ---
-## The script that cost a fortune
+## Staying up for everyone else
 
-A startup's public API let anyone send SMS verification codes. One night, a bot found it and requested codes to premium-rate numbers, thousands a minute, from rotating addresses. By morning the SMS bill was larger than the month's revenue. A limit of five codes per phone number per hour, and fifty per account per day, would have capped the damage at a few rupees.
+Stripe's engineers described why their API limits request rates. Rate limiters help "in the following scenarios: One of your users is responsible for a spike in traffic, and you need to stay up for everyone else. One of your users has a misbehaving script which is accidentally sending you a lot of requests. Or, even worse, one of your users is intentionally trying to overwhelm your servers" ([Stripe, *Scaling your API with rate limiters*](https://stripe.com/blog/rate-limiters)).
 
-Rate limiting caps how often a client may do something. It protects against abuse and runaway costs, keeps one noisy customer from starving the others, and keeps load within what the system was sized for.
+Rate limiting stops an operation happening more often than a set limit. In large systems it protects the services and resources behind an API, and it's usually a defensive measure, so that shared resources stay available to everyone.
+
+## Why we need it
+
+- **To avoid running out of resources** because of a denial-of-service attack, deliberate or accidental.
+- **To control costs**, by capping how far resources autoscale; without a cap, a traffic surge becomes a surprise bill.
+- **To defend against common attacks**, such as password guessing and abuse of costly operations like sending SMS codes.
+- **To control the flow of data** through APIs that process large volumes.
+- **To keep one noisy customer from starving the others.**
 
 ## Where to limit, and on what
 
@@ -25,7 +35,7 @@ When a request is limited, answer `429 Too Many Requests` with a `Retry-After` h
 
 ## The algorithms
 
-![Five small diagrams: a token bucket refills at a steady rate and each request spends a token, allowing bursts up to its size; a leaky bucket queues requests and lets them out at a fixed rate; a fixed window counts requests per clock minute and resets; a sliding log keeps a timestamp per request and counts those in the last minute; a sliding window counter blends the current and previous minutes' counts by how far into the minute you are](/diagrams/system-design/rate-algorithms.svg)
+![Five small diagrams: a token bucket refills at a steady rate and each request spends a token, allowing bursts up to its size; a leaky bucket queues requests and lets them out at a fixed rate; a fixed window counts requests per clock minute and resets; a sliding log keeps a timestamp per request and counts those in the last minute; a sliding window counter blends the current and previous minutes' counts by how far into the minute you are](/diagrams/prep/rate-limiting/rate-algorithms.svg)
 
 | Algorithm | How | Good | Bad |
 |---|---|---|---|
@@ -213,3 +223,7 @@ Decide what happens if Redis is unreachable. Usually **fail open** (allow) for g
 3. **How do you rate limit across many servers?** A shared counter in Redis updated atomically, or local limits that each hold a share of the budget.
 4. **What should a limited client receive?** `429 Too Many Requests` with `Retry-After`, and ideally remaining-budget headers on every response.
 5. **The rate limit store is down. Allow or block?** Allow for ordinary traffic so the limiter isn't an outage; block for costly or abusable actions.
+
+## Sources
+
+- Stripe, [Scaling your API with rate limiters](https://stripe.com/blog/rate-limiters), 2017

@@ -1,0 +1,12 @@
+flowchart LR
+    C[Clients] --> LB1[Public load balancer]
+    LB1 --> W1[Web server 1]
+    LB1 --> W2[Web server 2]
+    W1 --> LB2[Internal load balancer]
+    W2 --> LB2
+    LB2 --> A1[App server 1]
+    LB2 --> A2[App server 2]
+    A1 --> R1[(Replica 1)]
+    A1 --> R2[(Replica 2)]
+    A2 --> R1
+    A2 --> R2

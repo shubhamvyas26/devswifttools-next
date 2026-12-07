@@ -6,6 +6,8 @@ summary: >-
   what to draw, and the mistakes that sink otherwise strong engineers.
 status: published
 updated: '2026-12-07'
+last_verified: '2026-12-07'
+benchmarked: false
 level: beginner
 ---
 ## The interview that goes wrong
@@ -28,7 +30,7 @@ A system design interview isn't a test of how many products you can name. It's a
 | 4. High-level design | The boxes and arrows for the main flows | 10 min |
 | 5. Deep dives | Two or three hard parts, chosen with the interviewer: scaling, failure, consistency | 15–20 min |
 
-![Flowchart of a 45-minute interview in five stages: requirements 5 minutes, estimates 5, API and data model 5, high-level design 10, deep dives and bottlenecks 20](/diagrams/system-design/interview-flow.svg)
+![Flowchart of a 45-minute interview in five stages: requirements 5 minutes, estimates 5, API and data model 5, high-level design 10, deep dives and bottlenecks 20](/diagrams/prep/how-a-system-design-interview-runs/interview-flow.svg)
 
 ### 1. Requirements
 
@@ -62,6 +64,19 @@ The interviewer will steer toward the hard parts, or ask you to choose. Typical 
 
 For each, state the options, pick one, and say what it costs.
 
+## Two parts people skip
+
+**Extended requirements** are the nice-to-haves that may be out of scope: "the system should record metrics and analytics", "monitor service health and performance". Name them while gathering requirements, agree with the interviewer which are out of scope, and come back to them if there's time.
+
+**Detailed design** is where you go deep on the major components, choosing with the interviewer which need the most attention. It's your chance to show experience: present different approaches, their advantages and disadvantages, and explain your choices with examples. Typical questions:
+
+- How should we partition the data?
+- How do we spread the load?
+- Should we use a cache, and where?
+- How will we handle a sudden spike in traffic?
+
+Avoid sweeping statements such as "NoSQL databases are just better; SQL databases don't scale". They're wrong, and they suggest you'll defend a choice rather than weigh it. Be open about what you know and what you don't.
+
 ## What interviewers are scoring
 
 - **Clarifying scope:** did you find the requirements that shape the design?
@@ -93,3 +108,7 @@ For each, state the options, pick one, and say what it costs.
 - **How do you decide what to add to the design?** Each component must answer a specific requirement or estimate.
 - **What's the difference between functional and non-functional requirements?** What the system does, versus how fast, how big, how reliable and how consistent it must be.
 - **How do you handle a question you don't know the answer to?** Reason from first principles out loud, state assumptions, and offer the trade-offs you can see.
+
+## Sources
+
+- The stages follow the structure of the system design book this course is based on.

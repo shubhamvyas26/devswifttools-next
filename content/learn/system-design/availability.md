@@ -1,56 +1,71 @@
 ---
-title: Availability and the nines
+title: Availability
 summary: >-
-  What 99.9% actually allows, how availability combines for components in
-  series and in parallel, a small calculator in four languages, and the
-  difference between availability, reliability and fault tolerance.
+  What availability means and how it's measured in nines, how
+  availability combines for components in sequence and in parallel, with
+  a calculator, and how availability differs from reliability and fault
+  tolerance.
 status: published
 updated: '2026-12-07'
+last_verified: '2026-12-07'
+benchmarked: false
 level: beginner
 ---
-## Five dependencies at 99.9%
+## When one service took its neighbours down
 
-A team promised customers 99.9% availability. Their checkout called five internal services, each with its own 99.9% target, plus a database. Every dependency met its target. Checkout still missed its own: over the quarter it was down for more than six hours, not the 2.2 hours that 99.9% allows. Nobody had done the arithmetic. When one request needs six things to work, their downtime adds up.
+On 28 February 2017, an engineer at AWS ran a command meant to remove a few servers from a part of Amazon S3. "Unfortunately, one of the inputs to the command was entered incorrectly and a larger set of servers was removed than intended." The removed servers supported two S3 subsystems, both had to be fully restarted, and while they were, S3 in the US-EAST-1 region couldn't serve requests. It didn't stop there: "Other AWS services in the US-EAST-1 Region that rely on S3 for storage, including the S3 console, Amazon Elastic Compute Cloud (EC2) new instance launches, Amazon Elastic Block Store (EBS) volumes (when data was needed from a S3 snapshot), and AWS Lambda were also impacted" ([AWS's summary](https://aws.amazon.com/message/41926/)).
 
-## What the nines mean
+Every one of those services could be highly available on its own. Each also needed S3 to be up. A system is only as available as the chain of things a request needs, and that chain is what this lesson is about.
 
-Availability is the share of time a service does its job:
+## What availability is
+
+Availability is the share of time a system is working and able to do its job, over a given period. It's usually given as a percentage of uptime:
 
 ```text
-availability = uptime / (uptime + downtime)
+Availability = Uptime / (Uptime + Downtime)
 ```
 
-"Three nines" is 99.9%. Each extra nine cuts allowed downtime by ten.
+## The nines of availability
 
-| Availability | Down per year | Down per month (30 days) | Down per week |
+Availability is usually quoted as a number of nines. 99% is "two nines", 99.9% is "three nines", and so on. Each extra nine cuts the allowed downtime by ten. The downtime below is simply (1 − availability) times the period, using a 365.25-day year, a 30-day month and a 7-day week:
+
+| Availability | Downtime per year | Per month | Per week |
 |---|---|---|---|
-| 99% | 3.65 days | 7.2 hours | 1.7 hours |
-| 99.9% | 8.76 hours | 43.2 minutes | 10.1 minutes |
-| 99.95% | 4.38 hours | 21.6 minutes | 5 minutes |
-| 99.99% | 52.6 minutes | 4.3 minutes | 1 minute |
-| 99.999% | 5.3 minutes | 26 seconds | 6 seconds |
+| 90% (one nine) | 36.53 days | 72 hours | 16.8 hours |
+| 99% (two nines) | 3.65 days | 7.20 hours | 1.68 hours |
+| 99.9% (three nines) | 8.77 hours | 43.2 minutes | 10.1 minutes |
+| 99.99% (four nines) | 52.6 minutes | 4.32 minutes | 1.01 minutes |
+| 99.999% (five nines) | 5.26 minutes | 25.9 seconds | 6.05 seconds |
+| 99.9999% (six nines) | 31.6 seconds | 2.59 seconds | 0.605 seconds |
+| 99.99999% (seven nines) | 3.16 seconds | 0.259 seconds | 0.0605 seconds |
 
-Four nines leaves no time for a human to wake up and fix anything. At that level, recovery has to be automatic: health checks, failover, rollbacks.
+Past five nines, the numbers mostly describe what a single component promises, not what a whole service achieves: a single deploy or network blip uses up a year's budget. The targets companies actually commit to, and how they're measured, are covered in [SLA, SLO and SLI](/learn/system-design/sla-slo-sli).
 
-## Series and parallel
+## Availability in sequence vs parallel
 
-![Diagram: a request passes through a load balancer pair, an app server pair and a single database in a chain; each pair is in parallel, which raises its availability above either member's, while the chain of three stages is in series, which multiplies the availabilities and lowers the total](/diagrams/system-design/availability-chain.svg)
+If a service is built from several parts that can each fail, its overall availability depends on how the parts are arranged.
 
-**In series**, a request needs every component, so the availabilities multiply and the result is lower than any single one:
+![Diagram: a request passes through a load balancer pair, an app server pair and a single database in a chain; each pair is in parallel, which raises its availability above either member's, while the chain of three stages is in series, which multiplies the availabilities and lowers the total](/diagrams/prep/availability/chain.svg)
+
+### Sequence
+
+When a request needs two components, one after the other, both must be up, so their availabilities multiply and the total goes down:
 
 ```text
-A(total) = A1 × A2 × … × An
-99.9% × 99.9% = 99.8%
+Availability (total) = Availability (Foo) × Availability (Bar)
 ```
 
-**In parallel**, the request needs any one of them, so you multiply the chances that each is down:
+If `Foo` and `Bar` are each 99.9% available, the pair is 99.9% × 99.9% = 99.8%. Add more components in a chain and the total keeps falling: six components at 99.9% each give about 99.4%, roughly 53 hours of downtime a year instead of 8.8. That's the S3 story above: every service that needed S3 inherited its outage.
+
+### Parallel
+
+When either of two components can do the job, the system is only down when both are down at once, so the total goes up:
 
 ```text
-A(total) = 1 − (1 − A1) × (1 − A2)
-two at 99.9% → 1 − 0.001 × 0.001 = 99.9999%
+Availability (total) = 1 − (1 − Availability (Foo)) × (1 − Availability (Bar))
 ```
 
-That's why the answer to "how do we get more nines?" is almost always **redundancy for every component in the request path**, and fewer components in that path. The parallel formula assumes failures are independent. Two servers in the same rack, on the same deploy, sharing the same database, are not independent. Spread copies across zones and stagger deploys.
+If `Foo` and `Bar` are each 99.9% available, the pair in parallel is 1 − 0.001 × 0.001 = 99.9999%. That figure assumes the two fail independently. Two servers on the same power supply, running the same buggy release or depending on the same database don't, and their real combined availability is much closer to that of one.
 
 ## A calculator
 
@@ -200,19 +215,27 @@ console.log('ok');
 
 The example system has redundant load balancers and app servers but one database at 99.95%, and the total, about 99.95%, is limited by that one database. The single non-redundant component sets the ceiling.
 
-## Availability, reliability, fault tolerance
+## Availability vs reliability
 
-- **Availability** asks: is it up right now? Measured as a percentage of time or of successful requests.
-- **Reliability** asks: does it do the right thing over time? A system that's always up but sometimes loses orders is available and unreliable.
-- **High availability** means failures cause brief interruptions: a failover takes 30 seconds.
-- **Fault tolerance** means failures cause no interruption at all: every component has a live twin doing the same work. It costs much more, and is reserved for things like flight control and payment switches.
+The two are related but not the same. Reliability is how long a system runs without failing; availability is how much of the time it's working. A reliable system is available, but an available system isn't necessarily reliable: a system that fails often but recovers in seconds can have high availability while being unreliable. High reliability contributes to high availability, but you can also get high availability by recovering fast.
 
-Measure availability the way users feel it: the share of requests that succeeded, not whether the server answered ping. Targets for this are called SLOs; see [SLA, SLO and SLI](/learn/system-design/sla-slo-sli).
+## High availability vs fault tolerance
+
+Both aim at high uptime, but they get there differently.
+
+- A **highly available** system keeps interruptions short. When a component fails, something takes over quickly, with a brief interruption: a failover that takes seconds, a few failed requests. The [clustering lesson](/learn/system-design/clustering) measures one: a Redis failover took about three seconds.
+- A **fault-tolerant** system has no interruption at all. Every component has a full, running duplicate that takes over without a gap. That costs much more, because you're paying for complete redundancy.
+
+Most web systems aim for high availability; fault tolerance is for systems where even a short interruption is unacceptable.
 
 ## Questions interviewers ask
 
-1. **How much downtime does 99.9% allow per month?** About 43 minutes.
-2. **Two services at 99.9% in series: total?** About 99.8%, because the availabilities multiply.
-3. **Two redundant servers at 99% each: total?** 99.99%, if their failures are independent.
-4. **How do you raise availability?** Remove single points of failure with redundancy across zones, automate failover, and cut the number of components in the request path.
-5. **Availability versus reliability?** Availability is being up; reliability is doing the right thing correctly over time.
+1. **What does 99.99% availability allow?** About 52.6 minutes of downtime a year, or 4.3 minutes a month.
+2. **Your request passes through five services at 99.9% each. What's the best you can promise?** About 99.5%, because availabilities in sequence multiply.
+3. **How do you raise availability?** Add redundancy in parallel for each component, remove components from the request path, and make failover fast.
+4. **Why doesn't two servers at 99.9% always give 99.9999%?** The formula assumes independent failures; shared dependencies, bad deploys and correlated faults take both down together.
+5. **High availability or fault tolerance?** High availability accepts a brief interruption during failover; fault tolerance has none and costs much more.
+
+## Sources
+
+- AWS, [Summary of the Amazon S3 Service Disruption in the Northern Virginia (US-EAST-1) Region](https://aws.amazon.com/message/41926/)

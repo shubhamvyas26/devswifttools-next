@@ -1,0 +1,8 @@
+flowchart LR
+    S[Start order] --> P[Charge card]
+    P --> F[Book flight]
+    F --> H{Book hotel}
+    H -->|ok| DONE[Order confirmed]
+    H -->|fails| CF[Cancel flight]
+    CF --> RF[Refund card]
+    RF --> X[Order cancelled, customer told]

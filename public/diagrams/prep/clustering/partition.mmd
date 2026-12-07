@@ -1,0 +1,11 @@
+flowchart LR
+    subgraph M[Majority side: 3 of 5 nodes]
+    A[Node A: elected leader] --- B[Node B]
+    A --- C[Node C]
+    end
+    subgraph m[Minority side: 2 of 5 nodes]
+    D[Node D: old leader, can't commit] --- E[Node E]
+    end
+    W[Writes] --> A
+    W2[Writes] -.->|can't commit: no majority| D
+    M x--x|network split| m

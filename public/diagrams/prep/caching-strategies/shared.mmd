@@ -1,0 +1,15 @@
+flowchart LR
+    subgraph L[Cache on each server]
+    S1[App server 1 + its own cache]
+    S2[App server 2 + its own cache]
+    end
+    subgraph G[One shared cache, spread over nodes]
+    T1[App server 1] --> X[Cache client: picks a node by key]
+    T2[App server 2] --> X
+    X --> N1[(Cache node A)]
+    X --> N2[(Cache node B)]
+    X --> N3[(Cache node C)]
+    end
+    S1 --> DB[(Database)]
+    S2 --> DB
+    N1 -.->|read-through: the cache loads a miss itself| DB

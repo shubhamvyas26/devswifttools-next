@@ -1,0 +1,8 @@
+flowchart LR
+    C[Clients] --> L[Leader node: entry point, hands out work, gathers results]
+    L --> N1[Node 1: compute + local storage]
+    L --> N2[Node 2: compute + local storage]
+    L --> N3[Node 3: compute + local storage]
+    N1 -.-> S[(Shared storage, optional)]
+    N2 -.-> S
+    N3 -.-> S

@@ -7,11 +7,13 @@ summary: >-
   with geohash code in four languages.
 status: published
 updated: '2026-12-07'
+last_verified: '2026-12-07'
+benchmarked: false
 level: advanced
 ---
 ## The problem
 
-A city taxi start-up stored each driver's latest position in a database table and found nearby drivers with `WHERE distance(lat, lon, ?, ?) < 2 km`. That meant computing the distance to every driver in the country for every ride request. At 20,000 drivers it was slow; at 500,000, sending location updates every few seconds, the table was rewritten constantly and the query never finished at rush hour. Twice the same driver accepted two riders at once.
+Uber built and open-sourced its own way of dividing the map. H3 "is a geospatial indexing system that partitions the world into hexagonal cells" ([H3 documentation](https://h3geo.org/docs/)). A company whose core question is "which drivers are near this rider, right now?" found that the shape of its map cells mattered enough to design new ones. Every ride request is a nearby search over constantly moving points, and everything else in this design is built around answering it quickly.
 
 Ride hailing combines a **write-heavy stream** of locations, a **spatial query** ("who's near me?"), and a **matching** step that must give each driver to exactly one rider.
 
@@ -448,9 +450,17 @@ driver → POST /rides/{id}/accept                                → 200 | 409 
 both   ← trip updates over WebSocket: driver location, status, ETA
 ```
 
+### Rate the trip
+
+```text
+rateTrip(customerID, tripID, rating, feedback?) → boolean
+```
+
+Lets the customer rate a completed trip, with optional written feedback.
+
 ## High-level design
 
-![Flowchart: driver apps send locations to the location service, which updates an in-memory geo index and a history stream; a rider's request goes to the ride service and matching service, which queries nearby drivers and offers the ride; the driver accepts with a conditional update in the trips database, and a WebSocket gateway pushes live updates to both apps](/diagrams/system-design/ride-hailing.svg)
+![Flowchart: driver apps send locations to the location service, which updates an in-memory geo index and a history stream; a rider's request goes to the ride service and matching service, which queries nearby drivers and offers the ride; the driver accepts with a conditional update in the trips database, and a WebSocket gateway pushes live updates to both apps](/diagrams/prep/ride-hailing/ride-hailing.svg)
 
 ## Deep dives
 
@@ -476,6 +486,24 @@ Split the city into zones (geohash cells at 5 characters work). Every minute, a 
 
 During a trip, the driver's updates go to both apps through the WebSocket gateway (see the [chat system](/learn/system-design/chat-system) for how gateways route to the right connection). Clients smooth the movement between updates.
 
+## More of the detailed design
+
+### Notifications
+
+Ride offers, driver arrival and trip updates go out as push notifications: a message broker such as Kafka feeds a notification service, which sends through Firebase Cloud Messaging or the Apple Push Notification service.
+
+### Data partitioning
+
+Shard by region, for example by city or by groups of geohash or H3 cells, so each shard holds the drivers, riders and trips of one area; or use the general schemes in [sharding](/learn/system-design/sharding).
+
+### Caching
+
+Cache the latest positions of drivers and riders in memory, in Redis or Memcached, since they're read constantly and change every few seconds. Least-recently-used eviction fits; on a miss, read from the database and fill the cache.
+
+### Metrics and analytics
+
+Capture events from every service and process them with an engine such as Apache Spark, for pricing, supply planning and fraud detection.
+
 ## Bottlenecks and trade-offs
 
 | Decision | Benefit | Cost |
@@ -493,3 +521,7 @@ During a trip, the driver's updates go to both apps through the WebSocket gatewa
 - **How do you stop a driver being assigned twice?** Assign with a conditional update that succeeds only if the driver is still available.
 - **How does surge pricing work?** Compare demand and supply per zone every minute and quote the multiplier before the rider confirms.
 - **Geohash, quadtree or H3?** Geohash is simplest; quadtrees adapt to density; H3's hexagons have uniform neighbour distances.
+
+## Sources
+
+- H3, [introduction](https://h3geo.org/docs/)

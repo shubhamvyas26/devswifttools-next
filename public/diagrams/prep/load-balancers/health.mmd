@@ -1,0 +1,6 @@
+flowchart LR
+    C[Clients] --> LB[Load balancer]
+    LB -->|traffic| A[App server 1: healthy]
+    LB -->|traffic| B[App server 2: healthy]
+    LB -.->|no traffic| X[App server 3: failed 3 checks in a row]
+    LB -. GET /healthz every 5 s .-> A & B & X

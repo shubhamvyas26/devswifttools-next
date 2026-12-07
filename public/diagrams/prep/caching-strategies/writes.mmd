@@ -1,0 +1,14 @@
+flowchart LR
+    subgraph WT[Write-through]
+    A1[App] -->|1. write| C1[Cache] -->|2. write| D1[(Database)]
+    D1 -.->|3. ack after both| A1
+    end
+    subgraph WA[Write-around]
+    A2[App] -->|1. write| D2[(Database)]
+    C2[Cache: not updated, next read misses]
+    end
+    subgraph WB[Write-back]
+    A3[App] -->|1. write| C3[Cache]
+    C3 -.->|2. ack at once| A3
+    C3 -->|3. later, in the background| D3[(Database)]
+    end

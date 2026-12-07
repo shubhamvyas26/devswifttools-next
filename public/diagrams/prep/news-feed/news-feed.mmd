@@ -1,0 +1,11 @@
+flowchart LR
+    C[Client] --> LB[Load balancer]
+    LB --> PS[Post service] --> PDB[(Posts DB)]
+    PS -->|post created| Q[[Queue]]
+    Q --> FW[Fan-out workers]
+    FW -->|push id to each follower, trim to 500| FC[(Feed cache)]
+    LB --> FS[Feed service]
+    FS --> FC
+    FS -->|hydrate ids| PC[(Post cache)]
+    PC -.->|miss| PDB
+    FS -->|merge in| CEL[Recent celebrity posts]

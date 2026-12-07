@@ -1,0 +1,6 @@
+flowchart LR
+  A["Before: packet for 1.1.1.1"] --> B{"Routes known: 1.1.1.0/24"}
+  B --> C["Cloudflare"]
+  D["27 June 2024: packet for 1.1.1.1"] --> E{"Routes known: 1.1.1.0/24 and 1.1.1.1/32"}
+  E ==>|"/32 matches 32 bits, wins"| F["AS267613: dropped"]
+  E -.->|"/24 matches only 24 bits"| C
