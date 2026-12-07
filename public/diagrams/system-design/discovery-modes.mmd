@@ -1,0 +1,11 @@
+flowchart LR
+    subgraph CS[Client-side discovery]
+    O1[Order service] -->|1 where is inventory?| R1[(Registry)]
+    R1 -->|2 three addresses| O1
+    O1 -->|3 call one directly| I1[Inventory instance]
+    end
+    subgraph SS[Server-side discovery]
+    O2[Order service] -->|call inventory.internal| LB[Load balancer]
+    LB -. watches .-> R2[(Registry)]
+    LB --> I2[Healthy inventory instance]
+    end

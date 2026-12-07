@@ -1,0 +1,10 @@
+flowchart TD
+    R[Whole city] --> NW[North-west: 60 drivers, leaf]
+    R --> NE[North-east: 400 drivers, split]
+    R --> SW[South-west: 12 drivers, leaf]
+    R --> SE[South-east: 90 drivers, leaf]
+    NE --> A[80, leaf]
+    NE --> B[150, split]
+    NE --> C2[70, leaf]
+    NE --> D2[100, leaf]
+    B --> B1[40] & B2[35] & B3[45] & B4[30]

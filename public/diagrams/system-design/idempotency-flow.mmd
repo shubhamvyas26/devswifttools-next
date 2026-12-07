@@ -1,0 +1,8 @@
+flowchart TD
+    R[Request with Idempotency-Key] --> I{Insert key atomically}
+    I -->|new key| P[Process, save response with the key] --> OK[Return response]
+    I -->|key exists| F{Same payload fingerprint?}
+    F -->|no| E422[422: key reused with a different request]
+    F -->|yes| S{Original finished?}
+    S -->|yes| SAVED[Return the saved response]
+    S -->|still running| C409[409: retry shortly]

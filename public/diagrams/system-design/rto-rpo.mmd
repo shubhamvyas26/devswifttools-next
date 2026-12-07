@@ -1,0 +1,3 @@
+flowchart LR
+    RP[Last good recovery point] -->|RPO: data you may lose| DIS[Disaster]
+    DIS -->|RTO: downtime you may accept| UP[Service restored]

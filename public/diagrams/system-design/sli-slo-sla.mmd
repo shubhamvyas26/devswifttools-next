@@ -1,0 +1,6 @@
+flowchart LR
+    SLI[SLI: share of checkout requests OK within 500 ms] --> SLO[SLO: 99.9% over 28 days]
+    SLO --> EB[Error budget: 0.1%, about 40 minutes]
+    SLO --> SLA[SLA: 99.5% monthly, credits if missed]
+    EB -->|left| SHIP[Keep shipping]
+    EB -->|spent| FIX[Pause risky releases, fix reliability]

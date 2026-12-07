@@ -46,6 +46,20 @@
     - message-brokers
     - event-driven-architecture
     - event-sourcing-and-cqrs
+- id: reliability-and-security
+  title: Reliability, location and security
+  lessons:
+    - geohashing-and-quadtrees
+    - circuit-breakers
+    - rate-limiting
+    - idempotency
+    - service-discovery
+    - sla-slo-sli
+    - disaster-recovery
+    - vms-and-containers
+    - oauth-and-oidc
+    - single-sign-on
+    - tls-and-mtls
 - id: case-studies
   title: Case studies
   lessons:

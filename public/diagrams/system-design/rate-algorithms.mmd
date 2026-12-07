@@ -1,0 +1,17 @@
+flowchart TB
+    subgraph TB[Token bucket]
+    R1[Refill 5 per second] --> BK[(Bucket, up to 10 tokens)] --> S1[Each request spends 1]
+    end
+    subgraph LB[Leaky bucket]
+    IN[Requests] --> QU[[Queue]] --> OUT[Out at a fixed rate]
+    end
+    subgraph FW[Fixed window]
+    W1[12:00 count 100, reset] --> W2[12:01 count 0]
+    end
+    subgraph SL[Sliding log]
+    TS[Timestamps of each request] --> CT[Count those in the last 60 s]
+    end
+    subgraph SW[Sliding window counter]
+    PV[Previous minute x overlap] --> SUM[Estimated count]
+    CU[Current minute] --> SUM
+    end

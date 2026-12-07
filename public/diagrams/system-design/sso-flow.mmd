@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant U as User
+    participant W as Wiki (app 1)
+    participant I as Identity provider
+    participant C as CRM (app 2)
+    U->>W: open wiki
+    W-->>U: no session: go to the IdP
+    U->>I: sign in once, password and MFA
+    I-->>U: signed assertion, IdP session cookie set
+    U->>W: assertion
+    W-->>U: verified, wiki session created
+    U->>C: open CRM
+    C-->>U: no session: go to the IdP
+    U->>I: already signed in
+    I-->>U: new signed assertion, no typing
+    U->>C: assertion
+    C-->>U: CRM session created
