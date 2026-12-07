@@ -403,7 +403,7 @@ const flexbox = safe((o: Opts) => {
 });
 /** Numbered boxes of uneven size, so alignment and wrapping are visible. */
 const boxes = (n: number) => Array.from({ length: n }, (_, i) => `<i style="height:${36 + (i % 3) * 18}px">${i + 1}</i>`).join('');
-const FRAME = '.container{width:min(92vw,380px);height:230px;padding:10px;background:#fff;border:1px dashed #a1a1aa;border-radius:12px}.container>i{min-width:40px;padding:0 10px;display:grid;place-items:center;background:#6366f1;color:#fff;border-radius:8px;font:600 13px ui-monospace,monospace;font-style:normal}';
+const FRAME = '.container{width:min(92vw,380px);height:230px;padding:10px;background:#fff;border:1px dashed #a1a1aa;border-radius:12px;overflow:auto}.container>i{min-width:40px;padding:0 10px;display:grid;place-items:center;background:#6366f1;color:#fff;border-radius:8px;font:600 13px ui-monospace,monospace;font-style:normal}';
 
 const gridCss = safe((o: Opts) => {
   const c = bound(o.args[0], 'Columns', 1, 12, true), rw = bound(o.args[1], 'Rows', 1, 12, true), g = bound(o.args[2], 'Gap', 0, 100);
@@ -469,7 +469,7 @@ export const TOOLS: Record<string, AnyTool> = {
     noInput: true, outLabel: 'CSS', form: true,
     args: [['Direction', 'row', `select:${FLEX.dir.join('|')}`], ['Justify content', 'flex-start', `select:${FLEX.justify.join('|')}`], ['Align items', 'stretch', `select:${FLEX.align.join('|')}`], ['Wrap', 'nowrap', `select:${FLEX.wrap.join('|')}`], ['Gap (px)', '12', 'range:0:60'], ['Items', '4', 'range:1:12']],
     run: (_, o) => flexbox(o),
-    preview: (out, o) => out.startsWith('Error') ? '' : page(`${out}${FRAME}.container{align-content:flex-start}`, `<div class="container">${boxes(Math.round(num(o.args[5], 4)))}</div>`),
+    preview: (out, o) => out.startsWith('Error') ? '' : page(`${out}${FRAME}`, `<div class="container">${boxes(Math.round(num(o.args[5], 4)))}</div>`),
   },
   'css-grid-generator': {
     noInput: true, outLabel: 'CSS', form: true,
