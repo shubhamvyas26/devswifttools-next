@@ -9,7 +9,7 @@ import { isHeic } from './image.ts';
 import { speechSupport, mediaErrorText } from './device.ts';
 import { typingStats, wheelPick } from './play.ts';
 import { parseRates, convert, parseDoh, parseAmount, dnsName } from './live.ts';
-import { ulid, jsonToTypes, dockerRunToCompose } from './dev.ts';
+import { ulid, jsonToTypes, dockerRunToCompose, parseRegex, railroad } from './dev.ts';
 
 const TEXT = Object.fromEntries(Object.values(MODULES).flatMap((m) => Object.entries(m)).filter(([, t]) => !isFileTool(t))) as Record<string, Micro>;
 const run = (slug: string, input: string, mode?: string, args?: string[], input2?: string) => {
@@ -270,6 +270,21 @@ assert.match(jsonToTypes('{"a":null}', 'go'), /A\s+interface\{\}/);
   assert.ok(parseDoh('garbage') instanceof Error && parseDoh({}) instanceof Error);
   assert.equal(dnsName(' Example.COM. '), 'example.com'); assert.equal(dnsName('bücher.de'), 'xn--bcher-kva.de');
   for (const bad of ['', 'a b', 'a'.repeat(64) + '.com', 'x'.repeat(260), 'http://x.com/path', 'a..b']) assert.ok(dnsName(bad) instanceof Error, bad);
+}
+
+{ // final-review fixes
+  const c = dockerRunToCompose('docker run -dp 127.0.0.1:3000:3000 getting-started');
+  assert.match(c, /image: "?getting-started"?/); assert.match(c, /"127\.0\.0\.1:3000:3000"/);
+  assert.match(dockerRunToCompose('docker run -itp 80:80 nginx'), /"80:80"[\s\S]*tty: true|tty: true[\s\S]*"80:80"/);
+  const h = dockerRunToCompose('docker run --network host nginx');
+  assert.match(h, /network_mode: "?host"?/); assert.doesNotMatch(h, /networks:/);
+  const n = dockerRunToCompose('docker run --net=mynet nginx');
+  assert.match(n, /networks:\n\s+- "?mynet"?/); assert.doesNotMatch(n, /network_mode/);
+  assert.match(jsonToTypes('{"class":1,"from":"a"}', 'python'), /class_: int\n\s+from_: str/);
+  assert.match(jsonToTypes('{"class":1}', 'java'), /public int class_;/);
+  assert.match(railroad(parseRegex('[^]')), /any character/);
+  assert.match(railroad(parseRegex('[^a]')), /none of/);
+  assert.match(await decodeSaml('!!!'), /^Error: That is not Base64/);
 }
 
 console.log('more.check: ok');

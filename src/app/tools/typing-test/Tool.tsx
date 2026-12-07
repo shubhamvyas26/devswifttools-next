@@ -75,7 +75,7 @@ export default function Tool() {
       <Workbench
         layout="free"
         bar={<>
-          <StateChip state={phase === 'idle' ? 'empty' : 'ready'} label={phase === 'done' ? 'Time is up' : phase === 'run' ? `${left} s left` : 'Start typing to begin'} />
+          <StateChip state={phase === 'idle' ? 'empty' : 'ready'} label={phase === 'done' ? (typed.length >= target.length ? 'Finished' : 'Time is up') : phase === 'run' ? `${left} s left` : 'Start typing to begin'} />
           <div className="seg" role="radiogroup" aria-label="Test length">
             {DURATIONS.map((d) => (
               <button key={d} type="button" role="radio" aria-checked={secs === d} onClick={() => { setSecs(d); fresh(d); }}>{d} s</button>

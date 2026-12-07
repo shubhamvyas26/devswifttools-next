@@ -522,7 +522,11 @@ const pascal = (s: string) => {
   const p = s.split(/[^A-Za-z0-9]+/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join('') || 'Field';
   return /^\d/.test(p) ? `N${p}` : p;
 };
-const ident = (s: string) => { const r = s.replace(/\W+/g, '_') || 'field'; return /^\d/.test(r) ? `_${r}` : r; };
+const KEYWORDS: Partial<Record<TypeLang, Set<string>>> = {
+  python: new Set('False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield'.split(' ')),
+  java: new Set('abstract assert boolean break byte case catch char class const continue default do double else enum extends final finally float for goto if implements import instanceof int interface long native new package private protected public return short static strictfp super switch synchronized this throw throws transient try void volatile while true false null var record yield _'.split(' ')),
+};
+const ident = (s: string, lang?: TypeLang) => { let r = s.replace(/\W+/g, '_') || 'field'; if (/^\d/.test(r)) r = `_${r}`; return KEYWORDS[lang!]?.has(r) ? `${r}_` : r; };
 
 export type TypeLang = 'go' | 'java' | 'python' | 'csharp';
 const PRIM: Record<TypeLang, Record<string, string>> = {
@@ -550,7 +554,7 @@ export function jsonToTypes(json: string, lang: TypeLang, root = 'Root'): string
   const build = (name: string, o: Extract<JT, { k: 'obj' }>) => {
     const f = [...o.f].map(([k, v]) => [k, typeOf(v, k)] as const);
     const seen = new Set<string>(), uniq = (id: string) => { let r = id, c = 1; while (seen.has(r)) r = id + ++c; seen.add(r); return r; };
-    const ids = f.map(([k]) => uniq(lang === 'go' || lang === 'csharp' ? pascal(k) : ident(k)));
+    const ids = f.map(([k]) => uniq(lang === 'go' || lang === 'csharp' ? pascal(k) : ident(k, lang)));
     out.push(lang === 'go' ? `type ${name} struct {\n${f.map(([k, ty], i) => `\t${ids[i]} ${ty} \`json:"${k}"\``).join('\n')}\n}`
       : lang === 'java' ? `class ${name} {\n${f.map(([, ty], i) => `    public ${ty} ${ids[i]};`).join('\n')}\n}`
       : lang === 'python' ? `@dataclass\nclass ${name}:\n${f.map(([, ty], i) => `    ${ids[i]}: ${ty}`).join('\n') || '    pass'}`
@@ -588,8 +592,11 @@ export function dockerRunToCompose(cmd: string): string {
       const eq = name.indexOf('=');
       if (a.startsWith('--') && eq > 0) { val = name.slice(eq + 1); name = name.slice(0, eq); }
       if (!a.startsWith('--') && name.length > 1) { // -dit, or -p8080:80
-        if (/^[dit]+$/.test(name)) { for (const c of name) flag(c, ''); continue; }
-        val = name.slice(1); name = name[0];
+        const lead = /^[dit]*/.exec(name)![0]; // -dp X is -d -p X
+        for (const c of lead) flag(c, '');
+        name = name.slice(lead.length);
+        if (!name) continue;
+        if (name.length > 1) { val = name.slice(1); name = name[0]; }
       }
       if (DOCKER_VALUE_FLAGS.has(name)) { val ??= w[++i]; if (val === undefined) throw new Error(`--${name} needs a value.`); flag(name, val); }
       else if (val === undefined && !DOCKER_BOOL_FLAGS.has(name) && a.startsWith('--') && i + 2 < w.length && !w[i + 1].startsWith('-')) flag(name, w[++i]);
@@ -608,7 +615,9 @@ export function dockerRunToCompose(cmd: string): string {
     list('env_file', get('env-file'));
     const vols = get('v', 'volume');
     list('volumes', vols);
-    list('networks', get('network', 'net'));
+    const nets = get('network', 'net'), mode = (n: string) => /^(host|none|bridge|container:.+)$/.test(n);
+    one('network_mode', nets.find(mode));
+    list('networks', nets.filter((n) => !mode(n)));
     one('restart', get('restart')[0]);
     one('working_dir', get('w', 'workdir')[0]);
     one('user', get('u', 'user')[0]);
@@ -739,7 +748,7 @@ function term(text: string, caption: string | null, fill: string, stroke: string
 function lay(n: RNode): Box {
   switch (n.t) {
     case 'literal': return term(n.text, null, '#fafafa', '#d4d4d8', RX.ink);
-    case 'class': return term(n.text, n.text.startsWith('[^') ? 'none of' : 'one of', '#eef2ff', '#a5b4fc', '#3730a3');
+    case 'class': return term(n.text, n.text === '[^]' ? 'any character' : n.text.startsWith('[^') ? 'none of' : 'one of', '#eef2ff', '#a5b4fc', '#3730a3');
     case 'escape': return term(n.text, n.label, '#eef2ff', '#a5b4fc', '#3730a3');
     case 'anchor': return term(n.text, null, '#3f3f46', '#3f3f46', '#fafafa', 15);
     case 'seq': {

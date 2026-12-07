@@ -201,7 +201,7 @@ export async function decodeSaml(input: string): Promise<string> {
     if (bytes[0] === 0x3c) xml = new TextDecoder().decode(bytes);
     else xml = await new Response(new Blob([buf(bytes)]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
     return xml.replace(/>\s*</g, '>\n<');
-  } catch { return 'Error: that is not Base64 SAML XML, plain or deflated. Paste the SAMLRequest or SAMLResponse value.'; }
+  } catch { return 'Error: That is not Base64 SAML XML, plain or deflated. Paste the SAMLRequest or SAMLResponse value.'; }
 }
 
 // Minimal DER reader: enough for the fields of an X.509 certificate or a PKCS#10 request.
