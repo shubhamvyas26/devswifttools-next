@@ -37,6 +37,7 @@ The closer to the user, the faster and the harder to invalidate. A CDN copy save
 | **Read-through** | cache library loads from DB on a miss | as cache-aside | same as cache-aside, with the loading logic in one place |
 | **Write-through** | from cache | app writes cache and DB together | cache always fresh; every write pays twice, and cached data may never be read |
 | **Write-behind** (write-back) | from cache | app writes cache; cache writes DB later, in batches | very fast writes; data lost if the cache dies first |
+| **Write-around** | as cache-aside | app writes DB only; the cache fills on the next read miss | no cache churn from data that's written but rarely read; recent writes always miss first |
 
 Cache-aside is the default answer in interviews:
 
@@ -74,7 +75,17 @@ Decide per kind of data, and say it out loud in the interview:
 
 ## Eviction
 
-When the cache is full, something must go. **LRU** (least recently used) is the usual default; **LFU** (least frequently used) protects consistently popular keys from a burst of one-off reads; TTLs remove data that's too old regardless. The [in-memory cache design](/learn/lld/lru-cache-design) shows how a cache implements these.
+When the cache is full, something must go. The policy decides what:
+
+| Policy | Evicts | Good for |
+|---|---|---|
+| **LRU** (least recently used) | The key untouched for longest | The usual default: recent data is likely to be read again |
+| **LFU** (least frequently used) | The key read least often | Steady popular keys that a burst of one-off reads shouldn't push out |
+| **FIFO** | The oldest inserted key | Simple caches where age matters more than use |
+| **Random** | Any key | Very cheap; surprisingly close to LRU on large caches |
+| **TTL expiry** | Keys past their lifetime | Bounding staleness, used alongside one of the above |
+
+Redis approximates LRU or LFU by sampling a few keys instead of tracking exact order (`maxmemory-policy allkeys-lru`). Watch the **eviction rate**: if popular keys are being evicted, the cache is too small. The [in-memory cache design](/learn/lld/lru-cache-design) shows how a cache implements LRU.
 
 ## How caches take sites down
 

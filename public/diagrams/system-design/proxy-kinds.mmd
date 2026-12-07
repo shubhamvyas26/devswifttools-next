@@ -1,0 +1,9 @@
+flowchart LR
+    subgraph FWD[Forward proxy: works for clients]
+    C1[Client] & C2[Client] --> FP[Forward proxy]
+    FP --> W1[Website A] & W2[Website B]
+    end
+    subgraph REV[Reverse proxy: works for servers]
+    U1[User] & U2[User] --> RP[Reverse proxy]
+    RP --> S1[Server 1] & S2[Server 2]
+    end

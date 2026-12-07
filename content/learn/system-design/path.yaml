@@ -4,11 +4,28 @@
     - how-a-request-travels
     - how-a-system-design-interview-runs
     - back-of-the-envelope-estimation
-- id: building-blocks
-  title: Building blocks
+- id: networking-and-infrastructure
+  title: Networking and infrastructure
   lessons:
+    - ip-addresses
+    - osi-model
+    - tcp-and-udp
+    - dns
+    - load-balancers
+    - clustering
     - caching-strategies
+    - cdn
+    - proxies
+    - availability
+    - scalability
+    - storage
+- id: data
+  title: Data
+  lessons:
     - choosing-a-database
+- id: architecture-and-communication
+  title: Architecture and communication
+  lessons:
     - api-design
     - async-processing
 - id: case-studies

@@ -1,0 +1,13 @@
+flowchart TB
+    subgraph APP[Your application and libraries]
+    L7[7 Application: HTTP, gRPC, DNS]
+    L6[6 Presentation: encoding, TLS encryption]
+    L5[5 Session: keeping a conversation open]
+    end
+    subgraph OS[Operating system and hardware]
+    L4[4 Transport: TCP and UDP segments, ports]
+    L3[3 Network: IP packets, routing]
+    L2[2 Data link: Ethernet frames, MAC addresses]
+    L1[1 Physical: bits on fibre, copper, radio]
+    end
+    L7 --> L6 --> L5 --> L4 --> L3 --> L2 --> L1

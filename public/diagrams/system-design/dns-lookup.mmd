@@ -1,0 +1,15 @@
+sequenceDiagram
+    participant B as Browser
+    participant R as Recursive resolver
+    participant Root as Root server
+    participant T as .com server
+    participant A as example.com nameserver
+    B->>R: shop.example.com?
+    R->>Root: shop.example.com?
+    Root-->>R: ask the .com servers
+    R->>T: shop.example.com?
+    T-->>R: ask example.com's nameservers
+    R->>A: shop.example.com?
+    A-->>R: A 203.0.113.10, TTL 300
+    R-->>B: 203.0.113.10
+    Note over R,B: Lookups in the next 300 seconds come from the cache

@@ -1,0 +1,11 @@
+flowchart LR
+    subgraph AA[Active-active]
+    LB1[Load balancer] --> NA[Node A: serves]
+    LB1 --> NB[Node B: serves]
+    NA <-->|replicate| NB
+    end
+    subgraph AP[Active-passive]
+    LB2[Load balancer] --> ACT[Active node: serves]
+    ACT -->|replicate| SB[Standby: waits]
+    SB -.->|takes over when heartbeats stop| LB2
+    end

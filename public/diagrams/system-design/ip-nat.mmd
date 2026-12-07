@@ -1,0 +1,7 @@
+flowchart LR
+    L[Laptop 192.168.1.20] --> R[Home router: NAT]
+    P[Phone 192.168.1.21] --> R
+    R -->|source rewritten to 203.0.113.7| I((Internet))
+    I -->|reply to 203.0.113.7| R
+    R -.->|mapping table picks the device| L
+    R -.-> P
