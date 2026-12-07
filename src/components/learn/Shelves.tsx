@@ -30,11 +30,11 @@ export default function Shelves({ subjects, directories }: { subjects: Subject[]
   const courses = subjects.filter((s) => s.status === 'lessons');
   const lists = subjects.filter((s) => s.status !== 'lessons');
 
-  const entry = (s: Subject) => {
+  const entry = (s: Subject, i: number) => {
     const lessons = s.modules.flatMap((m) => m.lessons);
     const done = lessons.filter((l) => read[l.href]).length;
     return (
-      <li key={s.id}>
+      <li key={s.id} style={{ '--i': i } as React.CSSProperties}>
         <Link href={s.href}>{s.title}</Link>
         <p>{s.blurb}</p>
         <span className="toc-count">

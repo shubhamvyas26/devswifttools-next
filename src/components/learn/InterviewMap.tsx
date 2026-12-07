@@ -53,8 +53,16 @@ export default function InterviewMap({ stops, subjects }: { stops: Stop[]; subje
   return (
     <section className="lp-wrap" aria-labelledby="map-h">
       <div className="section-h"><h2 id="map-h">Your path</h2><small>{map.length} stops, in the order to learn them</small></div>
-      <div className="lp" ref={box} style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }} onMouseLeave={() => setOpen(null)}>
-        {pts.length === map.length && <svg className="lp-road" aria-hidden="true"><path d={road(pts, cols)} /></svg>}
+      <div className="lp" ref={box} style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, '--n': map.length } as React.CSSProperties} onMouseLeave={() => setOpen(null)}>
+        {pts.length === map.length && (
+          <svg className="lp-road" aria-hidden="true">
+            {/* The road draws itself: a solid stroke along the same path, revealed by its dash offset, masks the dashed road. */}
+            <mask id="lp-reveal" maskUnits="userSpaceOnUse" x="-10%" y="-10%" width="120%" height="120%">
+              <path className="lp-reveal" d={road(pts, cols)} pathLength={1} />
+            </mask>
+            <path d={road(pts, cols)} mask="url(#lp-reveal)" />
+          </svg>
+        )}
         {map.map((s, i) => {
           const { row, col } = cell(i, cols);
           const isOpen = open === s.id;
@@ -76,7 +84,7 @@ export default function InterviewMap({ stops, subjects }: { stops: Stop[]; subje
               data-kind={s.status}
               data-done={finished || undefined}
               data-side={cols > 1 && col >= cols / 2 ? 'left' : 'right'}
-              style={{ gridRow: row + 1, gridColumn: col + 1 }}
+              style={{ gridRow: row + 1, gridColumn: col + 1, '--i': i } as React.CSSProperties}
               onMouseEnter={() => setOpen(s.id)}
               onFocus={() => setOpen(s.id)}
               onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(null); }}
