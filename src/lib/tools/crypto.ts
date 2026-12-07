@@ -334,7 +334,7 @@ export const TOOLS: Record<string, Micro> = {
     input2: { label: 'Hash to check (Verify)', placeholder: '$2b$10$…' }, outLabel: 'Result',
     run: async (s, o) => {
       const bcrypt = (await import('bcryptjs')).default;
-      if (o.mode === 'Hash') return bcrypt.hash(s, Math.min(14, Math.max(4, +o.args[0] || 10)));
+      if (o.mode === 'Hash') { try { return await bcrypt.hash(s, Math.min(14, Math.max(4, Math.round(+o.args[0]) || 10))); } catch (e) { return errMsg(e); } }
       try { return (await bcrypt.compare(s, (o.input2 ?? '').trim())) ? 'Match' : 'No match'; } catch { return 'Error: that is not a bcrypt hash.'; }
     },
   },

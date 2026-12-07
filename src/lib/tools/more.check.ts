@@ -47,6 +47,10 @@ assert.equal(htpasswdSha('admin', 'password'), 'admin:{SHA}W6ph5Mm5Pz8GgiULbPgzG
 const h = (await run('bcrypt-generator', 'hunter2', 'Hash', ['10'])) as string;
 assert.match(h, /^\$2[aby]\$10\$/);
 assert.equal(await run('bcrypt-generator', 'hunter2', 'Verify', ['10'], h), 'Match');
+assert.match((await run('bcrypt-generator', 'x', 'Hash', ['5.5'])) as string, /^\$2[aby]\$06\$/);
+assert.match((await run('htpasswd-generator', 'password', 'Hash', ['admin', 'bcrypt'])) as string, /^admin:\$2y\$10\$/);
+assert.equal(await run('htpasswd-generator', 'password', 'Hash', ['admin', 'SHA-1']), 'admin:{SHA}W6ph5Mm5Pz8GgiULbPgzG37mj9g=');
+assert.match((await run('htpasswd-generator', 'password', 'Hash', ['a:b', 'SHA-1'])) as string, /^Error:/);
 assert.equal(await run('bcrypt-generator', 'nope', 'Verify', ['10'], h), 'No match');
 assert.equal(await run('bip39-generator', 'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about', 'Validate'), 'Valid');
 assert.match((await run('bip39-generator', 'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon', 'Validate')) as string, /^Invalid/);

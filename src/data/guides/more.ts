@@ -45,7 +45,7 @@ export const MORE: Record<string, G> = {
     'Make one line for an Apache or nginx htpasswd file from a username and password. It writes a bcrypt hash by default ($2y$, cost 10) or the older {SHA} form, which is an unsalted SHA-1.',
     ['Enter the username.', 'Pick bcrypt or SHA-1 and type the password.', 'Copy the line into your htpasswd file.'],
     ['Protecting a staging site with basic auth', 'Adding a user without installing apache2-utils', 'Seeding Docker or CI configs'],
-    [['Which algorithm is safer?', 'bcrypt. {SHA} has no salt and is fast to crack, so use it only when a server cannot read bcrypt.'], ['Can the username have a colon?', 'No. The file uses a colon to split username from hash, so the tool refuses it.'], LOCAL]],
+    [['Which algorithm is safer?', 'bcrypt. {SHA} has no salt and is fast to crack, so use it only when a server cannot read bcrypt.'], ['Will my server read bcrypt?', 'Apache 2.4 and later always does. nginx checks the file with the system crypt() call, so it works only if your host\'s libc supports bcrypt. If you are not sure, pick SHA-1.'], ['Can the username have a colon?', 'No. The file uses a colon to split username from hash, so the tool refuses it.'], LOCAL]],
   'basic-auth-generator': [
     'Build the HTTP Authorization header for Basic authentication. It joins the username and password with a colon, encodes them as Base64 (UTF-8) and adds the Basic prefix, as RFC 7617 describes.',
     ['Enter the username.', 'Type the password.', 'Copy the Authorization header.'],
