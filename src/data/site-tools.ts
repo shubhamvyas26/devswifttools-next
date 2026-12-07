@@ -209,6 +209,7 @@ export const TOOL_GROUPS: ToolGroup[] = [
     ['UPC-A Barcode', 'UPC-A barcodes for North American retail.', '/tools/upc-barcode', 'upc a barcode generator retail upc check digit'],
   ] },
   { id: 'network', label: 'Networking', blurb: 'Subnets, CIDR blocks, IPv6 and permissions.', section: 'web', tools: [
+    ['DNS Lookup', 'A, AAAA, MX, TXT and other records for a domain.', '/tools/dns-lookup', 'dns lookup records a aaaa mx txt ns cname caa dig nslookup doh'],
     ['Subnet Calculator', 'Network, broadcast, host range and mask for any CIDR.', '/tools/subnet-calculator', 'subnet cidr calculator netmask broadcast ipv4'],
     ['Subnet Splitter', 'Split a block by count, hosts or prefix.', '/tools/cidr-splitter', 'subnet split cidr vlsm divide'],
     ['IP Range to CIDR', 'Ranges to CIDRs, CIDRs to ranges, and merging.', '/tools/ip-range-to-cidr', 'ip range cidr merge aggregate summarize'],
@@ -498,6 +499,7 @@ export const TOOL_GROUPS: ToolGroup[] = [
     ['Inflation Calculator', 'What money will cost, or be worth, in the future.', '/tools/inflation-calculator', 'inflation calculator future value purchasing power'],
     ['Savings Goal Calculator', 'How much to save each month to reach a goal.', '/tools/savings-goal', 'savings goal calculator monthly save target'],
     ['Rule of 72', 'How long money takes to double.', '/tools/rule-of-72', 'rule of 72 double money years'],
+    ['Currency Converter', 'Convert between currencies at the latest ECB rates.', '/tools/currency-converter', 'currency converter exchange rate usd eur inr gbp ecb money'],
     ['VAT / GST / Sales Tax', 'Add tax to a price, or take it out.', '/tools/vat-calculator', 'vat gst sales tax calculator add remove'],
     ['Discount Calculator', 'Sale price and savings, with stacked discounts.', '/tools/discount-calculator', 'discount calculator sale price percent off'],
     ['Tip Calculator', 'Tip and total, split between people.', '/tools/tip-calculator', 'tip calculator gratuity restaurant'],

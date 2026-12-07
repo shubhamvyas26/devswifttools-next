@@ -8,6 +8,7 @@ import { dueDate, ovulation, waterMl, navyBodyFat, ibanValid } from './everyday.
 import { isHeic } from './image.ts';
 import { speechSupport, mediaErrorText } from './device.ts';
 import { typingStats, wheelPick } from './play.ts';
+import { parseRates, convert, parseDoh, parseAmount, dnsName } from './live.ts';
 import { ulid, jsonToTypes, dockerRunToCompose } from './dev.ts';
 
 const TEXT = Object.fromEntries(Object.values(MODULES).flatMap((m) => Object.entries(m)).filter(([, t]) => !isFileTool(t))) as Record<string, Micro>;
@@ -239,6 +240,30 @@ assert.match(jsonToTypes('{"a":null}', 'go'), /A\s+interface\{\}/);
   assert.equal(wheelPick(4, 0), 0); assert.equal(wheelPick(4, 0.99), 3); assert.equal(wheelPick(4, 0.5), 2);
   assert.equal(wheelPick(1, 0.999), 0); assert.equal(wheelPick(0, 0.5), -1);
   assert.equal(wheelPick(3, 1), 2); // never out of range
+}
+
+{
+  const r = parseRates({ amount: 1, base: 'EUR', date: '2026-12-07', rates: { USD: 1.1, INR: 92 } }) as any;
+  assert.equal(r.date, '2026-12-07');
+  assert.equal(convert(10, 'EUR', 'USD', r), 11);
+  assert.equal(convert(11, 'USD', 'INR', r).toFixed(2), '920.00'); // through the base
+  assert.equal(convert(5, 'USD', 'USD', r), 5);
+  assert.ok(Number.isNaN(convert(1, 'EUR', 'XXX', r)) && Number.isNaN(convert(1, 'XXX', 'USD', r)));
+  assert.ok(parseRates({ message: 'not found' }) instanceof Error);
+  assert.ok(parseRates(null) instanceof Error && parseRates({ base: 'EUR', date: 'x', rates: { USD: 'a' } }) instanceof Error);
+  assert.equal(parseAmount('1,5'), 1.5); assert.equal(parseAmount('1,500'), 1500); assert.equal(parseAmount('1.234,56'), 1234.56);
+  assert.equal(parseAmount(' 2.5 '), 2.5); assert.ok(Number.isNaN(parseAmount('abc')) && Number.isNaN(parseAmount('')) && Number.isNaN(parseAmount('1.2.3')));
+  const d = parseDoh({ Status: 0, Answer: [{ name: 'example.com.', type: 1, TTL: 300, data: '93.184.215.14' }] }) as any;
+  assert.deepEqual(d.answers[0], { name: 'example.com.', type: 'A', ttl: 300, data: '93.184.215.14' });
+  assert.equal(d.status, 'NOERROR');
+  assert.equal((parseDoh({ Status: 3 }) as any).status, 'NXDOMAIN');
+  assert.equal((parseDoh({ Status: 2 }) as any).status, 'SERVFAIL'); assert.equal((parseDoh({ Status: 5 }) as any).status, 'REFUSED');
+  assert.equal((parseDoh({ Status: 9 }) as any).status, 'RCODE9');
+  assert.equal((parseDoh({ Status: 0, Answer: [{ name: 'a.', type: 999, TTL: 1, data: 'x' }] }) as any).answers[0].type, 'TYPE999');
+  assert.deepEqual((parseDoh({ Status: 0, Answer: [{ name: 'a.' }, 5] }) as any).answers.length, 0);
+  assert.ok(parseDoh('garbage') instanceof Error && parseDoh({}) instanceof Error);
+  assert.equal(dnsName(' Example.COM. '), 'example.com'); assert.equal(dnsName('bücher.de'), 'xn--bcher-kva.de');
+  for (const bad of ['', 'a b', 'a'.repeat(64) + '.com', 'x'.repeat(260), 'http://x.com/path', 'a..b']) assert.ok(dnsName(bad) instanceof Error, bad);
 }
 
 console.log('more.check: ok');
