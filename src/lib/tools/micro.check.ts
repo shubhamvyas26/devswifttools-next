@@ -59,6 +59,15 @@ assert.deepEqual(j('x;y\n1,5;2', ['Semicolon', '', '', '']), [{ x: '1,5', y: '2'
 assert.deepEqual(j('a,b\n1'), [{ a: '1', b: '' }]);
 assert.deepEqual(j('id,name'), []);
 
+// JSON -> CSV: nested objects flatten to dotted columns
+const c = (s: string, args?: string[]) => run('json-to-csv', s, undefined, args);
+assert.equal(c('[{"user":{"name":"A","tags":["x","y"]},"id":"007"}]'), 'user.name,user.tags,id\nA,"[""x"",""y""]",007');
+assert.equal(c('[{"user":{"name":"A"}}]', ['Keep as JSON', 'Comma']), 'user\n"{""name"":""A""}"');
+assert.equal(c('[{"a":1},{"b":2}]'), 'a,b\n1,\n,2');
+assert.equal(c('[{"a":"x;y","b":null}]', ['Flatten', 'Semicolon']), 'a;b\n"x;y";');
+assert.equal(c('{"a":1}'), 'a\n1');
+assert.throws(() => c('[1,2]'), /objects/);
+
 // minifiers keep strings intact
 assert.equal(minifySql("SELECT a ,  b -- c\nFROM t WHERE x = 'a  -- b'"), "SELECT a,b FROM t WHERE x='a  -- b'");
 assert.equal(minifyCss('.a , .b:hover { color : red ; content: "x  y" ; }'), '.a,.b:hover{color:red;content:"x  y"}');

@@ -112,7 +112,7 @@ export function OutputPane({ value, label, placeholder, preview, scripts, downlo
         ) : <b>{label}</b>}
         <span className="meta">
           {png && <button type="button" className="wb-btn" disabled={!value.trim().startsWith("<svg")} onClick={async () => saveBlob(await svgToPng(value, png), (download?.[0] ?? "image.svg").replace(/\.\w+$/, "") + ".png")}>PNG</button>}
-          {download && <button type="button" className="wb-btn" disabled={!value} onClick={() => saveBlob(new Blob([value], { type: download[1] }), download[0])}>{png ? "SVG" : "Download"}</button>}
+          {download && <button type="button" className="wb-btn" disabled={!value} onClick={() => saveBlob(new Blob(download[1] === 'text/csv' ? ['\uFEFF', value] : [value], { type: download[1] }), download[0])}>{png ? "SVG" : "Download"}</button>}
           <CopyButton text={value} />
         </span>
       </div>

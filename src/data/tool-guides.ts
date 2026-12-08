@@ -85,10 +85,11 @@ export const TOOL_GUIDES: Record<string, ToolGuide> = {
   },
   '/tools/json-to-csv': {
     intro: 'Flatten a JSON array of objects into CSV that opens in Excel, Google Sheets or Numbers. The header row is built from every key found across all objects.',
-    steps: ['Paste a JSON array of objects.', 'Press Convert.', 'Copy the CSV or save it to a file.'],
+    steps: ['Paste a JSON array of objects (or a single object).', 'Choose whether nested objects become columns or stay as JSON, and pick the delimiter.', 'Copy the CSV, or download it ready to open in Excel.'],
     goodFor: ['Exporting API results to a spreadsheet', 'Sharing data with non-developers', 'Quick reports from JSON logs'],
     faqs: [
-      { q: 'What happens to nested objects?', a: 'A nested object or array is written into its cell as a JSON string. Missing keys and null values become empty cells.' },
+      { q: 'What happens to nested objects?', a: 'They become columns with dotted names: {"user": {"name": "A"}} gives a user.name column. Arrays stay as JSON text in one cell. Choose "Keep as JSON" to write each nested object into one cell instead. Missing keys and null values become empty cells.' },
+      { q: 'Why does the downloaded file open correctly in Excel?', a: 'The download starts with a UTF-8 byte order mark, which tells Excel the file is UTF-8, so accented letters and other scripts show correctly. Copying the output does not include it.' },
       { q: 'How are commas and quotes handled?', a: 'Any value containing a comma, a double quote or a line break is wrapped in double quotes, with inner quotes doubled, as the CSV standard requires.' },
       { q: 'Is my data private?', a: LOCAL },
     ],

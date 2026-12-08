@@ -691,6 +691,27 @@ export const MICRO: Record<string, Micro> = {
       return JSON.stringify(rows.map((r) => Object.fromEntries(head.map((h, i) => [h, val(r[i] ?? '')]))), null, 2);
     },
   },
+  'json-to-csv': {
+    args: [['Nested objects', 'Flatten', 'select:Flatten|Keep as JSON'], ['Delimiter', 'Comma', 'select:Comma|Tab|Semicolon|Pipe']],
+    slow: true, download: ['data.csv', 'text/csv'], outLabel: 'CSV',
+    sample: '[\n  {"id": "007", "name": "Ada", "address": {"city": "London", "zip": "N1"}, "tags": ["math", "code"]},\n  {"id": "008", "name": "Grace", "address": {"city": "New York"}, "active": true}\n]',
+    run: (s, o) => {
+      const data: unknown = JSON.parse(s);
+      const list = Array.isArray(data) ? data : [data];
+      const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+      if (!list.every(isObj)) throw new Error('Expected a JSON object or an array of objects.');
+      const flat = (obj: Record<string, unknown>, pre = '', out: Record<string, string> = {}) => {
+        for (const [k, v] of Object.entries(obj)) {
+          if (o.args[0] === 'Flatten' && isObj(v)) flat(v, `${pre}${k}.`, out);
+          else out[pre + k] = v == null ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v);
+        }
+        return out;
+      };
+      const rows = list.map((r) => flat(r));
+      const head = [...new Set(rows.flatMap(Object.keys))];
+      return toCsv([head, ...rows.map((r) => head.map((h) => r[h] ?? ''))], DELIMS[o.args[1]] ?? ',');
+    },
+  },
   'csv-to-sql': {
     modes: ['INSERT', 'CREATE + INSERT'], args: [['Table', 'my_table']], sample: "id,name,active,score\n1,Ada,true,91.5\n2,O'Brien,false,",
     run: (s, o) => {
