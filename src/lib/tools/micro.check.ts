@@ -36,6 +36,9 @@ assert.deepEqual(parseCsv('note\nhi\n\nbye\n'), [['note'], ['hi'], [''], ['bye']
 assert.deepEqual(parseCsv('a\r\nb\rc'), [['a'], ['b'], ['c']]);
 assert.deepEqual(parseCsv('﻿id,name\n1,x'), [['id', 'name'], ['1', 'x']]);
 assert.deepEqual(parseCsv(''), []);
+// ...but in a multi-column file a blank line is not a row
+assert.deepEqual(parseCsv('a,b\n1,2\n\n3,4\n\n'), [['a', 'b'], ['1', '2'], ['3', '4']]);
+assert.deepEqual(parseCsv('a,b\r\n1,2\r\n\r\n'), [['a', 'b'], ['1', '2']]);
 // delimiters inside quotes don't count
 assert.equal(detectDelimiter('id,desc\n1,"a;b;c;d;e"\n2,"f;g;h;i"'), ',');
 assert.equal(detectDelimiter('a;b;c\n1;2;3\n4;5;6'), ';');
@@ -78,6 +81,9 @@ assert.match(sql('my col,n\n1,2', ['t', 'SQL Server', '500']), /INSERT INTO t \(
 assert.match(sql('my col,n\n1,2', ['t', 'PostgreSQL', '500']), /INSERT INTO t \("my col", n\)/);
 assert.match(sql('b\ntrue', ['t', 'SQL Server', '500'], 'CREATE + INSERT'), /b BIT[\s\S]*\(1\)/);
 assert.match(sql('b\ntrue', ['t', 'SQLite', '500'], 'CREATE + INSERT'), /b INTEGER[\s\S]*\(1\)/);
+assert.match(sql('p\nC:\\new', ['t', 'MySQL', '500']), /\('C:\\\\new'\)/);
+assert.match(sql('p\n東京', ['t', 'SQL Server', '500']), /\(N'東京'\)/);
+assert.match(sql('p\nC:\\new', ['t', 'PostgreSQL', '500']), /\('C:\\new'\)/);
 
 // every CSV tool waits for a pause in typing instead of re-parsing on each key
 for (const [m, ts] of Object.entries(MODULES)) for (const [slug, t] of Object.entries(ts))

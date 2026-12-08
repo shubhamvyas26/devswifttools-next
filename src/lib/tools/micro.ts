@@ -100,7 +100,8 @@ export function parseCsv(text: string, delim = detectDelimiter(text)): string[][
   }
   if (q) throw new Error('A quoted field is never closed.');
   if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
-  return rows;
+  // a blank line is a value only in a one-column file; elsewhere it's a stray line, not an empty record
+  return rows.some((r) => r.length > 1) ? rows.filter((r) => r.length > 1 || r[0] !== '') : rows;
 }
 export const toCsv = (rows: string[][], delim = ',') =>
   rows.map((r) => r.map((c) => (c.includes(delim) || /["\n\r]/.test(c) || c !== c.trim() ? `"${c.replace(/"/g, '""')}"` : c)).join(delim)).join('\n');
@@ -725,8 +726,10 @@ export const MICRO: Record<string, Micro> = {
       const id = (x: string) => (/^[a-z_]\w*$/i.test(x) ? x : dialect === 'MySQL' ? `\`${x.replace(/`/g, '``')}\`` : dialect === 'SQL Server' ? `[${x.replace(/]/g, ']]')}]` : `"${x.replace(/"/g, '""')}"`);
       const bitBool = dialect === 'SQLite' || dialect === 'SQL Server';
       const isNum = (v: string) => /^-?\d+(\.\d+)?$/.test(v) && !/^-?0\d/.test(v);
+      // MySQL treats backslash as an escape; SQL Server needs N'…' to keep text outside its default code page
+      const str = (v: string) => { const body = v.replace(/'/g, "''"); return dialect === 'MySQL' ? `'${body.replace(/\\/g, '\\\\')}'` : dialect === 'SQL Server' ? `N'${body}'` : `'${body}'`; };
       const bool = (v: string) => (bitBool ? (/^true$/i.test(v) ? '1' : '0') : v.toUpperCase());
-      const val = (v: string) => (v === '' || /^null$/i.test(v) ? 'NULL' : isNum(v) ? v : /^(true|false)$/i.test(v) ? bool(v) : `'${v.replace(/'/g, "''")}'`);
+      const val = (v: string) => (v === '' || /^null$/i.test(v) ? 'NULL' : isNum(v) ? v : /^(true|false)$/i.test(v) ? bool(v) : str(v));
       const type = (i: number) => {
         const vs = rows.map((r) => r[i] ?? '').filter((v) => v !== '');
         const boolType = dialect === 'SQL Server' ? 'BIT' : dialect === 'SQLite' ? 'INTEGER' : 'BOOLEAN';
