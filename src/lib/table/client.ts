@@ -52,6 +52,7 @@ export function useTableWorker() {
       return r;
     },
     page: async (start: number, count: number) => { const r = await send({ type: 'page', start, count }); return r.type === 'page' ? r.rows : []; },
+    full: async (mime: string) => { const r = await send({ type: 'full', mime }); return r.type === 'blob' ? r.blob : null; },
     exportAs: async (format: ExportFormat, bom: boolean) => { const r = await send({ type: 'export', format, bom }); if (r.type === 'error') throw new Error(r.message); return r.type === 'blob' ? r.blob : null; },
     cancel: async () => {
       worker.current?.terminate();
@@ -60,8 +61,8 @@ export function useTableWorker() {
       waiting.current.clear();
       setBusy(false);
       spawn();
-      const list = kept.current; setFiles([]);
-      await load(list);
+      // the new worker gets the same files back; the page's file list (and so the run effect) stays as it was
+      if (kept.current.length) await send({ type: 'add', files: await Promise.all(kept.current.map(async (f) => ({ name: f.name, buf: await f.arrayBuffer() }))) });
     },
   };
 }

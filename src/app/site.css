@@ -659,6 +659,67 @@ dialog.pal[open]{animation:dst-pop .22s var(--ease)}
   .file-list span{font:400 12px var(--mono);color:var(--dim)}
   .drop-actions{display:flex;gap:8px;padding:12px 14px}
   .drop-actions label{position:relative;cursor:pointer}
+/* table tools: input tabs + file cards, windowed grid, column picker, download menu */
+.tin input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.tin label.wb-btn{position:relative;cursor:pointer}
+.tin.over .pane-body{background:color-mix(in srgb,var(--acc) 5%,transparent);box-shadow:0 0 0 1px var(--acc-edge) inset}
+.tin-count{margin-left:6px;font:500 11px var(--mono);color:var(--mute);font-variant-numeric:tabular-nums}
+.tin-files{list-style:none;margin:0;padding:6px 0}
+.tin-files li{display:flex;align-items:center;gap:8px;padding:4px 10px 4px 6px;border-bottom:1px solid var(--line)}
+.tin-pick{flex:1;min-width:0;display:grid;grid-template-columns:auto 1fr;column-gap:10px;row-gap:2px;align-items:center;padding:8px;border:1px solid transparent;border-radius:9px;background:none;color:var(--ink);text-align:left;cursor:pointer;transition:background .15s,border-color .15s}
+.tin-pick:hover{background:var(--hover)}
+.tin-files li.on .tin-pick{background:var(--raise-2);border-color:var(--line-2)}
+.tin-dot{grid-row:span 2;width:14px;height:14px;border-radius:99px;border:1.5px solid var(--line-hover)}
+.tin-files li.on .tin-dot{border:4px solid var(--ink)}
+.tin-pick b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.tin-meta{display:flex;flex-wrap:wrap;gap:4px 12px;font:400 12px var(--mono);color:var(--mute);font-variant-numeric:tabular-nums}
+.tin-meta span{color:var(--dim)}
+.tin-err{margin:12px 14px;padding:10px 12px;border:1px solid var(--err-edge);border-radius:9px;background:var(--err-wash);color:var(--err);font-size:13px}
+.tout{display:flex;flex-direction:column;min-width:0;min-height:0}
+.tout > .pane{flex:1}
+.tout-cut{flex:none;margin:0;padding:8px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--mute);background:var(--raise)}
+.linkish{border:0;padding:0;background:none;color:var(--ink);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.tgrid{height:100%;overflow:auto;overscroll-behavior:contain;outline:none}
+.tgrid:focus-visible{box-shadow:0 0 0 2px var(--acc-edge) inset}
+.tgrid table{border-collapse:separate;border-spacing:0;min-width:100%;font:400 13px/1 var(--mono);font-variant-numeric:tabular-nums}
+.tgrid th,.tgrid td{height:28px;max-width:320px;padding:0 12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;border-bottom:1px solid var(--line);border-right:1px solid var(--line)}
+.tgrid td{color:var(--ink)}
+.tgrid thead th{position:sticky;top:0;z-index:2;height:32px;background:var(--raise-2);font:700 12px var(--sans);color:var(--mute);border-bottom-color:var(--line-2)}
+.tgrid .tg-n{position:sticky;left:0;z-index:1;min-width:52px;padding:0 10px;text-align:right;background:var(--raise);font:400 11px var(--mono);color:var(--dim)}
+.tgrid thead .tg-n{z-index:3;background:var(--raise-2)}
+.tgrid .num{text-align:right}
+.tgrid tbody tr:hover td{background:var(--hover)}
+.tgrid i{color:var(--dim)}
+.tg-wait{display:block;height:8px;width:60%;border-radius:4px;background:var(--line)}
+.colpick,.xmenu{position:relative}
+.colpick > summary,.xmenu > summary{list-style:none;cursor:pointer}
+.colpick > summary::-webkit-details-marker,.xmenu > summary::-webkit-details-marker{display:none}
+.colpick > summary{display:inline-flex;align-items:center;gap:8px;max-width:260px}
+.colpick > summary:focus-visible{border-color:var(--acc-edge);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 12%,transparent)}
+.colpick-value{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.colpick svg,.xmenu summary svg{width:14px;height:14px;flex:none;color:var(--dim);transition:transform .15s var(--ease)}
+.colpick[open] svg,.xmenu[open] summary svg{transform:rotate(180deg)}
+.colpick-pop,.xm-pop{position:absolute;z-index:30;top:calc(100% + 6px);left:0;width:min(360px,86vw);padding:10px;border:1px solid var(--line-2);border-radius:12px;background:var(--raise);box-shadow:var(--pop)}
+.xm-pop{left:auto;right:0;width:300px;padding:6px}
+.colpick-q{height:32px;margin-bottom:8px;font-size:13px}
+.colpick-chips{display:flex;flex-wrap:wrap;gap:6px;max-height:240px;overflow:auto}
+.colchip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:1px solid var(--line-2);border-radius:99px;background:none;color:var(--mute);font:400 13px var(--mono);white-space:nowrap;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.colchip:hover{border-color:var(--line-hover);color:var(--ink)}
+.colchip[aria-checked="true"]{background:var(--raise-2);border-color:var(--line-hover);color:var(--ink)}
+.colchip-n{display:grid;place-items:center;min-width:16px;height:16px;padding:0 4px;border-radius:99px;background:var(--ink);color:var(--bg);font:700 10px var(--sans)}
+.colpick-none{font-size:13px;color:var(--dim)}
+.colpick-warn{margin:8px 0 0;font-size:12px;color:var(--err)}
+.colpick-pop .wb-btn{margin-top:8px}
+/* in a scrolling options form the picker opens in place, so the pane never clips it */
+.field .colpick-pop{position:static;width:auto;margin-top:6px;box-shadow:none}
+.field .colpick > summary{max-width:none;width:100%}
+.field .colpick-value{flex:1}
+.xm-item{display:grid;width:100%;gap:2px;padding:8px 10px;border:0;border-radius:7px;background:none;color:var(--ink);text-align:left;cursor:pointer}
+.xm-item:hover,.xm-item:focus-visible{background:var(--raise-2);outline:none}
+.xm-item b{font-size:13px}
+.xm-item span{font:400 12px var(--mono);color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xm-bom{display:flex;align-items:center;gap:8px;margin:0 10px 6px;padding-bottom:8px;border-bottom:1px solid var(--line);font-size:12px;color:var(--mute);cursor:pointer}
+.xm-bom .chk{width:14px;height:14px}
   .results{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;padding:14px}
   figure.result{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--well);display:flex;flex-direction:column}
   figure.result img,figure.result video{display:block;width:100%;max-height:260px;object-fit:contain;background:repeating-conic-gradient(var(--line) 0 25%,transparent 0 50%) 0 0/16px 16px}

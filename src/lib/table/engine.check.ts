@@ -5,7 +5,6 @@ import { createEngine, type Req, type Res } from './engine.ts';
 const handle = createEngine((m) => import('../tools/registry.ts').then((r) => r.MODULES[m]));
 const ask = async (req: Req) => { const out: Res[] = []; await handle(req, (r) => out.push(r)); return out.at(-1)!; };
 const file = (name: string, text: string) => ({ name, buf: new TextEncoder().encode(text).buffer as ArrayBuffer });
-const opts = { mode: '', args: [] as string[] };
 
 // adding files reports their shape
 const added = await ask({ id: 1, type: 'add', files: [file('people.csv', 'a,b\n1,x\n1,x\n2,y\n')] });
@@ -22,6 +21,9 @@ assert.deepEqual(page, { id: 3, type: 'page', rows: [['2', 'y']] });
 // text-output tools stay text
 const sql = await ask({ id: 4, type: 'run', mod: 'core', slug: 'csv-to-sql', source: { kind: 'text', text: 'id\n1' }, opts: { mode: 'INSERT', args: ['t', 'PostgreSQL', '500'] }, outTable: false });
 assert.ok(sql.type === 'result' && sql.text.startsWith('INSERT INTO') && !sql.table);
+// the full text output, beyond the 1 MB shown in the page
+const full = await ask({ id: 41, type: 'full', mime: 'application/sql' });
+assert.ok(full.type === 'blob' && full.blob.type === 'application/sql' && (await full.blob.text()).startsWith('INSERT INTO'));
 
 // export of the last table, Excel-safe
 const blob = await ask({ id: 5, type: 'export', format: 'csv', bom: true });
@@ -35,5 +37,15 @@ assert.equal(bad.type, 'error');
 // removing a file
 const left = await ask({ id: 7, type: 'remove', file: 0 });
 assert.ok(left.type === 'files' && left.files.length === 0);
+
+// every table tool is a CSV/TSV tool, and only table tools show a grid
+{
+  const { MODULES } = await import('../tools/registry.ts');
+  const all = Object.values(MODULES).flatMap((m) => Object.entries(m)) as [string, { table?: boolean; outTable?: unknown }][];
+  const table = all.filter(([, t]) => t.table).map(([s]) => s);
+  assert.equal(table.length, 16, table.join(' '));
+  assert.ok(table.every((s) => /csv|tsv/.test(s)));
+  assert.ok(all.filter(([, t]) => t.outTable).every(([, t]) => t.table));
+}
 
 console.log('table engine self-check ok');

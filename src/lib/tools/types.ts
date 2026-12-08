@@ -3,8 +3,8 @@
 /** input: the main input, passed so a preview can show it next to the output */
 export interface Opts { mode: string; args: string[]; input2?: string; input?: string }
 
-/** text (default) · number · color · check ("1" or "") · textarea · select:a|b|c · range:min:max[:step] */
-export type ArgKind = 'text' | 'number' | 'color' | 'check' | 'textarea' | `select:${string}` | `range:${string}`;
+/** text (default) · number · color · check ("1" or "") · textarea · select:a|b|c · range:min:max[:step] · columns/column: header names, ", "-joined */
+export type ArgKind = 'text' | 'number' | 'color' | 'check' | 'textarea' | 'columns' | 'column' | `select:${string}` | `range:${string}`;
 export type Arg = [label: string, def: string, kind?: ArgKind];
 
 export interface Micro {
@@ -35,6 +35,10 @@ export interface Micro {
   input2?: { label: string; placeholder?: string; sample?: string };
   /** expensive or async: wait for a pause in typing before running */
   slow?: boolean;
+  /** the input is a table: the page takes dropped CSV/TSV files and runs the tool in the table worker */
+  table?: boolean;
+  /** the output is CSV for these options: show it as a grid with export */
+  outTable?: (o: Opts) => boolean;
   /** show options as a form pane even with few of them */
   form?: boolean;
   /** the output is SVG: offer a PNG export at this width (-1: the SVG's own width) */

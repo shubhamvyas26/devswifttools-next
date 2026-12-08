@@ -7,6 +7,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { Arg, FileOut } from "@/lib/tools/types";
 import { takeHandoff } from "@/lib/tools/handoff";
 import { CopyButton } from "../formatters/EditorLayout";
+import { ColumnPicker } from "./table/ColumnPicker";
 
 export function saveBlob(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob);
@@ -20,10 +21,12 @@ export function saveBlob(blob: Blob, name: string) {
 export const fmtBytes = (n: number) => (n >= 1048576 ? `${(n / 1048576).toFixed(2)} MB` : n >= 1024 ? `${(n / 1024).toFixed(1)} KB` : `${n} B`);
 
 /** One option control. Values are always strings so every tool reads its options the same way. */
-export function ArgField({ arg: [label, , kind = "text"], value, onChange, id, inBar }: { arg: Arg; value: string; onChange: (v: string) => void; id: string; inBar?: boolean }) {
+export function ArgField({ arg: [label, , kind = "text"], value, onChange, id, inBar, columns }: { arg: Arg; value: string; onChange: (v: string) => void; id: string; inBar?: boolean; columns?: string[] }) {
   const cls = `ctl${inBar ? " bar-field" : ""}`;
   let control: React.ReactNode;
-  if (kind.startsWith("select:")) {
+  if ((kind === "columns" || kind === "column") && columns?.length) {
+    control = <ColumnPicker id={id} label={label} value={value} onChange={onChange} columns={columns} single={kind === "column"} />;
+  } else if (kind.startsWith("select:")) {
     control = (
       <select id={id} className={cls} value={value} onChange={(e) => onChange(e.target.value)}>
         {kind.slice(7).split("|").map((o) => <option key={o} value={o}>{o}</option>)}
@@ -68,12 +71,12 @@ export function ArgField({ arg: [label, , kind = "text"], value, onChange, id, i
 }
 
 /** All options as one form pane (calculators, generators with many settings). */
-export function FormPane({ args, values, set, title = "Options", children }: { args: Arg[]; values: string[]; set: (i: number, v: string) => void; title?: string; children?: React.ReactNode }) {
+export function FormPane({ args, values, set, title = "Options", children, columns }: { args: Arg[]; values: string[]; set: (i: number, v: string) => void; title?: string; children?: React.ReactNode; columns?: string[] }) {
   return (
     <div className="pane">
       <div className="pane-head"><b>{title}</b></div>
       <div className="pane-body"><div className="fields form-pad">
-        {args.map((a, i) => <ArgField key={a[0]} arg={a} id={`arg-${i}`} value={values[i]} onChange={(v) => set(i, v)} />)}
+        {args.map((a, i) => <ArgField key={a[0]} arg={a} id={`arg-${i}`} value={values[i]} onChange={(v) => set(i, v)} columns={columns} />)}
         {children}
       </div></div>
     </div>

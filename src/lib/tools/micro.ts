@@ -420,7 +420,7 @@ const secret = (mode?: string): Micro => generator({
   }).join('\n'),
 });
 const delimit = (to?: string, sample = 'name\tcity\tscore\nAda\tLondon\t91\nLin, J\tTaipei\t88'): Micro => ({
-  modes: to ? undefined : Object.keys(DELIMS), sample, slow: true,
+  modes: to ? undefined : Object.keys(DELIMS), sample, slow: true, table: true, outTable: () => true, 
   run: (s, o) => toCsv(parseCsv(s), DELIMS[to ?? o.mode]),
 });
 const statsTool: Micro = { run: stats, sample: '12, 15, 15, 18, 21, 22, 22, 22, 30, 41', placeholder: 'Numbers separated by commas, spaces or new lines', outLabel: 'Statistics' };
@@ -673,6 +673,7 @@ export const MICRO: Record<string, Micro> = {
     })),
   },
   'csv-to-json': {
+    table: true,
     args: [['Delimiter', 'Auto', 'select:Auto|Comma|Tab|Semicolon|Pipe'], ['Convert numbers, true/false, null', '', 'check'], ['Trim spaces', '', 'check'], ['Empty cell as null', '', 'check']],
     slow: true, download: ['data.json', 'application/json'], outLabel: 'JSON',
     sample: 'id,name,email,active\n00123,Ada Lovelace,ada@example.com,true\n00124,"Hopper, Grace",grace@example.com,false\n00125,Alan Turing,,true',
@@ -714,6 +715,7 @@ export const MICRO: Record<string, Micro> = {
     },
   },
   'csv-to-sql': {
+    table: true,
     slow: true,
     modes: ['INSERT', 'CREATE + INSERT'],
     args: [['Table', 'my_table'], ['Dialect', 'PostgreSQL', 'select:PostgreSQL|MySQL|SQLite|SQL Server'], ['Rows per INSERT', '500', 'number']],
@@ -987,7 +989,7 @@ export const MICRO: Record<string, Micro> = {
 
   // ---- data ----
   'csv-duplicates': {
-    slow: true,
+    slow: true, table: true, outTable: () => true, 
     modes: ['Remove duplicates', 'Show duplicates'], sample: 'id,name\n1,Ada\n2,Grace\n1,Ada\n3,Linus\n2,Grace',
     run: (s, o) => {
       const [head, ...rows] = parseCsv(s);
@@ -1001,6 +1003,7 @@ export const MICRO: Record<string, Micro> = {
   'tsv-to-csv': delimit('Comma'),
   'csv-to-tsv': delimit('Tab', 'name,city,score\nAda,London,91\n"Lin, J",Taipei,88'),
   'csv-validator': {
+    table: true,
     slow: true,
     sample: 'id,name,name,email\n1,Ada,A,ada@x.io\n2,Grace\n3,Linus,L,l@x.io,extra',
     run: (s) => {
@@ -1019,7 +1022,7 @@ export const MICRO: Record<string, Micro> = {
     },
   },
   'csv-formatter': {
-    slow: true,
+    slow: true, table: true, outTable: () => true, 
     modes: ['Comma', 'Tab', 'Semicolon', 'Pipe'], sample: ' id ; name ;note\n1;"Ada";  ok \n2;"Lin, J";"said ""hi"""',
     run: (s, o) => toCsv(parseCsv(s).map((r) => r.map((c) => c.trim())), DELIMS[o.mode]),
   },

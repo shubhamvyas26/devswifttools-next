@@ -281,49 +281,49 @@ const MD: Micro = {
   preview: (out) => `<!doctype html><meta charset="utf-8"><style>${MD_CSS}</style>${out}`,
 };
 const ANALYZE = (modes: string[]): Micro => ({
-  sample: csvSample, modes, inLabel: 'CSV', outLabel: 'Report', slow: true,
+  sample: csvSample, modes, inLabel: 'CSV', outLabel: 'Report', slow: true, table: true,
   run: (s, o) => (o.mode === 'Missing values' ? missing(s) : profile(s)),
 });
 
 export const TOOLS: Record<string, Micro> = {
   'csv-studio': {
-    slow: true,
+    slow: true, table: true, outTable: (o) => o.args[3] === 'CSV' || o.args[3] === 'TSV',
     sample: csvSample, inLabel: 'CSV', form: true,
-    args: [['Columns (blank = all)', 'name, team, salary'], ['Rename (old=new)', 'salary=annual_salary'], ['Rows (e.g. 1-100)', ''], ['Output', 'CSV', 'select:CSV|TSV|JSON|Markdown table|HTML table']],
+    args: [['Columns (blank = all)', 'name, team, salary', 'columns'], ['Rename (old=new)', 'salary=annual_salary'], ['Rows (e.g. 1-100)', ''], ['Output', 'CSV', 'select:CSV|TSV|JSON|Markdown table|HTML table']],
     run: (s, o) => render(studio(s, o), o.args[3]),
     preview: tablePreview(studio),
   },
   'csv-analyzer': ANALYZE(['Profile', 'Missing values']),
   'csv-missing': ANALYZE(['Missing values', 'Profile']),
   'csv-cleaner': {
-    slow: true,
+    slow: true, table: true, outTable: () => true, 
     sample: '  First Name ,LAST name,  Email \n  ada ,  Lovelace,ada@example.com\n,,\ngrace,   Hopper ,  grace@example.com\ngrace,   Hopper ,  grace@example.com', inLabel: 'CSV', outLabel: 'Clean CSV', form: true,
     args: [['Trim cells', '1', 'check'], ['Collapse repeated spaces', '1', 'check'], ['Remove empty rows', '1', 'check'], ['Remove duplicate rows', '1', 'check'], ['Remove empty columns', '', 'check'], ['Header case', 'snake_case', 'select:Keep|snake_case|lowercase|Title Case'], ['Fill empty cells with', '']],
     run: clean, download: ['clean.csv', 'text/csv'],
   },
   'csv-split-column': {
-    slow: true,
+    slow: true, table: true, outTable: () => true, 
     sample: 'id,full_name,email\n1,Ada Lovelace,ada@example.com\n2,Grace Brewster Hopper,grace@example.com\n3,Linus,linus@example.com', inLabel: 'CSV', form: true,
-    args: [['Column', 'full_name'], ['Separator', ' '], ['Max parts (0 = all)', '2', 'number'], ['New column names', 'first_name, last_name'], ['Keep original column', '', 'check']],
+    args: [['Column', 'full_name', 'column'], ['Separator', ' '], ['Max parts (0 = all)', '2', 'number'], ['New column names', 'first_name, last_name'], ['Keep original column', '', 'check']],
     run: splitCol, download: ['split.csv', 'text/csv'],
   },
   'csv-merge-columns': {
-    slow: true,
+    slow: true, table: true, outTable: () => true, 
     sample: 'id,first_name,last_name,city\n1,Ada,Lovelace,London\n2,Grace,Hopper,New York\n3,Linus,,Helsinki', inLabel: 'CSV', form: true,
-    args: [['Columns to merge', 'first_name, last_name'], ['Separator', ' '], ['New column name', 'full_name'], ['Keep original columns', '', 'check']],
+    args: [['Columns to merge', 'first_name, last_name', 'columns'], ['Separator', ' '], ['New column name', 'full_name'], ['Keep original columns', '', 'check']],
     run: mergeCols, download: ['merged.csv', 'text/csv'],
   },
   'csv-sort-filter': {
-    slow: true,
+    slow: true, table: true, outTable: () => true, 
     sample: csvSample, inLabel: 'CSV', form: true,
-    args: [['Filter', 'team = Platform and age > 30'], ['Sort by', 'salary'], ['Order', 'Descending', 'select:Ascending|Descending'], ['Limit (blank = all)', '', 'number']],
+    args: [['Filter', 'team = Platform and age > 30'], ['Sort by', 'salary', 'column'], ['Order', 'Descending', 'select:Ascending|Descending'], ['Limit (blank = all)', '', 'number']],
     run: (s, o) => out(sortFilter(s, o)), download: ['filtered.csv', 'text/csv'],
     preview: tablePreview(sortFilter),
   },
   'csv-chart': {
-    slow: true,
+    slow: true, table: true,
     sample: 'month,revenue,costs\nJan,42000,31000\nFeb,45500,30500\nMar,51000,33800\nApr,49800,34100\nMay,56300,35500\nJun,61200,36900', inLabel: 'CSV', outLabel: 'SVG', form: true,
-    args: [['Chart', 'Bar', 'select:Bar|Line|Area|Pie'], ['Label column (blank = first)', ''], ['Value columns (blank = all numeric)', ''], ['Group by label', 'None', 'select:None|Sum|Average|Count'], ['Title', 'Revenue vs costs, H1']],
+    args: [['Chart', 'Bar', 'select:Bar|Line|Area|Pie'], ['Label column (blank = first)', '', 'column'], ['Value columns (blank = all numeric)', '', 'columns'], ['Group by label', 'None', 'select:None|Sum|Average|Count'], ['Title', 'Revenue vs costs, H1']],
     run: chart, png: 1920, download: ['chart.svg', 'image/svg+xml'],
     preview: (svg) => `<!doctype html><meta charset="utf-8"><body style="margin:0;display:grid;place-items:center;min-height:100vh;background:#fff">${svg.replace('<svg', '<svg style="max-width:100%;height:auto"')}</body>`,
   },

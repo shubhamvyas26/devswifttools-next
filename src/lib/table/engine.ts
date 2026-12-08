@@ -14,7 +14,8 @@ export type Req =
   | { id: number; type: 'remove'; file: number }
   | { id: number; type: 'run'; mod: string; slug: string; source: Source; opts: Opts; outTable: boolean }
   | { id: number; type: 'page'; start: number; count: number }
-  | { id: number; type: 'export'; format: ExportFormat; bom: boolean };
+  | { id: number; type: 'export'; format: ExportFormat; bom: boolean }
+  | { id: number; type: 'full'; mime: string };
 export type Res =
   | { id: number; type: 'files'; files: FileMeta[] }
   | { id: number; type: 'result'; text: string; truncated: boolean; table?: { head: string[]; rows: number } }
@@ -60,12 +61,15 @@ export function createEngine(load: (mod: string) => Promise<Record<string, AnyTo
           lastText = out;
           table = null;
           if (req.outTable && out) {
+            // parseCsv detects the delimiter, so TSV output is a table too
             try { table = parseCsv(out); } catch { /* not CSV after all: keep it as text */ }
           }
           return post({ id, type: 'result', text: out.slice(0, TEXT_CAP), truncated: out.length > TEXT_CAP, table: table ? { head: table[0] ?? [], rows: Math.max(0, table.length - 1) } : undefined });
         }
         case 'page':
           return post({ id, type: 'page', rows: table ? table.slice(1 + req.start, 1 + req.start + req.count) : [] });
+        case 'full':
+          return post({ id, type: 'blob', blob: new Blob([lastText], { type: req.mime }) });
         case 'export': {
           const rows = table ?? (lastText ? parseCsv(lastText) : []);
           return post({ id, type: 'blob', blob: await exportTable(rows, req.format, { bom: req.bom }) });

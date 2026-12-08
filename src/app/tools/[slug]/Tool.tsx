@@ -7,7 +7,13 @@ import { ToolHeader } from '@/components/tools/ToolHeader';
 import { ToolInput } from '@/components/tools/ToolInput';
 import { Workbench, StateChip, bytes } from '@/components/tools/Workbench';
 import { Tabs } from '@/components/tools/Tabs';
-import { ArgField, FormPane, OutputPane, FileDrop, FileResults } from '@/components/tools/ToolBits';
+import { ArgField, FormPane, OutputPane, FileDrop, FileResults, saveBlob } from '@/components/tools/ToolBits';
+import { TableInput, TABLE_ACCEPT, type Pick } from '@/components/tools/table/TableInput';
+import { TableOutput, Truncated } from '@/components/tools/table/TableOutput';
+import { useTableWorker } from '@/lib/table/client';
+import type { Source } from '@/lib/table/engine';
+import { takeHandoff } from '@/lib/tools/handoff';
+import { parseCsv } from '@/lib/tools/micro';
 import { SITE_TOOLS, type SiteTool } from '@/data/site-tools';
 import { LOADERS } from '@/lib/tools/loaders';
 import { isFileTool, sampleFor, type AnyTool, type Micro, type FileTool, type FileResult, type Arg } from '@/lib/tools/types';
@@ -28,7 +34,7 @@ export default function ToolClient({ slug, mod }: { slug: string; mod: string })
       </>
     );
   }
-  return isFileTool(tool) ? <FileView t={tool} site={site} /> : <TextView t={tool} site={site} />;
+  return isFileTool(tool) ? <FileView t={tool} site={site} /> : tool.table ? <TableView t={tool} site={site} slug={slug} mod={mod} /> : <TextView t={tool} site={site} />;
 }
 
 function useArgs(args: Arg[] | undefined) {
@@ -37,14 +43,14 @@ function useArgs(args: Arg[] | undefined) {
   return [values, set] as const;
 }
 
-function Bar({ site, modes, mode, setMode, args, values, set, inBar, chip, extra }: {
-  site: SiteTool; modes?: string[]; mode: string; setMode: (m: string) => void; args?: Arg[]; values: string[]; set: (i: number, v: string) => void; inBar: boolean; chip: React.ReactNode; extra?: React.ReactNode;
+function Bar({ site, modes, mode, setMode, args, values, set, inBar, chip, extra, columns }: {
+  site: SiteTool; modes?: string[]; mode: string; setMode: (m: string) => void; args?: Arg[]; values: string[]; set: (i: number, v: string) => void; inBar: boolean; chip: React.ReactNode; extra?: React.ReactNode; columns?: string[];
 }) {
   return (
     <>
       {chip}
       {modes && <Tabs tabs={modes.map((m) => ({ id: m, label: m }))} activeTab={mode} onTabChange={setMode} label={`${site.name} mode`} />}
-      {inBar && args?.map((a, i) => <ArgField key={a[0]} arg={a} id={`arg-${i}`} value={values[i]} onChange={(v) => set(i, v)} inBar />)}
+      {inBar && args?.map((a, i) => <ArgField key={a[0]} arg={a} id={`arg-${i}`} value={values[i]} onChange={(v) => set(i, v)} inBar columns={columns} />)}
       {extra}
     </>
   );
@@ -180,6 +186,87 @@ function FileView({ t, site }: { t: FileTool; site: SiteTool }) {
           </div>
         </div>
         <FileResults files={res.files ?? []} text={res.text} busy={busy} err={err} />
+      </Workbench>
+    </>
+  );
+}
+
+/** CSV tools: paste or drop files; parsing and the run happen in the table worker, and table output scrolls in a windowed grid. */
+function TableView({ t, site, slug, mod }: { t: Micro; site: SiteTool; slug: string; mod: string }) {
+  const w = useTableWorker();
+  const [tab, setTab] = useState<'paste' | 'files'>('paste');
+  const [text, setText] = useState('');
+  const [pick, setPick] = useState<Pick>({ file: 0, sheet: 0 });
+  const [mode, setMode] = useState(t.modes?.[0] ?? '');
+  const [values, set] = useArgs(t.args);
+  const [res, setRes] = useState<{ text: string; truncated?: boolean; table?: { head: string[]; rows: number }; err?: string; cancelled?: boolean }>({ text: '' });
+  const [version, setVersion] = useState(0);
+  const [addErr, setAddErr] = useState<string>();
+  const form = !!t.form;
+  const file = tab === 'files' ? w.files[pick.file] : undefined;
+  const source: Source | null = tab === 'paste' ? (text.trim() ? { kind: 'text', text } : null) : file ? { kind: 'file', file: pick.file, sheet: pick.sheet } : null;
+  const outTable = !!t.outTable?.({ mode, args: values });
+
+  const add = async (list: File[]) => {
+    setAddErr(undefined);
+    try { await w.add(list); setTab('files'); setPick({ file: w.files.length, sheet: 0 }); } catch (e) { setAddErr((e as Error).message); }
+  };
+  // files dropped on the landing page arrive here
+  useEffect(() => { const got = takeHandoff(TABLE_ACCEPT, true); if (got.length) void add(got); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // the header row of the active input, for the column pickers
+  const columns = useMemo(() => {
+    if (tab === 'files') return file?.sheets[pick.sheet]?.head ?? [];
+    const nl = text.indexOf('\n');
+    return text.trim() ? parseCsv(nl < 0 ? text : text.slice(0, nl))[0] ?? [] : [];
+  }, [tab, file, pick.sheet, text]);
+
+  useEffect(() => {
+    if (!source) { setRes({ text: '' }); return; }
+    const timer = setTimeout(async () => {
+      const r = await w.run(mod, slug, source, { mode, args: values }, outTable);
+      if (!r) return; // a newer run or Cancel replaced this one
+      if (r.type === 'result') { setRes({ text: r.text, truncated: r.truncated, table: r.table }); setVersion((v) => v + 1); }
+      else if (r.type === 'error') setRes({ text: '', err: r.message });
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [tab, text, pick.file, pick.sheet, w.files, mode, values]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const base = `${tab === 'files' && file ? file.name.replace(/\.[^.]+$/, '') : 'pasted'}-${slug}`;
+  const full = async () => { const b = await w.full(t.download?.[1] ?? 'text/plain'); if (b) saveBlob(b, t.download?.[0] ? `${base}.${t.download[0].split('.').pop()}` : `${base}.txt`); };
+  const n = (x: number) => x.toLocaleString('en-US');
+  const state = res.err ? 'error' : res.table || res.text ? 'ready' : 'empty';
+  const label = w.busy ? 'Working…' : res.err ? res.err : res.cancelled ? 'Cancelled. Change an option to run again.' : res.table ? `${n(res.table.rows)} rows × ${n(res.table.head.length)} columns` : res.text ? `${n(res.text.split('\n').length)} lines · ${bytes(res.text)}` : 'Waiting for input';
+  const cancel = <button type="button" className="wb-btn" onClick={async () => { setRes({ text: '', cancelled: true }); await w.cancel(); }}>Cancel</button>;
+  const input = (
+    <TableInput
+      tab={tab} setTab={setTab} text={text} setText={setText} files={w.files} pick={pick} setPick={setPick}
+      onAdd={add}
+      onRemove={(i) => { void w.remove(i); setPick((p) => ({ file: i < p.file ? p.file - 1 : i === p.file ? 0 : p.file, sheet: i === p.file ? 0 : p.sheet })); }}
+      label={t.inLabel ?? 'CSV'} placeholder={t.placeholder ?? 'Paste CSV or TSV here, drop files, or press Load sample.'} error={addErr}
+    />
+  );
+
+  return (
+    <>
+      <ToolHeader title={site.name} description={site.desc} onSample={t.sample ? () => { setTab('paste'); setText(sampleFor(t, mode)); } : undefined} />
+      <Workbench bar={<Bar site={site} modes={t.modes} mode={mode} setMode={setMode} args={t.args} values={values} set={set} inBar={!form} columns={columns} chip={<StateChip state={state} label={label} />} extra={w.busy ? cancel : undefined} />}>
+        {form ? <div className="pane-stack">{input}<FormPane args={t.args!} values={values} set={set} columns={columns} /></div> : input}
+        {res.table ? (
+          <TableOutput label={t.outLabel ?? 'CSV'} text={res.text} truncated={res.truncated} table={res.table} version={version} fetch={w.page} onExport={w.exportAs} onFull={full} base={base} />
+        ) : (
+          <div className="tout">
+            <OutputPane
+              value={res.text}
+              label={t.outLabel ?? 'Output'}
+              placeholder={res.err ?? 'The result appears here as you type.'}
+              preview={t.preview && !t.outTable ? (res.text ? t.preview(res.text, { mode, args: values }) : '') : undefined}
+              download={res.truncated ? undefined : t.download}
+              png={t.png}
+            />
+            {res.truncated && <Truncated onFull={full} />}
+          </div>
+        )}
       </Workbench>
     </>
   );
