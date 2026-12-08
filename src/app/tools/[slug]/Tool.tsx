@@ -216,7 +216,7 @@ function TableView({ t, site, slug, mod }: { t: Micro; site: SiteTool; slug: str
     try { await w.add(list); setTab('files'); setPick({ file: w.files.length, sheet: 0 }); } catch (e) { setAddErr((e as Error).message); }
   };
   // files dropped on the landing page arrive here
-  useEffect(() => { const got = takeHandoff(TABLE_ACCEPT, true); if (got.length) void add(got); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { void takeHandoff(TABLE_ACCEPT, true).then((got) => { if (got.length) void add(got); }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // the header row of the active input, for the column pickers
   const columns = useMemo(() => {

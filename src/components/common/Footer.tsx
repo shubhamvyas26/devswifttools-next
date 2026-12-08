@@ -30,7 +30,6 @@ export const Footer = () => (
             <ul>
               <li><Link href="/learn">Courses &amp; lessons</Link></li>
               <li><Link href="/interview">Interview prep</Link></li>
-              <li><Link href="/resources">Resources</Link></li>
               <li><Link href="/docs">Docs</Link></li>
             </ul>
           </nav>

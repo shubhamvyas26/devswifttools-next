@@ -17,6 +17,8 @@ const audiowide = Audiowide({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://devswifttools.com"),
+  // a file in public/ is a free static asset; app/manifest.ts was a billed Worker request on every page load
+  manifest: "/manifest.webmanifest",
   title: {
     default:
       "DevSwiftTools - Free Online Developer Tools | JSON Formatter, XML, YAML, Converters & Generators",

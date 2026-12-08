@@ -922,9 +922,12 @@ console.log('everyday.ts: exact checks passed');
   assert.equal(textKind('1700000000'), 'timestamp'); assert.equal(textKind('#cc7c5e'), 'color'); assert.equal(textKind('hello world'), null);
   assert.ok(accepts('.pdf,application/pdf', { name: 'A.PDF', type: '' }) && accepts('image/*', { name: 'p', type: 'image/webp' }) && !accepts('image/*', { name: 'a.pdf', type: 'application/pdf' }) && accepts('', { name: 'z', type: '' }));
   const f = (name: string, type: string) => ({ name, type }) as File;
-  handoff([f('a.pdf', 'application/pdf'), f('b.png', 'image/png'), f('c.pdf', 'application/pdf')]);
-  assert.deepEqual(takeHandoff('application/pdf', true).map((x) => x.name), ['a.pdf', 'c.pdf']);
-  assert.deepEqual(takeHandoff('', true), [], 'a hand-off is used up once taken');
+  await handoff([f('a.pdf', 'application/pdf'), f('b.png', 'image/png'), f('c.pdf', 'application/pdf')]);
+  assert.deepEqual((await takeHandoff('application/pdf', true)).map((x) => x.name), ['a.pdf', 'c.pdf']);
+  assert.deepEqual(await takeHandoff('', true), [], 'a hand-off is used up once taken');
+  await takeHandoff(''); // a page with nothing waiting reads null…
+  await handoff([f('d.pdf', 'application/pdf')]);
+  assert.deepEqual((await takeHandoff('.pdf')).map((x) => x.name), ['d.pdf'], '…and a later hand-off is still read fresh');
   console.log('paste routes: all suggestions resolve, file routing ok');
 }
 

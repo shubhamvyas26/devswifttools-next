@@ -155,7 +155,7 @@ async function walk(items: DataTransferItemList): Promise<File[]> {
 export function FileDrop({ files, setFiles, accept, multiple, hint, directory }: { files: File[]; setFiles: (f: File[]) => void; accept: string; multiple?: boolean; hint?: string; directory?: boolean }) {
   const [over, setOver] = useState(false);
   // files dropped on the landing page arrive here; empty (and a no-op) on a normal visit
-  useEffect(() => { const got = takeHandoff(accept, multiple); if (got.length) setFiles(got); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { let live = true; void takeHandoff(accept, multiple).then((got) => { if (live && got.length) setFiles(got); }); return () => { live = false; }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const add = (list: FileList | File[] | null) => {
     if (!list?.length) return;
     const picked = Array.from(list);
