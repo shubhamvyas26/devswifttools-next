@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation'
 import { Github } from 'lucide-react'
 import { Suspense } from 'react'
 import Link from '@/components/common/Link';
+import { markSignedIn } from '@/app/providers';
 
 function LoginContent() {
   const searchParams = useSearchParams()
@@ -38,7 +39,7 @@ function LoginContent() {
             )}
 
             <div className="signin-btns">
-              <button type="button" className="btn btn-quiet" onClick={() => signIn('google', { callbackUrl })}>
+              <button type="button" className="btn btn-quiet" onClick={() => { markSignedIn(); signIn('google', { callbackUrl }); }}>
               <svg width="18" height="18" aria-hidden="true" viewBox="0 0 24 24">
                 <path
                   fill="#4285F4"
@@ -59,7 +60,7 @@ function LoginContent() {
               </svg>
                 Continue with Google
               </button>
-              <button type="button" className="btn btn-quiet" onClick={() => signIn('github', { callbackUrl })}>
+              <button type="button" className="btn btn-quiet" onClick={() => { markSignedIn(); signIn('github', { callbackUrl }); }}>
                 <Github width={18} height={18} aria-hidden="true" />
                 Continue with GitHub
               </button>

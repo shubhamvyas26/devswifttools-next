@@ -87,10 +87,11 @@ export function PasteBox({ fileIndex }: { fileIndex: [string, string][] }) {
 
     // a tool link takes what is in the box along: dropped files, or the pasted text, so the tool opens with its output ready
     function carry(a: HTMLAnchorElement) {
-      a.onclick = (e) => {
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; // new tab: a fresh page cannot receive it
+      a.onclick = async (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; // new tab: left to the browser
         e.preventDefault();
-        if (files.length) handoff(files); else if (src.value.trim()) handoffText(src.value);
+        // stored before leaving: the tool page may be a full page load, which starts with empty memory
+        if (files.length) await handoff(files); else if (src.value.trim()) await handoffText(src.value);
         router.push(a.getAttribute('href')!);
       };
     }
