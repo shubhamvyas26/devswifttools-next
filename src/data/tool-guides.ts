@@ -4,6 +4,7 @@
  */
 
 import { MODULE_GUIDES } from './guides/index.ts';
+import { FILE_ACCEPT } from '../lib/tools/registry.ts';
 
 export interface ToolGuide {
   intro: string;
@@ -315,3 +316,13 @@ export const TOOL_GUIDES: Record<string, ToolGuide> = {
   },
   ...MODULE_GUIDES,
 };
+
+// Every table tool opens spreadsheets as well as pasted text; say so in its guide, before the privacy answer.
+const EXCEL = {
+  q: 'Can I open an Excel file?',
+  a: 'Yes. Open the Files tab and drop a .xlsx, .xls, .xlsm or .ods workbook (or a CSV or TSV file of any size). Pick the sheet if there are several; the result can be downloaded as CSV, Excel, TSV or JSON. The file is read in this tab and never uploaded.',
+};
+for (const [slug, accept] of FILE_ACCEPT) {
+  const g = TOOL_GUIDES[`/tools/${slug}`];
+  if (accept.includes('.xlsx') && g && !g.faqs.some((f) => /excel/i.test(f.q))) g.faqs.splice(Math.max(0, g.faqs.length - 1), 0, EXCEL);
+}

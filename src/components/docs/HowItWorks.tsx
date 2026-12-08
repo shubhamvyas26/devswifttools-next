@@ -32,7 +32,7 @@ export function Journey() {
         <circle cx="31" cy="25" r="3.5" className="hw-acc" /><text x="40" y="29" className="hw-t hw-acc-t" textAnchor="start">Valid JSON</text>
         {[0, 1, 2].map((i) => <g key={i}>{box(18, 50 + i * 22, 164, 18, i === 0 ? "hw-line hw-on" : "hw-line", 6)}{bar(28, 57 + i * 22, i === 0 ? 70 : 54 + i * 10, i === 0 ? "hw-ink" : "hw-dim")}</g>)}
       </>}>
-        <p>Text is identified (JSON, YAML, SQL, CSV, XML, Markdown, Base64…) and formatted in place. The tools that fit it are listed underneath. A PDF, image, audio or video file lists the tools that open it.</p>
+        <p>Text is identified (JSON, YAML, SQL, CSV, XML, Markdown, Base64…) and formatted in place. The tools that fit it are listed underneath. A spreadsheet (CSV or Excel), PDF, image, audio or video file lists every tool that opens it.</p>
       </Stop>
       <Stop n={3} title="Pick a tool" art={<>
         {box(14, 36, 54, 66, "hw-line", 6)}{bar(24, 50, 30)}{bar(24, 60, 22, "hw-dim")}{bar(24, 70, 28, "hw-dim")}

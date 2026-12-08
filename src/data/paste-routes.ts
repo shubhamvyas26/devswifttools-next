@@ -1,3 +1,4 @@
+import { accepts } from '../lib/tools/handoff.ts';
 /**
  * What the landing paste box suggests for what was pasted or dropped: each kind lists tool slugs, best first.
  * The self-check (micro.check.ts) asserts every slug is in the catalogue.
@@ -45,6 +46,7 @@ export function fileKind(f: { name: string; type: string }): Kind {
   const ext = f.name.toLowerCase().match(/\.([a-z0-9]+)$/)?.[1] ?? '', t = f.type;
   if (t === 'application/pdf' || ext === 'pdf') return 'pdf';
   if (t === 'image/svg+xml' || ext === 'svg') return 'svg';
+  if (/^(csv|tsv|tab|xlsx|xlsm|xls|ods)$/.test(ext) || /spreadsheet|ms-excel|^text\/(csv|tab-separated-values)$/.test(t)) return 'csv';
   if (t.startsWith('image/') || /^(png|jpe?g|webp|gif|avif|bmp|heic|ico|tiff?)$/.test(ext)) return 'image';
   if (t.startsWith('audio/') || /^(mp3|wav|m4a|aac|ogg|oga|flac|opus)$/.test(ext)) return 'audio';
   if (t.startsWith('video/') || /^(mp4|webm|mov|mkv|m4v|avi)$/.test(ext)) return 'video';
@@ -66,4 +68,15 @@ export function textKind(raw: string): Kind | null {
   if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s)) return 'uuid';
   if (/^(#[0-9a-f]{3,8}|rgba?\([^)]*\)|hsla?\([^)]*\))$/i.test(s)) return 'color';
   return null;
+}
+
+/**
+ * Slugs of the tools that open these files: the hand-picked list for the kind first, then every other tool whose
+ * accept takes all of them. `index` is FILE_ACCEPT, passed in from the server so the page doesn't load the registry.
+ */
+export function opensWith(files: { name: string; type: string }[], kind: Kind, index: [string, string][]): string[] {
+  const ok = (accept: string) => files.every((f) => accepts(accept, f));
+  const own = new Map(index);
+  const picked = (ROUTES[kind] ?? []).filter((s) => !own.has(s) || ok(own.get(s)!));
+  return [...new Set([...picked, ...index.filter(([, a]) => a && ok(a)).map(([s]) => s)])];
 }

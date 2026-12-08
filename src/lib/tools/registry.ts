@@ -3,7 +3,8 @@
  * so a tool page downloads only its own module. Modules keep heavy libraries behind `await import()` inside run(),
  * which keeps this file importable in Node and at build time.
  */
-import type { AnyTool } from './types.ts';
+import { isFileTool, type AnyTool } from './types.ts';
+import { TABLE_ACCEPT } from '../table/io.ts';
 import { MICRO } from './micro.ts';
 import { TOOLS as DEV } from './dev.ts';
 import { TOOLS as REF } from './ref.ts';
@@ -34,4 +35,9 @@ export const MODULES: Record<string, Record<string, AnyTool>> = {
 
 export const MODULE_OF: Record<string, string> = Object.fromEntries(
   Object.entries(MODULES).flatMap(([mod, tools]) => Object.keys(tools).map((slug) => [slug, mod])),
+);
+
+/** [slug, accept] for every tool that opens files: file tools by their own accept, table tools by TABLE_ACCEPT. */
+export const FILE_ACCEPT: [string, string][] = Object.values(MODULES).flatMap((tools) =>
+  Object.entries(tools).flatMap(([slug, t]): [string, string][] => (isFileTool(t) ? [[slug, t.accept]] : (t as { table?: boolean }).table ? [[slug, TABLE_ACCEPT]] : [])),
 );

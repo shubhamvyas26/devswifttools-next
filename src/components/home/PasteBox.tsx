@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import DST, { type View } from "@/lib/paste-detect";
 import { SITE_TOOLS } from "@/data/site-tools";
-import { ROUTES, KIND_LABEL, fileKind, isTextFile, textKind, type Kind } from "@/data/paste-routes";
+import { ROUTES, KIND_LABEL, fileKind, isTextFile, textKind, opensWith, type Kind } from "@/data/paste-routes";
 import { handoff, handoffText } from "@/lib/tools/handoff";
 import { mostUsed } from "@/lib/usage";
 
@@ -13,7 +13,7 @@ import { mostUsed } from "@/lib/usage";
 
 const EMPTY_HTML = `<div class="empty">
   <h2>Paste text or drop a file</h2>
-  <p>Text is detected and formatted right here. A PDF, image, audio or video file brings up the tools that open it, and goes with you to the one you pick.</p>
+  <p>Text is detected and formatted right here. A spreadsheet, PDF, image, audio or video file brings up the tools that open it, and goes with you to the one you pick.</p>
   <div class="samples">
     <button type="button" data-sample="json">JSON</button><button type="button" data-sample="yaml">YAML</button>
     <button type="button" data-sample="sql">SQL</button><button type="button" data-sample="csv">CSV</button>
@@ -60,7 +60,8 @@ const net = (since: number) => {
   return `${n} network request${n === 1 ? '' : 's'} since paste`;
 };
 
-export function PasteBox() {
+/** `fileIndex` is [slug, accept] for every catalogued tool that opens files, built on the server from the registry. */
+export function PasteBox({ fileIndex }: { fileIndex: [string, string][] }) {
   const root = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
@@ -72,9 +73,16 @@ export function PasteBox() {
     let files: File[] = [];
 
     // the row of tools that fit what is in the box; links hand any dropped files to the tool they open
-    function renderTools(k: Kind, title = k === 'popular' ? 'Most used' : `Tools for ${KIND_LABEL[k]}`) {
-      tools.innerHTML = `<span class="pt-h">${DST.esc(title)}</span>` + toolsFor(k).map((t) => `<a href="${t.href}">${DST.esc(t.name)}</a>`).join('');
+    // the first 12 show; a file usually fits many more tools, which one click reveals
+    const SHOWN = 12;
+    function renderTools(k: Kind, title = k === 'popular' ? 'Most used' : `Tools for ${KIND_LABEL[k]}`, slugs?: string[], all = false) {
+      const list = slugs ? slugs.map((s) => SITE_TOOLS.find((t) => t.href === `/tools/${s}`)).filter((t) => !!t) : toolsFor(k);
+      const shown = all ? list : list.slice(0, SHOWN);
+      tools.innerHTML = `<span class="pt-h">${DST.esc(title)}</span>` + shown.map((t) => `<a href="${t.href}">${DST.esc(t.name)}</a>`).join('')
+        + (shown.length < list.length ? `<button class="pt-more" type="button">Show all ${list.length}</button>` : '');
       tools.querySelectorAll<HTMLAnchorElement>('a').forEach(carry);
+      const more = tools.querySelector<HTMLButtonElement>('.pt-more');
+      if (more) more.onclick = () => { renderTools(k, title, slugs, true); tools.querySelectorAll<HTMLAnchorElement>('a')[SHOWN]?.focus(); };
     }
 
     // a tool link takes what is in the box along: dropped files, or the pasted text, so the tool opens with its output ready
@@ -116,7 +124,8 @@ export function PasteBox() {
     function showFiles(list: File[], t0: number) {
       files = list; const k = fileKind(list[0]);
       paste.dataset.state = 'ready'; views.hidden = true; clearBtn.hidden = false; src.value = '';
-      fmtSel.options[0].textContent = `${KIND_LABEL[k] === 'any file' ? 'File' : KIND_LABEL[k].toUpperCase().replace(/S$/, '')} · detected`; fmtSel.value = 'auto';
+      const label = /\.(xlsx|xlsm|xls|ods)$/i.test(list[0].name) ? 'Spreadsheet' : KIND_LABEL[k] === 'any file' ? 'File' : KIND_LABEL[k].toUpperCase().replace(/S$/, '');
+      fmtSel.options[0].textContent = `${label} · detected`; fmtSel.value = 'auto';
       const total = list.reduce((n, f) => n + f.size, 0);
       const media = list.length === 1 ? preview(list[0], k) : (dropPreview(), '');
       if (media) {
@@ -126,7 +135,7 @@ export function PasteBox() {
         out.innerHTML = `<div class="filed-prev fresh">${media}</div>`;
       } else out.innerHTML = `<div class="filed fresh"><ul>${list.slice(0, 6).map((f) => `<li><b>${DST.esc(f.name)}</b><span>${bytes(f.size)}</span></li>`).join('')}${list.length > 6 ? `<li><span>and ${list.length - 6} more</span></li>` : ''}</ul>
         <p>Pick a tool below. ${list.length > 1 ? 'The files go' : 'The file goes'} with you, still only in this tab.</p></div>`;
-      renderTools(k, `Open ${list.length > 1 ? 'them' : 'it'} with`);
+      renderTools(k, `Open ${list.length > 1 ? 'them' : 'it'} with`, opensWith(list, k, fileIndex));
       setStatus(`${list.length} file${list.length > 1 ? 's' : ''} · ${bytes(total)} · read locally`, net(t0));
     }
 
@@ -243,7 +252,7 @@ export function PasteBox() {
       document.removeEventListener('keydown', onKey);
       setFull(false); dropPreview();
     };
-  }, [router]);
+  }, [router, fileIndex]);
 
   return (
     <div className="paste" id="paste" data-state="empty" ref={root}>
@@ -268,7 +277,7 @@ export function PasteBox() {
       <div className="panes">
         <div className="input">
           <label htmlFor="src" className="sr">Paste anything</label>
-          <textarea id="src" spellCheck={false} autoComplete="off" autoCapitalize="off" placeholder="Paste anything: a JSON payload, a SQL query, a CSV export, a JWT… or drop a PDF, image or video" />
+          <textarea id="src" spellCheck={false} autoComplete="off" autoCapitalize="off" placeholder="Paste anything: a JSON payload, a SQL query, a CSV export, a JWT… or drop a spreadsheet, PDF, image or video" />
         </div>
         <div className="result" aria-live="polite">
           <div className="views" role="tablist" aria-label="Output view" id="views" hidden suppressHydrationWarning dangerouslySetInnerHTML={{ __html: '' }} />
