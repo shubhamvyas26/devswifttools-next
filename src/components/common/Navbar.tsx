@@ -11,7 +11,7 @@ import { recordUse, mostUsed } from "@/lib/usage";
 import { deliverText } from "@/lib/tools/handoff";
 import { useTheme } from "next-themes";
 import { RouteLoader, startRouteLoader } from "./RouteLoader";
-import { BrandMark, SearchIcon, SunIcon, MoonIcon, DocsIcon, CoffeeCup } from "./SiteIcons";
+import { BrandMark, SearchIcon, SunIcon, MoonIcon, DocsIcon, CoffeeMug } from "./SiteIcons";
 
 const icon = (d: string) => <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d={d} fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 const SlidersIcon = () => icon("M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4");
@@ -205,7 +205,7 @@ export function Navbar({ articles = [] }: { articles?: Article[] }) {
               <SearchIcon size={15} />
               <span>Search tools, articles…</span><kbd>{modK}</kbd>
             </button>
-            <a className="coffee" href={COFFEE_URL} target="_blank" rel="noopener noreferrer" aria-label="Buy me a coffee" title="Buy me a coffee"><CoffeeCup size={17} /></a>
+            <a className="coffee" href={COFFEE_URL} target="_blank" rel="noopener noreferrer" aria-label="Buy me a coffee" title="Buy me a coffee"><CoffeeMug size={20} /></a>
             <SiteMenu />
             {session?.user && (
               <ProfileDropdown onSettingsClick={() => router.push("/settings")} onAboutClick={() => router.push("/about")} />

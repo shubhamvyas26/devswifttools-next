@@ -27,6 +27,24 @@ export const DocsIcon = ({ size }: { size: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4 4V20a.5.5 0 0 1-.5.5h-11A.5.5 0 0 1 6 20V4a.5.5 0 0 1 .5-.5Z" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" /><path d="M13.5 3.5V8h4.5M9 12.5h6M9 16h6" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" /></svg>
 );
 
+const BODY = "M4.5 10h11v4.5a4.5 4.5 0 0 1-4.5 4.5h-2a4.5 4.5 0 0 1-4.5-4.5V10Z";
+/** The header's coffee mug: steam drifts up at rest; on hover it tips back for a sip, the coffee sloshes and a heart rises. */
+export const CoffeeMug = ({ size }: { size: number }) => (
+  <svg className="mug" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+    <defs><clipPath id="dst-mug-in"><path d={BODY} /></clipPath></defs>
+    <g className="mug-steam" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+      <path pathLength={1} d="M7.5 8c-.9-1 .9-1.7 0-3" /><path pathLength={1} d="M10 7.5c-.9-1.1.9-1.9 0-3.4" /><path pathLength={1} d="M12.5 8c-.9-1 .9-1.7 0-3" />
+    </g>
+    <path className="mug-heart" d="M10 4.6c-.5-.8-1.8-.6-1.8.4 0 .8 1.1 1.5 1.8 2 .7-.5 1.8-1.2 1.8-2 0-1-1.3-1.2-1.8-.4Z" fill="currentColor" />
+    <g className="mug-body">
+      <g clipPath="url(#dst-mug-in)"><path className="mug-brew" d="M-6 12.6q1.5-1 3 0t3 0 3 0 3 0 3 0 3 0 3 0 3 0 3 0V22H-6Z" fill="currentColor" fillOpacity=".4" /></g>
+      <path d={BODY} fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinejoin="round" />
+      <path d="M15.5 11.5h1.25a2.25 2.25 0 0 1 0 4.5H15.3" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+    </g>
+    <path d="M3 21.2h14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" opacity=".55" />
+  </svg>
+);
+
 /** A cup with rising steam. The steam drifts on hover (and always, in the landing support band). */
 export const CoffeeCup = ({ size }: { size: number }) => (
   <svg className="cup" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">

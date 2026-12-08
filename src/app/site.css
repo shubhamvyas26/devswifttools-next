@@ -1528,6 +1528,33 @@ html.light .dst .prep-diagram .pd-dark{display:none}
   /* the leading edge: a soft light that slides along the bar */
   .rl i::after{content:"";position:absolute;right:0;top:-2px;width:120px;height:6px;border-radius:99px;background:radial-gradient(closest-side,var(--ink),transparent);opacity:.7}
   .rl.on:not(.done) i::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 0 40%,color-mix(in srgb,var(--ink) 60%,transparent) 50%,transparent 60% 100%);background-size:200% 100%;animation:rl-sheen 1.4s linear infinite}
-  @keyframes rl-sheen{from{background-position:100% 0}to{background-position:-100% 0}}
   @media (prefers-reduced-motion:reduce){.rl i{transition:none}.rl.on:not(.done) i::before{animation:none}}
 }
+
+/* Header coffee mug: steam at rest; a sip, a slosh and a heart on hover */
+.dst{
+  .top .coffee{overflow:visible}
+  .top .coffee:active{transform:scale(.93)}
+  .mug{overflow:visible}
+  .mug :is(.mug-body,.mug-steam path,.mug-heart,.mug-brew){transform-box:view-box}
+  .mug-body{transform-origin:10px 19px;transition:transform .3s var(--ease)}
+  .mug-steam path{stroke-dasharray:.45 1;stroke-dashoffset:1;opacity:0;animation:mug-wisp 3.6s ease-in-out infinite}
+  .mug-steam path:nth-child(2){animation-delay:1.2s}
+  .mug-steam path:nth-child(3){animation-delay:2.4s}
+  .mug-brew{animation:mug-slosh 4s linear infinite}
+  .mug-heart{opacity:0;transform-origin:10px 6px}
+  .coffee:hover .mug-body{animation:mug-sip 1.3s var(--ease) both}
+  .coffee:hover .mug-steam path{animation-duration:1.6s}
+  .coffee:hover .mug-brew{animation:mug-slosh .9s linear infinite}
+  .coffee:hover .mug-heart{animation:mug-heart 1.5s var(--ease) .35s both}
+  .coffee:focus-visible .mug-heart{animation:mug-heart 1.5s var(--ease) both}
+  @media (prefers-reduced-motion:reduce){
+    .mug :is(.mug-body,.mug-steam path,.mug-brew,.mug-heart){animation:none!important}
+    .mug-steam path{opacity:.5;stroke-dasharray:none;stroke-dashoffset:0}
+  }
+}
+@keyframes rl-sheen{from{background-position:100% 0}to{background-position:-100% 0}}
+@keyframes mug-wisp{0%{stroke-dashoffset:1;opacity:0;transform:translateY(1px)}35%{opacity:.75}100%{stroke-dashoffset:-.55;opacity:0;transform:translateY(-2.5px)}}
+@keyframes mug-slosh{to{transform:translateX(6px)}}
+@keyframes mug-sip{0%{transform:none}30%{transform:rotate(-16deg) translateY(-1px)}55%{transform:rotate(-12deg) translateY(-1px)}80%{transform:rotate(3deg)}100%{transform:none}}
+@keyframes mug-heart{0%{opacity:0;transform:translateY(2px) scale(.4)}35%{opacity:1;transform:translateY(-2px) scale(1.1)}100%{opacity:0;transform:translateY(-8px) scale(.9)}}
