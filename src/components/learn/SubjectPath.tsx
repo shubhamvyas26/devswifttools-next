@@ -1,5 +1,5 @@
 'use client';
-import Link from 'next/link';
+import Link from '@/components/common/Link';
 import { useEffect } from 'react';
 import { markRead } from '@/lib/learn/read';
 import { useRead } from '@/components/blog/useRead';

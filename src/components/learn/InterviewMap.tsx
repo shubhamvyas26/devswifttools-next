@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useRead } from '@/components/blog/useRead';
-import Link from 'next/link';
+import Link from '@/components/common/Link';
 import { byteSpot, finished as isFinished, LANG_KEY, type MapStop } from '@/lib/learn/byte';
 import { setRead, stopKey } from '@/lib/learn/read';
 import { cell, colsFor, road, type Pt } from '@/lib/topic-map';

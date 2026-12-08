@@ -14,8 +14,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  // no session refetch on tab focus: each one is a billed Cloudflare Worker request
   return (
-    <SessionProvider>
+    <SessionProvider refetchOnWindowFocus={false}>
       <ThemeProvider
         attribute="class"
         defaultTheme="dark"

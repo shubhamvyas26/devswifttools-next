@@ -4,7 +4,7 @@
  * Same grammar as ToolHeader, without the tool-only parts.
  */
 
-import Link from "next/link";
+import Link from '@/components/common/Link';
 
 interface PageHeadProps {
   crumbs?: { href: string; label: string }[];

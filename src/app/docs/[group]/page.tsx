@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/common/Link';
 import { notFound } from 'next/navigation';
 import { PageHead, PageFrame } from '@/components/common/PageHead';
 import { DocsSidebar } from '@/components/docs/DocsSidebar';

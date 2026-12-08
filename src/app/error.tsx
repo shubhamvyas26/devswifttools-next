@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import Link from "next/link";
+import Link from '@/components/common/Link';
 import { Footer } from "@/components/common/Footer";
 import { ISSUES_URL } from "@/data/site-tools";
 

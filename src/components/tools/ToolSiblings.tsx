@@ -2,7 +2,7 @@
 
 /** The other tools in this tool's catalogue group, as hairline rows; the current one is marked. */
 
-import Link from "next/link";
+import Link from '@/components/common/Link';
 import { usePathname } from "next/navigation";
 import { SITE_TOOLS, categoryHref } from "@/data/site-tools";
 

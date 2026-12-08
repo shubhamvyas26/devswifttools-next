@@ -17,8 +17,33 @@
     "no-console": [
       "warn",
       {
-        "allow": ["warn", "error", "log"]
+        "allow": [
+          "warn",
+          "error",
+          "log"
+        ]
+      }
+    ],
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "next/link",
+            "message": "Use '@/components/common/Link': it turns off prefetch, which costs a Cloudflare Worker request per link."
+          }
+        ]
       }
     ]
-  }
+  },
+  "overrides": [
+    {
+      "files": [
+        "src/components/common/Link.tsx"
+      ],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    }
+  ]
 }

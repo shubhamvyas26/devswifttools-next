@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/common/Link';
 import { Footer } from '@/components/common/Footer';
 import { ArrowRight, ArrowUpRight, CoffeeCup } from '@/components/common/SiteIcons';
 import { PasteBox } from '@/components/home/PasteBox';

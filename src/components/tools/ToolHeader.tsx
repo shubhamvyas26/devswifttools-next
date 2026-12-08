@@ -5,7 +5,7 @@
  * (Load sample when the tool has one, Docs always).
  */
 
-import Link from "next/link";
+import Link from '@/components/common/Link';
 import { usePathname } from "next/navigation";
 import { SITE_TOOLS, categoryHref, docsHref } from "@/data/site-tools";
 
