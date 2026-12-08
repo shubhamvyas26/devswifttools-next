@@ -36,6 +36,18 @@ assert.deepEqual(parseCsv('note\nhi\n\nbye\n'), [['note'], ['hi'], [''], ['bye']
 assert.deepEqual(parseCsv('a\r\nb\rc'), [['a'], ['b'], ['c']]);
 assert.deepEqual(parseCsv('﻿id,name\n1,x'), [['id', 'name'], ['1', 'x']]);
 assert.deepEqual(parseCsv(''), []);
+// speed: 200k rows x 5 columns, quoted commas every 10th row
+{
+  const big = ['a,b,c,d,e', ...Array.from({ length: 200_000 }, (_, i) => (i % 10 ? `${i},x${i},y,z,${i * 2}` : `${i},"q, ${i}",y,z,${i * 2}`))].join('\n');
+  const t0 = performance.now();
+  const rows = parseCsv(big, ',');
+  const ms = performance.now() - t0;
+  assert.equal(rows.length, 200_001);
+  assert.deepEqual(rows[1], ['0', 'q, 0', 'y', 'z', '0']);
+  assert.deepEqual(rows[200_000], ['199999', 'x199999', 'y', 'z', '399998']);
+  console.log(`parseCsv 200k rows: ${ms.toFixed(0)} ms`);
+  assert.ok(ms < 1500, `parseCsv took ${ms.toFixed(0)} ms (budget 1500)`);
+}
 // ...but in a multi-column file a blank line is not a row
 assert.deepEqual(parseCsv('a,b\n1,2\n\n3,4\n\n'), [['a', 'b'], ['1', '2'], ['3', '4']]);
 assert.deepEqual(parseCsv('a,b\r\n1,2\r\n\r\n'), [['a', 'b'], ['1', '2']]);
