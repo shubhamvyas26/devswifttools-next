@@ -68,6 +68,17 @@ assert.equal(c('[{"a":"x;y","b":null}]', ['Flatten', 'Semicolon']), 'a;b\n"x;y";
 assert.equal(c('{"a":1}'), 'a\n1');
 assert.throws(() => c('[1,2]'), /objects/);
 
+// CSV -> SQL: batches and dialects
+const sql = (s: string, args: string[], mode = 'INSERT') => run('csv-to-sql', s, mode, args) as string;
+const many = 'id\n' + Array.from({ length: 1500 }, (_, i) => i).join('\n');
+assert.equal((sql(many, ['t', 'PostgreSQL', '500']).match(/INSERT INTO/g) ?? []).length, 3);
+assert.equal((sql(many, ['t', 'SQL Server', '5000']).match(/INSERT INTO/g) ?? []).length, 2);
+assert.match(sql('my col,n\n1,2', ['t', 'MySQL', '500']), /INSERT INTO t \(`my col`, n\)/);
+assert.match(sql('my col,n\n1,2', ['t', 'SQL Server', '500']), /INSERT INTO t \(\[my col\], n\)/);
+assert.match(sql('my col,n\n1,2', ['t', 'PostgreSQL', '500']), /INSERT INTO t \("my col", n\)/);
+assert.match(sql('b\ntrue', ['t', 'SQL Server', '500'], 'CREATE + INSERT'), /b BIT[\s\S]*\(1\)/);
+assert.match(sql('b\ntrue', ['t', 'SQLite', '500'], 'CREATE + INSERT'), /b INTEGER[\s\S]*\(1\)/);
+
 // minifiers keep strings intact
 assert.equal(minifySql("SELECT a ,  b -- c\nFROM t WHERE x = 'a  -- b'"), "SELECT a,b FROM t WHERE x='a  -- b'");
 assert.equal(minifyCss('.a , .b:hover { color : red ; content: "x  y" ; }'), '.a,.b:hover{color:red;content:"x  y"}');

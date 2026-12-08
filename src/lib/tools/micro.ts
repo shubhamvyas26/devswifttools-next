@@ -713,20 +713,31 @@ export const MICRO: Record<string, Micro> = {
     },
   },
   'csv-to-sql': {
-    modes: ['INSERT', 'CREATE + INSERT'], args: [['Table', 'my_table']], sample: "id,name,active,score\n1,Ada,true,91.5\n2,O'Brien,false,",
+    modes: ['INSERT', 'CREATE + INSERT'],
+    args: [['Table', 'my_table'], ['Dialect', 'PostgreSQL', 'select:PostgreSQL|MySQL|SQLite|SQL Server'], ['Rows per INSERT', '500', 'number']],
+    sample: "id,name,active,score\n1,Ada,true,91.5\n2,O'Brien,false,",
     run: (s, o) => {
       const [head, ...rows] = parseCsv(s);
       if (!head || !rows.length) throw new Error('Need a header row and at least one data row.');
-      const t = o.args[0].trim() || 'my_table';
-      const id = (x: string) => (/^[a-z_]\w*$/i.test(x) ? x : `"${x.replace(/"/g, '""')}"`);
+      const [table, dialect = 'PostgreSQL', size] = o.args;
+      const t = table.trim() || 'my_table';
+      const id = (x: string) => (/^[a-z_]\w*$/i.test(x) ? x : dialect === 'MySQL' ? `\`${x.replace(/`/g, '``')}\`` : dialect === 'SQL Server' ? `[${x.replace(/]/g, ']]')}]` : `"${x.replace(/"/g, '""')}"`);
+      const bitBool = dialect === 'SQLite' || dialect === 'SQL Server';
       const isNum = (v: string) => /^-?\d+(\.\d+)?$/.test(v) && !/^-?0\d/.test(v);
-      const val = (v: string) => (v === '' || /^null$/i.test(v) ? 'NULL' : isNum(v) ? v : /^(true|false)$/i.test(v) ? v.toUpperCase() : `'${v.replace(/'/g, "''")}'`);
+      const bool = (v: string) => (bitBool ? (/^true$/i.test(v) ? '1' : '0') : v.toUpperCase());
+      const val = (v: string) => (v === '' || /^null$/i.test(v) ? 'NULL' : isNum(v) ? v : /^(true|false)$/i.test(v) ? bool(v) : `'${v.replace(/'/g, "''")}'`);
       const type = (i: number) => {
         const vs = rows.map((r) => r[i] ?? '').filter((v) => v !== '');
-        return !vs.length ? 'TEXT' : vs.every((v) => isNum(v) && !v.includes('.')) ? 'INTEGER' : vs.every(isNum) ? 'NUMERIC' : vs.every((v) => /^(true|false)$/i.test(v)) ? 'BOOLEAN' : 'TEXT';
+        const boolType = dialect === 'SQL Server' ? 'BIT' : dialect === 'SQLite' ? 'INTEGER' : 'BOOLEAN';
+        return !vs.length ? 'TEXT' : vs.every((v) => isNum(v) && !v.includes('.')) ? 'INTEGER' : vs.every(isNum) ? 'NUMERIC' : vs.every((v) => /^(true|false)$/i.test(v)) ? boolType : 'TEXT';
       };
+      // SQL Server rejects more than 1000 rows in one VALUES list
+      const per = Math.min(Math.max(1, parseInt(size, 10) || 500), dialect === 'SQL Server' ? 1000 : Infinity);
       const create = `CREATE TABLE ${id(t)} (\n${head.map((h, i) => `  ${id(h)} ${type(i)}`).join(',\n')}\n);\n\n`;
-      return (o.mode === 'INSERT' ? '' : create) + `INSERT INTO ${id(t)} (${head.map(id).join(', ')}) VALUES\n${rows.map((r) => `  (${head.map((_, i) => val(r[i] ?? '')).join(', ')})`).join(',\n')};`;
+      const batches: string[] = [];
+      for (let b = 0; b < rows.length; b += per)
+        batches.push(`INSERT INTO ${id(t)} (${head.map(id).join(', ')}) VALUES\n${rows.slice(b, b + per).map((r) => `  (${head.map((_, i) => val(r[i] ?? '')).join(', ')})`).join(',\n')};`);
+      return (o.mode === 'INSERT' ? '' : create) + batches.join('\n\n');
     },
   },
   'sql-in-clause': {
