@@ -205,7 +205,7 @@ export function Navbar({ articles = [] }: { articles?: Article[] }) {
               <SearchIcon size={15} />
               <span>Search tools, articles…</span><kbd>{modK}</kbd>
             </button>
-            <a className="coffee" href={COFFEE_URL} target="_blank" rel="noopener noreferrer" aria-label="Buy me a coffee" title="Buy me a coffee"><CoffeeMug size={20} /></a>
+            <a className="coffee" href={COFFEE_URL} target="_blank" rel="noopener noreferrer" aria-label="Buy me a coffee" title="Buy me a coffee"><CoffeeMug size={20} /><span className="coffee-t">Buy me a coffee</span></a>
             <SiteMenu />
             {session?.user && (
               <ProfileDropdown onSettingsClick={() => router.push("/settings")} onAboutClick={() => router.push("/about")} />

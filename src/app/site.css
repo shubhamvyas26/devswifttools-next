@@ -94,7 +94,7 @@ kbd{font:500 12px/1 var(--mono);color:var(--dim);border:1px solid var(--line-2);
 .nav a{white-space:nowrap;padding:6px 10px;border-radius:7px;color:var(--mute);font-size:15px;font-weight:500;transition:color .15s,background .15s}
 .nav a:hover{color:var(--ink);background:var(--raise)}
 .top .end{margin-left:auto;display:flex;align-items:center;gap:8px}
-.top .coffee{width:36px;padding:0;justify-content:center}
+.top .coffee{gap:6px;padding:0 12px 0 8px}
 
 .search-btn{display:flex;align-items:center;gap:10px;height:36px;padding:0 8px 0 12px;border:1px solid var(--line);background:var(--raise);border-radius:8px;color:var(--dim);font-size:14px;min-width:220px;transition:border-color .15s}
 .search-btn:hover{border-color:var(--line-2);color:var(--mute)}
@@ -1534,6 +1534,8 @@ html.light .dst .prep-diagram .pd-dark{display:none}
 /* Header coffee mug: steam at rest; a sip, a slosh and a heart on hover */
 .dst{
   .top .coffee{overflow:visible}
+  /* the label folds away where the header gets crowded; the mug stays */
+  @media (max-width:1180px){.top .coffee{width:36px;padding:0;justify-content:center}.top .coffee-t{display:none}}
   .top .coffee:active{transform:scale(.93)}
   .mug{overflow:visible}
   .mug :is(.mug-body,.mug-steam path,.mug-heart,.mug-brew){transform-box:view-box}
