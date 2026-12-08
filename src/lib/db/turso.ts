@@ -1,4 +1,5 @@
-import { createClient, type Client, type ResultSet } from '@libsql/client'
+import { createClient, type Client, type ResultSet } from '@libsql/client/web'
+// The /web client talks HTTP only; the default Node client loads a native binary that Cloudflare Workers can't run.
 
 // Created on first use, not at import: `next build` imports routes to collect page data,
 // and build environments (Cloudflare) don't have the database secrets.
