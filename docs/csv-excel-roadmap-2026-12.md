@@ -318,6 +318,9 @@ SheetJS CE reads formulas, cached values, comments, hyperlinks, defined names an
 - Add the golden-file tests above to `micro.check.ts`.
 
 **Phase 0b: Foundation** (no new catalogue entries; every existing CSV tool gets better)
+
+> **Done 2026-12-08, except Excel** on `feat/csv-phase0b`. Spec: `docs/superpowers/specs/2026-12-08-csv-phase0b-design.md`; plan: `docs/superpowers/plans/2026-12-08-csv-phase0b.md`. Shipped: multi-file CSV/TSV input with encoding detection (UTF-8, UTF-16, Windows-1252), worker runs with Cancel, a windowed grid, column chips, export to CSV (± BOM), TSV and JSON, on all 16 CSV tools. Not yet: XLSX/XLS/ODS reading and XLSX export (installing SheetJS was blocked; see the ledger), undo.
+
 - Workbench shell: multi-file import, CSV/XLSX/XLS/ODS reading, sheet picker, worker engine, virtualized grid, column-chip picker, export (CSV ± BOM, XLSX, JSON), progress/cancel, undo.
 - Move the existing CSV tools onto it.
 - Server-bundle alias for the new libraries; a size check on the Worker bundle.
