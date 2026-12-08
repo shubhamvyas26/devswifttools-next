@@ -230,7 +230,7 @@ export function Navbar({ articles = [] }: { articles?: Article[] }) {
         <div className="pal-in">
           <SearchIcon size={17} />
           <input
-            type="text" placeholder="Search tools, categories, articles…" aria-label="Search the site" aria-controls="pal-list" autoComplete="off" autoFocus
+            type="text" name="site-q" placeholder="Search tools, categories, articles…" aria-label="Search the site" aria-controls="pal-list" autoComplete="off" autoFocus
             value={q}
             aria-activedescendant={flat.length ? `po-${cur}` : ""}
             onChange={e => { setQ(e.target.value); setSel(0); }}
