@@ -5,6 +5,7 @@ import { PasteBox } from '@/components/home/PasteBox';
 import { CatalogueFilter } from '@/components/home/CatalogueFilter';
 import { HeroFlow } from '@/components/home/HeroFlow';
 import { Showcase } from '@/components/home/Showcase';
+import { FILE_ACCEPT } from '@/lib/tools/registry';
 import { TOOL_GROUPS, SECTIONS, ISSUES_URL, COFFEE_URL, SITE_TOOLS, listed, categoryHref } from '@/data/site-tools';
 
 import type { Metadata } from 'next';
@@ -77,6 +78,9 @@ const ToolsCatalogue = () => (
   </>
 );
 
+// what each catalogued tool opens, so a dropped file can list every tool that takes it
+const FILE_INDEX = FILE_ACCEPT.filter(([s]) => SITE_TOOLS.some((t) => t.href === `/tools/${s}`));
+
 export default function Home() {
   return (
     <div className="dst">
@@ -85,13 +89,13 @@ export default function Home() {
         <div className="wrap">
           <div className="hero-head">
             <h1 id="hero-title"><span className="slot"><s className="was" aria-hidden="true" /><span className="now">Everyday</span></span> tools that never leave <em>your browser.</em></h1>
-            <p className="hero-sub">Paste text or drop a file. JSON, CSV, SQL, a PDF, a photo: it&apos;s recognized on the spot and you get the tools that fit. <b>{TOOL_COUNT} tools, free, no account, nothing uploaded.</b></p>
+            <p className="hero-sub">Paste text or drop a file. JSON, CSV, an Excel sheet, SQL, a PDF, a photo: it&apos;s recognized on the spot and you get the tools that fit. <b>{TOOL_COUNT} tools, free, no account, nothing uploaded.</b></p>
             <div className="cta">
               <a className="btn btn-primary" href="#tools">Browse all tools <ArrowRight /></a>
               <Link className="btn btn-quiet" href="/learn">Start learning</Link>
             </div>
           </div>
-          <PasteBox />
+          <PasteBox fileIndex={FILE_INDEX} />
         </div>
       </section>
 

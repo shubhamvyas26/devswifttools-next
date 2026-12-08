@@ -13,6 +13,7 @@ import { TableOutput, Truncated } from '@/components/tools/table/TableOutput';
 import { useTableWorker } from '@/lib/table/client';
 import type { Source } from '@/lib/table/engine';
 import { takeHandoff } from '@/lib/tools/handoff';
+import { fitArgs } from '@/lib/table/fit';
 import { parseCsv } from '@/lib/tools/micro';
 import { SITE_TOOLS, type SiteTool } from '@/data/site-tools';
 import { LOADERS } from '@/lib/tools/loaders';
@@ -198,7 +199,10 @@ function TableView({ t, site, slug, mod }: { t: Micro; site: SiteTool; slug: str
   const [text, setText] = useState('');
   const [pick, setPick] = useState<Pick>({ file: 0, sheet: 0 });
   const [mode, setMode] = useState(t.modes?.[0] ?? '');
-  const [values, set] = useArgs(t.args);
+  // options the visitor hasn't changed follow the open input's columns (see fitArgs); the ones they set stay put
+  const [values, setValues] = useState(() => (t.args ?? []).map(([, d]) => d));
+  const touched = useRef(new Set<number>());
+  const set = (i: number, v: string) => { touched.current.add(i); setValues((a) => a.map((x, j) => (j === i ? v : x))); };
   const [res, setRes] = useState<{ text: string; truncated?: boolean; table?: { head: string[]; rows: number }; err?: string; cancelled?: boolean }>({ text: '' });
   const [version, setVersion] = useState(0);
   const [addErr, setAddErr] = useState<string>();
@@ -220,6 +224,13 @@ function TableView({ t, site, slug, mod }: { t: Micro; site: SiteTool; slug: str
     const nl = text.indexOf('\n');
     return text.trim() ? parseCsv(nl < 0 ? text : text.slice(0, nl))[0] ?? [] : [];
   }, [tab, file, pick.sheet, text]);
+  const sampleHead = useMemo(() => (t.sample ? parseCsv(sampleFor(t, mode).split('\n')[0])[0] ?? [] : []), [mode]); // eslint-disable-line react-hooks/exhaustive-deps
+  const colKey = columns.join('\u0001');
+  useEffect(() => {
+    if (!t.args) return;
+    const fit = fitArgs(t.args, sampleHead, columns);
+    setValues((vs) => vs.map((v, i) => (touched.current.has(i) ? v : fit[i])));
+  }, [colKey, sampleHead]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!source) { setRes({ text: '' }); return; }

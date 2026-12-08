@@ -7,7 +7,8 @@ import type { FileMeta } from "@/lib/table/engine";
 import { bytes } from "../Workbench";
 import { fmtBytes } from "../ToolBits";
 
-export const TABLE_ACCEPT = ".csv,.tsv,.tab,.txt,.xlsx,.xlsm,.xls,.ods";
+import { TABLE_ACCEPT } from "@/lib/table/io";
+export { TABLE_ACCEPT };
 const DELIM_NAME: Record<string, string> = { ",": "comma", "\t": "tab", ";": "semicolon", "|": "pipe" };
 const n = (x: number) => x.toLocaleString("en-US");
 

@@ -166,6 +166,8 @@ h1 .now{animation:dst-now .6s var(--ease) 1.5s backwards}
 .pt-h{margin-right:8px;font-size:12.5px;font-weight:700;color:var(--dim)}
 .paste-tools a{display:inline-flex;align-items:center;height:30px;padding:0 12px;border-radius:99px;border:1px solid var(--line-2);background:var(--raise-2);font-size:13px;font-weight:600;color:var(--mute);transition:color .15s,border-color .15s}
 .paste-tools a:hover{color:var(--ink);border-color:var(--line-hover)}
+.pt-more{height:30px;padding:0 12px;border:0;border-radius:99px;background:none;font:inherit;font-size:13px;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line-hover);cursor:pointer}
+.pt-more:hover{text-decoration-color:currentColor}
 .filed{display:grid;align-content:start;gap:16px;padding:24px 28px}
 .filed ul{list-style:none;padding:0}
 .filed li{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}

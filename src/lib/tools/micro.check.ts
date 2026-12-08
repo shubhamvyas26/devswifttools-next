@@ -884,6 +884,32 @@ console.log('everyday.ts: exact checks passed');
   assert.equal(fileKind({ name: 'a.PDF', type: '' }), 'pdf'); assert.equal(fileKind({ name: 'x', type: 'image/png' }), 'image');
   assert.equal(fileKind({ name: 'l.svg', type: 'image/svg+xml' }), 'svg'); assert.equal(fileKind({ name: 'c.mov', type: '' }), 'video');
   assert.equal(fileKind({ name: 'b.bin', type: 'application/octet-stream' }), 'file');
+  // spreadsheets (and CSVs too big to paste) bring up the table tools, which take the dropped file as-is
+  for (const name of ['r.xlsx', 'r.XLS', 'r.xlsm', 'r.ods', 'big.csv', 'big.tsv']) assert.equal(fileKind({ name, type: '' }), 'csv', name);
+  assert.equal(fileKind({ name: 'x', type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), 'csv');
+  { const { MODULES } = await import('./registry.ts');
+    const table = new Set(Object.values(MODULES).flatMap((m) => Object.entries(m as Record<string, { table?: boolean }>)).filter(([, t]) => t.table).map(([s]) => s));
+    for (const s of ROUTES.csv) assert.ok(table.has(s), `${s} is offered for a dropped spreadsheet but can't open files`); }
+  // a dropped file lists every catalogued tool that accepts it, hand-picked ones first
+  { const { FILE_ACCEPT } = await import('./registry.ts');
+    const { opensWith } = await import('../../data/paste-routes.ts');
+    const { TOOL_GUIDES } = await import('../../data/tool-guides.ts');
+    const tableSlugs = FILE_ACCEPT.filter(([, a]) => a.includes('.xlsx')).map(([s]) => s);
+    assert.ok(tableSlugs.length >= 16, 'every table tool opens Excel files');
+    const xlsx = opensWith([{ name: 'r.xlsx', type: '' }], 'csv', FILE_ACCEPT);
+    assert.equal(xlsx[0], ROUTES.csv[0], 'hand-picked tools come first');
+    for (const s of tableSlugs) if (hrefs.includes(`/tools/${s}`)) assert.ok(xlsx.includes(s), `${s} missing for a dropped .xlsx`);
+    assert.equal(new Set(xlsx).size, xlsx.length, 'no tool listed twice');
+    assert.ok(xlsx.every((s) => hrefs.includes(`/tools/${s}`)), 'only catalogued tools');
+    const pdf = opensWith([{ name: 'a.pdf', type: 'application/pdf' }], 'pdf', FILE_ACCEPT);
+    assert.ok(pdf.length > ROUTES.pdf.length, 'a PDF lists more than the shortlist');
+    assert.ok(!pdf.includes('images-to-pdf') || ROUTES.pdf.includes('images-to-pdf'), 'tools that cannot open a PDF are not offered for one');
+    // CSV and Excel are named where people look: search keywords and the tool guides
+    for (const s of tableSlugs) {
+      const t = SITE_TOOLS.find((x) => x.href === `/tools/${s}`); if (!t) continue;
+      assert.ok(/excel/.test(t.hay), `${s}: search for "excel" should find it`);
+      assert.ok(TOOL_GUIDES[t.href].faqs.some((f) => /excel/i.test(f.q)), `${s}: guide should say it opens Excel files`);
+    } }
   assert.ok(isTextFile({ name: 'd.csv', type: '' }) && !isTextFile({ name: 'l.svg', type: 'image/svg+xml' }));
   assert.equal(textKind('1700000000'), 'timestamp'); assert.equal(textKind('#cc7c5e'), 'color'); assert.equal(textKind('hello world'), null);
   assert.ok(accepts('.pdf,application/pdf', { name: 'A.PDF', type: '' }) && accepts('image/*', { name: 'p', type: 'image/webp' }) && !accepts('image/*', { name: 'a.pdf', type: 'application/pdf' }) && accepts('', { name: 'z', type: '' }));

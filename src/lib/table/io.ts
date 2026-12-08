@@ -1,6 +1,9 @@
 /** Reading files into text and writing tables out. Runs in the table worker and in Node (self-check); no DOM. */
 import { toCsv } from '../tools/micro.ts';
 
+/** Files a table tool opens: CSV/TSV text and Excel/OpenDocument workbooks. */
+export const TABLE_ACCEPT = '.csv,.tsv,.tab,.txt,.xlsx,.xlsm,.xls,.ods';
+
 export type Sheet = { name: string; text: string };
 export type Encoding = 'UTF-8' | 'UTF-8 (BOM)' | 'UTF-16LE' | 'UTF-16BE' | 'Windows-1252';
 export type ExportFormat = 'csv' | 'tsv' | 'xlsx' | 'json';
