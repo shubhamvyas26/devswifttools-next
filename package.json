@@ -10,6 +10,8 @@
     "start": "next start",
     "lint": "next lint",
     "type-check": "tsc --noEmit",
+    "lock:check": "node scripts/check-lock.mjs",
+    "prepare": "git config core.hooksPath .githooks || true",
     "tools:test": "node --no-warnings --experimental-strip-types src/lib/tools/micro.check.ts && node --no-warnings --experimental-strip-types src/lib/tools/devtools.check.ts && node --no-warnings --experimental-strip-types src/lib/tools/more.check.ts && node --no-warnings --experimental-strip-types src/lib/table/io.check.ts && node --no-warnings --experimental-strip-types src/lib/table/engine.check.ts && node src/lib/__checks__/paste-detect.test.cjs",
     "db:init": "node database/init-db.js",
     "db:shell": "turso db shell devswifttools-interview",

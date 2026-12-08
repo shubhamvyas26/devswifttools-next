@@ -1,0 +1,12 @@
+#!/bin/sh
+# Blocks a push whose package files would break Cloudflare's `npm ci` (npm 10.9.2). See scripts/check-lock.mjs.
+zero=0000000000000000000000000000000000000000
+while read -r _ local_sha _ remote_sha; do
+  [ "$local_sha" = "$zero" ] && continue # deleting a branch
+  base=$remote_sha; [ "$base" = "$zero" ] && base=$(git rev-parse -q --verify origin/main)
+  if [ -z "$base" ] || ! git diff --quiet "$base" "$local_sha" -- package.json package-lock.json 2>/dev/null; then
+    npm run -s lock:check || exit 1
+    break
+  fi
+done
+exit 0
