@@ -14,8 +14,33 @@
     md:     { label: 'Markdown', tool: '/tools/md-to-html', name: 'Markdown → HTML' },
     b64img: { label: 'Base64 image', tool: '/tools/base64-to-image', name: 'Base64 → Image' },
     b64:    { label: 'Base64',   tool: '/tools/base64-generator',   name: 'Base64 Encoder / Decoder' },
+    date:   { label: 'Date',     tool: '/tools/timestamp-converter', name: 'Timestamp Converter' },
     text:   { label: 'Plain text', tool: '/tools/hash-generator',        name: 'SHA-256 Hash' }
   };
+
+  // A single line that is a date: ISO 8601, 12/31/2024, 2024/12/31, "May 1, 2024", "Mon, 01 Jan 2024 10:00 GMT",
+  // a JS Date string, or a 10/13-digit epoch. Returns the Date, or null. Free text that merely contains a date is not one.
+  const MONTH = '(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?';
+  const ISO_DATE = /^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?\s*(Z|[+-]\d{2}:?\d{2})?)?$/i;
+  const SLASH_DATE = /^(\d{1,2}\/\d{1,2}\/\d{4}|\d{4}\/\d{1,2}\/\d{1,2})([ T]\d{1,2}:\d{2}(:\d{2})?)?$/;
+  const NAMED_DATE = new RegExp('^((mon|tue|wed|thu|fri|sat|sun)[a-z]*,?\\s+)?(\\d{1,2}\\s+' + MONTH + '|' + MONTH + '\\s+\\d{1,2}(st|nd|rd|th)?,?)\\s+\\d{4}\\b', 'i');
+  function parseDate(raw) {
+    const s = raw.trim();
+    if (!s || s.length > 80 || /\n/.test(s)) return null;
+    if (/^\d{10}$/.test(s)) return new Date(+s * 1000);
+    if (/^\d{13}$/.test(s)) return new Date(+s);
+    let t;
+    if (ISO_DATE.test(s)) t = s.replace(' ', 'T').replace(/\s+(?=Z|[+-]\d)/i, '');
+    else if (SLASH_DATE.test(s) || NAMED_DATE.test(s)) t = s.replace(/(\d)(st|nd|rd|th)\b/i, '$1').replace(/\s*\([^)]*\)\s*$/, '');
+    else return null;
+    const d = new Date(t);
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function ago(d) {
+    const s = (d.getTime() - Date.now()) / 1000, abs = Math.abs(s);
+    const [n, u] = abs < 60 ? [s, 'second'] : abs < 3600 ? [s / 60, 'minute'] : abs < 86400 ? [s / 3600, 'hour'] : abs < 2629800 ? [s / 86400, 'day'] : abs < 31557600 ? [s / 2629800, 'month'] : [s / 31557600, 'year'];
+    return new Intl.RelativeTimeFormat('en', { numeric: 'auto' }).format(Math.round(n), u);
+  }
 
   function tryJSON(s) { try { return { ok: true, v: JSON.parse(s) }; } catch (e) { return { ok: false, e }; } }
 
@@ -171,6 +196,7 @@
       if (tryJSON(json5ToJSON(s)).ok) return 'json5';
       return 'json'; // looks like JSON but broken: the JSON error is the most useful thing to show
     }
+    if (parseDate(s)) return 'date'; // before bare numbers: a 10- or 13-digit epoch is a time, not JSON
     if (/^"(?:\\.|[^"\\])*"$|^-?\d+(\.\d+)?$|^(true|false|null)$/.test(s)) return 'json';
     if (/^</.test(s)) return /^<!doctype html|<(html|head|body|div|span|p|a|ul|ol|li|section|main|header|footer|nav|img|button|form|table|h[1-6])\b/i.test(s) ? 'html' : 'xml';
     if (/^(select|insert\s+into|update|delete\s+from|create\s+table|alter\s+table|with\s+\w+\s+as|drop\s+table)\b/i.test(s)) return 'sql';
@@ -212,6 +238,18 @@
         case 'md': { const h = renderMarkdown(s); return { views: [{ id: 'preview', label: 'Preview', html: h }, { id: 'html', label: 'HTML source', text: h }] }; }
         case 'b64img': return { views: [{ id: 'img', label: 'Image', image: s }] };
         case 'b64': return { views: [{ id: 'decoded', label: 'Decoded', text: b64decode(s) }] };
+        case 'date': {
+          const d = parseDate(s); if (!d) return { error: 'Not a date this box can read. Try the Timestamp Converter.' };
+          const ms = d.getTime(), local = d.toLocaleString('en-GB', { dateStyle: 'full', timeStyle: 'long' });
+          const rows = [['ISO 8601', d.toISOString()], ['UTC', d.toUTCString()], ['Your time zone', local], ['Unix seconds', String(Math.floor(ms / 1000))], ['Unix ms', String(ms)], ['Relative', ago(d)]];
+          return { views: [
+            { id: 'all', label: 'Converted', text: rows.map(([k, v]) => k.padEnd(16) + v).join('\n') },
+            { id: 'iso', label: 'ISO 8601', text: d.toISOString() },
+            { id: 'unix', label: 'Unix seconds', text: String(Math.floor(ms / 1000)) },
+            { id: 'ms', label: 'Unix ms', text: String(ms) },
+            { id: 'utc', label: 'UTC', text: d.toUTCString() },
+          ] };
+        }
         case 'text': {
           const bytes = new TextEncoder().encode(raw);
           const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(b => b.toString(16).padStart(2, '0')).join('');

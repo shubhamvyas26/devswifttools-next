@@ -5,13 +5,13 @@ import { accepts } from '../lib/tools/handoff.ts';
  */
 export type Kind =
   | 'popular' | 'json' | 'yaml' | 'xml' | 'html' | 'sql' | 'csv' | 'md' | 'b64' | 'b64img' | 'text'
-  | 'jwt' | 'url' | 'timestamp' | 'uuid' | 'color'
-  | 'pdf' | 'image' | 'svg' | 'audio' | 'video' | 'archive' | 'font' | 'file';
+  | 'jwt' | 'url' | 'timestamp' | 'date' | 'uuid' | 'color'
+  | 'excel' | 'pdf' | 'image' | 'svg' | 'audio' | 'video' | 'archive' | 'font' | 'file';
 
 export const KIND_LABEL: Record<Kind, string> = {
   popular: 'Most used', json: 'JSON', yaml: 'YAML', xml: 'XML', html: 'HTML', sql: 'SQL', csv: 'CSV', md: 'Markdown', b64: 'Base64',
-  b64img: 'Base64 images', text: 'text', jwt: 'JWTs', url: 'URLs', timestamp: 'timestamps', uuid: 'UUIDs', color: 'colors',
-  pdf: 'PDF', image: 'images', svg: 'SVG', audio: 'audio', video: 'video', archive: 'archives', font: 'fonts', file: 'any file',
+  b64img: 'Base64 images', text: 'text', jwt: 'JWTs', url: 'URLs', timestamp: 'timestamps', date: 'dates', uuid: 'UUIDs', color: 'colors',
+  excel: 'Excel', pdf: 'PDF', image: 'images', svg: 'SVG', audio: 'audio', video: 'video', archive: 'archives', font: 'fonts', file: 'any file',
 };
 
 export const ROUTES: Record<Kind, string[]> = {
@@ -28,9 +28,11 @@ export const ROUTES: Record<Kind, string[]> = {
   text: ['word-counter', 'case-converter', 'text-diff', 'text-cleaner', 'remove-duplicate-lines', 'sort-lines', 'slug-generator', 'hash-generator', 'text-to-pdf', 'fancy-text-generator'],
   jwt: ['jwt-decoder', 'jwt-generator'],
   url: ['url-parser', 'url-decoder', 'url-cleaner', 'url-encoder', 'qr-generator'],
-  timestamp: ['timestamp-converter', 'unix-timestamp'],
+  timestamp: ['timestamp-converter', 'unix-timestamp', 'iso-8601-formatter', 'relative-time', 'timezone-converter', 'date-difference', 'add-days'],
+  date: ['timestamp-converter', 'iso-8601-formatter', 'relative-time', 'date-difference', 'add-days', 'week-number', 'working-days', 'timezone-converter', 'unix-timestamp', 'world-clock'],
   uuid: ['uuid-generator'],
   color: ['color-converter', 'palette-generator'],
+  excel: ['excel-viewer', 'excel-to-csv', 'excel-to-json', 'excel-to-sql', 'csv-studio', 'csv-analyzer', 'csv-cleaner', 'csv-sort-filter', 'csv-chart'],
   pdf: ['pdf-merge', 'pdf-compress', 'pdf-split', 'pdf-to-images', 'pdf-viewer', 'pdf-editor', 'pdf-sign', 'pdf-protect', 'pdf-rotate', 'pdf-to-text', 'pdf-page-numbers', 'pdf-watermark'],
   image: ['image-compress', 'image-convert', 'image-resize', 'image-crop', 'remove-background', 'exif-remover', 'images-to-pdf', 'image-to-base64', 'image-watermark', 'image-metadata'],
   svg: ['svg-optimizer', 'svg-to-png', 'svg-inspector'],
@@ -46,7 +48,8 @@ export function fileKind(f: { name: string; type: string }): Kind {
   const ext = f.name.toLowerCase().match(/\.([a-z0-9]+)$/)?.[1] ?? '', t = f.type;
   if (t === 'application/pdf' || ext === 'pdf') return 'pdf';
   if (t === 'image/svg+xml' || ext === 'svg') return 'svg';
-  if (/^(csv|tsv|tab|xlsx|xlsm|xls|ods)$/.test(ext) || /spreadsheet|ms-excel|^text\/(csv|tab-separated-values)$/.test(t)) return 'csv';
+  if (/^(xlsx|xlsm|xls|ods)$/.test(ext) || /spreadsheet|ms-excel/.test(t)) return 'excel';
+  if (/^(csv|tsv|tab)$/.test(ext) || /^text\/(csv|tab-separated-values)$/.test(t)) return 'csv';
   if (t.startsWith('image/') || /^(png|jpe?g|webp|gif|avif|bmp|heic|ico|tiff?)$/.test(ext)) return 'image';
   if (t.startsWith('audio/') || /^(mp3|wav|m4a|aac|ogg|oga|flac|opus)$/.test(ext)) return 'audio';
   if (t.startsWith('video/') || /^(mp4|webm|mov|mkv|m4v|avi)$/.test(ext)) return 'video';

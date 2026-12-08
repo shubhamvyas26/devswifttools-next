@@ -204,6 +204,38 @@ export const DESIGN: Record<string, G> = {
     [['Why is my PNG blank or missing parts?', 'For security, browsers do not load external images, fonts or stylesheets referenced by an SVG drawn this way. Embed them in the SVG, or convert text to outlines.'], ['What is the largest size?', '8192 px wide. Very large sizes may fail on devices with little memory.'], ['Are the files uploaded?', 'No. Each SVG is drawn on a canvas in this tab and saved as PNG.']],
   ],
 
+  // excel
+  'excel-viewer': [
+    'Open an Excel workbook (.xlsx, .xls, .xlsm) or an OpenDocument sheet (.ods) as a scrolling table, one sheet at a time, without Excel or an upload. Large sheets stay smooth: only the rows on screen are drawn.',
+    ['Drop the workbook on the Files tab, or click to choose it.', 'Pick the sheet if the file has several.', 'Scroll the table, or download the sheet as CSV, Excel, TSV or JSON.'],
+    ['Checking an attachment on a machine without Excel', 'Looking inside an export before importing it', 'Reading a sheet on a locked-down laptop'],
+    [['Which files open?', '.xlsx, .xlsm and .xls from Excel, and .ods from LibreOffice and Google Sheets exports. CSV and TSV files open too.'], ['Are formulas shown?', 'The value each formula last calculated is shown, as saved in the file. Formatting, charts and macros are not.'], ['Is the workbook uploaded?', 'No. It is read in this tab by a worker and never leaves your device.']],
+  ],
+  'excel-to-csv': [
+    'Save any sheet of an Excel or OpenDocument workbook as a CSV file, with a comma, semicolon, tab or pipe between values. Cells containing the delimiter, quotes or line breaks are quoted correctly.',
+    ['Drop the workbook on the Files tab.', 'Pick the sheet and the delimiter.', 'Download the CSV, or copy it from the CSV tab.'],
+    ['Importing a sheet into a database or script', 'Sending data to a tool that only reads CSV', 'Semicolon CSV for European locales'],
+    [['Does Excel open the CSV with accents intact?', 'Yes, if you download with "Mark as UTF-8" ticked: it adds the byte-order mark Excel looks for.'], ['What happens to dates?', 'They are written as Excel displays them in the file. Format the column in Excel first if you need a specific pattern.'], ['Is the file uploaded?', 'No. The conversion runs in this tab.']],
+  ],
+  'excel-to-json': [
+    'Turn a sheet of an Excel workbook into a JSON array of objects, one per row, keyed by the header row. Numbers, true/false and empty cells can be converted to proper JSON types.',
+    ['Drop the workbook on the Files tab, or paste cells copied from a sheet.', 'Choose whether to convert numbers and booleans, trim spaces and treat empty cells as null.', 'Copy or download the JSON.'],
+    ['Seeding a test database or mock API', 'Turning a product list into config', 'Feeding spreadsheet data to a script'],
+    [['Which row becomes the keys?', 'The first row of the sheet. Blank headers are named column_1, column_2 and so on.'], ['Are leading zeros kept?', 'Yes, unless you tick number conversion: then 00123 becomes 123.'], ['Is the workbook uploaded?', 'No. It is read and converted in this tab.']],
+  ],
+  'excel-to-sql': [
+    'Generate SQL INSERT statements, and optionally a CREATE TABLE, from a sheet of an Excel workbook. Values are quoted and escaped for PostgreSQL, MySQL, SQLite or SQL Server, and rows are batched.',
+    ['Drop the workbook on the Files tab.', 'Set the table name, the SQL dialect and how many rows go in each INSERT.', 'Copy or download the SQL and run it against your database.'],
+    ['Loading a spreadsheet into a database', 'Seeding staging data from a business sheet', 'Turning a lookup list into a migration'],
+    [['How are column types chosen?', 'With CREATE + INSERT, a column whose values are all whole numbers becomes an integer, decimals become numeric, true/false becomes boolean, and everything else text.'], ['Are quotes in values safe?', 'Yes. Single quotes are doubled, so values like O\'Brien insert correctly.'], ['Is the data uploaded?', 'No. The SQL is generated in this tab.']],
+  ],
+  'csv-to-excel': [
+    'Turn a CSV into a real Excel .xlsx file. Every cell is stored as text, so IDs with leading zeros, long numbers and codes like 1-2 are not mangled the way Excel mangles them when it opens a CSV directly.',
+    ['Paste the CSV, drop a CSV file on the Files tab, or press Load sample.', 'Check the table preview.', 'Open Download and choose Excel.'],
+    ['Sending data to people who live in Excel', 'Keeping zip codes and account numbers intact', 'Adding a filter row and sized columns automatically'],
+    [['Why not just open the CSV in Excel?', 'Excel guesses types: it drops leading zeros, turns long numbers into 1.2E+15 and some codes into dates. This file stores each cell as text exactly as written.'], ['Is the header row special?', 'It gets a filter button, and columns are sized to their content.'], ['Is my data uploaded?', 'No. The .xlsx file is built in this tab.']],
+  ],
+
   // data
   'csv-studio': [
     'Open a CSV as a table, keep only the columns you need in the order you list them, rename them, slice a range of rows, and export as CSV, TSV, JSON, a Markdown table or an HTML table.',

@@ -216,7 +216,7 @@ export const TOOL_GROUPS: ToolGroup[] = [
     ['IPv6 Calculator', 'Compress, expand, classify and get the reverse DNS name.', '/tools/ipv6-calculator', 'ipv6 compress expand prefix subnet arpa'],
     ['chmod Calculator', 'Octal, symbolic and plain-English Unix permissions.', '/tools/chmod-calculator', 'chmod permissions unix octal rwx 755 644'],
   ] },
-  { id: 'data', label: 'CSV & Excel', blurb: 'Open CSV, TSV and Excel files as tables: check, clean, sort, chart and export.', section: 'code', tools: [
+  { id: 'data', label: 'CSV & data', blurb: 'Check, clean, sort and chart tables. Every CSV tool also opens Excel files.', section: 'code', tools: [
     ['CSV Validator', 'Ragged rows, duplicate headers and quoting errors.', '/tools/csv-validator', 'csv validate check lint excel xlsx spreadsheet'],
     ['CSV Formatter', 'Trim cells and normalise quoting.', '/tools/csv-formatter', 'csv format clean quote excel xlsx spreadsheet'],
     ['CSV Delimiter Converter', 'Switch between comma, tab, semicolon and pipe.', '/tools/csv-delimiter-converter', 'csv delimiter separator tsv semicolon pipe excel xlsx spreadsheet'],
@@ -234,6 +234,13 @@ export const TOOL_GROUPS: ToolGroup[] = [
     ['Missing Value Finder', 'Which rows and columns have empty cells.', '/tools/csv-missing', 'csv missing values empty cells null gaps excel xlsx spreadsheet', 1],
     ['TSV to CSV', 'Tab-separated to comma-separated.', '/tools/tsv-to-csv', 'tsv csv tab convert excel xlsx spreadsheet', 1],
     ['CSV to TSV', 'Comma-separated to tab-separated.', '/tools/csv-to-tsv', 'csv tsv tab convert excel xlsx spreadsheet', 1],
+  ] },
+  { id: 'excel', label: 'Excel', blurb: 'Open .xlsx, .xls and .ods workbooks in the browser: view, convert and export.', section: 'code', tools: [
+    ['Excel Viewer', 'Open an Excel workbook as a table, sheet by sheet, without Excel.', '/tools/excel-viewer', 'excel viewer xlsx xls ods open workbook sheet spreadsheet online'],
+    ['Excel to CSV', 'Save any sheet of an Excel file as CSV, with the delimiter you need.', '/tools/excel-to-csv', 'excel to csv xlsx xls convert sheet spreadsheet'],
+    ['Excel to JSON', 'Turn a sheet into a JSON array of objects keyed by its header row.', '/tools/excel-to-json', 'excel to json xlsx convert sheet spreadsheet api'],
+    ['Excel to SQL', 'INSERT statements (and a CREATE TABLE) from a sheet, for Postgres, MySQL, SQLite or SQL Server.', '/tools/excel-to-sql', 'excel to sql xlsx insert create table import sheet spreadsheet'],
+    ['CSV to Excel', 'Turn a CSV into an .xlsx file that keeps leading zeros and long IDs.', '/tools/csv-to-excel', 'csv to excel xlsx convert spreadsheet download'],
   ] },
   { id: 'css', label: 'CSS generators', blurb: 'Copy-ready CSS with a live preview.', section: 'design', tools: [
     ['Gradient Generator', 'Linear, radial and conic gradients.', '/tools/gradient-generator', 'css gradient linear radial conic background'],

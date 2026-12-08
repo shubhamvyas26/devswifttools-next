@@ -1,6 +1,6 @@
 /** Data and document tools: CSV studio, profiling, cleaning, sorting and filtering, charts, and a Markdown editor. */
 import type { Micro, Opts } from './types.ts';
-import { parseCsv, toCsv, detectDelimiter, uniq } from './micro.ts';
+import { parseCsv, toCsv, detectDelimiter, uniq, MICRO, DELIMS } from './micro.ts';
 import { words } from './devtools.ts';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -285,7 +285,16 @@ const ANALYZE = (modes: string[]): Micro => ({
   run: (s, o) => (o.mode === 'Missing values' ? missing(s) : profile(s)),
 });
 
+// Excel: the worker reads a workbook sheet as CSV text, so these are table tools named for the file people have.
+const xl = (o: Partial<Micro> & Pick<Micro, 'run'>): Micro => ({ slow: true, table: true, filesFirst: true, sample: csvSample, inLabel: 'Sheet', placeholder: 'Drop an Excel file on the Files tab, or paste cells copied from a sheet.', ...o });
+const sameTable = (s: string) => toCsv(parseCsv(s, detectDelimiter(s)), ',');
+
 export const TOOLS: Record<string, Micro> = {
+  'excel-viewer': xl({ outTable: () => true, outLabel: 'CSV', run: sameTable }),
+  'excel-to-csv': xl({ modes: Object.keys(DELIMS), outTable: () => true, outLabel: 'CSV', download: ['sheet.csv', 'text/csv'], run: (s, o) => toCsv(parseCsv(s, detectDelimiter(s)), DELIMS[o.mode] ?? ',') }),
+  'excel-to-json': xl({ ...MICRO['csv-to-json'], filesFirst: true, inLabel: 'Sheet', placeholder: 'Drop an Excel file on the Files tab, or paste cells copied from a sheet.' }),
+  'excel-to-sql': xl({ ...MICRO['csv-to-sql'], filesFirst: true, inLabel: 'Sheet', placeholder: 'Drop an Excel file on the Files tab, or paste cells copied from a sheet.' }),
+  'csv-to-excel': { slow: true, table: true, sample: csvSample, inLabel: 'CSV', outTable: () => true, outLabel: 'CSV', run: sameTable },
   'csv-studio': {
     slow: true, table: true, outTable: (o) => o.args[3] === 'CSV' || o.args[3] === 'TSV',
     sample: csvSample, inLabel: 'CSV', form: true,

@@ -323,12 +323,24 @@ h2.title{font-weight:800;font-size:clamp(30px,3.2vw,42px);line-height:1.08;lette
 .close{padding:104px 0 112px;border-top:1px solid var(--line)}
 .close .rows{margin:40px 0 0}
 
-footer{background:var(--bg);border-top:1px solid var(--line);padding:48px 0 56px;color:var(--dim);font-size:14px}
-footer .wrap{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:32px}
-footer h4{font-size:13px;font-weight:700;color:var(--mute);margin-bottom:12px}
-footer ul{list-style:none;padding:0;display:grid;gap:8px}
-footer a:hover{color:var(--ink)}
-footer .about p{margin-top:14px;max-width:26em}
+.ft{background:var(--bg);border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+.ft-main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1.1fr) minmax(0,.8fr) minmax(0,.8fr);gap:40px;padding:64px 0 56px}
+.ft-about p{margin-top:16px;max-width:30em;line-height:1.6}
+.ft-about .ft-by{margin-top:8px;color:var(--dim)}
+.ft-col h2{margin-bottom:14px;font-size:13px;font-weight:700;letter-spacing:0;color:var(--ink)}
+.ft-col ul{list-style:none;padding:0;display:grid;gap:2px}
+.ft-col a{display:inline-flex;align-items:center;gap:6px;padding:5px 0;color:var(--mute);transition:color .15s}
+.ft-col a:hover{color:var(--ink)}
+.ft-col a svg{width:12px;height:12px;opacity:.7}
+.ft-tools a{display:flex;justify-content:space-between;gap:16px;max-width:240px}
+.ft-tools small{font:400 12.5px var(--mono);font-variant-numeric:tabular-nums;color:var(--dim);transition:color .15s}
+.ft-tools a:hover small{color:var(--mute)}
+.ft a:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:4px}
+.ft-strip{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:16px 0 28px;border-top:1px solid var(--line);font:400 12.5px var(--mono);font-variant-numeric:tabular-nums;color:var(--dim)}
+.ft-strip .ft-n{margin-right:auto}
+.ft-legal{display:flex;gap:20px}
+.ft-legal a{color:var(--dim);transition:color .15s}
+.ft-legal a:hover{color:var(--ink)}
 
 /* command palette */
 dialog.pal{margin:12vh auto auto;width:min(620px,calc(100vw - 32px));padding:0;border:1px solid var(--line-2);border-radius:14px;background:var(--raise);color:var(--ink);box-shadow:var(--pop)}
@@ -386,8 +398,12 @@ dialog.pal[open]{animation:dst-pop .22s var(--ease)}
   .facts{gap:4px}
   .verify{padding:22px;gap:28px}
   .road li{grid-template-columns:1fr}
-  footer .wrap{grid-template-columns:1fr 1fr}
-  footer .about{grid-column:1/-1}
+  .ft-main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px 24px;padding:48px 0 40px}
+  .ft-about{grid-column:1/-1}
+  .ft-tools{grid-column:1/-1}
+  .ft-tools ul{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+  .ft-tools a{max-width:none}
+  .ft-strip .ft-n{margin-right:0;order:-1;flex-basis:100%}
 }
 @media (pointer:coarse){.hint{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.group li a,.fact,.rows a{transform:none!important}}
@@ -1808,4 +1824,10 @@ html.light .dst .prep-diagram .pd-dark{display:none}
     .sc-cta{flex-direction:column;align-items:stretch;padding:12px 14px}
     .sc-cta > span{display:none}
   }
+}
+
+/* Footer between phone and desktop: the about line takes its own row above the three link columns */
+@media (min-width:761px) and (max-width:1080px){
+  .dst .ft-main{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:40px 32px}
+  .dst .ft-about{grid-column:1/-1}
 }

@@ -43,8 +43,8 @@ assert.ok(left.type === 'files' && left.files.length === 0);
   const { MODULES } = await import('../tools/registry.ts');
   const all = Object.values(MODULES).flatMap((m) => Object.entries(m)) as [string, { table?: boolean; outTable?: unknown }][];
   const table = all.filter(([, t]) => t.table).map(([s]) => s);
-  assert.equal(table.length, 16, table.join(' '));
-  assert.ok(table.every((s) => /csv|tsv/.test(s)));
+  assert.equal(table.length, 21, table.join(' '));
+  assert.ok(table.every((s) => /csv|tsv|excel/.test(s)));
   assert.ok(all.filter(([, t]) => t.outTable).every(([, t]) => t.table));
 }
 

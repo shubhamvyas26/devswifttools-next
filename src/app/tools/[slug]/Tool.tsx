@@ -195,7 +195,7 @@ function FileView({ t, site }: { t: FileTool; site: SiteTool }) {
 /** CSV tools: paste or drop files; parsing and the run happen in the table worker, and table output scrolls in a windowed grid. */
 function TableView({ t, site, slug, mod }: { t: Micro; site: SiteTool; slug: string; mod: string }) {
   const w = useTableWorker();
-  const [tab, setTab] = useState<'paste' | 'files'>('paste');
+  const [tab, setTab] = useState<'paste' | 'files'>(t.filesFirst ? 'files' : 'paste');
   const [text, setText] = useState('');
   const [pick, setPick] = useState<Pick>({ file: 0, sheet: 0 });
   const [mode, setMode] = useState(t.modes?.[0] ?? '');
