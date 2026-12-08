@@ -508,7 +508,7 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
     features: [
       'Convert CSV to JSON arrays',
       'Automatic header detection',
-      'Type inference (numbers, booleans, null)',
+      'Optional type conversion that keeps IDs as text',
       'Handle quoted fields',
       'Escape special characters',
       'Pretty print JSON output',

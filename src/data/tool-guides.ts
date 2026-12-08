@@ -112,12 +112,13 @@ export const TOOL_GUIDES: Record<string, ToolGuide> = {
     ],
   },
   '/tools/csv-to-json': {
-    intro: 'Turn CSV rows into a JSON array of objects. The first row is used as the keys, quoted fields are respected, and numbers, true, false and null are converted to real JSON types.',
-    steps: ['Paste CSV with a header row.', 'Press Convert.', 'Copy the JSON array.'],
+    intro: 'Turn CSV rows into a JSON array of objects. The first row is used as the keys and quoted fields are respected. Every value stays text unless you turn on conversion, so IDs like 00123 keep their leading zeros.',
+    steps: ['Paste CSV with a header row.', 'Check the delimiter (Auto detects comma, tab, semicolon or pipe).', 'Turn on number/boolean/null conversion if you want JSON types.', 'Copy or download the JSON array.'],
     goodFor: ['Using spreadsheet exports in code', 'Building fixtures from a sheet', 'Quick data migrations'],
     faqs: [
-      { q: 'Which delimiter does it use?', a: 'Commas. Fields wrapped in double quotes may contain commas, and a doubled quote inside a quoted field becomes a single quote.' },
-      { q: 'Can a field span several lines?', a: 'No. Each line is read as one row, so line breaks inside quoted fields are not supported.' },
+      { q: 'Which delimiter does it use?', a: 'Auto picks the one that splits every line into the same number of fields, ignoring text inside quotes. You can also choose comma, tab, semicolon or pipe yourself.' },
+      { q: 'Can a field span several lines?', a: 'Yes. Line breaks inside a quoted field stay in the value, as RFC 4180 describes.' },
+      { q: 'Why are my numbers strings?', a: 'Values stay text by default so nothing is changed silently. With conversion on, a value becomes a number only if it reads back exactly the same: 42 does, but 00123, 1e5, 1.50, 0x1A and IDs longer than 15 digits stay text.' },
       { q: 'Is my data private?', a: LOCAL },
     ],
   },

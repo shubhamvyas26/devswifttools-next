@@ -47,6 +47,18 @@ assert.match(run('csv-validator', 'a,a\n1') as string, /Duplicate headers: a[\s\
 assert.equal(run('csv-duplicates', 'id\n1\n1\n2'), 'id\n1\n2');
 assert.match(run('csv-to-sql', 'id,n\n1,O\'B', 'CREATE + INSERT') as string, /"?id"? INTEGER[\s\S]*\(1, 'O''B'\)/);
 
+// CSV -> JSON: text by default, conversion only when lossless
+const j = (s: string, args?: string[]) => JSON.parse(run('csv-to-json', s, undefined, args) as string);
+assert.deepEqual(j('id,amt\n00123,1e5\n0x1A,12345678901234567890'), [{ id: '00123', amt: '1e5' }, { id: '0x1A', amt: '12345678901234567890' }]);
+assert.deepEqual(j('n,ok,z,d\n42,true,null,1.50', ['Auto', '1', '', '']), [{ n: 42, ok: true, z: null, d: '1.50' }]);
+assert.deepEqual(j('a,b\n  x ,', ['Auto', '', '1', '1']), [{ a: 'x', b: null }]);
+assert.deepEqual(j('a,b\n  x ,'), [{ a: '  x ', b: '' }]);
+assert.deepEqual(j('addr,n\n"1 Main St\nFlat 2",1\r\n'), [{ addr: '1 Main St\nFlat 2', n: '1' }]);
+assert.deepEqual(j('a;b\n1;2'), [{ a: '1', b: '2' }]);
+assert.deepEqual(j('x;y\n1,5;2', ['Semicolon', '', '', '']), [{ x: '1,5', y: '2' }]);
+assert.deepEqual(j('a,b\n1'), [{ a: '1', b: '' }]);
+assert.deepEqual(j('id,name'), []);
+
 // minifiers keep strings intact
 assert.equal(minifySql("SELECT a ,  b -- c\nFROM t WHERE x = 'a  -- b'"), "SELECT a,b FROM t WHERE x='a  -- b'");
 assert.equal(minifyCss('.a , .b:hover { color : red ; content: "x  y" ; }'), '.a,.b:hover{color:red;content:"x  y"}');

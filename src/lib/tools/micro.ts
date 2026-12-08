@@ -671,6 +671,26 @@ export const MICRO: Record<string, Micro> = {
         `  next  patch ${ma}.${mi}.${pre ? pa : +pa + 1} · minor ${ma}.${+mi + 1}.0 · major ${+ma + 1}.0.0`].filter(Boolean).join('\n');
     })),
   },
+  'csv-to-json': {
+    args: [['Delimiter', 'Auto', 'select:Auto|Comma|Tab|Semicolon|Pipe'], ['Convert numbers, true/false, null', '', 'check'], ['Trim spaces', '', 'check'], ['Empty cell as null', '', 'check']],
+    slow: true, download: ['data.json', 'application/json'], outLabel: 'JSON',
+    sample: 'id,name,email,active\n00123,Ada Lovelace,ada@example.com,true\n00124,"Hopper, Grace",grace@example.com,false\n00125,Alan Turing,,true',
+    run: (s, o) => {
+      const [delim, convert, trim, emptyNull] = o.args;
+      const [head, ...rows] = parseCsv(s, DELIMS[delim] ?? detectDelimiter(s));
+      if (!head) return '[]';
+      const val = (v: string): string | number | boolean | null => {
+        if (trim) v = v.trim();
+        if (emptyNull && v === '') return null;
+        if (!convert) return v;
+        if (/^(true|false)$/i.test(v)) return v.toLowerCase() === 'true';
+        if (v === 'null') return null;
+        // only when lossless: 00123, 0x1A, 1e5, 1.50 and huge integers stay text
+        return v !== '' && String(Number(v)) === v ? Number(v) : v;
+      };
+      return JSON.stringify(rows.map((r) => Object.fromEntries(head.map((h, i) => [h, val(r[i] ?? '')]))), null, 2);
+    },
+  },
   'csv-to-sql': {
     modes: ['INSERT', 'CREATE + INSERT'], args: [['Table', 'my_table']], sample: "id,name,active,score\n1,Ada,true,91.5\n2,O'Brien,false,",
     run: (s, o) => {
