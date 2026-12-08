@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { MODULES, MODULE_OF } from './registry.ts';
 import { isFileTool, type Micro } from './types.ts';
-import { sampleFor, parseCsv, toCsv, minifySql, minifyCss, minifyHtml, base32, unbase32, toBigInt, toRoman, fromRoman, parseDuration, isoDuration, businessDays, parseDay, isoWeek, markdownToc, redact, stats } from './micro.ts';
+import { sampleFor, parseCsv, detectDelimiter, toCsv, minifySql, minifyCss, minifyHtml, base32, unbase32, toBigInt, toRoman, fromRoman, parseDuration, isoDuration, businessDays, parseDay, isoWeek, markdownToc, redact, stats } from './micro.ts';
 
 const TEXT = Object.fromEntries(Object.values(MODULES).flatMap((m) => Object.entries(m)).filter(([, t]) => !isFileTool(t))) as Record<string, Micro>;
 const run = (slug: string, input: string, mode?: string, args?: string[], input2?: string) => {
@@ -31,6 +31,16 @@ for (const [slug, t] of Object.entries(TEXT)) {
 assert.deepEqual(parseCsv('a,b\n"x, y","say ""hi"""\n'), [['a', 'b'], ['x, y', 'say "hi"']]);
 assert.deepEqual(parseCsv('a;b\n1;2'), [['a', 'b'], ['1', '2']]);
 assert.throws(() => parseCsv('a\n"open'), /never closed/);
+// blank one-column rows are data; only the final newline is dropped
+assert.deepEqual(parseCsv('note\nhi\n\nbye\n'), [['note'], ['hi'], [''], ['bye']]);
+assert.deepEqual(parseCsv('a\r\nb\rc'), [['a'], ['b'], ['c']]);
+assert.deepEqual(parseCsv('﻿id,name\n1,x'), [['id', 'name'], ['1', 'x']]);
+assert.deepEqual(parseCsv(''), []);
+// delimiters inside quotes don't count
+assert.equal(detectDelimiter('id,desc\n1,"a;b;c;d;e"\n2,"f;g;h;i"'), ',');
+assert.equal(detectDelimiter('a;b;c\n1;2;3\n4;5;6'), ';');
+assert.equal(detectDelimiter('a\tb\n"x, y, z"\t2'), '\t');
+assert.equal(detectDelimiter('single'), ',');
 assert.equal(toCsv([['a b', 'c,d', 'e"f']]), 'a b,"c,d","e""f"');
 assert.equal(run('csv-to-tsv', 'a,b\n"x, y",2'), 'a\tb\nx, y\t2');
 assert.match(run('csv-validator', 'a,a\n1') as string, /Duplicate headers: a[\s\S]*Row 2: 1 fields/);

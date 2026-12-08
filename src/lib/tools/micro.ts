@@ -65,16 +65,28 @@ export const pad = (n: number, w = 2) => String(n).padStart(w, '0');
 export const fmt = (n: number) => (Number.isInteger(n) ? String(n) : String(+n.toPrecision(10)));
 
 // ---------- CSV ----------
+/** Picks the delimiter that splits the first lines into a consistent number of fields; quoted text is ignored. */
 export function detectDelimiter(text: string): string {
-  const head = lines(text).slice(0, 5).join('\n');
-  const score = (d: string) => head.split(d).length;
-  return [',', '\t', ';', '|'].reduce((a, d) => (score(d) > score(a) ? d : a), ',');
+  const sample = text.split(/\r\n?|\n/).filter((l) => l.trim()).slice(0, 10);
+  const fields = (line: string, d: string) => {
+    let n = 1, q = false;
+    for (const c of line) { if (c === '"') q = !q; else if (c === d && !q) n++; }
+    return n;
+  };
+  let best = ',', bestMatch = 0, bestWidth = 1;
+  for (const d of [',', '\t', ';', '|']) {
+    const width = sample.length ? fields(sample[0], d) : 1;
+    if (width < 2) continue;
+    const match = sample.filter((l) => fields(l, d) === width).length;
+    if (match > bestMatch || (match === bestMatch && width > bestWidth)) [best, bestMatch, bestWidth] = [d, match, width];
+  }
+  return best;
 }
 /** RFC 4180 parser: quoted fields, doubled quotes and newlines inside quotes. Throws on an unclosed quote. */
 export function parseCsv(text: string, delim = detectDelimiter(text)): string[][] {
   const rows: string[][] = [];
   let row: string[] = [], cell = '', q = false;
-  const s = text.replace(/\r\n?/g, '\n');
+  const s = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
   for (let i = 0; i < s.length; i++) {
     const c = s[i];
     if (q) {
@@ -88,7 +100,7 @@ export function parseCsv(text: string, delim = detectDelimiter(text)): string[][
   }
   if (q) throw new Error('A quoted field is never closed.');
   if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
-  return rows.filter((r) => r.length > 1 || r[0] !== '');
+  return rows;
 }
 export const toCsv = (rows: string[][], delim = ',') =>
   rows.map((r) => r.map((c) => (c.includes(delim) || /["\n\r]/.test(c) || c !== c.trim() ? `"${c.replace(/"/g, '""')}"` : c)).join(delim)).join('\n');
