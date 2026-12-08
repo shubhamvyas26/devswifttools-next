@@ -419,7 +419,7 @@ const secret = (mode?: string): Micro => generator({
   }).join('\n'),
 });
 const delimit = (to?: string, sample = 'name\tcity\tscore\nAda\tLondon\t91\nLin, J\tTaipei\t88'): Micro => ({
-  modes: to ? undefined : Object.keys(DELIMS), sample,
+  modes: to ? undefined : Object.keys(DELIMS), sample, slow: true,
   run: (s, o) => toCsv(parseCsv(s), DELIMS[to ?? o.mode]),
 });
 const statsTool: Micro = { run: stats, sample: '12, 15, 15, 18, 21, 22, 22, 22, 30, 41', placeholder: 'Numbers separated by commas, spaces or new lines', outLabel: 'Statistics' };
@@ -713,6 +713,7 @@ export const MICRO: Record<string, Micro> = {
     },
   },
   'csv-to-sql': {
+    slow: true,
     modes: ['INSERT', 'CREATE + INSERT'],
     args: [['Table', 'my_table'], ['Dialect', 'PostgreSQL', 'select:PostgreSQL|MySQL|SQLite|SQL Server'], ['Rows per INSERT', '500', 'number']],
     sample: "id,name,active,score\n1,Ada,true,91.5\n2,O'Brien,false,",
@@ -818,6 +819,7 @@ export const MICRO: Record<string, Micro> = {
     run: (_, o) => Array.from({ length: int(o.args[0], 10, 1, 1000) }, () => fakeName(o.args[1])).join('\n'),
   }),
   'mock-csv': generator({
+    slow: true,
     args: [['Rows', '20'], ['Columns', 'id, name, email, city, age, signup_date, amount, active'], ['Separator', 'Comma', 'select:Comma|Tab|Semicolon']], outLabel: 'CSV', download: ['mock-data.csv', 'text/csv'],
     run: (_, o) => {
       const cols = o.args[1].split(',').map((c) => c.trim()).filter(Boolean), sep = ({ Tab: '\t', Semicolon: ';' } as Record<string, string>)[o.args[2]] ?? ',';
@@ -982,6 +984,7 @@ export const MICRO: Record<string, Micro> = {
 
   // ---- data ----
   'csv-duplicates': {
+    slow: true,
     modes: ['Remove duplicates', 'Show duplicates'], sample: 'id,name\n1,Ada\n2,Grace\n1,Ada\n3,Linus\n2,Grace',
     run: (s, o) => {
       const [head, ...rows] = parseCsv(s);
@@ -995,6 +998,7 @@ export const MICRO: Record<string, Micro> = {
   'tsv-to-csv': delimit('Comma'),
   'csv-to-tsv': delimit('Tab', 'name,city,score\nAda,London,91\n"Lin, J",Taipei,88'),
   'csv-validator': {
+    slow: true,
     sample: 'id,name,name,email\n1,Ada,A,ada@x.io\n2,Grace\n3,Linus,L,l@x.io,extra',
     run: (s) => {
       if (!s.trim()) return '';
@@ -1012,6 +1016,7 @@ export const MICRO: Record<string, Micro> = {
     },
   },
   'csv-formatter': {
+    slow: true,
     modes: ['Comma', 'Tab', 'Semicolon', 'Pipe'], sample: ' id ; name ;note\n1;"Ada";  ok \n2;"Lin, J";"said ""hi"""',
     run: (s, o) => toCsv(parseCsv(s).map((r) => r.map((c) => c.trim())), DELIMS[o.mode]),
   },

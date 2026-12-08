@@ -79,6 +79,10 @@ assert.match(sql('my col,n\n1,2', ['t', 'PostgreSQL', '500']), /INSERT INTO t \(
 assert.match(sql('b\ntrue', ['t', 'SQL Server', '500'], 'CREATE + INSERT'), /b BIT[\s\S]*\(1\)/);
 assert.match(sql('b\ntrue', ['t', 'SQLite', '500'], 'CREATE + INSERT'), /b INTEGER[\s\S]*\(1\)/);
 
+// every CSV tool waits for a pause in typing instead of re-parsing on each key
+for (const [m, ts] of Object.entries(MODULES)) for (const [slug, t] of Object.entries(ts))
+  if (/csv|tsv/.test(slug) && 'run' in t) assert.ok((t as Micro).slow, `${m}:${slug} must be slow`);
+
 // minifiers keep strings intact
 assert.equal(minifySql("SELECT a ,  b -- c\nFROM t WHERE x = 'a  -- b'"), "SELECT a,b FROM t WHERE x='a  -- b'");
 assert.equal(minifyCss('.a , .b:hover { color : red ; content: "x  y" ; }'), '.a,.b:hover{color:red;content:"x  y"}');
