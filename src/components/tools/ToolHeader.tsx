@@ -7,7 +7,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { SITE_TOOLS, categoryHref } from "@/data/site-tools";
+import { SITE_TOOLS, categoryHref, docsHref } from "@/data/site-tools";
 
 interface ToolHeaderProps {
   title: string;
@@ -36,7 +36,7 @@ export function ToolHeader({ title, description, onSample, actions, tail = "Noth
       <div className="cta">
         {actions}
         {onSample && <button type="button" className="btn btn-quiet" onClick={onSample}>Load sample</button>}
-        <Link className="btn btn-quiet" href="/docs">Docs</Link>
+        <Link className="btn btn-quiet" href={tool ? docsHref(tool) : "/docs"}>Docs</Link>
       </div>
     </div>
   );
