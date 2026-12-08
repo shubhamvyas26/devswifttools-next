@@ -128,7 +128,7 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
       },
       {
         name: 'Smart Format',
-        description: 'Intelligently preserve certain formatting patterns',
+        description: 'Expand string values that contain JSON (common in logs and queue messages) into real nested objects',
         type: 'toggle',
         defaultValue: true,
       },
@@ -157,6 +157,12 @@ export const TOOLS_REGISTRY: ToolDefinition[] = [
         input: '{"name":"John","age":30,"city":"New York"}',
         output: '{\n  "name": "John",\n  "age": 30,\n  "city": "New York"\n}',
         description: 'Convert compact JSON to readable format',
+      },
+      {
+        title: 'Smart Format: nested JSON strings',
+        input: String.raw`{"id":7,"event":"signup","payload":"{\"user\":{\"name\":\"Ada\",\"langs\":[\"go\",\"ts\"]}}"}`,
+        output: '{\n  "id": 7,\n  "event": "signup",\n  "payload": {\n    "user": {\n      "name": "Ada",\n      "langs": [\n        "go",\n        "ts"\n      ]\n    }\n  }\n}',
+        description: 'With Smart on, JSON stored as an escaped string is decoded and formatted with the rest, at any depth. With it off, the string stays one escaped line.',
       },
       {
         title: 'Sort Keys',

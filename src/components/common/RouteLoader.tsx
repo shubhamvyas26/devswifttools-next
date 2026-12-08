@@ -18,26 +18,34 @@ export function startRouteLoader(href: string) {
 
 export function RouteLoader() {
   const path = usePathname();
-  const [p, setP] = useState(0); // 0 = idle, 0–1 = progress
+  const [on, setOn] = useState(false);
   const [done, setDone] = useState(false);
-  const trickle = useRef<ReturnType<typeof setInterval>>(undefined);
+  const bar = useRef<HTMLElement>(null);
+  const run = useRef<Animation>(undefined);
   const running = useRef(false);
+  const guard = useRef<ReturnType<typeof setTimeout>>(undefined);
 
+  // One continuous animation that keeps easing toward 92 % (it never visibly stops), then a short run to 100 %
+  // from wherever it is. The Web Animations API keeps both on the compositor, so no React render per frame.
   function finish() {
+    if (!running.current) return;
     running.current = false;
-    clearInterval(trickle.current);
-    setP(1); setDone(true);
-    setTimeout(() => setP((x) => (x === 1 ? 0 : x)), 600);
+    clearTimeout(guard.current);
+    const el = bar.current, a = run.current;
+    if (el && a) { a.commitStyles(); a.cancel(); el.animate([{ transform: "translateX(0)" }], { duration: 260, easing: "cubic-bezier(.2,.7,.2,1)", fill: "forwards" }); }
+    setDone(true);
+    setTimeout(() => { if (!running.current) setOn(false); }, 700);
   }
 
   useEffect(() => {
     const start = () => {
-      clearInterval(trickle.current);
+      const el = bar.current; if (!el) return;
+      clearTimeout(guard.current);
       running.current = true;
-      setDone(false); setP(0.08);
-      // creeps toward 90 % and slows as it goes; the real finish is the pathname change
-      trickle.current = setInterval(() => setP((x) => x + (0.9 - x) * 0.06), 160);
-      setTimeout(() => { if (running.current) finish(); }, 15000); // never stuck if a navigation is abandoned
+      el.getAnimations().forEach((a) => a.cancel());
+      run.current = el.animate([{ transform: "translateX(-100%)" }, { transform: "translateX(-40%)", offset: 0.12 }, { transform: "translateX(-8%)" }], { duration: 12000, easing: "cubic-bezier(.1,.6,.3,1)", fill: "forwards" });
+      setDone(false); setOn(true);
+      guard.current = setTimeout(finish, 15000); // never stuck if a navigation is abandoned
     };
     const click = (e: MouseEvent) => {
       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -49,14 +57,14 @@ export function RouteLoader() {
     // capture: Next's Link cancels the click itself, so a bubbling listener would see it as already handled
     document.addEventListener("click", click, true);
     window.addEventListener(START, start);
-    return () => { document.removeEventListener("click", click, true); window.removeEventListener(START, start); clearInterval(trickle.current); };
-  }, []);
+    return () => { document.removeEventListener("click", click, true); window.removeEventListener(START, start); clearTimeout(guard.current); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => { if (running.current) finish(); }, [path]);
+  useEffect(() => { finish(); }, [path]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div className={`rl${p ? " on" : ""}${done ? " done" : ""}`} aria-hidden="true">
-      <i style={{ transform: `translateX(${(p - 1) * 100}%)` }} />
+    <div className={`rl${on ? " on" : ""}${done ? " done" : ""}`} aria-hidden="true">
+      <i ref={bar} />
     </div>
   );
 }

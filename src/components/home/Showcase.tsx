@@ -2,7 +2,7 @@
 
 /**
  * Landing showcase: six tools, each playing a short input-to-result demo. The active row's progress line
- * drives the rotation (its animationend advances), so hover, focus or scrolling away pauses both together,
+ * drives the rotation (its animationend advances), so keyboard focus or scrolling away pauses both together,
  * and with reduced motion nothing advances: every demo shows its finished state.
  */
 
@@ -13,17 +13,24 @@ import { ArrowRight } from "@/components/common/SiteIcons";
 const at = (d: number, extra?: CSSProperties) => ({ "--d": `${d}s`, ...extra }) as CSSProperties;
 const Bar = ({ w, d, ink }: { w: string; d: number; ink?: boolean }) => <i className={`sc-bar${ink ? " ink" : ""}`} style={at(d, { width: w })} />;
 
-const JSON_OUT = ['{', '  "name": "Ada",', '  "langs": [', '    "go",', '    "ts"', '  ]', '}'];
+// Smart format: the escaped JSON inside "payload" comes out as a real object (lines 3–8, marked)
+const JSON_IN = String.raw`{"id":7,"payload":"{\"user\":\"Ada\",\"tags\":[\"go\"]}"}`;
+const JSON_OUT = ['{', '  "id": 7,', '  "payload": {', '    "user": "Ada",', '    "tags": [', '      "go"', '    ]', '  }', '}'];
 const CSV_ROWS = [["1", "Ada", "Pune"], ["2", "Lin", "Oslo"], ["3", "Sam", "Lima"]];
 
 const DEMOS: { name: string; href: string; line: string; demo: ReactNode }[] = [
   {
-    name: "JSON Formatter", href: "/tools/json-formatter", line: "One line of JSON in, readable and checked out.",
+    name: "JSON Formatter", href: "/tools/json-formatter", line: "Formats JSON, and with Smart on, expands JSON hidden inside strings.",
     demo: (
       <div className="sc-io">
-        <div className="sc-pane in"><em>Input</em><code className="sc-type" style={{ "--n": 34 } as CSSProperties}>{'{"name":"Ada","langs":["go","ts"]}'}</code></div>
-        <div className="sc-pane"><em>Output <span className="sc-chip sc-rise" style={at(2.2)}><s />Valid JSON</span></em>
-          <code>{JSON_OUT.map((l, i) => <span key={i} className="sc-rise" style={at(1.3 + i * 0.12)}>{l}</span>)}</code>
+        <div className="sc-pane in"><em>Input <span className="sc-opt sc-rise" style={at(0.9)}>Smart</span></em>
+          <code className="wrap sc-rise" style={at(0.2)}>{JSON_IN.slice(0, 18)}<span className="sc-mark del" style={at(0.9)}>{JSON_IN.slice(18, -1)}</span>{JSON_IN.slice(-1)}</code>
+          <p className="sc-foot sc-rise" style={at(0.9)}>&quot;payload&quot; is JSON stored as a string</p>
+        </div>
+        <div className="sc-pane"><em>Output <span className="sc-chip sc-rise" style={at(2.6)}><s />Valid JSON</span></em>
+          <code>{JSON_OUT.map((l, i) => (
+            <span key={i} className={`sc-rise${i >= 2 && i <= 7 ? " sc-mark add" : ""}`} style={at(1.4 + i * 0.12)}>{l}</span>
+          ))}</code>
         </div>
       </div>
     ),
@@ -112,7 +119,7 @@ export function Showcase() {
 
   useEffect(() => {
     const el = root.current; if (!el) return;
-    const io = new IntersectionObserver(([e]) => setAway(!e.isIntersecting), { threshold: 0.35 });
+    const io = new IntersectionObserver(([e]) => setAway(!e.isIntersecting), { threshold: 0.2 });
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -128,8 +135,7 @@ export function Showcase() {
       ref={root}
       className="sc"
       data-paused={held || away ? "" : undefined}
-      onPointerEnter={() => setHeld(true)} onPointerLeave={() => setHeld(false)}
-      onFocus={() => setHeld(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setHeld(false); }}
+      onFocus={(e) => { if (e.target.matches(":focus-visible")) setHeld(true); }} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setHeld(false); }}
     >
       <div className="sc-list" role="tablist" aria-label="Featured tools" aria-orientation="vertical">
         {DEMOS.map((t, j) => (

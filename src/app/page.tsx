@@ -100,7 +100,7 @@ export default function Home() {
           <div className="sec-head">
             <div>
               <h2 className="title" id="showcase-title">Watch a few of them work.</h2>
-              <p>Six of the most used, each playing what it does to real input. Hover to hold one still.</p>
+              <p>Six of the most used, each playing what it does to real input. Pick one to watch it again.</p>
             </div>
             <Link className="btn btn-quiet" href="/docs">How it works</Link>
           </div>
