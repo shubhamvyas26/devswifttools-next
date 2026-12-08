@@ -1,28 +1,32 @@
-import React from 'react';
-import { TOOL_CATEGORIES, getToolsByCategory } from '@/data/tools.registry';
+import Link from 'next/link';
+import { SECTIONS, TOOL_GROUPS, listed } from '@/data/site-tools';
 
-/** Static table of contents: every category expanded, so it renders on the server and reads without JS. */
-export const DocsSidebar: React.FC = () => {
-  const toolsByCategory = getToolsByCategory();
-
+/** Docs contents: the guide, then every category by section. The open category lists its tools. Server-rendered, works without JS. */
+export function DocsSidebar({ current }: { current?: string }) {
   return (
-    <nav className="side" aria-label="Documentation">
-      <ul><li><a href="#introduction">Introduction</a></li></ul>
-      {Object.entries(TOOL_CATEGORIES).map(([categoryId, category]) => {
-        const tools = toolsByCategory[categoryId as keyof typeof toolsByCategory];
-        if (!tools || tools.length === 0) return null;
-        return (
-          <div key={categoryId}>
-            <h4>{category.title}</h4>
-            <ul>
-              {tools.map(tool => (
-                <li key={tool.id}><a href={`#${tool.id}`}>{tool.shortName || tool.name}</a></li>
-              ))}
-            </ul>
-          </div>
-        );
-      })}
-      <ul style={{ marginTop: 22 }}><li><a href="#help">Getting help</a></li></ul>
+    <nav className="side docs-side" aria-label="Documentation">
+      <ul>
+        <li><Link href="/docs#how-it-works">How it works</Link></li>
+        <li><Link href="/docs#tool-page">A tool page</Link></li>
+        <li><Link href="/docs#finding">Finding a tool</Link></li>
+      </ul>
+      {SECTIONS.map((s) => (
+        <div key={s.id}>
+          <h4>{s.label}</h4>
+          <ul>
+            {TOOL_GROUPS.filter((g) => g.section === s.id).map((g) => (
+              <li key={g.id}>
+                <Link href={`/docs/${g.id}`} aria-current={current === g.id ? 'page' : undefined}>{g.label}</Link>
+                {current === g.id && (
+                  <ul className="docs-side-tools">
+                    {listed(g).map(([name, , href]) => <li key={href}><a href={`#${href.replace('/tools/', '')}`}>{name}</a></li>)}
+                  </ul>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </nav>
   );
-};
+}

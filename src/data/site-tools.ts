@@ -719,6 +719,8 @@ export const SITE_TOOLS: SiteTool[] = TOOL_GROUPS.flatMap(({ id, label, tools })
 export const listed = (g: ToolGroup) => g.tools;
 
 export const categoryHref = (id: string) => `/tools/category/${id}`;
+/** A tool's entry in the docs: its category's page, at the tool's own heading. */
+export const docsHref = (t: Pick<SiteTool, 'href' | 'groupId'>) => `/docs/${t.groupId}#${t.href.replace('/tools/', '')}`;
 
 export const matchTool = (t: SiteTool, q: string) =>
   q.toLowerCase().split(/\s+/).filter(Boolean).every(w => t.hay.includes(w.replace(/[→>-]/g, '')));

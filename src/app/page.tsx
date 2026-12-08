@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight, CoffeeCup } from '@/components/common/SiteIco
 import { PasteBox } from '@/components/home/PasteBox';
 import { CatalogueFilter } from '@/components/home/CatalogueFilter';
 import { HeroFlow } from '@/components/home/HeroFlow';
+import { Showcase } from '@/components/home/Showcase';
 import { TOOL_GROUPS, SECTIONS, ISSUES_URL, COFFEE_URL, SITE_TOOLS, listed, categoryHref } from '@/data/site-tools';
 
 import type { Metadata } from 'next';
@@ -91,6 +92,19 @@ export default function Home() {
             </div>
           </div>
           <PasteBox />
+        </div>
+      </section>
+
+      <section className="band" id="showcase" aria-labelledby="showcase-title">
+        <div className="wrap">
+          <div className="sec-head">
+            <div>
+              <h2 className="title" id="showcase-title">Watch a few of them work.</h2>
+              <p>Six of the most used, each playing what it does to real input. Hover to hold one still.</p>
+            </div>
+            <Link className="btn btn-quiet" href="/docs">How it works</Link>
+          </div>
+          <Showcase />
         </div>
       </section>
 

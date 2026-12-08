@@ -1,36 +1,10 @@
 import React from 'react';
-import Link from 'next/link';
 import { ToolDefinition } from '@/data/tools.registry';
 import { CodeExample } from './CodeExample';
 
-interface ToolDocSectionProps {
-  tool: ToolDefinition;
-}
-
-/** One tool's reference: what it does, then features, uses, options, examples and limits as hairline rows. */
-export const ToolDocSection: React.FC<ToolDocSectionProps> = ({ tool }) => (
-  <section id={tool.id} aria-labelledby={`${tool.id}-h`}>
-    <h3 id={`${tool.id}-h`} style={{ fontSize: 24, letterSpacing: '-.025em', marginTop: 56 }}>
-      {tool.name}
-      {tool.badge && <span className="pill" style={{ marginLeft: 10, verticalAlign: 3 }}>{tool.badge}</span>}
-    </h3>
-    <p>{tool.longDescription || tool.description}</p>
-    <p><Link href={tool.route}>Open {tool.shortName || tool.name}</Link></p>
-
-    {tool.features && tool.features.length > 0 && (
-      <>
-        <h4>Features</h4>
-        <ul>{tool.features.map((f, i) => <li key={i}>{f}</li>)}</ul>
-      </>
-    )}
-
-    {tool.useCases && tool.useCases.length > 0 && (
-      <>
-        <h4>When to use it</h4>
-        <ul>{tool.useCases.map((u, i) => <li key={i}>{u}</li>)}</ul>
-      </>
-    )}
-
+/** The extra reference some tools have in the long-form registry: options, worked examples, notes and limits. */
+export const ToolExtras: React.FC<{ tool: ToolDefinition }> = ({ tool }) => (
+  <>
     {tool.options && tool.options.length > 0 && (
       <>
         <h4>Options</h4>
@@ -76,5 +50,5 @@ export const ToolDocSection: React.FC<ToolDocSectionProps> = ({ tool }) => (
         <ul>{tool.limitations.map((l, i) => <li key={i}>{l}</li>)}</ul>
       </>
     )}
-  </section>
+  </>
 );
