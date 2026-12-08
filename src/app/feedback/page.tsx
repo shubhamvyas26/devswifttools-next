@@ -9,8 +9,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://devswifttools.com/feedback" },
 };
 
-// Fetched on the server and cached for 10 minutes: visitors' browsers never contact GitHub just by opening this page.
-export const revalidate = 600;
+// Rendered per request, but Cloudflare's edge caches the GitHub reply for 24 hours: visitors' browsers never contact
+// GitHub, and the Worker's read-only page cache can't hold a page that refreshes itself (ISR).
+export const dynamic = "force-dynamic";
 
 const REPO = "shubhamvyas26/devswifttools";
 type Issue = { number: number; title: string; html_url: string; state: "open" | "closed"; comments: number; created_at: string; labels: { name: string }[]; pull_request?: unknown };
@@ -18,9 +19,10 @@ type Issue = { number: number; title: string; html_url: string; state: "open" | 
 async function issues(): Promise<Issue[] | null> {
   try {
     const res = await fetch(`https://api.github.com/repos/${REPO}/issues?state=all&per_page=50&sort=created&direction=desc`, {
-      headers: { Accept: "application/vnd.github+json", ...(process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {}) },
-      next: { revalidate: 600 },
-    });
+      headers: { Accept: "application/vnd.github+json", "User-Agent": "devswifttools", ...(process.env.GITHUB_TOKEN ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {}) },
+      cache: "no-store",
+      cf: { cacheTtl: 86400, cacheEverything: true },
+    } as RequestInit);
     if (!res.ok) return null;
     const all = (await res.json()) as Issue[];
     return Array.isArray(all) ? all.filter((i) => !i.pull_request) : null;

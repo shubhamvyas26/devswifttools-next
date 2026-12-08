@@ -4,6 +4,11 @@
 	"name": "devswifttools-next",
 	"compatibility_date": "2026-12-03",
 	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	// Needs the devswifttools.com zone active on Cloudflare; apex -> www is a Redirect Rule.
+	"routes": [
+		{ "pattern": "www.devswifttools.com", "custom_domain": true },
+		{ "pattern": "devswifttools.com", "custom_domain": true }
+	],
 	"assets": {
 		"directory": ".open-next/assets",
 		"binding": "ASSETS"
@@ -15,9 +20,10 @@
 			"service": "devswifttools-next"
 		}
 	],
-	"images": {
-		"binding": "IMAGES"
-	},
+	// Each uploaded version gets its own URL, so a build can be checked before it takes traffic.
+	// Custom domains switch workers.dev off unless it is set; preview URLs live on workers.dev.
+	"workers_dev": true,
+	"preview_urls": true,
 	"observability": {
 		"enabled": true
 	},

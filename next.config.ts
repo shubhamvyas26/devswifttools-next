@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
 
   // Image optimization
   images: {
+    // Cloudflare bills image resizing per transformation; the remote images are small avatars and logos.
+    unoptimized: true,
     formats: ['image/avif', 'image/webp'],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
@@ -119,6 +121,8 @@ const nextConfig: NextConfig = {
 
   async redirects() {
     return [
+      // Sign-in cookies and OAuth callbacks live on www (NEXTAUTH_URL), so keep one host.
+      { source: '/:path*', has: [{ type: 'host', value: 'devswifttools.com' }], destination: 'https://www.devswifttools.com/:path*', permanent: true },
       { source: '/tools', destination: '/', permanent: true },
       { source: '/community', destination: '/learn', permanent: true },
       { source: '/community/:path*', destination: '/learn', permanent: true },

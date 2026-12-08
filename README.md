@@ -75,7 +75,7 @@ devswifttools/
 - **Styling:** Tailwind CSS
 - **Database:** Turso (LibSQL)
 - **Auth:** NextAuth.js (Google, GitHub)
-- **Deployment:** Vercel
+- **Deployment:** Cloudflare Workers (OpenNext)
 - **State:** React Hooks
 - **Forms:** Native React
 - **Icons:** Lucide React
