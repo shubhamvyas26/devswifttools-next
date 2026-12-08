@@ -50,3 +50,8 @@ Thumbs.db
 .env*.local
 # brainstorm mockups and plan workspaces
 .superpowers/
+
+# Cloudflare / OpenNext
+.open-next
+.wrangler
+.dev.vars*
