@@ -10,18 +10,40 @@ import { ROUTES } from "@/data/paste-routes";
 import { recordUse, mostUsed } from "@/lib/usage";
 import { deliverText } from "@/lib/tools/handoff";
 import { useTheme } from "next-themes";
-import { BrandMark, SearchIcon, SunIcon, MoonIcon, DocsIcon, CoffeeCup } from "./SiteIcons";
+import { RouteLoader, startRouteLoader } from "./RouteLoader";
+import { BrandMark, SearchIcon, SunIcon, MoonIcon, DocsIcon, CoffeeMug } from "./SiteIcons";
 
-/** Light/dark switch. Renders an empty slot until mounted, since the server cannot know the stored theme. */
-function ThemeSwitch() {
-  const { resolvedTheme, setTheme } = useTheme();
+const icon = (d: string) => <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d={d} fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+const SlidersIcon = () => icon("M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4");
+const ChatIcon = () => icon("M5 5.5h14a1 1 0 0 1 1 1V16a1 1 0 0 1-1 1h-8l-4.5 3.5V17H5a1 1 0 0 1-1-1V6.5a1 1 0 0 1 1-1Z");
+const GearIcon = () => icon("M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M5.6 18.4l1.6-1.6M16.8 7.2l1.6-1.6");
+const SystemIcon = () => icon("M4 5h16v11H4zM9 20h6M12 16v4");
+
+/** Docs, feedback, theme and settings behind one header button. The theme switch waits for mount: the server cannot know the stored theme. */
+function SiteMenu() {
+  const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
-  const dark = resolvedTheme !== "light";
+  const themes = [["light", "Light", <SunIcon key="l" size={15} />], ["dark", "Dark", <MoonIcon key="d" size={15} />], ["system", "System", <SystemIcon key="s" />]] as const;
+  const links = [
+    ["/docs", "Docs", "How the tools work", <DocsIcon key="d" size={16} />],
+    ["/feedback", "Feedback", "Suggest a tool or report a bug", <ChatIcon key="f" />],
+    ["/settings", "Settings", "Storage, privacy and text size", <GearIcon key="s" />],
+  ] as const;
   return (
-    <button type="button" className="theme-btn" onClick={() => setTheme(dark ? "light" : "dark")} aria-label={mounted ? `Switch to ${dark ? "light" : "dark"} theme` : "Switch theme"}>
-      {mounted && (dark ? <SunIcon size={16} /> : <MoonIcon size={16} />)}
-    </button>
+    <NavMenu label={<SlidersIcon />} ariaLabel="Docs, feedback, theme and settings" id="site-menu" className="sm" btnClass="theme-btn" hover={false}>
+      <div className="sm-theme">
+        <span id="sm-theme-l">Theme</span>
+        <div role="radiogroup" aria-labelledby="sm-theme-l" className="sm-seg">
+          {themes.map(([id, name, ic]) => (
+            <button key={id} type="button" role="radio" aria-checked={mounted && theme === id} onClick={() => setTheme(id)}>{ic}<span>{name}</span></button>
+          ))}
+        </div>
+      </div>
+      <ul className="sm-links">
+        {links.map(([href, name, sub, ic]) => <li key={href}><Link href={href}>{ic}<b>{name}</b><span>{sub}</span></Link></li>)}
+      </ul>
+    </NavMenu>
   );
 }
 
@@ -62,7 +84,7 @@ function search(q: string, articles: Article[], popular: Hit[]): Block[] {
 }
 
 /** A header dropdown: opens on hover after a beat, on click, closes on Escape, outside click and navigation. */
-function NavMenu({ label, id, className = "", children }: { label: string; id: string; className?: string; children: ReactNode }) {
+function NavMenu({ label, id, className = "", children, ariaLabel, btnClass = "tm-btn", hover: onHover = true }: { label: ReactNode; id: string; className?: string; children: ReactNode; ariaLabel?: string; btnClass?: string; hover?: boolean }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -78,9 +100,9 @@ function NavMenu({ label, id, className = "", children }: { label: string; id: s
   // hover opens after a beat and closes after a longer one, so crossing the gap to the panel does not close it
   const hover = (v: boolean) => { clearTimeout(timer.current); timer.current = setTimeout(() => setOpen(v), v ? 120 : 220); };
   return (
-    <div className={`tm ${className}`} ref={box} onPointerEnter={(e) => e.pointerType === "mouse" && hover(true)} onPointerLeave={(e) => e.pointerType === "mouse" && hover(false)}>
-      <button type="button" className="tm-btn" aria-expanded={open} aria-controls={id} onClick={() => { clearTimeout(timer.current); setOpen((v) => !v); }}>
-        {label}<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+    <div className={`tm ${className}`} ref={box} onPointerEnter={(e) => onHover && e.pointerType === "mouse" && hover(true)} onPointerLeave={(e) => onHover && e.pointerType === "mouse" && hover(false)}>
+      <button type="button" className={btnClass} aria-label={ariaLabel} title={ariaLabel} aria-expanded={open} aria-controls={id} onClick={() => { clearTimeout(timer.current); setOpen((v) => !v); }}>
+        {label}{onHover && <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>}
       </button>
       <div className="tm-panel" id={id} hidden={!open}>{children}</div>
     </div>
@@ -146,7 +168,7 @@ export function Navbar({ articles = [] }: { articles?: Article[] }) {
   const cur = Math.min(sel, Math.max(0, flat.length - 1));
 
   const openPal = () => { const d = pal.current; if (d && !d.open) { setQ(""); setSel(0); d.showModal(); } };
-  const go = (href: string) => { pal.current?.close(); if (/^https?:/.test(href)) window.open(href, "_blank", "noopener"); else router.push(href); };
+  const go = (href: string) => { pal.current?.close(); if (/^https?:/.test(href)) window.open(href, "_blank", "noopener"); else { startRouteLoader(href); router.push(href); } };
 
   useEffect(() => {
     // shortcut hints follow the platform
@@ -167,6 +189,7 @@ export function Navbar({ articles = [] }: { articles?: Article[] }) {
   let n = -1;
   return (
     <div className="dst dst-contents">
+      <RouteLoader />
       <header className="top">
         <div className="wrap">
           <Link className="brand" href="/" aria-label="DevSwiftTools home">
@@ -182,17 +205,15 @@ export function Navbar({ articles = [] }: { articles?: Article[] }) {
               <SearchIcon size={15} />
               <span>Search tools, articles…</span><kbd>{modK}</kbd>
             </button>
-            <Link className="fb" href="/feedback">Feedback</Link>
-            <a className="coffee" href={COFFEE_URL} target="_blank" rel="noopener noreferrer" aria-label="Buy me a coffee" title="Buy me a coffee"><CoffeeCup size={17} /></a>
-            <ThemeSwitch />
-            <Link className="theme-btn" href="/docs" aria-label="Docs" title="Docs"><DocsIcon size={16} /></Link>
+            <a className="coffee" href={COFFEE_URL} target="_blank" rel="noopener noreferrer" aria-label="Buy me a coffee" title="Buy me a coffee"><CoffeeMug size={20} /><span className="coffee-t">Buy me a coffee</span></a>
+            <SiteMenu />
             {session?.user && (
               <ProfileDropdown onSettingsClick={() => router.push("/settings")} onAboutClick={() => router.push("/about")} />
             )}
             <details className="menu">
               <summary>Menu</summary>
               <nav aria-label="Mobile">
-                <Link href="/#tools">All tools</Link><Link href="/learn">Learn</Link><Link href="/interview">Interview</Link><Link href="/tools/resume-builder">Resume builder</Link><Link href="/tools/diffchecker">Diffchecker</Link><Link href="/docs">Docs</Link><Link href="/feedback">Feedback</Link><a href={COFFEE_URL} target="_blank" rel="noopener noreferrer">Buy me a coffee</a>
+                <Link href="/#tools">All tools</Link><Link href="/learn">Learn</Link><Link href="/interview">Interview</Link><Link href="/tools/resume-builder">Resume builder</Link><Link href="/tools/diffchecker">Diffchecker</Link><a href={COFFEE_URL} target="_blank" rel="noopener noreferrer">Buy me a coffee</a>
               </nav>
             </details>
           </div>
