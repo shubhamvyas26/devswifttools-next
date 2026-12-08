@@ -1,0 +1,27 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"main": ".open-next/worker.js",
+	"name": "devswifttools-next",
+	"compatibility_date": "2026-12-03",
+	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	"assets": {
+		"directory": ".open-next/assets",
+		"binding": "ASSETS"
+	},
+	"services": [
+		{
+			// Self-reference binding; the service name must match the worker name.
+			"binding": "WORKER_SELF_REFERENCE",
+			"service": "devswifttools-next"
+		}
+	],
+	"images": {
+		"binding": "IMAGES"
+	},
+	"observability": {
+		"enabled": true
+	},
+	// With observability on, wrangler uploads source maps by default; ours are ~68 MiB,
+	// over Cloudflare's 60 MiB limit (error 10021). Logs still work without them.
+	"upload_source_maps": false
+}
