@@ -310,6 +310,9 @@ SheetJS CE reads formulas, cached values, comments, hyperlinks, defined names an
 ## 6. Phases
 
 **Phase 0a: Fix what's broken** (small, do first, ship on its own)
+
+> **Done 2026-12-08** on `feat/csv-phase0a`. Spec: `docs/superpowers/specs/2026-12-08-csv-phase0a-design.md`; plan: `docs/superpowers/plans/2026-12-08-csv-phase0a.md`.
+
 - Fix every correctness bug in 3.1: CSV→JSON parser and coercion, JSON→CSV flattening, CSV→SQL batching and dialects, delimiter detection, dropped blank rows.
 - Mark the CSV micro tools `slow` so they stop re-running on every keystroke.
 - Add the golden-file tests above to `micro.check.ts`.
