@@ -88,6 +88,21 @@ const nextConfig: NextConfig = {
       };
     }
 
+    // Browser-only tool libraries: they run only in the browser, but their dynamic
+    // imports still became server chunks (~15 MB), pushing the Cloudflare Worker past
+    // its startup CPU limit. Resolve them to an empty module on the server.
+    if (isServer) {
+      config.resolve.alias = {
+        ...config.resolve.alias,
+        'heic-to': false,
+        'gpt-tokenizer': false,
+        mermaid: false,
+        'tesseract.js': false,
+        '@imgly/background-removal': false,
+        openpgp: false,
+      };
+    }
+
     return config;
   },
 
