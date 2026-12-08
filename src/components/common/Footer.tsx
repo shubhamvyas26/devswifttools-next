@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from '@/components/common/Link';
 import { BrandMark, ArrowUpRight } from "./SiteIcons";
 import { SECTIONS, TOOL_GROUPS, SITE_TOOLS, ISSUES_URL, COFFEE_URL, listed } from "@/data/site-tools";
 

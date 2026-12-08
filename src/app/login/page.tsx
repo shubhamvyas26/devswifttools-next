@@ -4,7 +4,7 @@ import { signIn } from 'next-auth/react'
 import { useSearchParams } from 'next/navigation'
 import { Github } from 'lucide-react'
 import { Suspense } from 'react'
-import Link from 'next/link'
+import Link from '@/components/common/Link';
 
 function LoginContent() {
   const searchParams = useSearchParams()

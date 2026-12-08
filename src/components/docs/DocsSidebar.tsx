@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/common/Link';
 import { SECTIONS, TOOL_GROUPS, listed } from '@/data/site-tools';
 
 /** Docs contents: the guide, then every category by section. The open category lists its tools. Server-rendered, works without JS. */

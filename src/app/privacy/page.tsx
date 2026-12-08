@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import { SITE_CONFIG } from "@/lib/seo/metadata";
-import Link from "next/link";
+import Link from '@/components/common/Link';
 import { Footer } from "@/components/common/Footer";
 import { PageHead, PageFrame } from "@/components/common/PageHead";
 export const metadata: Metadata = {

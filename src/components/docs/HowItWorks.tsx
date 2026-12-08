@@ -3,7 +3,7 @@
  * and a labelled tool page. Drawn in the site's own strokes and tokens, so it follows the theme.
  */
 
-import Link from "next/link";
+import Link from '@/components/common/Link';
 
 const Stop = ({ n, title, children, art }: { n: number; title: string; children: React.ReactNode; art: React.ReactNode }) => (
   <li className="hw-stop">

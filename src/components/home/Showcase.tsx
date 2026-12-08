@@ -6,7 +6,7 @@
  * and with reduced motion nothing advances: every demo shows its finished state.
  */
 
-import Link from "next/link";
+import Link from '@/components/common/Link';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ArrowRight } from "@/components/common/SiteIcons";
 

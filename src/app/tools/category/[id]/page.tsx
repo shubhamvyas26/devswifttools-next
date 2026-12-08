@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/common/Link';
 import { TOOL_GROUPS, listed, categoryHref } from '@/data/site-tools';
 import { generateToolMetadata } from '@/lib/seo/metadata';
 

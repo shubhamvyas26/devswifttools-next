@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/common/Link';
 import { PageHead, PageFrame } from '@/components/common/PageHead';
 import { ISSUES_URL, SECTIONS, TOOL_GROUPS, SITE_TOOLS, listed } from '@/data/site-tools';
 import { DocsSidebar } from '@/components/docs/DocsSidebar';

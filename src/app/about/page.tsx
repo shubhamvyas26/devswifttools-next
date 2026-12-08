@@ -3,7 +3,7 @@ import { SITE_CONFIG } from "@/lib/seo/metadata";
 import { Footer } from "@/components/common/Footer";
 import { PageHead, PageFrame } from "@/components/common/PageHead";
 import { ISSUES_URL } from "@/data/site-tools";
-import Link from "next/link";
+import Link from '@/components/common/Link';
 export const metadata: Metadata = {
   title: "About Us - DevSwiftTools | Privacy-First Developer Utilities",
   description:
