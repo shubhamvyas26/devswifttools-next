@@ -108,6 +108,7 @@ function ExportMenu({ base, onExport, disabled }: { base: string; onExport: (f: 
       <div className="xm-pop" role="menu" aria-label="Download as">
         {item("csv", "CSV", `${base}.csv`)}
         <label className="xm-bom"><input type="checkbox" className="chk" checked={bom} onChange={(e) => setBom(e.target.checked)} />Mark as UTF-8 so Excel shows accents</label>
+        {item("xlsx", "Excel", "Every cell as text, so IDs keep leading zeros")}
         {item("tsv", "TSV", "Tab-separated, pastes into any sheet")}
         {item("json", "JSON", "An array of objects keyed by the header")}
         {err && <p className="tin-err" role="alert">{err}</p>}

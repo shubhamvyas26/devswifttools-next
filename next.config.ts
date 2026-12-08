@@ -102,6 +102,7 @@ const nextConfig: NextConfig = {
         'tesseract.js': false,
         '@imgly/background-removal': false,
         openpgp: false,
+        xlsx: false, // only the table worker reads workbooks
       };
     }
 

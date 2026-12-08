@@ -7,7 +7,7 @@ import type { FileMeta } from "@/lib/table/engine";
 import { bytes } from "../Workbench";
 import { fmtBytes } from "../ToolBits";
 
-export const TABLE_ACCEPT = ".csv,.tsv,.tab,.txt";
+export const TABLE_ACCEPT = ".csv,.tsv,.tab,.txt,.xlsx,.xlsm,.xls,.ods";
 const DELIM_NAME: Record<string, string> = { ",": "comma", "\t": "tab", ";": "semicolon", "|": "pipe" };
 const n = (x: number) => x.toLocaleString("en-US");
 
@@ -54,7 +54,7 @@ export function TableInput({ tab, setTab, text, setText, files, pick, setPick, o
                       {s ? <>{n(s.rows)} rows × {n(s.cols)}</> : "empty"}
                       <span>{fmtBytes(f.size)}</span>
                       <span>{f.encoding}</span>
-                      {s && s.cols > 1 && <span>{DELIM_NAME[s.delim] ?? s.delim}</span>}
+                      {s && s.cols > 1 && f.encoding !== "Excel" && <span>{DELIM_NAME[s.delim] ?? s.delim}</span>}
                     </span>
                   </button>
                   {f.sheets.length > 1 && (
@@ -71,7 +71,7 @@ export function TableInput({ tab, setTab, text, setText, files, pick, setPick, o
           </ul>
         ) : (
           <label className="drop-empty">
-            <b>Drop CSV or TSV files here, or click to choose</b>
+            <b>Drop CSV, TSV or Excel files here, or click to choose</b>
             <span>Any size. Opened in this tab, never uploaded.</span>
             <input type="file" accept={TABLE_ACCEPT} multiple onChange={(e) => { if (e.target.files?.length) onAdd(Array.from(e.target.files)); e.target.value = ""; }} />
           </label>

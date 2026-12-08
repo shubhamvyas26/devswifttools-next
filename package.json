@@ -68,6 +68,7 @@
     "tesseract.js": "^7.0.0",
     "turndown": "^7.2.5",
     "web-vitals": "^3.5.0",
+    "xlsx": "file:vendor/xlsx-0.20.3.tgz",
     "xml-formatter": "^3.6.7",
     "yaml": "^2.8.2",
     "zustand": "^4.4.0"

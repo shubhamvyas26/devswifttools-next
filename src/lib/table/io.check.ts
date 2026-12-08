@@ -13,7 +13,22 @@ assert.deepEqual(decode(buf([0xfe, 0xff, 0x00, 0x61])), { text: 'a', encoding: '
 
 // text files are one sheet named after the file
 assert.deepEqual(await readSheets('orders.csv', buf([0x69, 0x64, 0x0a, 0x31])), { sheets: [{ name: 'orders', text: 'id\n1' }], encoding: 'UTF-8' });
-await assert.rejects(readSheets('book.xlsx', buf([0x50, 0x4b])), /Excel/);
+await assert.rejects(readSheets('book.xlsx', buf([0x69, 0x64, 0x0a, 0x31])), /book\.xlsx: this doesn't look like a valid Excel file/);
+
+// Excel: export keeps IDs as text, and a workbook reads back sheet by sheet
+{
+  const XLSX = await import('xlsx');
+  const blob = await exportTable([['id', 'note'], ['00123', 'a,b']], 'xlsx');
+  const back = XLSX.read(await blob.arrayBuffer(), { type: 'array' });
+  const ws = back.Sheets[back.SheetNames[0]];
+  assert.equal(ws.A2.v, '00123'); assert.equal(ws.A2.t, 's');
+  assert.ok(ws['!autofilter']);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['id', 'n'], ['007', 1]]), 'Orders');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['k'], ['x']]), 'Keys');
+  const bytes = XLSX.write(wb, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer;
+  assert.deepEqual(await readSheets('book.xlsx', bytes), { sheets: [{ name: 'Orders', text: 'id,n\n007,1' }, { name: 'Keys', text: 'k\nx' }], encoding: 'Excel' });
+}
 
 // exports
 const text = async (b: Blob) => new TextDecoder('utf-8', { ignoreBOM: true }).decode(await b.arrayBuffer());
