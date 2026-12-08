@@ -52,7 +52,7 @@ export default function Shelves({ subjects, directories }: { subjects: Subject[]
       <div className="learn-find">
         <input
           type="search"
-          className="learn-search"
+          className="learn-search" name="learn-q"
           placeholder="Search lessons, books and courses"
           aria-label="Search lessons, books and courses"
           value={f.q}
