@@ -37,6 +37,8 @@ export interface Micro {
   slow?: boolean;
   /** the input is a table: the page takes dropped CSV/TSV files and runs the tool in the table worker */
   table?: boolean;
+  /** a table tool whose input is usually a file (Excel): open on the Files tab */
+  filesFirst?: boolean;
   /** the output is CSV for these options: show it as a grid with export */
   outTable?: (o: Opts) => boolean;
   /** show options as a form pane even with few of them */

@@ -204,7 +204,7 @@ assert.equal(run('path-case', 'User Profile'), 'user/profile');
 await Promise.all(pending);
 
 // Catalogue and code agree: every catalogue entry has a page, every registry tool has a catalogue entry, no duplicates.
-const { SITE_TOOLS } = await import('../../data/site-tools.ts');
+const { SITE_TOOLS, TOOL_GROUPS } = await import('../../data/site-tools.ts');
 const { LOADERS } = await import('./loaders.ts');
 const { existsSync } = await import('node:fs');
 assert.deepEqual(Object.keys(LOADERS).sort(), Object.keys(MODULES).sort(), 'loaders.ts and registry.ts list different modules');
@@ -885,19 +885,27 @@ console.log('everyday.ts: exact checks passed');
   assert.equal(fileKind({ name: 'l.svg', type: 'image/svg+xml' }), 'svg'); assert.equal(fileKind({ name: 'c.mov', type: '' }), 'video');
   assert.equal(fileKind({ name: 'b.bin', type: 'application/octet-stream' }), 'file');
   // spreadsheets (and CSVs too big to paste) bring up the table tools, which take the dropped file as-is
-  for (const name of ['r.xlsx', 'r.XLS', 'r.xlsm', 'r.ods', 'big.csv', 'big.tsv']) assert.equal(fileKind({ name, type: '' }), 'csv', name);
-  assert.equal(fileKind({ name: 'x', type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), 'csv');
+  for (const name of ['big.csv', 'big.tsv']) assert.equal(fileKind({ name, type: '' }), 'csv', name);
+  for (const name of ['r.xlsx', 'r.XLS', 'r.xlsm', 'r.ods']) assert.equal(fileKind({ name, type: '' }), 'excel', name);
+  assert.equal(fileKind({ name: 'x', type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), 'excel');
   { const { MODULES } = await import('./registry.ts');
     const table = new Set(Object.values(MODULES).flatMap((m) => Object.entries(m as Record<string, { table?: boolean }>)).filter(([, t]) => t.table).map(([s]) => s));
-    for (const s of ROUTES.csv) assert.ok(table.has(s), `${s} is offered for a dropped spreadsheet but can't open files`); }
+    for (const s of [...ROUTES.csv, ...ROUTES.excel]) assert.ok(table.has(s), `${s} is offered for a dropped spreadsheet but can't open files`);
+    // Excel has its own catalogue group, listed apart from the CSV tools; its tools open on the Files tab
+    const excel = TOOL_GROUPS.find((g) => g.id === 'excel');
+    assert.ok(excel && excel.tools.length >= 5, 'an Excel group with its tools');
+    const { MODULES: M } = await import('./registry.ts');
+    for (const [, , href] of excel!.tools) { const s = href.slice(7); const t = Object.values(M).find((m) => m[s])?.[s] as { table?: boolean; filesFirst?: boolean } | undefined;
+      assert.ok(t?.table, `${s} is a table tool`); if (s.startsWith('excel-')) assert.ok(t?.filesFirst, `${s} opens on the Files tab`); }
+    assert.equal(ROUTES.excel[0], 'excel-viewer', 'a dropped workbook offers the Excel tools first'); }
   // a dropped file lists every catalogued tool that accepts it, hand-picked ones first
   { const { FILE_ACCEPT } = await import('./registry.ts');
     const { opensWith } = await import('../../data/paste-routes.ts');
     const { TOOL_GUIDES } = await import('../../data/tool-guides.ts');
     const tableSlugs = FILE_ACCEPT.filter(([, a]) => a.includes('.xlsx')).map(([s]) => s);
     assert.ok(tableSlugs.length >= 16, 'every table tool opens Excel files');
-    const xlsx = opensWith([{ name: 'r.xlsx', type: '' }], 'csv', FILE_ACCEPT);
-    assert.equal(xlsx[0], ROUTES.csv[0], 'hand-picked tools come first');
+    const xlsx = opensWith([{ name: 'r.xlsx', type: '' }], 'excel', FILE_ACCEPT);
+    assert.equal(xlsx[0], ROUTES.excel[0], 'hand-picked tools come first');
     for (const s of tableSlugs) if (hrefs.includes(`/tools/${s}`)) assert.ok(xlsx.includes(s), `${s} missing for a dropped .xlsx`);
     assert.equal(new Set(xlsx).size, xlsx.length, 'no tool listed twice');
     assert.ok(xlsx.every((s) => hrefs.includes(`/tools/${s}`)), 'only catalogued tools');

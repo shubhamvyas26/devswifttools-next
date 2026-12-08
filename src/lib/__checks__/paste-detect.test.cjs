@@ -22,6 +22,19 @@ assert.deepStrictEqual(JSON.parse(D.json5ToJSON(cases.json5)), { a: 1, b: 'x' })
 assert.deepStrictEqual(D.parseCSV(cases.csv), [{ id: 1, name: 'Ada', role: 'admin' }, { id: 2, name: 'Linus', role: 'dev' }]);
 assert.strictEqual(D.toCSV([{ a: 1, b: 'x,y' }]), 'a,b\n1,"x,y"');
 assert.ok(D.formatSQL("select a, b from t left join u on t.id = u.id where x = 'from here'").includes("LEFT JOIN u\n  ON t.id = u.id\nWHERE x = 'from here'"));
+// a pasted date or epoch time is a date, not plain text to hash
+for (const d of ['2024-05-01', '2024-05-01T10:30:00Z', '2024-05-01 10:30:00+05:30', 'Mon, 01 Jan 2024 10:00:00 GMT', 'May 1, 2024', '1 May 2024 14:05', '12/31/2024', '2024/12/31', '1714559400', '1714559400000', 'Tue May 14 2024 09:12:44 GMT+0530 (India Standard Time)'])
+  assert.strictEqual(D.detect(d), 'date', `detect(${JSON.stringify(d)})`);
+for (const t of ['2024', 'release 2024-05-01 went out', 'May the force be with you', '1.2.3', '123456', 'id,date\n1,2024-05-01'])
+  assert.notStrictEqual(D.detect(t), 'date', `not a date: ${JSON.stringify(t)}`);
+D.transform('date', '2024-05-01T10:30:00Z').then(r => {
+  const v = Object.fromEntries(r.views.map(x => [x.id, x.text]));
+  assert.strictEqual(v.iso, '2024-05-01T10:30:00.000Z');
+  assert.strictEqual(v.unix, '1714559400');
+  assert.strictEqual(v.ms, '1714559400000');
+  assert.ok(v.utc.startsWith('Wed, 01 May 2024 10:30:00'));
+  return D.transform('date', '1714559400');
+}).then(r => assert.strictEqual(r.views.find(x => x.id === 'iso').text, '2024-05-01T10:30:00.000Z'));
 D.transform('text', 'abc').then(r => {
   assert.strictEqual(r.views[0].text, 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
   console.log('detect.js self-check: all passed');

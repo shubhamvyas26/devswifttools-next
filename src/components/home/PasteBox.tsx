@@ -124,7 +124,7 @@ export function PasteBox({ fileIndex }: { fileIndex: [string, string][] }) {
     function showFiles(list: File[], t0: number) {
       files = list; const k = fileKind(list[0]);
       paste.dataset.state = 'ready'; views.hidden = true; clearBtn.hidden = false; src.value = '';
-      const label = /\.(xlsx|xlsm|xls|ods)$/i.test(list[0].name) ? 'Spreadsheet' : KIND_LABEL[k] === 'any file' ? 'File' : KIND_LABEL[k].toUpperCase().replace(/S$/, '');
+      const label = k === 'excel' ? 'Excel workbook' : KIND_LABEL[k] === 'any file' ? 'File' : KIND_LABEL[k].toUpperCase().replace(/S$/, '');
       fmtSel.options[0].textContent = `${label} · detected`; fmtSel.value = 'auto';
       const total = list.reduce((n, f) => n + f.size, 0);
       const media = list.length === 1 ? preview(list[0], k) : (dropPreview(), '');
@@ -263,7 +263,7 @@ export function PasteBox({ fileIndex }: { fileIndex: [string, string][] }) {
             <option value="json">JSON</option><option value="json5">JSON5</option><option value="yaml">YAML</option>
             <option value="xml">XML</option><option value="html">HTML</option><option value="sql">SQL</option>
             <option value="csv">CSV</option><option value="md">Markdown</option><option value="b64">Base64</option>
-            <option value="b64img">Base64 image</option><option value="text">Plain text</option>
+            <option value="b64img">Base64 image</option><option value="date">Date</option><option value="text">Plain text</option>
           </select>
         </label>
         <span className="fmt-note" id="fmt-note">Paste anywhere on this page, or drop a file</span>
