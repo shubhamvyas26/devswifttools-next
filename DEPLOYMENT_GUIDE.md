@@ -56,6 +56,8 @@ OAuth callback URLs (Google Cloud console, GitHub OAuth app):
 
 ## Platform rules to keep in mind
 
+Worker request usage (what is billed, what still reaches the Worker, and the plan to serve pages as static files): see [docs/cloudflare-worker-requests.md](docs/cloudflare-worker-requests.md).
+
 - **No file system at request time.** Anything read with `fs` must happen at build time, in a page that is prerendered.
 - **Worker startup limit.** Browser-only libraries are aliased away on the server in `next.config.ts`. Add new heavy client-only libraries there too.
 - **Rate limiting:** `src/lib/api-security.ts` keeps counts in memory, which on Workers is per isolate. No route uses it today; if a new API route needs real limits, add a Cloudflare `ratelimits` binding.
