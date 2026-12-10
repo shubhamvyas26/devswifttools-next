@@ -1,165 +1,123 @@
 "use client";
 
-/**
- * Mock Data Generator
- * Generate realistic mock data for testing using 100+ predefined templates
- * Powered by schema generation engine
- */
+/** Mock Data Generator: pick a sample schema from the public repo and generate up to 100,000 records. */
 
-import { useState, useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { PencilLine } from "lucide-react";
 import { ToolHeader } from "@/components/tools/ToolHeader";
-import { ToolOutput } from "@/components/tools/ToolOutput";
 import { Workbench } from "@/components/tools/Workbench";
-import { ToolActions, ToolAction } from "@/components/tools/ToolActions";
-import { Database, RefreshCw } from "lucide-react";
-import {
-  mockDataTemplates,
-  categories,
-  getTemplatesByCategory,
-  searchTemplates,
-} from "@/data/mockDataTemplates";
-import { generateFromSchema } from "@/lib/generators/schemaGenerator";
+import CodeEditor from "@/components/common/CodeEditor";
+import { useMockRun } from "@/components/tools/MockParts";
+import { DRAFT_KEY, loadSchemas, SCHEMAS_REPO, type SampleSchema } from "@/lib/mock/schemas";
+
+const fieldCount = (v: unknown): number =>
+  v && typeof v === "object" ? Object.values(v).reduce<number>((n, x) => n + (x && typeof x === "object" && !Array.isArray(x) ? fieldCount(x) : 1), 0) : 0;
 
 export default function MockDataGeneratorPage() {
-  const [output, setOutput] = useState("");
-  const [count, setCount] = useState(5);
-  const [selectedTemplate, setSelectedTemplate] = useState<string>(
-    mockDataTemplates[0].id
-  );
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<string>("All");
+  const router = useRouter();
+  const [schemas, setSchemas] = useState<SampleSchema[] | null>(null);
+  const [loadError, setLoadError] = useState("");
+  const [selectedId, setSelectedId] = useState("");
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("All");
+  const [view, setView] = useState<"schema" | "data">("schema");
+  const scrolled = useRef(false);
 
-  // Filter templates based on search and category
-  const filteredTemplates = useMemo(() => {
-    let templates = mockDataTemplates;
-
-    // Filter by category
-    if (selectedCategory !== "All") {
-      templates = getTemplatesByCategory(selectedCategory);
-    }
-
-    // Filter by search query
-    if (searchQuery.trim()) {
-      templates = searchTemplates(searchQuery);
-    }
-
-    return templates;
-  }, [searchQuery, selectedCategory]);
-
-  const currentTemplate =
-    mockDataTemplates.find((t) => t.id === selectedTemplate) ||
-    mockDataTemplates[0];
-
-  const handleGenerate = () => {
-    try {
-      const template = mockDataTemplates.find((t) => t.id === selectedTemplate);
-      if (!template) {
-        setOutput("Error: Template not found");
-        return;
-      }
-
-      // Generate multiple instances using schema generator
-      const data: any[] = [];
-      for (let i = 0; i < count; i++) {
-        const generated = generateFromSchema(template.schema);
-        data.push(generated);
-      }
-
-      setOutput(JSON.stringify(data, null, 2));
-    } catch (error) {
-      setOutput(
-        `Error: ${error instanceof Error ? error.message : "Generation failed"}`
-      );
-    }
+  const load = () => {
+    setLoadError("");
+    loadSchemas()
+      .then((s) => { setSchemas(s); setSelectedId((id) => id || s.find((x) => x.id === "user-basic")?.id || s[0]?.id || ""); })
+      .catch((e) => setLoadError(`Couldn't load the sample schemas (${e.message}). Check your connection and try again.`));
   };
+  useEffect(load, []);
 
-  const reset = () => {
-    setOutput("");
-    setCount(5);
-    setSelectedTemplate(mockDataTemplates[0].id);
-    setSearchQuery("");
-    setSelectedCategory("All");
+  const all = useMemo(() => schemas ?? [], [schemas]);
+  const categories = useMemo(() => [...new Set(all.map((t) => t.category))], [all]);
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return all.filter((t) => (category === "All" || t.category === category) && (!q || `${t.name} ${t.description} ${t.category}`.toLowerCase().includes(q)));
+  }, [all, query, category]);
+  const current = all.find((t) => t.id === selectedId);
+  const schemaText = useMemo(() => (current ? JSON.stringify(current.schema, null, 2) : ""), [current]);
+
+  const run = useMockRun({ defaultCount: 10, fileName: current?.id ?? "mock-data", getSchema: () => current?.schema, ready: !!current });
+  // Show the data as soon as a run starts; picking another schema goes back to its fields.
+  useEffect(() => { if (run.busy || run.hasResult) setView("data"); }, [run.busy, run.hasResult]);
+  const pick = (id: string) => { setSelectedId(id); setView("schema"); run.reset(); };
+
+  const editInSchemaGenerator = () => {
+    sessionStorage.setItem(DRAFT_KEY, schemaText);
+    router.push("/tools/schema-generator");
   };
-
-  const actions: ToolAction[] = [
-    {
-      label: "Generate",
-      onClick: handleGenerate,
-      icon: Database,
-      variant: "primary",
-    },
-    {
-      label: "Regenerate",
-      onClick: handleGenerate,
-      icon: RefreshCw,
-      variant: "secondary",
-      disabled: !output,
-    },
-    {
-      label: "Reset",
-      onClick: reset,
-      icon: RefreshCw,
-      variant: "secondary",
-    },
-  ];
 
   return (
     <>
       <ToolHeader
         title="Mock Data Generator"
-        description="Generate realistic mock data for testing from predefined templates"
+        description="Generate up to 100,000 realistic records from ready-made schemas"
       />
 
       <Workbench
-        bar={<ToolActions actions={actions} />}
-        status={output ? `${count} record${count > 1 ? "s" : ""} · ${currentTemplate.name}` : `${mockDataTemplates.length} templates · ${categories.length} categories`}
+        layout="free"
+        bar={run.bar}
+        status={run.status ?? (current ? `${current.name} · ${fieldCount(current.schema)} fields` : loadError ? "Schemas unavailable" : "Loading schemas…")}
       >
-        <div className="pane">
-          <div className="pane-head"><b>Template</b><span className="meta">{filteredTemplates.length} shown</span></div>
-          <div className="pane-body"><div className="wb-body" style={{ display: "grid", gap: 20 }}>
-            <div>
-              <h3 style={{ fontSize: 17, fontWeight: 700, letterSpacing: "-.015em" }}>{currentTemplate.name}</h3>
-              <p style={{ marginTop: 4, fontSize: 14, color: "var(--mute)" }}>{currentTemplate.description}</p>
-            </div>
-            <label className="field">
-              <span>Search templates</span>
-              <input className="ctl" type="search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="user, order, invoice…" />
-            </label>
-            <div className="field">
-              <span>Category</span>
-              <div className="wb-group">
-                {["All", ...categories].map((category) => (
-                  <button
-                    key={category}
-                    type="button"
-                    className="chip"
-                    aria-pressed={selectedCategory === category}
-                    onClick={() => { setSelectedCategory(category); setSearchQuery(""); }}
-                  >
-                    {category} <small style={{ fontFamily: "var(--mono)", fontWeight: 500, color: "var(--dim)" }}>{category === "All" ? mockDataTemplates.length : getTemplatesByCategory(category).length}</small>
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="fields">
-              <label className="field">
-                <span>Data type</span>
-                <select className="ctl" value={selectedTemplate} onChange={(e) => { setSelectedTemplate(e.target.value); setSearchQuery(""); }} disabled={!filteredTemplates.length}>
-                  {filteredTemplates.map((template) => (
-                    <option key={template.id} value={template.id}>{template.name}</option>
+        <div className="wb-split mock-split">
+          <aside aria-label="Schemas">
+            <div className="pane-head"><b>Schemas</b><span className="meta">{schemas ? `${filtered.length} / ${all.length}` : ""}</span></div>
+            {loadError ? (
+              <div className="problem" role="alert"><b>No schemas yet.</b><p>{loadError}</p><button type="button" className="wb-btn" onClick={load}>Try again</button></div>
+            ) : !schemas ? (
+              <div className="pane-empty">Loading schemas…</div>
+            ) : (
+              <>
+                <div className="mock-filter">
+                  <input className="ctl" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search schemas…" aria-label="Search schemas" />
+                  <select className="ctl" value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Schema category">
+                    <option value="All">All categories</option>
+                    {categories.map((c) => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                </div>
+                <ul className="tokens mock-list" aria-label="Schemas">
+                  {filtered.length === 0 ? (
+                    <li className="pane-empty">No schema matches. <a href={SCHEMAS_REPO} target="_blank" rel="noreferrer">Add one on GitHub</a>.</li>
+                  ) : filtered.map((t, i) => (
+                    <li key={t.id}>
+                      {category === "All" && t.category !== filtered[i - 1]?.category && <h4>{t.category}</h4>}
+                      <button type="button" aria-current={t.id === selectedId ? "true" : undefined} onClick={() => pick(t.id)} title={t.description}
+                        ref={t.id === selectedId ? (el) => { if (el && !scrolled.current) { scrolled.current = true; const ul = el.closest("ul"); if (ul) ul.scrollTop += el.getBoundingClientRect().top - ul.getBoundingClientRect().top - ul.clientHeight / 2; } } : undefined}>
+                        <span>{t.name}</span>
+                        <small>{fieldCount(t.schema)} fields</small>
+                      </button>
+                    </li>
                   ))}
-                </select>
-                {!filteredTemplates.length && <small className="help">No template matches that search.</small>}
-              </label>
-              <label className="field">
-                <span>Records <small>1–150</small></span>
-                <input className="ctl" type="number" min="1" max="150" value={count}
-                  onChange={(e) => setCount(Math.max(1, Math.min(150, parseInt(e.target.value) || 1)))} />
-              </label>
+                </ul>
+                <p className="mock-contrib">Missing one? <a href={SCHEMAS_REPO} target="_blank" rel="noreferrer">Add a schema on GitHub</a></p>
+              </>
+            )}
+          </aside>
+          <div className="pane">
+            <div className="pane-head">
+              <span role="tablist" aria-label="View" className="mock-tabs">
+                <button type="button" role="tab" className="chip" aria-selected={view === "schema"} onClick={() => setView("schema")}>Schema</button>
+                <button type="button" role="tab" className="chip" aria-selected={view === "data"} onClick={() => setView("data")}>Data</button>
+              </span>
+              <span className="meta">
+                {view === "schema" && current
+                  ? <button type="button" className="wb-btn" onClick={editInSchemaGenerator}><PencilLine aria-hidden="true" />Edit in Schema Generator</button>
+                  : run.head}
+              </span>
             </div>
-          </div></div>
+            <div className="pane-body">
+              {view === "schema"
+                ? current
+                  ? <><p className="mock-desc">{current.description}</p><CodeEditor value={schemaText} onChange={() => {}} language="json" readOnly /></>
+                  : <div className="pane-empty">Pick a schema on the left.</div>
+                : run.body ?? <div className="pane-empty">Press Generate or ⌘↵ to build records from {current ? current.name : "the schema"}.</div>}
+            </div>
+          </div>
         </div>
-        <ToolOutput value={output} label="JSON" placeholder="Pick a template, then Generate." />
       </Workbench>
     </>
   );

@@ -24,6 +24,8 @@ interface CodeEditorProps {
   userLinter?: boolean;
   hide?: boolean;
   placeholder?: string;
+  /** Gives the parent the CodeMirror view, e.g. to insert text at the cursor. */
+  onView?: (view: EditorView | null) => void;
 }
 
 const languageMap = {
@@ -70,6 +72,7 @@ export default function CodeEditor({
   userLinter = false,
   hide,
   placeholder = "",
+  onView,
 }: CodeEditorProps) {
   const editorRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
@@ -119,7 +122,9 @@ export default function CodeEditor({
     });
 
     viewRef.current = view;
+    onView?.(view);
     return () => {
+      onView?.(null);
       view.destroy();
     };
   }, []);

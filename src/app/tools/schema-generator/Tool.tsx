@@ -1,151 +1,61 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { EditorView } from "@codemirror/view";
 import { ToolHeader } from "@/components/tools/ToolHeader";
 import { Workbench } from "@/components/tools/Workbench";
-import { ToolActions, ToolAction } from "@/components/tools/ToolActions";
 import { PlaceholderSidebar } from "@/components/tools/PlaceholderSidebar";
-import { Wand2, RotateCcw, Copy, Check, Download } from "lucide-react";
-import {
-  generateFromSchema,
-  isValidJSON,
-} from "@/lib/generators/schemaGenerator";
 import CodeEditor from "@/components/common/CodeEditor";
 import { EditorPanel } from "@/components/formatters/EditorLayout";
+import { useMockRun } from "@/components/tools/MockParts";
+import { scanSchema } from "@/lib/mock/check";
+import { DRAFT_KEY } from "@/lib/mock/schemas";
 
 const defaultSchema = `{
-  "users": [
-    {
-      "id": "{{uuid}}",
-      "firstName": "{{first_name}}",
-      "lastName": "{{last_name}}",
-      "email": "{{email}}",
-      "phone": "{{phone_number}}",
-      "avatar": "{{avatar_url}}",
-      "address": {
-        "street": "{{street_address}}",
-        "city": "{{city}}",
-        "state": "{{state}}",
-        "zipCode": "{{zip_code}}",
-        "country": "{{country}}"
-      },
-      "company": {
-        "name": "{{company_name}}",
-        "jobTitle": "{{job_title}}",
-        "department": "{{department}}"
-      },
-      "account": {
-        "username": "{{username}}",
-        "createdAt": "{{iso_timestamp}}",
-        "lastLogin": "{{iso_timestamp}}",
-        "isActive": true
-      }
-    }
-  ]
+  "id": "{{uuid}}",
+  "firstName": "{{first_name}}",
+  "lastName": "{{last_name}}",
+  "email": "{{email}}",
+  "phone": "{{phone}}",
+  "age": "{{age}}",
+  "address": {
+    "street": "{{street_address}}",
+    "city": "{{city}}",
+    "zipCode": "{{zipcode}}",
+    "country": "{{country}}"
+  },
+  "company": {
+    "name": "{{company_name}}",
+    "jobTitle": "{{job_title}}"
+  },
+  "createdAt": "{{timestamp}}",
+  "isActive": true
 }`;
 
 export default function SchemaGeneratorPage() {
   const [schemaInput, setSchemaInput] = useState(defaultSchema);
-  const [generatedOutput, setGeneratedOutput] = useState("");
-  const [error, setError] = useState("");
-  const [copied, setCopied] = useState(false);
-  const [count, setCount] = useState(1);
+  const view = useRef<EditorView | null>(null);
+  const scan = useMemo(() => scanSchema(schemaInput), [schemaInput]);
+  const run = useMockRun({ defaultCount: 10, fileName: "mock-data", getSchema: () => JSON.parse(schemaInput), ready: scan.ok });
 
-  const handleCount = (value) => {
-    if (value > 50) {
-      setCount(50);
-      return;
-    }
+  useEffect(() => {
+    const draft = sessionStorage.getItem(DRAFT_KEY);
+    if (draft) { sessionStorage.removeItem(DRAFT_KEY); setSchemaInput(draft); }
+  }, []);
 
-    setCount(value);
+  // Clicking a placeholder puts it at the cursor: bare inside a string, quoted outside one.
+  const insert = (token: string) => {
+    const v = view.current;
+    if (!v) return;
+    const { from, to } = v.state.selection.main;
+    const line = v.state.doc.lineAt(from);
+    const quotes = (line.text.slice(0, from - line.from).match(/(?<!\\)"/g) ?? []).length;
+    const text = quotes % 2 ? token : `"${token}"`;
+    v.dispatch({ changes: { from, to, insert: text }, selection: { anchor: from + text.length } });
+    v.focus();
   };
 
-  const handleGenerate = () => {
-    setError("");
-    setGeneratedOutput("");
-
-    // Validate JSON
-    if (!isValidJSON(schemaInput)) {
-      setError("Invalid JSON schema. Please check your syntax.");
-      return;
-    }
-
-    try {
-      const schema = JSON.parse(schemaInput);
-      const output: any[] = [];
-      for (let i = 1; i <= count; i++) {
-        const generated = generateFromSchema(schema);
-        output.push(generated);
-      }
-
-      setGeneratedOutput(JSON.stringify(output, null, 2));
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to generate data");
-    }
-  };
-
-  const handleReset = () => {
-    setSchemaInput(defaultSchema);
-    setGeneratedOutput("");
-    setError("");
-    setCopied(false);
-  };
-
-  const handleCopy = async () => {
-    if (!generatedOutput) return;
-
-    try {
-      await navigator.clipboard.writeText(generatedOutput);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch (err) {
-      console.error("Failed to copy:", err);
-    }
-  };
-
-  const handleDownload = () => {
-    if (!generatedOutput) return;
-
-    const blob = new Blob([generatedOutput], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "generated-mock-data.json";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  };
-
-  const actions: ToolAction[] = [
-    {
-      label: "Generate",
-      onClick: handleGenerate,
-      icon: Wand2,
-      variant: "primary",
-      disabled: !schemaInput.trim(),
-    },
-    {
-      label: copied ? "Copied!" : "Copy",
-      onClick: handleCopy,
-      icon: copied ? Check : Copy,
-      variant: "secondary",
-      disabled: !generatedOutput,
-    },
-    {
-      label: "Download",
-      onClick: handleDownload,
-      icon: Download,
-      variant: "secondary",
-      disabled: !generatedOutput,
-    },
-    {
-      label: "Reset",
-      onClick: handleReset,
-      icon: RotateCcw,
-      variant: "secondary",
-    },
-  ];
+  const idle = scan.ok ? `Ready · ${scan.placeholders} placeholder${scan.placeholders === 1 ? "" : "s"}` : scan.error;
 
   return (
     <>
@@ -156,40 +66,26 @@ export default function SchemaGeneratorPage() {
 
       <Workbench
         layout="free"
-        bar={
-          <>
-            <label className="chip">
-              Records
-              <input type="number" min={1} max={50} value={count} aria-label="Number of records" onChange={(e) => handleCount(Number(e.target.value) || 1)} />
-            </label>
-            <ToolActions actions={actions} />
-          </>
-        }
-        status={error ? `Schema error · ${error}` : generatedOutput ? `${count} record${count > 1 ? "s" : ""} generated` : "Ready"}
+        bar={run.bar}
+        status={run.status ?? idle}
       >
         <div className="wb-split">
           <div className="wb-panes">
             <EditorPanel
               title="Schema"
-              codeSnippet={<CodeEditor value={schemaInput} onChange={setSchemaInput} language="json" placeholder='{"name": "{{full_name}}", "email": "{{email}}"}' />}
+              codeSnippet={<CodeEditor value={schemaInput} onChange={setSchemaInput} language="json" userLinter onView={(v) => { view.current = v; }} placeholder='{"name": "{{full_name}}", "email": "{{email}}"}' />}
             />
             <EditorPanel
               title="Generated data"
-              showCopy={!!generatedOutput}
-              output={generatedOutput}
-              codeSnippet={
-                error ? (
-                  <div className="problem" role="alert"><b>The schema didn&apos;t generate.</b><p>{error}</p></div>
-                ) : generatedOutput ? (
-                  <CodeEditor value={generatedOutput} onChange={() => {}} language="json" readOnly={true} />
-                ) : (
-                  <div className="pane-empty">Generate to see records built from the schema.</div>
-                )
-              }
+              showButtons={!!run.head}
+              buttonsDiv={run.head}
+              codeSnippet={run.body ?? (scan.ok
+                ? <div className="pane-empty">Press Generate or ⌘↵ to build {scan.placeholders ? "records from this schema" : "records"}.</div>
+                : <div className="problem" role="alert"><b>Fix the schema to generate.</b><p>{scan.error}</p></div>)}
             />
           </div>
           <aside aria-label="Placeholders">
-            <PlaceholderSidebar />
+            <PlaceholderSidebar onInsert={insert} />
           </aside>
         </div>
       </Workbench>
@@ -197,9 +93,9 @@ export default function SchemaGeneratorPage() {
       <section className="tool-notes" aria-label="How to use">
         <h2>How it works</h2>
         <div className="notes">
-          <div><h3>Write the shape</h3><p>Any JSON object or array. Nested objects and arrays are kept as written.</p></div>
-          <div><h3>Drop in tokens</h3><p>Use <code>{"{{placeholder}}"}</code> tokens where data goes. Click one in the list to copy it.</p></div>
-          <div><h3>Generate</h3><p>Every token is filled with a realistic value, once per record.</p></div>
+          <div><h3>Write one record</h3><p>Any JSON object. Nested objects and arrays are kept as written, and each record gets fresh values.</p></div>
+          <div><h3>Drop in tokens</h3><p>Click a placeholder to put it at the cursor, or type <code>{"{{placeholder}}"}</code> where data goes. A value that is only a token keeps its type, so <code>{"{{age}}"}</code> is a number. Add <code>|unique</code>, as in <code>{"{{city|unique}}"}</code>, to stop a value repeating.</p></div>
+          <div><h3>Generate up to 100,000</h3><p>Ids, emails, usernames and phone numbers never repeat. Set a seed to get the same data again. Download as JSON, NDJSON or CSV.</p></div>
         </div>
       </section>
     </>

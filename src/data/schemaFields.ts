@@ -175,10 +175,10 @@ export const schemaFields: SchemaField[] = [
   { key: 'password', token: '{{password}}', sample: 'P@ssw0rd123!', category: 'Security' },
   { key: 'password_hash', token: '{{password_hash}}', sample: '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', category: 'Security' },
   { key: 'token', token: '{{token}}', sample: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9', category: 'Security' },
-  { key: 'api_key', token: '{{api_key}}', sample: 'sk_test_4eC39HqLyjWDarjtT1zdp7dc', category: 'Security' },
-  { key: 'secret_key', token: '{{secret_key}}', sample: 'sk_live_51HqLyjWDarjtT1zdp7dcABC', category: 'Security' },
-  { key: 'access_token', token: '{{access_token}}', sample: 'ya29.a0AfH6SMBx...', category: 'Security' },
-  { key: 'refresh_token', token: '{{refresh_token}}', sample: '1//0gHqLyjWDarjtT1zdp7dc', category: 'Security' },
+  { key: 'api_key', token: '{{api_key}}', sample: 'demo_key_4eC39HqLyjWDarjtT1zd', category: 'Security' },
+  { key: 'secret_key', token: '{{secret_key}}', sample: 'demo_secret_51HqLyjWDarjtT1zdp', category: 'Security' },
+  { key: 'access_token', token: '{{access_token}}', sample: 'demo_access_a0AfH6SMBx...', category: 'Security' },
+  { key: 'refresh_token', token: '{{refresh_token}}', sample: 'demo_refresh_0gHqLyjWDarjt', category: 'Security' },
   { key: 'jwt', token: '{{jwt}}', sample: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c', category: 'Security' },
   { key: 'hash_md5', token: '{{hash_md5}}', sample: '5d41402abc4b2a76b9719d911017c592', category: 'Security' },
   { key: 'hash_sha1', token: '{{hash_sha1}}', sample: '356a192b7913b04c54574d18c28d46e6395428ab', category: 'Security' },
@@ -187,7 +187,7 @@ export const schemaFields: SchemaField[] = [
   { key: 'encryption_key', token: '{{encryption_key}}', sample: 'AES256:a1b2c3d4e5f6g7h8', category: 'Security' },
   { key: 'public_key', token: '{{public_key}}', sample: '-----BEGIN PUBLIC KEY-----\nMIIBIjANBg...', category: 'Security' },
   { key: 'private_key', token: '{{private_key}}', sample: '-----BEGIN PRIVATE KEY-----\nMIIEvQIBA...', category: 'Security' },
-  { key: 'oauth_token', token: '{{oauth_token}}', sample: 'EAACEdEose0cBA...', category: 'Security' },
+  { key: 'oauth_token', token: '{{oauth_token}}', sample: 'demo_oauth_EAACEdEose0cBA...', category: 'Security' },
   { key: 'bearer_token', token: '{{bearer_token}}', sample: 'Bearer eyJhbGciOiJIUzI1NiI...', category: 'Security' },
 
   // === DATE & TIME (25 fields) ===

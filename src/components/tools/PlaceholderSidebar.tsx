@@ -49,7 +49,7 @@ export function PlaceholderSidebar({ onInsert }: PlaceholderSidebarProps) {
           {categories.map((category) => <option key={category} value={category}>{category}</option>)}
         </select>
       </div>
-      <ul className="tokens" aria-label="Placeholder tokens. Click one to copy it.">
+      <ul className="tokens" aria-label={onInsert ? 'Placeholder tokens. Click one to insert it at the cursor.' : 'Placeholder tokens. Click one to copy it.'}>
         {filteredFields.length === 0 ? (
           <li className="pane-empty">No placeholder matches.</li>
         ) : filteredFields.map((field) => (
