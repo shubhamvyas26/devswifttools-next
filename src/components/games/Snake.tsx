@@ -5,7 +5,7 @@ import { newSnake, step, tickMs, turn, type Dir, type Snake } from "@/lib/games/
 import { GameFrame, palette, prep, useFrame, type Phase } from "./GameFrame";
 import { TopTen, placeText, useTopTen } from "./TopTen";
 
-const N = 20, C = 20, S = N * C;
+const N = 24, C = 20, S = N * C;
 const KEYS: Record<string, Dir> = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", w: "up", s: "down", a: "left", d: "right", W: "up", S: "down", A: "left", D: "right" };
 
 export default function SnakeGame() {
@@ -58,7 +58,7 @@ export default function SnakeGame() {
   const onKey = (k: string) => { const d = KEYS[k]; if (!d || phase === "over" || phase === "paused") return false; steer(d); return true; };
 
   return (
-    <GameFrame label="Snake. Arrow keys or WASD to steer, P to pause." phase={phase} score={score} message={msg} start={start} pause={pause} resume={resume} onKey={onKey} fit="min(520px, calc(100svh - 300px))"
+    <GameFrame label="Snake. Arrow keys or WASD to steer, P to pause." phase={phase} score={score} message={msg} start={start} pause={pause} resume={resume} onKey={onKey} fit="min(720px, calc(100svh - 250px))" redraw={draw}
       board={<TopTen title="Your top 10" list={top.list} last={top.last} onClear={top.clear} />}>
       <canvas ref={cv} className="gm-canvas" style={{ aspectRatio: "1" }}
         onPointerDown={(e) => { swipe.current = { x: e.clientX, y: e.clientY }; }}

@@ -17,12 +17,13 @@ export function useFrame(run: boolean, tick: (dt: number) => void) {
   }, [run]);
 }
 
-/** Sizes a canvas for the screen's pixel density and returns a context that draws in world units. */
+/** Sizes a canvas to its on-screen size and pixel density, and returns a context that draws in world units (w × h), so it stays sharp at any size. */
 export function prep(cv: HTMLCanvasElement, w: number, h: number) {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  if (cv.width !== w * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+  const k = ((cv.clientWidth || w) / w) * Math.min(window.devicePixelRatio || 1, 2);
+  const pw = Math.round(w * k), ph = Math.round(h * k);
+  if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
   const ctx = cv.getContext("2d")!;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.setTransform(k, 0, 0, k, 0, 0);
   return ctx;
 }
 
@@ -45,6 +46,8 @@ type Props = {
   /** Game keys; return true when handled. */
   onKey(key: string): boolean;
   onKeyUp?(key: string): void;
+  /** Draws the current frame; called again whenever the stage changes size. */
+  redraw(): void;
   /** CSS max-width for the stage, so the whole board fits on screen. */
   fit: string;
   board: ReactNode;
@@ -52,9 +55,18 @@ type Props = {
 };
 
 /** A canvas game's frame: score bar, focusable stage with keys and pause, the overlay, and the top-10 board beside it. */
-export function GameFrame({ label, phase, score, stats, message, start, pause, resume, onKey, onKeyUp, fit, board, children }: Props) {
+export function GameFrame({ label, phase, score, stats, message, start, pause, resume, onKey, onKeyUp, redraw, fit, board, children }: Props) {
   const stage = useRef<HTMLDivElement>(null);
   const go = (f: () => void) => () => { f(); stage.current?.focus({ preventScroll: true }); };
+
+  // the board follows the page width, so repaint at the new size (a resize clears a canvas)
+  useEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => redraw());
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [redraw]);
 
   // leaving the tab pauses the game
   useEffect(() => {

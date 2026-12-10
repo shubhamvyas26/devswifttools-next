@@ -80,7 +80,7 @@ export default function MinesGame() {
         </div>
         <div className="gm-mines-wrap">
           <div ref={grid} className="gm-mines" role="group" aria-label={`Minefield, ${L.w} by ${L.h}. Arrow keys to move, Enter to open, F to flag.`}
-            style={{ gridTemplateColumns: `repeat(${g.w}, var(--cell))` }} onKeyDown={keyDown} onContextMenu={(e) => e.preventDefault()}>
+            style={{ gridTemplateColumns: `repeat(${g.w}, var(--cell))`, ["--w" as string]: g.w }} onKeyDown={keyDown} onContextMenu={(e) => e.preventDefault()}>
             {g.cells.map((c, i) => (
               <button key={i} type="button" tabIndex={i === focus ? 0 : -1} aria-label={label(i)}
                 className={c.open ? (c.mine ? "boom" : `gm-o n${c.n}`) : c.flag ? "flag" : undefined}

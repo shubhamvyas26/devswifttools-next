@@ -2006,7 +2006,7 @@ pre.qz-code{padding:14px 16px}
 .gm-list b{font-size:18px}
 .gm-list span{font-size:14px;line-height:1.5;color:var(--mute)}
 .gm-list small{font:400 12px var(--mono);color:var(--dim);line-height:1.5}
-.gm-play{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:32px;align-items:start;margin-top:32px}
+.gm-play{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:28px;align-items:start;margin-top:32px}
 .gm-main{display:grid;gap:12px;min-width:0}
 .gm-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;min-height:40px;font-size:14px;color:var(--mute)}
 .gm-bar b{font:600 15px var(--mono);font-variant-numeric:tabular-nums;color:var(--ink)}
@@ -2035,8 +2035,10 @@ pre.qz-code{padding:14px 16px}
 .gm-levels button[aria-pressed=true]{background:var(--raise-2);color:var(--ink);font-weight:600}
 .gm-levels button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 .gm-mines-wrap{overflow-x:auto;padding-bottom:4px}
-.gm-mines{--cell:32px;display:grid;gap:2px;width:max-content;padding:8px;border:1px solid var(--line-2);border-radius:var(--r);background:var(--well);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.gm-mines button{width:var(--cell);height:var(--cell);padding:0;border:0;border-radius:4px;background:var(--line-hover);color:var(--ink);font:700 15px var(--mono);cursor:pointer;touch-action:manipulation}
+.gm-mines-wrap{container-type:inline-size}
+/* cells fill the width they get, between 22px (then it scrolls) and 44px */
+.gm-mines{--cell:clamp(22px,calc((100cqw - 18px - (var(--w) - 1) * 2px) / var(--w)),44px);display:grid;gap:2px;width:max-content;padding:8px;border:1px solid var(--line-2);border-radius:var(--r);background:var(--well);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.gm-mines button{width:var(--cell);height:var(--cell);padding:0;border:0;border-radius:4px;background:var(--line-hover);color:var(--ink);font:700 calc(var(--cell) * .48) var(--mono);cursor:pointer;touch-action:manipulation}
 .gm-mines button:hover:not(.gm-o){background:var(--faint)}
 .gm-mines button:focus-visible{outline:2px solid var(--acc);outline-offset:1px;position:relative}
 .gm-mines .gm-o{background:var(--raise);cursor:default}
@@ -2045,8 +2047,7 @@ pre.qz-code{padding:14px 16px}
 .gm-mines .n1{color:var(--acc)}.gm-mines .n2{color:var(--ok)}.gm-mines .n3{color:var(--err)}.gm-mines .n4{color:var(--warn)}
 .gm-mines .n5,.gm-mines .n6,.gm-mines .n7,.gm-mines .n8{color:var(--ink-hi)}
 .gm-result{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 20px;font-weight:600;color:var(--ink)}
-@media (max-width:900px){.gm-play{grid-template-columns:1fr}.gm-board{position:static}}
-@media (max-width:520px){.gm-mines{--cell:28px}}
+@media (max-width:1024px){.gm-play{grid-template-columns:1fr}.gm-board{position:static}}
 @media (prefers-reduced-motion:reduce){.gm-list a{transition:none}.gm-list a:hover{transform:none}}
 
 
