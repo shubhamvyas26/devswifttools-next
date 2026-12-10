@@ -103,6 +103,13 @@ const nextConfig: NextConfig = {
         '@imgly/background-removal': false,
         openpgp: false,
         xlsx: false, // only the table worker reads workbooks
+        // PDF, resume, SVG and format tools: imported on click in the browser only.
+        'pdfjs-dist': false,
+        '@cantoo/pdf-lib': false,
+        '@pdf-lib/fontkit': false,
+        docx: false,
+        svgo: false,
+        prettier: false,
       };
     }
 
