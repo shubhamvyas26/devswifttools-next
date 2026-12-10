@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Landing showcase: six tools, each playing a short input-to-result demo. The active row's progress line
+ * Landing showcase: eight tools and pages, each playing a short input-to-result demo. The active row's progress line
  * drives the rotation (its animationend advances), so keyboard focus or scrolling away pauses both together,
  * and with reduced motion nothing advances: every demo shows its finished state.
  */
@@ -17,6 +17,9 @@ const Bar = ({ w, d, ink }: { w: string; d: number; ink?: boolean }) => <i class
 const JSON_IN = String.raw`{"id":7,"payload":"{\"user\":\"Ada\",\"tags\":[\"go\"]}"}`;
 const JSON_OUT = ['{', '  "id": 7,', '  "payload": {', '    "user": "Ada",', '    "tags": [', '      "go"', '    ]', '  }', '}'];
 const CSV_ROWS = [["1", "Ada", "Pune"], ["2", "Lin", "Oslo"], ["3", "Sam", "Lima"]];
+const SAMPLE_ROWS = ["id,email,city", "1,ada.k@mail.com,Pune", "2,lin.ho@mail.com,Oslo", "3,sam.r@mail.com,Lima", "4,eva.m@mail.com,Kyiv"];
+// the stops of content/learn/interview.yaml, in order; [share read, 0–1]
+const STOPS: [string, number][] = [["Your language", 1], ["DSA", 1], ["LLD", 1], ["System design", 0.45], ["Databases", 0], ["Networking basics", 0], ["OS and concurrency basics", 0]];
 
 const DEMOS: { name: string; href: string; line: string; demo: ReactNode }[] = [
   {
@@ -90,6 +93,40 @@ const DEMOS: { name: string; href: string; line: string; demo: ReactNode }[] = [
           <div className="sc-meter"><i /></div>
           <p><span className="sc-was">2.4 MB</span><span className="sc-now sc-rise" style={at(1.9)}>412 KB <small>83% smaller</small></span></p>
         </div>
+      </div>
+    ),
+  },
+  {
+    name: "Sample Data Files", href: "/tools/sample-data", line: "A sample CSV, Excel, JSON, XML or SQL file, up to 10 million rows.",
+    demo: (
+      <div className="sc-io">
+        <div className="sc-pane in"><em>Options</em>
+          <dl className="sc-opts">
+            {[["Dataset", "User (Basic)"], ["Format", "CSV"], ["Rows", "10M"]].map(([k, v], i) => (
+              <div key={k} className="sc-rise" style={at(0.2 + i * 0.25)}><dt>{k}</dt><dd><span className="sc-opt">{v}</span></dd></div>
+            ))}
+          </dl>
+        </div>
+        <div className="sc-pane"><em>users-10m.csv <span className="sc-chip sc-rise" style={at(2.8)}><s />Saved</span></em>
+          <code>{SAMPLE_ROWS.map((l, i) => <span key={i} className="sc-rise" style={at(1.1 + i * 0.15)}>{l}</span>)}</code>
+          <div className="sc-meter grow"><i /></div>
+          <p className="sc-foot sc-rise" style={at(2.8)}>10,000,000 rows · 1.2 GB</p>
+        </div>
+      </div>
+    ),
+  },
+  {
+    name: "Interview path", href: "/interview", line: "Everything interviews test, in order, with what you have read ticked off.",
+    demo: (
+      <div className="sc-path">
+        <ol>
+          {STOPS.map(([t, done], i) => (
+            <li key={t} className={`sc-rise${done === 1 ? " done" : done ? " now" : ""}`} style={at(0.2 + i * 0.12)}>
+              <s /><b>{t}</b><i><u style={at(1 + i * 0.15, { width: `${done * 100}%` })} /></i>
+            </li>
+          ))}
+        </ol>
+        <span className="sc-chip sc-rise" style={at(2.4)}><s />Continue · System design</span>
       </div>
     ),
   },

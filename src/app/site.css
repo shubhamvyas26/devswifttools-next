@@ -1845,6 +1845,24 @@ html.light .dst .prep-diagram .pd-dark{display:none}
   .sc-now{font-weight:700;color:var(--ink)}
   .sc-now small{font-weight:400;color:var(--mute)}
 
+  .sc-opts{display:grid;gap:12px;margin:4px 0 0}
+  .sc-opts div{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12.5px;font-weight:600;color:var(--mute)}
+  .sc-opts dd{margin:0}
+  .sc-meter.grow{margin-top:12px;height:6px}
+  .sc-meter.grow i{width:100%;transform-origin:left;animation:sc-grow 1.8s var(--ease) 1s both}
+
+  .sc-path{display:grid;gap:18px;justify-items:start;width:100%;max-width:420px}
+  .sc-path ol{display:grid;gap:9px;width:100%;margin:0;padding:0;list-style:none}
+  .sc-path li{display:grid;grid-template-columns:12px minmax(0,1fr) 96px;gap:12px;align-items:center;font-size:13.5px}
+  .sc-path li > s{width:10px;height:10px;border-radius:99px;border:1.5px solid var(--line-hover)}
+  .sc-path li.done > s{border-color:var(--acc);background:var(--acc)}
+  .sc-path li.now > s{border-color:var(--ink)}
+  .sc-path b{font-weight:600;color:var(--mute)}
+  .sc-path li.done b,.sc-path li.now b{color:var(--ink)}
+  .sc-path i{height:4px;border-radius:2px;background:var(--line)}
+  .sc-path u{display:block;height:100%;border-radius:2px;background:var(--acc);transform-origin:left;animation:sc-grow .6s var(--ease) var(--d,0s) both}
+  .sc-path li.now u{background:var(--ink)}
+
   .sc-cv{display:flex;align-items:center;gap:28px}
   .sc-page{display:grid;align-content:start;gap:8px;width:150px;aspect-ratio:1/1.32;padding:18px 14px;border:1px solid var(--line-2);border-radius:6px;background:var(--raise)}
   .sc-page hr{margin:4px 0;border:0;border-top:1px solid var(--line)}
