@@ -2,6 +2,7 @@
  * Structured Data (JSON-LD) for SEO.
  * Organization and WebSite describe the site once, on the homepage; other pages point at them by @id.
  */
+import { CONTACT } from "@/data/site-tools";
 
 export const SITE = 'https://www.devswifttools.com';
 
@@ -24,11 +25,11 @@ export function StructuredData({ type, data }: StructuredDataProps) {
         logo: `${SITE}/images/android-chrome-512x512.png`,
         description:
           'Free tools that run entirely in your browser: formatters, converters, PDF, image and video tools, plus free lessons. Nothing you paste is uploaded.',
-        sameAs: ['https://github.com/shubhamvyas26/devswifttools', 'https://www.linkedin.com/in/shubham-vyas-0659651a3/'],
+        sameAs: ['https://github.com/shubhamvyas26/devswifttools', ...CONTACT.profiles.map(([, url]) => url)],
         contactPoint: {
           '@type': 'ContactPoint',
           contactType: 'Customer Support',
-          email: 'devswifttools@gmail.com',
+          email: CONTACT.email,
           availableLanguage: 'English',
         },
       };

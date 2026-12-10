@@ -232,6 +232,19 @@ export const TOOL_GROUPS: ToolGroup[] = [
     ['CSV Sort & Filter', 'Filter rows with simple conditions and sort by any column.', '/tools/csv-sort-filter', 'csv sort filter query where rows order excel xlsx spreadsheet'],
     ['Split CSV Column', 'Split one column into several on a separator.', '/tools/csv-split-column', 'csv split column separator first last name excel xlsx spreadsheet'],
     ['Merge CSV Columns', 'Join columns into one with a separator.', '/tools/csv-merge-columns', 'csv merge combine join columns concatenate excel xlsx spreadsheet'],
+    ['Fill From Other Sheets', 'Fill empty cells of one sheet from other sheets by a key column, most trusted sheet first.', '/tools/fill-from-other-sheets', 'fill autofill populate copy values from another sheet file key lookup vlookup xlookup update master release inventory excel xlsx spreadsheet csv'],
+    ['Join CSV Files', 'Join two or more files on a key column, like VLOOKUP or a SQL join.', '/tools/join-csv-files', 'join merge csv files by key column vlookup xlookup lookup sql join left outer inner match two files excel xlsx spreadsheet'],
+    ['VLOOKUP Between Two Files', 'Bring columns from one CSV or Excel file into another by a key.', '/tools/vlookup-two-files', 'vlookup xlookup two files workbooks sheets lookup match key column online excel xlsx spreadsheet csv', 1],
+    ['Search CSV Files', 'Find the rows matching a list of values across one or many files.', '/tools/search-csv-files', 'search find extract rows value list ids multiple csv files filter lookup excel xlsx spreadsheet'],
+    ['Filter Rows by a List', 'Keep only the rows whose column matches a pasted list of values.', '/tools/filter-rows-by-list', 'filter rows by list values ids keep matching extract excel xlsx spreadsheet csv', 1],
+    ['Merge CSV Files', 'Stack the rows of several CSV or Excel files into one, columns matched by name.', '/tools/merge-csv-files', 'merge combine append stack concatenate multiple csv files into one rows excel xlsx spreadsheet'],
+    ['Update CSV From Another CSV', 'Update a master file from another by a key: changed values, new rows, blanks kept.', '/tools/update-csv-from-another-csv', 'update master csv from another file by key upsert merge changes overwrite new rows excel xlsx spreadsheet'],
+    ['Compare CSV Files', 'Compare two files by a key: matches, mismatches, missing rows and duplicates.', '/tools/compare-csv-files', 'compare diff two csv files by key differences changed added removed reconcile excel xlsx spreadsheet'],
+    ['Reconcile Transactions', 'Match two transaction reports by id: amount mismatches, missing and duplicate ids.', '/tools/reconcile-transactions', 'reconcile reconciliation transactions bank statement payment gateway ledger match amount mismatch excel xlsx spreadsheet csv', 1],
+    ['CSV Find & Replace', 'Replace text in some or all columns, as part of a cell, the whole cell or a regex.', '/tools/csv-find-replace', 'csv find replace text values regex empty cells column excel xlsx spreadsheet'],
+    ['CSV Group By', 'Sum, count or average by group, pivot tables, value counts and unpivot.', '/tools/csv-group-by', 'csv group by aggregate sum count average pivot unpivot frequency subtotal summary excel xlsx spreadsheet'],
+    ['Pivot Table Online', 'Make a pivot table from a CSV or Excel file, no Excel needed.', '/tools/pivot-table-online', 'pivot table online maker csv excel xlsx spreadsheet sum count crosstab', 1],
+    ['CSV Formula Column', 'Add a calculated column with IF, ROUND, CONCAT, DATE_DIFF and more.', '/tools/csv-formula', 'csv formula calculated column if else expression arithmetic concat round date diff excel xlsx spreadsheet'],
     ['CSV to Chart', 'Bar, line, area or pie chart from CSV, as SVG or PNG.', '/tools/csv-chart', 'csv chart graph plot bar line pie svg png excel xlsx spreadsheet'],
     ['Missing Value Finder', 'Which rows and columns have empty cells.', '/tools/csv-missing', 'csv missing values empty cells null gaps excel xlsx spreadsheet', 1],
     ['TSV to CSV', 'Tab-separated to comma-separated.', '/tools/tsv-to-csv', 'tsv csv tab convert excel xlsx spreadsheet', 1],
@@ -242,6 +255,9 @@ export const TOOL_GROUPS: ToolGroup[] = [
     ['Excel to CSV', 'Save any sheet of an Excel file as CSV, with the delimiter you need.', '/tools/excel-to-csv', 'excel to csv xlsx xls convert sheet spreadsheet'],
     ['Excel to JSON', 'Turn a sheet into a JSON array of objects keyed by its header row.', '/tools/excel-to-json', 'excel to json xlsx convert sheet spreadsheet api'],
     ['Excel to SQL', 'INSERT statements (and a CREATE TABLE) from a sheet, for Postgres, MySQL, SQLite or SQL Server.', '/tools/excel-to-sql', 'excel to sql xlsx insert create table import sheet spreadsheet'],
+    ['Combine Excel Files', 'Combine several workbooks or sheets into one, columns matched by name.', '/tools/combine-excel-files', 'combine merge excel files workbooks sheets into one append stack xlsx xls spreadsheet', 1],
+    ['Autofill Excel From Another Sheet', 'Fill empty cells from other sheets by a key column, no formulas.', '/tools/autofill-excel-from-another-sheet', 'autofill fill excel from another sheet workbook key lookup vlookup copy values xlsx spreadsheet', 1],
+    ['Compare Two Excel Files', 'Which rows match, differ or are missing between two workbooks, by a key column.', '/tools/compare-two-excel-files', 'compare two excel files workbooks sheets differences diff key xlsx spreadsheet', 1],
     ['CSV to Excel', 'Turn a CSV into an .xlsx file that keeps leading zeros and long IDs.', '/tools/csv-to-excel', 'csv to excel xlsx convert spreadsheet download'],
   ] },
   { id: 'css', label: 'CSS generators', blurb: 'Copy-ready CSS with a live preview.', section: 'design', tools: [
@@ -736,3 +752,12 @@ export const matchTool = (t: SiteTool, q: string) =>
 
 export const ISSUES_URL = 'https://github.com/shubhamvyas26/devswifttools/issues/new';
 export const COFFEE_URL = 'https://buymeacoffee.com/shubhamvyas';
+/** Where to reach the maintainer: one list for the footer, the About page and the structured data. */
+export const CONTACT = {
+  email: 'devswifttools@gmail.com',
+  profiles: [
+    ['GitHub', 'https://github.com/shubhamvyas26'],
+    ['LinkedIn', 'https://www.linkedin.com/in/shubham-vyas-0659651a3/'],
+    ['X', 'https://x.com/shubhamvyas26'],
+  ] as const,
+};

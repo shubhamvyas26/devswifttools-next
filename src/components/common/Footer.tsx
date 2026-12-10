@@ -1,6 +1,6 @@
 import Link from '@/components/common/Link';
 import { BrandMark, ArrowUpRight } from "./SiteIcons";
-import { SECTIONS, TOOL_GROUPS, SITE_TOOLS, ISSUES_URL, COFFEE_URL, listed } from "@/data/site-tools";
+import { SECTIONS, TOOL_GROUPS, SITE_TOOLS, ISSUES_URL, COFFEE_URL, CONTACT, listed } from "@/data/site-tools";
 
 // Real counts, set in mono like everything the site measures: the footer doubles as a map of the catalogue.
 const COUNT = Object.fromEntries(SECTIONS.map((s) => [s.id, TOOL_GROUPS.filter((g) => g.section === s.id).reduce((n, g) => n + listed(g).length, 0)]));
@@ -42,6 +42,16 @@ export const Footer = () => (
               <li><a href={ISSUES_URL} target="_blank" rel="noopener noreferrer">Report a bug <ArrowUpRight /><span className="sr-only"> (opens GitHub)</span></a></li>
               <li><a href={COFFEE_URL} target="_blank" rel="noopener noreferrer">Buy me a coffee <ArrowUpRight /><span className="sr-only"> (opens in a new tab)</span></a></li>
               <li><Link href="/settings">Settings</Link></li>
+            </ul>
+          </nav>
+
+          <nav className="ft-col" aria-labelledby="ft-contact">
+            <h2 id="ft-contact">Contact</h2>
+            <ul>
+              <li><a href={`mailto:${CONTACT.email}`} >{CONTACT.email.replace(/@.*/, "")}@<wbr />{CONTACT.email.replace(/.*@/, "")}</a></li>
+              {CONTACT.profiles.map(([name, url]) => (
+                <li key={name}><a href={url} target="_blank" rel="me noopener noreferrer">{name} <ArrowUpRight /><span className="sr-only"> (opens in a new tab)</span></a></li>
+              ))}
             </ul>
           </nav>
         </div>

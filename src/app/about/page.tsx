@@ -2,7 +2,7 @@ import { Metadata } from "next";
 import { SITE_CONFIG } from "@/lib/seo/metadata";
 import { Footer } from "@/components/common/Footer";
 import { PageHead, PageFrame } from "@/components/common/PageHead";
-import { ISSUES_URL } from "@/data/site-tools";
+import { ISSUES_URL, CONTACT } from "@/data/site-tools";
 import Link from '@/components/common/Link';
 export const metadata: Metadata = {
   title: "About: Privacy-First Developer Utilities",
@@ -114,7 +114,10 @@ export default function AboutPage() {
             <p>Found a bug, have a feature idea, or want to collaborate? Your feedback drives what gets built next.</p>
             <ul className="rows">
               <li><b>Report a bug</b><span><a href={ISSUES_URL} target="_blank" rel="noopener noreferrer">Open a GitHub issue</a></span></li>
-              <li><b>Email</b><span><a href="mailto:devswifttools@gmail.com">devswifttools@gmail.com</a></span></li>
+              <li><b>Email</b><span><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></span></li>
+              {CONTACT.profiles.map(([name, url]) => (
+                <li key={name}><b>{name}</b><span><a href={url} target="_blank" rel="me noopener noreferrer">{url.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '')}</a></span></li>
+              ))}
             </ul>
           </article>
         </div>

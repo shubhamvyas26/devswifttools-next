@@ -89,7 +89,7 @@ export const SITE_CONFIG = {
   ],
   creator: 'Shubham Vyas',
   ogImage: '/og-image.png',
-  twitterHandle: '@devswifttools',
+  twitterHandle: '@shubhamvyas26',
 };
 
 /* ============================================
@@ -489,8 +489,9 @@ export function generateOrganizationSchema() {
     logo: `${SITE_CONFIG.url}/logo.png`,
     description: SITE_CONFIG.description,
     sameAs: [
-      'https://github.com/devswifttools',
-      'https://twitter.com/devswifttools',
+      'https://github.com/shubhamvyas26',
+      'https://www.linkedin.com/in/shubham-vyas-0659651a3/',
+      'https://x.com/shubhamvyas26',
     ],
   };
 }

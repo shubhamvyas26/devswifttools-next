@@ -14,10 +14,24 @@ const n = (x: number) => x.toLocaleString("en-US");
 
 export type Pick = { file: number; sheet: number };
 
-export function TableInput({ tab, setTab, text, setText, files, pick, setPick, onAdd, onRemove, label, placeholder, error }: {
+const info = (f: FileMeta, s: FileMeta["sheets"][number] | undefined) => (
+  <span className="tin-meta">
+    {s ? <>{n(s.rows)} rows × {n(s.cols)}</> : "empty"}
+    <span>{fmtBytes(f.size)}</span>
+    <span>{f.encoding}</span>
+    {s && s.cols > 1 && f.encoding !== "Excel" && <span>{DELIM_NAME[s.delim] ?? s.delim}</span>}
+  </span>
+);
+const arrow = (d: string) => <svg viewBox="0 0 16 16" aria-hidden="true"><path d={d} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+const UP = arrow("M8 13V3M4 7l4-4 4 4"), DOWN = arrow("M8 3v10M4 9l4 4 4-4");
+const X = <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>;
+
+/** order: a multi tool reads every file, in this order (first = main / highest priority), instead of the one picked */
+export function TableInput({ tab, setTab, text, setText, files, pick, setPick, order, setOrder, onAdd, onRemove, label, placeholder, error }: {
   tab: "paste" | "files"; setTab: (t: "paste" | "files") => void;
   text: string; setText: (s: string) => void;
   files: FileMeta[]; pick: Pick; setPick: (p: Pick) => void;
+  order?: Pick[]; setOrder?: (o: Pick[]) => void;
   onAdd: (f: File[]) => void; onRemove: (i: number) => void;
   label: string; placeholder: string; error?: string;
 }) {
@@ -41,6 +55,31 @@ export function TableInput({ tab, setTab, text, setText, files, pick, setPick, o
       <div className="pane-body">
         {tab === "paste" ? (
           <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder={placeholder} aria-label={label} spellCheck={false} autoComplete="off" autoCapitalize="off" />
+        ) : files.length && order && setOrder ? (
+          <ol className="tin-files" aria-label="Tables, in priority order">
+            {order.map((p, k) => {
+              const f = files[p.file];
+              if (!f) return null;
+              const move = (to: number) => { const o = [...order]; [o[k], o[to]] = [o[to], o[k]]; setOrder(o); };
+              return (
+                <li key={`${f.name}-${p.file}`}>
+                  <span className="tin-pick static">
+                    <span className="tin-rank" aria-hidden="true">{k + 1}</span>
+                    <b title={f.name}>{f.name}{k === 0 && <small> · main</small>}</b>
+                    {info(f, f.sheets[p.sheet])}
+                  </span>
+                  {f.sheets.length > 1 && (
+                    <select className="ctl bar-field" aria-label={`Sheet in ${f.name}`} value={p.sheet} onChange={(e) => setOrder(order.map((q, j) => (j === k ? { ...q, sheet: Number(e.target.value) } : q)))}>
+                      {f.sheets.map((sh, j) => <option key={sh.name} value={j}>{sh.name}</option>)}
+                    </select>
+                  )}
+                  <button type="button" className="wb-btn ghost" aria-label={`Move ${f.name} up`} disabled={k === 0} onClick={() => move(k - 1)}>{UP}</button>
+                  <button type="button" className="wb-btn ghost" aria-label={`Move ${f.name} down`} disabled={k === order.length - 1} onClick={() => move(k + 1)}>{DOWN}</button>
+                  <button type="button" className="wb-btn ghost" aria-label={`Remove ${f.name}`} onClick={() => onRemove(p.file)}>{X}</button>
+                </li>
+              );
+            })}
+          </ol>
         ) : files.length ? (
           <ul className="tin-files" role="radiogroup" aria-label="File to use">
             {files.map((f, i) => {
@@ -51,12 +90,7 @@ export function TableInput({ tab, setTab, text, setText, files, pick, setPick, o
                   <button type="button" role="radio" aria-checked={on} className="tin-pick" onClick={() => setPick({ file: i, sheet: 0 })}>
                     <span className="tin-dot" aria-hidden="true" />
                     <b title={f.name}>{f.name}</b>
-                    <span className="tin-meta">
-                      {s ? <>{n(s.rows)} rows × {n(s.cols)}</> : "empty"}
-                      <span>{fmtBytes(f.size)}</span>
-                      <span>{f.encoding}</span>
-                      {s && s.cols > 1 && f.encoding !== "Excel" && <span>{DELIM_NAME[s.delim] ?? s.delim}</span>}
-                    </span>
+                    {info(f, s)}
                   </button>
                   {f.sheets.length > 1 && (
                     <select className="ctl bar-field" aria-label={`Sheet in ${f.name}`} value={on ? pick.sheet : 0} onChange={(e) => setPick({ file: i, sheet: Number(e.target.value) })}>
@@ -64,7 +98,7 @@ export function TableInput({ tab, setTab, text, setText, files, pick, setPick, o
                     </select>
                   )}
                   <button type="button" className="wb-btn ghost" aria-label={`Remove ${f.name}`} onClick={() => onRemove(i)}>
-                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
+                    {X}
                   </button>
                 </li>
               );
@@ -73,7 +107,7 @@ export function TableInput({ tab, setTab, text, setText, files, pick, setPick, o
         ) : (
           <label className="drop-empty">
             <b>Drop CSV, TSV or Excel files here, or click to choose</b>
-            <span>Any size. Opened in this tab, never uploaded.</span>
+            <span>Up to 50 MB a file (15 MB for Excel). Opened in this tab, never uploaded.</span>
             <input type="file" accept={TABLE_ACCEPT} multiple onChange={(e) => { if (e.target.files?.length) onAdd(Array.from(e.target.files)); e.target.value = ""; }} />
           </label>
         )}

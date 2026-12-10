@@ -198,6 +198,8 @@ function TableView({ t, site, slug, mod }: { t: Micro; site: SiteTool; slug: str
   const [tab, setTab] = useState<'paste' | 'files'>(t.filesFirst ? 'files' : 'paste');
   const [text, setText] = useState('');
   const [pick, setPick] = useState<Pick>({ file: 0, sheet: 0 });
+  // multi tools read every file, in this order
+  const [order, setOrder] = useState<Pick[]>([]);
   const [mode, setMode] = useState(t.modes?.[0] ?? '');
   // options the visitor hasn't changed follow the open input's columns (see fitArgs); the ones they set stay put
   const [values, setValues] = useState(() => (t.args ?? []).map(([, d]) => d));
@@ -207,23 +209,28 @@ function TableView({ t, site, slug, mod }: { t: Micro; site: SiteTool; slug: str
   const [version, setVersion] = useState(0);
   const [addErr, setAddErr] = useState<string>();
   const form = !!t.form;
-  const file = tab === 'files' ? w.files[pick.file] : undefined;
-  const source: Source | null = tab === 'paste' ? (text.trim() ? { kind: 'text', text } : null) : file ? { kind: 'file', file: pick.file, sheet: pick.sheet } : null;
+  const lead = t.multi ? order[0] ?? pick : pick;
+  const file = tab === 'files' ? w.files[lead.file] : undefined;
+  const sources: Source[] | undefined = t.multi && tab === 'files' ? order.map((p) => ({ kind: 'file', ...p })) : undefined;
+  const source: Source | null = tab === 'paste' ? (text.trim() ? { kind: 'text', text } : null) : file ? { kind: 'file', file: lead.file, sheet: lead.sheet } : null;
   const outTable = !!t.outTable?.({ mode, args: values });
 
   const add = async (list: File[]) => {
     setAddErr(undefined);
-    try { await w.add(list); setTab('files'); setPick({ file: w.files.length, sheet: 0 }); } catch (e) { setAddErr((e as Error).message); }
+    const had = w.files.length;
+    try { await w.add(list); setTab('files'); setPick({ file: had, sheet: 0 }); setOrder((o) => [...o, ...list.map((_, j) => ({ file: had + j, sheet: 0 }))]); } catch (e) { setAddErr((e as Error).message); }
   };
   // files dropped on the landing page arrive here
   useEffect(() => { void takeHandoff(TABLE_ACCEPT, true).then((got) => { if (got.length) void add(got); }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // the header row of the active input, for the column pickers
   const columns = useMemo(() => {
-    if (tab === 'files') return file?.sheets[pick.sheet]?.head ?? [];
-    const nl = text.indexOf('\n');
-    return text.trim() ? parseCsv(nl < 0 ? text : text.slice(0, nl))[0] ?? [] : [];
-  }, [tab, file, pick.sheet, text]);
+    const first = (s: string) => { const nl = s.indexOf('\n'); return s.trim() ? parseCsv(nl < 0 ? s : s.slice(0, nl))[0] ?? [] : []; };
+    if (!t.multi) return tab === 'files' ? file?.sheets[pick.sheet]?.head ?? [] : first(text);
+    // a multi tool's pickers offer every table's columns
+    const heads = tab === 'files' ? order.flatMap((p) => w.files[p.file]?.sheets[p.sheet]?.head ?? []) : text.split(/^\s*-{3,}\s*$/m).flatMap((b) => first(b.trimStart()));
+    return heads.filter((h, i) => heads.findIndex((x) => x.toLowerCase() === h.toLowerCase()) === i);
+  }, [tab, file, pick.sheet, text, order, w.files]); // eslint-disable-line react-hooks/exhaustive-deps
   const sampleHead = useMemo(() => (t.sample ? parseCsv(sampleFor(t, mode).split('\n')[0])[0] ?? [] : []), [mode]); // eslint-disable-line react-hooks/exhaustive-deps
   const colKey = columns.join('\u0001');
   useEffect(() => {
@@ -235,13 +242,13 @@ function TableView({ t, site, slug, mod }: { t: Micro; site: SiteTool; slug: str
   useEffect(() => {
     if (!source) { setRes({ text: '' }); return; }
     const timer = setTimeout(async () => {
-      const r = await w.run(mod, slug, source, { mode, args: values }, outTable);
+      const r = await w.run(mod, slug, source, { mode, args: values }, outTable, sources);
       if (!r) return; // a newer run or Cancel replaced this one
       if (r.type === 'result') { setRes({ text: r.text, truncated: r.truncated, table: r.table }); setVersion((v) => v + 1); }
       else if (r.type === 'error') setRes({ text: '', err: r.message });
     }, 350);
     return () => clearTimeout(timer);
-  }, [tab, text, pick.file, pick.sheet, w.files, mode, values]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [tab, text, pick.file, pick.sheet, w.files, mode, values, order]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const base = `${tab === 'files' && file ? file.name.replace(/\.[^.]+$/, '') : 'pasted'}-${slug}`;
   const full = async () => { const b = await w.full(t.download?.[1] ?? 'text/plain'); if (b) saveBlob(b, t.download?.[0] ? `${base}.${t.download[0].split('.').pop()}` : `${base}.txt`); };
@@ -252,8 +259,9 @@ function TableView({ t, site, slug, mod }: { t: Micro; site: SiteTool; slug: str
   const input = (
     <TableInput
       tab={tab} setTab={setTab} text={text} setText={setText} files={w.files} pick={pick} setPick={setPick}
+      order={t.multi ? order : undefined} setOrder={setOrder}
       onAdd={add}
-      onRemove={(i) => { void w.remove(i); setPick((p) => ({ file: i < p.file ? p.file - 1 : i === p.file ? 0 : p.file, sheet: i === p.file ? 0 : p.sheet })); }}
+      onRemove={(i) => { void w.remove(i); setOrder((o) => o.filter((p) => p.file !== i).map((p) => (p.file > i ? { ...p, file: p.file - 1 } : p))); setPick((p) => ({ file: i < p.file ? p.file - 1 : i === p.file ? 0 : p.file, sheet: i === p.file ? 0 : p.sheet })); }}
       label={t.inLabel ?? 'CSV'} placeholder={t.placeholder ?? 'Paste CSV or TSV here, drop files, or press Load sample.'} error={addErr}
     />
   );

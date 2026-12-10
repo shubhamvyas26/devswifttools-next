@@ -1,7 +1,7 @@
 'use client';
 /** Owns the table worker. Cancel terminates it and starts a fresh one with the same files. */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { FileMeta, Req, Res, Source } from './engine.ts';
+import { sizeError, type FileMeta, type Req, type Res, type Source } from './engine.ts';
 import type { ExportFormat } from './io.ts';
 import type { Opts } from '../tools/types.ts';
 
@@ -40,13 +40,19 @@ export function useTableWorker() {
   return {
     files,
     busy,
-    add: async (list: File[]) => { kept.current = [...kept.current, ...list]; await load(list); },
+    add: async (list: File[]) => {
+      // checked before reading, so a huge file is never loaded into the tab
+      const tooBig = sizeError(list, kept.current.reduce((a, f) => a + f.size, 0));
+      if (tooBig) throw new Error(tooBig);
+      kept.current = [...kept.current, ...list];
+      await load(list);
+    },
     remove: async (i: number) => { kept.current.splice(i, 1); const r = await send({ type: 'remove', file: i }); if (r.type === 'files') setFiles(r.files); },
     /** Resolves to null when a newer run replaced this one. */
-    run: async (mod: string, slug: string, source: Source, opts: Opts, outTable: boolean) => {
+    run: async (mod: string, slug: string, source: Source, opts: Opts, outTable: boolean, sources?: Source[]) => {
       const mine = ++latestRun.current;
       setBusy(true);
-      const r = await send({ type: 'run', mod, slug, source, opts, outTable });
+      const r = await send({ type: 'run', mod, slug, source, sources, opts, outTable });
       if (mine !== latestRun.current) return null;
       setBusy(false);
       return r;

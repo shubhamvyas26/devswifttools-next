@@ -12,7 +12,7 @@ export type FileMeta = { name: string; size: number; encoding: string; sheets: S
 export type Req =
   | { id: number; type: 'add'; files: { name: string; buf: ArrayBuffer }[] }
   | { id: number; type: 'remove'; file: number }
-  | { id: number; type: 'run'; mod: string; slug: string; source: Source; opts: Opts; outTable: boolean }
+  | { id: number; type: 'run'; mod: string; slug: string; source: Source; sources?: Source[]; opts: Opts; outTable: boolean }
   | { id: number; type: 'page'; start: number; count: number }
   | { id: number; type: 'export'; format: ExportFormat; bom: boolean }
   | { id: number; type: 'full'; mime: string };
@@ -22,6 +22,23 @@ export type Res =
   | { id: number; type: 'page'; rows: string[][] }
   | { id: number; type: 'blob'; blob: Blob }
   | { id: number; type: 'error'; message: string };
+
+/**
+ * Size limits. Every file is kept in memory as text and parsed again on each run, so a tab runs out of memory long
+ * before disk size matters. Workbooks are zipped XML and grow several times once read, so their limit is lower.
+ */
+export const LIMITS = { file: 50 * 2 ** 20, workbook: 15 * 2 ** 20, total: 200 * 2 ** 20 };
+const WORKBOOK = /\.(xlsx|xlsm|xls|ods)$/i;
+const mb = (n: number) => `${(n / 2 ** 20).toFixed(1)} MB`;
+/** Why these files can't be added on top of `loaded` bytes, or undefined when they can. */
+export function sizeError(adding: { name: string; size: number }[], loaded: number): string | undefined {
+  for (const f of adding) {
+    const max = WORKBOOK.test(f.name) ? LIMITS.workbook : LIMITS.file;
+    if (f.size > max) return `${f.name} is ${mb(f.size)}, over the ${mb(max).replace('.0', '')} limit for ${WORKBOOK.test(f.name) ? 'an Excel file' : 'a file'}. Split it into smaller files, or save only the sheet you need, and add those.`;
+  }
+  const total = loaded + adding.reduce((a, f) => a + f.size, 0);
+  if (total > LIMITS.total) return `All files together would be ${mb(total)}, over the 200 MB limit. Remove some files first.`;
+}
 
 /** Text output shown in the page is capped; the full output is in the export. */
 export const TEXT_CAP = 1_000_000;
@@ -36,7 +53,9 @@ export function createEngine(load: (mod: string) => Promise<Record<string, AnyTo
     const { id } = req;
     try {
       switch (req.type) {
-        case 'add':
+        case 'add': {
+          const tooBig = sizeError(req.files.map((f) => ({ name: f.name, size: f.buf.byteLength })), files.reduce((a, f) => a + f.size, 0));
+          if (tooBig) throw new Error(tooBig);
           for (const f of req.files) {
             const { sheets, encoding } = await readSheets(f.name, f.buf);
             files.push({
@@ -49,15 +68,22 @@ export function createEngine(load: (mod: string) => Promise<Record<string, AnyTo
             });
           }
           return post({ id, type: 'files', files: meta() });
+        }
         case 'remove':
           files.splice(req.file, 1);
           return post({ id, type: 'files', files: meta() });
         case 'run': {
-          const { source } = req;
-          const input = source.kind === 'text' ? source.text : files[source.file]?.texts[source.sheet];
-          if (input === undefined) throw new Error('That file is no longer loaded.');
+          const read = (s: Source, i: number) => {
+            if (s.kind === 'text') return { name: `Table ${i + 1}`, text: s.text };
+            const f = files[s.file], text = f?.texts[s.sheet];
+            if (text === undefined) throw new Error('That file is no longer loaded.');
+            const name = f.name.replace(/\.[^.]+$/, '');
+            return { name: f.sheets.length > 1 ? `${name} (${f.sheets[s.sheet].name})` : name, text };
+          };
+          const tables = req.sources?.map(read);
+          const input = tables?.[0]?.text ?? read(req.source, 0).text;
           const tool = (await load(req.mod))[req.slug] as Micro;
-          const out = await tool.run(input, { ...req.opts, input });
+          const out = await tool.run(input, { ...req.opts, input, tables });
           lastText = out;
           table = null;
           if (req.outTable && out) {

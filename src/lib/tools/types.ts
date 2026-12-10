@@ -1,7 +1,8 @@
 /** Shapes shared by every registry-driven tool. Text tools (Micro) and file tools (FileTool) are rendered by src/app/tools/[slug]. */
 
 /** input: the main input, passed so a preview can show it next to the output */
-export interface Opts { mode: string; args: string[]; input2?: string; input?: string }
+/** tables: a multi tool's inputs, in the order the visitor set (the first is the main one) */
+export interface Opts { mode: string; args: string[]; input2?: string; input?: string; tables?: { name: string; text: string }[] }
 
 /** text (default) · number · color · check ("1" or "") · textarea · select:a|b|c · range:min:max[:step] · columns/column: header names, ", "-joined */
 export type ArgKind = 'text' | 'number' | 'color' | 'check' | 'textarea' | 'columns' | 'column' | `select:${string}` | `range:${string}`;
@@ -37,6 +38,8 @@ export interface Micro {
   slow?: boolean;
   /** the input is a table: the page takes dropped CSV/TSV files and runs the tool in the table worker */
   table?: boolean;
+  /** a table tool that reads several tables at once (Opts.tables), in an order the visitor sets */
+  multi?: boolean;
   /** a table tool whose input is usually a file (Excel): open on the Files tab */
   filesFirst?: boolean;
   /** the output is CSV for these options: show it as a grid with export */
