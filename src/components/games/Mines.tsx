@@ -3,6 +3,7 @@
 import { useEffect, useReducer, useRef, useState } from "react";
 import { LEVELS, chord, flagsLeft, newMines, reveal, toggleFlag, type Level, type Mines } from "@/lib/games/mines";
 import { TopTen, placeText, useTopTen } from "./TopTen";
+import { FullscreenButton, useFullscreen } from "./GameFrame";
 
 const fresh = (l: Level) => newMines(LEVELS[l].w, LEVELS[l].h, LEVELS[l].count);
 const secs = (n: number) => `${n}s`;
@@ -17,6 +18,7 @@ export default function MinesGame() {
   const [msg, setMsg] = useState("");
   const press = useRef<{ i: number; timer: number; flagged: boolean } | null>(null);
   const grid = useRef<HTMLDivElement>(null);
+  const fs = useFullscreen();
   const top = useTopTen(`mines-${level}`, true);
   const g = m.current, L = LEVELS[level];
   const running = g.started && !g.over;
@@ -66,7 +68,7 @@ export default function MinesGame() {
   };
 
   return (
-    <div className="gm-play gm-wide">
+    <div ref={fs.ref} className="gm-play">
       <div className="gm-main">
         <div className="gm-bar">
           <span className="gm-levels" role="group" aria-label="Difficulty">
@@ -76,11 +78,11 @@ export default function MinesGame() {
           </span>
           <span>Mines <b>{flagsLeft(g)}</b></span>
           <span>Time <b>{time}s</b></span>
-          <span className="gm-actions"><button type="button" className="btn btn-quiet" onClick={() => restart()}>New game</button></span>
+          <span className="gm-actions"><button type="button" className="btn btn-quiet" onClick={() => restart()}>New game</button><FullscreenButton fs={fs} /></span>
         </div>
         <div className="gm-mines-wrap">
           <div ref={grid} className="gm-mines" role="group" aria-label={`Minefield, ${L.w} by ${L.h}. Arrow keys to move, Enter to open, F to flag.`}
-            style={{ gridTemplateColumns: `repeat(${g.w}, var(--cell))`, ["--w" as string]: g.w }} onKeyDown={keyDown} onContextMenu={(e) => e.preventDefault()}>
+            style={{ gridTemplateColumns: `repeat(${g.w}, var(--cell))`, ["--w" as string]: g.w, ["--h" as string]: g.h }} onKeyDown={keyDown} onContextMenu={(e) => e.preventDefault()}>
             {g.cells.map((c, i) => (
               <button key={i} type="button" tabIndex={i === focus ? 0 : -1} aria-label={label(i)}
                 className={c.open ? (c.mine ? "boom" : `gm-o n${c.n}`) : c.flag ? "flag" : undefined}
@@ -100,6 +102,7 @@ export default function MinesGame() {
               </button>
             ))}
           </div>
+          <TopTen title={`Your best ${L.label.toLowerCase()} times`} list={top.list} last={top.last} unit={secs} onClear={top.clear} />
         </div>
         {g.over && (
           <div className="gm-result" role="status">
@@ -108,7 +111,6 @@ export default function MinesGame() {
           </div>
         )}
       </div>
-      <TopTen title={`Your best ${L.label.toLowerCase()} times`} list={top.list} last={top.last} unit={secs} onClear={top.clear} />
     </div>
   );
 }

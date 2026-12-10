@@ -62,7 +62,7 @@ export default function BricksGame() {
   const toWorld = (e: React.PointerEvent<HTMLCanvasElement>) => { const r = e.currentTarget.getBoundingClientRect(); return ((e.clientX - r.left) / r.width) * W; };
 
   return (
-    <GameFrame label="Bricks. Mouse, touch or arrow keys to move, Space to launch, P to pause." phase={phase} score={hud.score} message={msg} start={start} pause={pause} resume={resume} onKey={onKey} onKeyUp={onKeyUp} wide fit={`calc((100svh - 250px) * ${W / H})`} redraw={draw}
+    <GameFrame label="Bricks. Mouse, touch or arrow keys to move, Space to launch, P to pause." phase={phase} score={hud.score} message={msg} start={start} pause={pause} resume={resume} onKey={onKey} onKeyUp={onKeyUp} fit={`calc((100svh - var(--chrome)) * ${W / H})`} redraw={draw}
       stats={<><span>Balls <b>{hud.lives}</b></span><span>Wall <b>{hud.level}</b></span></>}
       board={<TopTen title="Your top 10" list={top.list} last={top.last} onClear={top.clear} />}>
       <canvas ref={cv} className="gm-canvas" style={{ aspectRatio: `${W} / ${H}` }}

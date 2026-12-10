@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 export type Phase = "ready" | "playing" | "paused" | "over";
 
@@ -33,6 +33,33 @@ export function palette(el: Element) {
   return { bg: v("--well"), line: v("--line"), line2: v("--line-2"), ink: v("--ink"), mute: v("--mute"), acc: v("--acc"), ok: v("--ok"), warn: v("--warn"), err: v("--err") };
 }
 
+/** Full screen for a game's whole area. `can` stays false where the browser has no element full screen (iPhone Safari). */
+export function useFullscreen() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [on, setOn] = useState(false);
+  const [can, setCan] = useState(false);
+  useEffect(() => {
+    setCan(!!document.fullscreenEnabled);
+    const h = () => setOn(document.fullscreenElement === ref.current);
+    document.addEventListener("fullscreenchange", h);
+    return () => document.removeEventListener("fullscreenchange", h);
+  }, []);
+  const toggle = () => {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else ref.current?.requestFullscreen().catch(() => { /* refused (e.g. not from a click): stay as we are */ });
+  };
+  return { ref, on, can, toggle };
+}
+
+export function FullscreenButton({ fs, after }: { fs: ReturnType<typeof useFullscreen>; after?: () => void }) {
+  if (!fs.can) return null;
+  return (
+    <button type="button" className="btn btn-quiet" aria-pressed={fs.on} onClick={() => { fs.toggle(); after?.(); }}>
+      {fs.on ? "Exit full screen" : "Full screen"}
+    </button>
+  );
+}
+
 type Props = {
   label: string;
   phase: Phase;
@@ -50,15 +77,14 @@ type Props = {
   redraw(): void;
   /** CSS max-width for the stage, so the whole board fits on screen. */
   fit: string;
-  /** Landscape games take the full width, with the scoreboard below. */
-  wide?: boolean;
   board: ReactNode;
   children: ReactNode;
 };
 
 /** A canvas game's frame: score bar, focusable stage with keys and pause, the overlay, and the top-10 board beside it. */
-export function GameFrame({ label, phase, score, stats, message, start, pause, resume, onKey, onKeyUp, redraw, fit, wide, board, children }: Props) {
+export function GameFrame({ label, phase, score, stats, message, start, pause, resume, onKey, onKeyUp, redraw, fit, board, children }: Props) {
   const stage = useRef<HTMLDivElement>(null);
+  const fs = useFullscreen();
   const go = (f: () => void) => () => { f(); stage.current?.focus({ preventScroll: true }); };
 
   // the board follows the page width, so repaint at the new size (a resize clears a canvas)
@@ -94,7 +120,7 @@ export function GameFrame({ label, phase, score, stats, message, start, pause, r
   };
 
   return (
-    <div className={wide ? "gm-play gm-wide" : "gm-play"}>
+    <div ref={fs.ref} className="gm-play">
       <div className="gm-main">
         <div className="gm-bar" style={{ maxWidth: fit }}>
           <span>Score <b>{score}</b></span>
@@ -103,9 +129,12 @@ export function GameFrame({ label, phase, score, stats, message, start, pause, r
             {phase === "playing" && <button type="button" className="btn btn-quiet" onClick={go(pause)}>Pause</button>}
             {phase === "paused" && <button type="button" className="btn btn-quiet" onClick={go(resume)}>Resume</button>}
             {(phase === "playing" || phase === "paused") && <button type="button" className="btn btn-quiet" onClick={go(start)}>Restart</button>}
+            <FullscreenButton fs={fs} after={() => stage.current?.focus({ preventScroll: true })} />
           </span>
         </div>
-        <div ref={stage} className="gm-stage" style={{ maxWidth: fit }} tabIndex={0} role="application" aria-label={label} onKeyDown={keyDown} onKeyUp={(e) => onKeyUp?.(e.key)}>
+        {/* the top 10 sits right beside the board and wraps under it when there is no room */}
+        <div className="gm-row">
+        <div ref={stage} className="gm-stage" style={{ width: `min(100%, ${fit})` }} tabIndex={0} role="application" aria-label={label} onKeyDown={keyDown} onKeyUp={(e) => onKeyUp?.(e.key)}>
           {children}
           {phase !== "playing" && (
             <div className="gm-overlay">
@@ -116,9 +145,10 @@ export function GameFrame({ label, phase, score, stats, message, start, pause, r
             </div>
           )}
         </div>
+        {board}
+        </div>
         <p className="sr-only" aria-live="polite">{phase === "playing" ? "" : message}</p>
       </div>
-      {board}
     </div>
   );
 }
