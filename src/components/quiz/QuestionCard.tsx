@@ -81,7 +81,7 @@ export function QuestionCard({ q, n, total, onAnswer, onNext }: {
               <span>Added by <a href={`https://github.com/${encodeURIComponent(q.author)}`} target="_blank" rel="noopener noreferrer">@{q.author}</a></span>
               <a href={wrongAnswerUrl(q)} target="_blank" rel="noopener noreferrer">Wrong? Report it</a>
             </p>
-            <button ref={next} type="button" className="btn" onClick={onNext}>{n === total ? "See results" : "Next question"} <kbd>↵</kbd></button>
+            <button ref={next} type="button" className="btn btn-primary" onClick={onNext}>{n === total ? "See results" : "Next question"} <kbd>↵</kbd></button>
           </section>
         )}
       </div>

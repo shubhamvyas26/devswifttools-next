@@ -20,6 +20,10 @@ const fail = (msg: string): never => {
 };
 
 // The middleware guards these; a static copy would skip its auth check. `/_not-found` etc. aren't pages.
+/** Pages that promise zero Worker requests (the quiz loads its data from jsDelivr): a deploy fails if one stops being prerendered. */
+export const MUST_BE_STATIC = ['/quiz', '/contribute'];
+export const missingStatic = (routes: string[]) => MUST_BE_STATIC.filter((r) => !routes.includes(r));
+
 export const isPrivate = (route: string) => /^\/(admin|profile|api)(\/|$)|^\/_/.test(route);
 
 type Redirect = { source: string; destination: string; permanent?: boolean; statusCode?: number; has?: unknown };
@@ -64,6 +68,8 @@ function copyPages() {
   if (id('.next/BUILD_ID') !== id(path.join(OUT, 'BUILD_ID'))) fail('.next and .open-next come from different builds: rebuild');
 
   const routes = Object.keys(JSON.parse(fs.readFileSync(manifest, 'utf8')).routes as Record<string, unknown>);
+  const missing = missingStatic(routes);
+  if (missing.length) fail(`must be prerendered: ${missing.join(', ')} (something made them dynamic)`);
   let pages = 0, files = 0;
   for (const route of routes) {
     if (isPrivate(route)) continue;
