@@ -4,11 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import Link from "@/components/common/Link";
 import type { Question } from "@/lib/quiz/types";
 import { wrongAnswerUrl } from "@/lib/quiz/data";
-import { RichText } from "./RichText";
+import { Inline, RichText } from "./RichText";
 import { Code } from "./Code";
 
 const LETTERS = ["A", "B", "C", "D"];
-const PROMPT = { choice: "", output: "What does this print?", bug: "What's wrong with this code?" };
 
 /** One question: pick an option (click, 1–4 or A–D), H for the hint, Enter for Next once answered. */
 export function QuestionCard({ q, n, total, onAnswer, onNext }: {
@@ -18,6 +17,7 @@ export function QuestionCard({ q, n, total, onAnswer, onNext }: {
   const [picked, setPicked] = useState<number | null>(null);
   const [hinted, setHinted] = useState(false);
   const next = useRef<HTMLButtonElement>(null);
+  const after = useRef<HTMLElement>(null);
   const done = picked !== null;
 
   const pick = (i: number) => {
@@ -25,7 +25,7 @@ export function QuestionCard({ q, n, total, onAnswer, onNext }: {
     setPicked(i);
     onAnswer({ correct: i === q.answer, hinted });
   };
-  useEffect(() => { if (done) next.current?.focus(); }, [done]);
+  useEffect(() => { if (done) { next.current?.focus({ preventScroll: true }); after.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }); } }, [done]);
 
   const keys = useRef({ pick, done, onNext, setHinted });
   keys.current = { pick, done, onNext, setHinted };
@@ -52,14 +52,14 @@ export function QuestionCard({ q, n, total, onAnswer, onNext }: {
       </header>
       <div className="qz-progress" aria-hidden="true"><i style={{ transform: `scaleX(${(n - (done ? 0 : 1)) / total})` }} /></div>
 
-      <h2 id={`qz-q-${q.id}`} className="qz-question">{q.question}</h2>
-      {q.code && <><p className="qz-prompt">{PROMPT[q.type]}</p><Code code={q.code} lang={q.lang} /></>}
+      <h2 id={`qz-q-${q.id}`} className="qz-question"><Inline text={q.question} /></h2>
+      {q.code && <Code code={q.code} lang={q.lang} />}
 
       <ol className="qz-options" aria-label="Answers">
         {q.options.map((o, i) => (
           <li key={i}>
-            <button type="button" disabled={done} data-state={state(i)} aria-pressed={picked === i} onClick={() => pick(i)}>
-              <kbd>{LETTERS[i]}</kbd><span>{o}</span>
+            <button type="button" disabled={done} data-state={state(i)} onClick={() => pick(i)}>
+              <kbd>{LETTERS[i]}</kbd><span><Inline text={o} /></span>
             </button>
           </li>
         ))}
@@ -71,9 +71,9 @@ export function QuestionCard({ q, n, total, onAnswer, onNext }: {
 
       <div aria-live="polite">
         {done && (
-          <section className="qz-after">
+          <section ref={after} className="qz-after">
             <p className={`qz-verdict ${picked === q.answer ? "right" : "wrong"}`}>
-              {picked === q.answer ? (hinted ? "Correct, with the hint: half a point." : "Correct.") : `Not quite. The answer is ${LETTERS[q.answer]}.`}
+              {picked === q.answer ? (hinted ? "Correct, with the hint: half a point." : "Correct.") : <>Not quite. The answer is {LETTERS[q.answer]}: <Inline text={q.options[q.answer]} /></>}
             </p>
             <RichText text={q.explanation} />
             <p className="qz-links">

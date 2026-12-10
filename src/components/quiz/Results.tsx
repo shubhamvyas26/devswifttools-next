@@ -5,7 +5,8 @@ import Link from "@/components/common/Link";
 import type { Category, Question } from "@/lib/quiz/types";
 import { scoreOf, tierOf } from "@/lib/quiz/pick";
 import { QUIZ_REPO } from "@/lib/quiz/data";
-import { RichText } from "./RichText";
+import { Inline, RichText } from "./RichText";
+import { Code } from "./Code";
 
 const LETTERS = ["A", "B", "C", "D"];
 const WIN = 8;
@@ -24,7 +25,8 @@ export function Results({ cat, questions, answers, onAgain, onPick }: {
   const again = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    again.current?.focus();
+    scrollTo({ top: 0 }); // the last question left the page scrolled; the score is the moment
+    again.current?.focus({ preventScroll: true });
     if (reduced()) { setShown(score); return; }
     setStill(false);
     const t0 = performance.now();
@@ -66,8 +68,9 @@ export function Results({ cat, questions, answers, onAgain, onPick }: {
           <ol>
             {missed.map((q) => (
               <li key={q.id}>
-                <p className="qz-mq">{q.question}</p>
-                <p className="qz-ma">Answer: <b>{LETTERS[q.answer]}. {q.options[q.answer]}</b></p>
+                <p className="qz-mq"><Inline text={q.question} /></p>
+                {q.code && <Code code={q.code} lang={q.lang} />}
+                <p className="qz-ma">Answer: <b>{LETTERS[q.answer]}. <Inline text={q.options[q.answer]} /></b></p>
                 <RichText text={q.explanation} />
               </li>
             ))}

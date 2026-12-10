@@ -15,8 +15,8 @@ export const metadata: Metadata = {
 const REPO = 'https://github.com/shubhamvyas26/devswifttools';
 const EXAMPLE = `id: nil-channel-send
 category: go
-difficulty: medium            # easy | medium | hard
-type: output                  # choice | output | bug
+difficulty: medium  # easy, medium or hard
+type: output  # choice, output or bug
 question: What happens when this program runs?
 code: |
   package main
