@@ -87,8 +87,7 @@ export const metadata: Metadata = {
   },
   verification: {
     google: "rWKR1fNXGIpBZPHzOMdAdCMWIXBk9gCL5WW_IX2J19c",
-    // yandex: 'your-yandex-verification-code',
-    // bing: 'your-bing-verification-code',
+    other: { "msvalidate.01": "112FCD0140BFAD8A2EA18323B096FDE3" }, // Bing Webmaster Tools; keep after verifying
   },
 };
 
