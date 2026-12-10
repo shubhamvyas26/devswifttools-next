@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import type { Difficulty, Question } from './types.ts';
 import { pickRound, shuffleOptions, scoreOf, tierOf } from './pick.ts';
+import { readBoard, recordRound, seenIds, markSeen, clearBoard, EMPTY } from './store.ts';
 
 const seeded = (s: number) => () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const q = (id: string, difficulty: Difficulty): Question => ({ id, category: 'c', difficulty, type: 'choice', question: id, options: ['a', 'b', 'c', 'd'], answer: 2, hint: 'h', explanation: 'e', author: 'x' });
@@ -34,5 +35,23 @@ for (let s = 0; s < 50; s++) {
 // half a point after a hint; tiers on whole points
 assert.equal(scoreOf([{ correct: true, hinted: false }, { correct: true, hinted: true }, { correct: false, hinted: true }]), 1.5);
 assert.equal(tierOf(8), 'won'); assert.equal(tierOf(7.5), 'close'); assert.equal(tierOf(5), 'close'); assert.equal(tierOf(4.5), 'lost');
+
+// Board: kept in the browser; anything unreadable counts as empty
+{ const mem = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) }; };
+  const st = mem();
+  assert.deepEqual(readBoard(st), EMPTY);
+  for (const bad of ['{bad', '{"v":2}', '[]', 'null', '{"v":1,"cats":5}']) { st.setItem('dst.quiz.v1', bad); assert.deepEqual(readBoard(st), EMPTY, bad); }
+  clearBoard(st);
+  const day = (d: number) => new Date(2026, 0, d, 12);
+  recordRound('go', 6, day(1), st); let b = recordRound('go', 9, day(1), st);
+  assert.deepEqual([b.cats.go.best, b.cats.go.played, b.streak.days], [9, 2, 1]);
+  b = recordRound('js', 3, day(2), st); assert.equal(b.streak.days, 2);
+  b = recordRound('js', 3, day(4), st); assert.equal(b.streak.days, 1);
+  for (let i = 0; i < 25; i++) b = recordRound('go', i % 10, day(5), st);
+  assert.equal(b.recent.length, 20); assert.equal(b.recent[0].score, 4); // newest first
+  markSeen('go', ['a', 'b'], 3, st); assert.deepEqual([...seenIds('go', st)].sort(), ['a', 'b']);
+  markSeen('go', ['c', 'd'], 3, st); assert.deepEqual([...seenIds('go', st)].sort(), ['c', 'd']); // pool used up: start over
+  st.setItem('dst.quiz.seen.v1', '{"go":"oops"}'); assert.equal(seenIds('go', st).size, 0);
+  clearBoard(st); assert.deepEqual(readBoard(st), EMPTY); assert.equal(seenIds('go', st).size, 0); }
 
 console.log('quiz ok');
