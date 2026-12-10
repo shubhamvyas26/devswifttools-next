@@ -4,7 +4,6 @@ import { SECTIONS, TOOL_GROUPS, SITE_TOOLS, ISSUES_URL, COFFEE_URL, CONTACT, lis
 
 // Real counts, set in mono like everything the site measures: the footer doubles as a map of the catalogue.
 const COUNT = Object.fromEntries(SECTIONS.map((s) => [s.id, TOOL_GROUPS.filter((g) => g.section === s.id).reduce((n, g) => n + listed(g).length, 0)]));
-const YEAR = new Date().getFullYear();
 
 /** Site footer: the catalogue by section, reading and project links, and a status strip like a tool panel's. */
 export const Footer = () => (
@@ -57,7 +56,7 @@ export const Footer = () => (
         </div>
 
         <div className="ft-strip">
-          <span>© {YEAR} Shubham Vyas</span>
+          <span>© 2025 Shubham Vyas</span>
           <span className="ft-n">{SITE_TOOLS.length} tools · processed in your browser</span>
           <span className="ft-legal">
             <Link href="/privacy">Privacy</Link>
