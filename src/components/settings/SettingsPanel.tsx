@@ -101,7 +101,7 @@ export function SettingsPanel() {
           <div className="section-h"><h2 id="set-look">Appearance</h2></div>
           <ul className="set">
             <Row id="set-theme" title="Theme" desc="Light, dark, or follow your system setting.">
-              <Seg label="Theme" value={(theme ?? 'dark') as 'light' | 'dark' | 'system'} options={[['light', 'Light'], ['dark', 'Dark'], ['system', 'System']]}
+              <Seg label="Theme" value={(theme ?? 'system') as 'light' | 'dark' | 'system'} options={[['light', 'Light'], ['dark', 'Dark'], ['system', 'System']]}
                 onPick={(t) => { setTheme(t); addToast(`Theme changed to ${t}`, 'success'); }} />
             </Row>
             <Row id="set-font" title="Font size" desc="Changes the text size across the app.">

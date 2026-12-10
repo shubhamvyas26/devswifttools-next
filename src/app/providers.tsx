@@ -34,7 +34,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <ForgetSignedOut />
       <ThemeProvider
         attribute="class"
-        defaultTheme="dark"
+        defaultTheme="system"
         enableSystem
         storageKey="devswifttools-theme"
       >
