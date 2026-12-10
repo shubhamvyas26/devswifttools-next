@@ -113,6 +113,7 @@ export default function AboutPage() {
             <h2>Get in touch</h2>
             <p>Found a bug, have a feature idea, or want to collaborate? Your feedback drives what gets built next.</p>
             <ul className="rows">
+              <li><b>Contribute</b><span><Link href="/contribute">Add quiz questions and schemas</Link></span></li>
               <li><b>Report a bug</b><span><a href={ISSUES_URL} target="_blank" rel="noopener noreferrer">Open a GitHub issue</a></span></li>
               <li><b>Email</b><span><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></span></li>
               {CONTACT.profiles.map(([name, url]) => (

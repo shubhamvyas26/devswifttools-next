@@ -55,6 +55,8 @@ const PAGES: Hit[] = [
   { name: "All tools", href: "/#tools", sub: "Every tool, by category" },
   { name: "Learn", href: "/learn", sub: "Lessons and free resources" },
   { name: "Interview", href: "/interview", sub: "The interview path" },
+  { name: "Quiz", href: "/quiz", sub: "Tech and everyday quizzes" },
+  { name: "Contribute", href: "/contribute", sub: "Add quiz questions and schemas" },
   { name: "Resume builder", href: "/tools/resume-builder", sub: "ATS-friendly resumes, PDF and Word" },
   { name: "Diffchecker", href: "/tools/diffchecker", sub: "Text, code, JSON, CSV, Word and PDF" },
   { name: "Docs", href: "/docs", sub: "How the tools work" },

@@ -38,6 +38,8 @@ export const Footer = () => (
             <ul>
               <li><Link href="/about">About</Link></li>
               <li><Link href="/feedback">Suggest a tool</Link></li>
+              <li><Link href="/quiz">Quiz</Link></li>
+              <li><Link href="/contribute">Contribute</Link></li>
               <li><a href={ISSUES_URL} target="_blank" rel="noopener noreferrer">Report a bug <ArrowUpRight /><span className="sr-only"> (opens GitHub)</span></a></li>
               <li><a href={COFFEE_URL} target="_blank" rel="noopener noreferrer">Buy me a coffee <ArrowUpRight /><span className="sr-only"> (opens in a new tab)</span></a></li>
               <li><Link href="/settings">Settings</Link></li>
