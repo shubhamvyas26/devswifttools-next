@@ -1,11 +1,11 @@
 'use client';
 
-/** Spin the wheel: one name per line on a canvas wheel. The winner comes from crypto.getRandomValues and the wheel stops on it. Nothing leaves the tab. */
+/** Spin the wheel: one name per line on a canvas wheel. The winner comes from crypto.getRandomValues and the wheel stops on it, then its slice lifts out and confetti bursts. Nothing leaves the tab. */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ToolHeader } from '@/components/tools/ToolHeader';
 import { Workbench, StateChip } from '@/components/tools/Workbench';
 import { wheelPick } from '@/lib/tools/play';
+import { confetti } from '@/components/games/confetti';
 
 const COLORS = ['#cc7c5e', '#6f9fd6', '#80bf8d', '#d4ae58', '#a58ad6', '#62bcc6', '#d4809f'];
 const SAMPLE = 'Alice\nBen\nChitra\nDev\nEmma\nFarid';
@@ -27,6 +27,10 @@ export default function Tool() {
   const cv = useRef<HTMLCanvasElement>(null);
   const rot = useRef(0);
   const raf = useRef(0);
+  const fx = useRef<HTMLCanvasElement>(null);
+  const stopFx = useRef<() => void>(undefined);
+  // the winning slice, drawn lifted out until the next spin or edit
+  const win = useRef(-1);
   const names = parse(text);
   const namesRef = useRef(names);
   namesRef.current = names;
@@ -65,6 +69,12 @@ export default function Tool() {
         g.restore();
       });
       g.beginPath(); g.arc(cx, cx, r, 0, TAU); g.strokeStyle = edge; g.lineWidth = 2; g.stroke();
+      const w = win.current;
+      if (w >= 0 && w < n.length && n.length > 1) {
+        const a0 = rot.current + w * a;
+        g.beginPath(); g.moveTo(cx, cx); g.arc(cx, cx, r + 8, a0, a0 + a); g.closePath();
+        g.strokeStyle = ink; g.lineWidth = 4; g.lineJoin = 'round'; g.stroke();
+      }
     }
     g.beginPath(); g.arc(cx, cx, 9, 0, TAU); g.fillStyle = ink; g.fill();
     // pointer at the top, pointing in
@@ -75,7 +85,7 @@ export default function Tool() {
     const el = wrap.current; if (!el) return;
     const ro = new ResizeObserver(() => setSize(Math.min(460, Math.floor(el.clientWidth))));
     ro.observe(el);
-    return () => { ro.disconnect(); cancelAnimationFrame(raf.current); };
+    return () => { ro.disconnect(); cancelAnimationFrame(raf.current); stopFx.current?.(); };
   }, []);
   useEffect(() => { draw(); }, [draw, text]);
 
@@ -88,13 +98,18 @@ export default function Tool() {
     const norm = (x: number) => ((x % TAU) + TAU) % TAU;
     const delta = norm(-Math.PI / 2 - (i * a + inside) - rot.current);
     const from = rot.current, to = from + (5 + Math.floor(rand() * 3)) * TAU + delta;
-    setWinner(''); setSpinning(true);
+    setWinner(''); setSpinning(true); win.current = -1; stopFx.current?.();
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const done = () => {
-      rot.current = to; draw(); setSpinning(false);
+      rot.current = to;
+      // a removed winner leaves the wheel, so there is no slice to lift
+      if (!remove) win.current = i;
+      draw(); setSpinning(false);
+      if (!calm && fx.current) stopFx.current = confetti(fx.current, COLORS);
       setWinner(n[i]); setHistory((h) => [n[i], ...h].slice(0, 8));
       if (remove) { const k = parse(text); k.splice(i, 1); setText(k.join('\n')); }
     };
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { done(); return; }
+    if (calm) { done(); return; }
     const t0 = performance.now();
     const step = (now: number) => {
       const p = Math.min(1, (now - t0) / SPIN_MS);
@@ -108,7 +123,6 @@ export default function Tool() {
   const label = names.length ? `Wheel with ${names.length} name${names.length === 1 ? '' : 's'}: ${names.slice(0, 12).join(', ')}${names.length > 12 ? ', and more' : ''}` : 'Empty wheel';
   return (
     <>
-      <ToolHeader title="Spin the Wheel" description="Put names on a wheel and spin it for a random pick." />
       <Workbench
         autoHeight
         bar={<>
@@ -121,7 +135,7 @@ export default function Tool() {
         <div className="pane">
           <div className="pane-head"><b>Names, one per line</b><span className="meta">{names.length}</span></div>
           <div className="pane-body">
-            <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder={'Alice\nBen\nChitra'} spellCheck={false} aria-label="Names, one per line" disabled={spinning} />
+            <textarea value={text} onChange={(e) => { win.current = -1; setText(e.target.value); }} placeholder={'Alice\nBen\nChitra'} spellCheck={false} aria-label="Names, one per line" disabled={spinning} />
           </div>
         </div>
         <div className="pane">
@@ -129,8 +143,9 @@ export default function Tool() {
           <div className="pane-body pl-wheelbody">
             <div className="pl-wheel" ref={wrap}>
               <canvas ref={cv} role="img" aria-label={label} style={{ width: size, height: size }} />
+              <canvas ref={fx} className="pl-fx" aria-hidden="true" />
             </div>
-            <p className="pl-win" role="status" aria-live="polite">{winner ? <>Winner: <b>{winner}</b></> : spinning ? 'Spinning…' : names.length ? 'Press Spin' : ''}</p>
+            <p className="pl-win" role="status" aria-live="polite">{winner ? <>Winner: <b key={history.length}>{winner}</b></> : spinning ? 'Spinning…' : names.length ? 'Press Spin' : ''}</p>
             {history.length > 0 && <ol className="pl-hist" aria-label="Recent winners">{history.map((h, i) => <li key={i}>{h}</li>)}</ol>}
           </div>
         </div>

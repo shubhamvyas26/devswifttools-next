@@ -1,6 +1,7 @@
 "use client";
 
 import Link from '@/components/common/Link';
+import { GAMES } from '@/lib/games/registry';
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useSession } from "next-auth/react";
@@ -56,6 +57,8 @@ const PAGES: Hit[] = [
   { name: "Learn", href: "/learn", sub: "Lessons and free resources" },
   { name: "Interview", href: "/interview", sub: "The interview path" },
   { name: "Quiz", href: "/quiz", sub: "Tech and everyday quizzes" },
+  { name: "Play", href: "/games", sub: "Snake, Glide, Bricks, Mines and the wheel" },
+  ...GAMES.map((g) => ({ name: g.name, href: `/games/${g.slug}`, sub: g.blurb })),
   { name: "Contribute", href: "/contribute", sub: "Add quiz questions and schemas" },
   { name: "Resume builder", href: "/tools/resume-builder", sub: "ATS-friendly resumes, PDF and Word" },
   { name: "Diffchecker", href: "/tools/diffchecker", sub: "Text, code, JSON, CSV, Word and PDF" },
@@ -124,6 +127,20 @@ function ToolsMenu() {
         ))}
       </div>
       <p className="tm-foot"><Link href="/#tools">Browse all {SITE_TOOLS.length} tools</Link><span>Every tool runs in your browser</span></p>
+    </NavMenu>
+  );
+}
+
+const PLAY = GAMES.map((g) => ({ href: `/games/${g.slug}`, name: g.name, sub: g.blurb }));
+
+/** The Play menu: the games and the wheel, with the hub at the foot. */
+function PlayMenu() {
+  return (
+    <NavMenu label="Play" id="play-menu" className="cm">
+      <ul className="cm-list">
+        {PLAY.map((c) => <li key={c.href}><Link href={c.href}><b>{c.name}</b><span>{c.sub}</span></Link></li>)}
+      </ul>
+      <p className="tm-foot"><Link href="/games">All games</Link><span>Scores stay on this device</span></p>
     </NavMenu>
   );
 }
@@ -199,7 +216,7 @@ export function Navbar({ articles = [] }: { articles?: Article[] }) {
           </Link>
           <nav className="nav" aria-label="Primary">
             <ToolsMenu />
-            <CareerMenu /><Link href="/tools/diffchecker">Diffchecker</Link>
+            <CareerMenu /><PlayMenu /><Link href="/tools/diffchecker">Diffchecker</Link>
           </nav>
           <div className="end">
             <button ref={searchBtn} className="search-btn" type="button" aria-label="Search tools, articles and pages" onClick={openPal}>
@@ -214,7 +231,7 @@ export function Navbar({ articles = [] }: { articles?: Article[] }) {
             <details className="menu">
               <summary>Menu</summary>
               <nav aria-label="Mobile">
-                <Link href="/#tools">All tools</Link><Link href="/learn">Learn</Link><Link href="/interview">Interview</Link><Link href="/tools/resume-builder">Resume builder</Link><Link href="/tools/diffchecker">Diffchecker</Link><a href={COFFEE_URL} target="_blank" rel="noopener noreferrer">Buy me a coffee</a>
+                <Link href="/#tools">All tools</Link><Link href="/learn">Learn</Link><Link href="/interview">Interview</Link><Link href="/tools/resume-builder">Resume builder</Link><Link href="/games">Play</Link><Link href="/tools/diffchecker">Diffchecker</Link><a href={COFFEE_URL} target="_blank" rel="noopener noreferrer">Buy me a coffee</a>
               </nav>
             </details>
           </div>

@@ -234,12 +234,6 @@ export const MORE: Record<string, G> = {
     ['Warming up before work', 'Tracking your speed over weeks', 'Trying a new keyboard or layout'],
     [['How is speed counted?', 'Words per minute is the number of correct characters divided by 5, per minute. Wrong characters do not count toward speed.'], ['How is accuracy counted?', 'Correct characters divided by all characters you typed, as a percentage. Fixing a mistake with Backspace removes it from the count.'], ['Can I paste text?', 'No. Pasting and dropping text into the test are ignored.'], ['Does it work on a phone?', 'Yes. The page uses a real text input, so the on-screen keyboard works. Turn off autocorrect if it changes your words.'], ['Is anything saved or sent?', 'No. Passages are built into the page and your typing never leaves the tab.']],
   ],
-  'spin-the-wheel': [
-    'Type one name per line and the wheel fills with them. Press Spin and it turns, slows down and stops on a winner chosen at random.',
-    ['Type or paste names, one per line.', 'Press Spin and wait for the wheel to stop.', 'Turn on Remove winner to take each winner off the list, so everyone is picked once.'],
-    ['Picking who goes first or who presents', 'Raffles and giveaways', 'Deciding where to eat'],
-    [['Is it really random?', 'Yes. The winner is chosen first with your browser\'s secure random numbers (crypto.getRandomValues), every name has the same chance, and the wheel is then turned to stop on that name.'], ['Can I use the same name twice?', 'Yes. Each line is its own slice, so a name written twice has twice the chance.'], ['Does it work with reduced motion?', 'If your system asks for reduced motion, the wheel skips the spin and shows the winner at once. The winner is also announced in text under the wheel.'], ['What about long names or many names?', 'Long names are shortened on the wheel only; the full name shows in the result. With very many names the slices get too thin to label, but the pick still works.'], ['I want teams instead.', 'Use the Random Picker, which can also shuffle a list and make teams.']],
-  ],
   'mermaid-editor': [
     'Write Mermaid code on the left and see the diagram on the right as you type. Flowcharts, sequence diagrams, class diagrams, Gantt charts and more. Save the result as SVG or PNG.',
     ['Type or paste Mermaid code. The diagram updates a moment after you stop typing.', 'If the code has an error, the message shows under the editor and the last good diagram stays dimmed.', 'Press Download SVG or Download PNG.'],

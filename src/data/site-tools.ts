@@ -552,7 +552,6 @@ export const TOOL_GROUPS: ToolGroup[] = [
     ['Ovulation Calculator', 'Ovulation day, fertile window and next period.', '/tools/ovulation-calculator', 'ovulation calculator fertile window cycle'],
     ['Water Intake Calculator', 'Daily water from your weight and exercise.', '/tools/water-intake-calculator', 'water intake calculator hydration litres daily'],
     ['Body Fat Calculator', 'US Navy body fat estimate from tape measurements.', '/tools/body-fat-calculator', 'body fat calculator navy percentage waist neck'],
-    ['Spin the Wheel', 'Put names on a wheel and spin it for a random pick.', '/tools/spin-the-wheel', 'spin the wheel random name picker raffle decide giveaway'],
     ['Team Generator', 'Split a list of names into random teams.', '/tools/team-generator', 'team generator random teams split groups picker', 1],
     ['Calorie Calculator (TDEE)', 'Daily calories to maintain, lose or gain.', '/tools/calorie-calculator', 'calorie calculator tdee bmr maintenance'],
     ['Age Calculator', 'Exact age in years, months and days.', '/tools/age-calculator', 'age calculator birthday how old'],

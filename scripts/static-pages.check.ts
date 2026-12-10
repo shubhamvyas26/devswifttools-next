@@ -16,6 +16,6 @@ assert.equal(headerBlock([{ source: '/:path*', headers: [{ key: 'X-Frame-Options
 // Cloudflare treats every line after a splat as dynamic (max 100), so exact paths go first, order kept within each group
 assert.deepEqual(orderRedirects(['/a / 308', '/c/* /x 308', '/b / 308', '/d/* /y 308']), ['/a / 308', '/b / 308', '/c/* /x 308', '/d/* /y 308']);
 // pages promised to cost no Worker requests must stay prerendered
-assert.deepEqual(missingStatic(['/', '/quiz', '/games', '/games/snake', '/games/glide', '/games/bricks', '/games/mines']), ['/contribute']);
+assert.deepEqual(missingStatic(['/', ...MUST_BE_STATIC.filter((r) => r !== '/contribute')]), ['/contribute']);
 assert.deepEqual(missingStatic(MUST_BE_STATIC), []);
 console.log('static-pages checks passed');

@@ -21,7 +21,7 @@ const fail = (msg: string): never => {
 
 // The middleware guards these; a static copy would skip its auth check. `/_not-found` etc. aren't pages.
 /** Pages that promise zero Worker requests (the quiz loads its data from jsDelivr): a deploy fails if one stops being prerendered. */
-export const MUST_BE_STATIC = ['/quiz', '/contribute', '/games', '/games/snake', '/games/glide', '/games/bricks', '/games/mines'];
+export const MUST_BE_STATIC = ['/quiz', '/contribute', '/games', '/games/snake', '/games/glide', '/games/bricks', '/games/mines', '/games/spin-the-wheel'];
 export const missingStatic = (routes: string[]) => MUST_BE_STATIC.filter((r) => !routes.includes(r));
 
 export const isPrivate = (route: string) => /^\/(admin|profile|api)(\/|$)|^\/_/.test(route);
