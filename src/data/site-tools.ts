@@ -9,16 +9,18 @@ type Row = [name: string, desc: string, href: string, keywords: string, alias?: 
 export interface ToolGroup { id: string; label: string; blurb: string; section: SectionId; tools: Row[] }
 
 /** Sections sit above categories so the home page stays scannable at a few hundred tools. Order here is display order. */
+// Developer sections come first; everyday ones (documents, images, social text, calculators) follow under their own heading.
 export const SECTIONS = [
-  { id: 'code', label: 'Code & data', blurb: 'Format, convert, validate and generate.' },
-  { id: 'text', label: 'Text & writing', blurb: 'Count, clean, compare and restyle text.' },
-  { id: 'pdf', label: 'PDF & documents', blurb: 'Merge, split, sign and protect PDFs, or make invoices.' },
-  { id: 'files', label: 'Images & files', blurb: 'Compress, convert and edit images, and look inside files.' },
-  { id: 'web', label: 'Web & security', blurb: 'URLs, HTTP, networking, hashes, keys and QR codes.' },
-  { id: 'design', label: 'Design & CSS', blurb: 'CSS generators, color, type, SVG and sizes.' },
-  { id: 'av', label: 'Audio & video', blurb: 'Trim, convert, record and inspect media.' },
-  { id: 'utility', label: 'Calculators & everyday', blurb: 'Money, health, dates, units and quick math.' },
+  { id: 'code', kind: 'dev', label: 'Code & data', blurb: 'Format, convert, validate and generate.' },
+  { id: 'web', kind: 'dev', label: 'Web & security', blurb: 'URLs, HTTP, networking, hashes, keys and QR codes.' },
+  { id: 'design', kind: 'dev', label: 'Design & CSS', blurb: 'CSS generators, color, type, SVG and sizes.' },
+  { id: 'text', kind: 'everyday', label: 'Text & writing', blurb: 'Count, clean, compare and restyle text.' },
+  { id: 'pdf', kind: 'everyday', label: 'PDF & documents', blurb: 'Merge, split, sign and protect PDFs, or make invoices.' },
+  { id: 'files', kind: 'everyday', label: 'Images & files', blurb: 'Compress, convert and edit images, and look inside files.' },
+  { id: 'av', kind: 'everyday', label: 'Audio & video', blurb: 'Trim, convert, record and inspect media.' },
+  { id: 'utility', kind: 'everyday', label: 'Calculators & everyday', blurb: 'Money, health, dates, units and quick math.' },
 ] as const;
+export const SECTION_KINDS = { dev: 'Developer tools', everyday: 'Everyday tools' } as const;
 export type SectionId = (typeof SECTIONS)[number]['id'];
 
 export const TOOL_GROUPS: ToolGroup[] = [

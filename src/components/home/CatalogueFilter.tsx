@@ -25,6 +25,7 @@ export function CatalogueFilter() {
     });
     // a section shows only while one of its categories does
     document.querySelectorAll<HTMLElement>("#cat .cat-block").forEach(b => { b.hidden = !b.querySelector(".group:not([hidden])"); });
+    document.querySelectorAll<HTMLElement>("#cat .cat-kind").forEach(k => { k.hidden = !document.querySelector(`#cat .cat-block[data-kind="${k.dataset.kind}"]:not([hidden])`); });
     const nm = document.getElementById("nomatch");
     if (!nm) return;
     nm.hidden = shown > 0;

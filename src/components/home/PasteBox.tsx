@@ -5,7 +5,7 @@ import DST, { type View } from "@/lib/paste-detect";
 import { SITE_TOOLS } from "@/data/site-tools";
 import { ROUTES, KIND_LABEL, fileKind, isTextFile, textKind, opensWith, type Kind } from "@/data/paste-routes";
 import { handoff, handoffText } from "@/lib/tools/handoff";
-import { mostUsed } from "@/lib/usage";
+import { mostUsed, pinned } from "@/lib/usage";
 
 // Ported from impeccable/site/index.html. The result pane is driven imperatively (innerHTML), exactly as designed;
 // React only owns the static frame, so it never re-renders over the injected markup.
@@ -73,7 +73,7 @@ export function PasteBox({ fileIndex }: { fileIndex: [string, string][] }) {
     // the row of tools that fit what is in the box; links hand any dropped files to the tool they open
     // the first 12 show; a file usually fits many more tools, which one click reveals
     const SHOWN = 12;
-    function renderTools(k: Kind, title = k === 'popular' ? 'Most used' : `Tools for ${KIND_LABEL[k]}`, slugs?: string[], all = false) {
+    function renderTools(k: Kind, title = k === 'popular' ? (pinned().length ? 'Your tools' : 'Most used') : `Tools for ${KIND_LABEL[k]}`, slugs?: string[], all = false) {
       const list = slugs ? slugs.map((s) => SITE_TOOLS.find((t) => t.href === `/tools/${s}`)).filter((t) => !!t) : toolsFor(k);
       const shown = all ? list : list.slice(0, SHOWN);
       tools.innerHTML = `<span class="pt-h">${DST.esc(title)}</span>` + shown.map((t) => `<a href="${t.href}">${DST.esc(t.name)}</a>`).join('')

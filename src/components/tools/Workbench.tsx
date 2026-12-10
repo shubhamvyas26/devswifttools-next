@@ -23,10 +23,11 @@ interface WorkbenchProps {
 
 export function LocalBadge() {
   return (
-    <span className="local" title="Everything here is processed by JavaScript in this tab">
+    // a link, not a claim: the home page shows how to check it in DevTools → Network
+    <a className="local" href="/#privacy" title="Processed by JavaScript in this tab. Check it: open DevTools → Network, then use the tool.">
       <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
       <span>Runs in this tab</span>
-    </span>
+    </a>
   );
 }
 
@@ -50,7 +51,7 @@ export function NetCount() {
     document.addEventListener("paste", onEdit, true);
     return () => { obs.disconnect(); document.removeEventListener("input", onEdit, true); document.removeEventListener("paste", onEdit, true); };
   }, []);
-  return <>{n === null ? "Processed in this tab" : `${n} network request${n === 1 ? "" : "s"} since your last edit`}</>;
+  return <span title="Counted by your browser (PerformanceObserver), not by us. Check it yourself: DevTools → Network.">{n === null ? "Processed in this tab" : `${n} network request${n === 1 ? "" : "s"} since your last edit`}</span>;
 }
 
 export function Workbench({ bar, children, status, statusRight, layout = "split", autoHeight, badge = true }: WorkbenchProps) {

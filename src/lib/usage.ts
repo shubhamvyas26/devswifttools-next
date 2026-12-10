@@ -22,8 +22,25 @@ export function recordUse(href: string) {
   } catch { /* storage full or blocked: usage is a nicety */ }
 }
 
-/** The visitor's tools, most used first (ties: most recent), then `fallback` in its own order, without repeats. */
+/** The visitor's tools: pinned ones (newest pin first), then most used (ties: most recent), then `fallback` in its own order, without repeats. */
 export function mostUsed(fallback: string[], limit: number, known: (href: string) => boolean): string[] {
   const mine = Object.entries(read()).filter(([h, e]) => known(h) && Number.isFinite(e?.n)).sort((a, b) => b[1].n - a[1].n || b[1].t - a[1].t).map(([h]) => h);
-  return [...new Set([...mine, ...fallback])].slice(0, limit);
+  return [...new Set([...pinned().filter(known), ...mine, ...fallback])].slice(0, limit);
+}
+
+// Pinned tools, also only on this device: no account needed.
+const PINS = 'dst.pins.v1';
+
+export function pinned(): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(PINS) || '[]');
+    return Array.isArray(v) ? v.filter((h) => typeof h === 'string') : [];
+  } catch { return []; }
+}
+
+/** Pins `href`, or unpins it if already pinned. Returns whether it is pinned now. */
+export function togglePin(href: string): boolean {
+  const now = pinned(), on = !now.includes(href);
+  try { localStorage.setItem(PINS, JSON.stringify(on ? [href, ...now] : now.filter((h) => h !== href))); } catch { return !on; }
+  return on;
 }

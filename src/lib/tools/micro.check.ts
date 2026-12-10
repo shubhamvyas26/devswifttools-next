@@ -942,5 +942,15 @@ console.log('everyday.ts: exact checks passed');
   assert.deepEqual(mostUsed(['/a', '/b'], 3, known), ['/b', '/c', '/a']);
   mem['dst.usage.v1'] = 'not json';
   assert.deepEqual(mostUsed(['/a'], 3, known), ['/a'], 'a broken record falls back');
+  // pinned tools come before everything, newest pin first; pinning twice unpins
+  const { togglePin, pinned } = await import('../usage.ts');
+  recordUse('/c');
+  assert.equal(togglePin('/a'), true); togglePin('/d'); togglePin('/tools/gone');
+  assert.deepEqual(pinned(), ['/tools/gone', '/d', '/a']);
+  assert.deepEqual(mostUsed(['/b'], 4, known), ['/d', '/a', '/c', '/b'], 'pins, then usage, then the fallback');
+  assert.equal(togglePin('/d'), false);
+  assert.deepEqual(mostUsed(['/b'], 2, known), ['/a', '/c']);
+  mem['dst.pins.v1'] = '{"no":1}';
+  assert.deepEqual(pinned(), [], 'a broken pin list reads empty');
   console.log('usage: most used ok');
 }

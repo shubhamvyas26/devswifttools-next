@@ -6,9 +6,10 @@ import { CatalogueFilter } from '@/components/home/CatalogueFilter';
 import { HeroFlow } from '@/components/home/HeroFlow';
 import { Showcase } from '@/components/home/Showcase';
 import { FILE_ACCEPT } from '@/lib/tools/registry';
-import { TOOL_GROUPS, SECTIONS, ISSUES_URL, COFFEE_URL, SITE_TOOLS, listed, categoryHref } from '@/data/site-tools';
+import { TOOL_GROUPS, SECTIONS, SECTION_KINDS, ISSUES_URL, COFFEE_URL, SITE_TOOLS, listed, categoryHref } from '@/data/site-tools';
 
 import type { Metadata } from 'next';
+import { Fragment } from 'react';
 
 export const metadata: Metadata = {
   title: { absolute: 'DevSwiftTools: Free Online Developer & Everyday Tools That Run in Your Browser' },
@@ -42,16 +43,19 @@ const TOOL_COUNT = SITE_TOOLS.length;
 const ToolsCatalogue = () => (
   <>
     <nav className="cat-nav" aria-label="Tool sections">
-      {SECTIONS.map((s) => {
+      {SECTIONS.map((s, i) => {
         const n = TOOL_GROUPS.filter((g) => g.section === s.id).reduce((k, g) => k + listed(g).length, 0);
-        return <a key={s.id} href={`#sec-${s.id}`}>{s.label}<small>{n}</small></a>;
+        const first = SECTIONS[i - 1]?.kind !== s.kind;
+        return <Fragment key={s.id}>{first && <span className="cat-kind-tag">{SECTION_KINDS[s.kind]}</span>}<a href={`#sec-${s.id}`}>{s.label}<small>{n}</small></a></Fragment>;
       })}
     </nav>
     <div className="cat" id="cat">
-      {SECTIONS.map((s) => {
+      {SECTIONS.map((s, i) => {
         const groups = TOOL_GROUPS.filter((g) => g.section === s.id);
         return (
-          <section className="cat-block" key={s.id} id={`sec-${s.id}`} data-sec={s.id} aria-labelledby={`sec-${s.id}-h`}>
+          <Fragment key={s.id}>
+          {SECTIONS[i - 1]?.kind !== s.kind && <p className="cat-kind" data-kind={s.kind}>{SECTION_KINDS[s.kind]}</p>}
+          <section className="cat-block" id={`sec-${s.id}`} data-sec={s.id} data-kind={s.kind} aria-labelledby={`sec-${s.id}-h`}>
             <header className="cat-sec">
               <h3 id={`sec-${s.id}-h`}>{s.label} <small>{groups.reduce((n, g) => n + listed(g).length, 0)} tools</small></h3>
               <p>{s.blurb}</p>
@@ -71,6 +75,7 @@ const ToolsCatalogue = () => (
               })}
             </div>
           </section>
+          </Fragment>
         );
       })}
       <p className="nomatch" id="nomatch" hidden />

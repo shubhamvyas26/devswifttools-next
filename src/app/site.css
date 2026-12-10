@@ -135,6 +135,7 @@ h1 .now{animation:dst-now .6s var(--ease) 1.5s backwards}
 .btn-primary:hover{background:var(--ink-hi)}
 .btn-quiet{border:1px solid var(--line-2);color:var(--ink)}
 .btn-quiet:hover{border-color:var(--line-hover);background:var(--raise)}
+.btn.pin{gap:6px}.btn.pin[aria-pressed="true"]{color:var(--acc);border-color:currentColor}
 .btn:active{transform:translateY(1px)}
 
 /* the paste surface */
@@ -154,6 +155,7 @@ h1 .now{animation:dst-now .6s var(--ease) 1.5s backwards}
 .fmt-note button:hover{color:var(--ink)}
 .local{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--ok)}
 .local svg{flex:none}
+a.local:hover span{text-decoration:underline;text-underline-offset:3px}
 .icon-btn{height:30px;padding:0 10px;border-radius:7px;border:1px solid transparent;background:none;color:var(--mute);font-size:13px;font-weight:600}
 .icon-btn:hover{border-color:var(--line-2);color:var(--ink)}
 .icon-btn[hidden]{display:none}
@@ -243,6 +245,12 @@ h2.title{font-weight:800;font-size:clamp(30px,3.2vw,42px);line-height:1.08;lette
 .cat{display:grid;gap:96px}
 .cat-block{scroll-margin-top:136px}
 .cat-block[hidden]{display:none}
+/* Developer / Everyday split: a quiet mono label with a rule, so the dev identity leads and everyday tools read as a second shelf */
+.cat-kind{display:flex;align-items:center;gap:16px;margin-bottom:-56px;font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.cat-kind::after{content:"";flex:1;height:1px;background:var(--line)}
+.cat-kind[hidden]{display:none}
+.cat-kind-tag{flex:none;align-self:center;padding:0 4px 0 10px;font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.cat-kind-tag:first-child{padding-left:0}
 .cat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:40px;row-gap:56px}
 .cat-grid .group{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0}
 .cat:not(.filtering) li[data-more],.cat.filtering .more{display:none}
