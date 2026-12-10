@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${g.label}: docs`,
     description: `How to use every ${g.label.toLowerCase()} tool on DevSwiftTools: steps, uses and common questions. ${g.blurb}`,
-    alternates: { canonical: `https://devswifttools.com/docs/${g.id}` },
+    alternates: { canonical: `https://www.devswifttools.com/docs/${g.id}` },
     // the same guides are on each tool page; let those rank, and keep these for reading
     robots: { index: false, follow: true },
   };

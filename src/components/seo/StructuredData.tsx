@@ -1,10 +1,12 @@
 /**
- * Structured Data (JSON-LD) for SEO
- * Helps Google understand your site structure and show rich results
+ * Structured Data (JSON-LD) for SEO.
+ * Organization and WebSite describe the site once, on the homepage; other pages point at them by @id.
  */
 
+export const SITE = 'https://www.devswifttools.com';
+
 interface StructuredDataProps {
-  type: 'organization' | 'website' | 'breadcrumb' | 'softwareApplication';
+  type: 'organization' | 'website' | 'breadcrumb';
   data?: any;
 }
 
@@ -16,15 +18,13 @@ export function StructuredData({ type, data }: StructuredDataProps) {
       schema = {
         '@context': 'https://schema.org',
         '@type': 'Organization',
+        '@id': `${SITE}/#org`,
         name: 'DevSwiftTools',
-        url: 'https://devswifttools.com',
-        logo: 'https://devswifttools.com/favicon.svg',
+        url: SITE,
+        logo: `${SITE}/images/android-chrome-512x512.png`,
         description:
-          'Free online developer tools for formatting, converting, and generating data. Privacy-first, client-side processing.',
-        sameAs: [
-          'https://github.com/shubhamvyas26/devswifttools',
-          'https://www.linkedin.com/in/shubham-vyas-0659651a3/',
-        ],
+          'Free tools that run entirely in your browser: formatters, converters, PDF, image and video tools, plus free lessons. Nothing you paste is uploaded.',
+        sameAs: ['https://github.com/shubhamvyas26/devswifttools', 'https://www.linkedin.com/in/shubham-vyas-0659651a3/'],
         contactPoint: {
           '@type': 'ContactPoint',
           contactType: 'Customer Support',
@@ -38,70 +38,10 @@ export function StructuredData({ type, data }: StructuredDataProps) {
       schema = {
         '@context': 'https://schema.org',
         '@type': 'WebSite',
+        '@id': `${SITE}/#website`,
         name: 'DevSwiftTools',
-        url: 'https://devswifttools.com',
-        description:
-          'Free online developer tools including JSON formatter, XML formatter, YAML formatter, converters, generators, and diff checker.',
-        potentialAction: {
-          '@type': 'SearchAction',
-          target: {
-            '@type': 'EntryPoint',
-            urlTemplate: 'https://devswifttools.com/docs?q={search_term_string}',
-          },
-          'query-input': 'required name=search_term_string',
-        },
-        mainEntity: {
-          '@type': 'ItemList',
-          name: 'Developer Tools',
-          itemListElement: [
-            {
-              '@type': 'ListItem',
-              position: 1,
-              name: 'Formatters',
-              url: 'https://devswifttools.com/formatters',
-            },
-            {
-              '@type': 'ListItem',
-              position: 2,
-              name: 'Converters',
-              url: 'https://devswifttools.com/converters',
-            },
-            {
-              '@type': 'ListItem',
-              position: 3,
-              name: 'Generators',
-              url: 'https://devswifttools.com/generators',
-            },
-            {
-              '@type': 'ListItem',
-              position: 4,
-              name: 'Diff Checker',
-              url: 'https://devswifttools.com/tools/diffchecker',
-            },
-          ],
-        },
-      };
-      break;
-
-    case 'softwareApplication':
-      schema = {
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        name: 'DevSwiftTools',
-        applicationCategory: 'DeveloperApplication',
-        operatingSystem: 'Web Browser',
-        offers: {
-          '@type': 'Offer',
-          price: '0',
-          priceCurrency: 'USD',
-        },
-        aggregateRating: {
-          '@type': 'AggregateRating',
-          ratingValue: '4.8',
-          ratingCount: '1250',
-          bestRating: '5',
-          worstRating: '1',
-        },
+        url: SITE,
+        publisher: { '@id': `${SITE}/#org` },
       };
       break;
 
@@ -129,7 +69,7 @@ export function generateBreadcrumbSchema(items: { name: string; url: string }[])
       '@type': 'ListItem',
       position: index + 1,
       name: item.name,
-      item: `https://devswifttools.com${item.url}`,
+      item: `${SITE}${item.url}`,
     })),
   };
 }

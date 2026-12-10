@@ -918,7 +918,7 @@ export const TOOLS: Record<string, Micro> = {
   },
   'qr-generator': {
     args: qrArgs, png: 1024, download: ['qr-code.svg', 'image/svg+xml'], outLabel: 'SVG', preview: (out) => svgPage(out), slow: true,
-    sample: 'https://devswifttools.com', placeholder: 'Text or a link to encode', run: (s, o) => qrSvg(s, o),
+    sample: 'https://www.devswifttools.com', placeholder: 'Text or a link to encode', run: (s, o) => qrSvg(s, o),
   },
   'wifi-qr': qrTool((o) => (o.args[0] ? `WIFI:T:${o.args[2] === 'Open' ? 'nopass' : o.args[2]};S:${wifiEsc(o.args[0])};${o.args[2] === 'Open' ? '' : `P:${wifiEsc(o.args[1])};`}${o.args[3] ? 'H:true;' : ''};` : ''),
     [['Network name (SSID)', 'Home WiFi'], ['Password', ''], ['Security', 'WPA', 'select:WPA|WEP|Open'], ['Hidden network', '', 'check']]),

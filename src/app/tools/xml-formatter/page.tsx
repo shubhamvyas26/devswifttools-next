@@ -18,7 +18,7 @@ export default function XMLFormatterPage() {
         data={generateToolSchema({
           name: 'XML Formatter & Validator',
           description: TOOL_METADATA.xmlFormatter.description,
-          url: 'https://devswifttools.com/tools/xml-formatter',
+          url: 'https://www.devswifttools.com/tools/xml-formatter',
           category: 'DeveloperApplication',
         })}
       />

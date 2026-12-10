@@ -18,7 +18,7 @@ export default function JSONFormatterPage() {
         data={generateToolSchema({
           name: 'JSON Formatter & Validator',
           description: TOOL_METADATA.jsonFormatter.description,
-          url: 'https://devswifttools.com/tools/json-formatter',
+          url: 'https://www.devswifttools.com/tools/json-formatter',
           category: 'DeveloperApplication',
         })}
       />

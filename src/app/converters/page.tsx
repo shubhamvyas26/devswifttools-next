@@ -17,7 +17,7 @@ import { Footer } from "@/components/common/Footer";
 
 export const metadata: Metadata = {
   title:
-    "Free Online Converters - JSON, Base64, Markdown & Unit Converter | DevSwiftTools",
+    "Free Online Converters: JSON, Base64, Markdown & Units",
   description:
     "Free online converter tools for developers. Convert JSON to SQL/CSV, Base64 to Image, Markdown to HTML, and convert units. Privacy-first, client-side processing. No registration required.",
   keywords: [
@@ -39,10 +39,10 @@ export const metadata: Metadata = {
     description:
       "Convert JSON, Base64, Markdown, and Units with our free online tools. Privacy-first, instant conversion.",
     type: "website",
-    url: "https://devswifttools.com/converters",
+    url: "https://www.devswifttools.com/converters",
   },
   alternates: {
-    canonical: "https://devswifttools.com/converters",
+    canonical: "https://www.devswifttools.com/converters",
   },
 };
 

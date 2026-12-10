@@ -5,7 +5,7 @@ import { PageHead, PageFrame } from "@/components/common/PageHead";
 import { ISSUES_URL } from "@/data/site-tools";
 import Link from '@/components/common/Link';
 export const metadata: Metadata = {
-  title: "About Us - DevSwiftTools | Privacy-First Developer Utilities",
+  title: "About: Privacy-First Developer Utilities",
   description:
     "Learn about DevSwiftTools mission to provide free, privacy-first developer utilities. Discover our commitment to security, performance, and developer experience. Built for developers, by developers.",
   keywords: [

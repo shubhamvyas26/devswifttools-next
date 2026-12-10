@@ -6,6 +6,7 @@ import { loadDirectories, loadSubjects } from '@/lib/learn/load';
 export const metadata = {
   title: 'Learn',
   description: 'Free lessons and the best free resources on the web, by subject: DSA, system design, Go, JavaScript, networking, databases and more.',
+  alternates: { canonical: '/learn' },
 };
 
 export default function LearnPage() {

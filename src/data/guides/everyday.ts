@@ -3,14 +3,15 @@ import type { G } from './index.ts';
 
 type QA = [string, string];
 const PRIVATE: QA = ['Is anything sent to a server?', 'No. The calculation runs in your browser as you type. Nothing you enter is uploaded or stored.'];
-const ROUND: QA = ['How precise is it?', 'Money is shown to 2 decimals, other results to up to 6 or more. The sums use full precision; only the display is rounded.'];
+const ROUND: QA = ['How precise is it?', 'The sums use full precision; only the display is rounded, to as many decimals as the result needs.'];
+const MONEY_ROUND: QA = ['How precise is it?', 'Money is shown to 2 decimals, other results to up to 6 or more. The sums use full precision; only the display is rounded.'];
 const NOT_ADVICE: QA = ['Is this financial advice?', 'No. It is arithmetic on the numbers you give it. Real loans and investments add fees, taxes and changing rates, so check the figures with your lender or adviser.'];
 const NOT_MEDICAL: QA = ['Is this medical advice?', 'No. These are standard population formulas and estimates; a doctor or dietitian can account for your own body and health.'];
 const FORM = 'Fill in the options; the result updates as you type.';
 const COPY = 'Copy the result with the copy button.';
 /** A calculator: intro, the one step that matters, good-for, FAQs. */
 const calc = (intro: string, step: string, good: string[], faqs: QA[], extra: QA[] = [ROUND, PRIVATE]): G => [intro, [FORM, step, COPY], good, [...faqs, ...extra]];
-const money = (intro: string, step: string, good: string[], faqs: QA[]): G => calc(intro, step, good, faqs, [NOT_ADVICE, ROUND, PRIVATE]);
+const money = (intro: string, step: string, good: string[], faqs: QA[]): G => calc(intro, step, good, faqs, [NOT_ADVICE, MONEY_ROUND, PRIVATE]);
 const text = (intro: string, step: string, good: string[], faqs: QA[]): G => [intro, ['Type or paste on the left, or press Sample.', step, COPY], good, [...faqs, PRIVATE]];
 
 const DOC_FAQ: QA[] = [

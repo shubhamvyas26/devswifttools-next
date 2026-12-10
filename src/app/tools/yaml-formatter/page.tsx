@@ -18,7 +18,7 @@ export default function YAMLFormatterPage() {
         data={generateToolSchema({
           name: 'YAML Formatter & Validator',
           description: TOOL_METADATA.yamlFormatter.description,
-          url: 'https://devswifttools.com/tools/yaml-formatter',
+          url: 'https://www.devswifttools.com/tools/yaml-formatter',
           category: 'DeveloperApplication',
         })}
       />

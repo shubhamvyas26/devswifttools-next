@@ -13,7 +13,7 @@ import { Footer } from "@/components/common/Footer";
 
 export const metadata: Metadata = {
   title:
-    "Free Online Generators - UUID, Password, Mock Data, Base64, Hash | DevSwiftTools",
+    "Free Online Generators: UUID, Password, Mock Data, Hash",
   description:
     "Free online generator tools for developers. Generate UUIDs, secure passwords, mock data, Base64 encoding, SHA-256 hashes. Privacy-first, instant generation. No registration required.",
   keywords: [
@@ -37,10 +37,10 @@ export const metadata: Metadata = {
     description:
       "Generate UUIDs, passwords, mock data, hashes, and more. Secure, instant, and privacy-first.",
     type: "website",
-    url: "https://devswifttools.com/generators",
+    url: "https://www.devswifttools.com/generators",
   },
   alternates: {
-    canonical: "https://devswifttools.com/generators",
+    canonical: "https://www.devswifttools.com/generators",
   },
 };
 

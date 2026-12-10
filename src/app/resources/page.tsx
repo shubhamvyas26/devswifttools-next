@@ -5,7 +5,7 @@ import { Footer } from "@/components/common/Footer";
 import { RESOURCE_COLLECTIONS, type Resource } from "@/data/resources.registry";
 
 export const metadata: Metadata = {
-  title: "Free Downloads: System Design & Go Books | DevSwiftTools",
+  title: "Free Downloads: System Design & Go Books",
   description:
     "Download free PDFs: a complete system design textbook with case studies on payments, realtime, marketplaces and more, plus Go fundamentals, internals and a 30-day concurrency roadmap.",
   keywords: [

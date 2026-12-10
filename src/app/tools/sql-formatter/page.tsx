@@ -18,7 +18,7 @@ export default function SQLFormatterPage() {
         data={generateToolSchema({
           name: 'SQL Formatter & Beautifier',
           description: TOOL_METADATA.sqlFormatter.description,
-          url: 'https://devswifttools.com/tools/sql-formatter',
+          url: 'https://www.devswifttools.com/tools/sql-formatter',
           category: 'DeveloperApplication',
         })}
       />

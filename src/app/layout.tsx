@@ -5,7 +5,6 @@ import "./site.css";
 import { Providers } from "./providers";
 import { Navbar } from "@/components/common/Navbar";
 import { siteIndex } from "@/lib/learn/load";
-import { StructuredData } from "@/components/seo/StructuredData";
 import { ToastContainer } from "@/components/common/ToastContainer";
 // Load fonts with Next.js optimization (better performance than link tags)
 const audiowide = Audiowide({
@@ -16,7 +15,7 @@ const audiowide = Audiowide({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://devswifttools.com"),
+  metadataBase: new URL("https://www.devswifttools.com"),
   // a file in public/ is a free static asset; app/manifest.ts was a billed Worker request on every page load
   manifest: "/manifest.webmanifest",
   title: {
@@ -25,7 +24,7 @@ export const metadata: Metadata = {
     template: "%s | DevSwiftTools",
   },
   description:
-    "Free online developer tools including JSON formatter, XML formatter, YAML formatter, Base64 encoder/decoder, diff checker, mock data generator, JSON to SQL converter, UUID generator, and password generator. 100% client-side processing. Privacy-first, lightning-fast, and SEO-optimized.",
+    "Free online developer tools including JSON formatter, XML formatter, YAML formatter, Base64 encoder/decoder, diff checker, mock data generator, JSON to SQL converter, UUID generator, and password generator. 100% client-side processing. Privacy-first and fast.",
   applicationName: "DevSwiftTools",
   referrer: "origin-when-cross-origin",
   category: "Developer Tools",
@@ -38,59 +37,6 @@ export const metadata: Metadata = {
     ],
     apple: "/images/apple-touch-icon.png",
   },
-  keywords: [
-    // Primary keywords
-    "developer tools",
-    "online developer tools",
-    "free developer tools",
-    // Formatters
-    "json formatter",
-    "json beautifier",
-    "json validator",
-    "xml formatter",
-    "xml beautifier",
-    "yaml formatter",
-    "yaml validator",
-    "sql formatter",
-    "html formatter",
-    "json5 formatter",
-    // Converters
-    "json to sql",
-    "json to csv",
-    "json to xml",
-    "xml to json",
-    "yaml to json",
-    "json to yaml",
-    "base64 encoder",
-    "base64 decoder",
-    "base64 to image",
-    "markdown to html",
-    // Generators
-    "uuid generator",
-    "guid generator",
-    "password generator",
-    "mock data generator",
-    "fake data generator",
-    "test data generator",
-    "hash generator",
-    "sha256 generator",
-    "random data generator",
-    // Other tools
-    "diff checker",
-    "text diff",
-    "json diff",
-    "code diff",
-    "schema generator",
-    "unit converter",
-    // Modifiers
-    "online formatter",
-    "web based tools",
-    "browser tools",
-    "privacy first",
-    "client side processing",
-    "no server upload",
-    "seo optimized",
-  ],
   authors: [{ name: "DevSwiftTools" }],
   creator: "DevSwiftTools",
   publisher: "DevSwiftTools",
@@ -102,7 +48,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://devswifttools.com",
+    url: "https://www.devswifttools.com",
     title:
       "DevSwiftTools - Free Online Developer Tools | JSON Formatter, XML, YAML, Converters & Generators",
     description:
@@ -110,7 +56,7 @@ export const metadata: Metadata = {
     siteName: "DevSwiftTools",
     images: [
       {
-        url: "https://devswifttools.com/og-image.png",
+        url: "https://www.devswifttools.com/og-image.png",
         width: 1200,
         height: 630,
         alt: "DevSwiftTools - Free Developer Tools",
@@ -125,11 +71,9 @@ export const metadata: Metadata = {
       "Free online developer tools including JSON formatter, XML formatter, YAML formatter, Base64 encoder/decoder, diff checker, mock data generator, and more. Privacy-first, client-side processing.",
     creator: "@devswifttools",
     site: "@devswifttools",
-    images: ["https://devswifttools.com/twitter-image.png"],
+    images: ["https://www.devswifttools.com/twitter-image.png"],
   },
-  alternates: {
-    canonical: "https://devswifttools.com",
-  },
+  // No canonical here: a layout's canonical is inherited by every page that sets none (it sent 337 learn pages to "/").
   robots: {
     index: true,
     follow: true,
@@ -156,14 +100,6 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning className="scroll-smooth">
       <head>
-        {/* Structured Data for SEO - Organization */}
-        <StructuredData type="organization" />
-
-        {/* Structured Data for SEO - Website with Sitelinks */}
-        <StructuredData type="website" />
-
-        {/* Structured Data for SEO - Software Application */}
-        <StructuredData type="softwareApplication" />
 
         <script
           dangerouslySetInnerHTML={{

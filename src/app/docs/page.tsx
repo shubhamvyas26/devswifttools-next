@@ -10,7 +10,7 @@ import { Footer } from '@/components/common/Footer';
 const TOOL_COUNT = SITE_TOOLS.length;
 
 export const metadata: Metadata = {
-  title: 'Documentation - DevSwiftTools | Complete Developer Tools Guide',
+  title: 'Documentation: Developer Tools Guide',
   description:
     'Complete documentation for all DevSwiftTools. Learn how to use JSON formatters, XML formatters, converters, generators, and security tools. Comprehensive guides with examples and best practices.',
   keywords: [
@@ -26,19 +26,19 @@ export const metadata: Metadata = {
   authors: [{ name: 'DevSwiftTools' }],
   creator: 'DevSwiftTools',
   alternates: {
-    canonical: 'https://devswifttools.com/docs',
+    canonical: 'https://www.devswifttools.com/docs',
   },
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: 'https://devswifttools.com/docs',
+    url: 'https://www.devswifttools.com/docs',
     siteName: 'DevSwiftTools',
     title: 'Documentation - DevSwiftTools',
     description:
       'Complete documentation for all DevSwiftTools. Learn how to use formatters, converters, generators, and security tools with comprehensive guides.',
     images: [
       {
-        url: 'https://devswifttools.com/og-image.png',
+        url: 'https://www.devswifttools.com/og-image.png',
         width: 1200,
         height: 630,
         alt: 'DevSwiftTools Documentation',
@@ -50,7 +50,7 @@ export const metadata: Metadata = {
     title: 'Documentation - DevSwiftTools',
     description:
       'Complete documentation for all DevSwiftTools. Learn how to use formatters, converters, and generators with comprehensive guides.',
-    images: ['https://devswifttools.com/twitter-image.png'],
+    images: ['https://www.devswifttools.com/twitter-image.png'],
     creator: '@devswifttools',
   },
   robots: {

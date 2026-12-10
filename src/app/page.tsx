@@ -9,27 +9,28 @@ import { FILE_ACCEPT } from '@/lib/tools/registry';
 import { TOOL_GROUPS, SECTIONS, SECTION_KINDS, ISSUES_URL, COFFEE_URL, SITE_TOOLS, listed, categoryHref } from '@/data/site-tools';
 
 import type { Metadata } from 'next';
+import { StructuredData } from '@/components/seo/StructuredData';
 import { Fragment } from 'react';
 
 export const metadata: Metadata = {
-  title: { absolute: 'DevSwiftTools: Free Online Developer & Everyday Tools That Run in Your Browser' },
+  title: { absolute: 'DevSwiftTools: Free Developer & Everyday Tools in Your Browser' },
   description:
-    `${SITE_TOOLS.length} free tools that run entirely in your browser: JSON, CSV, SQL and YAML formatters and converters, PDF, image and video tools, an ATS-friendly resume builder, diff checker and more. No uploads, no account.`,
-  alternates: { canonical: 'https://devswifttools.com' },
+    `${SITE_TOOLS.length} free tools that run in your browser: JSON, CSV and SQL formatters, PDF, image and video tools, a resume builder and more. No uploads.`,
+  alternates: { canonical: 'https://www.devswifttools.com' },
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: 'https://devswifttools.com',
+    url: 'https://www.devswifttools.com',
     siteName: 'DevSwiftTools',
     title: 'DevSwiftTools: free tools that never leave your browser',
     description: 'Formatters, converters, PDF, image and video tools, a resume builder and more. Everything runs in your browser: no uploads, no account.',
-    images: [{ url: 'https://devswifttools.com/og-image.png', width: 1200, height: 630, alt: 'DevSwiftTools: everyday tools that never leave your browser', type: 'image/png' }],
+    images: [{ url: 'https://www.devswifttools.com/og-image.png', width: 1200, height: 630, alt: 'DevSwiftTools: everyday tools that never leave your browser', type: 'image/png' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'DevSwiftTools: free tools that never leave your browser',
     description: 'Formatters, converters, PDF, image and video tools, a resume builder and more. No uploads, no account.',
-    images: ['https://devswifttools.com/og-image.png'],
+    images: ['https://www.devswifttools.com/og-image.png'],
   },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-video-preview': -1, 'max-image-preview': 'large', 'max-snippet': -1 } },
 };
@@ -89,6 +90,8 @@ const FILE_INDEX = FILE_ACCEPT.filter(([s]) => SITE_TOOLS.some((t) => t.href ===
 export default function Home() {
   return (
     <div className="dst">
+      <StructuredData type="organization" />
+      <StructuredData type="website" />
       <section className="hero" aria-labelledby="hero-title">
         <HeroFlow />
         <div className="wrap">

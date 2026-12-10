@@ -14,7 +14,7 @@ export const generateStaticParams = () => loadSubjects().map((s) => ({ subject: 
 export async function generateMetadata({ params }: Props) {
   const { subject } = await params;
   const s = loadSubjects().find((x) => x.id === subject);
-  return s ? { title: s.title, description: s.blurb } : { title: 'Not found' };
+  return s ? { title: s.title, description: s.blurb, alternates: { canonical: s.href } } : { title: 'Not found' };
 }
 
 export default async function SubjectPage({ params }: Props) {

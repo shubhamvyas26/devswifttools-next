@@ -16,7 +16,7 @@ import { Footer } from "@/components/common/Footer";
 
 export const metadata: Metadata = {
   title:
-    "Free Online Formatters - JSON, XML, YAML, SQL, HTML Beautifier | DevSwiftTools",
+    "Free Online Formatters: JSON, XML, YAML, SQL, HTML",
   description:
     "Free online formatter and beautifier tools. Format, prettify, validate JSON, XML, YAML, SQL, HTML, JSON5. Privacy-first, instant formatting. Best online code formatter.",
   keywords: [
@@ -42,10 +42,10 @@ export const metadata: Metadata = {
     description:
       "Format and beautify JSON, XML, YAML, SQL, HTML with our free tools. Instant formatting, validation, and minification.",
     type: "website",
-    url: "https://devswifttools.com/formatters",
+    url: "https://www.devswifttools.com/formatters",
   },
   alternates: {
-    canonical: "https://devswifttools.com/formatters",
+    canonical: "https://www.devswifttools.com/formatters",
   },
 };
 

@@ -18,7 +18,7 @@ export default function HTMLFormatterPage() {
         data={generateToolSchema({
           name: 'HTML Formatter & Beautifier',
           description: TOOL_METADATA.htmlFormatter.description,
-          url: 'https://devswifttools.com/tools/html-formatter',
+          url: 'https://www.devswifttools.com/tools/html-formatter',
           category: 'DeveloperApplication',
         })}
       />

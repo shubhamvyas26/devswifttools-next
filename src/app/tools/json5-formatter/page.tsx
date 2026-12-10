@@ -18,7 +18,7 @@ export default function JSON5FormatterPage() {
         data={generateToolSchema({
           name: 'JSON5 Formatter & Validator',
           description: TOOL_METADATA.json5Formatter.description,
-          url: 'https://devswifttools.com/tools/json5-formatter',
+          url: 'https://www.devswifttools.com/tools/json5-formatter',
           category: 'DeveloperApplication',
         })}
       />

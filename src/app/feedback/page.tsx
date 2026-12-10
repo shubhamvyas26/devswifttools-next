@@ -6,7 +6,7 @@ import { ISSUES_URL } from "@/data/site-tools";
 export const metadata: Metadata = {
   title: "Feedback and tool suggestions",
   description: "Suggest a tool, report a bug, and see what others have asked for. Feedback lives in public GitHub issues.",
-  alternates: { canonical: "https://devswifttools.com/feedback" },
+  alternates: { canonical: "https://www.devswifttools.com/feedback" },
 };
 
 // Built once per deploy and served as a static file, so a visit never runs the Worker or calls GitHub.

@@ -8,6 +8,7 @@ import ReadMarker from '@/components/blog/ReadMarker';
 import LessonCredit from '@/components/learn/LessonCredit';
 import ReadToggle from '@/components/learn/ReadToggle';
 import { lessonParams, loadLesson, loadSubjects, neighbors } from '@/lib/learn/load';
+import { generateBreadcrumbSchema, SITE } from '@/components/seo/StructuredData';
 
 type Props = { params: Promise<{ subject: string; lesson: string }> };
 
@@ -17,7 +18,7 @@ export const generateStaticParams = () => lessonParams();
 export async function generateMetadata({ params }: Props) {
   const { subject, lesson } = await params;
   const l = loadLesson(subject, lesson);
-  return l ? { title: l.title, description: l.summary } : { title: 'Not found' };
+  return l ? { title: l.title, description: l.summary, alternates: { canonical: l.href }, openGraph: { type: 'article', url: l.href, title: l.title, description: l.summary, siteName: 'DevSwiftTools', modifiedTime: l.updated, images: ['/og-image.png'] } } : { title: 'Not found' };
 }
 
 function headings(md: string) {
@@ -35,15 +36,30 @@ export default async function LessonPage({ params }: Props) {
   const hasToc = toc.filter((h) => h.level === 2).length > 2;
   const minutes = Math.max(1, Math.ceil(l.body.split(/\s+/).length / 200));
   const { prev, next } = neighbors(s, l.slug);
+  const ld = {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: l.title,
+    description: l.summary,
+    dateModified: l.updated,
+    proficiencyLevel: l.level,
+    url: `${SITE}${l.href}`,
+    author: { '@type': 'Organization', name: 'DevSwiftTools', url: SITE },
+    publisher: { '@type': 'Organization', name: 'DevSwiftTools', url: SITE, logo: `${SITE}/images/android-chrome-512x512.png` },
+    isPartOf: { '@type': 'CollectionPage', name: s.title, url: `${SITE}${s.href}` },
+    ...(l.source ? { isBasedOn: l.source.url } : {}),
+  };
+  const crumbs = generateBreadcrumbSchema([{ name: 'Learn', url: '/learn' }, { name: s.title, url: s.href }, { name: l.title, url: l.href }]);
   return (
     <div className="dst">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([ld, crumbs]) }} />
       <PageFrame>
         <div className="post-head">
           <PageHead crumbs={[{ href: '/learn', label: 'Learn' }, { href: s.href, label: s.title }]} title={l.title} claim={l.summary} />
           <p className="meta-line" style={{ marginTop: 18 }}>
             <span>{minutes} min read</span>
             <span>{l.level}</span>
-            <span>Updated {l.updated}</span>
+            <span>Updated <time dateTime={l.updated}>{l.updated}</time></span>
             <ReadToggle path={l.href} />
           </p>
         </div>

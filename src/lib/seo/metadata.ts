@@ -17,7 +17,7 @@ import type { Metadata } from 'next';
 
 export const SITE_CONFIG = {
   name: 'DevSwiftTools',
-  url: 'https://devswifttools.com',
+  url: 'https://www.devswifttools.com',
   description:
     'Privacy-first developer utilities: JSON/XML/YAML formatters, JWT decoder, regex tester, diff checker, Base64, timestamp and cron tools, JSON to TypeScript and SQL converters, mock data generator. All processing in your browser.',
   keywords: [
@@ -112,7 +112,7 @@ export function generateToolMetadata(params: ToolMetadataParams): Metadata {
 
   return {
     metadataBase: new URL(SITE_CONFIG.url),
-    title: `${title} | ${SITE_CONFIG.name}`,
+    title, // the root layout template appends " | DevSwiftTools"
     description,
     keywords: [...keywords, ...SITE_CONFIG.keywords],
     authors: [{ name: SITE_CONFIG.creator }],
@@ -403,7 +403,7 @@ export const SEO_LANDING_PAGES = {
   },
 
   bestJSONFormatter: {
-    title: 'Best JSON Formatter - Top-Rated JSON Tool 2024',
+    title: 'Best JSON Formatter: Free and Private, in Your Browser',
     description:
       'The best JSON formatter online. Fast, accurate, with syntax highlighting and validation. Trusted by developers worldwide.',
     keywords: [
@@ -514,11 +514,6 @@ export function generateSoftwareAppSchema() {
     description: SITE_CONFIG.description,
     operatingSystem: 'All',
     permissions: 'browser',
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: '4.9',
-      ratingCount: '1247',
-    },
   };
 }
 

@@ -4,7 +4,7 @@ import Link from '@/components/common/Link';
 import { Footer } from "@/components/common/Footer";
 import { PageHead, PageFrame } from "@/components/common/PageHead";
 export const metadata: Metadata = {
-  title: "Privacy Policy - DevSwiftTools",
+  title: "Privacy Policy",
   description:
     "DevSwiftTools privacy policy. Learn how we protect your data with client-side processing. We do not collect, store, or transmit your data.",
   robots: {

@@ -5,7 +5,7 @@ import { Footer } from "@/components/common/Footer";
 import { PageHead, PageFrame } from "@/components/common/PageHead";
 
 export const metadata: Metadata = {
-  title: "Terms of Service - DevSwiftTools",
+  title: "Terms of Service",
   description:
     "Terms of Service for DevSwiftTools. Understand your rights and responsibilities when using our free developer tools.",
   robots: {
