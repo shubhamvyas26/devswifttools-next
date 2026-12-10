@@ -148,6 +148,7 @@ function PlayMenu() {
 const CAREER = [
   { href: "/learn", name: "Learn", sub: "Courses and free resources, by subject" },
   { href: "/interview", name: "Interview", sub: "The path to follow, stop by stop" },
+  { href: "/quiz", name: "Quiz", sub: "Tech and everyday quizzes" },
   { href: "/tools/resume-builder", name: "Resume builder", sub: "ATS-friendly resumes, PDF and Word" },
 ];
 
@@ -231,7 +232,7 @@ export function Navbar({ articles = [] }: { articles?: Article[] }) {
             <details className="menu">
               <summary>Menu</summary>
               <nav aria-label="Mobile">
-                <Link href="/#tools">All tools</Link><Link href="/learn">Learn</Link><Link href="/interview">Interview</Link><Link href="/tools/resume-builder">Resume builder</Link><Link href="/games">Play</Link><Link href="/tools/diffchecker">Diffchecker</Link><a href={COFFEE_URL} target="_blank" rel="noopener noreferrer">Buy me a coffee</a>
+                <Link href="/#tools">All tools</Link><Link href="/learn">Learn</Link><Link href="/interview">Interview</Link><Link href="/quiz">Quiz</Link><Link href="/tools/resume-builder">Resume builder</Link><Link href="/games">Play</Link><Link href="/tools/diffchecker">Diffchecker</Link><a href={COFFEE_URL} target="_blank" rel="noopener noreferrer">Buy me a coffee</a>
               </nav>
             </details>
           </div>
