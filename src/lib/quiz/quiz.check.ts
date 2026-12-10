@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import type { Difficulty, Question } from './types.ts';
 import { pickRound, shuffleOptions, scoreOf, tierOf } from './pick.ts';
+import { richParts } from './rich.ts';
 import { readBoard, recordRound, seenIds, markSeen, clearBoard, EMPTY } from './store.ts';
 
 const seeded = (s: number) => () => { s |= 0; s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -53,5 +54,14 @@ assert.equal(tierOf(8), 'won'); assert.equal(tierOf(7.5), 'close'); assert.equal
   markSeen('go', ['c', 'd'], 3, st); assert.deepEqual([...seenIds('go', st)].sort(), ['c', 'd']); // pool used up: start over
   st.setItem('dst.quiz.seen.v1', '{"go":"oops"}'); assert.equal(seenIds('go', st).size, 0);
   clearBoard(st); assert.deepEqual(readBoard(st), EMPTY); assert.equal(seenIds('go', st).size, 0); }
+
+// Contributed text is only ever text: HTML stays literal
+assert.deepEqual(richParts('<img src=x onerror=alert(1)> and `a<b`'), [{ kind: 'para', parts: [{ kind: 'text', text: '<img src=x onerror=alert(1)> and ' }, { kind: 'code', text: 'a<b' }] }]);
+assert.deepEqual(richParts('A **close** call.\nNext line'), [
+  { kind: 'para', parts: [{ kind: 'text', text: 'A ' }, { kind: 'bold', text: 'close' }, { kind: 'text', text: ' call.' }] },
+  { kind: 'para', parts: [{ kind: 'text', text: 'Next line' }] }]);
+assert.deepEqual(richParts('Run:\n```go\nfmt.Println(1)\n```\nDone'), [
+  { kind: 'para', parts: [{ kind: 'text', text: 'Run:' }] }, { kind: 'block', lang: 'go', text: 'fmt.Println(1)' }, { kind: 'para', parts: [{ kind: 'text', text: 'Done' }] }]);
+assert.deepEqual(richParts('a ** b and ` c'), [{ kind: 'para', parts: [{ kind: 'text', text: 'a ** b and ` c' }] }]); // unclosed marks stay text
 
 console.log('quiz ok');
