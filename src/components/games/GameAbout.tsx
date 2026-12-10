@@ -3,13 +3,16 @@ import { generateFAQSchema } from '@/lib/seo/metadata';
 import { GAMES, type GameInfo } from '@/lib/games/registry';
 
 /** Under every game: how to play, controls, questions (with FAQ JSON-LD) and the other games. */
-export function GameAbout({ g }: { g: GameInfo }) {
+export function GameAbout({ g, lobby = false }: { g: GameInfo; lobby?: boolean }) {
   return (
-    <section className="qz-about" aria-labelledby="gm-how">
+    <section className="qz-about" aria-label={`About ${g.name}`}>
       {g.faqs && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(generateFAQSchema(g.faqs.map(([question, answer]) => ({ question, answer })))) }} />}
-      <h2 id="gm-how">How to play</h2>
-      {g.how.map((p) => <p key={p}>{p}</p>)}
-      <p><b>Controls:</b> {g.controls}</p>
+      {/* the arcade games show how to play beside the board; the others show it here */}
+      {!lobby && <>
+        <h2 id="gm-how">How to play</h2>
+        {g.how.map(([, t, p]) => <p key={t}><b>{t}.</b> {p}</p>)}
+        <p><b>Controls:</b> {g.controls}</p>
+      </>}
       {g.faqs && <>
         <h2>Questions</h2>
         <div className="gm-faq">

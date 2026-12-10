@@ -2,12 +2,14 @@
 export type Cell = { mine: boolean; open: boolean; flag: boolean; n: number };
 export type Mines = { w: number; h: number; count: number; cells: Cell[]; started: boolean; over: boolean; won: boolean };
 
-export const LEVELS = {
-  easy: { w: 9, h: 9, count: 10, label: 'Easy' },
-  medium: { w: 16, h: 16, count: 40, label: 'Medium' },
-  hard: { w: 30, h: 16, count: 99, label: 'Hard' },
-} as const;
-export type Level = keyof typeof LEVELS;
+/** A run of boards: each cleared board leads to a bigger, denser one. Past the last, the mines keep coming. */
+const BOARDS = [[9, 9, 10], [12, 10, 18], [16, 12, 32], [16, 16, 45], [20, 16, 62], [24, 16, 80], [30, 16, 99]] as const;
+export function board(level: number) {
+  const [w, h, count] = BOARDS[Math.min(level, BOARDS.length) - 1];
+  return { w, h, count: Math.min(count + Math.max(0, level - BOARDS.length) * 8, Math.floor(w * h * 0.3)) };
+}
+/** A cleared board's bonus; each safe square opened is worth the level number. */
+export const clearBonus = (level: number) => 100 * level;
 
 export const newMines = (w: number, h: number, count: number): Mines =>
   ({ w, h, count, cells: Array.from({ length: w * h }, () => ({ mine: false, open: false, flag: false, n: 0 })), started: false, over: false, won: false });

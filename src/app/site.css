@@ -1999,49 +1999,136 @@ pre.qz-code{padding:14px 16px}
 .dst:has(.qz-play) .page-head h1{font-size:28px}
 
 /* games */
-.gm-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;list-style:none;margin:32px 0 0;padding:0}
-.gm-list a{display:grid;gap:8px;height:100%;padding:20px;border:1px solid var(--line-2);border-radius:var(--r);background:var(--raise);color:var(--ink);text-decoration:none;transition:border-color .2s,transform .2s var(--ease)}
-.gm-list a:hover{border-color:var(--line-hover);transform:translateY(-2px)}
-.gm-list a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.gm-list b{font-size:18px}
-.gm-list span{font-size:14px;line-height:1.5;color:var(--mute)}
-.gm-list small{font:400 12px var(--mono);color:var(--dim);line-height:1.5}
 /* --chrome: the height above the board (header, title, bar); boards size to the screen minus it */
-.gm-play{--chrome:250px;margin-top:32px}
-.gm-play:fullscreen{--chrome:96px;margin:0;padding:20px 32px;overflow:auto;background:var(--bg)}
-.gm-play:fullscreen .gm-bar{max-width:none!important}
-.gm-main{display:grid;gap:12px;min-width:0}
-.gm-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;min-height:40px;font-size:14px;color:var(--mute)}
-.gm-bar b{font:600 15px var(--mono);font-variant-numeric:tabular-nums;color:var(--ink)}
-.gm-actions{display:flex;gap:8px;margin-left:auto}
-.gm-actions .btn{height:36px;font-size:13px}
-.gm-stage{position:relative;flex:none;min-width:min(280px,100%);border:1px solid var(--line-2);border-radius:var(--r);overflow:hidden;background:var(--well)}
-.gm-stage:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+/* the room: the game card beside how to play and the top 10, in the site's own style; while playing, the dark cabinet takes the whole screen */
+.gm-play{--chrome:330px;margin-top:32px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.gm-lobby{flex:1 0 300px;max-width:420px;display:grid;gap:20px}
+.gm-card,.gm-panel{border:1px solid var(--line);border-radius:18px;background:var(--raise);box-shadow:0 1px 2px #0000000a,0 14px 34px -22px #00000033}
+.gm-card{display:grid;gap:20px;padding:24px 28px}
+.gm-card .gm-bar{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:16px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.gm-title h2{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.gm-title p{margin-top:6px;font-size:14.5px;color:var(--mute)}
+.gm-card .gm-stats{display:flex;flex-wrap:wrap;gap:10px}
+.gm-card .gm-stat{display:grid;justify-items:center;gap:2px;min-width:76px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.gm-card .gm-stat small{font:600 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.gm-card .gm-stat b{font:700 20px var(--mono);font-variant-numeric:tabular-nums;color:var(--ink)}
+.gm-card .gm-stat:nth-child(2) b{color:var(--acc)}
+.gm-card .gm-stage{width:100%;margin-inline:auto;border-color:var(--line);border-radius:14px}
+.gm-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding-top:18px;border-top:1px solid var(--line)}
+.gm-foot .btn{height:38px;padding:0 14px;font-size:14px}
+.gm-foot p{font:500 12.5px var(--mono);color:var(--dim)}
+.gm-play kbd{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border:1px solid var(--line-2);border-bottom-width:2px;border-radius:6px;background:var(--raise);font:600 12px var(--mono);color:var(--ink)}
+.gm-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border:1px solid var(--line-2);border-radius:7px;background:var(--bg);font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+.gm-chip-acc,.gm-chip-ready,.gm-chip-playing{border-color:var(--acc-edge);background:var(--acc-wash);color:var(--acc)}
+.gm-chip-paused{border-color:color-mix(in srgb,var(--warn) 45%,transparent);color:var(--warn)}
+.gm-chip-over{border-color:color-mix(in srgb,var(--err) 40%,transparent);background:var(--err-wash);color:var(--err)}
+.gm-soft{background:color-mix(in srgb,var(--raise) 74%,transparent);backdrop-filter:blur(3px)}
+.gm-soft p{font-size:15.5px;line-height:1.55;color:var(--ink)}
+.gm-panel{display:grid;gap:18px;padding:24px}
+.gm-panel-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.gm-panel-head h2{margin-right:auto;font-size:21px;font-weight:800;letter-spacing:-.02em}
+.gm-board .gm-panel-head h2{margin-right:0}
+.gm-rules{display:grid;gap:16px;margin:0;padding:0;list-style:none}
+.gm-rules li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:start}
+.gm-ico{display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--acc-edge);border-radius:8px;background:var(--acc-wash);color:var(--acc)}
+.gm-rules p{font-size:14.5px;line-height:1.6;color:var(--mute)}
+.gm-rules b{font-weight:700;color:var(--ink)}
+.gm-rules b::after{content:" — ";font-weight:400;color:var(--dim)}
+.gm-ctl{padding:14px 18px 6px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+.gm-ctl-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding-bottom:10px;font:600 12px var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.gm-ctl-head span{display:inline-flex;align-items:center;gap:8px;color:var(--ink)}
+.gm-ctl-head svg{color:var(--acc)}
+.gm-ctl-head small{font:500 12px var(--mono);letter-spacing:0;text-transform:none;color:var(--dim)}
+.gm-ctl dl{margin:0}
+.gm-ctl dl>div{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.gm-ctl dt{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink)}
+.gm-ctl dd{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:6px;margin:0;font-size:12px;color:var(--dim)}
+.dst .gm-kbd{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 9px;border:1px solid var(--line-2);border-bottom-width:2px;border-radius:6px;background:var(--raise);font:600 12px var(--mono);color:var(--ink);cursor:pointer}
+.gm-kbd:hover{border-color:var(--line-hover)}
+.gm-kbd[aria-pressed=true]{border-color:var(--acc-edge);color:var(--acc)}
+.gm-board ol{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.gm-board li{display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid transparent;border-radius:12px}
+.gm-board li:first-child{border-color:var(--acc-edge);background:var(--acc-wash)}
+.gm-board li.gm-new{box-shadow:inset 0 0 0 1px var(--acc)}
+.gm-rank{display:grid;place-items:center;width:26px;height:26px;border-radius:7px;background:var(--raise-2);font:700 12.5px var(--mono);color:var(--mute)}
+.gm-board li:first-child .gm-rank{background:var(--acc);color:var(--acc-ink)}
+.gm-board li b{font:700 17px var(--mono);font-variant-numeric:tabular-nums;color:var(--ink)}
+.gm-board li small{font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.gm-board li em{padding:1px 6px;border:1px solid var(--acc-edge);border-radius:5px;font:700 10.5px var(--mono);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+.gm-board li time{margin-left:auto;font:500 12.5px var(--mono);color:var(--dim)}
+.dst .gm-clear{display:inline-flex;align-items:center;gap:6px;margin-left:auto;padding:6px 8px;border:0;border-radius:8px;background:none;font:600 12.5px var(--mono);color:var(--dim);cursor:pointer}
+.dst .gm-clear:hover{background:var(--err-wash);color:var(--err)}
+.gm-empty{font-size:14px;color:var(--mute)}
+.gm-panel-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding-top:14px;border-top:1px solid var(--line);font:500 12px var(--mono);color:var(--dim)}
+@media (max-width:620px){.gm-card{padding:18px}.gm-panel{padding:18px}.gm-card .gm-stat{min-width:64px;padding:6px 10px}.gm-lobby{max-width:none}}
+html.gm-locked{overflow:hidden}
+/* the page's isolated wrapper would trap the layer under the sticky header */
+html.gm-locked .tool-page{isolation:auto}
+.gm-full{position:fixed;inset:0;z-index:2147483000;--chrome:96px;margin:0;display:grid;place-items:center;padding:14px;overflow:auto;
+  background:radial-gradient(ellipse 70% 55% at 50% 38%,#2b1b15 0%,#0c0d10 58%,#050608 100%)}
+.gm-full::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(#ffffff10 1px,transparent 1.5px) 0 0/22px 22px;-webkit-mask-image:radial-gradient(ellipse 80% 70% at 50% 50%,transparent 45%,#000);mask-image:radial-gradient(ellipse 80% 70% at 50% 50%,transparent 45%,#000)}
+.gm-full .gm-main{width:100%;justify-items:center}
+.gm-full .gm-cab{box-shadow:0 0 0 1px #30343c,0 0 90px -12px #cc7c5e66,0 40px 80px -30px #000}
+.gm-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.gm-main{display:grid;gap:12px;min-width:0;flex:1 1 480px}
+/* the cabinet: always a dark screen, whatever the site theme, so every game reads like an arcade machine */
+.gm-cab{--bg:#0a0b0d;--raise:#111318;--raise-2:#16191f;--line:#23262d;--line-2:#30343c;--ink:#eceef1;--mute:#a0a7b1;--dim:#8a919b;--acc:#cc7c5e;--acc-ink:#1a0d07;--ok:#6fe3b0;--warn:#e8c268;--err:#ff8a8a;--well:#0d0f13;--line-hover:#454a54;--acc-edge:#4e3329;--acc-wash:#1b1615;--faint:#5d636c;--ink-hi:#fff;--err-wash:#1d1214;
+  position:relative;flex:none;min-width:min(300px,100%);padding:0 10px 10px;border:1px solid #30343c;border-radius:18px;background:linear-gradient(#16191f,#0a0b0d);color:var(--ink);color-scheme:dark;box-shadow:0 1px 0 #ffffff12 inset,0 30px 60px -30px #000c}
+.gm-cab::before{content:"";position:absolute;inset:0 28px auto;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--acc),var(--warn),var(--acc),transparent);opacity:.8}
+.gm-cab .gm-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;min-height:52px;padding:8px 6px;font:600 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.gm-cab .gm-stats{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px}
+.gm-cab .gm-stat small{font:inherit}
+.gm-cab .gm-stat b{display:inline-block;margin-left:8px;font:700 17px var(--mono);letter-spacing:.02em;font-variant-numeric:tabular-nums;color:var(--ink)}
+.gm-pop{animation:gm-pop .4s var(--ease)}
+@keyframes gm-pop{from{transform:scale(1.4);color:var(--warn);text-shadow:0 0 12px var(--warn)}}
+.gm-actions{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+.gm-actions .btn{height:32px;padding:0 12px;font:600 12.5px var(--sans);letter-spacing:0;text-transform:none}
+.gm-stage{position:relative;border:1px solid var(--line-2);border-radius:10px;overflow:hidden;background:var(--well)}
+/* scanlines and a vignette, like a tube screen */
+.gm-cab .gm-stage::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;background:repeating-linear-gradient(0deg,#0000 0 2px,#0000001a 2px 3px),radial-gradient(ellipse 80% 75% at 50% 50%,#0000 60%,#00000080);box-shadow:inset 0 0 0 1px #ffffff0a,inset 0 0 40px #0008}
+/* the screen holds focus for the keys; no ring drawn over the board */
+.gm-stage:focus{outline:none}
 .gm-canvas{display:block;width:100%;margin:0 auto;touch-action:none;user-select:none;-webkit-user-select:none}
-.gm-overlay{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;padding:24px;text-align:center;background:color-mix(in srgb,var(--well) 72%,transparent);backdrop-filter:blur(2px)}
-.gm-overlay p{max-width:32ch;font-size:16px;font-weight:600;line-height:1.5;color:var(--ink)}
-/* board and top 10 side by side; the top 10 wraps under when it would get narrower than 240px */
-.gm-row{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
-.gm-board{position:static}
-:is(.gm-row,.gm-mines-wrap)>.gm-board{flex:1 0 240px;max-width:320px}
+.gm-overlay{position:absolute;inset:0;z-index:2;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;background:color-mix(in srgb,var(--well) 78%,transparent);backdrop-filter:blur(2px)}
+.gm-over{animation:gm-fade .35s .4s backwards}
+@keyframes gm-fade{from{opacity:0}}
+.gm-overlay p{max-width:34ch;margin:0;line-height:1.5}
+.gm-kick{font:600 11px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--acc)}
+.gm-logo{font-weight:800;font-size:clamp(34px,7vw,68px);line-height:1!important;letter-spacing:-.04em;text-transform:uppercase;color:var(--ink);text-shadow:0 0 28px color-mix(in srgb,var(--acc) 55%,transparent);animation:gm-drop .55s var(--ease) backwards}
+.gm-over .gm-logo{color:var(--err);text-shadow:3px 0 0 color-mix(in srgb,var(--acc) 70%,transparent),-3px 0 0 #6fe3b055,0 0 30px #ff8a8a55;animation:gm-drop .55s .4s var(--ease) backwards}
+@keyframes gm-drop{from{opacity:0;transform:translateY(-18px) scale(1.15)}}
+.gm-hint{font:500 13px/1.6 var(--mono);color:var(--mute)}
+.gm-final{font:700 clamp(30px,5vw,48px) var(--mono);color:var(--ink);font-variant-numeric:tabular-nums}
+.gm-best{font:700 13px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--warn);text-shadow:0 0 14px var(--warn);animation:gm-blink .8s steps(1) infinite}
+@keyframes gm-blink{55%{opacity:.15}}
+.gm-press{box-shadow:0 0 0 0 color-mix(in srgb,var(--ink) 40%,transparent);animation:gm-breathe 1.6s ease-in-out infinite}
+@keyframes gm-breathe{50%{box-shadow:0 0 0 8px transparent,0 0 26px color-mix(in srgb,var(--acc) 50%,transparent)}}
+/* GO! punches in over the first second of play; it rests invisible, so with motion off nothing lingers */
+.gm-go{position:absolute;inset:0;z-index:3;display:grid;place-items:center;pointer-events:none;opacity:0;font-weight:800;font-size:clamp(48px,10vw,104px);letter-spacing:-.04em;color:var(--warn);text-shadow:0 0 34px #e8c26888;animation:gm-go .8s var(--ease)}
+@keyframes gm-go{0%{opacity:0;transform:scale(.4)}25%{opacity:1;transform:scale(1.1)}60%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.7)}}
 .dst:has(.gm-play) .page-head .claim{display:none}
-.dst:has(.gm-play) .page-head h1{font-size:28px}
-.dst:has(.gm-play) .gm-play{margin-top:20px}
-.gm-board ol{display:grid;gap:4px;list-style:none;margin:0;padding:0}
-.gm-board li{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:4px 6px;border-radius:6px;font-size:13.5px}
-.gm-board li span{font:400 12px var(--mono);color:var(--dim)}
-.gm-board li.gm-new{background:var(--acc-wash);box-shadow:inset 0 0 0 1px var(--acc-edge)}
+/* the game card carries the name on screen; the h1 stays for search and screen readers */
+.dst:has(.gm-play) .page-head h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.dst:has(.gm-play) .gm-play:not(.gm-full){margin-top:20px}
 .gm-more{display:flex;flex-wrap:wrap;gap:8px 20px}
 .gm-faq details{border-bottom:1px solid var(--line);padding:10px 0}
 .gm-faq summary{cursor:pointer;font-weight:600;color:var(--ink)}
 .gm-faq details p{margin-top:8px}
-.gm-levels{display:inline-flex;border:1px solid var(--line-2);border-radius:8px;overflow:hidden}
-.gm-levels button{min-height:36px;padding:0 12px;border:0;background:none;color:var(--mute);font:inherit;font-size:13px;cursor:pointer}
-.gm-levels button+button{border-left:1px solid var(--line-2)}
-.gm-levels button[aria-pressed=true]{background:var(--raise-2);color:var(--ink);font-weight:600}
-.gm-levels button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
 .gm-mines-wrap{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;overflow-x:auto;padding-bottom:4px}
 .gm-mines-wrap{container-type:inline-size}
+.gm-mines-cab{width:100%}
+.gm-cab.gm-mines-cab{max-width:calc(var(--w) * 46px + 48px)}
+.gm-card .gm-mines-stage{display:grid;justify-items:center}
+.gm-mines-stage{padding:12px}
+.gm-mines-stage .gm-mines-wrap{display:block;padding:0}
+/* opened squares land in a wave from the one pressed; mines blow outward */
+.gm-mines .gm-o{animation:gm-cell .26s var(--d,0ms) var(--ease) backwards}
+.gm-mines .boom{animation:gm-boom .4s var(--d,0ms) var(--ease) backwards}
+@keyframes gm-cell{from{transform:scale(.5);opacity:0}}
+@keyframes gm-boom{from{transform:scale(2.2);opacity:0}}
+.gm-flash{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0}
+.gm-over-late,.gm-over-late .gm-logo{animation-delay:.9s}
+.gm-balls{color:var(--err)!important;letter-spacing:.2em!important}
 /* cells fill the width they get but keep the whole grid on screen (about 270px of header, title and bar above it), between 22px and 44px */
 .gm-mines{--cell:clamp(22px,min(calc((100cqw - 18px - (var(--w) - 1) * 2px) / var(--w)),calc((100svh - var(--chrome) - 20px - (var(--h) - 1) * 2px) / var(--h))),44px);display:grid;gap:2px;width:max-content;padding:8px;border:1px solid var(--line-2);border-radius:var(--r);background:var(--well);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .gm-mines button{width:var(--cell);height:var(--cell);padding:0;border:0;border-radius:4px;background:var(--line-hover);color:var(--ink);font:700 calc(var(--cell) * .48) var(--mono);cursor:pointer;touch-action:manipulation}
@@ -2052,8 +2139,6 @@ pre.qz-code{padding:14px 16px}
 .gm-mines .boom{background:var(--err-wash);color:var(--err)}
 .gm-mines .n1{color:var(--acc)}.gm-mines .n2{color:var(--ok)}.gm-mines .n3{color:var(--err)}.gm-mines .n4{color:var(--warn)}
 .gm-mines .n5,.gm-mines .n6,.gm-mines .n7,.gm-mines .n8{color:var(--ink-hi)}
-.gm-result{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 20px;font-weight:600;color:var(--ink)}
-@media (prefers-reduced-motion:reduce){.gm-list a{transition:none}.gm-list a:hover{transform:none}}
 
 
 @keyframes pl-pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}

@@ -1,0 +1,106 @@
+/* /games: the arcade, in the site's own tokens (dark and light). Every animation is CSS; site.css's reduced-motion rule rests them all. */
+.dst .ar{--ar-sky:#7fb0d8;overflow:hidden}
+html.light .dst .ar{--ar-sky:#2f6f9f}
+
+/* ---------- hero: the site's hero, with a snake crawling the ground behind it ---------- */
+.dst .ar-hero{padding:120px 0 104px}
+.ar-trail{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;
+  -webkit-mask-image:radial-gradient(ellipse 70% 80% at 50% 45%,transparent 30%,#000 75%);mask-image:radial-gradient(ellipse 70% 80% at 50% 45%,transparent 30%,#000 75%)}
+.ar-trail path{fill:none;stroke:var(--acc);stroke-width:14;stroke-linecap:square;stroke-linejoin:miter;opacity:.5;stroke-dasharray:90 910;animation:ar-crawl 9s steps(90) infinite}
+.ar-trail rect{fill:var(--acc);opacity:.6;animation:ar-blink 1s steps(1) infinite}
+.ar-trail{background:radial-gradient(var(--line) 1px,transparent 1.5px) 0 0/24px 24px}
+.ar-eyebrow{display:inline-flex;align-items:center;gap:10px;height:32px;padding:0 14px;margin-bottom:28px;border:1px solid var(--acc-edge);border-radius:99px;background:var(--acc-wash);color:var(--acc);font:600 12.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;animation:dst-pop .6s var(--ease) backwards}
+.ar-eyebrow i{width:7px;height:7px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 3px var(--acc-edge);animation:ar-blink 1.1s steps(1) infinite}
+.ar-hero h1{animation:dst-in .7s var(--ease) .1s backwards}
+.ar-hero .hero-sub{animation:dst-in .7s var(--ease) .22s backwards}
+.ar-hero .cta{animation:dst-in .7s var(--ease) .34s backwards}
+@keyframes ar-blink{60%{opacity:0}}
+@keyframes ar-crawl{from{stroke-dashoffset:90}to{stroke-dashoffset:-910}}
+
+/* ---------- ticker ---------- */
+.ar-ticker{border-block:1px solid var(--line);background:var(--raise);overflow:hidden;padding:14px 0}
+.ar-ticker > div{display:flex;width:max-content;animation:ar-slide 40s linear infinite}
+.ar-ticker span{font:600 13px var(--mono);letter-spacing:.14em;color:var(--dim);white-space:nowrap;padding-right:22px}
+.ar-ticker em{font-style:normal;color:var(--acc);padding-left:22px}
+.ar-ticker:hover > div{animation-play-state:paused}
+@keyframes ar-slide{to{transform:translateX(-50%)}}
+
+/* ---------- catalogue: the cabinets ---------- */
+.dst .ar-cat{padding-top:96px;padding-bottom:40px}
+.ar-cat-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 40px;margin-bottom:36px}
+.ar-cat h2,.ar-rules h2{font-weight:800;font-size:clamp(30px,3.6vw,44px);line-height:1.05;letter-spacing:-.03em}
+.ar-cat-head p{max-width:40ch;color:var(--mute);font-size:15px}
+/* two featured cabinets, then three */
+.ar-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:20px;list-style:none;margin:0;padding:0}
+.ar-grid > li{grid-column:span 2}
+.ar-grid > li:nth-child(-n+2){grid-column:span 3}
+.ar-grid > li:nth-child(-n+2) .ar-screen{height:200px}
+@media (max-width:980px){.ar-grid{grid-template-columns:1fr 1fr}.ar-grid > li,.ar-grid > li:nth-child(-n+2){grid-column:auto}.ar-grid > li:nth-child(-n+2) .ar-screen{height:160px}}
+@media (max-width:620px){.ar-grid{grid-template-columns:1fr}}
+.dst .ar-cab{position:relative;display:grid;grid-template-rows:auto auto 1fr auto auto;gap:12px;height:100%;padding:0 0 18px;border:1px solid var(--line-2);border-radius:var(--r);background:var(--raise);color:var(--ink);overflow:hidden;transition:transform .2s var(--ease),border-color .2s,box-shadow .2s}
+.dst .ar-cab::before{content:"";position:absolute;inset:0 0 auto;height:2px;background:var(--c);opacity:.85}
+.dst .ar-cab:hover{transform:translateY(-2px);border-color:var(--line-hover);box-shadow:var(--hover-lift)}
+.dst .ar-cab:active{transform:translateY(0)}
+.ar-marquee{display:flex;align-items:center;gap:12px;padding:16px 18px 4px}
+.ar-marquee b{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.ar-no{display:grid;place-items:center;height:24px;padding:0 8px;border-radius:6px;border:1px solid var(--line-2);background:var(--raise-2);color:var(--c);font:600 12px var(--mono)}
+.ar-screen{display:block;margin:0 18px;height:160px;border:1px solid var(--line);border-radius:8px;background:var(--well) radial-gradient(var(--line) 1px,transparent 1.4px) 0 0/16px 16px;overflow:hidden;position:relative}
+.ar-blurb,.dst .ar-cab small,.ar-coin{margin:0 18px}
+.ar-blurb{font-size:15px;line-height:1.55;color:var(--ink)}
+.dst .ar-cab small{font:400 12px/1.6 var(--mono);color:var(--dim)}
+.ar-coin{justify-self:start;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border:1px solid var(--line-2);border-radius:9px;font-weight:700;font-size:14px;transition:background .15s,color .15s,border-color .15s}
+.ar-coin span{transition:transform .2s var(--ease)}
+.dst .ar-cab:hover .ar-coin{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.dst .ar-cab:hover .ar-coin span{transform:translateX(3px)}
+
+/* attract art: each loops in about 2.5 to 4 seconds */
+.ar-screen svg{display:block;width:100%;height:100%}
+.ar-snake path{fill:none;stroke:var(--c);stroke-width:12;stroke-linecap:square;stroke-dasharray:70 330;animation:ar-crawl-s 3.6s steps(40) infinite}
+@keyframes ar-crawl-s{from{stroke-dashoffset:70}to{stroke-dashoffset:-330}}
+.ar-food{fill:var(--err);animation:ar-blink .8s steps(1) infinite}
+.ar-cols{animation:ar-scroll 2.6s linear infinite}
+.ar-cols rect{fill:var(--c);opacity:.85}
+@keyframes ar-scroll{to{transform:translateX(-120px)}}
+.ar-bird{animation:ar-bob .65s ease-in-out infinite alternate}
+.ar-bird circle{fill:var(--warn)}
+.ar-bird .ar-eye{fill:var(--bg)}
+@keyframes ar-bob{from{transform:translateY(-12px)}to{transform:translateY(10px)}}
+.ar-bricks{position:absolute;inset:0}
+.ar-wall{position:absolute;inset:14px 14px auto;display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.ar-wall i{height:10px;border-radius:3px;background:var(--err)}
+.ar-wall i:nth-child(n+7){background:var(--acc)}
+.ar-wall i:nth-child(n+13){background:var(--warn)}
+.ar-wall i:nth-child(n+19){background:var(--ok)}
+.ar-wall i:nth-child(3n+1){animation:ar-break 4s var(--d) steps(1) infinite both}
+@keyframes ar-break{40%,95%{opacity:0}}
+.ar-bx{position:absolute;top:0;bottom:0;left:14px;width:10px;animation:ar-x 2.3s linear infinite alternate}
+@keyframes ar-x{to{left:calc(100% - 24px)}}
+.ar-by{position:absolute;left:0;width:10px;height:10px;animation:ar-y 1.15s ease-in-out infinite alternate}
+@keyframes ar-y{from{top:70px}to{top:calc(100% - 28px)}}
+.ar-by b{display:block;width:10px;height:10px;border-radius:50%;background:var(--ink)}
+.ar-pad b{position:absolute;bottom:10px;left:-19px;width:48px;height:8px;border-radius:4px;background:var(--c)}
+.ar-mines{position:absolute;inset:14px;display:grid;grid-template-columns:repeat(6,1fr);grid-auto-rows:1fr;gap:4px}
+.ar-mines i{display:grid;place-items:center;border-radius:4px;border:1px solid var(--line);background:var(--raise);font:600 13px var(--mono);font-style:normal;color:var(--c);animation:ar-open 4.2s var(--d) steps(1) infinite both}
+.ar-mines .ar-flag::before{content:"";width:0;height:0;border-left:10px solid var(--err);border-block:6px solid transparent}
+@keyframes ar-open{0%{background:var(--line-2);color:transparent}8%,92%{background:var(--raise);color:var(--c)}}
+.ar-wheel{position:absolute;inset:0;display:grid;place-items:center}
+.ar-disc{width:112px;aspect-ratio:1;border-radius:50%;border:3px solid var(--raise-2);box-shadow:0 0 0 1px var(--line-2);
+  background:conic-gradient(var(--err) 0 60deg,var(--acc) 0 120deg,var(--warn) 0 180deg,var(--ok) 0 240deg,var(--ar-sky) 0 300deg,var(--line-2) 0);
+  animation:ar-spin 4s cubic-bezier(.12,.7,.2,1) infinite}
+@keyframes ar-spin{0%{rotate:0deg}78%,100%{rotate:1440deg}}
+.ar-pin{position:absolute;top:10px;left:50%;translate:-50% 0;width:0;height:0;border-inline:8px solid transparent;border-top:15px solid var(--ink)}
+
+/* ---------- house rules ---------- */
+.dst .ar-rules{padding-top:72px;padding-bottom:120px}
+.ar-rules h2{margin-bottom:28px}
+.ar-rules ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:28px;list-style:none;margin:0;padding:0}
+.ar-rules li{display:grid;gap:8px;padding-top:16px;border-top:1px solid var(--line-2);font-size:15px;line-height:1.65;color:var(--mute)}
+.ar-rules b{font:600 13px var(--mono);color:var(--acc)}
+.dst .ar-rules a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line-hover)}
+.dst .ar-rules a:hover{text-decoration-color:var(--acc)}
+
+@media (max-width:640px){
+  .dst .ar-hero{padding:72px 0 64px}
+  .ar-hero .cta{flex-direction:column;align-self:stretch}
+  .ar-hero .btn{justify-content:center}
+}

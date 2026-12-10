@@ -35,7 +35,7 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
       <PageFrame>
         <PageHead crumbs={[{ href: '/games', label: 'Play' }, { href: `/games/${g.slug}`, label: g.name }]} title={g.name} claim={g.blurb} />
         <Play />
-        <GameAbout g={g} />
+        <GameAbout g={g} lobby={slug !== 'spin-the-wheel'} />
       </PageFrame>
       <Footer />
     </div>

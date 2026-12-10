@@ -1,5 +1,5 @@
 /** Each game's top 10 for this player, kept in this browser only. Unreadable data counts as empty. */
-export type Entry = { score: number; at: string };
+export type Entry = { score: number; at: string; level?: number };
 type Store = Pick<Storage, 'getItem' | 'setItem'>;
 
 const KEY = 'dst.games.v1';
@@ -20,9 +20,9 @@ export function readScores(game: string, s: Store = ls()): Entry[] {
 }
 
 /** Adds a finished game; returns the new list and the entry's place in it (-1 when it didn't make the top 10). */
-export function addScore(game: string, score: number, lowerIsBetter = false, now = new Date(), s: Store = ls()) {
+export function addScore(game: string, score: number, lowerIsBetter = false, now = new Date(), s: Store = ls(), level?: number) {
   const all = readAll(s);
-  const e: Entry = { score, at: now.toISOString() };
+  const e: Entry = level ? { score, at: now.toISOString(), level } : { score, at: now.toISOString() };
   // stable sort: on a tie the earlier score keeps the higher place
   const list = [...readScores(game, s), e].sort((a, b) => (lowerIsBetter ? a.score - b.score : b.score - a.score)).slice(0, TOP);
   // storage can be full or blocked; losing a score is better than breaking the game
