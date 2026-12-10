@@ -17,6 +17,7 @@
     "db:shell": "turso db shell devswifttools-interview",
     "learn:test": "for f in src/lib/learn/*.check.ts src/lib/topic-map.check.ts scripts/learn/*.check.ts; do node --no-warnings --experimental-strip-types $f || exit 1; done && node scripts/blog-lint.check.mjs",
     "quiz:test": "node --no-warnings --experimental-strip-types src/lib/quiz/quiz.check.ts",
+    "games:test": "node --no-warnings --experimental-strip-types src/lib/games/games.check.ts",
     "mock:test": "node --no-warnings --experimental-strip-types src/lib/mock/generate.check.ts",
     "diff:test": "for f in src/lib/diff/*.check.ts; do node --no-warnings --experimental-strip-types $f || exit 1; done",
     "indexnow": "node --no-warnings --experimental-strip-types scripts/indexnow.ts",
