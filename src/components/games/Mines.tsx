@@ -66,7 +66,7 @@ export default function MinesGame() {
   };
 
   return (
-    <div className="gm-play">
+    <div className="gm-play gm-wide">
       <div className="gm-main">
         <div className="gm-bar">
           <span className="gm-levels" role="group" aria-label="Difficulty">

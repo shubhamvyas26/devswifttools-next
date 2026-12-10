@@ -1,8 +1,8 @@
 /** Bricks: keep the ball up with the paddle and clear the wall. Clearing it builds a faster one. */
-export const W = 480, H = 360, COLS = 8, ROWS = 5, PADW = 80, PADH = 10, PADY = H - 26, BR = 6;
-const SIDE = 16, GUT = 6, TOP = 44;
-export const BW = (W - SIDE * 2 - GUT * (COLS - 1)) / COLS, BH = 16;
-const SPEED = 280, MAX_ANGLE = Math.PI / 3;
+export const W = 800, H = 450, COLS = 12, ROWS = 5, PADW = 110, PADH = 10, PADY = H - 28, BR = 7;
+const SIDE = 20, GUT = 6, TOP = 50;
+export const BW = (W - SIDE * 2 - GUT * (COLS - 1)) / COLS, BH = 18;
+const SPEED = 340, MAX_ANGLE = Math.PI / 3;
 
 export type Bricks = { px: number; x: number; y: number; vx: number; vy: number; speed: number; stuck: boolean; wall: boolean[]; lives: number; score: number; level: number; over: boolean };
 

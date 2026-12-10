@@ -2048,6 +2048,10 @@ pre.qz-code{padding:14px 16px}
 .gm-mines .n5,.gm-mines .n6,.gm-mines .n7,.gm-mines .n8{color:var(--ink-hi)}
 .gm-result{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 20px;font-weight:600;color:var(--ink)}
 @media (max-width:1024px){.gm-play{grid-template-columns:1fr}.gm-board{position:static}}
+/* landscape games use the whole width; the scoreboard sits below */
+.gm-wide{grid-template-columns:minmax(0,1fr)}
+.gm-wide .gm-board{position:static;max-width:420px}
+.gm-wide :is(.gm-stage,.gm-bar){justify-self:center;width:100%}
 @media (prefers-reduced-motion:reduce){.gm-list a{transition:none}.gm-list a:hover{transform:none}}
 
 

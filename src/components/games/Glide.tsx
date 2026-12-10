@@ -54,7 +54,7 @@ export default function GlideGame() {
   const onKey = (k: string) => { if (!UP.has(k) || phase === "paused" || phase === "over") return false; lift(); return true; };
 
   return (
-    <GameFrame label="Glide. Space or tap to rise, P to pause." phase={phase} score={score} message={msg} start={start} pause={pause} resume={resume} onKey={onKey} fit={`min(480px, calc((100svh - 250px) * ${W / H}))`} redraw={draw}
+    <GameFrame label="Glide. Space or tap to rise, P to pause." phase={phase} score={score} message={msg} start={start} pause={pause} resume={resume} onKey={onKey} wide fit={`calc((100svh - 250px) * ${W / H})`} redraw={draw}
       board={<TopTen title="Your top 10" list={top.list} last={top.last} onClear={top.clear} />}>
       <canvas ref={cv} className="gm-canvas" style={{ aspectRatio: `${W} / ${H}` }} onPointerDown={(e) => { e.preventDefault(); lift(); }} />
     </GameFrame>

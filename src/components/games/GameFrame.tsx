@@ -50,12 +50,14 @@ type Props = {
   redraw(): void;
   /** CSS max-width for the stage, so the whole board fits on screen. */
   fit: string;
+  /** Landscape games take the full width, with the scoreboard below. */
+  wide?: boolean;
   board: ReactNode;
   children: ReactNode;
 };
 
 /** A canvas game's frame: score bar, focusable stage with keys and pause, the overlay, and the top-10 board beside it. */
-export function GameFrame({ label, phase, score, stats, message, start, pause, resume, onKey, onKeyUp, redraw, fit, board, children }: Props) {
+export function GameFrame({ label, phase, score, stats, message, start, pause, resume, onKey, onKeyUp, redraw, fit, wide, board, children }: Props) {
   const stage = useRef<HTMLDivElement>(null);
   const go = (f: () => void) => () => { f(); stage.current?.focus({ preventScroll: true }); };
 
@@ -92,7 +94,7 @@ export function GameFrame({ label, phase, score, stats, message, start, pause, r
   };
 
   return (
-    <div className="gm-play">
+    <div className={wide ? "gm-play gm-wide" : "gm-play"}>
       <div className="gm-main">
         <div className="gm-bar" style={{ maxWidth: fit }}>
           <span>Score <b>{score}</b></span>

@@ -1,6 +1,6 @@
 /** Glide: tap to rise, fall otherwise, slip through the gaps. World units are canvas pixels at 1x. */
-export const W = 360, H = 540, BX = 96, R = 13, GAP = 150, PW = 58, SPACING = 210;
-const G = 1500, FLAP = -430, SPEED = 150, MARGIN = 56;
+export const W = 800, H = 450, BX = 150, R = 13, GAP = 140, PW = 58, SPACING = 250;
+const G = 1500, FLAP = -430, SPEED = 170, MARGIN = 50;
 
 export type Pipe = { x: number; gap: number; passed: boolean };
 export type Glide = { y: number; vy: number; pipes: Pipe[]; score: number; over: boolean };
