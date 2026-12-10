@@ -1,7 +1,7 @@
 // The catalogue: home page, category pages, the ⌘K palette, the sitemap and every tool page's SEO read from here.
 // Logic for registry-driven tools lives in src/lib/tools/micro.ts; hand-built tools have their own folder.
 // The long-form /docs page reads tools.registry.ts instead, so its copy is kept apart from this one.
-export interface SiteTool { name: string; desc: string; href: string; group: string; groupId: string; hay: string; alias: boolean }
+export interface SiteTool { name: string; desc: string; href: string; group: string; groupId: string; hay: string; keys: string; alias: boolean }
 
 /** [name, desc, href, keywords, alias]: an alias is a landing page for another tool's logic (snake_case → Case Converter).
  *  Aliases are searchable and in the sitemap, but left out of category lists so they don't read as duplicates. */
@@ -739,7 +739,7 @@ export const TOOL_GROUPS: ToolGroup[] = [
 ];
 
 export const SITE_TOOLS: SiteTool[] = TOOL_GROUPS.flatMap(({ id, label, tools }) =>
-  tools.map(([name, desc, href, kw, alias]) => ({ name, desc, href, group: label, groupId: id, hay: `${name} ${kw} ${desc}`.toLowerCase(), alias: !!alias })));
+  tools.map(([name, desc, href, kw, alias]) => ({ name, desc, href, group: label, groupId: id, hay: `${name} ${kw} ${desc}`.toLowerCase(), keys: kw.toLowerCase(), alias: !!alias })));
 
 /** The tools a category lists: every page, aliases included, since people search for each name. */
 export const listed = (g: ToolGroup) => g.tools;
@@ -748,8 +748,23 @@ export const categoryHref = (id: string) => `/tools/category/${id}`;
 /** A tool's entry in the docs: its category's page, at the tool's own heading. */
 export const docsHref = (t: Pick<SiteTool, 'href' | 'groupId'>) => `/docs/${t.groupId}#${t.href.replace('/tools/', '')}`;
 
-export const matchTool = (t: SiteTool, q: string) =>
-  q.toLowerCase().split(/\s+/).filter(Boolean).every(w => t.hay.includes(w.replace(/[→>-]/g, '')));
+// a hyphen splits words ("user-agent" finds User-Agent Parser); arrows are dropped ("json → yaml")
+const words = (q: string) => q.toLowerCase().replace(/[→>]/g, ' ').split(/[\s-]+/).filter(Boolean);
+export const matchTool = (t: SiteTool, q: string) => words(q).every(w => t.hay.includes(w));
+
+/** Matching tools, most relevant first: a word in the name counts most, then one in the keywords, then the description.
+ *  Keywords carry search, so a tool stays findable by them whatever its name says. Aliases sort after real tools. */
+export function searchTools(q: string): SiteTool[] {
+  const ws = words(q);
+  const score = (t: SiteTool) => {
+    const name = t.name.toLowerCase();
+    let s = name.includes(ws.join(' ')) ? 10 : 0;
+    const nameWords = name.split(/[^a-z0-9#+.]+/);
+    for (const w of ws) s += nameWords.includes(w) ? 5 : name.includes(w) ? 4 : t.keys.split(' ').includes(w) ? 3 : t.keys.includes(w) ? 2 : 1;
+    return s - (t.alias ? 0.5 : 0);
+  };
+  return SITE_TOOLS.filter(t => matchTool(t, q)).map(t => [t, score(t)] as const).sort((a, b) => b[1] - a[1]).map(([t]) => t);
+}
 
 export const ISSUES_URL = 'https://github.com/shubhamvyas26/devswifttools/issues/new';
 export const COFFEE_URL = 'https://buymeacoffee.com/shubhamvyas';

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useSession } from "next-auth/react";
 import { ProfileDropdown } from "../auth/ProfileDropdown";
-import { SITE_TOOLS, SECTIONS, TOOL_GROUPS, listed, categoryHref, matchTool, COFFEE_URL } from "@/data/site-tools";
+import { SITE_TOOLS, SECTIONS, TOOL_GROUPS, listed, categoryHref, searchTools, COFFEE_URL } from "@/data/site-tools";
 import { ROUTES } from "@/data/paste-routes";
 import { recordUse, mostUsed } from "@/lib/usage";
 import { deliverText } from "@/lib/tools/handoff";
@@ -74,7 +74,7 @@ const has = (hay: string, q: string) => q.toLowerCase().split(/\s+/).filter(Bool
 /** Search across the whole site: tools first, then categories, articles and pages. */
 function search(q: string, articles: Article[], popular: Hit[]): Block[] {
   if (!q.trim()) return [{ label: "Most used", hits: popular }, { label: "Pages", hits: PAGES.slice(0, 5) }];
-  const tools = SITE_TOOLS.filter((t) => matchTool(t, q)).sort((a, b) => Number(a.alias) - Number(b.alias)).slice(0, 8).map((t) => ({ name: t.name, href: t.href, sub: t.group }));
+  const tools = searchTools(q).slice(0, 8).map((t) => ({ name: t.name, href: t.href, sub: t.group }));
   return [
     { label: "Tools", hits: tools },
     { label: "Categories", hits: CATS.filter((c) => has(c.hay, q)).slice(0, 4) },

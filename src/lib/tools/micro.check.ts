@@ -211,6 +211,15 @@ assert.deepEqual(Object.keys(LOADERS).sort(), Object.keys(MODULES).sort(), 'load
 const all = Object.values(MODULES).flatMap((m) => Object.keys(m));
 assert.deepEqual(all.filter((s, i) => all.indexOf(s) !== i), [], 'a slug is defined in two modules');
 const hrefs = SITE_TOOLS.map((t) => t.href);
+// Search: every tool is reachable by its name and by its own keywords (top 8 = what the ⌘K palette shows),
+// so renaming a tool never hides it; keywords are required.
+{ const { searchTools } = await import('../../data/site-tools.ts');
+  for (const t of SITE_TOOLS) {
+    assert.ok(t.keys.trim(), `${t.href}: needs search keywords`);
+    for (const q of [t.name, t.keys]) assert.ok(searchTools(q).slice(0, 8).includes(t), `${t.href}: not in the top 8 for "${q}"`);
+  }
+  assert.equal(searchTools('sample')[0].href, '/tools/sample-data');
+  assert.equal(searchTools('hash')[0].name, 'SHA-256 Hash', 'a whole word in the name beats part of one'); }
 assert.deepEqual(hrefs.filter((h, i) => hrefs.indexOf(h) !== i), [], 'duplicate catalogue hrefs');
 for (const h of hrefs) {
   const slug = h.replace('/tools/', '');
