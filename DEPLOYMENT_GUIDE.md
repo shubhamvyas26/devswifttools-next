@@ -27,7 +27,7 @@ Cloudflare dashboard → Workers & Pages → `devswifttools-next` → Settings �
 | File | What it does |
 |---|---|
 | `wrangler.jsonc` | Worker name, custom domains, static assets, observability. |
-| `open-next.config.ts` | Serves prerendered pages from Worker static assets. The cache is read-only, so pages can't use ISR (`revalidate`). Use `dynamic = "force-dynamic"` and cache the data instead (see `src/app/feedback/page.tsx`). |
+| `open-next.config.ts` | Serves prerendered pages from Worker static assets. The cache is read-only, so pages can't use ISR (`revalidate`). Prefer `force-static` (data refreshes on each deploy, see `src/app/feedback/page.tsx`): `scripts/static-pages.ts` copies every prerendered page into the assets so a page view never runs the Worker. `force-dynamic` pages cost one Worker request per view. |
 | `public/_headers` | Long-lived cache for hashed files in `/_next/static`. |
 | `next.config.ts` | Redirects, security headers, `images.unoptimized` (Cloudflare bills image resizing per transformation). |
 

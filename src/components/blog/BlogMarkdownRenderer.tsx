@@ -233,7 +233,7 @@ function resolveImagePath(
   // Handle relative paths like ../diagrams/<blog-slug>/diagram-1.png
   if (markdownPath.startsWith('../diagrams/')) {
     const relativePath = markdownPath.replace('../diagrams/', '')
-    return `/api/diagrams/${relativePath}`
+    return `/diagrams/${relativePath}`
   }
 
   // Handle absolute paths

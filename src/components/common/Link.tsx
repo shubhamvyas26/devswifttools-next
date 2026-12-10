@@ -1,14 +1,14 @@
-import NextLink from "next/link";
-import { forwardRef, type ComponentPropsWithoutRef } from "react";
+import { forwardRef, type AnchorHTMLAttributes } from "react";
 
 /**
- * next/link without automatic prefetch. On Cloudflare every prefetch is a billed Worker request, and the landing page
- * alone has ~800 links: a visit that scrolled it made ~175 prefetches. Pages are static and fast, so a click
- * fetches just the page it opens. Pass prefetch explicitly for the rare link that is almost always clicked.
- * Importing next/link directly is a lint error (see .eslintrc.json).
+ * A plain anchor in place of next/link. Pages are static files on Cloudflare's assets (scripts/static-pages.ts),
+ * so a click is a full page load that never runs the Worker. next/link would fetch `?_rsc=` instead: a billed
+ * Worker request, or HTML that makes Next reload the page anyway. `prefetch` is accepted and ignored.
  */
-const Link = forwardRef<HTMLAnchorElement, ComponentPropsWithoutRef<typeof NextLink>>(function Link({ prefetch = false, ...props }, ref) {
-  return <NextLink ref={ref} prefetch={prefetch} {...props} />;
+type Props = AnchorHTMLAttributes<HTMLAnchorElement> & { href: string; prefetch?: boolean };
+
+const Link = forwardRef<HTMLAnchorElement, Props>(function Link({ prefetch: _prefetch, ...props }, ref) {
+  return <a ref={ref} {...props} />;
 });
 
 export default Link;

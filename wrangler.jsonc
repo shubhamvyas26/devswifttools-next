@@ -9,6 +9,11 @@
 		{ "pattern": "www.devswifttools.com", "custom_domain": true },
 		{ "pattern": "devswifttools.com", "custom_domain": true }
 	],
+	// Copies the prerendered pages into the assets before upload, so page views never run the Worker
+	// (scripts/static-pages.ts, docs/cloudflare-worker-requests.md). wrangler deploy and dev both run it.
+	"build": {
+		"command": "node --no-warnings --experimental-strip-types scripts/static-pages.ts"
+	},
 	"assets": {
 		"directory": ".open-next/assets",
 		"binding": "ASSETS"

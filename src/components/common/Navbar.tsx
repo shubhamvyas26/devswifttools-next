@@ -1,7 +1,7 @@
 "use client";
 
 import Link from '@/components/common/Link';
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useSession } from "next-auth/react";
 import { ProfileDropdown } from "../auth/ProfileDropdown";
@@ -145,7 +145,6 @@ function CareerMenu() {
 
 /** Site header: Tools menu, main pages, and ⌘K / "/" search across tools, categories, articles and pages. */
 export function Navbar({ articles = [] }: { articles?: Article[] }) {
-  const router = useRouter();
   const { data: session } = useSession();
   const pal = useRef<HTMLDialogElement>(null);
   const searchBtn = useRef<HTMLButtonElement>(null);
@@ -168,7 +167,7 @@ export function Navbar({ articles = [] }: { articles?: Article[] }) {
   const cur = Math.min(sel, Math.max(0, flat.length - 1));
 
   const openPal = () => { const d = pal.current; if (d && !d.open) { setQ(""); setSel(0); d.showModal(); } };
-  const go = (href: string) => { pal.current?.close(); if (/^https?:/.test(href)) window.open(href, "_blank", "noopener"); else { startRouteLoader(href); router.push(href); } };
+  const go = (href: string) => { pal.current?.close(); if (/^https?:/.test(href)) window.open(href, "_blank", "noopener"); else { startRouteLoader(href); location.assign(href); } };
 
   useEffect(() => {
     // shortcut hints follow the platform
@@ -208,7 +207,7 @@ export function Navbar({ articles = [] }: { articles?: Article[] }) {
             <a className="coffee" href={COFFEE_URL} target="_blank" rel="noopener noreferrer" aria-label="Buy me a coffee" title="Buy me a coffee"><CoffeeMug size={20} /><span className="coffee-t">Buy me a coffee</span></a>
             <SiteMenu />
             {session?.user && (
-              <ProfileDropdown onSettingsClick={() => router.push("/settings")} onAboutClick={() => router.push("/about")} />
+              <ProfileDropdown onSettingsClick={() => location.assign("/settings")} onAboutClick={() => location.assign("/about")} />
             )}
             <details className="menu">
               <summary>Menu</summary>

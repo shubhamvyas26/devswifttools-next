@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useRouter } from "next/navigation";
 import DST, { type View } from "@/lib/paste-detect";
 import { SITE_TOOLS } from "@/data/site-tools";
 import { ROUTES, KIND_LABEL, fileKind, isTextFile, textKind, opensWith, type Kind } from "@/data/paste-routes";
@@ -63,7 +62,6 @@ const net = (since: number) => {
 /** `fileIndex` is [slug, accept] for every catalogued tool that opens files, built on the server from the registry. */
 export function PasteBox({ fileIndex }: { fileIndex: [string, string][] }) {
   const root = useRef<HTMLDivElement>(null);
-  const router = useRouter();
 
   useEffect(() => {
     const q = <T extends HTMLElement>(sel: string) => root.current!.querySelector<T>(sel)!;
@@ -92,7 +90,7 @@ export function PasteBox({ fileIndex }: { fileIndex: [string, string][] }) {
         e.preventDefault();
         // stored before leaving: the tool page may be a full page load, which starts with empty memory
         if (files.length) await handoff(files); else if (src.value.trim()) await handoffText(src.value);
-        router.push(a.getAttribute('href')!);
+        location.assign(a.getAttribute('href')!);
       };
     }
 
@@ -253,7 +251,7 @@ export function PasteBox({ fileIndex }: { fileIndex: [string, string][] }) {
       document.removeEventListener('keydown', onKey);
       setFull(false); dropPreview();
     };
-  }, [router, fileIndex]);
+  }, [fileIndex]);
 
   return (
     <div className="paste" id="paste" data-state="empty" ref={root}>

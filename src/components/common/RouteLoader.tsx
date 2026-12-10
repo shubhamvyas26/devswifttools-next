@@ -57,7 +57,8 @@ export function RouteLoader() {
     // capture: Next's Link cancels the click itself, so a bubbling listener would see it as already handled
     document.addEventListener("click", click, true);
     window.addEventListener(START, start);
-    return () => { document.removeEventListener("click", click, true); window.removeEventListener(START, start); clearTimeout(guard.current); };
+    window.addEventListener("pageshow", finish); // links are full page loads: Back restores this page from the bfcache mid-run
+    return () => { document.removeEventListener("click", click, true); window.removeEventListener(START, start); window.removeEventListener("pageshow", finish); clearTimeout(guard.current); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { finish(); }, [path]); // eslint-disable-line react-hooks/exhaustive-deps

@@ -1,6 +1,8 @@
 # Cloudflare Worker requests: findings and plan
 
-Status as of 2026-12-09. Goal: a page view on devswifttools.com should cost **zero** Worker requests.
+Status as of 2026-12-10. Goal: a page view on devswifttools.com should cost **zero** Worker requests.
+
+**Update 2026-12-10: section 4 is implemented**, along with fixes #2 and #4–#8. Run `scripts/static-pages.ts` through wrangler's `build.command`. Checked with `wrangler dev`: pages, `robots.txt`, `sitemap.xml`, `og-image.png`, `/favicon.ico` and all 394 redirects are answered by static assets. The Worker still answers `/api/auth/*`, `/admin`, `/profile`, non-prerendered routes and unknown URLs (404). One finding: Cloudflare counts every `_redirects` line after the first splat as dynamic (limit 100), so the script writes exact paths first. Still to do in the dashboard: #10 (WAF rule) and #11.
 
 Background: the migration design (`docs/superpowers/specs/2026-12-06-cloudflare-migration-design.md`, line 32) already noted that with OpenNext every page view is one Worker request, and that only `public/` and `/_next/static` are free. This doc is the full inventory of what the Worker still answers, and the plan to take page views off it.
 
