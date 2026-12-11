@@ -1,0 +1,10 @@
+%% @eyebrow: Machine learning · Transformers
+%% @title: How a language model writes
+%% @focal: N
+%% @node: P | name: Prompt | sub: split into tokens
+%% @node: S | name: Stack of transformer blocks | sub: attention + feed-forward, × dozens
+%% @node: N | name: Next-token probabilities | sub: over a vocabulary of ~100k–200k tokens
+%% @node: C | name: Sample one token | sub: append it, repeat
+%% @note: The new token is appended and the whole step repeats, one token at a time.
+flowchart TB
+  P --> S --> N --> C

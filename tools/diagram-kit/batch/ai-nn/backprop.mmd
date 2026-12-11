@@ -1,0 +1,9 @@
+%% @eyebrow: Machine learning · Neural networks
+%% @title: Backpropagation sends the error backwards
+%% @focal: B
+%% @node: F | name: Forward pass | sub: inputs → layers → prediction
+%% @node: L | name: Loss | sub: compare with the label
+%% @node: B | name: Backward pass | sub: chain rule: gradient for every weight
+%% @node: U | name: Optimiser step | sub: AdamW updates all weights
+flowchart TB
+  F --> L --> B --> U

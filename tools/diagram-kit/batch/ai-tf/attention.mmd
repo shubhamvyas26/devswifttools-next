@@ -1,0 +1,9 @@
+%% @eyebrow: Machine learning · Transformers
+%% @title: Attention: each token looks at the others
+%% @focal: A
+%% @node: T | name: "The cat sat because it was tired"
+%% @node: Q | name: Token "it" | sub: query: what am I referring to?
+%% @node: A | name: Attention weights | sub: cat 0.71, sat 0.08, tired 0.06 …
+%% @node: O | name: New vector for "it" | sub: mostly made of "cat"
+flowchart TB
+  T --> Q --> A --> O

@@ -1,0 +1,9 @@
+%% @eyebrow: Machine learning · Evaluation
+%% @title: Leakage: the future in your features
+%% @focal: F
+%% @node: Q | name: Predict churn next month
+%% @node: F | name: Feature: cancellation_reason | sub: only filled after they churn
+%% @node: H | name: 0.99 AUC offline
+%% @node: P | name: Useless in production | sub: the feature is empty at prediction time
+flowchart TB
+  Q --> F --> H --> P

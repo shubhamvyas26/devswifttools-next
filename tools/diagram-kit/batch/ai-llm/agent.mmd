@@ -1,0 +1,13 @@
+%% @eyebrow: Machine learning · Building with LLMs
+%% @title: Tool use: the model asks, your code acts
+%% @hot: 2, 4
+sequenceDiagram
+  participant U as App
+  participant M as Model
+  participant T as Your tool
+  U->>M: question + tool definitions
+  M-->>U: call get_order(id: 812)
+  U->>T: run get_order
+  T-->>U: status: shipped
+  U->>M: tool result
+  M-->>U: final answer

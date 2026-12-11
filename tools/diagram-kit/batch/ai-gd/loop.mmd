@@ -1,0 +1,10 @@
+%% @eyebrow: Machine learning · Training
+%% @title: Gradient descent in four steps
+%% @focal: G
+%% @node: P | name: Predict | sub: ŷ = w·x + b
+%% @node: L | name: Loss | sub: how wrong: mean squared error
+%% @node: G | name: Gradient | sub: which way each weight should move
+%% @node: U | name: Update | sub: w ← w − learning rate × gradient
+%% @note: Repeat over many batches of data until the loss stops improving.
+flowchart TB
+  P --> L --> G --> U

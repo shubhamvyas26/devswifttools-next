@@ -107,5 +107,5 @@
 - id: ai
   title: AI, machine learning and data science foundations
   blurb: The maths and practice of machine learning.
-  status: reading-list
+  status: lessons
   group: Data and AI

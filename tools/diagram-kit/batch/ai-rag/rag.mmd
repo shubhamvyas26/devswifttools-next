@@ -1,0 +1,9 @@
+%% @eyebrow: Machine learning · Retrieval
+%% @title: Retrieval-augmented generation
+%% @focal: R
+%% @node: Q | name: User question
+%% @node: R | name: Retrieve | sub: hybrid search: vectors + keywords, then rerank
+%% @node: C | name: Top passages | sub: with sources
+%% @node: M | name: LLM answers | sub: from the passages, citing them
+flowchart TB
+  Q --> R --> C --> M

@@ -1,0 +1,16 @@
+- id: ml-foundations
+  title: Machine learning foundations
+  lessons:
+    - what-machine-learning-is
+    - gradient-descent-and-linear-models
+    - evaluating-models
+- id: deep-learning
+  title: Deep learning
+  lessons:
+    - neural-networks-and-backpropagation
+    - transformers-and-language-models
+- id: llm-apps
+  title: Building with LLMs
+  lessons:
+    - embeddings-and-rag
+    - building-with-llms

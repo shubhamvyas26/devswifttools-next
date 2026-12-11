@@ -1,0 +1,11 @@
+%% @eyebrow: Machine learning · Evaluation
+%% @title: 99% accurate, catches nothing
+%% @focal: R
+%% @node: D | name: 10,000 transactions | sub: 100 are fraud
+%% @node: M | name: Model says "never fraud"
+%% @node: A | name: Accuracy 99% | sub: looks great
+%% @node: R | name: Recall 0% | sub: misses every fraud
+flowchart TB
+  D --> M
+  M --> A
+  M --> R

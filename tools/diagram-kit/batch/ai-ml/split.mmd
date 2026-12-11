@@ -1,0 +1,11 @@
+%% @eyebrow: Machine learning · Foundations
+%% @title: Train, validate, test
+%% @focal: V
+%% @node: D | name: Labelled data | sub: 100,000 examples
+%% @node: T | name: Training set, 70% | sub: the model learns from this
+%% @node: V | name: Validation set, 15% | sub: choose models and settings
+%% @node: X | name: Test set, 15% | sub: touched once, at the end
+flowchart TB
+  D --> T
+  D --> V
+  D --> X
