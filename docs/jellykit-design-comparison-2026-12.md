@@ -55,6 +55,8 @@ Effort is S (an hour or two), M (a day) or L (several days). "Shared" means one 
 
 ### P0: fix what makes a tool feel broken or cramped
 
+**Status (2026-12-12, branch feat/tool-shell):** done: items 1–7 and 6b. Focused tool shell with a tools sidebar (rail, phone drawer), compact sticky header with Related, full-window workbench with an Input · Split · Output switch, folding options panel, file tools with one drop zone, then an Add files / Replace file dialog and a before/after view with Original · Output · Saved, and Image Compressor defaulting to WebP with size presets. All 32 hand-built tools checked at 1440 and 390. Deferred: AVIF output (browsers cannot encode it from canvas), and table-view (CSV) tools keep their own option bar.
+
 1. **Smart output default for image compression** (S). "Same as original" on a PNG gives a 0% saving and a paragraph of apology. Default to WebP. Keep PNG only when the image has transparency *and* the user picked it. Always show a saving. *A user who drops a PNG and gets "kept the original" decides the tool doesn't work and leaves.*
 2. **After a file loads, the result takes the workspace** (M, shared: `FileResults` in `ToolBits.tsx`). Single-file image results: a before/after slider filling the pane. Show **Original → Output → Savings** as three large numbers, not wrapped mono text. Multi-file: a grid of result tiles with a "Download all (.zip)" button. Hide the file list once files are in (a small "+ Add files" link is enough).
 3. **One centred drop zone when empty** (S, shared: `FileDrop` + `Workbench layout`). Before any input, file tools show a single large drop zone with "or paste ⌘V" and the privacy line, not two half-empty panes. Split only once there is something to show.
