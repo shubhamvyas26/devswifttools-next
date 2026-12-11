@@ -2405,3 +2405,50 @@ body:has(.tool-shell) header.top{display:none}
 .ts-scroll{padding:14px 12px 20px}
 .drop.has .file-list{max-height:216px;overflow-y:auto;overscroll-behavior:contain;margin:8px 12px 0;padding:0;border:1px solid var(--line);border-radius:9px}
 .drop.has .file-list li:last-child{border-bottom:0}
+
+/* ---------- tools catalogue pages (src/components/tools/Catalogue.tsx) ---------- */
+.dst .catalog{padding-top:48px}
+.dst .cat-head .crumb{margin-bottom:14px}
+.dst .cat-head h1{font-size:clamp(32px,4vw,44px);line-height:1.05;letter-spacing:-.035em;font-weight:800;max-width:none}
+.dst .cat-head p{margin-top:12px;max-width:62ch;font-size:16.5px;line-height:1.6;color:var(--mute);text-wrap:pretty}
+.dst .cat-count{font-family:var(--mono);font-size:.92em;color:var(--ink);font-variant-numeric:tabular-nums}
+.dst .cat-sec{font-size:13px;font-weight:700;letter-spacing:0;color:var(--dim);margin:0 0 14px}
+/* the page's highlight, and its one floating object */
+.dst .cat-feat{margin-top:40px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0;background:var(--raise);border:1px solid var(--line-2);border-radius:16px;box-shadow:var(--lift);overflow:hidden}
+.dst .cat-feat > div{padding:32px 34px}
+.dst .cat-feat > div + div{border-left:1px solid var(--line)}
+.dst .cat-feat-main{display:flex;flex-direction:column;align-items:flex-start}
+.dst .cat-feat-main h3{font-size:clamp(28px,3vw,38px);line-height:1.08;letter-spacing:-.035em;font-weight:800}
+.dst .cat-feat-main h3 a:hover{color:var(--mute)}
+.dst .cat-feat-main p{margin:14px 0 24px;max-width:58ch;color:var(--mute);font-size:16px;line-height:1.65;text-wrap:pretty}
+.dst .cat-feat-main .btn{margin-top:auto}
+.dst .cat-feat h4{font-size:13px;font-weight:700;color:var(--dim);margin:0 0 14px}
+.dst .cat-feat-side ol{list-style:none;counter-reset:st;margin:0;padding:0;display:grid;gap:14px}
+.dst .cat-feat-side li{counter-increment:st;display:grid;grid-template-columns:26px 1fr;gap:10px;font-size:15px;line-height:1.55;color:var(--ink)}
+.dst .cat-feat-side li::before{content:counter(st);display:grid;place-items:center;width:24px;height:24px;border:1px solid var(--line-2);border-radius:50%;font:600 12px var(--mono);color:var(--dim)}
+.dst .cat-feat-also{grid-column:1 / -1;border-left:0!important;border-top:1px solid var(--line)}
+.dst .cat-feat-also ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:4px 28px}
+.dst .cat-feat-also a{display:grid;gap:2px;padding:8px 0}
+.dst .cat-feat-also b{font-weight:700}
+.dst .cat-feat-also span{font-size:14px;color:var(--dim)}
+.dst .cat-feat-also a:hover b{color:var(--mute)}
+.dst .cat-pop{margin-top:48px}
+.dst .cat-pop ul{display:flex;flex-wrap:wrap;gap:8px}
+.dst .cat-pop a{display:inline-flex;align-items:center;height:36px;padding:0 14px;border:1px solid var(--line-2);border-radius:99px;font-size:14px;font-weight:600;color:var(--mute);transition:border-color .15s,color .15s}
+.dst .cat-pop a:hover{color:var(--ink);border-color:var(--line-hover)}
+.dst .cat-all{margin-top:56px}
+.dst .cat-group + .cat-group{margin-top:36px}
+.dst .cat-group h3{font-size:18px;font-weight:800;letter-spacing:-.02em;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.dst .cat-group h3 a:hover{color:var(--mute)}
+.dst .cat-group h3 small{font:500 13px var(--mono);color:var(--dim);margin-left:6px}
+.dst .cat-all ul.sib{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));column-gap:28px}
+.dst .cat-names{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));column-gap:28px}
+.dst .cat-names a{display:block;padding:7px 0;font-size:14.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dst .cat-names a:hover{color:var(--ink)}
+@media (max-width:860px){
+  .dst .catalog{padding-top:28px}
+  .dst .cat-feat{grid-template-columns:1fr}
+  .dst .cat-feat > div{padding:24px 20px}
+  .dst .cat-feat > div + div{border-left:0;border-top:1px solid var(--line)}
+}
+.ts-h a:hover{color:var(--ink)}

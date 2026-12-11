@@ -1,6 +1,7 @@
 import Link from '@/components/common/Link';
-import { TOOL_GROUPS, listed, categoryHref } from '@/data/site-tools';
+import { TOOL_GROUPS, SITE_TOOLS, listed, categoryHref } from '@/data/site-tools';
 import { generateToolMetadata } from '@/lib/seo/metadata';
+import { Catalogue, pickFeatured, pickPopular } from '@/components/tools/Catalogue';
 
 // One page per catalogue group, so the home page can show a few tools per group and link here for the rest.
 export const dynamicParams = false;
@@ -22,26 +23,24 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function CategoryPage({ params }: Props) {
   const g = group((await params).id);
-  const tools = listed(g);
+  const tools = SITE_TOOLS.filter((t) => t.groupId === g.id && !t.alias);
+  const featured = pickFeatured(tools);
   return (
     <>
-      <div className="tool-head">
-        <div>
-          <nav className="crumb" aria-label="Breadcrumb"><Link href="/#tools">Tools</Link>/<b>{g.label}</b></nav>
-          <h1>{g.label}</h1>
-          <p className="claim">{g.blurb} {tools.length} tools. <b>All of them run in this tab.</b></p>
-        </div>
-      </div>
-      <div className="group cat-page">
-        <ul>{tools.map(([name, desc, href]) => (
-          <li key={href}><Link href={href}><b>{name}</b><span>{desc}</span></Link></li>
-        ))}</ul>
-      </div>
+      <Catalogue
+        crumb={<nav className="crumb" aria-label="Breadcrumb"><Link href="/tools">Tools</Link>/<b>{g.label}</b></nav>}
+        title={g.label}
+        blurb={g.blurb}
+        count={tools.length}
+        featured={featured}
+        popular={pickPopular(tools, featured)}
+        groups={[{ id: g.id, label: g.label, tools }]}
+      />
       <nav className="tool-notes group" aria-label="Other categories">
         <h3>Other categories <small>{TOOL_GROUPS.length - 1}</small></h3>
         <ul className="sib">
           {TOOL_GROUPS.filter((x) => x.id !== g.id).map((x) => (
-            <li key={x.id}><Link href={categoryHref(x.id)}><b>{x.label}</b><span>{listed(x).length} tools · {x.blurb}</span></Link></li>
+            <li key={x.id}><Link href={categoryHref(x.id)}><b>{x.label}</b><span>{listed(x).length} tools. {x.blurb}</span></Link></li>
           ))}
         </ul>
       </nav>

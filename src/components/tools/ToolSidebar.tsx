@@ -141,7 +141,7 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
           <button type="button" className="ts-find" onClick={openSearch}><SearchIcon size={14} /><span>Find a tool</span><kbd>⌘K</kbd></button>
           {mine.pins.length > 0 && <><h2 className="ts-h">Pinned</h2><ul className="ts-mine">{mine.pins.map((t) => <li key={t.href}><Link href={t.href} aria-current={t.href === pathname ? "page" : undefined}>{t.name}</Link></li>)}</ul></>}
           {mine.recent.length > 0 && <><h2 className="ts-h">Recent</h2><ul className="ts-mine">{mine.recent.map((t) => <li key={t.href}><Link href={t.href}>{t.name}</Link></li>)}</ul></>}
-          <h2 className="ts-h">All tools</h2>
+          <h2 className="ts-h"><Link href="/tools">All tools</Link></h2>
           <Sections model={model} pathname={pathname} onPick={() => setDrawer(false)} />
         </div>
 

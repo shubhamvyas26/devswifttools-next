@@ -43,7 +43,7 @@ export function LostPage() {
           <p className="lost-sub">The link may be old, or the address has a typo. Everything that does exist is one search away.</p>
           <div className="cta">
             <Link className="btn btn-primary" href="/">Back to the home page <ArrowRight /></Link>
-            <Link className="btn btn-quiet" href="/#tools">Browse all tools</Link>
+            <Link className="btn btn-quiet" href="/tools">Browse all tools</Link>
           </div>
           <p className="lost-hint">Or press <kbd>/</kbd> to search tools, articles and pages.</p>
         </div>
