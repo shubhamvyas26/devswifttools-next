@@ -1,0 +1,9 @@
+%% @eyebrow: Concurrency · Deadlocks
+%% @title: Fix: everyone locks in the same order
+%% @focal: O
+%% @node: T | name: transfer(from, to)
+%% @node: O | name: Sort the two locks by account ID
+%% @node: F | name: Lock the lower ID first
+%% @node: S | name: Then the higher ID | sub: no cycle is possible
+flowchart TB
+  T --> O --> F --> S

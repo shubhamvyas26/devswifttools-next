@@ -1,0 +1,11 @@
+%% @eyebrow: Concurrency · Worker pool
+%% @title: Shutting a pool down cleanly
+%% @hot: 2, 4
+sequenceDiagram
+  participant P as Producer
+  participant W as Workers
+  participant C as Collector
+  P->>W: close(jobs) after the last job
+  W->>W: range loop ends when jobs is drained
+  W->>C: wg.Done() per worker
+  C->>C: wg.Wait(), then close(results)

@@ -1,0 +1,11 @@
+%% @eyebrow: Concurrency · Garbage collection
+%% @title: Most objects die young
+%% @focal: Y
+%% @node: N | name: new object
+%% @node: Y | name: Young generation | sub: collected often, cheaply
+%% @node: O | name: Old generation | sub: collected rarely
+%% @node: X | name: Freed | sub: request buffers, temporary strings: the vast majority
+flowchart TB
+  N --> Y
+  Y -->|survives a few collections| O
+  Y -->|dies| X

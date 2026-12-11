@@ -1,0 +1,11 @@
+%% @eyebrow: Concurrency · Garbage collection
+%% @title: Mark from the roots, sweep the rest
+%% @focal: A
+%% @node: R | name: Roots | sub: stacks, globals, registers
+%% @node: A | name: Object A | sub: reachable: kept
+%% @node: B | name: Object B | sub: reachable through A: kept
+%% @node: C | name: Object C | sub: nothing points here: freed
+%% @node: D | name: Object D | sub: only C points here: freed
+flowchart LR
+  R --> A --> B
+  C --> D

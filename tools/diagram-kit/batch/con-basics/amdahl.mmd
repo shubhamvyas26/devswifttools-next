@@ -1,0 +1,10 @@
+%% @eyebrow: Concurrency · Basics
+%% @title: The serial part caps your speed-up
+%% @focal: S
+%% @node: W | name: Job: 90% parallel, 10% serial
+%% @node: C4 | name: 4 cores | sub: 3.1x faster
+%% @node: C16 | name: 16 cores | sub: 6.4x faster
+%% @node: S | name: Infinite cores | sub: never more than 10x
+%% @note: Amdahl's law: speed-up ≤ 1 / (serial fraction). Shrink the serial part before buying cores.
+flowchart TB
+  W --> C4 --> C16 --> S

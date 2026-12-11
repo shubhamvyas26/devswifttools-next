@@ -1,0 +1,12 @@
+%% @eyebrow: Concurrency · Cancellation
+%% @title: A client gives up; the work stops too
+%% @hot: 3, 4, 5
+sequenceDiagram
+  participant U as Client
+  participant H as Handler
+  participant D as Database
+  U->>H: GET /report
+  H->>D: QueryContext(ctx, slow query)
+  U--xH: closes the connection
+  H->>D: ctx cancelled: query cancelled
+  D-->>H: context canceled

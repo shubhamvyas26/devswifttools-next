@@ -1,0 +1,11 @@
+%% @eyebrow: Concurrency · Semaphores
+%% @title: Concurrency limit or rate limit?
+%% @focal: C
+%% @node: Q | name: What does the other side limit?
+%% @node: C | name: Requests in flight | sub: semaphore: 10 at once
+%% @node: R | name: Requests per second | sub: token bucket: rate.Limiter
+%% @node: B | name: Both | sub: use both together
+flowchart TB
+  Q{What does the other side limit?} --> C
+  Q --> R
+  Q --> B

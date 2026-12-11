@@ -1,0 +1,17 @@
+%% @eyebrow: Concurrency · Fan-out, fan-in
+%% @title: Split the work, merge the answers
+%% @focal: M
+%% @node: R | name: Search request
+%% @node: A | name: Products service
+%% @node: B | name: Reviews service
+%% @node: C | name: Prices service
+%% @node: M | name: Merge | sub: wait for all, or the first error
+%% @node: O | name: One response | sub: as slow as the slowest call
+flowchart TB
+  R --> A
+  R --> B
+  R --> C
+  A --> M
+  B --> M
+  C --> M
+  M --> O

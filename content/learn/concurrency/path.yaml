@@ -1,5 +1,12 @@
+- id: foundations
+  title: Foundations
+  lessons:
+    - concurrency-and-parallelism
+    - race-conditions-and-locks
+    - atomics-and-memory-models
+    - deadlocks-and-liveness
 - id: concurrency-patterns
-  title: Concurrency patterns
+  title: Concurrency patterns in Go
   lessons:
     - worker-pool-pattern
     - fan-out-fan-in-pattern
@@ -7,3 +14,8 @@
     - semaphore-pattern
     - pub-sub-pattern
     - context-cancellation-pattern
+- id: runtimes
+  title: Runtimes and memory
+  lessons:
+    - garbage-collection
+    - green-threads-and-async

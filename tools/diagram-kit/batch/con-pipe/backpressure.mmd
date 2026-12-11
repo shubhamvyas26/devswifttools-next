@@ -1,0 +1,9 @@
+%% @eyebrow: Concurrency · Pipelines
+%% @title: A full channel slows the stage before it
+%% @focal: B
+%% @node: F | name: Fast reader | sub: 50,000 lines/s
+%% @node: B | name: Buffer full | sub: send blocks
+%% @node: S | name: Slow writer | sub: 5,000 rows/s
+%% @note: Blocking sends are backpressure: memory stays flat and the reader waits, instead of queueing millions of items.
+flowchart LR
+  F --> B --> S

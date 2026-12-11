@@ -1,0 +1,12 @@
+%% @eyebrow: Concurrency · Fan-out, fan-in
+%% @title: errgroup: first error cancels the rest
+%% @hot: 3, 4
+sequenceDiagram
+  participant G as errgroup
+  participant A as Products
+  participant B as Prices
+  G->>A: g.Go(fetch products)
+  G->>B: g.Go(fetch prices)
+  B-->>G: error: timeout
+  G->>A: ctx cancelled, stop work
+  G-->>G: g.Wait() returns the first error

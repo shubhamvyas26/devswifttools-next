@@ -1,0 +1,12 @@
+%% @eyebrow: Concurrency · Semaphores
+%% @title: At most 10 at a time
+%% @focal: S
+%% @node: G | name: 1,000 goroutines | sub: each wants the API
+%% @node: S | name: Semaphore, 10 slots | sub: Acquire blocks when all are taken
+%% @node: A | name: Partner API | sub: rate limited, max 10 concurrent
+%% @node: Rl | name: Release | sub: slot returned, next waiter enters
+flowchart TB
+  G -->|Acquire| S
+  S --> A
+  A --> Rl
+  Rl -.-> S

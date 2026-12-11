@@ -1,0 +1,13 @@
+%% @eyebrow: Concurrency · Basics
+%% @title: Concurrency is structure, parallelism is execution
+%% @zone: ONE CORE: A1
+%% @zone: TWO CORES: B1, B2
+%% @focal: B1, B2
+%% @node: T | name: Two tasks, A and B
+%% @node: A1 | name: Core 0 | sub: A, B, A, B: interleaved, both make progress
+%% @node: B1 | name: Core 0 | sub: runs A the whole time
+%% @node: B2 | name: Core 1 | sub: runs B the whole time
+flowchart TB
+  T -->|concurrent| A1
+  T -->|parallel| B1
+  T -->|parallel| B2

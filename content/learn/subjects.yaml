@@ -57,7 +57,7 @@
 - id: concurrency
   title: Concurrency, memory management and runtimes
   blurb: Threads, locks, memory models and garbage collectors.
-  status: reading-list
+  status: lessons
   group: Computer science foundations
 - id: security
   title: Cryptography and application security

@@ -1,0 +1,12 @@
+%% @eyebrow: Concurrency · Memory models
+%% @title: Happens-before makes writes visible
+%% @focal: S
+%% @hot: S>L
+%% @node: D | name: data = 42 | sub: plain write
+%% @node: S | name: ready.Store(true) | sub: atomic release
+%% @node: L | name: ready.Load() == true | sub: atomic acquire in the reader
+%% @node: R | name: read data | sub: guaranteed to see 42
+flowchart TB
+  D --> S
+  S -->|synchronises with| L
+  L --> R

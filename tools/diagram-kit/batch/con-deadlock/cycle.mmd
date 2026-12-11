@@ -1,0 +1,13 @@
+%% @eyebrow: Concurrency · Deadlocks
+%% @title: Each holds what the other needs
+%% @hot: 3, 4
+%% @note: Transfer 1 waits for Transfer 2, which waits for Transfer 1. Neither will ever continue.
+sequenceDiagram
+  participant T1 as Transfer 1
+  participant X as Lock on X
+  participant Y as Lock on Y
+  participant T2 as Transfer 2
+  T1->>X: lock X: granted
+  T2->>Y: lock Y: granted
+  T1->>Y: lock Y: waits for Transfer 2
+  T2->>X: lock X: waits for Transfer 1

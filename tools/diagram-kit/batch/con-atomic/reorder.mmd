@@ -1,0 +1,12 @@
+%% @eyebrow: Concurrency · Memory models
+%% @title: Why the flag can arrive before the data
+%% @hot: 2
+%% @note: The compiler or CPU may reorder independent writes. Publishing with an atomic store and loading with an atomic load forbids it.
+sequenceDiagram
+  participant W as Writer
+  participant M as Memory
+  participant R as Reader
+  W->>M: data = 42
+  W->>M: ready = true (may become visible first)
+  R->>M: sees ready == true
+  R->>M: reads data: could still be 0

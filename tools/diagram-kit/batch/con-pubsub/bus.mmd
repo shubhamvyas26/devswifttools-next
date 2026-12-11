@@ -1,0 +1,13 @@
+%% @eyebrow: Concurrency · Pub/sub
+%% @title: One event, every subscriber gets a copy
+%% @focal: B
+%% @node: P | name: Order service | sub: publishes OrderPlaced
+%% @node: B | name: Event bus | sub: in-process channels or a broker
+%% @node: E | name: Email | sub: own buffered channel
+%% @node: S | name: Stock | sub: own buffered channel
+%% @node: A | name: Analytics | sub: own buffered channel
+flowchart LR
+  P --> B
+  B --> E
+  B --> S
+  B --> A

@@ -1,0 +1,12 @@
+%% @eyebrow: Concurrency · Runtimes
+%% @title: Two ways to pause a task
+%% @zone: STACKFUL: G1, G2
+%% @zone: STACKLESS: A1, A2
+%% @focal: A1
+%% @node: G1 | name: Goroutines, Java virtual threads | sub: each task has its own small stack
+%% @node: G2 | name: Any call can block | sub: no special syntax; no coloured functions
+%% @node: A1 | name: async/await | sub: JS, Python, Rust, C#: the compiler builds a state machine
+%% @node: A2 | name: Only at await | sub: async spreads up the call chain
+flowchart TB
+  G1 --> G2
+  A1 --> A2

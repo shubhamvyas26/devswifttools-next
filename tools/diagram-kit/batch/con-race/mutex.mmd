@@ -1,0 +1,11 @@
+%% @eyebrow: Concurrency · Race conditions
+%% @title: A mutex makes read-modify-write one step
+%% @focal: L
+%% @node: A | name: Thread A: Lock()
+%% @node: L | name: Critical section | sub: read 41, add 1, write 42
+%% @node: B | name: Thread B: Lock() waits
+%% @node: U | name: Unlock() | sub: B enters, reads 42, writes 43
+flowchart TB
+  A --> L
+  B -.->|blocked| L
+  L --> U

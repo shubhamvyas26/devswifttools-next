@@ -1,0 +1,17 @@
+%% @eyebrow: Concurrency · Worker pool
+%% @title: N workers drain one job queue
+%% @focal: Q
+%% @node: P | name: Producer | sub: sends 10,000 jobs
+%% @node: Q | name: jobs channel | sub: buffered; blocks when full
+%% @node: W1 | name: Worker 1
+%% @node: W2 | name: Worker 2
+%% @node: W3 | name: Worker N | sub: N sized to the bottleneck
+%% @node: R | name: results channel
+flowchart LR
+  P --> Q
+  Q --> W1
+  Q --> W2
+  Q --> W3
+  W1 --> R
+  W2 --> R
+  W3 --> R

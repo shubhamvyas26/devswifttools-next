@@ -1,0 +1,9 @@
+%% @eyebrow: Concurrency · Runtimes
+%% @title: Many tasks on a few OS threads
+%% @focal: S
+%% @node: T | name: 100,000 tasks | sub: goroutines, virtual threads, futures
+%% @node: S | name: Runtime scheduler | sub: run queues per core, work stealing
+%% @node: O | name: OS threads | sub: one per core
+%% @node: C | name: CPU cores
+flowchart TB
+  T --> S --> O --> C

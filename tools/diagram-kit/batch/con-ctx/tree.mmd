@@ -1,0 +1,14 @@
+%% @eyebrow: Concurrency · Cancellation
+%% @title: Cancelling a parent cancels its children
+%% @focal: R
+%% @hot: R>D, R>C
+%% @node: R | name: Request context | sub: cancelled when the client disconnects
+%% @node: T | name: WithTimeout 2 s
+%% @node: D | name: DB query | sub: QueryContext(ctx, ...)
+%% @node: C | name: HTTP call | sub: req.WithContext(ctx)
+%% @node: G | name: Background goroutine | sub: select on ctx.Done()
+flowchart TB
+  R --> T
+  T --> D
+  T --> C
+  R --> G

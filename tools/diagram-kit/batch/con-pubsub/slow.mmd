@@ -1,0 +1,13 @@
+%% @eyebrow: Concurrency · Pub/sub
+%% @title: What to do with a slow subscriber
+%% @focal: D
+%% @node: Q | name: Subscriber's buffer is full
+%% @node: K | name: Block the publisher | sub: one slow reader stalls everyone
+%% @node: D | name: Drop and count | sub: fine for metrics and live views
+%% @node: X | name: Disconnect it | sub: it resubscribes and catches up
+%% @node: L | name: Use a durable log | sub: Kafka or NATS JetStream when no event may be lost
+flowchart LR
+  Q{Subscriber's buffer is full} --> K
+  Q --> D
+  Q --> X
+  Q --> L

@@ -1,0 +1,12 @@
+%% @eyebrow: Concurrency · Race conditions
+%% @title: Two threads, one counter, a lost update
+%% @hot: 3, 4
+%% @note: Both read 41, both write 42. Two increments, one recorded.
+sequenceDiagram
+  participant A as Thread A
+  participant M as counter = 41
+  participant B as Thread B
+  A->>M: read 41
+  B->>M: read 41
+  A->>M: write 42
+  B->>M: write 42

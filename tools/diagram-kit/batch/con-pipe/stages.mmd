@@ -1,0 +1,11 @@
+%% @eyebrow: Concurrency · Pipelines
+%% @title: Stages connected by channels
+%% @focal: T
+%% @node: R | name: Read lines | sub: 1 goroutine
+%% @node: P | name: Parse JSON | sub: 4 goroutines
+%% @node: T | name: Enrich via API | sub: 16 goroutines: the slow stage
+%% @node: W | name: Write batches | sub: 1 goroutine
+flowchart LR
+  R -->|chan Line| P
+  P -->|chan Event| T
+  T -->|chan Event| W
