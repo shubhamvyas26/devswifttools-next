@@ -1,0 +1,17 @@
+%% @eyebrow: Networking · How data travels
+%% @title: One packet, hop by hop
+%% @focal: R
+%% @hot: L>H, H>R, R>X, X>B, B>S
+%% @node: L | name: Your laptop | sub: 192.168.1.20
+%% @node: H | name: Home router | sub: NAT swaps your private address for a public one
+%% @node: R | name: ISP routers | sub: look up the destination prefix, pick a next hop
+%% @node: X | name: Internet exchange | sub: networks hand traffic to each other here
+%% @node: B | name: Backbone routers | sub: routes learned over BGP
+%% @node: S | name: Server or CDN edge | sub: often in your own city
+%% @note: Each router decrements TTL by one. traceroute uses that to list every hop on the way.
+flowchart LR
+  L --> H
+  H --> R
+  R --> X
+  X --> B
+  B --> S

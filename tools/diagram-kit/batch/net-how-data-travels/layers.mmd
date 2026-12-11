@@ -1,0 +1,14 @@
+%% @eyebrow: Networking · How data travels
+%% @title: Each layer wraps the one above it
+%% @focal: IP
+%% @node: APP | name: Your data | sub: GET /index.html, a chat message, a video chunk
+%% @node: TCP | name: TCP segment | sub: adds ports, sequence number, checksum
+%% @node: IP | name: IP packet | sub: adds source and destination address, TTL
+%% @node: LINK | name: Ethernet or Wi-Fi frame | sub: adds MAC addresses for the next hop only
+%% @node: WIRE | name: Bits on the wire | sub: light, radio or voltage
+%% @note: Routers only read up to the IP header. The frame is rebuilt at every hop; the packet inside travels end to end.
+flowchart TB
+  APP -->|wrapped in| TCP
+  TCP -->|wrapped in| IP
+  IP -->|wrapped in| LINK
+  LINK -->|sent as| WIRE

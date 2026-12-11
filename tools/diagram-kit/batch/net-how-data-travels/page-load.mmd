@@ -1,0 +1,16 @@
+%% @eyebrow: Networking · How data travels
+%% @title: What happens before the first byte of a page
+%% @hot: 7, 8
+%% @note: Each arrow pair is one round trip: DNS, TCP and TLS 1.3 cost three before the GET can even leave. HTTP/3 over QUIC folds transport and TLS into one.
+sequenceDiagram
+  participant B as Browser
+  participant D as DNS resolver
+  participant S as Server
+  B->>D: where is example.com?
+  D-->>B: 93.184.215.14
+  B->>S: TCP SYN
+  S-->>B: SYN-ACK
+  B->>S: ACK + TLS ClientHello
+  S-->>B: ServerHello, certificate, Finished
+  B->>S: GET / (encrypted)
+  S-->>B: 200 OK + HTML
