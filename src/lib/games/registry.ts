@@ -1,4 +1,4 @@
-/** The games on /games. One entry per game; its page is /games/<slug>. */
+/** The games on /arcade. One entry per game; its page is /arcade/<slug>. */
 /** A how-to-play step: an icon name (see RULE_ICONS in GameFrame), a short title and the rule. */
 export type Rule = [icon: string, title: string, text: string];
 /** A control: what it does and the keys or gestures that do it. */

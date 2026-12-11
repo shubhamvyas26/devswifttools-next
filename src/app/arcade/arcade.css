@@ -1,4 +1,4 @@
-/* /games: the arcade, in the site's own tokens (dark and light). Every animation is CSS; site.css's reduced-motion rule rests them all. */
+/* /arcade: the arcade, in the site's own tokens (dark and light). Every animation is CSS; site.css's reduced-motion rule rests them all. */
 .dst .ar{--ar-sky:#7fb0d8;overflow:hidden}
 html.light .dst .ar{--ar-sky:#2f6f9f}
 

@@ -20,7 +20,7 @@ export function GameAbout({ g, lobby = false }: { g: GameInfo; lobby?: boolean }
         </div>
       </>}
       <h2>More to play</h2>
-      <p className="gm-more">{GAMES.filter((x) => x.slug !== g.slug).map((x) => <Link key={x.slug} href={`/games/${x.slug}`}>{x.name}</Link>)}</p>
+      <p className="gm-more">{GAMES.filter((x) => x.slug !== g.slug).map((x) => <Link key={x.slug} href={`/arcade/${x.slug}`}>{x.name}</Link>)}</p>
     </section>
   );
 }

@@ -57,8 +57,8 @@ const PAGES: Hit[] = [
   { name: "Learn", href: "/learn", sub: "Lessons and free resources" },
   { name: "Interview", href: "/interview", sub: "The interview path" },
   { name: "Quiz", href: "/quiz", sub: "Tech and everyday quizzes" },
-  { name: "Arcade", href: "/games", sub: "Snake, Glide, Bricks, Mines and the wheel" },
-  ...GAMES.map((g) => ({ name: g.name, href: `/games/${g.slug}`, sub: g.blurb })),
+  { name: "Arcade", href: "/arcade", sub: "Snake, Glide, Bricks, Mines and the wheel" },
+  ...GAMES.map((g) => ({ name: g.name, href: `/arcade/${g.slug}`, sub: g.blurb })),
   { name: "Contribute", href: "/contribute", sub: "Add quiz questions and schemas" },
   { name: "Resume builder", href: "/tools/resume-builder", sub: "ATS-friendly resumes, PDF and Word" },
   { name: "Diffchecker", href: "/tools/diffchecker", sub: "Text, code, JSON, CSV, Word and PDF" },
@@ -203,7 +203,7 @@ export function Navbar({ articles = [] }: { articles?: Article[] }) {
           </Link>
           <nav className="nav" aria-label="Primary">
             <ToolsMenu />
-            <CareerMenu /><Link href="/games">Arcade</Link><Link href="/tools/diffchecker">Diffchecker</Link>
+            <CareerMenu /><Link href="/arcade">Arcade</Link><Link href="/tools/diffchecker">Diffchecker</Link>
           </nav>
           <div className="end">
             <button ref={searchBtn} className="search-btn" type="button" aria-label="Search tools, articles and pages" onClick={openPal}>
@@ -218,7 +218,7 @@ export function Navbar({ articles = [] }: { articles?: Article[] }) {
             <details className="menu">
               <summary>Menu</summary>
               <nav aria-label="Mobile">
-                <Link href="/#tools">All tools</Link><Link href="/learn">Learn</Link><Link href="/interview">Interview</Link><Link href="/quiz">Quiz</Link><Link href="/tools/resume-builder">Resume builder</Link><Link href="/games">Arcade</Link><Link href="/tools/diffchecker">Diffchecker</Link><a href={COFFEE_URL} target="_blank" rel="noopener noreferrer">Buy me a coffee</a>
+                <Link href="/#tools">All tools</Link><Link href="/learn">Learn</Link><Link href="/interview">Interview</Link><Link href="/quiz">Quiz</Link><Link href="/tools/resume-builder">Resume builder</Link><Link href="/arcade">Arcade</Link><Link href="/tools/diffchecker">Diffchecker</Link><a href={COFFEE_URL} target="_blank" rel="noopener noreferrer">Buy me a coffee</a>
               </nav>
             </details>
           </div>

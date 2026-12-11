@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: `${g.name}: play free in your browser`,
     description: `${g.blurb} Free, no sign-up, works on your phone. Your top 10 scores stay on your device.`,
-    alternates: { canonical: `https://www.devswifttools.com/games/${g.slug}` },
+    alternates: { canonical: `https://www.devswifttools.com/arcade/${g.slug}` },
   };
 }
 
@@ -33,7 +33,7 @@ export default async function GamePage({ params }: { params: Promise<{ slug: str
   return (
     <div className="dst">
       <PageFrame>
-        <PageHead crumbs={[{ href: '/games', label: 'Play' }, { href: `/games/${g.slug}`, label: g.name }]} title={g.name} claim={g.blurb} />
+        <PageHead crumbs={[{ href: '/arcade', label: 'Arcade' }, { href: `/arcade/${g.slug}`, label: g.name }]} title={g.name} claim={g.blurb} />
         <Play />
         <GameAbout g={g} lobby={slug !== 'spin-the-wheel'} />
       </PageFrame>

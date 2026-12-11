@@ -8,7 +8,7 @@ import './arcade.css';
 export const metadata: Metadata = {
   title: 'Arcade: Snake, Glide, Bricks, Mines and Spin the Wheel',
   description: 'Free browser games for a short break: Snake, Glide, Bricks and Mines, plus Spin the Wheel for a random pick. No sign-up, works on your phone, and your top 10 scores stay on your device.',
-  alternates: { canonical: 'https://www.devswifttools.com/games' },
+  alternates: { canonical: 'https://www.devswifttools.com/arcade' },
 };
 
 // Each cabinet's colour, from the site's own tokens.
@@ -68,7 +68,7 @@ export default function GamesPage() {
             <h1 id="ar-h">The arcade: <em>quick games</em> for a break between builds</h1>
             <p className="hero-sub">Snake, Glide, Bricks, Mines and a wheel for random picks. No sign-up, nothing to install, and your top 10 stays on this device.</p>
             <div className="cta">
-              <Link className="btn btn-primary" href="/games/bricks">Play Bricks</Link>
+              <Link className="btn btn-primary" href="/arcade/bricks">Play Bricks</Link>
               <a className="btn btn-quiet" href="#ar-games">See all games</a>
             </div>
           </div>
@@ -86,7 +86,7 @@ export default function GamesPage() {
           <ol className="ar-grid">
             {GAMES.map((g, i) => (
               <li key={g.slug} style={{ '--c': INK[g.slug] ?? 'var(--acc)' } as CSSProperties}>
-                <Link className="ar-cab" href={`/games/${g.slug}`}>
+                <Link className="ar-cab" href={`/arcade/${g.slug}`}>
                   <span className="ar-marquee"><span className="ar-no">{String(i + 1).padStart(2, '0')}</span><b>{g.name}</b></span>
                   <span className="ar-screen" aria-hidden><Attract slug={g.slug} /></span>
                   <span className="ar-blurb">{g.blurb}</span>

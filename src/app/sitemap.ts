@@ -12,7 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const page = (path: string, lastModified?: string) => ({ url: `${SITE}${path}`, ...(lastModified ? { lastModified } : {}) });
   const subjects = loadSubjects();
   return [
-    ...['', '/docs', '/learn', '/interview', '/quiz', '/games', ...GAMES.map((g) => `/games/${g.slug}`), '/contribute', '/feedback', '/about', '/privacy', '/terms'].map((p) => page(p)),
+    ...['', '/docs', '/learn', '/interview', '/quiz', '/arcade', ...GAMES.map((g) => `/arcade/${g.slug}`), '/contribute', '/feedback', '/about', '/privacy', '/terms'].map((p) => page(p)),
     ...TOOL_GROUPS.map((g) => page(categoryHref(g.id))),
     ...SITE_TOOLS.map((t) => page(t.href)),
     ...subjects.map((s) => page(s.href)),
