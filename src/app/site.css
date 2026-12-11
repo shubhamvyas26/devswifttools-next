@@ -2596,7 +2596,7 @@ body:has(.tool-shell) header.top{display:none}
 @keyframes ts-glow{0%,100%{box-shadow:0 0 0 0 transparent,0 0 6px -2px var(--acc)}50%{box-shadow:0 0 0 3px var(--acc-wash),0 0 16px 0 var(--acc)}}
 
 /* ---------- Learn: interview path and quiz showcase (src/components/learn/LearnShowcase.tsx) ---------- */
-.dst .lx{margin:28px 0 56px}
+.dst .lx{margin:0}
 .dst .lx .cat-spot h2{font-size:24px;line-height:1.15;letter-spacing:-.025em;font-weight:800}
 .dst .lx .cat-spot h2 a{background:linear-gradient(currentColor,currentColor) 0 100%/0 1.5px no-repeat;transition:background-size .35s var(--ease)}
 .dst .lx .cat-spot:hover h2 a{background-size:100% 1.5px}
@@ -2695,3 +2695,6 @@ body:has(.tool-shell) header.top{display:none}
   .dst .lx .cat-spot + .cat-spot{border-left:0;border-top:1px solid var(--line)}
 }
 @media (max-width:520px){.dst .lx-route{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row}}
+
+/* the site bar is only the phone's way to the menu: wider screens always show the sidebar or its rail */
+@media (min-width:768px){.tool-main > .site-bar{display:none}}
