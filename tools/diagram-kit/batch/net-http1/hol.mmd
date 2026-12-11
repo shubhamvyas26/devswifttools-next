@@ -1,0 +1,13 @@
+%% @eyebrow: Networking · HTTP/1.1
+%% @title: One connection, one request at a time
+%% @hot: 3, 4
+%% @note: A slow first response holds up everything behind it, so browsers open about six connections per host.
+sequenceDiagram
+  participant B as Browser
+  participant S as Server
+  B->>S: GET /app.js
+  S-->>B: app.js (slow, 800 ms)
+  B->>S: GET /style.css
+  S-->>B: style.css
+  B->>S: GET /logo.png
+  S-->>B: logo.png

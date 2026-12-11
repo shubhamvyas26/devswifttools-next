@@ -1,0 +1,12 @@
+%% @eyebrow: Networking · WebSockets
+%% @title: An HTTP request that turns into a socket
+%% @hot: 3, 4
+sequenceDiagram
+  participant B as Browser
+  participant S as Server
+  B->>S: GET /chat, Upgrade: websocket, Sec-WebSocket-Key
+  S-->>B: 101 Switching Protocols, Sec-WebSocket-Accept
+  S-->>B: frame: new message from Ana
+  B->>S: frame: typing...
+  S-->>B: ping
+  B->>S: pong

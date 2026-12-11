@@ -1,0 +1,16 @@
+%% @eyebrow: Networking · UDP
+%% @title: Who builds on UDP today
+%% @focal: Q
+%% @node: U | name: UDP | sub: 8-byte header: ports, length, checksum
+%% @node: Q | name: QUIC / HTTP/3 | sub: reliability rebuilt in user space
+%% @node: D | name: DNS | sub: one small question, one answer
+%% @node: V | name: Calls and video | sub: WebRTC: late audio is useless audio
+%% @node: G | name: Games | sub: newest position beats old positions
+%% @node: W | name: WireGuard VPN
+%% @legend: off
+flowchart TB
+  U --> Q
+  U --> D
+  U --> V
+  U --> G
+  U --> W

@@ -2,16 +2,22 @@
   title: Internet basics
   lessons:
     - how-data-travels-across-the-internet
+    - ip-addressing-and-routing
+    - dns-how-names-resolve
+- id: transport
+  title: Transport
+  lessons:
     - tcp-ip-the-foundation-of-internet-communication
     - udp-when-speed-trumps-reliability
+    - sockets-and-ports
 - id: web-protocols
   title: Web protocols
   lessons:
-    - http1.1-complete-guide
+    - http1-1-complete-guide
     - http2-multiplexing-and-server-push
     - http3-and-quic-the-future-of-web
-    - understanding-rpc
     - websocket-real-time-bidirectional-communication
+    - understanding-rpc
 - id: secure-transport
   title: Secure transport
   lessons:

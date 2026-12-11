@@ -1,0 +1,16 @@
+%% @eyebrow: Networking · HTTP/3
+%% @title: Where QUIC sits
+%% @zone: HTTP/2: H2, TLS2, TCP2, IP2
+%% @zone: HTTP/3: H3, Q, U, IP3
+%% @focal: Q
+%% @node: H2 | name: HTTP/2
+%% @node: TLS2 | name: TLS 1.2 or 1.3
+%% @node: TCP2 | name: TCP | sub: in the kernel
+%% @node: IP2 | name: IP
+%% @node: H3 | name: HTTP/3
+%% @node: Q | name: QUIC | sub: streams, loss recovery and TLS 1.3, in user space
+%% @node: U | name: UDP
+%% @node: IP3 | name: IP
+flowchart TB
+  H2 --> TLS2 --> TCP2 --> IP2
+  H3 --> Q --> U --> IP3

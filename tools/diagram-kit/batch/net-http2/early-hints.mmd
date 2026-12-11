@@ -1,0 +1,11 @@
+%% @eyebrow: Networking · HTTP/2
+%% @title: Server push is gone; 103 Early Hints replaced it
+%% @hot: 2
+sequenceDiagram
+  participant B as Browser
+  participant S as Server
+  B->>S: GET /
+  S-->>B: 103 Early Hints, Link: /app.css preload
+  B->>S: GET /app.css (while the page renders on the server)
+  S-->>B: 200 OK + HTML
+  S-->>B: app.css

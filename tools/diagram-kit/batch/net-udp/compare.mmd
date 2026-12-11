@@ -1,0 +1,14 @@
+%% @eyebrow: Networking · UDP
+%% @title: Same data, two contracts
+%% @zone: TCP: T1, T2, T3
+%% @zone: UDP: U1, U2, U3
+%% @focal: U2
+%% @node: T1 | name: Packet 3 lost
+%% @node: T2 | name: 4, 5, 6 wait in a buffer | sub: head-of-line blocking
+%% @node: T3 | name: 3 resent, all delivered in order
+%% @node: U1 | name: Packet 3 lost
+%% @node: U2 | name: 4, 5, 6 delivered at once | sub: the app decides what to do
+%% @node: U3 | name: App skips 3, or asks again
+flowchart LR
+  T1 --> T2 --> T3
+  U1 --> U2 --> U3

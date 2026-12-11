@@ -1,0 +1,14 @@
+%% @eyebrow: Networking · Sockets
+%% @title: One listening port, many connections
+%% @focal: L
+%% @node: L | name: Listening socket | sub: 0.0.0.0:443
+%% @node: K | name: Accept queue | sub: finished handshakes wait here
+%% @node: C1 | name: Connection 1 | sub: 198.51.100.7:51000 → :443
+%% @node: C2 | name: Connection 2 | sub: 198.51.100.7:51001 → :443
+%% @node: C3 | name: Connection 3 | sub: 203.0.113.4:40022 → :443
+%% @note: A connection is identified by five things: protocol, source IP, source port, destination IP, destination port.
+flowchart TB
+  L --> K
+  K -->|accept| C1
+  K -->|accept| C2
+  K -->|accept| C3

@@ -75,7 +75,7 @@ The fixes all cut round trips or shorten them:
 
 - **Move the server closer.** A CDN edge in Sydney turns a 200 ms round trip into a 10 ms one. This is the biggest win by far.
 - **Reuse connections.** Keep-alive and HTTP/2 send many requests over one connection, so the handshakes are paid once.
-- **Use HTTP/3.** It runs over **QUIC** (RFC 9000), which does the transport and TLS handshakes in a single round trip, and can resume a known server in zero. It's on by default in every major browser and CDN, and carries roughly a third of web traffic.
+- **Use HTTP/3.** It runs over **QUIC** (RFC 9000), which does the transport and TLS handshakes in a single round trip, and can resume a known server in zero. Every major browser supports it, every big CDN serves it, and it carries roughly a third of web traffic.
 - **Cache DNS** and hint early connections with `<link rel="preconnect">` for third-party origins you know you'll need.
 
 Modern TLS also changed the handshake itself. Chrome, Firefox and the big CDNs now negotiate a **post-quantum hybrid key exchange** (X25519MLKEM768) by default. The handshake messages get bigger, but it still takes one round trip.

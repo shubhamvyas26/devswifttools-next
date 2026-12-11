@@ -1,0 +1,15 @@
+%% @eyebrow: Networking · TCP
+%% @title: How a sender finds a safe speed
+%% @focal: Avoidance
+%% @node: Avoidance | name: Congestion avoidance
+%% @node: FastRecovery | name: Fast recovery
+%% @node: SlowStart | name: Slow start
+%% @hot: SlowStart>Avoidance
+stateDiagram-v2
+  [*] --> SlowStart: new connection, about 10 packets in flight
+  SlowStart --> SlowStart: each ACK grows the window, doubling per round trip
+  SlowStart --> Avoidance: loss or threshold reached
+  Avoidance --> Avoidance: grow gently (CUBIC) or by measured bandwidth (BBR)
+  Avoidance --> FastRecovery: three duplicate ACKs
+  FastRecovery --> Avoidance: lost packet resent, window cut
+  Avoidance --> SlowStart: timeout: start over

@@ -125,7 +125,7 @@
     {
       "id": "blog-003",
       "title": "HTTP/1.1 Complete Guide",
-      "slug": "http1.1-complete-guide",
+      "slug": "http1-1-complete-guide",
       "topic": "networking",
       "category": "application_transport_protocols",
       "description": "Master HTTP/1.1 fundamentals: request-response cycle, headers, methods, status codes, persistent connections, and caching strategies.",

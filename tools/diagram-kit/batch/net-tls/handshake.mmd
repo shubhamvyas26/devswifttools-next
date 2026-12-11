@@ -1,0 +1,11 @@
+%% @eyebrow: Networking · TLS
+%% @title: The TLS 1.3 handshake in one round trip
+%% @hot: 2
+%% @note: Everything after ServerHello is already encrypted, including the certificate.
+sequenceDiagram
+  participant C as Client
+  participant S as Server
+  C->>S: ClientHello: key share, supported ciphers, server name
+  S-->>C: ServerHello: key share
+  S-->>C: certificate, signature, Finished (encrypted)
+  C->>S: Finished + first request (encrypted)

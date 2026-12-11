@@ -1,0 +1,16 @@
+%% @eyebrow: Networking · DNS
+%% @title: The records you will actually touch
+%% @focal: H
+%% @node: Q | name: example.com
+%% @node: A | name: A / AAAA | sub: IPv4 / IPv6 address
+%% @node: C | name: CNAME | sub: alias to another name
+%% @node: M | name: MX | sub: where mail goes
+%% @node: T | name: TXT | sub: domain checks, SPF, DKIM
+%% @node: H | name: HTTPS / SVCB | sub: advertises HTTP/3 and ECH keys
+%% @legend: off
+flowchart LR
+  Q --> A
+  Q --> C
+  Q --> M
+  Q --> T
+  Q --> H

@@ -1,0 +1,17 @@
+%% @eyebrow: Networking · DNS
+%% @title: A cold lookup walks down the tree
+%% @hot: 7, 8
+%% @note: The resolver caches every answer for its TTL, so most lookups stop at the first arrow.
+sequenceDiagram
+  participant B as Browser
+  participant R as Resolver
+  participant Root as Root and .com
+  participant A as example.com NS
+  B->>R: api.example.com?
+  R->>Root: api.example.com?
+  Root-->>R: ask the .com servers
+  R->>Root: ask .com: api.example.com?
+  Root-->>R: .com says: ask ns1.example.com
+  R->>A: api.example.com?
+  A-->>R: 93.184.215.14, TTL 300
+  R-->>B: 93.184.215.14

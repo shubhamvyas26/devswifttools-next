@@ -1,0 +1,15 @@
+%% @eyebrow: Networking · IP addressing
+%% @title: The router picks the longest matching prefix
+%% @focal: B
+%% @hot: P>B
+%% @node: P | name: Packet to 10.1.2.7
+%% @node: A | name: 0.0.0.0/0 | sub: default route, matches everything
+%% @node: C | name: 10.0.0.0/8 | sub: matches, 8 bits
+%% @node: B | name: 10.1.2.0/24 | sub: matches, 24 bits: wins
+%% @node: D | name: 192.168.0.0/16 | sub: no match
+%% @note: More matching bits means a more specific route. The default route only wins when nothing else matches.
+flowchart LR
+  P -.-> A
+  P -.-> C
+  P --> B
+  P -.-> D

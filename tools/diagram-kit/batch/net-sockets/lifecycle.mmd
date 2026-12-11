@@ -1,0 +1,11 @@
+%% @eyebrow: Networking · Sockets
+%% @title: The calls a server makes
+%% @focal: Accept
+stateDiagram-v2
+  [*] --> Socket: socket()
+  Socket --> Bound: bind(:443)
+  Bound --> Listening: listen(backlog)
+  Listening --> Accept: accept() returns a new socket
+  Accept --> Listening: keep listening
+  Accept --> Closed: read, write, close()
+  Closed --> [*]

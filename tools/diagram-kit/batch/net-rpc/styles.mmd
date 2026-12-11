@@ -1,0 +1,14 @@
+%% @eyebrow: Networking · RPC
+%% @title: Pick by who calls you
+%% @focal: G
+%% @node: Q | name: Who calls the API?
+%% @node: G | name: gRPC | sub: your own services: typed, fast, streaming
+%% @node: R | name: REST + JSON | sub: public API: curl, caching, any language
+%% @node: J | name: JSON-RPC 2.0 | sub: tools and editors: LSP, MCP
+%% @node: C | name: Connect or gRPC-Web | sub: browser to Protobuf services
+%% @legend: off
+flowchart LR
+  Q{Who calls the API?} -->|internal services| G
+  Q -->|outside developers| R
+  Q -->|agents and editors| J
+  Q -->|browsers| C

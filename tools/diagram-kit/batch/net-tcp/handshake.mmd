@@ -1,0 +1,15 @@
+%% @eyebrow: Networking · TCP
+%% @title: Open, send, close
+%% @hot: 1, 2, 3
+%% @note: Every byte has a sequence number. The receiver acknowledges the next byte it expects, and anything not acknowledged in time is sent again.
+sequenceDiagram
+  participant C as Client
+  participant S as Server
+  C->>S: SYN seq=100
+  S-->>C: SYN-ACK seq=300 ack=101
+  C->>S: ACK ack=301
+  C->>S: 500 bytes seq=101
+  S-->>C: ACK ack=601
+  C->>S: FIN
+  S-->>C: ACK, then its own FIN
+  C->>S: ACK (client waits in TIME_WAIT)

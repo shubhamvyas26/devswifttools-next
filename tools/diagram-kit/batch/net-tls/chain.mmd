@@ -1,0 +1,12 @@
+%% @eyebrow: Networking · TLS
+%% @title: Why the browser trusts this certificate
+%% @focal: L
+%% @node: R | name: Root CA | sub: shipped in the OS or browser trust store
+%% @node: I | name: Intermediate CA | sub: signed by the root, sent by the server
+%% @node: L | name: Leaf certificate | sub: api.example.com, valid 90 days or less
+%% @node: M | name: mTLS client certificate | sub: issued by your own internal CA
+%% @note: Check the chain, the name and the expiry. With mTLS the server runs the same checks on the client.
+flowchart TB
+  R -->|signs| I
+  I -->|signs| L
+  I -.->|internal CA signs| M

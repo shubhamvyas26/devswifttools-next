@@ -15,7 +15,7 @@
 - id: networking
   title: Networking and internet protocols
   blurb: How bytes move between machines, from DNS and TCP to HTTP and TLS.
-  status: reading-list
+  status: lessons
   group: Computer science foundations
 - id: os
   title: Operating systems, Linux and computer architecture

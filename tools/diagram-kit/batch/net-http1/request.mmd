@@ -1,0 +1,15 @@
+%% @eyebrow: Networking · HTTP/1.1
+%% @title: A request is text with a blank line
+%% @focal: H
+%% @node: R | name: Request line | sub: GET /orders/42 HTTP/1.1
+%% @node: H | name: Headers | sub: Host, Accept, Authorization, Cookie
+%% @node: B | name: Blank line, then optional body
+%% @node: S | name: Status line | sub: HTTP/1.1 200 OK
+%% @node: RH | name: Response headers | sub: Content-Type, Cache-Control, ETag
+%% @node: RB | name: Body | sub: Content-Length or chunked
+%% @zone: REQUEST: R, H, B
+%% @zone: RESPONSE: S, RH, RB
+flowchart TB
+  R --> H --> B
+  B -->|server answers| S
+  S --> RH --> RB

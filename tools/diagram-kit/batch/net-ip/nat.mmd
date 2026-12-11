@@ -1,0 +1,12 @@
+%% @eyebrow: Networking · IP addressing
+%% @title: NAT rewrites the source on the way out
+%% @focal: N
+%% @node: L | name: Laptop | sub: 192.168.1.20:51000
+%% @node: N | name: Home router (NAT) | sub: table: 51000 ↔ 203.0.113.9:62001
+%% @node: S | name: Server | sub: sees 203.0.113.9:62001
+%% @note: The server never sees your private address. Replies to port 62001 are mapped back to your laptop.
+flowchart TB
+  L -->|src 192.168.1.20| N
+  N -->|src 203.0.113.9| S
+  S -.->|reply to 62001| N
+  N -.->|to 192.168.1.20| L

@@ -1,0 +1,12 @@
+%% @eyebrow: Networking · HTTP/3
+%% @title: A phone leaves Wi-Fi mid-download
+%% @hot: 4, 5
+%% @note: TCP names a connection by IP and port, so a new IP kills it. QUIC names it by a connection ID.
+sequenceDiagram
+  participant P as Phone
+  participant S as Server
+  P->>S: Wi-Fi 10.0.0.5, connection ID 7f3a
+  S-->>P: data
+  Note over P: switches to mobile data, new IP
+  P->>S: 100.64.2.9, connection ID 7f3a
+  S-->>P: same connection, download continues

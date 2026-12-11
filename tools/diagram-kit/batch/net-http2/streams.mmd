@@ -1,0 +1,14 @@
+%% @eyebrow: Networking · HTTP/2
+%% @title: Many streams share one connection
+%% @focal: C
+%% @node: A | name: Stream 1 | sub: app.js
+%% @node: B | name: Stream 3 | sub: style.css
+%% @node: D | name: Stream 5 | sub: logo.png
+%% @node: C | name: One TCP connection | sub: frames interleaved: 1, 3, 5, 1, 3...
+%% @node: S | name: Server
+%% @note: HPACK compresses repeated headers. But one lost TCP packet still stalls every stream behind it.
+flowchart LR
+  A --> C
+  B --> C
+  D --> C
+  C --> S

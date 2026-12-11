@@ -1,0 +1,11 @@
+%% @eyebrow: Networking · RPC
+%% @title: A remote call dressed as a local one
+%% @focal: N
+%% @hot: S1>N, N>S2
+%% @node: A | name: Your code | sub: user = users.Get(id: 42)
+%% @node: S1 | name: Client stub | sub: serialise to Protobuf or JSON
+%% @node: N | name: Network | sub: can be slow, fail, or deliver twice
+%% @node: S2 | name: Server stub | sub: deserialise, call the handler
+%% @node: H | name: Handler | sub: GetUser(42)
+flowchart TB
+  A --> S1 --> N --> S2 --> H

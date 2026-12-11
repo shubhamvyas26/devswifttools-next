@@ -1,0 +1,13 @@
+%% @eyebrow: Networking · WebSockets
+%% @title: Do you need a WebSocket?
+%% @focal: WS
+%% @node: Q1 | name: Does the client send often too?
+%% @node: Q2 | name: Is a refresh every few seconds enough?
+%% @node: WS | name: WebSocket | sub: chat, multiplayer, collaborative editing
+%% @node: SSE | name: Server-Sent Events | sub: feeds, notifications, LLM token streams
+%% @node: P | name: Plain polling | sub: dashboards, job status
+flowchart TB
+  Q1{Does the client send often too?} -->|yes| WS
+  Q1 -->|no| Q2{Is a refresh every few seconds enough?}
+  Q2 -->|yes| P
+  Q2 -->|no| SSE
