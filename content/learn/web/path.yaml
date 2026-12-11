@@ -1,9 +1,14 @@
+- id: web-platform
+  title: The web platform
+  lessons:
+    - how-browsers-render-pages
+    - rendering-strategies
 - id: api-styles
   title: API styles
   lessons:
+    - rest-api-architectural-style
     - graphql-flexible-query-language
     - grpc-high-performance-rpc-framework
-    - rest-api-architectural-style
     - soap-simple-object-access-protocol
 - id: building-apis
   title: Building APIs

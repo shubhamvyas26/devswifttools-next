@@ -1,0 +1,10 @@
+%% @eyebrow: Web · GraphQL
+%% @title: DataLoader fixes N+1 resolvers
+%% @focal: D
+%% @node: Q | name: 50 orders, each with a customer
+%% @node: N | name: Naive resolvers | sub: 1 + 50 customer queries
+%% @node: D | name: DataLoader | sub: collects ids within one tick
+%% @node: B | name: 1 + 1 queries | sub: WHERE id IN (…50 ids)
+flowchart TB
+  Q --> N
+  Q --> D --> B

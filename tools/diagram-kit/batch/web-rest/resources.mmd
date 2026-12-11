@@ -1,0 +1,12 @@
+%% @eyebrow: Web · REST
+%% @title: Resources and methods
+%% @focal: P
+%% @node: C | name: /orders
+%% @node: G | name: GET /orders?status=open | sub: list: safe, cacheable
+%% @node: P | name: POST /orders | sub: create: 201 + Location
+%% @node: O | name: /orders/812
+%% @node: U | name: GET, PATCH, DELETE | sub: read, partial update, remove
+flowchart TB
+  C --> G
+  C --> P
+  O --> U

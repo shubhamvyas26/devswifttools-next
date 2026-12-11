@@ -1,0 +1,13 @@
+%% @eyebrow: Web · gRPC
+%% @title: Four kinds of call
+%% @focal: B
+%% @node: K | name: gRPC over HTTP/2
+%% @node: U | name: Unary | sub: one request, one response
+%% @node: Ss | name: Server streaming | sub: subscribe to price updates
+%% @node: Cs | name: Client streaming | sub: upload telemetry
+%% @node: B | name: Bidirectional | sub: chat, live collaboration
+flowchart TB
+  K --> U
+  K --> Ss
+  K --> Cs
+  K --> B

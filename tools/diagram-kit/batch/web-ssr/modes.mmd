@@ -1,0 +1,11 @@
+%% @eyebrow: Web · Rendering
+%% @title: Where is the HTML made?
+%% @focal: S
+%% @node: Q | name: Page request
+%% @node: G | name: Static (SSG) | sub: at build time: fast, same for all
+%% @node: S | name: Server (SSR) | sub: per request: fresh, personal
+%% @node: C | name: Client (CSR) | sub: in the browser, after JS loads
+flowchart TB
+  Q --> G
+  Q --> S
+  Q --> C

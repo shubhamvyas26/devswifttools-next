@@ -1,0 +1,12 @@
+%% @eyebrow: Web · The browser
+%% @title: From bytes to pixels
+%% @focal: L
+%% @node: H | name: HTML → DOM | sub: parsed as it streams in
+%% @node: C | name: CSS → CSSOM | sub: blocks rendering until loaded
+%% @node: R | name: Style | sub: which rules apply to each element
+%% @node: L | name: Layout | sub: sizes and positions: expensive to redo
+%% @node: P | name: Paint and composite | sub: pixels, layers on the GPU
+flowchart TB
+  H --> R
+  C --> R
+  R --> L --> P

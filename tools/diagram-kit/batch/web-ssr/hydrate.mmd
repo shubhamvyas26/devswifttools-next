@@ -1,0 +1,11 @@
+%% @eyebrow: Web · Rendering
+%% @title: Server components send less JavaScript
+%% @focal: R
+%% @node: R | name: Server components | sub: fetch data, render HTML, ship no JS
+%% @node: I | name: Client components | sub: buttons, forms: JS hydrates them
+%% @node: H | name: Streamed HTML | sub: shell first, slow parts as they finish
+%% @node: B | name: Browser | sub: interactive sooner
+flowchart TB
+  R --> H
+  I --> H
+  H --> B

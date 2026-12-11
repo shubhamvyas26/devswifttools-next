@@ -1,0 +1,11 @@
+%% @eyebrow: Web · gRPC
+%% @title: The contract comes first
+%% @focal: P
+%% @node: P | name: orders.proto | sub: service Orders { rpc Get(...) }
+%% @node: G | name: Code generation | sub: buf generate
+%% @node: S | name: Go server stub
+%% @node: C | name: TypeScript and Kotlin clients
+flowchart TB
+  P --> G
+  G --> S
+  G --> C

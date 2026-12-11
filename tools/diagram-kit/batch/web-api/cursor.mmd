@@ -1,0 +1,9 @@
+%% @eyebrow: Web · Production APIs
+%% @title: Cursor pagination stays fast and stable
+%% @focal: C
+%% @node: O | name: OFFSET 100000 | sub: scans and skips 100k rows; inserts shift pages
+%% @node: C | name: cursor = last seen (created_at, id) | sub: WHERE (created_at, id) < (…)
+%% @node: R | name: Response | sub: items + next_cursor
+flowchart TB
+  O -.->|replace with| C
+  C --> R

@@ -1,0 +1,11 @@
+%% @eyebrow: Web · REST
+%% @title: Status codes clients can act on
+%% @focal: F
+%% @node: R | name: Response
+%% @node: S | name: 2xx success | sub: 200, 201, 204
+%% @node: F | name: 4xx client error | sub: 400–429: fix the request
+%% @node: E | name: 5xx server error | sub: 500–503: retry may help
+flowchart TB
+  R --> S
+  R --> F
+  R --> E

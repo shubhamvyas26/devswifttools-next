@@ -87,7 +87,7 @@
 - id: web
   title: Web development, APIs and application engineering
   blurb: The web platform, API styles and building backends.
-  status: reading-list
+  status: lessons
   group: Building and shipping
 - id: data-engineering
   title: Data engineering and stream processing

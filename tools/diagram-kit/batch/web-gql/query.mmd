@@ -1,0 +1,9 @@
+%% @eyebrow: Web · GraphQL
+%% @title: One query, exactly the fields needed
+%% @focal: Q
+%% @node: Cl | name: Mobile app
+%% @node: Q | name: POST /graphql | sub: order(id) { status items { name } }
+%% @node: R | name: Resolvers | sub: orders service, catalogue service
+%% @node: J | name: JSON shaped like the query
+flowchart TB
+  Cl --> Q --> R --> J

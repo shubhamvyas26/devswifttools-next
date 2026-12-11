@@ -1,0 +1,12 @@
+%% @eyebrow: Web · Production APIs
+%% @title: Idempotency keys make retries safe
+%% @hot: 4
+sequenceDiagram
+  participant C as Client
+  participant A as API
+  participant S as Key store
+  C->>A: POST /payments, Idempotency-Key: k1
+  A->>S: save k1 → 201 response
+  C--xA: response lost, client retries
+  C->>A: POST /payments, Idempotency-Key: k1
+  A-->>C: same 201 from the store, no second charge

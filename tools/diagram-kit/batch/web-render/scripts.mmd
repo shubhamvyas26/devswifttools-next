@@ -1,0 +1,11 @@
+%% @eyebrow: Web · The browser
+%% @title: How script tags affect parsing
+%% @focal: D
+%% @node: S | name: script in head
+%% @node: B | name: Plain script | sub: blocks parsing
+%% @node: D | name: defer or type=module | sub: runs after parsing, in order
+%% @node: A | name: async | sub: runs on arrival, any order
+flowchart TB
+  S --> B
+  S --> D
+  S --> A
