@@ -45,15 +45,17 @@ function readAll(store: Pick<Storage, 'getItem'>): Partial<Record<Pane, boolean>
   return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
 }
 
-export function readPref(p: Pane, store: Pick<Storage, 'getItem'> = globalThis.localStorage): boolean | null {
+// the store is read inside try: with storage blocked, even touching globalThis.localStorage throws
+export function readPref(p: Pane, store?: Pick<Storage, 'getItem'>): boolean | null {
   try {
-    const v = readAll(store)[p];
+    const v = readAll(store ?? globalThis.localStorage)[p];
     return typeof v === 'boolean' ? v : null;
   } catch { return null; } // blocked storage or bad JSON: fall back to the defaults
 }
 
-export function writePref(p: Pane, open: boolean, store: Pick<Storage, 'getItem' | 'setItem'> = globalThis.localStorage): void {
+export function writePref(p: Pane, open: boolean, store?: Pick<Storage, 'getItem' | 'setItem'>): void {
   try {
+    store ??= globalThis.localStorage;
     let all: Partial<Record<Pane, boolean>> = {};
     try { all = readAll(store); } catch { /* bad JSON: start over */ }
     store.setItem(KEY, JSON.stringify({ ...all, [p]: open }));

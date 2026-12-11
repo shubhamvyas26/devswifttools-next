@@ -31,4 +31,7 @@ mem.set('dst.shell.v1', '{not json'); assert.equal(readPref('sidebar', store), n
 
 assert.equal(defaultOpen('sidebar', 1440), true); assert.equal(defaultOpen('sidebar', 1100), false);
 assert.equal(defaultOpen('options-text', 1920), false); assert.equal(defaultOpen('options-file', 1440), true);
+// storage itself blocked: reading localStorage throws (cookies blocked, sandboxed iframe)
+Object.defineProperty(globalThis, 'localStorage', { configurable: true, get() { throw new Error('SecurityError'); } });
+assert.equal(readPref('sidebar'), null); writePref('sidebar', true); // no throw
 console.log('shell.ts: checks passed');

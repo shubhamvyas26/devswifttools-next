@@ -2298,9 +2298,10 @@ html:not(.light) [data-sec="pdf"]{--tint-ink:#f09a9a}html:not(.light) [data-sec=
 /* phones: the sidebar is a drawer the tool header's menu button opens */
 @media (max-width:767px){
   .tool-shell{display:block}
-  .tside{position:fixed;left:0;top:0;width:min(300px,86vw);transform:translateX(-100%);transition:transform .22s ease;box-shadow:var(--pop);z-index:60}
-  .tool-shell[data-drawer] .tside{transform:none}
-  .tool-shell .tside :is(.ts-scroll,.ts-brand .wordmark,.ts-fold,.ts-foot){display:flex}
+  /* hidden, not just off screen, while closed: its links leave the tab order */
+  .tside{position:fixed;left:0;top:0;width:min(300px,86vw);transform:translateX(-100%);visibility:hidden;transition:transform .22s ease,visibility 0s .22s;box-shadow:var(--pop);z-index:60}
+  .tool-shell[data-drawer] .tside{transform:none;visibility:visible;transition:transform .22s ease}
+  .tool-shell .tside :is(.ts-brand .wordmark,.ts-fold,.ts-foot){display:flex}
   .tool-shell .tside .ts-scroll{display:block}
   .tool-shell .tside .ts-rail{display:none}
   .tool-shell[data-drawer] .ts-backdrop{display:block;position:fixed;inset:0;background:var(--backdrop);z-index:55;border:0}

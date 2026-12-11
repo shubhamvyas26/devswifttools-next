@@ -5,7 +5,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Arg, FileOut } from "@/lib/tools/types";
-import { takeHandoff } from "@/lib/tools/handoff";
+import { takeHandoff, accepts } from "@/lib/tools/handoff";
 import { CopyButton } from "../formatters/EditorLayout";
 import { ColumnPicker } from "./table/ColumnPicker";
 
@@ -175,11 +175,22 @@ export function FileDrop({ files, setFiles, accept, multiple, hint, directory, c
     if (!global) return;
     // a file dropped outside the zone would otherwise make the browser open it and lose the work
     const over = (e: DragEvent) => { if (e.dataTransfer?.types.includes("Files")) e.preventDefault(); };
-    const drop = (e: DragEvent) => { if (!e.dataTransfer?.files.length || e.defaultPrevented) return; e.preventDefault(); addRef.current(e.dataTransfer.files); };
-    const paste = (e: ClipboardEvent) => { if (e.clipboardData?.files.length && !inTextField(document.activeElement)) { e.preventDefault(); addRef.current(e.clipboardData.files); } };
+    // only files this tool takes: a stray screenshot pasted on a PDF tool must not replace the PDF
+    const fit = (list: FileList | File[]) => Array.from(list).filter((f) => accepts(accept, f));
+    const drop = (e: DragEvent) => {
+      if (!e.dataTransfer?.files.length || e.defaultPrevented) return;
+      e.preventDefault();
+      if (directory) walk(e.dataTransfer.items).then((got) => { const ok = fit(got); if (ok.length) addRef.current(ok); });
+      else { const ok = fit(e.dataTransfer.files); if (ok.length) addRef.current(ok); }
+    };
+    const paste = (e: ClipboardEvent) => {
+      if (!e.clipboardData?.files.length || inTextField(document.activeElement)) return;
+      const ok = fit(e.clipboardData.files);
+      if (ok.length) { e.preventDefault(); addRef.current(ok); }
+    };
     document.addEventListener("dragover", over); document.addEventListener("drop", drop); document.addEventListener("paste", paste);
     return () => { document.removeEventListener("dragover", over); document.removeEventListener("drop", drop); document.removeEventListener("paste", paste); };
-  }, [global]);
+  }, [global, accept, directory]);
   const input = <input type="file" accept={accept} multiple={multiple} onChange={(e) => { add(e.target.files); e.target.value = ""; }} />;
   const folder = directory && <label className="wb-btn">Choose a folder<input type="file" {...{ webkitdirectory: "" }} onChange={(e) => { add(e.target.files); e.target.value = ""; }} /></label>;
   const onDrop = (e: React.DragEvent) => { e.preventDefault(); setOver(false); if (directory) walk(e.dataTransfer.items).then(add); else add(e.dataTransfer.files); };

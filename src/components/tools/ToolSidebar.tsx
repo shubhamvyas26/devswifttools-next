@@ -106,11 +106,18 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!drawer && !fly) return;
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { setDrawer(false); setFly(null); flyBtn.current?.focus(); } };
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (drawer) document.querySelector<HTMLElement>(".th-menu")?.focus(); else flyBtn.current?.focus();
+      setDrawer(false); setFly(null);
+    };
     const off = (e: PointerEvent) => { if (fly && !(e.target as Element).closest?.(".ts-fly, .ts-rail-sec")) setFly(null); };
     document.addEventListener("keydown", esc); document.addEventListener("pointerdown", off);
     return () => { document.removeEventListener("keydown", esc); document.removeEventListener("pointerdown", off); };
   }, [drawer, fly]);
+
+  // the drawer opens from the header's menu button, after it in the page: move focus in so Tab stays inside
+  useEffect(() => { if (drawer) requestAnimationFrame(() => document.querySelector<HTMLElement>(".tside .ts-find")?.focus()); }, [drawer]);
 
   const fold = (open: boolean) => { setSide(open ? "open" : "rail"); writePref("sidebar", open); setFly(null); };
   const flySec = model.find((s) => s.id === fly);
