@@ -106,6 +106,7 @@ function TextView({ t, site }: { t: Micro; site: SiteTool }) {
       />
       <Workbench
         layout={t.noInput && !form ? 'one' : 'split'}
+        fill={!form && !t.noInput}
         bar={<Bar site={site} modes={t.modes} mode={mode} setMode={setMode} args={t.args} values={values} set={set} inBar={!form} chip={<StateChip state={state} label={label} />} />}
       >
         {form ? (

@@ -23,7 +23,7 @@ export default function TimestampConverterTool() {
   return (
     <>
       <ToolHeader title="Timestamp Converter" description="Convert Unix timestamps and dates" onSample={() => setInput('1700000000\n1700000000000\n2024-02-29T12:00:00Z')} />
-      <Workbench
+      <Workbench fill={false}
         bar={
           <>
             <StateChip state={lines ? 'ready' : 'empty'} label={lines ? `${lines} value${lines > 1 ? 's' : ''}` : 'Waiting for input'} />

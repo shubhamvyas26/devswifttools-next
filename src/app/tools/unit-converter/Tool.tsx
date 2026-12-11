@@ -139,7 +139,7 @@ export default function UnitConverterPage() {
   return (
     <>
       <ToolHeader title="Unit Converter" description="Convert between different units of measurement" />
-      <Workbench bar={<ToolActions actions={actions} />} layout="free">
+      <Workbench fill={false} bar={<ToolActions actions={actions} />} layout="free">
         <div className="wb-body">
           <div className="fields">
             <label className="field">

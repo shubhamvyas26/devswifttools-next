@@ -85,7 +85,7 @@ export default function PasswordGeneratorPage() {
   return (
     <>
       <ToolHeader title="Password Generator" description="Generate secure random passwords with customizable options" />
-      <Workbench bar={<ToolActions actions={actions} />} status={password && !password.startsWith('Error') ? `${password.length} characters` : 'Ready'}>
+      <Workbench fill={false} bar={<ToolActions actions={actions} />} status={password && !password.startsWith('Error') ? `${password.length} characters` : 'Ready'}>
         <div className="pane">
           <div className="pane-head"><b>Options</b></div>
           <div className="pane-body"><div className="wb-body">

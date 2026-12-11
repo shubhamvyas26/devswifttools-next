@@ -30,7 +30,7 @@ export default function CronExpressionTool() {
   return (
     <>
       <ToolHeader title="Cron Expression Builder" description="Read cron expressions in plain English" onSample={() => setInput('30 9 * * 1-5')} />
-      <Workbench
+      <Workbench fill={false}
         bar={
           <>
             <StateChip state={!r ? 'empty' : r.ok ? 'ready' : 'error'} label={!r ? 'Waiting for an expression' : r.ok ? 'Valid cron' : 'Invalid cron'} />

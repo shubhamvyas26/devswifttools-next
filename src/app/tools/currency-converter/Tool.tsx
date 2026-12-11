@@ -48,7 +48,7 @@ export default function Tool() {
   return (
     <>
       <ToolHeader title="Currency Converter" description="Convert between currencies using the European Central Bank's daily reference rates." tail="Only the rates table is downloaded; your amounts stay here." />
-      <Workbench
+      <Workbench fill={false}
         layout="free"
         badge={false}
         bar={<>

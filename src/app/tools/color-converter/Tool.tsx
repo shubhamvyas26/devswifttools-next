@@ -18,7 +18,7 @@ export default function ColorConverterTool() {
   return (
     <>
       <ToolHeader title="Color Converter" description="Convert HEX, RGB and HSL colors" onSample={() => setInput('rgb(204, 124, 94)')} />
-      <Workbench
+      <Workbench fill={false}
         bar={
           <>
             <StateChip state={!r ? 'empty' : r.ok ? 'ready' : 'error'} label={!r ? 'Waiting for a color' : r.ok ? r.hex : 'Unrecognised color'} />

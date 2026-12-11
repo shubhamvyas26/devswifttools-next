@@ -36,7 +36,7 @@ export default function TimezoneConverterTool() {
   return (
     <>
       <ToolHeader title="Time Zone Converter" description="Convert times between UTC and any time zone" onSample={() => { setFrom('UTC'); setTo('America/New_York'); setInput('2026-07-01 14:30\n09:00\nnow'); }} />
-      <Workbench
+      <Workbench fill={false}
         bar={
           <>
             <StateChip state={!lines ? 'empty' : bad ? 'error' : 'ready'} label={!lines ? 'Waiting for a time' : bad ? 'Check the input' : `${lines} time${lines > 1 ? 's' : ''}`} />

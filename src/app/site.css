@@ -2239,7 +2239,7 @@ body:has(.tool-shell) header.top{display:none}
 .tool-main{min-width:0}
 /* the page's own content keeps the reading column; the header and a filling workbench span the workspace */
 .tool-shell .tool-page > .wrap{max-width:none;padding:0}
-.tool-shell .tool-page > .wrap > *:not(.tool-head):not(.wb.fill){width:min(100% - 2 * var(--gut),var(--wrap) - 2 * var(--gut));margin-inline:auto}
+.tool-shell .tool-page > .wrap > *:not(.tool-head):not(.wb.fill):not(:has(.wb.fill)){width:min(100% - 2 * var(--gut),var(--wrap) - 2 * var(--gut));margin-inline:auto}
 
 .tside{position:sticky;top:0;height:100dvh;display:flex;flex-direction:column;background:var(--raise);border-right:1px solid var(--line);z-index:30;font-size:14px}
 .ts-top{display:flex;align-items:center;gap:10px;height:60px;padding:0 12px 0 14px;border-bottom:1px solid var(--line);flex:none}
@@ -2290,10 +2290,10 @@ html:not(.light) [data-sec="pdf"]{--tint-ink:#f09a9a}html:not(.light) [data-sec=
 .tool-shell[data-side="rail"] .ts-rail{display:flex}
 .tool-shell[data-side="rail"] .ts-top{justify-content:center;padding:0}
 @media (max-width:1279px) and (min-width:768px){
-  .tool-shell:not([data-side]):not(:has(.wb:not(.fill))){--ts-w:56px}
-  .tool-shell:not([data-side]):not(:has(.wb:not(.fill))) :is(.ts-scroll,.ts-brand .wordmark,.ts-fold,.ts-foot){display:none}
-  .tool-shell:not([data-side]):not(:has(.wb:not(.fill))) .ts-rail{display:flex}
-  .tool-shell:not([data-side]):not(:has(.wb:not(.fill))) .ts-top{justify-content:center;padding:0}
+  .tool-shell:not([data-side]):not(:has(.wb.compact)){--ts-w:56px}
+  .tool-shell:not([data-side]):not(:has(.wb.compact)) :is(.ts-scroll,.ts-brand .wordmark,.ts-fold,.ts-foot){display:none}
+  .tool-shell:not([data-side]):not(:has(.wb.compact)) .ts-rail{display:flex}
+  .tool-shell:not([data-side]):not(:has(.wb.compact)) .ts-top{justify-content:center;padding:0}
 }
 /* phones: the sidebar is a drawer the tool header's menu button opens */
 @media (max-width:767px){
@@ -2306,3 +2306,39 @@ html:not(.light) [data-sec="pdf"]{--tint-ink:#f09a9a}html:not(.light) [data-sec=
   .tool-shell[data-drawer] .ts-backdrop{display:block;position:fixed;inset:0;background:var(--backdrop);z-index:55;border:0}
 }
 @media (prefers-reduced-motion:reduce){.tside{transition:none}}
+
+/* ---------- workbench in the tool shell: fills the window, view switch, folding options ---------- */
+.tool-shell .wb.fill{margin:16px 16px 0;border-radius:12px}
+.tool-shell .wb.fill{display:flex;flex-direction:column;height:calc(100dvh - 60px - 32px);min-height:420px}
+.tool-shell .wb.fill .wb-panes{height:auto;flex:1;min-height:0}
+.tool-shell .wb.compact{max-width:880px;margin-inline:auto}
+.wb-main{display:flex;flex:1;min-height:0;position:relative}
+.wb-main > .wb-panes{flex:1;min-width:0}
+.wb:not(.fill) .wb-main > .wb-panes{height:clamp(380px,calc(100svh - 310px),960px)}
+.wb-panes[data-view="input"],.wb-panes[data-view="output"]{grid-template-columns:minmax(0,1fr)}
+.wb-panes[data-view="input"] > :nth-child(2),.wb-panes[data-view="output"] > :first-child{display:none}
+.wb-panes[data-view="output"] > :nth-child(2){border-left:0}
+.wb-view{display:inline-flex;margin-left:auto;padding:2px;border:1px solid var(--line-2);border-radius:9px;background:var(--bg)}
+.wb-view button{height:28px;padding:0 11px;border-radius:7px;font-size:13px;font-weight:600;color:var(--dim)}
+.wb-view button:hover{color:var(--ink)}
+.wb-view button[aria-checked="true"]{background:var(--raise-2);color:var(--ink);box-shadow:0 0 0 1px var(--line-2) inset}
+.wb-view + .local{margin-left:8px}
+.opt{flex:none;border-left:1px solid var(--line);background:var(--raise)}
+.opt-strip{width:48px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0}
+.opt-btn{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:8px;color:var(--dim)}
+.opt-btn:hover,.opt-btn[aria-expanded="true"]{background:var(--hover);color:var(--ink)}
+.opt-docked{width:300px;display:flex;flex-direction:column;min-height:0}
+.opt-head{display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 8px 0 14px;border-bottom:1px solid var(--line);flex:none}
+.opt-head b{font-size:13px;font-weight:700;color:var(--mute)}
+.opt-body{flex:1;min-height:0;overflow:auto;padding:14px}
+.opt-card{position:absolute;top:8px;right:56px;width:300px;max-height:calc(100% - 16px);display:flex;flex-direction:column;background:var(--raise);border:1px solid var(--line-2);border-radius:12px;box-shadow:var(--pop);z-index:25}
+@media (max-width:767px){
+  .tool-shell .wb.fill{margin:8px 8px 0}
+  .tool-shell .wb.fill{height:calc(100dvh - 60px - 16px)}
+  .tool-shell .wb.fill .wb-panes{grid-template-rows:none}
+  .wb-panes[data-view="split"]{grid-template-columns:minmax(0,1fr)}
+  .wb-panes[data-view="split"] > :nth-child(2){display:none}
+  .wb-view [data-v="split"]{display:none}
+  .opt-docked{position:absolute;inset:0 0 0 auto;width:min(300px,90%);z-index:25;box-shadow:var(--pop)}
+  .opt-card{right:52px;width:min(300px,calc(100vw - 80px))}
+}

@@ -57,7 +57,7 @@ export default function UuidGeneratorPage() {
   return (
     <>
       <ToolHeader title="UUID Generator" description="Random v4 or time-ordered v7 identifiers" />
-      <Workbench bar={<ToolActions actions={actions} />} status={uuids.length ? `${uuids.length} UUID${uuids.length > 1 ? 's' : ''} · version ${version} · ${version === '7' ? 'time-ordered' : 'random'}` : 'Ready'}>
+      <Workbench fill={false} bar={<ToolActions actions={actions} />} status={uuids.length ? `${uuids.length} UUID${uuids.length > 1 ? 's' : ''} · version ${version} · ${version === '7' ? 'time-ordered' : 'random'}` : 'Ready'}>
         <div className="pane">
           <div className="pane-head"><b>Options</b></div>
           <div className="pane-body"><div className="wb-body">

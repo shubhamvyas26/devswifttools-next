@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { OptionsPanel } from "./OptionsPanel";
+import { PHONE } from "@/lib/tools/shell";
 
 /**
  * Workbench: the landing page's paste panel, given one tool's job.
@@ -17,8 +19,26 @@ interface WorkbenchProps {
   /** "split" (default): two panes side by side; "one": stacked; "free": no fixed height, children render as-is */
   layout?: "split" | "one" | "free";
   autoHeight?: boolean;
-  /** false on secondary panels so the privacy badge shows once per page */
+  /** the tool header carries the privacy badge; pass true only where a panel stands without one */
   badge?: boolean;
+  /** true (default): the panel fills the window below the header. false: a compact card, for small forms */
+  fill?: boolean;
+  /** shown in a folding panel beside the panes */
+  options?: React.ReactNode;
+  optionsKind?: "text" | "file";
+}
+
+type View = "input" | "split" | "output";
+
+/** Input · Split · Output: one pane at full width when the visitor wants it; phones get Input · Output. */
+function ViewSwitch({ view, set }: { view: View; set: (v: View) => void }) {
+  return (
+    <div className="wb-view" role="radiogroup" aria-label="Show">
+      {(["input", "split", "output"] as const).map(v => (
+        <button key={v} type="button" role="radio" aria-checked={view === v} data-v={v} onClick={() => set(v)}>{v[0].toUpperCase() + v.slice(1)}</button>
+      ))}
+    </div>
+  );
 }
 
 export function LocalBadge() {
@@ -54,18 +74,25 @@ export function NetCount() {
   return <span title="Counted by your browser (PerformanceObserver), not by us. Check it yourself: DevTools → Network.">{n === null ? "Processed in this tab" : `${n} network request${n === 1 ? "" : "s"} since your last edit`}</span>;
 }
 
-export function Workbench({ bar, children, status, statusRight, layout = "split", autoHeight, badge = true }: WorkbenchProps) {
+export function Workbench({ bar, children, status, statusRight, layout = "split", autoHeight, badge = false, fill = true, options, optionsKind = "text" }: WorkbenchProps) {
+  const filling = fill && layout !== "free" && !autoHeight;
+  const switchable = filling && layout === "split";
+  const [view, setView] = useState<View>("split");
+  // phones have no room for two panes: start on the input, the switch flips to the output
+  useEffect(() => { if (switchable && innerWidth < PHONE) setView("input"); }, [switchable]);
+  const panes = layout === "free" ? children : (
+    <div className={`wb-panes${layout === "one" ? " one" : ""}${autoHeight ? " auto" : ""}`} data-view={switchable ? view : undefined}>{children}</div>
+  );
   return (
-    <div className="wb">
-      {bar !== undefined && (
+    <div className={`wb${filling ? " fill" : ""}${fill ? "" : " compact"}`}>
+      {(bar !== undefined || switchable) && (
         <div className="wb-bar">
           {bar}
+          {switchable && <ViewSwitch view={view} set={setView} />}
           {badge && <LocalBadge />}
         </div>
       )}
-      {layout === "free" ? children : (
-        <div className={`wb-panes${layout === "one" ? " one" : ""}${autoHeight ? " auto" : ""}`}>{children}</div>
-      )}
+      {options ? <div className="wb-main">{panes}<OptionsPanel kind={optionsKind}>{options}</OptionsPanel></div> : panes}
       <div className="status"><span>{status ?? "Ready"}</span><span>{statusRight ?? <NetCount />}</span></div>
     </div>
   );
