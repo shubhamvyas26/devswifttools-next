@@ -72,7 +72,7 @@
 - id: testing
   title: Testing, software engineering and code quality
   blurb: Tests, reviews, Git and the habits of maintainable code.
-  status: reading-list
+  status: lessons
   group: Building and shipping
 - id: devops
   title: DevOps, cloud and platform engineering

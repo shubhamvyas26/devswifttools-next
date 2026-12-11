@@ -1,0 +1,11 @@
+%% @eyebrow: Testing · Git
+%% @title: Merge or rebase?
+%% @focal: R
+%% @node: S | name: Branch is behind main
+%% @node: M | name: git merge main | sub: keeps history as it happened, adds a merge commit
+%% @node: R | name: git rebase main | sub: replays your commits on top: linear history
+%% @node: W | name: Never rebase shared commits | sub: others' history would diverge
+flowchart TB
+  S --> M
+  S --> R
+  R --> W

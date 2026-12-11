@@ -1,0 +1,11 @@
+%% @eyebrow: Testing · Unit tests
+%% @title: Inject what you need to control
+%% @focal: I
+%% @node: C | name: Trial expiry logic
+%% @node: I | name: Clock interface | sub: passed in, not time.Now() inside
+%% @node: R | name: Real clock | sub: production
+%% @node: X | name: Fixed clock | sub: tests: "it is 1 March 2026"
+flowchart TB
+  C --> I
+  I --> R
+  I --> X

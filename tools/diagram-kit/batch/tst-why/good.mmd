@@ -1,0 +1,9 @@
+%% @eyebrow: Testing · Strategy
+%% @title: A test checks behaviour, not implementation
+%% @focal: B
+%% @node: T | name: Test of applyDiscount
+%% @node: B | name: Behaviour | sub: total 100, code SAVE10 → 90: survives refactors
+%% @node: M | name: Implementation | sub: "calls rules.lookup once": breaks on refactor
+flowchart TB
+  T --> B
+  T -.-> M

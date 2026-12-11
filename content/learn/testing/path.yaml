@@ -1,0 +1,12 @@
+- id: testing
+  title: Testing
+  lessons:
+    - what-to-test
+    - unit-tests-and-test-doubles
+    - integration-and-end-to-end-tests
+    - tdd-and-refactoring
+- id: engineering-habits
+  title: Engineering habits
+  lessons:
+    - git-workflows
+    - code-review-and-maintainable-code

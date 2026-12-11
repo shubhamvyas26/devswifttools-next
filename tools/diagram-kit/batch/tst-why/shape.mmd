@@ -1,0 +1,9 @@
+%% @eyebrow: Testing · Strategy
+%% @title: Many fast tests, a few slow ones
+%% @focal: I
+%% @node: E | name: End-to-end | sub: a handful: critical user journeys
+%% @node: I | name: Integration | sub: real database, real HTTP: most confidence per test
+%% @node: U | name: Unit | sub: many: logic and edge cases, milliseconds each
+%% @node: S | name: Static checks | sub: types, linters: free on every save
+flowchart TB
+  E --> I --> U --> S

@@ -1,0 +1,10 @@
+%% @eyebrow: Testing · Integration tests
+%% @title: Real dependencies in throwaway containers
+%% @focal: T
+%% @node: R | name: Test run starts
+%% @node: T | name: Testcontainers | sub: starts Postgres 18 and Redis
+%% @node: M | name: Run migrations
+%% @node: X | name: Tests against real services | sub: each test in its own transaction or schema
+%% @node: D | name: Containers removed
+flowchart TB
+  R --> T --> M --> X --> D

@@ -1,0 +1,10 @@
+%% @eyebrow: Testing · Git
+%% @title: Trunk-based development
+%% @focal: M
+%% @node: B | name: Short-lived branch | sub: hours to a day or two
+%% @node: P | name: Pull request | sub: CI + review
+%% @node: M | name: main | sub: always releasable
+%% @node: F | name: Feature flag | sub: unfinished work merged but hidden
+flowchart TB
+  B --> P --> M
+  F -.-> M

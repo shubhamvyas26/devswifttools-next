@@ -1,0 +1,11 @@
+%% @eyebrow: Testing · Unit tests
+%% @title: Kinds of test double
+%% @focal: F
+%% @node: D | name: Code under test needs a dependency
+%% @node: S | name: Stub | sub: returns canned answers
+%% @node: F | name: Fake | sub: working lightweight version: in-memory repository
+%% @node: M | name: Mock | sub: verifies calls were made: use for side effects only
+flowchart TB
+  D --> S
+  D --> F
+  D --> M
