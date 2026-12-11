@@ -391,7 +391,6 @@ const EDIT_FAQ: QA[] = [
 ];
 GUIDES['pdf-editor'] = EDITOR('Edit a PDF in your browser: type text anywhere on the page, draw boxes, highlights and white-out, place an image such as your signature, and reorder, rotate or delete pages. Save writes a new PDF; the original stays untouched.', 'Pick a tool: Text, then click where it goes; Box, Highlight or White-out, then drag over the page; Image…, choose a picture, then click to place it.');
 GUIDES['pdf-annotate'] = EDITOR('Mark up a PDF for review: highlight passages, draw boxes around problems, and type notes where they belong. It opens with the Highlight tool ready, and you can also place images and reorder pages.', 'Drag over the text to highlight it. Switch to Box to circle an area, or Text to type a note.');
-GUIDES['pdf-studio'] = EDITOR('One place to edit a PDF: change content (text, boxes, highlights, white-out and images) and organize pages (move, rotate, delete) side by side, then save everything as a new PDF.', 'Use the page list on the left to arrange pages, and the tools above to add content to them.');
 GUIDES['pdf-viewer'] = [
   'Read a PDF in the page, without uploading it: smooth scrolling through every page, zoom from 25% to 400%, fit to width, jump to a page and search the text. Press Present to show it full screen.',
   ['Drop a PDF on the page, or click to choose it.', 'Scroll, zoom with − and +, or type a page number. Type in Find to search: matching pages are outlined, and Enter jumps to the next one.', 'Press Present for full screen, and Close to open another file.'],

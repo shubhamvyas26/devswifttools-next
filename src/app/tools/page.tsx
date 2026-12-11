@@ -15,10 +15,10 @@ export function generateMetadata() {
   return { ...meta, title: { absolute: meta.title as string } };
 }
 
-// The tools landing page: the flagship up top, studios beside it, the most used, then every group by section.
+// The tools landing page: the flagship up top, the editors beside it, the most used, then every group by section.
 export default function ToolsIndex() {
   const featured = toolsOf(['/tools/json-formatter'])[0];
-  const studios = SITE_TOOLS.filter((t) => /studio/i.test(t.name)); // PDF Studio is catalogued as an alias of the editor, but it is the PDF hub
+  const editors = ALL.filter((t) => / editor$/i.test(t.name));
   const groups = SECTIONS.flatMap((s) => TOOL_GROUPS.filter((g) => g.section === s.id).map((g) => ({
     id: g.id, label: g.label, href: categoryHref(g.id), tools: ALL.filter((t) => t.groupId === g.id),
   })));
@@ -28,7 +28,7 @@ export default function ToolsIndex() {
       blurb="Formatters, converters and generators for code, plus PDF, image, audio and text tools."
       count={ALL.length}
       featured={featured}
-      also={studios}
+      also={editors}
       popular={toolsOf(ROUTES.popular.map((s) => `/tools/${s}`)).filter((t) => t !== featured)}
       groups={groups}
       names

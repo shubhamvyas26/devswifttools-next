@@ -12,9 +12,9 @@ export interface CatalogueGroup { id: string; label: string; href?: string; tool
 
 const POPULAR = ROUTES.popular.map((s) => `/tools/${s}`);
 
-/** Studios (CSV Studio, PDF Studio…) are the hub for a format, so they lead; then the most used; then the first listed. */
+/** Editors (PDF Editor, Photo Editor…) do the most for a format, so they lead; then the most used; then the first listed. */
 export function pickFeatured(tools: SiteTool[]): SiteTool {
-  return tools.find((t) => /studio/i.test(t.name)) ?? tools.find((t) => POPULAR.includes(t.href)) ?? tools[0];
+  return tools.find((t) => / editor$/i.test(t.name)) ?? tools.find((t) => POPULAR.includes(t.href)) ?? tools[0];
 }
 
 export function pickPopular(tools: SiteTool[], skip: SiteTool, n = 6): SiteTool[] {
@@ -52,7 +52,7 @@ export function Catalogue({ crumb, title, blurb, count, featured, also, popular,
         ) : null}
         {also?.length ? (
           <div className="cat-feat-also">
-            <h4>Studios</h4>
+            <h4>Editors</h4>
             <ul>{also.map((t) => <li key={t.href}><Link href={t.href}><b>{t.name}</b><span>{t.desc}</span></Link></li>)}</ul>
           </div>
         ) : null}

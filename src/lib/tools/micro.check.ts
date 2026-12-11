@@ -388,9 +388,7 @@ console.log('net.ts / crypto.ts: exact checks passed');
 
   const T = await import('./data.ts');
   const csv = 'name,team,age,pay\nAsha,Platform,31,"98,000"\nBen,Design,27,72000\nChen,Platform,38,\nDana,Data,,88000';
-  assert.deepEqual(T.studio(csv, o(['pay, name', 'pay=salary', '2-3'])), { head: ['salary', 'name'], rows: [['72000', 'Ben'], ['', 'Chen']], delim: ',' });
-  assert.equal(T.render(T.studio(csv, o(['name,age', '', '1'])), 'Markdown table'), '| name | age |\n| --- | ---: |\n| Asha | 31 |');
-  assert.throws(() => T.studio(csv, o(['nope', '', ''])), /No column "nope"\. Columns: name, team, age, pay/);
+  assert.equal(T.render({ head: ['name', 'age'], rows: [['Asha', '31']], delim: ',' }, 'Markdown table'), '| name | age |\n| --- | ---: |\n| Asha | 31 |');
   assert.match(T.profile(csv), /^4 rows × 4 columns[\s\S]*\| age \| integer \| 3 \| 1 \(25%\) \| 3 \| 27 \| 38 \| 32 \|[\s\S]*\| pay \| integer \| 3 \| 1 \(25%\) \| 3 \| 72000 \| 98000 \| 86000 \|/);
   assert.match(T.missing(csv), /2 complete \(50%\)[\s\S]*age +1 missing \(25%\) {3}rows 4\n.*pay +1 missing \(25%\) {3}rows 3/);
   assert.equal(T.clean(' A b ,C\n x  y , 1\n,\n x y,1', o(['1', '1', '1', '1', '', 'snake_case', ''])), 'a_b,c\nx y,1');

@@ -229,7 +229,6 @@ export const TOOL_GROUPS: ToolGroup[] = [
     ['Sample Data Files', 'Download a sample CSV, Excel, JSON, XML or SQL file, up to 10 million rows.', '/tools/sample-data', 'sample csv file download example dataset test data dummy large big file million rows excel xlsx json ndjson xml sql tsv'],
     ['Mock CSV Generator', 'Rows of realistic fake data as CSV.', '/tools/mock-csv', 'mock csv fake data test rows generator', 1],
     ['Random Name Generator', 'Random names, usernames and emails.', '/tools/random-name', 'random name generator fake person', 1],
-    ['CSV Studio', 'Open a CSV or Excel file as a table; pick, rename and slice columns, then export.', '/tools/csv-studio', 'csv studio viewer table columns select rename export json markdown html excel xlsx spreadsheet'],
     ['CSV Analyzer', 'Type, gaps, unique values, min, max and mean per column.', '/tools/csv-analyzer', 'csv analyze profile summary statistics columns types excel xlsx spreadsheet'],
     ['CSV Cleaner', 'Trim cells, drop empty and duplicate rows, fix headers.', '/tools/csv-cleaner', 'csv clean trim whitespace empty rows duplicates headers snake case excel xlsx spreadsheet'],
     ['CSV Sort & Filter', 'Filter rows with simple conditions and sort by any column.', '/tools/csv-sort-filter', 'csv sort filter query where rows order excel xlsx spreadsheet'],
@@ -656,7 +655,6 @@ export const TOOL_GROUPS: ToolGroup[] = [
     ['PDF Presentation Mode', 'Show a PDF full screen, one slide at a time.', '/tools/pdf-presentation', 'pdf presentation mode slides fullscreen present'],
     ['PDF Editor', 'Add text, boxes, highlights, white-out and images; reorder and rotate pages.', '/tools/pdf-editor', 'pdf editor edit add text image whiteout'],
     ['PDF Annotator', 'Highlight, box and comment on a PDF.', '/tools/pdf-annotate', 'pdf annotator annotate highlight markup notes', 1],
-    ['PDF Studio', 'Edit pages and content in one place.', '/tools/pdf-studio', 'pdf studio all in one edit organize', 1],
   ] },
   { id: 'pdf-convert', label: 'Convert to & from PDF', blurb: 'Images, text, Markdown and HTML in; images, text and HTML out.', section: 'pdf', tools: [
     ['Images to PDF', 'Combine photos and scans into one PDF.', '/tools/images-to-pdf', 'images to pdf jpg png photo scan convert combine'],

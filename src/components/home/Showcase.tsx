@@ -52,7 +52,7 @@ const DEMOS: { name: string; href: string; line: string; demo: ReactNode }[] = [
     ),
   },
   {
-    name: "CSV Studio", href: "/tools/csv-studio", line: "A CSV or Excel file opened as a table, ready to export.",
+    name: "CSV Sort & Filter", href: "/tools/csv-sort-filter", line: "A CSV opened as a table, filtered and sorted by any column.",
     demo: (
       <div className="sc-io">
         <div className="sc-pane in"><em>people.csv</em><code>{["id,name,city", ...CSV_ROWS.map((r) => r.join(","))].map((l, i) => <span key={i} className="sc-rise" style={at(0.2 + i * 0.15)}>{l}</span>)}</code></div>

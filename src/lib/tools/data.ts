@@ -1,4 +1,4 @@
-/** Data and document tools: CSV studio, profiling, cleaning, sorting and filtering, charts, and a Markdown editor. */
+/** Data and document tools: profiling, cleaning, sorting and filtering, charts, and a Markdown editor. */
 import type { Arg, Micro, Opts } from './types.ts';
 import { parseCsv, toCsv, detectDelimiter, uniq, MICRO, DELIMS } from './micro.ts';
 import { words } from './devtools.ts';
@@ -31,26 +31,6 @@ const isNum = (v: string) => !Number.isNaN(numeric(v));
 export const htmlTable = (t: { head: string[]; rows: string[][] }, max = 500) =>
   `<!doctype html><meta charset="utf-8"><style>body{margin:0;font:13px/1.4 system-ui,sans-serif;color:#18181b;background:#fff}table{border-collapse:collapse;width:max-content;min-width:100%}th,td{border:1px solid #e4e4e7;padding:4px 8px;text-align:left;white-space:nowrap;max-width:320px;overflow:hidden;text-overflow:ellipsis}th{position:sticky;top:0;background:#f4f4f5}td.n{text-align:right;font-variant-numeric:tabular-nums}tr:nth-child(even) td{background:#fafafa}p{margin:8px;color:#71717a}</style><table><tr>${t.head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr>${t.rows.slice(0, max).map((r) => `<tr>${r.map((c) => `<td${isNum(c) ? ' class="n"' : ''}>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>${t.rows.length > max ? `<p>Showing ${max} of ${t.rows.length} rows.</p>` : ''}`;
 
-// ---------- studio ----------
-function rangeOf(spec: string, n: number): [number, number] {
-  const m = spec.trim().match(/^(\d*)\s*(?:-|to|\.\.)\s*(\d*)$|^(\d+)$/);
-  if (!spec.trim()) return [0, n];
-  if (!m) throw new Error('Rows: write a range like 1-100, 50- or 10.');
-  if (m[3]) return [0, Math.min(n, +m[3])];
-  return [Math.max(0, (+m[1] || 1) - 1), Math.min(n, +m[2] || n)];
-}
-export function studio(s: string, o: Opts): Table {
-  const t = table(s), [pick, rename, rows] = o.args;
-  const idx = pick.trim() ? cols(t.head, pick) : t.head.map((_, i) => i);
-  const names = new Map<string, string>();
-  for (const pair of rename.split(',').map((x) => x.trim()).filter(Boolean)) {
-    const [a, b] = pair.split('=').map((x) => x?.trim());
-    if (!a || !b) throw new Error('Rename: write old=new, separated by commas.');
-    names.set(t.head[col(t.head, a)], b);
-  }
-  const [from, to] = rangeOf(rows, t.rows.length);
-  return { head: idx.map((i) => names.get(t.head[i]) ?? t.head[i]), rows: t.rows.slice(from, to).map((r) => idx.map((i) => r[i])), delim: t.delim };
-}
 export function render(t: Table, f: string): string {
   if (f === 'TSV') return toCsv([t.head, ...t.rows], '\t');
   if (f === 'JSON') return JSON.stringify(t.rows.map((r) => Object.fromEntries(t.head.map((h, i) => [h, r[i]]))), null, 2);
@@ -608,13 +588,6 @@ export const TOOLS: Record<string, Micro> = {
   'excel-to-json': xl({ ...MICRO['csv-to-json'], filesFirst: true, inLabel: 'Sheet', placeholder: 'Drop an Excel file on the Files tab, or paste cells copied from a sheet.' }),
   'excel-to-sql': xl({ ...MICRO['csv-to-sql'], filesFirst: true, inLabel: 'Sheet', placeholder: 'Drop an Excel file on the Files tab, or paste cells copied from a sheet.' }),
   'csv-to-excel': { slow: true, table: true, sample: csvSample, inLabel: 'CSV', outTable: () => true, outLabel: 'CSV', run: sameTable },
-  'csv-studio': {
-    slow: true, table: true, outTable: (o) => o.args[3] === 'CSV' || o.args[3] === 'TSV',
-    sample: csvSample, inLabel: 'CSV', form: true,
-    args: [['Columns (blank = all)', 'name, team, salary', 'columns'], ['Rename (old=new)', 'salary=annual_salary'], ['Rows (e.g. 1-100)', ''], ['Output', 'CSV', 'select:CSV|TSV|JSON|Markdown table|HTML table']],
-    run: (s, o) => render(studio(s, o), o.args[3]),
-    preview: tablePreview(studio),
-  },
   'csv-analyzer': ANALYZE(['Profile', 'Missing values']),
   'csv-missing': ANALYZE(['Missing values', 'Profile']),
   'csv-cleaner': {

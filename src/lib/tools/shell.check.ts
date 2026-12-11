@@ -5,7 +5,7 @@ const m = sidebarModel('/tools/json-formatter');
 assert.equal(m.length, 8, 'one entry per SECTIONS row');
 const code = m.find((s) => s.id === 'code')!;
 assert.equal(code.open, true); assert.equal(m.filter((s) => s.open).length, 1);
-assert.equal(code.count, 121, 'section count excludes aliases');
+assert.equal(code.count, 120, 'section count excludes aliases');
 const fmt = code.groups.find((g) => g.id === 'formatters')!;
 assert.equal(fmt.open, true); assert.equal(fmt.href, '/tools/category/formatters');
 assert.ok(fmt.tools.some((t) => t.href === '/tools/json-formatter' && t.current));

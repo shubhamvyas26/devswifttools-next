@@ -238,12 +238,6 @@ export const DESIGN: Record<string, G> = {
   ],
 
   // data
-  'csv-studio': [
-    'Open a CSV as a table, keep only the columns you need in the order you list them, rename them, slice a range of rows, and export as CSV, TSV, JSON, a Markdown table or an HTML table.',
-    ['Paste a CSV with a header row, or press Load sample.', 'List the columns to keep (names or numbers, comma separated), renames as old=new, and a row range like 1-100.', 'Pick the output format and copy it; the preview shows the result as a table.'],
-    ['Trimming a wide export to a few columns', 'Pasting data into README files as Markdown', 'Turning a spreadsheet into JSON for a test'],
-    [['Which delimiters work?', 'Comma, tab, semicolon and pipe are detected automatically, and quoted fields with commas or line breaks inside are handled.'], ['Can I refer to columns by number?', 'Yes: 1 is the first column. Names are matched without regard to case.'], ['How are numbers aligned in Markdown?', 'Columns where every value is a number are right-aligned with ---:.']],
-  ],
   'csv-analyzer': analyzer('Profile every column of a CSV: its type, how many cells are filled and empty, how many distinct values it has, the min, max and mean of numbers (or text lengths), and the most common values.'),
   'csv-missing': analyzer('Find the empty cells in a CSV: how many rows are complete, and for each column how many values are missing, what share that is, and which rows they are in.'),
   'csv-cleaner': [

@@ -43,7 +43,7 @@ assert.ok(left.type === 'files' && left.files.length === 0);
   const { MODULES } = await import('../tools/registry.ts');
   const all = Object.values(MODULES).flatMap((m) => Object.entries(m)) as [string, { table?: boolean; multi?: boolean; outTable?: unknown }][];
   const table = all.filter(([, t]) => t.table).map(([s]) => s);
-  assert.equal(table.length, 37, table.join(' '));
+  assert.equal(table.length, 36, table.join(' '));
   // multi-file tools are named for what people search ("vlookup two files"), the rest for the format
   assert.ok(all.filter(([, t]) => t.table && !t.multi).every(([s]) => /csv|tsv|excel|pivot/.test(s)));
   assert.ok(all.filter(([, t]) => t.outTable).every(([, t]) => t.table));
@@ -52,8 +52,7 @@ assert.ok(left.type === 'files' && left.files.length === 0);
 // options tuned to a tool's sample are fitted to the real file's columns, so a real file never fails on them
 {
   const { fitArgs } = await import('./fit.ts');
-  const { MODULES } = await import('../tools/registry.ts');
-  const studio = MODULES.data['csv-studio'] as { args: [string, string, string?][] };
+  const studio = { args: [['Columns (blank = all)', 'name, team, salary', 'columns'], ['Rename (old=new)', 'salary=annual_salary'], ['Rows (e.g. 1-100)', ''], ['Output', 'CSV', 'select:CSV|TSV|JSON|Markdown table|HTML table']] as [string, string, string?][] };
   const sampleHead = ['name', 'team', 'salary', 'age'];
   const real = ['column_1', 'First Name', 'Last Name', 'Gender', 'Age'];
   assert.deepEqual(fitArgs(studio.args, sampleHead, sampleHead), studio.args.map((a) => a[1]), 'the sample keeps its defaults');
