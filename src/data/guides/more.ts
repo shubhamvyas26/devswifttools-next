@@ -113,6 +113,16 @@ export const MORE: Record<string, G> = {
     ['Pick TOML → JSON or JSON → TOML.', 'Paste your text.', 'Copy the result.'],
     ['Reading a TOML file as JSON', 'Generating a TOML config from data', 'Checking TOML syntax'],
     [['What happens to dates?', 'TOML dates become ISO 8601 strings in JSON. Going back, they are plain strings, since JSON has no date type.'], ['Why can JSON to TOML fail?', 'TOML has no null, and its top level must be a table (an object). Input outside that is rejected with a message.'], LOCAL]],
+  'ini-converter': [
+    'Convert INI-style config (.ini, .cfg, .conf, .properties and .env files) to JSON, or JSON back to INI. Each [section] becomes a nested object, numbers and true/false become real JSON values, and comments are dropped.',
+    ['Pick INI → JSON or JSON → INI.', 'Paste the file, or drop it on the home page box.', 'Copy the result.'],
+    ['Reading a .env or php.ini at a glance', 'Moving settings into a JSON config', 'Checking a config file for a broken line'],
+    [['Which comments are understood?', 'Whole lines starting with ; or #, and a trailing " ; note" or " # note" after a bare value. Inside quotes, ; and # are kept.'], ['What about .env files with export?', 'A leading export is dropped, so export API_URL=https://example.com becomes "API_URL": "https://example.com".'], ['What can\'t go back to INI?', 'INI has no lists, so arrays are written as JSON text; nested objects become [a.b] sections.'], LOCAL]],
+  'jsonl-converter': [
+    'Convert JSON Lines (also called JSONL or NDJSON: one JSON value per line, as in logs, exports and ML datasets) into a single JSON array, or turn a JSON array back into JSON Lines.',
+    ['Pick JSON Lines → JSON or JSON → JSON Lines.', 'Paste the lines, or drop a .jsonl file on the home page box.', 'Copy the result.'],
+    ['Reading a log export or dataset as one JSON document', 'Preparing data for tools that expect JSONL', 'Finding the one broken line in a big file'],
+    [['What if a line is broken?', 'The tool stops at the first bad line and names its line number with the parser\'s message. Blank lines are skipped.'], ['Is NDJSON the same?', 'Yes. JSON Lines, JSONL and NDJSON are the same format.'], LOCAL]],
   'json-to-go': jsonTypesGuide('Go structs with `json` tags', 'Go', 'Fields are exported (capitalised) and keep the original key in the tag. Whole numbers become int, other numbers float64, and mixed arrays []interface{}.'),
   'json-to-java': jsonTypesGuide('Java classes', 'Java', 'Whole numbers become int, other numbers double, and lists use List with boxed types such as Integer. Mixed arrays become List<Object>.'),
   'json-to-python': jsonTypesGuide('Python dataclasses', 'Python', 'Whole numbers become int, other numbers float, and lists use list[...]. Mixed arrays become list[Any].'),

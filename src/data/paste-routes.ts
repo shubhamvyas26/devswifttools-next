@@ -6,12 +6,14 @@ import { accepts } from '../lib/tools/handoff.ts';
 export type Kind =
   | 'popular' | 'json' | 'yaml' | 'xml' | 'html' | 'sql' | 'csv' | 'md' | 'b64' | 'b64img' | 'text'
   | 'jwt' | 'url' | 'timestamp' | 'date' | 'uuid' | 'color'
-  | 'excel' | 'pdf' | 'image' | 'svg' | 'audio' | 'video' | 'archive' | 'font' | 'file';
+  | 'tsv' | 'toml' | 'ini' | 'jsonl' | 'css' | 'js' | 'code'
+  | 'excel' | 'pdf' | 'image' | 'heic' | 'svg' | 'audio' | 'video' | 'archive' | 'doc' | 'font' | 'file';
 
 export const KIND_LABEL: Record<Kind, string> = {
   popular: 'Most used', json: 'JSON', yaml: 'YAML', xml: 'XML', html: 'HTML', sql: 'SQL', csv: 'CSV', md: 'Markdown', b64: 'Base64',
   b64img: 'Base64 images', text: 'text', jwt: 'JWTs', url: 'URLs', timestamp: 'timestamps', date: 'dates', uuid: 'UUIDs', color: 'colors',
-  excel: 'Excel', pdf: 'PDF', image: 'images', svg: 'SVG', audio: 'audio', video: 'video', archive: 'archives', font: 'fonts', file: 'any file',
+  tsv: 'TSV', toml: 'TOML', ini: 'INI and .env', jsonl: 'JSON Lines', css: 'CSS', js: 'JavaScript', code: 'source code',
+  excel: 'Excel', pdf: 'PDF', image: 'images', heic: 'HEIC photos', svg: 'SVG', audio: 'audio', video: 'video', archive: 'archives', doc: 'documents', font: 'fonts', file: 'any file',
 };
 
 export const ROUTES: Record<Kind, string[]> = {
@@ -32,13 +34,22 @@ export const ROUTES: Record<Kind, string[]> = {
   date: ['timestamp-converter', 'iso-8601-formatter', 'relative-time', 'date-difference', 'add-days', 'week-number', 'working-days', 'timezone-converter', 'unix-timestamp', 'world-clock'],
   uuid: ['uuid-generator'],
   color: ['color-converter', 'palette-generator'],
+  tsv: ['tsv-to-csv', 'markdown-table-generator', 'remove-duplicate-lines', 'sort-lines', 'text-diff'],
+  toml: ['toml-converter', 'text-diff'],
+  ini: ['ini-converter', 'toml-converter', 'text-diff'],
+  jsonl: ['jsonl-converter', 'text-diff', 'remove-duplicate-lines'],
+  css: ['css-formatter', 'css-minifier', 'css-playground', 'code-to-image', 'text-diff'],
+  js: ['javascript-playground', 'code-to-image', 'text-diff', 'hash-generator'],
+  code: ['code-to-image', 'text-diff', 'word-counter', 'hash-generator', 'base64-generator'],
   excel: ['excel-viewer', 'excel-to-csv', 'excel-to-json', 'excel-to-sql', 'csv-studio', 'csv-analyzer', 'csv-cleaner', 'csv-sort-filter', 'csv-chart'],
   pdf: ['pdf-merge', 'pdf-compress', 'pdf-split', 'pdf-to-images', 'pdf-viewer', 'pdf-editor', 'pdf-sign', 'pdf-protect', 'pdf-rotate', 'pdf-to-text', 'pdf-page-numbers', 'pdf-watermark'],
   image: ['image-compress', 'image-convert', 'image-resize', 'image-crop', 'remove-background', 'exif-remover', 'images-to-pdf', 'image-to-base64', 'image-watermark', 'image-metadata'],
   svg: ['svg-optimizer', 'svg-to-png', 'svg-inspector'],
   audio: ['audio-trimmer', 'audio-converter', 'normalize-audio', 'audio-volume', 'audio-speed', 'audio-inspector', 'audio-waveform'],
   video: ['video-trim', 'video-compress', 'video-to-gif', 'extract-audio', 'video-converter', 'video-resize', 'video-thumbnails', 'video-inspector'],
+  heic: ['heic-to-jpg', 'heic-to-png', 'exif-remover', 'image-metadata'],
   archive: ['zip-browser', 'zip-tool', 'file-hash'],
+  doc: ['document-to-text', 'file-inspector', 'file-hash'],
   font: ['font-inspector'],
   file: ['file-hash', 'file-inspector', 'hex-viewer', 'encrypt-file', 'zip-create'],
 };
@@ -50,17 +61,36 @@ export function fileKind(f: { name: string; type: string }): Kind {
   if (t === 'image/svg+xml' || ext === 'svg') return 'svg';
   if (/^(xlsx|xlsm|xls|ods)$/.test(ext) || /spreadsheet|ms-excel/.test(t)) return 'excel';
   if (/^(csv|tsv|tab)$/.test(ext) || /^text\/(csv|tab-separated-values)$/.test(t)) return 'csv';
-  if (t.startsWith('image/') || /^(png|jpe?g|webp|gif|avif|bmp|heic|ico|tiff?)$/.test(ext)) return 'image';
-  if (t.startsWith('audio/') || /^(mp3|wav|m4a|aac|ogg|oga|flac|opus)$/.test(ext)) return 'audio';
+  if (/^(heic|heif)$/.test(ext) || /^image\/hei[cf]/.test(t)) return 'heic';
+  if (t.startsWith('image/') || /^(png|jpe?g|webp|gif|avif|bmp|ico|tiff?)$/.test(ext)) return 'image';
+  if (t.startsWith('audio/') || /^(mp3|wav|m4a|aac|ogg|oga|flac|opus|aiff?)$/.test(ext)) return 'audio';
+  // before archives: .docx, .pptx and .epub are ZIPs underneath, and say so in their MIME type
+  if (/^(docx|docm|dotx|pptx|pptm|ppsx|odt|odp|epub|rtf|doc|ppt)$/.test(ext) || /wordprocessing|presentation|opendocument\.(text|presentation)|epub|msword|ms-powerpoint|rtf/.test(t)) return 'doc';
   if (t.startsWith('video/') || /^(mp4|webm|mov|mkv|m4v|avi)$/.test(ext)) return 'video';
-  if (/^(zip|tar|gz|tgz|7z|rar)$/.test(ext) || /zip|tar|gzip/.test(t)) return 'archive';
+  if (/^(zip|tar|gz|tgz|bz2|7z|rar)$/.test(ext) || /zip|tar|gzip|bzip/.test(t)) return 'archive';
   if (/^(ttf|otf|woff2?)$/.test(ext) || t.startsWith('font/')) return 'font';
   return 'file';
 }
 
-/** Text files are read into the paste box instead, where the text detector takes over. */
+// a text file's extension says what it is more reliably than sniffing its text: a .ini starts with "[" like JSON,
+// a .css looks like YAML, a Python comment looks like a Markdown heading. fmt is the paste box's own format.
+const CODE = 'ts|tsx|jsx|mts|cts|py|go|rs|java|kt|kts|swift|c|h|cc|cpp|hpp|cs|rb|php|pl|lua|dart|scala|r|sh|bash|zsh|ps1|bat|graphql|gql|proto|tf|hcl|vue|svelte|gradle|mk|dockerfile';
+const HINTS: [RegExp, Kind, string][] = [
+  [/\.(json|geojson|webmanifest)$/i, 'json', 'json'], [/\.json5$/i, 'json', 'json5'], [/\.ya?ml$/i, 'yaml', 'yaml'], [/\.(xml|xsd|xsl|plist|rss|atom)$/i, 'xml', 'xml'],
+  [/\.html?$/i, 'html', 'html'], [/\.sql$/i, 'sql', 'sql'], [/\.csv$/i, 'csv', 'csv'], [/\.(md|markdown|mdx)$/i, 'md', 'md'],
+  [/\.(tsv|tab)$/i, 'tsv', 'text'], [/\.toml$/i, 'toml', 'text'], [/(^|\.)(ini|cfg|conf|properties|env)$|^\.env(\..+)?$/i, 'ini', 'text'],
+  [/\.(jsonl|ndjson)$/i, 'jsonl', 'text'], [/\.(css|scss|sass|less)$/i, 'css', 'text'], [/\.(m?js|cjs)$/i, 'js', 'text'],
+  [new RegExp(`\\.(${CODE})$|^(dockerfile|makefile|containerfile|jenkinsfile|gemfile|procfile|vagrantfile)$`, 'i'), 'code', 'text'],
+];
+/** The kind and paste-box format a text file's name implies, or null to let the text detector decide (.txt, .log). */
+export function textHint(name: string): { kind: Kind; fmt: string } | null {
+  const h = HINTS.find(([re]) => re.test(name));
+  return h ? { kind: h[1], fmt: h[2] } : null;
+}
+
+/** Text files are read into the paste box instead, where the text detector takes over. RTF is a document, not text. */
 export const isTextFile = (f: { name: string; type: string }) =>
-  /\.(json|json5|ya?ml|xml|html?|sql|csv|tsv|md|markdown|txt|log|env|ini|toml)$/i.test(f.name) || (f.type.startsWith('text/') && !/\.svg$/i.test(f.name)) || f.type === 'application/json';
+  !/\.(rtf|svg)$/i.test(f.name) && (/\.(txt|log|text)$/i.test(f.name) || !!textHint(f.name) || f.type.startsWith('text/') || f.type === 'application/json');
 
 /** Narrower kinds hiding inside plain text: a token, a link, an epoch time, an id, a color. */
 export function textKind(raw: string): Kind | null {

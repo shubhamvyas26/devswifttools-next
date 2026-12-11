@@ -930,6 +930,63 @@ console.log('everyday.ts: exact checks passed');
   assert.ok(isTextFile({ name: 'd.csv', type: '' }) && !isTextFile({ name: 'l.svg', type: 'image/svg+xml' }));
   assert.equal(textKind('1700000000'), 'timestamp'); assert.equal(textKind('#cc7c5e'), 'color'); assert.equal(textKind('hello world'), null);
   assert.ok(accepts('.pdf,application/pdf', { name: 'A.PDF', type: '' }) && accepts('image/*', { name: 'p', type: 'image/webp' }) && !accepts('image/*', { name: 'a.pdf', type: 'application/pdf' }) && accepts('', { name: 'z', type: '' }));
+  // Regression: ISSUE-001..004 — dropped files that showed no tools or the wrong ones
+  // Found by /qa on 2026-12-11 (test_files pack: docx, pptx, Dockerfile, .go, .ini, .css, .ts, .tar.gz…)
+  {
+    assert.ok(accepts('*/*', { name: 'Dockerfile', type: '' }) && accepts('*/*', { name: 'r.docx', type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }), '*/* takes any file');
+    const { FILE_ACCEPT } = await import('./registry.ts');
+    const { opensWith, textHint } = await import('../../data/paste-routes.ts');
+    for (const [name, type, kind] of [['r.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'doc'], ['d.pptx', '', 'doc'], ['b.epub', 'application/epub+zip', 'doc'], ['n.rtf', 'text/rtf', 'doc'],
+      ['p.heic', '', 'heic'], ['a.tar.gz', 'application/gzip', 'archive'], ['a.bz2', '', 'archive'], ['s.aiff', '', 'audio'], ['Dockerfile', '', 'file']] as const) {
+      const k = fileKind({ name, type }), tools = opensWith([{ name, type }], k, FILE_ACCEPT);
+      assert.equal(k, kind, name); assert.ok(tools.length >= 3, `${name} gets tools, got ${tools.join()}`);
+    }
+    assert.equal(opensWith([{ name: 'r.docx', type: '' }], 'doc', FILE_ACCEPT)[0], 'document-to-text');
+    assert.equal(opensWith([{ name: 'a.tar.gz', type: '' }], 'archive', FILE_ACCEPT)[0], 'zip-browser');
+    for (const [name, kind, fmt] of [['s.ini', 'ini', 'text'], ['.env', 'ini', 'text'], ['s.toml', 'toml', 'text'], ['s.css', 'css', 'text'], ['s.jsonl', 'jsonl', 'text'], ['s.tsv', 'tsv', 'text'],
+      ['s.json5', 'json', 'json5'], ['bad.yaml', 'yaml', 'yaml'], ['q.csv', 'csv', 'csv'], ['x.py', 'code', 'text'], ['Dockerfile', 'code', 'text'], ['main.tf', 'code', 'text'], ['s.ts', 'code', 'text'], ['s.mjs', 'js', 'text']] as const)
+      assert.deepEqual(textHint(name), { kind, fmt }, name);
+    assert.equal(textHint('notes.txt'), null, '.txt is left to the detector');
+    assert.ok(isTextFile({ name: 's.ts', type: 'video/mp2t' }) && isTextFile({ name: 'sample.go', type: '' }) && !isTextFile({ name: 'n.rtf', type: 'text/rtf' }));
+    for (const k of ['tsv', 'toml', 'ini', 'jsonl', 'css', 'js', 'code', 'heic', 'doc'] as const) assert.ok(ROUTES[k].length, k);
+    // the new converters
+    const { iniToObj, objToIni, jsonlToArray, arrayToJsonl } = await import('./dev.ts');
+    assert.deepEqual(iniToObj('; c\nname = A ; note\nexport PORT=3000\n[db]\npass = "p;w#d"\non = TRUE\nzip = 007'), { name: 'A', PORT: 3000, db: { pass: 'p;w#d', on: true, zip: '007' } });
+    assert.throws(() => iniToObj('[a]\njust words'), /Line 2/);
+    assert.deepEqual(iniToObj(objToIni({ a: 1, s: { b: ' x ', c: { d: false } } })), { a: 1, s: { b: ' x ' }, 's.c': { d: false } });
+    assert.deepEqual(jsonlToArray('{"a":1}\n\n[2]\n'), [{ a: 1 }, [2]]);
+    assert.throws(() => jsonlToArray('{"a":1}\n{bad'), /Line 2/);
+    assert.equal(arrayToJsonl([{ a: 1 }, 'x']), '{"a":1}\n"x"');
+    // archives: tar, tar.gz and single .gz
+    const { untar, gunzip, docText, rtfText } = await import('./files.ts');
+    const { concat } = await import('./pixels.ts');
+    const { gzipSync } = await import('node:zlib');
+    const tarOf = (entries: [string, string][]) => {
+      const blocks: Uint8Array[] = [];
+      for (const [name, body] of entries) {
+        const h = new Uint8Array(512), data = new TextEncoder().encode(body), put = (s: string, o: number) => h.set(new TextEncoder().encode(s), o);
+        put(name, 0); put(data.length.toString(8).padStart(11, '0'), 124); put('0', 156); put('ustar', 257);
+        const pad = new Uint8Array(Math.ceil(data.length / 512) * 512); pad.set(data);
+        blocks.push(h, pad);
+      }
+      return concat([...blocks, new Uint8Array(1024)]);
+    };
+    const tar = tarOf([['./a.txt', 'hello'], ['dir/b.json', '{"x":1}']]);
+    assert.deepEqual(untar(tar).map((e) => [e.name, new TextDecoder().decode(e.data)]), [['a.txt', 'hello'], ['dir/b.json', '{"x":1}']]);
+    assert.throws(() => untar(tar.subarray(0, 515)), /truncated/);
+    assert.deepEqual(await gunzip(new Uint8Array(gzipSync(tar))), tar);
+    // documents: DOCX, PPTX, ODT, EPUB and RTF text in reading order
+    const { zipSync, unzipSync, strToU8 } = await import('fflate');
+    const z = (o: Record<string, string>) => unzipSync(zipSync(Object.fromEntries(Object.entries(o).map(([k, v]) => [k, strToU8(v)]))));
+    assert.deepEqual(docText(z({ 'word/document.xml': '<w:body><w:p><w:r><w:t>Hello</w:t></w:r><w:r><w:tab/><w:t xml:space="preserve">A &amp; B</w:t></w:r></w:p><w:p><w:r><w:t>Two</w:t></w:r></w:p></w:body>' })), { kind: 'Word document', text: 'Hello\tA & B\nTwo' });
+    assert.equal(docText(z({ 'ppt/slides/slide10.xml': '<a:p><a:r><a:t>Ten</a:t></a:r></a:p>', 'ppt/slides/slide2.xml': '<a:p><a:r><a:t>Two</a:t></a:r></a:p>' }))!.text, '--- Slide 2 ---\nTwo\n\n--- Slide 10 ---\nTen');
+    assert.equal(docText(z({ mimetype: 'application/vnd.oasis.opendocument.text', 'content.xml': '<text:h>Title</text:h><text:p>a<text:s text:c="2"/>b</text:p>' }))!.text, 'Title\na  b');
+    assert.equal(docText(z({ 'META-INF/container.xml': '<rootfile full-path="OEBPS/c.opf"/>', 'OEBPS/c.opf': '<item id="b" href="t/2.xhtml"/><item id="a" href="t/1.xhtml"/><itemref idref="a"/><itemref idref="b"/>',
+      'OEBPS/t/1.xhtml': '<html><head><title>x</title></head><body><h1>One</h1><p>first</p></body></html>', 'OEBPS/t/2.xhtml': '<p>second &#233;</p>' }))!.text, 'One\nfirst\n\nsecond é');
+    assert.equal(docText(z({ 'a.txt': 'x' })), null);
+    assert.equal(rtfText('{\\rtf1\\ansi{\\fonttbl{\\f0 Arial;}}{\\*\\generator W;}\\f0 Hello \\b world\\b0\\par caf\\\'e9 \\u8364? end}'), 'Hello world\ncafé € end');
+    console.log('paste box: dropped documents, archives, code and config files get their tools');
+  }
   const f = (name: string, type: string) => ({ name, type }) as File;
   await handoff([f('a.pdf', 'application/pdf'), f('b.png', 'image/png'), f('c.pdf', 'application/pdf')]);
   assert.deepEqual((await takeHandoff('application/pdf', true)).map((x) => x.name), ['a.pdf', 'c.pdf']);

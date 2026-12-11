@@ -49,7 +49,8 @@ export function accepts(accept: string, f: { name: string; type: string }): bool
   const rules = accept.split(',').map((r) => r.trim().toLowerCase()).filter(Boolean);
   if (!rules.length) return true;
   const name = f.name.toLowerCase(), type = f.type.toLowerCase();
-  return rules.some((r) => (r.startsWith('.') ? name.endsWith(r) : r.endsWith('/*') ? type.startsWith(r.slice(0, -1)) : type === r));
+  // '*/*' means any file, including ones the browser gives no MIME type (Dockerfile, .go, .rs)
+  return rules.some((r) => (r === '*/*' || r === '*' ? true : r.startsWith('.') ? name.endsWith(r) : r.endsWith('/*') ? type.startsWith(r.slice(0, -1)) : type === r));
 }
 
 /** The handed-off files this tool accepts. Called once by the tool's drop zone; the hand-off is used up either way. */

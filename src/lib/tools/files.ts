@@ -219,9 +219,42 @@ const encrypt: FileTool = {
 
 // ---------- ZIP ----------
 const MAX_UNZIP = 1 << 30;
+/** Entries of a tar archive (ustar, GNU long names). Directories, links and PAX headers are skipped. */
+export function untar(b: Uint8Array): { name: string; data: Uint8Array }[] {
+  const dec = new TextDecoder(), str = (o: number, n: number) => dec.decode(b.subarray(o, o + n)).replace(/\0[\s\S]*$/, '');
+  const out: { name: string; data: Uint8Array }[] = [];
+  let long = '';
+  for (let p = 0; p + 512 <= b.length && b[p] !== 0; ) {
+    const size = parseInt(str(p + 124, 12).trim() || '0', 8), type = String.fromCharCode(b[p + 156]);
+    if (!Number.isFinite(size) || p + 512 + size > b.length) throw new Error('The tar archive is truncated or damaged.');
+    const prefix = str(p + 257, 5) === 'ustar' ? str(p + 345, 155) : '', data = b.subarray(p + 512, p + 512 + size);
+    const name = long || (prefix ? `${prefix}/` : '') + str(p, 100);
+    long = '';
+    if (type === 'L') long = dec.decode(data).replace(/\0[\s\S]*$/, '');
+    else if (type === '0' || type === '\0' || type === '7') out.push({ name: name.replace(/^\.\//, ''), data });
+    p += 512 + Math.ceil(size / 512) * 512;
+  }
+  return out;
+}
+const isTar = (b: Uint8Array) => b.length >= 512 && new TextDecoder().decode(b.subarray(257, 262)) === 'ustar';
+export const gunzip = async (b: Uint8Array) => new Uint8Array(await new Response(new Blob([buf(b)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+
 const unzip: FileTool = {
-  accept: '.zip,application/zip,application/x-zip-compressed', hint: 'A .zip file',
+  accept: '.zip,.tar,.gz,.tgz,application/zip,application/x-zip-compressed,application/x-tar,application/gzip,application/x-gzip', hint: 'A .zip, .tar, .tar.gz or .gz file',
   run: async (files) => {
+    let b = await bytesOf(files[0]);
+    if (b[0] === 0x42 && b[1] === 0x5a && b[2] === 0x68) throw new Error('This is a bzip2 (.bz2) file. Browsers can\'t decompress bzip2; ZIP, TAR, TAR.GZ and GZ work.');
+    const gz = b[0] === 0x1f && b[1] === 0x8b;
+    if (gz) {
+      try { b = await gunzip(b); } catch { throw new Error('Can\'t decompress this .gz file: it is truncated or damaged.'); }
+      if (b.length > MAX_UNZIP) throw new Error('The archive expands to more than 1 GB, too much to open in a browser tab.');
+    }
+    if (gz || isTar(b)) {
+      const entries = isTar(b) ? untar(b) : [{ name: files[0].name.replace(/\.t?gz$/i, (m) => (m.toLowerCase() === '.tgz' ? '.tar' : '')) || 'file', data: b }];
+      const total = entries.reduce((n, e) => n + e.data.length, 0);
+      return { files: entries.map((e) => ({ name: e.name, blob: new Blob([buf(e.data)]) })),
+        text: `${entries.length} file${entries.length === 1 ? "" : "s"} · ${fmtBytes(total)} uncompressed\n\n      Size  Path\n${entries.map((e) => `${fmtBytes(e.data.length).padStart(10)}  ${e.name}`).join('\n')}` };
+    }
     const { unzipSync } = await import('fflate');
     let total = 0, count = 0;
     const listing: string[] = [];
@@ -362,7 +395,94 @@ const compare: FileTool = {
   },
 };
 
+// ---------- documents: the text inside Word, PowerPoint, OpenDocument, EPUB and RTF files ----------
+const ENT: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: '\'', nbsp: ' ' };
+const unent = (s: string) => s.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (m, e: string) => (e[0] === '#' ? String.fromCodePoint(e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : +e.slice(1)) : ENT[e] ?? m));
+const tidy = (s: string) => s.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+// paragraphs end at `para`; tabs and line breaks become \t and \n; every other tag goes
+const xmlText = (xml: string, para: RegExp, tab: RegExp, br: RegExp) => unent(xml.replace(tab, '\t').replace(br, '\n').replace(para, '\n').replace(/<[^>]+>/g, ''));
+const htmlText = (h: string) => unent(h.replace(/<(head|script|style)[\s\S]*?<\/\1>/gi, '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|h[1-6]|li|tr|blockquote|section)>/gi, '\n').replace(/<[^>]+>/g, '').replace(/[ \t]*\n[ \t]*/g, '\n'));
+const resolve = (base: string, href: string) => { const parts = (base + decodeURIComponent(href.split('#')[0])).split('/'), out: string[] = []; for (const p of parts) { if (p === '..') out.pop(); else if (p !== '.') out.push(p); } return out.join('/'); };
+
+/** The text of an unzipped DOCX, PPTX, ODT/ODP/ODS or EPUB, from its entries. Returns null for anything else. */
+export function docText(z: Record<string, Uint8Array>): { kind: string; text: string } | null {
+  const s = (n: string) => (z[n] ? new TextDecoder().decode(z[n]) : '');
+  if (z['word/document.xml']) return { kind: 'Word document', text: tidy(xmlText(s('word/document.xml'), /<\/w:p>/g, /<w:tab\/>/g, /<w:(br|cr)\b[^>]*\/>/g)) };
+  const slides = Object.keys(z).map((n) => n.match(/^ppt\/slides\/slide(\d+)\.xml$/)).filter((m) => !!m).sort((a, b) => +a[1] - +b[1]);
+  if (slides.length) return { kind: 'PowerPoint deck', text: slides.map((m) => `--- Slide ${m[1]} ---\n${tidy(xmlText(s(m[0]), /<\/a:p>/g, /<a:tab\/>/g, /<a:br\b[^>]*\/>/g))}`).join('\n\n') };
+  if (z['content.xml'] && /opendocument/.test(s('mimetype'))) {
+    const x = s('content.xml').replace(/<text:s text:c="(\d+)"\/>/g, (_, n) => ' '.repeat(+n)).replace(/<text:s\/>/g, ' ');
+    return { kind: 'OpenDocument file', text: tidy(xmlText(x, /<\/text:(p|h)>|<\/table:table-row>/g, /<text:tab\/>/g, /<text:line-break\/>/g)) };
+  }
+  const opfPath = s('META-INF/container.xml').match(/full-path="([^"]+)"/)?.[1];
+  if (opfPath && z[opfPath]) {
+    const opf = s(opfPath), base = opfPath.includes('/') ? opfPath.slice(0, opfPath.lastIndexOf('/') + 1) : '';
+    const hrefs = new Map([...opf.matchAll(/<item\b[^>]*>/g)].map(([t]) => [t.match(/\bid="([^"]+)"/)?.[1], t.match(/\bhref="([^"]+)"/)?.[1]]));
+    const spine = [...opf.matchAll(/<itemref\b[^>]*idref="([^"]+)"/g)].map((m) => hrefs.get(m[1])).filter((h): h is string => !!h);
+    return { kind: 'EPUB book', text: tidy(spine.map((h) => htmlText(s(resolve(base, h)))).join('\n\n')) };
+  }
+  return null;
+}
+
+/** Plain text from RTF: groups such as the font and color tables are dropped, \par and \tab kept, escapes decoded (cp1252 as Latin-1). */
+export function rtfText(rtf: string): string {
+  const SKIP = /^(fonttbl|colortbl|stylesheet|info|pict|header|footer|listtable|listoverridetable|rsidtbl|generator|themedata|colorschememapping|latentstyles|datastore|xmlnstbl|fldinst)$/;
+  let out = '', depth = 0, skipAt = -1, uc = 1, pendingSkip = 0;
+  for (let i = 0; i < rtf.length; i++) {
+    const c = rtf[i];
+    if (c === '{') { depth++; continue; }
+    if (c === '}') { if (depth === skipAt) skipAt = -1; depth--; continue; }
+    if (c === '\\') {
+      const m = rtf.slice(i + 1).match(/^([a-z]+)(-?\d+)? ?|^'([0-9a-f]{2})|^([\\{}*~_-])|^(\r?\n)/i);
+      if (!m) continue;
+      i += m[0].length;
+      const skipping = skipAt >= 0;
+      if (m[1]) {
+        const w = m[1], n = m[2];
+        if (SKIP.test(w) && skipAt < 0) skipAt = depth;
+        else if (w === 'uc') uc = +(n ?? 1);
+        else if (!skipping && (w === 'par' || w === 'line' || w === 'row')) out += '\n';
+        else if (!skipping && (w === 'tab' || w === 'cell')) out += '\t';
+        else if (!skipping && w === 'u') { out += String.fromCharCode(((+n!) + 65536) % 65536); pendingSkip = uc; }
+      } else if (m[3]) { if (pendingSkip) pendingSkip--; else if (!skipping) out += String.fromCharCode(parseInt(m[3], 16)); }
+      else if (m[4] === '*') { if (skipAt < 0) skipAt = depth; }
+      else if (m[4] && !skipping) out += ({ '~': ' ', '_': '-', '-': '' } as Record<string, string>)[m[4]] ?? m[4];
+      else if (m[5] && !skipping) out += '\n';
+      continue;
+    }
+    if (c === '\r' || c === '\n') continue;
+    if (pendingSkip) { pendingSkip--; continue; }
+    if (skipAt < 0) out += c;
+  }
+  return tidy(out);
+}
+
+const MAX_DOC = 200 << 20;
+const docToText: FileTool = {
+  accept: '.docx,.docm,.dotx,.pptx,.pptm,.ppsx,.odt,.odp,.ods,.epub,.rtf,application/rtf,text/rtf,application/epub+zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.oasis.opendocument.text,application/vnd.oasis.opendocument.presentation',
+  hint: 'A Word (.docx), PowerPoint (.pptx), OpenDocument (.odt, .odp), EPUB or RTF file',
+  run: async (files) => {
+    const f = files[0], b = await bytesOf(f), stem = f.name.replace(/\.[^.]+$/, '') || 'document';
+    let found: { kind: string; text: string } | null = null;
+    if (new TextDecoder().decode(b.subarray(0, 5)) === '{\\rtf') found = { kind: 'RTF document', text: rtfText(new TextDecoder('latin1').decode(b)) };
+    else if (b[0] === 0x50 && b[1] === 0x4b) {
+      const { unzipSync } = await import('fflate');
+      let total = 0;
+      let z: Record<string, Uint8Array>;
+      try {
+        z = unzipSync(b, { filter: (e) => { if (!/\.(xml|x?html?|opf|rels)$|^mimetype$/i.test(e.name)) return false; total += e.originalSize; if (total > MAX_DOC) throw new Error('The document expands to more than 200 MB of text, too much to read in a browser tab.'); return true; } });
+      } catch (e) { throw new Error(/expands/.test((e as Error).message) ? (e as Error).message : `Can't open "${f.name}": the file is damaged or password-protected.`); }
+      found = docText(z);
+    } else if (b[0] === 0xd0 && b[1] === 0xcf) throw new Error(`"${f.name}" is an old binary Office file (.doc, .ppt or .xls). Save it as .docx or .pptx in Word or PowerPoint, then drop it here.`);
+    if (!found) throw new Error(`"${f.name}" isn't a Word, PowerPoint, OpenDocument, EPUB or RTF file.`);
+    if (!found.text) return { text: `${found.kind} · no text found (it may hold only images or scanned pages).` };
+    const words = found.text.split(/\s+/).filter(Boolean).length;
+    return { files: [{ name: `${stem}.txt`, blob: new Blob([found.text], { type: 'text/plain;charset=utf-8' }) }], text: `${found.kind} · ${words.toLocaleString()} words\n\n${found.text}` };
+  },
+};
+
 export const TOOLS: Record<string, FileTool> = {
+  'document-to-text': docToText,
   'hex-viewer': hexView,
   'file-hash': fileHash,
   'file-inspector': inspector, 'file-type-detector': inspector,

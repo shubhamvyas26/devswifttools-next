@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import DST, { type View } from "@/lib/paste-detect";
 import { SITE_TOOLS } from "@/data/site-tools";
-import { ROUTES, KIND_LABEL, fileKind, isTextFile, textKind, opensWith, type Kind } from "@/data/paste-routes";
+import { ROUTES, KIND_LABEL, fileKind, isTextFile, textKind, textHint, opensWith, type Kind } from "@/data/paste-routes";
 import { handoff, handoffText } from "@/lib/tools/handoff";
 import { mostUsed, pinned } from "@/lib/usage";
 
@@ -141,11 +141,17 @@ export function PasteBox({ fileIndex }: { fileIndex: [string, string][] }) {
     async function takeFiles(list: File[]) {
       if (!list.length) return;
       const one = list[0], t0 = performance.now();
-      if (list.length === 1 && isTextFile(one) && one.size <= TEXT_MAX) { files = []; forced = 'auto'; src.value = await one.text(); run(true); return; }
+      if (list.length === 1 && isTextFile(one) && one.size <= TEXT_MAX) {
+        const text = await one.text();
+        // a NUL byte means binary (an MPEG-TS video named .ts, say); an empty file has nothing to format: both stay files
+        if (text.trim() && !text.slice(0, 8192).includes('\0')) {
+          files = []; hint = textHint(one.name); forced = hint?.fmt ?? 'auto'; fmtSel.value = forced; src.value = text; run(true); return;
+        }
+      }
       showFiles(list, t0);
     }
     const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
-    let forced = 'auto', active: { res: { views: View[] }; i: number } | null = null, seq = 0, timer: ReturnType<typeof setTimeout> | undefined;
+    let hint: ReturnType<typeof textHint> = null, forced = 'auto', active: { res: { views: View[] }; i: number } | null = null, seq = 0, timer: ReturnType<typeof setTimeout> | undefined;
 
     const setStatus = (left: string, right: string) => { status.innerHTML = `<span>${left}</span><span>${right}</span>`; };
 
@@ -163,7 +169,7 @@ export function PasteBox({ fileIndex }: { fileIndex: [string, string][] }) {
     function bindSamples() {
       if (!isMac) out.querySelectorAll('.mod').forEach(k => { k.textContent = 'Ctrl'; });
       out.querySelectorAll<HTMLElement>('[data-sample]').forEach(b => b.onclick = () => {
-        forced = 'auto'; src.value = SAMPLES[b.dataset.sample!]; run(true); src.focus(); src.setSelectionRange(0, 0); src.scrollTop = 0;
+        hint = null; forced = 'auto'; src.value = SAMPLES[b.dataset.sample!]; run(true); src.focus(); src.setSelectionRange(0, 0); src.scrollTop = 0;
       });
     }
 
@@ -171,9 +177,9 @@ export function PasteBox({ fileIndex }: { fileIndex: [string, string][] }) {
       const raw = src.value, my = ++seq;
       if (raw) { files = []; dropPreview(); }
       clearBtn.hidden = !raw;
-      const fmt = forced !== 'auto' ? forced : DST.detect(raw);
+      const fmt = !raw.trim() ? 'empty' : forced !== 'auto' ? forced : DST.detect(raw);
       if (fmt === 'empty') {
-        paste.dataset.state = 'empty'; views.hidden = true; setFull(false); dropPreview(); out.innerHTML = EMPTY_HTML; bindSamples();
+        hint = null; paste.dataset.state = 'empty'; views.hidden = true; setFull(false); dropPreview(); out.innerHTML = EMPTY_HTML; bindSamples();
         fmtSel.options[0].textContent = 'Auto-detect'; fmtSel.value = 'auto'; active = null;
         renderTools('popular'); setStatus('Waiting for input', ''); return;
       }
@@ -189,8 +195,8 @@ export function PasteBox({ fileIndex }: { fileIndex: [string, string][] }) {
         out.innerHTML = `<div class="problem"><b>This doesn't parse as ${DST.esc(info.label)}.</b><p>${DST.esc(res.error)}</p>
           <p style="font-family:var(--sans)">Fix the input, or tell us what it is:</p>
           <div class="samples">${['json', 'yaml', 'xml', 'csv', 'sql', 'text'].filter(f => f !== fmt).map(f => `<button type="button" data-force="${f}">${DST.FORMATS[f].label}</button>`).join('')}</div></div>`;
-        out.querySelectorAll<HTMLElement>('[data-force]').forEach(b => b.onclick = () => { forced = b.dataset.force!; fmtSel.value = forced; run(true); });
-        renderTools(fmtKind(fmt)); setStatus(`${kb} in · not valid ${info.label}`, net(t0)); return;
+        out.querySelectorAll<HTMLElement>('[data-force]').forEach(b => b.onclick = () => { hint = null; forced = b.dataset.force!; fmtSel.value = forced; run(true); });
+        renderTools(hint?.kind ?? fmtKind(fmt)); setStatus(`${kb} in · not valid ${info.label}`, net(t0)); return;
       }
       paste.dataset.state = 'ready'; views.hidden = false;
       views.innerHTML = res.views.map((v, k) => `<button class="v" role="tab" type="button" aria-selected="${k === 0}">${DST.esc(v.label)}</button>`).join('') +
@@ -206,7 +212,7 @@ export function PasteBox({ fileIndex }: { fileIndex: [string, string][] }) {
       const cp = views.querySelector<HTMLButtonElement>('.cp');
       if (cp) cp.onclick = () => { const v = active!.res.views[active!.i]; navigator.clipboard.writeText(v.text ?? v.html ?? '').then(() => { cp.textContent = 'Copied'; setTimeout(() => cp.textContent = 'Copy', 1400); }); };
       renderView(fmt, res, 0, fresh);
-      renderTools(textKind(raw) ?? fmtKind(fmt));
+      renderTools(hint?.kind ?? textKind(raw) ?? fmtKind(fmt));
       setStatus(`${kb} in · ${info.label} · done in ${ms} ms`, net(t0));
     }
 
@@ -215,9 +221,9 @@ export function PasteBox({ fileIndex }: { fileIndex: [string, string][] }) {
     const onDrop = (e: DragEvent) => { if (!e.dataTransfer?.files.length) return; e.preventDefault(); paste.dataset.drop = ''; takeFiles(Array.from(e.dataTransfer.files)); };
     const onPick = () => { takeFiles(Array.from(picker.files ?? [])); picker.value = ''; };
     const onInput = () => { clearTimeout(timer); timer = setTimeout(() => run(false), src.value.length > 200000 ? 250 : 90); };
-    const onSrcPaste = () => { forced = 'auto'; setTimeout(() => run(true)); };
-    const onFmt = () => { forced = fmtSel.value; run(true); };
-    const onClear = () => { src.value = ''; files = []; forced = 'auto'; run(false); src.focus(); };
+    const onSrcPaste = () => { hint = null; forced = 'auto'; setTimeout(() => run(true)); };
+    const onFmt = () => { hint = null; forced = fmtSel.value; run(true); };
+    const onClear = () => { src.value = ''; files = []; hint = null; forced = 'auto'; run(false); src.focus(); };
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && paste.classList.contains('full')) setFull(false); };
     // paste anywhere on the page lands in the hero, unless you're typing in another field
     const onDocPaste = (e: ClipboardEvent) => {
@@ -226,7 +232,7 @@ export function PasteBox({ fileIndex }: { fileIndex: [string, string][] }) {
       if (t.closest?.('input,textarea,[contenteditable]')) return;
       const text = e.clipboardData?.getData('text');
       if (!text) return;
-      e.preventDefault(); forced = 'auto'; src.value = text; src.focus(); run(true);
+      e.preventDefault(); hint = null; forced = 'auto'; src.value = text; src.focus(); run(true);
       paste.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
     };
     src.addEventListener('input', onInput);

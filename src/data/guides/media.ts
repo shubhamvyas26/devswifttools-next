@@ -359,11 +359,19 @@ const encryptG = (lead: string): G => [
     ['Can someone tell if a file was changed?', 'Yes. AES-GCM detects any change; a tampered file fails to decrypt with the same error as a wrong password.'], PRIVATE_FILE],
 ];
 const unzipG: G = [
-  'Open a .zip file in your browser, see everything inside with sizes and compression, and save single files or all of them. No software to install.',
-  ['Drop a .zip file.', 'Read the listing: size, space saved, path.', 'Download the files you need.'],
-  ['Opening ZIPs on a locked-down computer', 'Grabbing one file from a big archive', 'Checking what\'s inside before extracting'],
-  [['Which archives work?', 'Standard ZIP files with stored or deflated entries. Password-protected ZIPs and other formats (RAR, 7z) aren\'t supported.'],
+  'Open a .zip, .tar, .tar.gz (.tgz) or .gz file in your browser, see everything inside with sizes, and save single files or all of them. No software to install.',
+  ['Drop a .zip, .tar, .tar.gz or .gz file.', 'Read the listing: size, space saved (for ZIPs), path.', 'Download the files you need.'],
+  ['Opening ZIPs and tarballs on a locked-down computer', 'Grabbing one file from a big archive', 'Checking what\'s inside before extracting'],
+  [['Which archives work?', 'Standard ZIP files with stored or deflated entries, TAR files, gzip-compressed TARs (.tar.gz, .tgz) and single .gz files. Password-protected ZIPs, bzip2 (.bz2), RAR and 7z aren\'t supported, and say so when dropped.'],
     ['Is there a size limit?', 'Archives that expand to more than 1 GB or 10,000 files are refused, which also protects your tab from zip bombs.'], PRIVATE_FILE],
+];
+const docTextG: G = [
+  'Pull the text out of a Word (.docx), PowerPoint (.pptx), OpenDocument (.odt, .odp), EPUB or RTF file, in reading order, and save it as a .txt. Slides are numbered; EPUB chapters follow the book\'s own order.',
+  ['Drop a document.', 'Read the text and the word count.', 'Copy it, or download it as a .txt file.'],
+  ['Reading a Word file without Word', 'Feeding a document to a word counter, diff or translator', 'Getting the speaker text out of a slide deck'],
+  [['Is the formatting kept?', 'No. Paragraphs, line breaks and tabs are kept; fonts, images, tables\' borders and comments are not. For a full copy, open the file in a word processor.'],
+    ['What about old .doc and .ppt files?', 'Those are an older binary format. The tool says so; save the file as .docx or .pptx first.'],
+    ['Why is no text found?', 'The document holds only pictures, such as scanned pages. Run those through Image to Text (OCR) instead.'], PRIVATE_FILE],
 ];
 const zipG: G = [
   'Pack files, or a whole folder with its structure, into a .zip. Choose the compression level. Files that are already compressed (JPEG, PNG, MP4, PDF, ZIP…) are stored as they are, which is faster and doesn\'t make them bigger.',
@@ -482,6 +490,7 @@ export const MEDIA: Record<string, G> = {
   'encrypt-file': encryptG('Encrypt any file with a password, in your browser.'),
   'decrypt-file': encryptG('Decrypt files that were locked with Encrypt File, using the same password.'),
   'zip-tool': unzipG, 'zip-browser': unzipG,
+  'document-to-text': docTextG,
   'zip-create': zipG,
   'file-size-analyzer': sizesG, 'folder-inspector': sizesG,
   'batch-rename': renameG,

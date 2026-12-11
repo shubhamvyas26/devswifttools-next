@@ -500,6 +500,56 @@ export function ulid(ms = Date.now()): string {
 
 const errText = (e: unknown) => `Error: ${e instanceof Error ? e.message : String(e)}`;
 
+type IniVal = string | number | boolean;
+type IniObj = { [k: string]: IniVal | IniObj };
+// a value: quoted strings keep ; and # verbatim; bare ones lose a trailing " ; comment" and become numbers/booleans
+const iniValue = (raw: string): IniVal => {
+  const q = raw.match(/^(["'])(.*)\1\s*([;#].*)?$/);
+  if (q) return q[1] === '"' ? q[2].replace(/\\(["\\n])/g, (_, c) => (c === 'n' ? '\n' : c)) : q[2];
+  const v = raw.replace(/\s+[;#].*$/, '').trim();
+  return /^(true|false)$/i.test(v) ? v.toLowerCase() === 'true' : /^-?(0|[1-9]\d*)(\.\d+)?$/.test(v) && v.length < 16 ? Number(v) : v;
+};
+/** INI, .cfg/.conf and .env text to an object: [section] lines open a nested object; `export` before a key is dropped. */
+export function iniToObj(s: string): IniObj {
+  const out: IniObj = {};
+  let cur = out;
+  s.split(/\r?\n/).forEach((raw, i) => {
+    const l = raw.trim();
+    if (!l || l[0] === ';' || l[0] === '#') return;
+    const sec = l.match(/^\[([^\]]+)\]$/);
+    if (sec) { const k = sec[1].trim(); cur = (typeof out[k] === 'object' ? out[k] : (out[k] = {})) as IniObj; return; }
+    const m = l.replace(/^export\s+/, '').match(/^([^=:]+?)\s*[=:]\s*(.*)$/);
+    if (!m) throw new Error(`Line ${i + 1}: expected key = value, a [section] or a comment, found "${l.slice(0, 40)}"`);
+    cur[m[1]] = iniValue(m[2]);
+  });
+  return out;
+}
+/** An object back to INI: top-level values first, then each nested object as a [section] (deeper ones as [a.b]). */
+export function objToIni(v: unknown): string {
+  if (!v || typeof v !== 'object' || Array.isArray(v)) throw new Error('Expected a JSON object: its keys become INI keys and nested objects become [sections].');
+  const val = (x: unknown) => (typeof x === 'string' && (/^\s|\s$|[;#"=]/.test(x) || x === '') ? JSON.stringify(x) : typeof x === 'object' && x !== null ? JSON.stringify(x) : String(x));
+  const out: string[] = [];
+  const walk = (o: Record<string, unknown>, path: string) => {
+    const leaves = Object.entries(o).filter(([, x]) => !x || typeof x !== 'object' || Array.isArray(x));
+    if (path && leaves.length) out.push(`${out.length ? '\n' : ''}[${path}]`);
+    for (const [k, x] of leaves) out.push(`${k} = ${val(x)}`);
+    for (const [k, x] of Object.entries(o)) if (x && typeof x === 'object' && !Array.isArray(x)) walk(x as Record<string, unknown>, path ? `${path}.${k}` : k);
+  };
+  walk(v as Record<string, unknown>, '');
+  return out.join('\n');
+}
+/** JSON Lines / NDJSON: one JSON value per non-blank line. A bad line is reported by its number. */
+export function jsonlToArray(s: string): unknown[] {
+  return s.split(/\r?\n/).flatMap((l, i) => {
+    if (!l.trim()) return [];
+    try { return [JSON.parse(l)]; } catch (e) { throw new Error(`Line ${i + 1} is not valid JSON: ${(e as Error).message}`); }
+  });
+}
+export function arrayToJsonl(v: unknown): string {
+  if (!Array.isArray(v)) throw new Error('Expected a JSON array: each item becomes one line.');
+  return v.map((x) => JSON.stringify(x)).join('\n');
+}
+
 type JT = { k: 'int' | 'float' | 'str' | 'bool' | 'any' | 'null' } | { k: 'arr'; of: JT } | { k: 'obj'; f: Map<string, JT> };
 const mergeT = (a: JT, b: JT): JT => {
   if (a.k === 'null') return b; // null says nothing about the type, so the other shape wins
@@ -942,6 +992,18 @@ export const TOOLS: Record<string, Micro> = {
         return o.mode === 'TOML → JSON' ? JSON.stringify(toml.parse(s), (_, v) => (typeof v === 'bigint' ? (Number.isSafeInteger(Number(v)) ? Number(v) : String(v)) : v), 2) : toml.stringify(JSON.parse(s));
       } catch (e) { return errText(e); }
     },
+  },
+  'ini-converter': {
+    modes: ['INI → JSON', 'JSON → INI'], twoWay: true,
+    sample: '; app settings\nname = DevSwiftTools\ndebug = false\n\n[database]\nhost = localhost\nport = 5432\npassword = "p;ss#word"\n',
+    placeholder: 'Paste an .ini, .cfg, .conf or .env file (or JSON, in the second mode)',
+    run: (s, o) => { try { return o.mode === 'INI → JSON' ? JSON.stringify(iniToObj(s), null, 2) : objToIni(JSON.parse(s)); } catch (e) { return errText(e); } },
+  },
+  'jsonl-converter': {
+    modes: ['JSON Lines → JSON', 'JSON → JSON Lines'], twoWay: true,
+    sample: '{"id":1,"name":"Ada","status":"active"}\n{"id":2,"name":"Grace","status":"pending"}\n{"id":3,"name":"Linus","status":"active"}',
+    placeholder: 'Paste JSON Lines / NDJSON, one JSON value per line (or a JSON array, in the second mode)',
+    run: (s, o) => { try { return o.mode === 'JSON Lines → JSON' ? JSON.stringify(jsonlToArray(s), null, 2) : arrayToJsonl(JSON.parse(s)); } catch (e) { return errText(e); } },
   },
   'json-to-go': { sample: '{"id":1,"name":"Ada","price":1.5,"tags":["a","b"],"owner":{"email":"ada@example.com"}}', outLabel: 'Go', args: [['Root name', 'Root']], run: (s, o) => jsonToTypes(s, 'go', o.args[0].trim() || 'Root') },
   'json-to-java': { sample: '{"id":1,"name":"Ada","price":1.5,"tags":["a","b"],"owner":{"email":"ada@example.com"}}', outLabel: 'Java', args: [['Root name', 'Root']], run: (s, o) => jsonToTypes(s, 'java', o.args[0].trim() || 'Root') },
