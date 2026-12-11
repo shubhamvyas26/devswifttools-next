@@ -1,0 +1,11 @@
+%% @eyebrow: Performance · Measuring
+%% @title: The average hides the slow requests
+%% @focal: P99
+%% @node: R | name: 1,000 requests
+%% @node: M | name: Mean 62 ms | sub: no user felt this
+%% @node: P50 | name: p50 12 ms | sub: the typical request
+%% @node: P99 | name: p99 2.1 s | sub: 10 users per 1,000 wait this long
+flowchart TB
+  R --> M
+  R --> P50
+  R --> P99

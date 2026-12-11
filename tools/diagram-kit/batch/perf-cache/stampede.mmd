@@ -1,0 +1,8 @@
+%% @eyebrow: Performance · Caching
+%% @title: When a hot key expires
+%% @focal: S
+%% @node: E | name: Hot key expires
+%% @node: S | name: 5,000 requests miss at once | sub: all query the database
+%% @node: F | name: Fixes | sub: single-flight, early refresh, TTL jitter, serve stale
+flowchart TB
+  E --> S --> F

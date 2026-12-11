@@ -1,0 +1,11 @@
+%% @eyebrow: Performance · Observability
+%% @title: Three signals, one context
+%% @focal: O
+%% @node: O | name: OpenTelemetry SDK | sub: one trace id on every signal
+%% @node: M | name: Metrics | sub: cheap aggregates: is something wrong?
+%% @node: T | name: Traces | sub: one request across services: where?
+%% @node: L | name: Logs | sub: detailed events: why?
+flowchart TB
+  O --> M
+  O --> T
+  O --> L

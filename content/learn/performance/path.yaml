@@ -1,0 +1,15 @@
+- id: finding-the-time
+  title: Finding where the time goes
+  lessons:
+    - measuring-performance
+    - profiling-cpu-and-memory
+- id: making-it-fast
+  title: Making it fast
+  lessons:
+    - caching-strategies
+    - queueing-and-capacity
+- id: observability
+  title: Observability
+  lessons:
+    - observability-metrics-logs-traces
+    - distributed-tracing-and-slos

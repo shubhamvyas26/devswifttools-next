@@ -1,0 +1,12 @@
+%% @eyebrow: Performance · Tracing
+%% @title: A trace shows where the time went
+%% @hot: 3, 4
+sequenceDiagram
+  participant G as Gateway
+  participant O as Orders
+  participant P as Pricing
+  participant D as DB
+  G->>O: GET /checkout, 840 ms
+  O->>D: load cart, 12 ms
+  O->>P: price 30 items
+  P->>D: 30 queries in a row, 760 ms

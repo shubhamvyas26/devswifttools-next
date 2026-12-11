@@ -1,0 +1,10 @@
+%% @eyebrow: Performance · Observability
+%% @title: What to graph first
+%% @focal: R
+%% @node: S | name: Services | sub: RED
+%% @node: R | name: Rate, Errors, Duration | sub: per endpoint, as percentiles
+%% @node: Re | name: Resources | sub: USE
+%% @node: U | name: Utilisation, Saturation, Errors | sub: CPU, disk, pools, queues
+flowchart TB
+  S --> R
+  Re --> U

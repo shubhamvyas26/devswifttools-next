@@ -1,0 +1,11 @@
+%% @eyebrow: Performance · Profiling
+%% @title: Which profile answers which question?
+%% @focal: C
+%% @node: S | name: Slow or expensive?
+%% @node: C | name: CPU profile | sub: where is CPU time spent?
+%% @node: A | name: Allocation / heap profile | sub: who allocates, what stays live?
+%% @node: O | name: Off-CPU / block profile | sub: where do we wait: locks, I/O?
+flowchart TB
+  S --> C
+  S --> A
+  S --> O

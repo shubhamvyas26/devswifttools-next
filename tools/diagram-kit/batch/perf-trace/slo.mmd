@@ -1,0 +1,9 @@
+%% @eyebrow: Performance · Tracing
+%% @title: SLOs and error budgets
+%% @focal: B
+%% @node: S | name: SLO | sub: 99.9% of checkouts succeed in under 1 s, per 30 days
+%% @node: B | name: Error budget | sub: 0.1% = ~43 minutes of failure a month
+%% @node: A | name: Burn-rate alerts | sub: page when the budget burns fast
+%% @node: D | name: Spend or save | sub: ship faster, or slow down and fix reliability
+flowchart TB
+  S --> B --> A --> D

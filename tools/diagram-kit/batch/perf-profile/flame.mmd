@@ -1,0 +1,11 @@
+%% @eyebrow: Performance · Profiling
+%% @title: Reading a flame graph
+%% @focal: J
+%% @node: H | name: handleRequest | sub: 100% of samples: the bottom bar
+%% @node: Q | name: queryDB | sub: 22%
+%% @node: J | name: json.Marshal | sub: 61%: the widest box, start here
+%% @node: R | name: reflect.Value.Field | sub: 38% inside Marshal
+flowchart TB
+  H --> Q
+  H --> J
+  J --> R

@@ -1,0 +1,9 @@
+%% @eyebrow: Performance · Queueing
+%% @title: Latency explodes near full utilisation
+%% @focal: H
+%% @node: L | name: 50% busy | sub: wait ≈ 1× service time
+%% @node: M | name: 80% busy | sub: wait ≈ 4×
+%% @node: H | name: 95% busy | sub: wait ≈ 19×
+%% @note: For a simple queue, waiting time grows like ρ / (1 − ρ). Keep headroom.
+flowchart LR
+  L --> M --> H

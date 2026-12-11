@@ -67,7 +67,7 @@
 - id: performance
   title: Performance engineering and observability
   blurb: Profiling, metrics, tracing and finding where the time goes.
-  status: reading-list
+  status: lessons
   group: Building and shipping
 - id: testing
   title: Testing, software engineering and code quality

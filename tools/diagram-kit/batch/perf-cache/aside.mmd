@@ -1,0 +1,12 @@
+%% @eyebrow: Performance · Caching
+%% @title: Cache-aside
+%% @hot: 3, 4
+sequenceDiagram
+  participant A as App
+  participant C as Cache
+  participant D as Database
+  A->>C: GET product:42
+  C-->>A: miss
+  A->>D: SELECT product 42
+  A->>C: SET product:42, TTL 300 s
+  A->>C: next request: hit

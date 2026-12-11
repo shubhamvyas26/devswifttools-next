@@ -1,0 +1,11 @@
+%% @eyebrow: Performance · Queueing
+%% @title: Little's law sizes everything
+%% @focal: L
+%% @node: R | name: Arrival rate | sub: 2,000 requests/s
+%% @node: W | name: Time in system | sub: 50 ms each
+%% @node: L | name: In flight = 2,000 × 0.05 = 100 | sub: L = λ × W
+%% @node: P | name: Size pools from it | sub: threads, connections, memory
+flowchart TB
+  R --> L
+  W --> L
+  L --> P
