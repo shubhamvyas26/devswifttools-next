@@ -170,7 +170,7 @@ and `protoc` generates typed stubs in Go, Java, Python, JavaScript and more. Wha
 | Debugging | Needs tools like grpcurl | curl and a text editor |
 | Contract | Enforced by the `.proto` schema | By convention and documentation |
 
-The usual split is gRPC between your own services and REST (or GraphQL) for public and browser-facing APIs. See also [gRPC explained](/learn/web/grpc-high-performance-rpc-framework).
+The usual split is gRPC between your own services and REST (or GraphQL) for public and browser-facing APIs.
 
 ## Network partitions
 
@@ -214,7 +214,7 @@ TLS encrypts traffic and proves the server's identity with a certificate. TLS 1.
 - traffic is encrypted even inside "trusted" networks;
 - authorisation rules can say "only the order service may call payments" and actually enforce it.
 
-Certificate management is the hard part. Service meshes such as Istio and Linkerd issue short-lived certificates to each service and rotate them automatically, which is why mutual TLS is usually rolled out with a mesh. See [TLS and mTLS explained](/learn/networking/tls-mtls-securing-internet-communication).
+Certificate management is the hard part. Service meshes such as Istio and Linkerd issue short-lived certificates to each service and rotate them automatically, which is why mutual TLS is usually rolled out with a mesh.
 
 ## Linux settings worth knowing
 
