@@ -22,7 +22,8 @@ const bez = (l: Lane, t: number) => {
   return [u * u * l.x0 + 2 * u * t * l.cx + t * t * l.x1, u * u * l.y0 + 2 * u * t * l.cy + t * t * l.y1];
 };
 
-export function HeroFlow() {
+/** target: the box the fragments flow into (the landing paste box by default, a catalogue's featured panel). */
+export function HeroFlow({ target = ".paste" }: { target?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -37,7 +38,7 @@ export function HeroFlow() {
 
     // lanes start at the left and right edges and swing in along the top of the paste box, spreading across it
     function layout() {
-      const dpr = Math.min(2, devicePixelRatio || 1), r = hero.getBoundingClientRect(), box = hero.querySelector(".paste")?.getBoundingClientRect();
+      const dpr = Math.min(2, devicePixelRatio || 1), r = hero.getBoundingClientRect(), box = hero.querySelector(target)?.getBoundingClientRect();
       W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr; cv.style.width = `${W}px`; cv.style.height = `${H}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const bx = box ? box.left - r.left : W * 0.1, bw = box ? box.width : W * 0.8;
@@ -112,7 +113,7 @@ export function HeroFlow() {
     const mo = new MutationObserver(() => { colors(); if (still || !raf) draw(0); }); mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style", "data-theme"] });
     const vis = () => start(); document.addEventListener("visibilitychange", vis);
     return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); mo.disconnect(); document.removeEventListener("visibilitychange", vis); };
-  }, []);
+  }, [target]);
 
   return <canvas ref={ref} className="hero-flow" aria-hidden="true" />;
 }

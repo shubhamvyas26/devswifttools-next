@@ -9,6 +9,7 @@ import { SITE_TOOLS, type SiteTool } from "@/data/site-tools";
 import { TOOL_GUIDES } from "@/data/tool-guides";
 import { ROUTES } from "@/data/paste-routes";
 import { Spotlight, CatFilter } from "./CatalogueBits";
+import { HeroFlow } from "@/components/home/HeroFlow";
 
 export interface CatalogueGroup { id: string; label: string; href?: string; tools: SiteTool[] }
 
@@ -39,6 +40,8 @@ export function Catalogue({ crumb, title, blurb, count, featured, popular, group
 }) {
   return (
     <div className="catalog">
+      <div className="cat-hero">
+      <HeroFlow target=".cat-feat" />
       <header className="cat-head">
         {crumb}
         <div className="cat-title">
@@ -66,6 +69,7 @@ export function Catalogue({ crumb, title, blurb, count, featured, popular, group
           })}
         </Spotlight>
       </section>
+      </div>
 
       {popular.length > 0 && (
         <section className="cat-pop" aria-labelledby="cat-pop-h">
