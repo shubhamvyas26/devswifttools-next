@@ -6,6 +6,7 @@ import { Providers } from "./providers";
 import { Navbar } from "@/components/common/Navbar";
 import { siteIndex } from "@/lib/learn/load";
 import { ToastContainer } from "@/components/common/ToastContainer";
+import { ToolShell } from "@/components/tools/ToolSidebar";
 // Load fonts with Next.js optimization (better performance than link tags)
 const audiowide = Audiowide({
   weight: "400",
@@ -127,7 +128,7 @@ export default function RootLayout({
       >
         <Providers>
           <Navbar articles={siteIndex()} />
-          <main>{children}</main>
+          <ToolShell><main>{children}</main></ToolShell>
           <ToastContainer />
         </Providers>
       </body>

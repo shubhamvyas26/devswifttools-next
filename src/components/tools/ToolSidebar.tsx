@@ -13,7 +13,7 @@ import { useTheme } from "next-themes";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BrandMark, SearchIcon, SunIcon, MoonIcon, CoffeeMug } from "@/components/common/SiteIcons";
 import { COFFEE_URL } from "@/data/site-tools";
-import { Braces, Globe, Palette, Type, FileText, Image as ImageIcon, AudioLines, Wrench, PanelLeftClose, PanelLeftOpen, type LucideIcon } from "lucide-react";
+import { Braces, Globe, Palette, Type, FileText, Image as ImageIcon, AudioLines, Wrench, PanelLeftClose, PanelLeftOpen, House, GraduationCap, Route, CircleHelp, Gamepad2, GitCompareArrows, type LucideIcon } from "lucide-react";
 import { sidebarModel, toolsByHref, readPref, writePref, PHONE, WIDE, type SideSection } from "@/lib/tools/shell";
 import { pinned } from "@/lib/usage";
 
@@ -21,6 +21,41 @@ const ICON: Record<string, LucideIcon> = { code: Braces, web: Globe, design: Pal
 function SecIcon({ id, size = 16 }: { id: string; size?: number }) {
   const I = ICON[id] ?? Wrench;
   return <I size={size} strokeWidth={1.75} aria-hidden="true" className="ts-icon" />;
+}
+
+/** The site's own places, above the tool catalogue: the sidebar is the navigation for every page. */
+const SITE: { href: string; label: string; icon: LucideIcon }[] = [
+  { href: "/", label: "Home", icon: House },
+  { href: "/learn", label: "Learn", icon: GraduationCap },
+  { href: "/interview", label: "Interview path", icon: Route },
+  { href: "/quiz", label: "Quiz", icon: CircleHelp },
+  { href: "/arcade", label: "Arcade", icon: Gamepad2 },
+  { href: "/tools/diffchecker", label: "Diffchecker", icon: GitCompareArrows },
+];
+const here = (href: string, path: string) => (href === "/" ? path === "/" : path === href || path.startsWith(href + "/"));
+
+/** Top bar for pages without a tool header (hidden by CSS when one is present): the menu button and where you are. */
+function SiteBar({ pathname }: { pathname: string }) {
+  const at = SITE.filter((s) => s.href !== "/").find((s) => here(s.href, pathname));
+  const label = at?.label ?? (pathname.startsWith("/tools") ? "Tools" : pathname === "/" ? "Home" : pathname.split("/")[1].replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase()));
+  const deep = at && pathname !== at.href;
+  // a deeper page's own h1 is its real name; the path is only a first-paint stand-in
+  const [h1, setH1] = useState<string>();
+  useEffect(() => { setH1(document.querySelector("main h1")?.textContent?.trim() || undefined); }, [pathname]);
+  return (
+    <div className="tool-head site-bar">
+      <button type="button" className="btn btn-quiet th-menu" aria-label="Open the menu" onClick={() => dispatchEvent(new Event("dst:sidebar"))}>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
+      </button>
+      <div className="th-title">
+        <small>{deep ? <Link href={at.href}>{at.label}</Link> : "DevSwiftTools"}</small>
+        <b className="site-bar-t">{deep ? h1 ?? pathname.split("/").filter(Boolean).slice(1).map((p) => p.replace(/-/g, " ")).join(" / ") : label}</b>
+      </div>
+      <div className="cta">
+        <button type="button" className="btn btn-quiet" onClick={openSearch}><SearchIcon size={14} /> Search <kbd>⌘K</kbd></button>
+      </div>
+    </div>
+  );
 }
 
 /** Opens the Navbar's search palette: it listens for ⌘K on document. */
@@ -130,7 +165,7 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="dst tool-shell" data-side={side ?? undefined} data-drawer={drawer || undefined}>
-      <aside className="tside" aria-label="Tools">
+      <aside className="tside" aria-label="Site and tools">
         <div className="ts-top">
           <Link className="ts-brand" href="/" aria-label="DevSwiftTools home"><BrandMark size={28} /><span className="wordmark">devswift<span>tools</span></span></Link>
           <button type="button" className="ts-ico ts-fold" onClick={() => (drawer ? setDrawer(false) : fold(false))} aria-label="Collapse the tools sidebar" title="Collapse"><Fold dir="in" /></button>
@@ -140,6 +175,7 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
         <div className="ts-scroll">
           <button type="button" className="ts-find" onClick={openSearch}><SearchIcon size={14} /><span>Find a tool</span><kbd>⌘K</kbd></button>
           {mine.pins.length > 0 && <><h2 className="ts-h">Pinned</h2><ul className="ts-mine">{mine.pins.map((t) => <li key={t.href}><Link href={t.href} aria-current={t.href === pathname ? "page" : undefined}>{t.name}</Link></li>)}</ul></>}
+          <ul className="ts-site">{SITE.map(({ href, label, icon: I }) => <li key={href}><Link href={href} aria-current={here(href, pathname) ? "page" : undefined}><I size={16} strokeWidth={1.75} aria-hidden="true" className="ts-icon" />{label}</Link></li>)}</ul>
           <h2 className="ts-h"><Link href="/tools">All tools</Link></h2>
           <Sections model={model} pathname={pathname} onPick={() => setDrawer(false)} />
         </div>
@@ -147,6 +183,8 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
         {/* rail: section icons with flyouts */}
         <div className="ts-rail">
           <button type="button" className="ts-ico" onClick={openSearch} aria-label="Find a tool (⌘K)" title="Find a tool (⌘K)"><SearchIcon size={15} /></button>
+          {SITE.map(({ href, label, icon: I }) => <Link key={href} className="ts-ico ts-rail-site" href={href} aria-label={label} title={label} aria-current={here(href, pathname) ? "page" : undefined}><I size={16} strokeWidth={1.75} aria-hidden="true" /></Link>)}
+          <span className="ts-rail-sep" aria-hidden="true" />
           {model.map((s) => (
             <button key={s.id} type="button" className="ts-rail-sec" data-sec={s.id} data-here={s.open || undefined} aria-label={s.label} title={s.label}
               aria-expanded={fly === s.id} aria-controls="ts-fly" onClick={(e) => { flyBtn.current = e.currentTarget; setFly(fly === s.id ? null : s.id); }}>
@@ -165,7 +203,7 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
         )}
 
         <div className="ts-foot">
-          <Link href="/learn">Learn</Link><Link href="/tools/diffchecker">Diff</Link><Link href="/arcade">Arcade</Link>
+          <Link href="/docs">Docs</Link><Link href="/feedback">Feedback</Link>
           <span className="ts-foot-end">
             <ThemeButton />
             <a className="ts-ico ts-coffee" href={COFFEE_URL} target="_blank" rel="noopener noreferrer" aria-label="Buy me a coffee" title="Buy me a coffee"><CoffeeMug size={16} /></a>
@@ -173,7 +211,7 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
       <button type="button" className="ts-backdrop" aria-label="Close the tools menu" tabIndex={-1} onClick={() => setDrawer(false)} />
-      <div className="tool-main">{children}</div>
+      <div className="tool-main"><SiteBar pathname={pathname} />{children}</div>
     </div>
   );
 }
