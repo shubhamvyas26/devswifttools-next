@@ -1,0 +1,10 @@
+%% @eyebrow: Operating systems · Scheduling
+%% @title: A CPU limit is a budget per 100 ms
+%% @focal: T
+%% @hot: B>T
+%% @node: L | name: Container limit: 2 CPUs | sub: 200 ms of CPU every 100 ms period
+%% @node: B | name: 8 threads busy at once | sub: use the 200 ms in 25 ms
+%% @node: T | name: Throttled for 75 ms | sub: requests wait, p99 latency jumps
+%% @node: F | name: Fix | sub: size thread pools to the limit, set GOMAXPROCS
+flowchart TB
+  L --> B --> T --> F

@@ -1,0 +1,12 @@
+%% @eyebrow: Operating systems · The CPU
+%% @title: What a core does, billions of times a second
+%% @focal: X
+%% @node: F | name: Fetch | sub: read the next instruction at the program counter
+%% @node: D | name: Decode | sub: which operation, which registers
+%% @node: X | name: Execute | sub: ALU adds, compares, jumps
+%% @node: M | name: Memory | sub: load or store, via the caches
+%% @node: W | name: Write back | sub: result into a register
+%% @note: Real cores overlap these stages for many instructions at once and run them out of order; branch prediction guesses which way an if will go.
+flowchart TB
+  F --> D --> X --> M --> W
+  W -.->|next instruction| F

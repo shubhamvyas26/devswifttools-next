@@ -1,0 +1,15 @@
+%% @eyebrow: Operating systems · Virtual memory
+%% @title: Every address is translated
+%% @focal: TLB
+%% @hot: V>TLB, TLB>P
+%% @node: V | name: Virtual address | sub: 0x7f3a2c014a20
+%% @node: TLB | name: TLB | sub: cache of recent translations, hit in about 1 ns
+%% @node: PT | name: Page table walk | sub: 4 or 5 levels, on a TLB miss
+%% @node: P | name: Physical address | sub: frame 0x1b4f3 + offset 0xa20
+%% @node: F | name: Page fault | sub: page not in RAM: kernel loads it or kills you
+flowchart TB
+  V --> TLB
+  TLB -->|hit| P
+  TLB -->|miss| PT
+  PT --> P
+  PT -.->|not mapped| F

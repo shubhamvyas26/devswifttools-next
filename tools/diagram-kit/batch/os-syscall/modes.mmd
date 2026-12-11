@@ -1,0 +1,13 @@
+%% @eyebrow: Operating systems · System calls
+%% @title: Crossing into the kernel
+%% @hot: 1, 4
+%% @note: The switch itself costs around 100 ns. Doing millions of tiny reads is what hurts, not one big one.
+sequenceDiagram
+  participant A as Your program
+  participant L as libc
+  participant K as Kernel
+  participant H as Device
+  A->>L: read(fd, buf, 4096)
+  L->>K: syscall: enter kernel mode
+  K->>H: start I/O, or use the page cache
+  K-->>A: data in buf, back to user mode

@@ -1,0 +1,13 @@
+%% @eyebrow: Operating systems · Containers
+%% @title: A container is a process with walls
+%% @focal: P
+%% @node: P | name: Your process | sub: an ordinary Linux process
+%% @node: N | name: Namespaces | sub: what it can see: PIDs, network, mounts, users
+%% @node: C | name: cgroups v2 | sub: what it can use: CPU, memory, I/O
+%% @node: F | name: Image layers | sub: its own root file system, overlayfs
+%% @node: S | name: seccomp and capabilities | sub: which syscalls and privileges it gets
+flowchart LR
+  N --> P
+  C --> P
+  F --> P
+  S --> P

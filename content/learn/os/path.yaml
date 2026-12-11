@@ -1,0 +1,21 @@
+- id: the-machine
+  title: The machine
+  lessons:
+    - how-a-cpu-runs-your-code
+    - memory-hierarchy-and-caches
+    - system-calls-and-the-kernel
+- id: processes
+  title: Processes and scheduling
+  lessons:
+    - processes-and-threads
+    - cpu-scheduling
+- id: memory-and-storage
+  title: Memory and storage
+  lessons:
+    - virtual-memory-and-paging
+    - file-systems-and-durability
+- id: linux-in-practice
+  title: Linux in practice
+  lessons:
+    - io-models-epoll-and-io-uring
+    - containers-namespaces-and-cgroups

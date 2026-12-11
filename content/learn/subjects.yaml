@@ -20,7 +20,7 @@
 - id: os
   title: Operating systems, Linux and computer architecture
   blurb: Processes, memory, file systems and the machine underneath.
-  status: reading-list
+  status: lessons
   group: Computer science foundations
 - id: databases
   title: Databases and storage engines

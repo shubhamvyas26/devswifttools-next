@@ -1,0 +1,15 @@
+%% @eyebrow: Operating systems · Processes and threads
+%% @title: The life of a process
+%% @focal: U
+%% @node: N | name: Created | sub: fork() then execve()
+%% @node: R | name: Ready | sub: waiting for a core
+%% @node: U | name: Running | sub: on a core right now
+%% @node: B | name: Blocked | sub: waiting for disk, network or a lock
+%% @node: Z | name: Zombie | sub: exited; parent has not called wait() yet
+flowchart TB
+  N --> R
+  R -->|scheduler picks it| U
+  U -->|time slice used up| R
+  U -->|waits| B
+  B -->|data arrived| R
+  U -->|exit| Z

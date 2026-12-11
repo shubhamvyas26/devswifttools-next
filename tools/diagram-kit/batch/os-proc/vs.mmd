@@ -1,0 +1,14 @@
+%% @eyebrow: Operating systems · Processes and threads
+%% @title: Two processes, three threads
+%% @zone: PROCESS A, PID 4120: H1, T1, T2
+%% @zone: PROCESS B, PID 4121: H2, T3
+%% @focal: H1
+%% @node: H1 | name: Own memory, files, sockets | sub: shared by every thread inside
+%% @node: T1 | name: Thread 1 | sub: own stack and registers
+%% @node: T2 | name: Thread 2 | sub: own stack and registers
+%% @node: H2 | name: Own memory, files, sockets | sub: invisible to process A
+%% @node: T3 | name: Thread 1 | sub: own stack and registers
+flowchart TB
+  H1 --> T1
+  H1 --> T2
+  H2 --> T3

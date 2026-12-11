@@ -1,0 +1,12 @@
+%% @eyebrow: Operating systems · Memory
+%% @title: Caches move 64-byte lines, not bytes
+%% @focal: A
+%% @zone: SEQUENTIAL: A, A2
+%% @zone: RANDOM: B, B2
+%% @node: A | name: Walk an array in order | sub: one miss loads 16 ints
+%% @node: A2 | name: Next 15 reads are cache hits | sub: the prefetcher loads ahead too
+%% @node: B | name: Follow pointers in a linked list | sub: each node somewhere else
+%% @node: B2 | name: Almost every read is a miss | sub: about 100 ns each
+flowchart LR
+  A --> A2
+  B --> B2

@@ -1,0 +1,15 @@
+%% @eyebrow: Operating systems · Scheduling
+%% @title: Four threads, two cores
+%% @hot: 3
+%% @note: The scheduler hands out short slices and switches on every block or timer tick. A switch costs a few microseconds, plus cold caches afterwards.
+sequenceDiagram
+  participant C0 as Core 0
+  participant C1 as Core 1
+  participant S as Scheduler
+  S->>C0: run web thread A
+  S->>C1: run web thread B
+  C0-->>S: A blocks on a DB query
+  S->>C0: run batch job C
+  C1-->>S: B's slice is up
+  S->>C1: run log shipper D
+  S->>C0: A's data is back: run A on the next free core

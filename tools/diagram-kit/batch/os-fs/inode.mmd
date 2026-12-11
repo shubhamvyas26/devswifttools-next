@@ -1,0 +1,14 @@
+%% @eyebrow: Operating systems · File systems
+%% @title: A name points to an inode, the inode points to data
+%% @focal: I
+%% @node: D | name: Directory /var/log | sub: app.log → inode 81234
+%% @node: I | name: Inode 81234 | sub: size, owner, mode, times, link count
+%% @node: B1 | name: Data block | sub: 4 KB
+%% @node: B2 | name: Data block | sub: 4 KB
+%% @node: H | name: Hard link /tmp/a.log | sub: second name, same inode
+%% @note: rm removes a name. The data is freed only when no name and no open file descriptor still points at the inode.
+flowchart TB
+  D --> I
+  H -.-> I
+  I --> B1
+  I --> B2

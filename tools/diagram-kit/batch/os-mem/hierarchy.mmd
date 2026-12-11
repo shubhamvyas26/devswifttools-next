@@ -1,0 +1,12 @@
+%% @eyebrow: Operating systems · Memory
+%% @title: How far away is the data?
+%% @focal: L1
+%% @node: R | name: Registers | sub: under 1 ns
+%% @node: L1 | name: L1 cache | sub: about 1 ns · 32-64 KB per core
+%% @node: L2 | name: L2 cache | sub: about 4 ns · 1-2 MB per core
+%% @node: L3 | name: L3 cache | sub: about 15 ns · tens of MB, shared
+%% @node: D | name: RAM (DRAM) | sub: about 80-100 ns · gigabytes
+%% @node: S | name: NVMe SSD | sub: about 20-100 µs
+%% @node: N | name: Network round trip | sub: 0.5 ms in a data centre, 150 ms across the world
+flowchart TB
+  R --> L1 --> L2 --> L3 --> D --> S --> N

@@ -1,0 +1,12 @@
+%% @eyebrow: Operating systems · Virtual memory
+%% @title: One process's address space
+%% @focal: H
+%% @node: K | name: Kernel | sub: mapped in, but off limits to user code
+%% @node: S | name: Stack | sub: grows down: locals, return addresses
+%% @node: M | name: Memory-mapped files and libraries | sub: libc.so, mmap'd data files
+%% @node: H | name: Heap | sub: grows up: malloc, new, your GC's arenas
+%% @node: D | name: Data and BSS | sub: globals
+%% @node: T | name: Text | sub: your machine code, read-only
+%% @legend: off
+flowchart TB
+  K --> S --> M --> H --> D --> T

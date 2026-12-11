@@ -1,0 +1,12 @@
+%% @eyebrow: Operating systems · The CPU
+%% @title: From your code to instructions
+%% @focal: A
+%% @node: S | name: Source | sub: total += price * qty
+%% @node: C | name: Compiler or JIT | sub: Go, Rust, C: ahead of time; Java, JS: at run time
+%% @node: A | name: Machine code | sub: imul rax, rbx · add rcx, rax
+%% @node: R | name: Registers | sub: a few dozen, fastest storage there is
+%% @node: P | name: x86-64 or ARM64 | sub: the same program needs a build per architecture
+flowchart TB
+  S --> C --> A
+  A -->|operates on| R
+  A -->|targets| P

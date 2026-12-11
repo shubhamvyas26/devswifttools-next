@@ -1,0 +1,13 @@
+%% @eyebrow: Operating systems · I/O models
+%% @title: Three ways to wait for 10,000 sockets
+%% @focal: E
+%% @node: T | name: Thread per connection | sub: simple; memory and switches add up
+%% @node: E | name: epoll event loop | sub: one thread asks: which sockets are ready?
+%% @node: U | name: io_uring | sub: submit many operations, collect completions
+%% @node: N | name: nginx, Node.js, Redis, Go runtime | sub: all built on epoll or kqueue
+%% @node: R | name: Databases, proxies, storage engines | sub: adopting io_uring for disk and network
+flowchart TB
+  T -->|too many threads| E
+  E --> N
+  E -->|fewer syscalls| U
+  U --> R

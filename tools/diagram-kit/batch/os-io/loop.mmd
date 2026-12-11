@@ -1,0 +1,12 @@
+%% @eyebrow: Operating systems · I/O models
+%% @title: One event loop iteration
+%% @hot: 2
+sequenceDiagram
+  participant L as Event loop
+  participant K as Kernel (epoll)
+  participant H as Handlers
+  L->>K: epoll_wait(): sleep until something is ready
+  K-->>L: sockets 7 and 42 are readable
+  L->>H: run the callback for 7, then 42
+  H-->>L: return quickly, never block
+  L->>K: epoll_wait() again

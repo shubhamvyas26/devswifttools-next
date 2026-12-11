@@ -1,0 +1,12 @@
+%% @eyebrow: Operating systems · Containers
+%% @title: What happens at the memory limit
+%% @focal: K
+%% @hot: G>K
+%% @node: G | name: Usage reaches memory.max | sub: 512 MiB
+%% @node: R | name: Kernel reclaims | sub: drops page cache, swaps if allowed
+%% @node: K | name: OOM killer | sub: kills the process: exit code 137
+%% @node: X | name: Kubernetes restarts the pod | sub: reason: OOMKilled
+flowchart TB
+  G --> R
+  R -->|still over| K
+  K --> X

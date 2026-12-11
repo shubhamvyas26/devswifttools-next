@@ -1,0 +1,13 @@
+%% @eyebrow: Operating systems · File systems
+%% @title: When is a write actually on disk?
+%% @hot: 4, 5
+sequenceDiagram
+  participant A as App
+  participant P as Page cache (RAM)
+  participant D as Disk
+  A->>P: write() returns at once
+  Note over P: dirty pages, lost on power cut
+  P->>D: flushed a few seconds later
+  A->>P: fsync(fd)
+  P->>D: force dirty pages and metadata out
+  D-->>A: fsync returns: now it survives a crash
