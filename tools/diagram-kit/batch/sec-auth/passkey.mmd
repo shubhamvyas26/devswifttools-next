@@ -1,0 +1,12 @@
+%% @eyebrow: Security · Authentication
+%% @title: Passkeys: nothing to phish
+%% @hot: 3
+sequenceDiagram
+  participant S as Server
+  participant B as Browser
+  participant K as Authenticator
+  S->>B: random challenge
+  B->>K: sign for example.com
+  K->>K: Face ID or PIN unlocks key
+  K-->>B: signature
+  B->>S: verify with public key

@@ -1,0 +1,9 @@
+%% @eyebrow: Security · Web attacks
+%% @title: SSRF: your server fetches for the attacker
+%% @focal: S
+%% @node: A | name: "Import from URL" | sub: url=http://169.254.169.254/…
+%% @node: S | name: Your server fetches it | sub: from inside the network
+%% @node: M | name: Cloud metadata service | sub: returns temporary credentials
+%% @node: X | name: Attacker gets the credentials
+flowchart TB
+  A --> S --> M --> X

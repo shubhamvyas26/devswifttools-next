@@ -1,0 +1,12 @@
+%% @eyebrow: Security · Supply chain
+%% @title: Every link can be attacked
+%% @focal: D
+%% @node: C | name: Source code | sub: protected branches, reviews
+%% @node: D | name: Dependencies | sub: typosquats, hijacked maintainers
+%% @node: B | name: CI build | sub: compromised actions, leaked tokens
+%% @node: R | name: Artifact | sub: signed, with provenance and SBOM
+%% @node: P | name: Production
+flowchart TB
+  C --> B
+  D --> B
+  B --> R --> P

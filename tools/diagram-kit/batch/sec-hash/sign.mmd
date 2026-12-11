@@ -1,0 +1,9 @@
+%% @eyebrow: Security · Hashing
+%% @title: Signatures prove who sent it
+%% @focal: V
+%% @node: M | name: Message | sub: release v2.4.1.tar.gz
+%% @node: S | name: Sign with private key | sub: Ed25519
+%% @node: V | name: Verify with public key | sub: anyone can check
+%% @node: R | name: Valid or not | sub: any changed byte fails
+flowchart TB
+  M --> S --> V --> R

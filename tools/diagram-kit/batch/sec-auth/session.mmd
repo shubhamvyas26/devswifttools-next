@@ -1,0 +1,12 @@
+%% @eyebrow: Security · Authentication
+%% @title: A session cookie login
+%% @hot: 3
+sequenceDiagram
+  participant B as Browser
+  participant S as Server
+  participant D as Session store
+  B->>S: POST /login, email + password
+  S->>D: create session, random 256-bit id
+  S-->>B: Set-Cookie: sid, HttpOnly, Secure, SameSite=Lax
+  B->>S: GET /account with cookie
+  S->>D: look up sid

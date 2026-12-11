@@ -62,7 +62,7 @@
 - id: security
   title: Cryptography and application security
   blurb: Crypto primitives, authentication and the attacks to defend against.
-  status: reading-list
+  status: lessons
   group: Building and shipping
 - id: performance
   title: Performance engineering and observability

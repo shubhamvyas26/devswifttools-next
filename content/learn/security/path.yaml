@@ -1,5 +1,15 @@
-- id: essentials
-  title: Essentials
+- id: cryptography
+  title: Cryptography
+  lessons:
+    - encryption-deep-dive-complete-guide
+    - hashing-signatures-and-passwords
+- id: identity
+  title: Identity and access
   lessons:
     - authentication-authorization-complete-guide
-    - encryption-deep-dive-complete-guide
+    - oauth-and-openid-connect
+- id: defending-apps
+  title: Defending applications
+  lessons:
+    - web-application-vulnerabilities
+    - secrets-and-supply-chain

@@ -1,0 +1,9 @@
+%% @eyebrow: Security · Encryption
+%% @title: Public keys agree, symmetric keys encrypt
+%% @focal: S
+%% @node: A | name: Key exchange | sub: X25519, or X25519 + ML-KEM against quantum attacks
+%% @node: S | name: Shared secret | sub: never sent over the wire
+%% @node: D | name: Derive keys with HKDF
+%% @node: B | name: Bulk data with AES-GCM | sub: fast, gigabytes per second
+flowchart TB
+  A --> S --> D --> B

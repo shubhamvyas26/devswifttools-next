@@ -1,0 +1,9 @@
+%% @eyebrow: Security · Web attacks
+%% @title: Stored XSS
+%% @focal: R
+%% @node: A | name: Attacker posts a comment | sub: script tag that sends document.cookie
+%% @node: D | name: Saved in the database
+%% @node: R | name: Page renders it unescaped
+%% @node: V | name: Runs in every viewer's browser | sub: as them, on your origin
+flowchart TB
+  A --> D --> R --> V

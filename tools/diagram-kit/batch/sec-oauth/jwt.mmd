@@ -1,0 +1,9 @@
+%% @eyebrow: Security · OAuth
+%% @title: What an API must check in a JWT
+%% @focal: G
+%% @node: T | name: Incoming JWT
+%% @node: G | name: Signature | sub: with the issuer's key, pinned algorithm
+%% @node: C | name: Claims | sub: iss, aud, exp, nbf
+%% @node: P | name: Permissions | sub: scopes, then your own access rules
+flowchart TB
+  T --> G --> C --> P

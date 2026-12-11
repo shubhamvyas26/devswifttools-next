@@ -1,0 +1,11 @@
+%% @eyebrow: Security · Encryption
+%% @title: Authenticated encryption
+%% @focal: E
+%% @node: P | name: Plaintext | sub: card number
+%% @node: K | name: Key + unique nonce | sub: never reuse a nonce with the same key
+%% @node: E | name: AES-GCM or ChaCha20-Poly1305
+%% @node: C | name: Ciphertext + tag | sub: any tampering fails decryption
+flowchart TB
+  P --> E
+  K --> E
+  E --> C

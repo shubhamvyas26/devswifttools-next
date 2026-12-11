@@ -1,0 +1,12 @@
+%% @eyebrow: Security · OAuth
+%% @title: Authorization code flow with PKCE
+%% @hot: 4
+sequenceDiagram
+  participant A as App
+  participant I as Identity provider
+  participant R as API
+  A->>I: redirect: client_id, code_challenge
+  I-->>A: user logs in, returns code
+  A->>I: code + code_verifier
+  I-->>A: access token + refresh token
+  A->>R: Authorization: Bearer token
