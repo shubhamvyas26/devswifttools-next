@@ -12,7 +12,7 @@
     "type-check": "tsc --noEmit",
     "lock:check": "node scripts/check-lock.mjs",
     "prepare": "git config core.hooksPath .githooks || true",
-    "tools:test": "node --no-warnings --experimental-strip-types scripts/static-pages.check.ts && node --no-warnings --experimental-strip-types scripts/indexnow.check.ts && node --no-warnings --experimental-strip-types src/lib/tools/micro.check.ts && node --no-warnings --experimental-strip-types src/lib/tools/devtools.check.ts && node --no-warnings --experimental-strip-types src/lib/tools/more.check.ts && node --no-warnings --experimental-strip-types src/lib/table/io.check.ts && node --no-warnings --experimental-strip-types src/lib/table/engine.check.ts && node src/lib/__checks__/paste-detect.test.cjs",
+    "tools:test": "node --no-warnings --experimental-strip-types scripts/static-pages.check.ts && node --no-warnings --experimental-strip-types scripts/indexnow.check.ts && node --no-warnings --experimental-strip-types src/lib/tools/micro.check.ts && node --no-warnings --experimental-strip-types src/lib/tools/devtools.check.ts && node --no-warnings --experimental-strip-types src/lib/tools/more.check.ts && node --no-warnings --experimental-strip-types src/lib/tools/shell.check.ts && node --no-warnings --experimental-strip-types src/lib/table/io.check.ts && node --no-warnings --experimental-strip-types src/lib/table/engine.check.ts && node src/lib/__checks__/paste-detect.test.cjs",
     "db:init": "node database/init-db.js",
     "db:shell": "turso db shell devswifttools-interview",
     "learn:test": "for f in src/lib/learn/*.check.ts src/lib/topic-map.check.ts scripts/learn/*.check.ts; do node --no-warnings --experimental-strip-types $f || exit 1; done && node scripts/blog-lint.check.mjs",

@@ -22,6 +22,11 @@ export function recordUse(href: string) {
   } catch { /* storage full or blocked: usage is a nicety */ }
 }
 
+/** Tools this visitor opened, newest first. */
+export function recent(limit: number): string[] {
+  return Object.entries(read()).sort((a, b) => b[1].t - a[1].t).slice(0, limit).map(([h]) => h);
+}
+
 /** The visitor's tools: pinned ones (newest pin first), then most used (ties: most recent), then `fallback` in its own order, without repeats. */
 export function mostUsed(fallback: string[], limit: number, known: (href: string) => boolean): string[] {
   const mine = Object.entries(read()).filter(([h, e]) => known(h) && Number.isFinite(e?.n)).sort((a, b) => b[1].n - a[1].n || b[1].t - a[1].t).map(([h]) => h);
