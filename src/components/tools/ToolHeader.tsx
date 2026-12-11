@@ -75,11 +75,11 @@ export function ToolHeader({ title, description, onSample, actions, tail = "Noth
         {tool && <small><Link href={categoryHref(tool.groupId)}>{tool.group}</Link></small>}
         <h1 title={`${(tool?.desc ?? description).replace(/\.?$/, ".")} ${tail}`}>{title}</h1>
       </div>
-      {tool && <PinButton href={tool.href} />}
-      {tool && <Related groupId={tool.groupId} group={tool.group} href={tool.href} />}
       <div className="cta">
         {actions}
         {onSample && <button type="button" className="btn btn-quiet" onClick={onSample}>Load sample</button>}
+        {tool && <Related groupId={tool.groupId} group={tool.group} href={tool.href} />}
+        {tool && <PinButton href={tool.href} />}
         <Link className="btn btn-quiet th-docs" href={tool ? docsHref(tool) : "/docs"}>Docs</Link>
         <LocalBadge />
       </div>

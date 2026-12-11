@@ -27,13 +27,13 @@ const UP = arrow("M8 13V3M4 7l4-4 4 4"), DOWN = arrow("M8 3v10M4 9l4 4 4-4");
 const X = <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>;
 
 /** order: a multi tool reads every file, in this order (first = main / highest priority), instead of the one picked */
-export function TableInput({ tab, setTab, text, setText, files, pick, setPick, order, setOrder, onAdd, onRemove, label, placeholder, error }: {
+export function TableInput({ tab, setTab, text, setText, files, pick, setPick, order, setOrder, onAdd, onRemove, label, placeholder, error, onSample }: {
   tab: "paste" | "files"; setTab: (t: "paste" | "files") => void;
   text: string; setText: (s: string) => void;
   files: FileMeta[]; pick: Pick; setPick: (p: Pick) => void;
   order?: Pick[]; setOrder?: (o: Pick[]) => void;
   onAdd: (f: File[]) => void; onRemove: (i: number) => void;
-  label: string; placeholder: string; error?: string;
+  label: string; placeholder: string; error?: string; onSample?: () => void;
 }) {
   const [over, setOver] = useState(false);
   const picker = (cap: string) => <label className="wb-btn">{cap}<input type="file" accept={TABLE_ACCEPT} multiple onChange={(e) => { if (e.target.files?.length) onAdd(Array.from(e.target.files)); e.target.value = ""; }} /></label>;
@@ -50,7 +50,7 @@ export function TableInput({ tab, setTab, text, setText, files, pick, setPick, o
           <button type="button" role="tab" className="v" aria-selected={tab === "paste"} onClick={() => setTab("paste")}>{label}</button>
           <button type="button" role="tab" className="v" aria-selected={tab === "files"} onClick={() => setTab("files")}>Files{files.length > 0 && <span className="tin-count">{files.length}</span>}</button>
         </span>
-        <span className="meta">{tab === "paste" ? text && bytes(text) : files.length > 0 && picker("Add files")}</span>
+        <span className="meta">{tab === "paste" ? text && bytes(text) : files.length > 0 && picker("Add files")}{onSample && <button type="button" className="wb-btn ghost" onClick={onSample}>Load sample</button>}</span>
       </div>
       <div className="pane-body">
         {tab === "paste" ? (

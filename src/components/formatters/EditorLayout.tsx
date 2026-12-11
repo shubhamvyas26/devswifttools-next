@@ -15,6 +15,8 @@ export interface EditorPanelProps {
   showButtons?: boolean;
   showCopy?: boolean;
   output?: string;
+  /** controls for this pane, on the right of its head: Load sample, indent */
+  tools?: React.ReactNode;
 }
 
 export function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) {
@@ -40,15 +42,16 @@ export function CopyButton({ text, label = "Copy" }: { text: string; label?: str
   );
 }
 
-export function EditorPanel({ title, codeSnippet, buttonsDiv, showButtons, showCopy, output }: EditorPanelProps) {
+export function EditorPanel({ title, codeSnippet, buttonsDiv, showButtons, showCopy, output, tools }: EditorPanelProps) {
   return (
     <div className="pane">
       <div className="pane-head">
         {title && <b>{title}</b>}
-        {(showButtons || (showCopy && output)) && (
+        {(showButtons || (showCopy && output) || tools) && (
           <span className="meta">
             {showButtons && buttonsDiv}
             {showCopy && output && <CopyButton text={output} />}
+            {tools}
           </span>
         )}
       </div>

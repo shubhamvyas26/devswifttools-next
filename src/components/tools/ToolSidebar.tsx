@@ -13,16 +13,22 @@ import { useTheme } from "next-themes";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BrandMark, SearchIcon, SunIcon, MoonIcon, CoffeeMug } from "@/components/common/SiteIcons";
 import { COFFEE_URL } from "@/data/site-tools";
+import { Braces, Globe, Palette, Type, FileText, Image as ImageIcon, AudioLines, Wrench, PanelLeftClose, PanelLeftOpen, type LucideIcon } from "lucide-react";
 import { sidebarModel, toolsByHref, readPref, writePref, PHONE, WIDE, type SideSection } from "@/lib/tools/shell";
 import { pinned, recent } from "@/lib/usage";
 
-const GLYPH: Record<string, string> = { code: "{}", web: "⌁", design: "◐", text: "T", pdf: "▤", files: "▣", av: "♪", utility: "±" };
+const ICON: Record<string, LucideIcon> = { code: Braces, web: Globe, design: Palette, text: Type, pdf: FileText, files: ImageIcon, av: AudioLines, utility: Wrench };
+function SecIcon({ id, size = 16 }: { id: string; size?: number }) {
+  const I = ICON[id] ?? Wrench;
+  return <I size={size} strokeWidth={1.75} aria-hidden="true" className="ts-icon" />;
+}
 
 /** Opens the Navbar's search palette: it listens for ⌘K on document. */
 const openSearch = () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true, ctrlKey: true, bubbles: true }));
 
 function Fold({ dir }: { dir: "in" | "out" }) {
-  return <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d={dir === "in" ? "M10 3 5 8l5 5" : "M6 3l5 5-5 5"} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+  const I = dir === "in" ? PanelLeftClose : PanelLeftOpen;
+  return <I size={16} strokeWidth={1.75} aria-hidden="true" />;
 }
 
 function Sections({ model, pathname, onPick }: { model: SideSection[]; pathname: string; onPick?: () => void }) {
@@ -36,7 +42,7 @@ function Sections({ model, pathname, onPick }: { model: SideSection[]; pathname:
         return (
           <li key={s.id} data-sec={s.id}>
             <button type="button" className="ts-sec" aria-expanded={on} onClick={() => setOpen((o) => { const n = new Set(o); if (on) n.delete(s.id); else n.add(s.id); return n; })}>
-              <i aria-hidden="true">{GLYPH[s.id]}</i><span>{s.label}</span><small>{s.count}</small>
+              <SecIcon id={s.id} /><span>{s.label}</span><small>{s.count}</small>
             </button>
             {on && (
               <ul className="ts-groups">
@@ -145,14 +151,14 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
           {model.map((s) => (
             <button key={s.id} type="button" className="ts-rail-sec" data-sec={s.id} data-here={s.open || undefined} aria-label={s.label} title={s.label}
               aria-expanded={fly === s.id} aria-controls="ts-fly" onClick={(e) => { flyBtn.current = e.currentTarget; setFly(fly === s.id ? null : s.id); }}>
-              <i aria-hidden="true">{GLYPH[s.id]}</i>
+              <SecIcon id={s.id} />
             </button>
           ))}
           <button type="button" className="ts-ico ts-unfold" onClick={() => fold(true)} aria-label="Expand the tools sidebar" title="Expand"><Fold dir="out" /></button>
         </div>
         {flySec && (
           <div className="ts-fly" id="ts-fly" role="dialog" aria-label={flySec.label} data-sec={flySec.id}>
-            <p className="ts-fly-h"><i aria-hidden="true">{GLYPH[flySec.id]}</i>{flySec.label}</p>
+            <p className="ts-fly-h"><SecIcon id={flySec.id} />{flySec.label}</p>
             <ul className="ts-groups">
               {flySec.groups.map((g) => <li key={g.id}><Link href={g.href} className="ts-group" onClick={() => setFly(null)}><span>{g.label}</span><small>{g.count}</small></Link></li>)}
             </ul>

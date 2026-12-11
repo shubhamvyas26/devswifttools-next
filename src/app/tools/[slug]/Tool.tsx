@@ -96,13 +96,14 @@ function TextView({ t, site }: { t: Micro; site: SiteTool }) {
   const label = res.err ? res.err : res.busy ? 'Working…' : res.out ? `${res.out.split('\n').length} lines · ${bytes(res.out)}` : t.noInput ? 'Working…' : 'Waiting for input';
   const opts = { mode, args: values, input2, input };
   const wide = !form && !t.noInput; // fills the window; its options fold into the side panel
+  const sample = () => { setInput(sampleFor(t, mode)); if (t.input2?.sample !== undefined) setInput2(t.input2.sample); };
 
   return (
     <>
       <ToolHeader
         title={site.name}
         description={site.desc}
-        onSample={t.noInput || !t.sample ? undefined : () => { setInput(sampleFor(t, mode)); if (t.input2?.sample !== undefined) setInput2(t.input2.sample); }}
+        onSample={wide || t.noInput || !t.sample ? undefined : sample}
         actions={t.random ? <button type="button" className="btn btn-primary" onClick={() => setSeed((n) => n + 1)}>Regenerate</button> : undefined}
       />
       <Workbench
@@ -117,10 +118,10 @@ function TextView({ t, site }: { t: Micro; site: SiteTool }) {
           </FormPane>
         ) : t.input2 ? (
           <div className="pane-stack">
-            <ToolInput value={input} onChange={setInput} label={t.inLabel ?? 'Input'} placeholder={t.placeholder ?? 'Paste or type here, or press Load sample.'} />
+            <ToolInput value={input} onChange={setInput} label={t.inLabel ?? 'Input'} placeholder={t.placeholder ?? 'Paste or type here, or press Load sample.'} onSample={t.sample ? sample : undefined} />
             <ToolInput value={input2} onChange={setInput2} label={t.input2.label} placeholder={t.input2.placeholder ?? 'Paste or type here.'} />
           </div>
-        ) : !t.noInput && <ToolInput value={input} onChange={setInput} label={t.inLabel ?? 'Input'} placeholder={t.placeholder ?? 'Paste or type here, or press Load sample.'} />}
+        ) : !t.noInput && <ToolInput value={input} onChange={setInput} label={t.inLabel ?? 'Input'} placeholder={t.placeholder ?? 'Paste or type here, or press Load sample.'} onSample={t.sample ? sample : undefined} />}
         <OutputPane
           value={res.out}
           label={t.outLabel ?? 'Output'}
@@ -286,6 +287,7 @@ function TableView({ t, site, slug, mod }: { t: Micro; site: SiteTool; slug: str
       tab={tab} setTab={setTab} text={text} setText={setText} files={w.files} pick={pick} setPick={setPick}
       order={t.multi ? order : undefined} setOrder={setOrder}
       onAdd={add}
+      onSample={t.sample ? () => { setTab('paste'); setText(sampleFor(t, mode)); } : undefined}
       onRemove={(i) => { void w.remove(i); setOrder((o) => o.filter((p) => p.file !== i).map((p) => (p.file > i ? { ...p, file: p.file - 1 } : p))); setPick((p) => ({ file: i < p.file ? p.file - 1 : i === p.file ? 0 : p.file, sheet: i === p.file ? 0 : p.sheet })); }}
       label={t.inLabel ?? 'CSV'} placeholder={t.placeholder ?? 'Paste CSV or TSV here, drop files, or press Load sample.'} error={addErr}
     />
@@ -293,7 +295,7 @@ function TableView({ t, site, slug, mod }: { t: Micro; site: SiteTool; slug: str
 
   return (
     <>
-      <ToolHeader title={site.name} description={site.desc} onSample={t.sample ? () => { setTab('paste'); setText(sampleFor(t, mode)); } : undefined} />
+      <ToolHeader title={site.name} description={site.desc} />
       <Workbench bar={<Bar site={site} modes={t.modes} mode={mode} setMode={setMode} args={t.args} values={values} set={set} inBar={!form} columns={columns} chip={<StateChip state={state} label={label} />} extra={w.busy ? cancel : undefined} />}>
         {form ? <div className="pane-stack">{input}<FormPane args={t.args!} values={values} set={set} columns={columns} /></div> : input}
         {res.table ? (

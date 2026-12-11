@@ -468,7 +468,7 @@ dialog.pal[open]{animation:dst-pop .22s var(--ease)}
   /* Compact band: the panel, not the title, is the page. */
   .tool-page:has(.tool-head){padding-top:0}
   .tool-page:has(.tool-head)::before{display:none}
-  .tool-head{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;height:60px;padding:0 var(--gut);background:var(--raise);border-bottom:1px solid var(--line)}
+  .tool-head{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;height:60px;padding:0 var(--page-x,var(--gut));background:var(--raise);border-bottom:1px solid var(--line)}
   .tool-head .th-title{min-width:0;margin-right:6px}
   .tool-head small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;font-weight:600;color:var(--dim);line-height:1.2}
   .tool-head small a:hover{color:var(--ink)}
@@ -477,7 +477,7 @@ dialog.pal[open]{animation:dst-pop .22s var(--ease)}
   .tool-head .cta{margin-left:auto;display:flex;align-items:center;gap:8px}
   .tool-head .th-menu{display:none;padding:0 9px}
   .tool-head .rel{position:relative}
-  .tool-head .rel-pop{position:absolute;top:calc(100% + 6px);left:0;width:260px;padding:8px;background:var(--raise);border:1px solid var(--line-2);border-radius:12px;box-shadow:var(--pop);z-index:40}
+  .tool-head .rel-pop{position:absolute;top:calc(100% + 6px);right:0;width:260px;padding:8px;background:var(--raise);border:1px solid var(--line-2);border-radius:12px;box-shadow:var(--pop);z-index:40}
   .tool-head .rel-pop a{display:block;padding:6px 8px;border-radius:7px;color:var(--mute);font-weight:600;font-size:13.5px}
   .tool-head .rel-pop a:hover{background:var(--hover);color:var(--ink)}
   .tool-head .rel-pop a[aria-current="page"]{color:var(--ink)}
@@ -2235,11 +2235,16 @@ html.gm-locked .tool-page{isolation:auto}
 
 /* ---------- tool shell: tools sidebar + workspace (src/components/tools/ToolSidebar.tsx) ---------- */
 body:has(.tool-shell) header.top{display:none}
-.tool-shell{--ts-w:248px;display:grid;grid-template-columns:var(--ts-w) minmax(0,1fr);min-height:100dvh;align-items:start}
+.tool-shell{--ts-w:272px;display:grid;grid-template-columns:var(--ts-w) minmax(0,1fr);min-height:100dvh;align-items:start}
 .tool-main{min-width:0}
 /* the page's own content keeps the reading column; the header and a filling workbench span the workspace */
 .tool-shell .tool-page > .wrap{max-width:none;padding:0}
-.tool-shell .tool-page > .wrap > *:not(.tool-head):not(.wb.fill):not(:has(.wb.fill)){width:min(100% - 2 * var(--gut),var(--wrap) - 2 * var(--gut));margin-inline:auto}
+/* one inset for every tool page: header, panel and everything below start at the same left edge */
+.tool-shell{--page-x:24px}
+.tool-shell .tool-page > .wrap > *:not(.tool-head){margin-inline:var(--page-x)}
+.tool-shell .tool-page > .wrap > :not(.tool-head):not(.wb.fill):not(:has(.wb.fill)){max-width:1280px}
+.tool-shell .tool-guide{max-width:1280px}
+.tool-shell .tool-guide > :is(p,ul,ol,h2,h3),.tool-shell .tool-guide .faq details p{max-width:72ch}
 
 .tside{position:sticky;top:0;height:100dvh;display:flex;flex-direction:column;background:var(--raise);border-right:1px solid var(--line);z-index:30;font-size:14px}
 .ts-top{display:flex;align-items:center;gap:10px;height:60px;padding:0 12px 0 14px;border-bottom:1px solid var(--line);flex:none}
@@ -2262,15 +2267,9 @@ body:has(.tool-shell) header.top{display:none}
 .ts-sec{display:flex;align-items:center;gap:10px;width:100%;padding:6px 8px;border-radius:7px;color:var(--ink);font-weight:700;text-align:left}
 .ts-sec span{flex:1}
 .ts-sec[aria-expanded="true"] small{color:var(--ink)}
-.ts-secs i,.ts-rail-sec i,.ts-fly-h i{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;font:700 12px/1 var(--mono,ui-monospace);font-style:normal;background:var(--tint);color:var(--tint-ink);flex:none}
 .ts-groups{margin:2px 0 6px 20px;padding-left:10px;border-left:1px solid var(--line)}
 .ts-tools{margin:2px 0 4px 8px;padding-left:8px;border-left:1px solid var(--line)}
 .ts-tools a{font-weight:500;font-size:13.5px}
-[data-sec="code"]{--tint:#f3e3da;--tint-ink:#a8532f}[data-sec="web"]{--tint:#dfe9f5;--tint-ink:#2f5f9e}[data-sec="design"]{--tint:#efe3f3;--tint-ink:#7a3f8e}[data-sec="text"]{--tint:#fbf0d6;--tint-ink:#8a6200}
-[data-sec="pdf"]{--tint:#f7dfdf;--tint-ink:#a33333}[data-sec="files"]{--tint:#dff1e7;--tint-ink:#1d7a4c}[data-sec="av"]{--tint:#e3e7f7;--tint-ink:#3d4fa0}[data-sec="utility"]{--tint:#ececec;--tint-ink:#555}
-html:not(.light) [data-sec]{--tint:var(--raise-2)}
-html:not(.light) [data-sec="code"]{--tint-ink:#e39a78}html:not(.light) [data-sec="web"]{--tint-ink:#8fb5e8}html:not(.light) [data-sec="design"]{--tint-ink:#c9a0dc}html:not(.light) [data-sec="text"]{--tint-ink:#e8c268}
-html:not(.light) [data-sec="pdf"]{--tint-ink:#f09a9a}html:not(.light) [data-sec="files"]{--tint-ink:#7fd3a6}html:not(.light) [data-sec="av"]{--tint-ink:#a7b3ee}html:not(.light) [data-sec="utility"]{--tint-ink:#b8bcc3}
 .ts-foot{display:flex;align-items:center;gap:14px;padding:10px 12px 10px 16px;border-top:1px solid var(--line);font-weight:600;color:var(--mute);flex:none;font-size:13.5px}
 .ts-foot > a:hover{color:var(--ink)}
 .ts-foot-end{margin-left:auto;display:flex;gap:2px}
@@ -2279,7 +2278,7 @@ html:not(.light) [data-sec="pdf"]{--tint-ink:#f09a9a}html:not(.light) [data-sec=
 .ts-rail{display:none;flex:1;flex-direction:column;align-items:center;gap:6px;padding:10px 0}
 .ts-rail-sec{display:grid;place-items:center;width:40px;height:40px;border-radius:10px}
 .ts-rail-sec:hover,.ts-rail-sec[aria-expanded="true"]{background:var(--hover)}
-.ts-rail-sec[data-here] i{box-shadow:0 0 0 2px var(--tint-ink)}
+.ts-rail-sec[data-here]{color:var(--ink);background:var(--raise-2)}
 .ts-unfold{margin-top:auto}
 .ts-fly{position:fixed;left:64px;top:64px;width:260px;max-height:calc(100dvh - 80px);overflow-y:auto;background:var(--raise);border:1px solid var(--line-2);border-radius:12px;box-shadow:var(--pop);padding:10px;z-index:40}
 .ts-fly-h{display:flex;align-items:center;gap:10px;font-weight:800;padding:4px 6px 8px}
@@ -2309,8 +2308,8 @@ html:not(.light) [data-sec="pdf"]{--tint-ink:#f09a9a}html:not(.light) [data-sec=
 @media (prefers-reduced-motion:reduce){.tside{transition:none}}
 
 /* ---------- workbench in the tool shell: fills the window, view switch, folding options ---------- */
-.tool-shell .wb.fill{margin:16px 16px 0;border-radius:12px}
-.tool-shell .wb.fill{display:flex;flex-direction:column;height:calc(100dvh - 60px - 32px);min-height:420px}
+.tool-shell .wb.fill{margin:20px 0 0;border-radius:12px}
+.tool-shell .wb.fill{display:flex;flex-direction:column;height:calc(100dvh - 60px - 40px);min-height:420px}
 .tool-shell .wb.fill .wb-panes{height:auto;flex:1;min-height:0}
 .tool-shell .wb.compact{max-width:880px;margin-inline:auto}
 .wb-main{display:flex;flex:1;min-height:0;position:relative}
@@ -2334,7 +2333,8 @@ html:not(.light) [data-sec="pdf"]{--tint-ink:#f09a9a}html:not(.light) [data-sec=
 .opt-body{flex:1;min-height:0;overflow:auto;padding:14px}
 .opt-card{position:absolute;top:8px;right:56px;width:300px;max-height:calc(100% - 16px);display:flex;flex-direction:column;background:var(--raise);border:1px solid var(--line-2);border-radius:12px;box-shadow:var(--pop);z-index:25}
 @media (max-width:767px){
-  .tool-shell .wb.fill{margin:8px 8px 0}
+  .tool-shell{--page-x:12px}
+  .tool-shell .wb.fill{margin:8px 0 0}
   .tool-shell .wb.fill{height:calc(100dvh - 60px - 16px)}
   .tool-shell .wb.fill .wb-panes{grid-template-rows:none}
   .wb-panes[data-view="split"]{grid-template-columns:minmax(0,1fr)}
@@ -2386,3 +2386,22 @@ html:not(.light) [data-sec="pdf"]{--tint-ink:#f09a9a}html:not(.light) [data-sec=
 .fmt-opts .stepper{justify-self:start}
 .opt-body .fields{grid-template-columns:1fr}
 .fmt-opts > label,.fmt-opts > .chip{justify-self:start}
+/* the switch only offers what the screen lacks: desktops already show the input in Split */
+@media (min-width:768px){.wb-view [data-v="input"]{display:none}}
+
+/* sidebar, cleaner: one icon weight, no tiles, quieter counts, roomier rows */
+.tside{font-size:14px}
+.ts-icon{flex:none;color:var(--dim)}
+.ts-sec{gap:12px;padding:8px 10px;font-weight:600;color:var(--mute)}
+.ts-sec[aria-expanded="true"]{color:var(--ink)}
+.ts-sec[aria-expanded="true"] .ts-icon,.ts-fly-h .ts-icon{color:var(--ink)}
+.ts-sec small,.ts-group small{font-weight:500;color:var(--dim);opacity:.8}
+.ts-groups{margin:2px 0 8px 18px;padding-left:12px}
+.ts-group,.ts-mine a,.ts-tools a{padding:7px 10px}
+.ts-tools{margin-left:10px}
+.ts-h{margin:20px 10px 6px}
+.ts-rail-sec{color:var(--dim)}
+.ts-rail-sec:hover{color:var(--ink)}
+.ts-scroll{padding:14px 12px 20px}
+.drop.has .file-list{max-height:216px;overflow-y:auto;overscroll-behavior:contain;margin:8px 12px 0;padding:0;border:1px solid var(--line);border-radius:9px}
+.drop.has .file-list li:last-child{border-bottom:0}

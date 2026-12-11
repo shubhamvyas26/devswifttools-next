@@ -15,14 +15,16 @@ interface ToolInputProps {
   rows?: number;
   autoResize?: boolean;
   className?: string;
+  onSample?: () => void;
 }
 
-export function ToolInput({ value, onChange, placeholder = 'Paste or type here…', label }: ToolInputProps) {
+export function ToolInput({ value, onChange, placeholder = 'Paste or type here…', label, onSample }: ToolInputProps) {
   return (
     <EditorPanel
       title={label || 'Input'}
       showButtons={!!value}
       buttonsDiv={<span>{bytes(value)}</span>}
+      tools={onSample && <button type="button" className="wb-btn ghost" onClick={onSample}>Load sample</button>}
       codeSnippet={
         <textarea
           value={value}

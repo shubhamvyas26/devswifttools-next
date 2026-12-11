@@ -5,7 +5,7 @@
  */
 import { SECTIONS, TOOL_GROUPS, SITE_TOOLS, categoryHref, type SectionId } from '../../data/site-tools.ts';
 
-export const SIDEBAR_W = 248, RAIL_W = 56, OPTIONS_W = 300, STRIP_W = 48, WIDE = 1280, PHONE = 768;
+export const SIDEBAR_W = 272, RAIL_W = 56, OPTIONS_W = 300, STRIP_W = 48, WIDE = 1280, PHONE = 768;
 
 export interface SideTool { name: string; href: string; current: boolean }
 export interface SideGroup { id: string; label: string; href: string; count: number; open: boolean; tools: SideTool[] }

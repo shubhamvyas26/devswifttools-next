@@ -63,26 +63,15 @@ export function FormatterView(p: FormatterViewProps) {
 
   return (
     <>
-      <ToolHeader title={p.title} description={p.description} onSample={p.onSample} />
+      <ToolHeader title={p.title} description={p.description} />
 
       <Workbench
-        options={
-          <div className="fields fmt-opts">
-            <Checkbox checked={p.autoFormat} onChange={p.setAutoFormat} label="Format as you type" />
-            {p.setSmart && <Checkbox checked={!!p.smart} onChange={p.setSmart} label="Smart: expand JSON inside strings" />}
-            <div className="field">
-              <span>Indent</span>
-              <span className="chip stepper">
-                <button type="button" className="step" aria-label="Less indent" onClick={() => setIndent(p.indent - 1)}>−</button>
-                <input type="number" min={0} max={8} value={p.indent} aria-label="Indent spaces" onChange={e => setIndent(Number(e.target.value) || 0)} />
-                <button type="button" className="step" aria-label="More indent" onClick={() => setIndent(p.indent + 1)}>+</button>
-              </span>
-            </div>
-          </div>
-        }
         bar={
           <>
             <span className="chip" data-state={state} role="status"><i className="dot" aria-hidden="true" />{stateLabel}</span>
+            <span className="wb-sep" aria-hidden="true" />
+            <Checkbox checked={p.autoFormat} onChange={p.setAutoFormat} label="Auto" />
+            {p.setSmart && <Checkbox checked={!!p.smart} onChange={p.setSmart} label="Smart" />}
             {!p.autoFormat && p.onValidate && <button type="button" className="wb-btn primary" onClick={p.onValidate}>Validate</button>}
             {!p.autoFormat && !p.onValidate && <button type="button" className="wb-btn primary" onClick={p.onFormat}>Format</button>}
             <button type="button" className="wb-btn ghost" onClick={() => { p.onClear(); setView("pretty"); }} disabled={!p.input}>Clear</button>
@@ -94,6 +83,15 @@ export function FormatterView(p: FormatterViewProps) {
           title="Input"
           showButtons={!!p.input}
           buttonsDiv={<span>{bytes(p.input)}</span>}
+          tools={<>
+            <span className="chip stepper" title="Indent spaces">
+              Indent
+              <button type="button" className="step" aria-label="Less indent" onClick={() => setIndent(p.indent - 1)}>−</button>
+              <input type="number" min={0} max={8} value={p.indent} aria-label="Indent spaces" onChange={e => setIndent(Number(e.target.value) || 0)} />
+              <button type="button" className="step" aria-label="More indent" onClick={() => setIndent(p.indent + 1)}>+</button>
+            </span>
+            {p.onSample && <button type="button" className="wb-btn ghost" onClick={p.onSample}>Load sample</button>}
+          </>}
           codeSnippet={<CodeEditor value={p.input} onChange={p.setInput} language={editorLang} placeholder={`Paste ${p.label} here, or load a sample`} />}
         />
         <div className="pane">
