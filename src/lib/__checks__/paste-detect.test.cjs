@@ -51,6 +51,16 @@ for (const [src, lang] of [['#include <iostream>\nint main() { std::cout << "hi"
   { assert.strictEqual(D.detect(src), 'code', src); assert.strictEqual(D.codeLang(src), lang, src); }
 assert.strictEqual(D.detect('# Title\n\n```js\nconst a = 1;\n```'), 'md', 'a fenced code block is Markdown');
 D.transform('dates', '2024-05-01\nnope\n1714559400').then(r => { assert.match(r.views[0].html, /not a date/); assert.strictEqual(r.views.find(v => v.id === 'iso').text, '2024-05-01T00:00:00.000Z\n2024-05-01T10:30:00.000Z'); });
+// dates follow the visitor's zone and format, ISO by default, and say so
+{ const d = new Date('2026-12-11T10:00:00Z');
+  assert.strictEqual(D.zoned(d, 'Asia/Kolkata', 'iso'), '2026-12-11T15:30:00+05:30');
+  assert.strictEqual(D.zoned(d, 'UTC', 'iso'), '2026-12-11T10:00:00Z');
+  assert.strictEqual(D.zoned(d, 'America/New_York', 'iso'), '2026-12-11T05:00:00-05:00');
+  assert.strictEqual(D.zoned(d, 'Asia/Kolkata', 'rfc'), 'Fri, 11 Dec 2026 15:30:00 +0530');
+  assert.strictEqual(D.zoned(d, 'Asia/Kolkata', 'unix'), '1796983200');
+  assert.ok(/^\d{4}-\d{2}-\d{2}T/.test(D.zoned(d, 'Not/AZone', 'iso')), 'a bad zone falls back to the device zone'); }
+D.transform('date', '2026-12-11T10:00:00Z', { tz: 'Asia/Kolkata' }).then(r => { assert.strictEqual(r.views.find(v => v.id === 'mine').text, '2026-12-11T15:30:00+05:30'); assert.match(r.note, /Asia\/Kolkata as ISO 8601/); });
+D.transform('dates', '2026-12-11T10:00:00Z\n2026-12-12', { tz: 'UTC', dateFmt: 'unix' }).then(r => { assert.match(r.views[0].html, /<th>UTC<\/th>/); assert.match(r.note, /Unix seconds/); });
 D.transform('csv', 'a,b\n1,2').then(r => { assert.strictEqual(r.views[0].id, 'table'); assert.match(r.views[0].html, /<th>a<\/th>/); });
 D.transform('csv', 'a\tb\n1\t2').then(r => assert.deepStrictEqual(JSON.parse(r.views[1].text), [{ a: 1, b: 2 }]));
 D.transform('html', '<p>x</p>').then(r => assert.strictEqual(r.views[0].frame, '<p>x</p>'));

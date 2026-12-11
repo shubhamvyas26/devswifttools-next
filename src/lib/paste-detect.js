@@ -40,6 +40,22 @@
     const d = new Date(t);
     return isNaN(d.getTime()) ? null : d;
   }
+  // the visitor's date format (Settings → Dates & times), in their time zone; ISO 8601 by default
+  const DATE_FORMATS = { iso: 'ISO 8601', long: 'Long', short: 'Day/month/year', us: 'Month/day/year', rfc: 'RFC 2822', unix: 'Unix seconds' };
+  // the zone as the visitor picked it (ICU may rename Asia/Kolkata to Asia/Calcutta); a bad or empty one means this device's
+  const zoneOf = tz => { if (tz) try { new Intl.DateTimeFormat('en', { timeZone: tz }); return tz; } catch (e) { /* unknown zone */ } return Intl.DateTimeFormat().resolvedOptions().timeZone; };
+  function zoned(d, tz, fmt) {
+    const zone = zoneOf(tz);
+    if (fmt === 'unix') return String(Math.floor(d.getTime() / 1000));
+    if (fmt === 'long' || fmt === 'short' || fmt === 'us') return d.toLocaleString(fmt === 'us' ? 'en-US' : 'en-GB', { dateStyle: fmt === 'long' ? 'long' : 'short', timeStyle: 'short', timeZone: zone });
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(d).map(x => [x.type, x.value]));
+    const off = Math.round((Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second) - Math.floor(d.getTime() / 1000) * 1000) / 60000);
+    const o = (off < 0 ? '-' : '+') + String(Math.floor(Math.abs(off) / 60)).padStart(2, '0') + ':' + String(Math.abs(off) % 60).padStart(2, '0');
+    if (fmt === 'rfc') return `${p.weekday}, ${p.day} ${new Date(Date.UTC(+p.year, +p.month - 1, 1)).toUTCString().slice(8, 11)} ${p.year} ${p.hour}:${p.minute}:${p.second} ${o.replace(':', '')}`;
+    return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second}${zone === 'UTC' ? 'Z' : o}`;
+  }
+  const dateNote = (tz, fmt) => `Shown in ${zoneOf(tz)} as ${DATE_FORMATS[fmt] || DATE_FORMATS.iso}.`;
+
   function ago(d) {
     const s = (d.getTime() - Date.now()) / 1000, abs = Math.abs(s);
     const [n, u] = abs < 60 ? [s, 'second'] : abs < 3600 ? [s / 60, 'minute'] : abs < 86400 ? [s / 3600, 'hour'] : abs < 2629800 ? [s / 86400, 'day'] : abs < 31557600 ? [s / 2629800, 'month'] : [s / 31557600, 'year'];
@@ -351,11 +367,10 @@
           const bad = ls.filter((l, k) => !ds[k]);
           if (bad.length === ls.length) return { error: 'None of these lines is a date this box can read.' };
           const ok = ls.map((l, k) => [l, ds[k]]).filter(([, d]) => d);
-          const loc = d => d.toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
-          const head = ['Input', 'ISO 8601', 'Your time zone', 'Unix seconds', 'Relative'];
-          const rows = [head, ...ls.map((l, k) => ds[k] ? [l, ds[k].toISOString(), loc(ds[k]), String(Math.floor(ds[k].getTime() / 1000)), ago(ds[k])] : [l, 'not a date', '', '', ''])];
+          const head = ['Input', zoneOf(opts.tz), 'ISO 8601 (UTC)', 'Unix seconds', 'Relative'];
+          const rows = [head, ...ls.map((l, k) => ds[k] ? [l, zoned(ds[k], opts.tz, opts.dateFmt), ds[k].toISOString(), String(Math.floor(ds[k].getTime() / 1000)), ago(ds[k])] : [l, 'not a date', '', '', ''])];
           const sorted = ok.slice().sort((a, b) => a[1] - b[1]), span = sorted.length > 1 ? Math.round((sorted[sorted.length - 1][1] - sorted[0][1]) / 86400000) : 0;
-          return { views: [
+          return { note: dateNote(opts.tz, opts.dateFmt), views: [
             { id: 'table', label: `${ok.length} dates`, html: table(rows) },
             { id: 'iso', label: 'ISO 8601', text: ok.map(([, d]) => d.toISOString()).join('\n') },
             { id: 'unix', label: 'Unix seconds', text: ok.map(([, d]) => String(Math.floor(d.getTime() / 1000))).join('\n') },
@@ -368,10 +383,12 @@
         case 'b64': return { views: [{ id: 'decoded', label: 'Decoded', text: b64decode(s) }] };
         case 'date': {
           const d = parseDate(s); if (!d) return { error: 'Not a date this box can read. Try the Timestamp Converter.' };
-          const ms = d.getTime(), local = d.toLocaleString('en-GB', { dateStyle: 'full', timeStyle: 'long' });
-          const rows = [['ISO 8601', d.toISOString()], ['UTC', d.toUTCString()], ['Your time zone', local], ['Unix seconds', String(Math.floor(ms / 1000))], ['Unix ms', String(ms)], ['Relative', ago(d)]];
-          return { views: [
-            { id: 'all', label: 'Converted', text: rows.map(([k, v]) => k.padEnd(16) + v).join('\n') },
+          const ms = d.getTime(), zone = zoneOf(opts.tz), mine = zoned(d, opts.tz, opts.dateFmt);
+          const rows = [[zone, mine], ['ISO 8601 (UTC)', d.toISOString()], ['UTC', d.toUTCString()], ['Unix seconds', String(Math.floor(ms / 1000))], ['Unix ms', String(ms)], ['Relative', ago(d)]];
+          const w = Math.max(...rows.map(([k]) => k.length)) + 2;
+          return { note: dateNote(opts.tz, opts.dateFmt), views: [
+            { id: 'all', label: 'Converted', text: rows.map(([k, v]) => k.padEnd(w) + v).join('\n') },
+            { id: 'mine', label: zone, text: mine },
             { id: 'iso', label: 'ISO 8601', text: d.toISOString() },
             { id: 'unix', label: 'Unix seconds', text: String(Math.floor(ms / 1000)) },
             { id: 'ms', label: 'Unix ms', text: String(ms) },
@@ -391,6 +408,6 @@
     return { error: 'Unknown format' };
   }
 
-  const api = { detect, transform, codeLang, calc, FORMATS, esc, parseYAML, toYAML, toCSV, parseCSV, json5ToJSON, formatSQL, formatMarkup };
+  const api = { detect, transform, codeLang, calc, zoned, DATE_FORMATS, FORMATS, esc, parseYAML, toYAML, toCSV, parseCSV, json5ToJSON, formatSQL, formatMarkup };
   if (typeof module !== 'undefined') module.exports = api; else root.DST = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -25,6 +25,8 @@ export interface AppSettings {
   showLineNumbers: boolean;
   fontSize: 'small' | 'medium' | 'large';
   downloadFileType: 'txt' | 'inherit'; // Download as .txt or inherit file type (json->json, xml->xml)
+  timeZone: string; // IANA zone for dates the home page box shows; '' = this device's zone
+  dateFormat: 'iso' | 'long' | 'short' | 'us' | 'rfc' | 'unix';
 }
 
 export interface RecentItem {
@@ -137,6 +139,8 @@ const DEFAULT_SETTINGS: AppSettings = {
   showLineNumbers: true,
   fontSize: 'small',
   downloadFileType: 'txt', // Default to .txt for compatibility
+  timeZone: '',
+  dateFormat: 'iso',
 };
 
 const DEFAULT_FORMATTER_STATE: FormatterState = {

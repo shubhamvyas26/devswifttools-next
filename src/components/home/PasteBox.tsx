@@ -6,6 +6,7 @@ import { SITE_TOOLS, ISSUES_URL } from "@/data/site-tools";
 import { ROUTES, KIND_LABEL, fileKind, isTextFile, textKind, textHint, kindOfFormat, opensWith, type Kind } from "@/data/paste-routes";
 import { handoff, handoffText } from "@/lib/tools/handoff";
 import { mostUsed, pinned } from "@/lib/usage";
+import { useAppStore } from "@/lib/store/appStore";
 
 // Ported from impeccable/site/index.html. The result pane is driven imperatively (innerHTML), exactly as designed;
 // React only owns the static frame, so it never re-renders over the injected markup.
@@ -228,11 +229,11 @@ export function PasteBox({ fileIndex }: { fileIndex: [string, string][] }) {
     }
     const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
     // set while the box holds a dropped text file: what its name says it is, and that it is a file (shown as is, not hashed)
-    let hint: { kind: Kind | null; fmt: string; lang?: string; file: boolean } | null = null, forced = 'auto', active: { res: { views: View[] }; i: number } | null = null, seq = 0, timer: ReturnType<typeof setTimeout> | undefined;
+    let hint: { kind: Kind | null; fmt: string; lang?: string; file: boolean } | null = null, forced = 'auto', active: { res: { views: View[]; note?: string }; i: number } | null = null, seq = 0, timer: ReturnType<typeof setTimeout> | undefined;
 
     const setStatus = (left: string, right: string) => { status.innerHTML = `<span>${left}</span><span>${right}</span>`; };
 
-    function renderView(fmt: string, res: { views: View[] }, i: number, fresh: boolean) {
+    function renderView(fmt: string, res: { views: View[]; note?: string }, i: number, fresh: boolean) {
       const v = res.views[i]; active = { res, i };
       views.querySelectorAll<HTMLElement>('.v').forEach((b, k) => { b.setAttribute('aria-selected', String(k === i)); b.tabIndex = k === i ? 0 : -1; });
       let body;
@@ -240,6 +241,8 @@ export function PasteBox({ fileIndex }: { fileIndex: [string, string][] }) {
       else if (v.frame !== undefined) body = `<iframe class="frame" sandbox="" referrerpolicy="no-referrer" title="HTML preview" srcdoc="${DST.esc(NO_NET + v.frame)}"></iframe>`;
       else if (v.html) body = `<div class="md${v.id === 'table' ? ' wide' : ''}">${v.html}</div>`;
       else body = `<pre class="${['min', 'sha', 'b64', 'decoded'].includes(v.id) ? 'wrap-lines' : ''}">${highlight(v.text ?? '', fmtOfView(fmt, v))}</pre>`;
+      // dates: which zone and format they are in, and where to change that
+      if (res.note) body = `<p class="out-note">${DST.esc(res.note)} You can change your time zone and date format any time in <a href="/settings#dates">Settings</a>.</p>${body}`;
       out.innerHTML = body; out.scrollTop = 0;
       if (fresh) out.firstElementChild?.classList.add('fresh');
     }
@@ -265,7 +268,8 @@ export function PasteBox({ fileIndex }: { fileIndex: [string, string][] }) {
       const info = DST.FORMATS[fmt];
       if (forced === 'auto') { fmtSel.options[0].textContent = info.label + (fmt === 'text' ? '' : ' · detected'); fmtSel.value = 'auto'; }
       const t0 = performance.now();
-      const res = await DST.transform(fmt, raw, { file: !!hint?.file, lang: hint?.lang });
+      const { timeZone, dateFormat } = useAppStore.getState().settings;
+      const res = await DST.transform(fmt, raw, { file: !!hint?.file, lang: hint?.lang, tz: timeZone, dateFmt: dateFormat });
       if (my !== seq) return; // a newer paste won
       const ms = Math.max(1, Math.round(performance.now() - t0));
       const size = new Blob([raw]).size, kb = size > 1024 ? (size / 1024).toFixed(1) + ' KB' : size + ' B';

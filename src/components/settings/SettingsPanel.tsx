@@ -18,6 +18,10 @@ import { useToastStore } from '@/lib/store/toastStore';
 import Checkbox from '@/components/common/Checkbox';
 import { Footer } from '@/components/common/Footer';
 import { PageHead, PageFrame } from '@/components/common/PageHead';
+import DST from '@/lib/paste-detect';
+
+const { zoned, DATE_FORMATS } = DST;
+const SAMPLE_DATE = new Date(Date.UTC(2026, 11, 31, 14, 30));
 
 export function SettingsPanel() {
   const { settings, updateSettings, clearAllData } = useAppStore();
@@ -33,6 +37,8 @@ export function SettingsPanel() {
   if (!mounted) {
     return null;
   }
+  const deviceZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const zones: string[] = (Intl as unknown as { supportedValuesOf?: (k: string) => string[] }).supportedValuesOf?.('timeZone') ?? [];
 
   const Row = ({ id, title, desc, children }: { id: string; title: string; desc: string; children: React.ReactNode }) => (
     <li className="set-row" aria-labelledby={id}>
@@ -107,6 +113,25 @@ export function SettingsPanel() {
             <Row id="set-font" title="Font size" desc="Changes the text size across the app.">
               <Seg label="Font size" value={settings.fontSize} options={[['small', 'Small'], ['medium', 'Medium'], ['large', 'Large']]}
                 onPick={(size) => { updateSettings({ fontSize: size }); addToast(`Font size changed to ${size}`, 'success'); }} />
+            </Row>
+          </ul>
+        </section>
+
+        <section aria-labelledby="set-dates" id="dates">
+          <div className="section-h"><h2 id="set-dates">Dates &amp; times</h2></div>
+          <ul className="set">
+            <Row id="set-tz" title="Time zone" desc={`Dates you paste on the home page are shown in this zone. Default: this device's (${deviceZone}).`}>
+              <select className="set-select" aria-labelledby="set-tz" value={settings.timeZone ?? ''}
+                onChange={(e) => { updateSettings({ timeZone: e.target.value }); addToast(`Time zone set to ${e.target.value || `this device's (${deviceZone})`}${settings.useLocalStorage ? '' : ' for this visit. Turn on "Remember inputs and preferences" to keep it'}`, 'success'); }}>
+                <option value="">This device ({deviceZone})</option>
+                {zones.map((z) => <option key={z} value={z}>{z.replace(/_/g, ' ')}</option>)}
+              </select>
+            </Row>
+            <Row id="set-datefmt" title="Date format" desc="How those dates are written. ISO 8601 is the default.">
+              <select className="set-select" aria-labelledby="set-datefmt" value={settings.dateFormat ?? 'iso'}
+                onChange={(e) => { updateSettings({ dateFormat: e.target.value as typeof settings.dateFormat }); addToast('Date format changed', 'success'); }}>
+                {Object.entries(DATE_FORMATS).map(([v, name]) => <option key={v} value={v}>{name}: {zoned(SAMPLE_DATE, settings.timeZone, v)}</option>)}
+              </select>
             </Row>
           </ul>
         </section>

@@ -225,6 +225,9 @@ a.local:hover span{text-decoration:underline;text-underline-offset:3px}
 .filed-prev audio{width:100%}
 /* paste box previews: tables (CSV, dates), sandboxed HTML, rendered PDF pages, document text and slides */
 .c{color:var(--dim);font-style:italic}
+.out-note{padding:10px 20px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--mute);background:var(--raise-2)}
+.out-note a{color:var(--acc);text-decoration:underline}
+.set-select{max-width:min(100%,320px);height:32px;padding:0 10px;border:1px solid var(--line-2);border-radius:8px;background:var(--raise);color:var(--ink);font:600 13px var(--sans)}
 .out .md.wide{max-width:none;padding:0}
 .tbl{overflow:auto}
 .tbl table{border-collapse:collapse;min-width:100%;font:400 13px/1.5 var(--mono);font-variant-numeric:tabular-nums}
