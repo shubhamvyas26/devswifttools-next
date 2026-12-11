@@ -1,0 +1,13 @@
+%% @eyebrow: Compilers · Optimisation
+%% @title: SSA: every value is assigned exactly once
+%% @focal: P
+%% @node: A | name: x1 = a + b
+%% @node: T | name: then branch | sub: x2 = x1 * 2
+%% @node: E | name: else branch | sub: x3 = 0
+%% @node: P | name: x4 = φ(x2, x3) | sub: picks the value from whichever branch ran
+%% @note: With one definition per name, the optimiser can see at a glance where each value comes from.
+flowchart TB
+  A --> T
+  A --> E
+  T --> P
+  E --> P

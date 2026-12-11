@@ -1,0 +1,15 @@
+%% @eyebrow: Compilers · JIT compilers
+%% @title: How V8 warms up a function
+%% @focal: T
+%% @hot: M>T
+%% @node: I | name: Ignition | sub: interpreter: starts at once
+%% @node: S | name: Sparkplug | sub: quick, unoptimised machine code
+%% @node: M | name: Maglev | sub: mid-tier optimiser
+%% @node: T | name: TurboFan | sub: full optimiser, using recorded types
+%% @node: D | name: Deoptimise | sub: a guess was wrong: fall back to Ignition
+flowchart TB
+  I -->|called often| S
+  S -->|hotter| M
+  M -->|hottest| T
+  T -.->|type guess broken| D
+  D -.-> I

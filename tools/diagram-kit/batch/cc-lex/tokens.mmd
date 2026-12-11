@@ -1,0 +1,19 @@
+%% @eyebrow: Compilers · Lexing
+%% @title: A lexer turns characters into tokens
+%% @focal: N
+%% @node: S | name: if (count >= 10) | sub: 16 characters
+%% @node: K | name: IF | sub: keyword
+%% @node: P | name: LPAREN
+%% @node: I | name: IDENT | sub: count
+%% @node: O | name: GTE | sub: >= read as one token, not two
+%% @node: N | name: NUMBER | sub: 10
+%% @node: R | name: RPAREN
+%% @note: Whitespace and comments are dropped here, but each token keeps its line and column for error messages.
+%% @legend: off
+flowchart LR
+  S --> K
+  S --> P
+  S --> I
+  S --> O
+  S --> N
+  S --> R

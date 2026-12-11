@@ -1,0 +1,11 @@
+%% @eyebrow: Compilers · Type systems
+%% @title: When are types checked?
+%% @focal: G
+%% @node: Q | name: When is a type error caught?
+%% @node: S | name: Before running: static | sub: Go, Rust, Java, TypeScript, Kotlin
+%% @node: D | name: While running: dynamic | sub: Python, JavaScript, Ruby
+%% @node: G | name: Gradual | sub: optional types on a dynamic language: TypeScript, mypy, Sorbet
+flowchart TB
+  Q{When is a type error caught?} -->|compile time| S
+  Q -->|run time| D
+  D -->|add annotations| G

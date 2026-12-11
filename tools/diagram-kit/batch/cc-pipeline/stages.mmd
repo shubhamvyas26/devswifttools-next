@@ -1,0 +1,10 @@
+%% @eyebrow: Compilers · The pipeline
+%% @title: Every language implementation, in five steps
+%% @focal: AST
+%% @node: S | name: Source text | sub: let total = price * 2
+%% @node: L | name: Lexer | sub: characters → tokens
+%% @node: AST | name: Parser → syntax tree | sub: tokens → structure
+%% @node: C | name: Checker | sub: names resolved, types checked
+%% @node: B | name: Back end | sub: interpret it, emit bytecode, or emit machine code
+flowchart TB
+  S --> L --> AST --> C --> B

@@ -1,0 +1,15 @@
+%% @eyebrow: Compilers · Parsing
+%% @title: 1 + 2 * 3 as a tree
+%% @focal: M
+%% @node: A | name: + | sub: evaluated last
+%% @node: L | name: 1
+%% @node: M | name: * | sub: binds tighter, so it sits lower
+%% @node: R2 | name: 2
+%% @node: R3 | name: 3
+%% @note: Precedence decides the shape. Evaluate bottom up: 2 * 3 = 6, then 1 + 6 = 7.
+%% @legend: off
+flowchart TB
+  A --> L
+  A --> M
+  M --> R2
+  M --> R3

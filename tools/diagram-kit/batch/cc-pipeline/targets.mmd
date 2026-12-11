@@ -1,0 +1,13 @@
+%% @eyebrow: Compilers · The pipeline
+%% @title: Where real languages end up
+%% @focal: IR
+%% @node: F | name: Front end | sub: Rust, Swift, C via Clang, Zig
+%% @node: IR | name: LLVM IR | sub: one shared optimiser
+%% @node: X | name: x86-64 | sub: machine code
+%% @node: A | name: ARM64 | sub: machine code
+%% @node: W | name: WebAssembly | sub: runs in browsers and servers
+flowchart TB
+  F --> IR
+  IR --> X
+  IR --> A
+  IR --> W

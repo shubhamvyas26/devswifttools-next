@@ -1,0 +1,16 @@
+- id: front-end
+  title: From text to trees
+  lessons:
+    - how-a-language-is-implemented
+    - lexers-and-tokens
+    - parsers-and-syntax-trees
+- id: meaning
+  title: Running and checking programs
+  lessons:
+    - interpreters-and-bytecode-vms
+    - type-systems
+- id: back-end
+  title: Making code fast
+  lessons:
+    - compiler-optimisation-and-ir
+    - jit-compilers

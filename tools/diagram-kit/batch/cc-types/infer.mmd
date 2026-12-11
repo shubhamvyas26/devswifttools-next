@@ -1,0 +1,11 @@
+%% @eyebrow: Compilers · Type systems
+%% @title: Inference works out the types you did not write
+%% @focal: R
+%% @node: X | name: let n = 10 | sub: 10 is a number, so n: number
+%% @node: F | name: fn double(x) = x * 2 | sub: * needs numbers, so x: number
+%% @node: R | name: double(n) | sub: number in, number out: checks
+%% @node: E | name: double("hi") | sub: string is not number: error before running
+flowchart TB
+  X --> R
+  F --> R
+  F --> E

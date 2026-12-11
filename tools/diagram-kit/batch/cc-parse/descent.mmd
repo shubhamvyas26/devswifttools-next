@@ -1,0 +1,15 @@
+%% @eyebrow: Compilers · Parsing
+%% @title: Recursive descent: one function per rule
+%% @hot: 3, 4
+sequenceDiagram
+  participant E as expression()
+  participant T as term()
+  participant F as factor()
+  E->>T: parse a term
+  T->>F: parse a factor: 1
+  F-->>T: Number(1)
+  T-->>E: no * next, return 1
+  E->>T: saw +, parse another term
+  T->>F: factor 2, saw *, factor 3
+  T-->>E: Mul(2, 3)
+  E-->>E: Add(1, Mul(2, 3))

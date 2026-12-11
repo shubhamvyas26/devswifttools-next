@@ -1,0 +1,11 @@
+%% @eyebrow: Compilers · Optimisation
+%% @title: Small rewrites, applied again and again
+%% @focal: I
+%% @node: S | name: area(r) = 3.14159 * r * r · called in a loop
+%% @node: I | name: Inlining | sub: copy the body into the caller
+%% @node: C | name: Constant folding | sub: 60 * 60 * 24 becomes 86400
+%% @node: D | name: Dead code removal | sub: unused results disappear
+%% @node: H | name: Loop-invariant motion | sub: work that never changes moves out of the loop
+%% @node: V | name: Vectorisation | sub: 8 iterations per SIMD instruction
+flowchart TB
+  S --> I --> C --> D --> H --> V

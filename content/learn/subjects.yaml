@@ -35,7 +35,7 @@
 - id: compilers
   title: Compilers, interpreters and programming language theory
   blurb: Lexers, parsers, type systems and building a language.
-  status: reading-list
+  status: lessons
   group: Computer science foundations
 - id: languages
   title: Programming languages

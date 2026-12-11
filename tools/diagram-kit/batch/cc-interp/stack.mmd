@@ -1,0 +1,11 @@
+%% @eyebrow: Compilers · Interpreters
+%% @title: A stack machine running 1 + 2 * 3
+%% @hot: 4
+sequenceDiagram
+  participant C as Code
+  participant S as Stack
+  C->>S: PUSH 1: [1]
+  C->>S: PUSH 2: [1, 2]
+  C->>S: PUSH 3: [1, 2, 3]
+  C->>S: MUL pops 2 and 3: [1, 6]
+  C->>S: ADD pops 1 and 6: [7]

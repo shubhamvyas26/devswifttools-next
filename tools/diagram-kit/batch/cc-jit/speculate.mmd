@@ -1,0 +1,12 @@
+%% @eyebrow: Compilers · JIT compilers
+%% @title: Speculation and its guard
+%% @focal: G
+%% @node: O | name: Observed: add(a, b) always gets small integers
+%% @node: C | name: Compile a fast path | sub: one integer add instruction
+%% @node: G | name: Guard | sub: still integers? check on entry
+%% @node: F | name: Fast path runs
+%% @node: D | name: Deoptimise | sub: back to slow, general code
+flowchart TB
+  O --> C --> G
+  G -->|yes| F
+  G -->|no, a string arrived| D

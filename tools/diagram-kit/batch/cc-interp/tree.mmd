@@ -1,0 +1,13 @@
+%% @eyebrow: Compilers · Interpreters
+%% @title: Tree-walking versus bytecode
+%% @zone: TREE-WALKING: T1, T2
+%% @zone: BYTECODE VM: B1, B2, B3
+%% @focal: B3
+%% @node: T1 | name: Syntax tree | sub: nodes scattered in memory
+%% @node: T2 | name: eval(node) | sub: recursive call per node: simple, slow
+%% @node: B1 | name: Compile once | sub: tree → flat instructions
+%% @node: B2 | name: PUSH 1 · PUSH 2 · PUSH 3 · MUL · ADD
+%% @node: B3 | name: VM loop | sub: fetch, dispatch, repeat: CPython, Lua, JVM
+flowchart TB
+  T1 --> T2
+  B1 --> B2 --> B3

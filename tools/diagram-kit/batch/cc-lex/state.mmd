@@ -1,0 +1,12 @@
+%% @eyebrow: Compilers · Lexing
+%% @title: Scanning a number, one character at a time
+%% @focal: Frac
+%% @node: Int | name: Integer part
+%% @node: Frac | name: Fraction part
+stateDiagram-v2
+  [*] --> Int: digit
+  Int --> Int: digit
+  Int --> Frac: dot
+  Frac --> Frac: digit
+  Int --> [*]: anything else, emit NUMBER
+  Frac --> [*]: anything else, emit NUMBER
