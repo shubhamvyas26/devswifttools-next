@@ -15,10 +15,9 @@ export function generateMetadata() {
   return { ...meta, title: { absolute: meta.title as string } };
 }
 
-// The tools landing page: the flagship up top, the editors beside it, the most used, then every group by section.
+// The tools landing page: the flagship and the two studios up top, the most used, then every group by section.
 export default function ToolsIndex() {
-  const featured = toolsOf(['/tools/json-formatter'])[0];
-  const editors = ALL.filter((t) => / editor$/i.test(t.name));
+  const featured = toolsOf(['/tools/json-formatter', '/tools/pdf-studio', '/tools/csv-studio']);
   const groups = SECTIONS.flatMap((s) => TOOL_GROUPS.filter((g) => g.section === s.id).map((g) => ({
     id: g.id, label: g.label, href: categoryHref(g.id), tools: ALL.filter((t) => t.groupId === g.id),
   })));
@@ -28,10 +27,8 @@ export default function ToolsIndex() {
       blurb="Formatters, converters and generators for code, plus PDF, image, audio and text tools."
       count={ALL.length}
       featured={featured}
-      also={editors}
-      popular={toolsOf(ROUTES.popular.map((s) => `/tools/${s}`)).filter((t) => t !== featured)}
+      popular={toolsOf(ROUTES.popular.map((s) => `/tools/${s}`)).filter((t) => !featured.includes(t))}
       groups={groups}
-      names
     />
   );
 }

@@ -44,22 +44,30 @@ export function ToolGuide({ href }: { href: string }) {
   const g = found.faqs.some((f) => /private|server|upload/i.test(f.q)) ? found : { ...found, faqs: [...found.faqs, { q: 'Is my data private?', a: LOCAL }] };
   const faq = generateFAQSchema(g.faqs.map((f) => ({ question: f.q, answer: f.a })));
   return (
-    <section className="prose tool-guide" aria-labelledby="guide-h">
+    <section className="tool-guide" aria-labelledby="guide-h">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faq) }} />
-      <h2 id="guide-h">About the {plain(t.name)}</h2>
-      <p className="lede">{g.intro}</p>
-      <h3>How to use it</h3>
-      <ol>{g.steps.map((x) => <li key={x}>{x}</li>)}</ol>
-      <h3>Good for</h3>
-      <ul>{g.goodFor.map((x) => <li key={x}>{x}</li>)}</ul>
-      <h3>Questions</h3>
-      <div className="faq">
+      <div className="doc-row">
+        <h2 id="guide-h">About the {plain(t.name)}</h2>
+        <p className="doc-lede">{g.intro}</p>
+      </div>
+      <div className="doc-row">
+        <h3>How to use it</h3>
+        <ol className="doc-steps">{g.steps.map((x) => <li key={x}>{x}</li>)}</ol>
+      </div>
+      <div className="doc-row">
+        <h3>Good for</h3>
+        <ul className="doc-good">{g.goodFor.map((x) => <li key={x}>{x}</li>)}</ul>
+      </div>
+      <div className="doc-row">
+        <h3>Questions</h3>
+        <div className="faq">
         {g.faqs.map((f) => (
           <details key={f.q}>
             <summary><h4>{f.q}</h4></summary>
             <p>{f.a}</p>
           </details>
         ))}
+        </div>
       </div>
     </section>
   );

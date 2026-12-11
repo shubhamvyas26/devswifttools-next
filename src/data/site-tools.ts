@@ -229,6 +229,7 @@ export const TOOL_GROUPS: ToolGroup[] = [
     ['Sample Data Files', 'Download a sample CSV, Excel, JSON, XML or SQL file, up to 10 million rows.', '/tools/sample-data', 'sample csv file download example dataset test data dummy large big file million rows excel xlsx json ndjson xml sql tsv'],
     ['Mock CSV Generator', 'Rows of realistic fake data as CSV.', '/tools/mock-csv', 'mock csv fake data test rows generator', 1],
     ['Random Name Generator', 'Random names, usernames and emails.', '/tools/random-name', 'random name generator fake person', 1],
+    ['CSV Studio', 'Open a CSV as a table, sort and search it, then send it to any CSV tool.', '/tools/csv-studio', 'csv studio viewer open view table excel spreadsheet reader'],
     ['CSV Analyzer', 'Type, gaps, unique values, min, max and mean per column.', '/tools/csv-analyzer', 'csv analyze profile summary statistics columns types excel xlsx spreadsheet'],
     ['CSV Cleaner', 'Trim cells, drop empty and duplicate rows, fix headers.', '/tools/csv-cleaner', 'csv clean trim whitespace empty rows duplicates headers snake case excel xlsx spreadsheet'],
     ['CSV Sort & Filter', 'Filter rows with simple conditions and sort by any column.', '/tools/csv-sort-filter', 'csv sort filter query where rows order excel xlsx spreadsheet'],
@@ -653,7 +654,8 @@ export const TOOL_GROUPS: ToolGroup[] = [
   { id: 'pdf-view', label: 'View & edit', blurb: 'Read, present and edit PDFs right in the page.', section: 'pdf', tools: [
     ['PDF Viewer', 'Read a PDF with zoom, page jump and search.', '/tools/pdf-viewer', 'pdf viewer reader open read online'],
     ['PDF Presentation Mode', 'Show a PDF full screen, one slide at a time.', '/tools/pdf-presentation', 'pdf presentation mode slides fullscreen present'],
-    ['PDF Editor', 'Add text, boxes, highlights, white-out and images; reorder and rotate pages.', '/tools/pdf-editor', 'pdf editor edit add text image whiteout'],
+    ['PDF Studio', 'Read a PDF page by page, then send it to any PDF tool.', '/tools/pdf-studio', 'pdf studio all in one hub open view tools'],
+    ['PDF Editor', 'Add text, drawings, arrows, shapes, highlights, white-out and images; reorder and rotate pages.', '/tools/pdf-editor', 'pdf editor edit add text image whiteout'],
     ['PDF Annotator', 'Highlight, box and comment on a PDF.', '/tools/pdf-annotate', 'pdf annotator annotate highlight markup notes', 1],
   ] },
   { id: 'pdf-convert', label: 'Convert to & from PDF', blurb: 'Images, text, Markdown and HTML in; images, text and HTML out.', section: 'pdf', tools: [

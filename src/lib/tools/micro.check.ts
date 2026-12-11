@@ -900,7 +900,8 @@ console.log('everyday.ts: exact checks passed');
   assert.equal(fileKind({ name: 'x', type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), 'excel');
   { const { MODULES } = await import('./registry.ts');
     const table = new Set(Object.values(MODULES).flatMap((m) => Object.entries(m as Record<string, { table?: boolean }>)).filter(([, t]) => t.table).map(([s]) => s));
-    for (const s of [...ROUTES.csv, ...ROUTES.excel]) assert.ok(table.has(s), `${s} is offered for a dropped spreadsheet but can't open files`);
+    // CSV Studio is a hand-built page whose drop zone takes the hand-off
+    for (const s of [...ROUTES.csv, ...ROUTES.excel]) assert.ok(table.has(s) || s === 'csv-studio', `${s} is offered for a dropped spreadsheet but can't open files`);
     // Excel has its own catalogue group, listed apart from the CSV tools; its tools open on the Files tab
     const excel = TOOL_GROUPS.find((g) => g.id === 'excel');
     assert.ok(excel && excel.tools.length >= 5, 'an Excel group with its tools');

@@ -166,7 +166,7 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
         )}
 
         <div className="ts-foot">
-          <Link href="/learn">Learn</Link><Link href="/interview">Interview</Link><Link href="/blog">Blog</Link>
+          <Link href="/learn">Learn</Link><Link href="/tools/diffchecker">Diff</Link><Link href="/arcade">Arcade</Link>
           <span className="ts-foot-end">
             <ThemeButton />
             <a className="ts-ico" href={COFFEE_URL} target="_blank" rel="noopener noreferrer" aria-label="Buy me a coffee" title="Buy me a coffee"><CoffeeMug size={16} /></a>

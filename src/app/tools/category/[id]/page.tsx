@@ -36,11 +36,11 @@ export default async function CategoryPage({ params }: Props) {
         popular={pickPopular(tools, featured)}
         groups={[{ id: g.id, label: g.label, tools }]}
       />
-      <nav className="tool-notes group" aria-label="Other categories">
+      <nav className="cat-others" aria-label="Other categories">
         <h3>Other categories <small>{TOOL_GROUPS.length - 1}</small></h3>
-        <ul className="sib">
+        <ul className="cat-list">
           {TOOL_GROUPS.filter((x) => x.id !== g.id).map((x) => (
-            <li key={x.id}><Link href={categoryHref(x.id)}><b>{x.label}</b><span>{listed(x).length} tools. {x.blurb}</span></Link></li>
+            <li key={x.id}><Link href={categoryHref(x.id)}><b>{x.label} <small>{listed(x).length}</small></b><span>{x.blurb}</span></Link></li>
           ))}
         </ul>
       </nav>

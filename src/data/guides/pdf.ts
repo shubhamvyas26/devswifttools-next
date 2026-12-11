@@ -381,15 +381,15 @@ const GUIDES: Record<string, G> = {
   ],
 };
 
-const EDITOR = (intro: string, first: string): G => [intro, ['Drop a PDF on the page.', first, 'Select an edit to move it, resize it from its corner, change its color, or press Delete. Use the page list to reorder, rotate or remove pages.', 'Press Save PDF to download the edited file.'], ['Filling in forms that have no fields', 'Marking up a document for review', 'Hiding details on a printout', 'Adding a signature image'], EDIT_FAQ];
+const EDITOR = (intro: string, first: string): G => [intro, ['Drop a PDF on the page.', first, 'Select an edit to move it, resize it from its corner, or set its color, stroke, fill and font in the Style panel; Delete removes it. Use the page list to reorder, rotate or remove pages.', 'Press Save PDF to download the edited file.'], ['Filling in forms that have no fields', 'Marking up a document for review', 'Hiding details on a printout', 'Adding a signature image'], EDIT_FAQ];
 const EDIT_FAQ: QA[] = [
   ['Does White-out remove the text underneath?', 'No. It draws a white box over the page, so the text is still in the file and can be copied or found by search. To remove text for real, use Redact PDF.'],
-  ['Is the added text real text?', 'Yes. It is written in Helvetica, so it stays sharp and can be selected and searched. Characters outside Western European letters print as "?".'],
+  ['Is the added text real text?', 'Yes. It is written in Helvetica, Times or Courier (regular or bold), so it stays sharp and can be selected and searched. Characters outside Western European letters print as "?".'],
   ['Are highlights PDF comments?', 'They are drawn into the page, so every viewer and printer shows them. They are not comment annotations that a PDF app lists or can resolve.'],
-  ['Can I undo?', 'Select an edit and press Delete. Nothing changes in your file until you press Save PDF, and the original is never modified.'],
+  ['Can I undo?', 'Yes: Undo and Redo in the bar, or ⌘Z and ⇧⌘Z. Nothing changes in your file until you press Save PDF, and the original is never modified.'],
   PRIVATE,
 ];
-GUIDES['pdf-editor'] = EDITOR('Edit a PDF in your browser: type text anywhere on the page, draw boxes, highlights and white-out, place an image such as your signature, and reorder, rotate or delete pages. Save writes a new PDF; the original stays untouched.', 'Pick a tool: Text, then click where it goes; Box, Highlight or White-out, then drag over the page; Image…, choose a picture, then click to place it.');
+GUIDES['pdf-editor'] = EDITOR('Edit a PDF in your browser: type text anywhere on the page, draw freehand, lines, arrows, boxes, ellipses, highlights and white-out, place an image such as your signature, and reorder, rotate or delete pages. Save writes a new PDF; the original stays untouched.', 'Pick a tool: Text, then click where it goes; Box, Highlight or White-out, then drag over the page; Image…, choose a picture, then click to place it.');
 GUIDES['pdf-annotate'] = EDITOR('Mark up a PDF for review: highlight passages, draw boxes around problems, and type notes where they belong. It opens with the Highlight tool ready, and you can also place images and reorder pages.', 'Drag over the text to highlight it. Switch to Box to circle an area, or Text to type a note.');
 GUIDES['pdf-viewer'] = [
   'Read a PDF in the page, without uploading it: smooth scrolling through every page, zoom from 25% to 400%, fit to width, jump to a page and search the text. Press Present to show it full screen.',
@@ -407,4 +407,10 @@ GUIDES['pdf-presentation'] = [
     ['Can I see speaker notes?', 'No. Only the slides are shown. Export notes pages separately if you need them.'], PRIVATE],
 ];
 
+GUIDES['pdf-studio'] = [
+  'Open a PDF to read it page by page, then send the same file to the tool for the next job: edit, annotate, sign, merge, split, compress, reorder, rotate, number, watermark, protect or convert it. The file stays in this tab the whole way.',
+  ['Drop a PDF on the page.', 'Scroll the pages, or click a thumbnail to jump; zoom with − and +.', 'Pick a tool in the Open in list. It opens with your file already loaded.'],
+  ['Checking a document before you change it', 'Finding the right PDF tool without searching', 'Doing several jobs to one file in a row'],
+  [['Do I have to upload the file again in the next tool?', 'No. The studio hands the open file to the tool you pick, inside this browser tab.'], ['Can it open password-protected PDFs?', 'Not yet. Remove the password with Unlock PDF first, then open the result here.'], PRIVATE],
+];
 export const PDF = GUIDES;

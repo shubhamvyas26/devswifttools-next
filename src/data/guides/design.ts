@@ -238,6 +238,12 @@ export const DESIGN: Record<string, G> = {
   ],
 
   // data
+  'csv-studio': [
+    'Open a CSV or TSV file as a table: sort by any column, search every cell, and see the row and column counts. Then send the same file to the tool for the next job, such as filtering, cleaning, profiling, grouping, charting or converting it.',
+    ['Drop a CSV or TSV file, or press Load sample.', 'Click a column header to sort it (again to reverse, a third time to clear), or type in Search to keep only matching rows.', 'Pick a tool in the Open in list. It opens with your file already loaded.'],
+    ['Looking inside an export before working on it', 'Finding a row in a large file', 'Reaching the right CSV tool in one click'],
+    [['Which delimiters work?', 'Comma, tab, semicolon and pipe are detected automatically, and quoted fields with commas or line breaks inside are handled.'], ['How many rows does it show?', 'The first 1,000 rows that match. Search narrows them; CSV Sort & Filter works on the whole file.'], ['How are numbers sorted?', 'A column whose values are all numbers sorts by value, so 9 comes before 10. Other columns sort as text.'], LOCAL],
+  ],
   'csv-analyzer': analyzer('Profile every column of a CSV: its type, how many cells are filled and empty, how many distinct values it has, the min, max and mean of numbers (or text lengths), and the most common values.'),
   'csv-missing': analyzer('Find the empty cells in a CSV: how many rows are complete, and for each column how many values are missing, what share that is, and which rows they are in.'),
   'csv-cleaner': [

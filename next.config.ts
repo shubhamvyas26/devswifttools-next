@@ -131,9 +131,6 @@ const nextConfig: NextConfig = {
     return [
       // Sign-in cookies and OAuth callbacks live on www (NEXTAUTH_URL), so keep one host.
       { source: '/:path*', has: [{ type: 'host', value: 'devswifttools.com' }], destination: 'https://www.devswifttools.com/:path*', permanent: true },
-      // The studios were folded into the editors and single tools.
-      { source: '/tools/pdf-studio', destination: '/tools/pdf-editor', permanent: true },
-      { source: '/tools/csv-studio', destination: '/tools/csv-sort-filter', permanent: true },
       // Games moved from /games to /arcade.
       { source: '/games', destination: '/arcade', permanent: true },
       { source: '/games/:path*', destination: '/arcade/:path*', permanent: true },

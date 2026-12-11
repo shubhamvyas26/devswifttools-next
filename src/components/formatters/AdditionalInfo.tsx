@@ -9,16 +9,16 @@ interface AdditionalInfoProps {
 export default function AdditionalInfo({ items, title = 'What it handles' }: AdditionalInfoProps) {
   if (!items?.length) return null;
   return (
-    <section className="tool-notes" aria-label={title}>
+    <section className="doc-row doc-first" aria-label={title}>
       <h2>{title}</h2>
-      <div className="notes">
+      <dl className="doc-feats">
         {items.map(item => (
           <div key={item.title}>
-            <h3>{item.title}</h3>
-            <p>{item.description}</p>
+            <dt>{item.title}</dt>
+            <dd>{item.description}</dd>
           </div>
         ))}
-      </div>
+      </dl>
     </section>
   );
 }
