@@ -1,0 +1,11 @@
+%% @eyebrow: Tooling · Build systems
+%% @title: Content-addressed caching
+%% @focal: H
+%% @node: I | name: Task inputs | sub: source files, deps, tool version, env, command
+%% @node: H | name: Hash of inputs | sub: e.g. 9f2c…
+%% @node: C | name: Cache hit | sub: restore outputs in seconds, local or remote
+%% @node: M | name: Cache miss | sub: run the task, store outputs under the hash
+flowchart TB
+  I --> H
+  H --> C
+  H --> M

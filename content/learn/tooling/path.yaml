@@ -1,0 +1,12 @@
+- id: everyday-tools
+  title: Everyday tools
+  lessons:
+    - the-command-line
+    - editors-and-developer-workflow
+    - reproducible-environments
+- id: building-software
+  title: Building software
+  lessons:
+    - package-managers-and-lock-files
+    - build-systems-and-caching
+    - monorepos

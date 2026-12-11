@@ -1,0 +1,9 @@
+%% @eyebrow: Tooling · Reproducible setups
+%% @title: Pin every layer of the environment
+%% @focal: V
+%% @node: O | name: OS and system libraries | sub: dev container or Nix
+%% @node: V | name: Tool versions | sub: mise, asdf, .nvmrc, rust-toolchain.toml
+%% @node: D | name: Dependencies | sub: lock files
+%% @node: C | name: Config and secrets | sub: .env.example, secret manager
+flowchart TB
+  O --> V --> D --> C

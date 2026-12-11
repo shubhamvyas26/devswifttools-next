@@ -1,0 +1,13 @@
+%% @eyebrow: Tooling · Build systems
+%% @title: A build is a graph of tasks
+%% @focal: L
+%% @node: S | name: src/*.ts
+%% @node: G | name: codegen | sub: from schema.graphql
+%% @node: L | name: compile | sub: needs src + generated types
+%% @node: T | name: test
+%% @node: B | name: bundle
+flowchart TB
+  S --> L
+  G --> L
+  L --> T
+  L --> B

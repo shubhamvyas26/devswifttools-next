@@ -1,0 +1,10 @@
+%% @eyebrow: Tooling · Monorepos
+%% @title: Only build what a change affects
+%% @focal: U
+%% @node: U | name: packages/ui | sub: changed in this PR
+%% @node: W | name: apps/web | sub: depends on ui: rebuild + test
+%% @node: D | name: apps/docs | sub: depends on ui: rebuild + test
+%% @node: A | name: apps/api | sub: unaffected: skipped
+flowchart TB
+  U --> W
+  U --> D

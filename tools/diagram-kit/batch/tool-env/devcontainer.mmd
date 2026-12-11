@@ -1,0 +1,11 @@
+%% @eyebrow: Tooling · Reproducible setups
+%% @title: One definition, every machine
+%% @focal: J
+%% @node: J | name: .devcontainer/devcontainer.json | sub: image, features, extensions, ports
+%% @node: L | name: Laptop | sub: VS Code or JetBrains + Docker
+%% @node: Cs | name: Cloud workspace | sub: Codespaces, Gitpod, DevPod
+%% @node: Ci | name: CI | sub: same image runs the checks
+flowchart TB
+  J --> L
+  J --> Cs
+  J --> Ci

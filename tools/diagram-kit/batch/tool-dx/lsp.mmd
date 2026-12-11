@@ -1,0 +1,13 @@
+%% @eyebrow: Tooling · Developer productivity
+%% @title: One language server, many editors
+%% @focal: S
+%% @node: V | name: VS Code
+%% @node: N | name: Neovim
+%% @node: Z | name: Zed / Helix
+%% @node: S | name: Language server | sub: gopls, rust-analyzer, tsserver
+%% @node: F | name: Completion, go to definition, rename, diagnostics
+flowchart TB
+  V --> S
+  N --> S
+  Z --> S
+  S --> F

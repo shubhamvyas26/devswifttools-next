@@ -1,0 +1,9 @@
+%% @eyebrow: Tooling · Dependencies
+%% @title: Manifest ranges, lock file exact versions
+%% @focal: L
+%% @node: M | name: package.json | sub: "zod": "^4.1.0": a range
+%% @node: R | name: Resolver | sub: picks versions that satisfy every range
+%% @node: L | name: Lock file | sub: zod 4.1.12 + integrity hash, every transitive dep
+%% @node: I | name: npm ci | sub: installs exactly the lock file, in CI and prod
+flowchart TB
+  M --> R --> L --> I

@@ -1,0 +1,11 @@
+%% @eyebrow: Tooling · The shell
+%% @title: A pipeline is processes joined by streams
+%% @focal: G
+%% @node: C | name: cat access.log | sub: stdout →
+%% @node: G | name: grep ' 500 ' | sub: keeps matching lines
+%% @node: A | name: awk '{print $7}' | sub: the URL column
+%% @node: S | name: sort | uniq -c | sort -rn | sub: count, most first
+%% @node: E | name: stderr | sub: errors skip the pipe, to the terminal
+flowchart TB
+  C --> G --> A --> S
+  G -.-> E

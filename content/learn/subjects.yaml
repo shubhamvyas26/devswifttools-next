@@ -97,7 +97,7 @@
 - id: tooling
   title: Build systems, tooling and developer productivity
   blurb: Shells, editors, build tools and reproducible setups.
-  status: reading-list
+  status: lessons
   group: Building and shipping
 - id: embedded
   title: Embedded systems and hardware

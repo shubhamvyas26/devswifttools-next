@@ -1,0 +1,11 @@
+%% @eyebrow: Tooling · Monorepos
+%% @title: A typical workspace layout
+%% @focal: P
+%% @node: R | name: Repo root | sub: one lock file, shared config
+%% @node: Ap | name: apps/ | sub: web, api, mobile: deployable
+%% @node: P | name: packages/ | sub: ui, config, db: shared libraries
+%% @node: T | name: Turborepo / Nx / Bazel | sub: task graph and caching
+flowchart TB
+  R --> Ap
+  R --> P
+  R --> T
