@@ -414,6 +414,9 @@ console.log('design.ts / data.ts: exact checks passed');
 {
   const P = await import('./pixels.ts');
   const I = await import('./image.ts');
+  const cz = I.TOOLS['image-compress'] as import('./types.ts').FileTool;
+  assert.deepEqual(cz.args![1], ['Format', 'WebP', 'select:WebP|JPEG|PNG|Same as original']);
+  assert.deepEqual(cz.args![2], ['Max size', 'Original', 'select:Original|4096|2560|1920|1280|800']);
   const F = await import('./files.ts');
   const { createHash } = await import('node:crypto');
   const gm = await import('gifenc');

@@ -169,7 +169,7 @@ const convert = (target: string, hint?: string): FileTool => ({
 
 const compress: FileTool = {
   accept: ACCEPT, multiple: true, hint: HINT,
-  args: [['Quality %', '75', 'range:10:100'], ['Format', 'Same as original', 'select:Same as original|JPEG|WebP|PNG'], ['Max width px (0 = keep)', '0', 'number']],
+  args: [['Quality %', '75', 'range:10:100'], ['Format', 'WebP', 'select:WebP|JPEG|PNG|Same as original'], ['Max size', 'Original', 'select:Original|4096|2560|1920|1280|800']],
   run: async (files, o) => ({
     files: await seq(files, async (f) => {
       const src = await load(f), c = fitMax(src, num(o.args[2], 0), 0), mime = mimeFor(o.args[1], f);

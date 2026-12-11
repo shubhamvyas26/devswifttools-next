@@ -14,11 +14,11 @@ const img = (intro: string, step: string, good: string[], faqs: QA[], extra: QA[
 // ---------- basics ----------
 const compress = img(
   'Make JPEG, PNG and WebP images smaller by re-encoding them at a lower quality, and optionally shrinking oversized ones. Each result shows how much smaller it got. If a file can\'t be made smaller, you get the original back instead of a bigger copy.',
-  'Set Quality (75% is a good default for photos), pick a format, and enter a max width if the images are larger than they will ever be shown.',
+  'Drop your images. They are saved as WebP at 75% quality by default, which suits most photos. Pick JPEG or PNG instead if an app needs that format, and choose a max size if the images are larger than they will ever be shown.',
   ['Photos for websites, blogs and shops', 'Email attachments under a size limit', 'Making screenshots lighter'],
   [['Which quality should I use?', 'For photos, 70–80% is usually indistinguishable from the original at a fraction of the size. Below 60% you start to see blocky artifacts around edges and text.'],
-    ['Why didn\'t my PNG get smaller?', 'PNG is lossless, so the quality slider has no effect on it. Choose WebP (keeps transparency) or JPEG (no transparency) as the format to really shrink it.'],
-    ['What gives the smallest files?', 'WebP is typically 25–35% smaller than JPEG at the same visual quality and supports transparency. Reducing the max width also helps a lot: halving the width cuts the pixels by four.'], META],
+    ['Why didn\'t my PNG get smaller?', 'If you set the format to PNG or Same as original, the quality slider has no effect: PNG is lossless. Keep the default WebP (it keeps transparency) or choose JPEG to really shrink it.'],
+    ['What gives the smallest files?', 'WebP is typically 25–35% smaller than JPEG at the same visual quality and supports transparency. Picking a smaller max size also helps a lot: halving the width cuts the pixels by four.'], META],
 );
 const TRANSPARENT: QA = ['What happens to transparency?', 'PNG and WebP keep it. JPEG has no transparency, so transparent areas are filled with the background color you choose (white by default).'];
 const NO_ENCODER: QA = ['What if my browser can\'t write the format?', 'If the browser has no encoder for it (some browsers can\'t write WebP), the image is saved as PNG and the result says so.'];
