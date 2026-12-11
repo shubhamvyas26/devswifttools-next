@@ -1,8 +1,18 @@
 - id: docker
-  title: Docker
+  title: Containers
   lessons:
-    - docker-compose-blog
     - docker-fundamentals-blog
+    - docker-compose-blog
+- id: delivery
+  title: Delivery
+  lessons:
+    - ci-cd-pipelines
+    - deployment-strategies
+- id: platform
+  title: Platform
+  lessons:
+    - kubernetes-fundamentals
+    - infrastructure-as-code
 - id: cloud-networking
   title: Cloud networking
   lessons:

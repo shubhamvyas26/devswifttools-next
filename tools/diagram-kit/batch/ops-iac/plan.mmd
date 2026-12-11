@@ -1,0 +1,9 @@
+%% @eyebrow: DevOps · Infrastructure as code
+%% @title: Plan, review, apply
+%% @focal: P
+%% @node: C | name: Change .tf files | sub: in a pull request
+%% @node: P | name: plan | sub: "+1 to add, ~1 to change, -0 to destroy"
+%% @node: R | name: Review the plan | sub: watch for destroy and replace
+%% @node: A | name: apply from CI | sub: with locked remote state
+flowchart TB
+  C --> P --> R --> A

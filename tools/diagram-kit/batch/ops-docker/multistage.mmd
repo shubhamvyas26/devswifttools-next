@@ -1,0 +1,9 @@
+%% @eyebrow: DevOps · Containers
+%% @title: Multi-stage builds ship only what runs
+%% @focal: F
+%% @node: Bu | name: Build stage | sub: compilers, dev dependencies: 1.2 GB
+%% @node: A | name: Build output | sub: binary or dist folder
+%% @node: F | name: Final stage | sub: distroless or slim base + output: 40 MB
+%% @node: N | name: Non-root user, no shell | sub: smaller attack surface
+flowchart TB
+  Bu --> A --> F --> N

@@ -1,0 +1,10 @@
+%% @eyebrow: DevOps · CI/CD
+%% @title: A pipeline from commit to production
+%% @focal: T
+%% @node: P | name: Push or pull request
+%% @node: T | name: Lint, type-check, test | sub: in parallel, minutes
+%% @node: B | name: Build once | sub: image tagged with the commit SHA
+%% @node: S | name: Deploy to staging | sub: smoke tests
+%% @node: Pr | name: Promote the same image | sub: to production
+flowchart TB
+  P --> T --> B --> S --> Pr

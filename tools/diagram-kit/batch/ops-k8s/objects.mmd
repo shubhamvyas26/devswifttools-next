@@ -1,0 +1,10 @@
+%% @eyebrow: DevOps · Kubernetes
+%% @title: The objects behind one web service
+%% @focal: D
+%% @node: G | name: Gateway / HTTPRoute | sub: api.example.com → service
+%% @node: S | name: Service | sub: stable name and IP, load-balances pods
+%% @node: D | name: Deployment | sub: 3 replicas of image v42, rolling updates
+%% @node: P | name: Pods | sub: containers + requests, limits, probes
+flowchart TB
+  G --> S --> P
+  D --> P

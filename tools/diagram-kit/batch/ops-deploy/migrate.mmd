@@ -1,0 +1,9 @@
+%% @eyebrow: DevOps · Deployments
+%% @title: Database changes in a rolling deploy
+%% @focal: B
+%% @node: E | name: 1. Expand | sub: add new column, nullable
+%% @node: B | name: 2. Deploy code that writes both | sub: old and new versions both work
+%% @node: F | name: 3. Backfill, switch reads
+%% @node: C | name: 4. Contract | sub: drop the old column, a later release
+flowchart TB
+  E --> B --> F --> C

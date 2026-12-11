@@ -1,0 +1,10 @@
+%% @eyebrow: DevOps · CI/CD
+%% @title: GitOps: Git is the desired state
+%% @focal: A
+%% @node: G | name: Config repo | sub: image: api@sha256:… for prod
+%% @node: A | name: Argo CD or Flux | sub: watches the repo
+%% @node: K | name: Cluster | sub: reconciled to match Git
+%% @node: R | name: Rollback | sub: git revert
+flowchart TB
+  G --> A --> K
+  R -.-> G

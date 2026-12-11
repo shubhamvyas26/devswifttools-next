@@ -1,0 +1,11 @@
+%% @eyebrow: DevOps · Kubernetes
+%% @title: Controllers reconcile desired and actual state
+%% @focal: C
+%% @node: Ds | name: Desired | sub: replicas: 3
+%% @node: C | name: Controller loop | sub: compare, act, repeat
+%% @node: A | name: Actual | sub: 2 pods running: a node died
+%% @node: F | name: Create 1 pod | sub: scheduler places it on a healthy node
+flowchart TB
+  Ds --> C
+  A --> C
+  C --> F

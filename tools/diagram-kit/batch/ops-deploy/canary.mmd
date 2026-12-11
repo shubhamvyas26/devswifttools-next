@@ -1,0 +1,11 @@
+%% @eyebrow: DevOps · Deployments
+%% @title: A canary release
+%% @focal: C
+%% @node: L | name: Load balancer
+%% @node: S | name: Stable v41 | sub: 95% of traffic
+%% @node: C | name: Canary v42 | sub: 5%: compare errors and latency
+%% @node: D | name: Healthy → 25% → 100% | sub: unhealthy → roll back automatically
+flowchart TB
+  L --> S
+  L --> C
+  C --> D

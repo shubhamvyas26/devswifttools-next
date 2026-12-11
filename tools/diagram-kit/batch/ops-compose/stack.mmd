@@ -1,0 +1,13 @@
+%% @eyebrow: DevOps · Compose
+%% @title: One file, the whole local stack
+%% @focal: A
+%% @node: C | name: compose.yaml
+%% @node: A | name: api | sub: built from ./api, watch syncs code
+%% @node: D | name: db | sub: postgres:18, named volume, healthcheck
+%% @node: R | name: cache | sub: valkey
+%% @node: N | name: Default network | sub: services reach each other by name: db:5432
+flowchart TB
+  C --> A
+  C --> D
+  C --> R
+  A --> N

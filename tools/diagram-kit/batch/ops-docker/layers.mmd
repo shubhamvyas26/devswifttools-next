@@ -1,0 +1,10 @@
+%% @eyebrow: DevOps · Containers
+%% @title: An image is a stack of cached layers
+%% @focal: D
+%% @node: B | name: FROM node:24-slim | sub: base layer, shared by many images
+%% @node: D | name: COPY package*.json + npm ci | sub: cached until dependencies change
+%% @node: S | name: COPY . . | sub: changes on every commit
+%% @node: R | name: Running container | sub: thin writable layer on top
+%% @note: Order layers from least to most frequently changed, so rebuilds reuse the cache.
+flowchart TB
+  B --> D --> S --> R

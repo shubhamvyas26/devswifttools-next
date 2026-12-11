@@ -1,0 +1,9 @@
+%% @eyebrow: DevOps · Compose
+%% @title: Started is not ready
+%% @focal: H
+%% @node: D | name: db container starts
+%% @node: H | name: healthcheck | sub: pg_isready every 2 s
+%% @node: Y | name: healthy
+%% @node: A | name: api starts | sub: depends_on: condition: service_healthy
+flowchart TB
+  D --> H --> Y --> A

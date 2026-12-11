@@ -1,0 +1,10 @@
+%% @eyebrow: DevOps · Infrastructure as code
+%% @title: State maps code to real resources
+%% @focal: S
+%% @node: Co | name: Code | sub: resource "aws_s3_bucket" "logs"
+%% @node: S | name: State file | sub: remote, locked, encrypted
+%% @node: Cl | name: Cloud | sub: bucket acme-logs-prod
+%% @node: D | name: Drift | sub: someone edited it in the console
+flowchart TB
+  Co --> S --> Cl
+  D -.-> Cl

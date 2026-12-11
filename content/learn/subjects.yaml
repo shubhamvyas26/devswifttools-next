@@ -77,7 +77,7 @@
 - id: devops
   title: DevOps, cloud and platform engineering
   blurb: Containers, Kubernetes, CI/CD and infrastructure as code.
-  status: reading-list
+  status: lessons
   group: Building and shipping
 - id: math
   title: Mathematics, theory and formal methods
