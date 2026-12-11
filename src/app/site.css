@@ -1300,6 +1300,13 @@ dialog.pal[open]{animation:dst-pop .22s var(--ease)}
   .toc-res p{margin:4px 0 0;font-size:14px;line-height:1.5;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .toc-res small{font-size:13px;font-weight:700;color:var(--ink);text-transform:capitalize}
   .section-h small a{font:600 14px Manrope,sans-serif;margin-left:4px;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+  /* subject-page resources: a quieter, denser list under the lessons */
+  .toc--compact .toc-row{padding:16px 0;gap:8px 48px}
+  .toc--compact .toc-head h3{font-size:14px}
+  .toc--compact .toc-res{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px 32px}
+  .toc--compact .toc-res a{font-size:13.5px;font-weight:600;line-height:1.35;display:inline-block}
+  .toc--compact .toc-res p{font-size:12.5px;margin-top:2px;-webkit-line-clamp:1}
+  .toc--compact .toc-res small{font-size:12px}
   @media (max-width:760px){.section-h:has(+ .toc){flex-direction:column;align-items:flex-start;gap:6px}.toc-row{grid-template-columns:1fr;gap:14px;padding:22px 0}.toc-head{position:static}}
   .learn-credit{margin-top:40px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;font-size:14px;color:var(--mute)}
   .learn-credit a{color:var(--acc)}

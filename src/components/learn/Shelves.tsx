@@ -27,10 +27,9 @@ export default function Shelves({ subjects, directories }: { subjects: Subject[]
   const q = f.q.trim().toLowerCase();
   const narrowed = !!q || f.level !== 'all' || f.format !== 'all';
   const dirs = f.format === 'all' && f.level === 'all' ? directories.filter((d) => !q || `${d.title} ${d.coverage}`.toLowerCase().includes(q)) : [];
-  const courses = subjects.filter((s) => s.status === 'lessons');
-  // Reading lists sit under their area (subjects.yaml `group`), in file order.
-  const groups = subjects.filter((s) => s.status !== 'lessons').reduce((m, s) => {
-    const g = s.group ?? 'More reading lists';
+  // Every subject sits under its area (subjects.yaml `group`), in file order, drawn the same way.
+  const groups = subjects.reduce((m, s) => {
+    const g = s.group ?? 'More subjects';
     m.set(g, [...(m.get(g) ?? []), s]);
     return m;
   }, new Map<string, Subject[]>());
@@ -100,18 +99,11 @@ export default function Shelves({ subjects, directories }: { subjects: Subject[]
         </section>
       ) : (
         <div className="toc learn-toc">
-          <section className="toc-row" aria-labelledby="courses-h" style={{ '--r': 0 } as React.CSSProperties}>
-            <div className="toc-head">
-              <h2 id="courses-h">Courses</h2>
-              <p>Lessons we wrote, in order, with diagrams and runnable code.</p>
-            </div>
-            <ul className="toc-res toc-subjects">{courses.map(entry)}</ul>
-          </section>
           {[...groups].map(([g, list], gi) => (
-            <section key={g} className="toc-row" aria-label={g} style={{ '--r': gi + 1 } as React.CSSProperties}>
+            <section key={g} className="toc-row" aria-label={g} style={{ '--r': gi } as React.CSSProperties}>
               <div className="toc-head">
                 <h2>{g}</h2>
-                <p>{gi === 0 ? 'Reading lists: the best free books, courses and docs, easiest first.' : 'Reading lists, easiest first.'}</p>
+                <p>{list.length} {list.length === 1 ? 'course' : 'courses'} · {list.reduce((n, s) => n + s.modules.reduce((k, m) => k + m.lessons.length, 0), 0)} lessons</p>
               </div>
               <ul className="toc-res toc-subjects">{list.map(entry)}</ul>
             </section>

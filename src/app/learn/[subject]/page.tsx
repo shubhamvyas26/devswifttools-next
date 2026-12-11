@@ -29,7 +29,7 @@ export default async function SubjectPage({ params }: Props) {
         {s.resources.length > 0 && (
           <section aria-labelledby="deeper-h">
             <div className="section-h"><h2 id="deeper-h">Free resources from across the internet</h2><small>Books, courses, docs and practice, easiest first</small></div>
-            <div className="toc">
+            <div className="toc toc--compact">
               {LEVELS.map((lv) => {
                 const rs = s.resources.filter((r) => r.level === lv);
                 return rs.length ? (

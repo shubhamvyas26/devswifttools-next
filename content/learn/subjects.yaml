@@ -3,15 +3,18 @@
   blurb: Big-O, the core data structures, and the patterns behind the problems
     interviews ask.
   status: lessons
+  group: Interview essentials
 - id: lld
   title: LLD, OOP and design patterns
   blurb: Modelling objects, SOLID, and the patterns that keep classes easy to change.
   status: lessons
+  group: Interview essentials
 - id: system-design
   title: HLD and system design
   blurb: "From requirements to a design that scales: caching, queues, storage and
     trade-offs."
   status: lessons
+  group: Interview essentials
 - id: networking
   title: Networking and internet protocols
   blurb: How bytes move between machines, from DNS and TCP to HTTP and TLS.
@@ -32,6 +35,7 @@
   blurb: Consistency, replication, consensus and what breaks when there is more
     than one machine.
   status: lessons
+  group: Interview essentials
 - id: compilers
   title: Compilers, interpreters and programming language theory
   blurb: Lexers, parsers, type systems and building a language.
@@ -46,14 +50,17 @@
   title: Go
   blurb: Go from goroutines and channels to the scheduler, generics and profiling.
   status: lessons
+  group: Languages and runtimes
 - id: javascript
   title: JavaScript
   blurb: The language, its event loop and the parts that trip people up.
   status: lessons
+  group: Languages and runtimes
 - id: nodejs
   title: Node.js
   blurb: Node internals, streams, the event loop and running Node in production.
   status: lessons
+  group: Languages and runtimes
 - id: concurrency
   title: Concurrency, memory management and runtimes
   blurb: Threads, locks, memory models and garbage collectors.
