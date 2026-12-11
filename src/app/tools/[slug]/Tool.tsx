@@ -13,6 +13,7 @@ import { TableOutput, Truncated } from '@/components/tools/table/TableOutput';
 import { useTableWorker } from '@/lib/table/client';
 import type { Source } from '@/lib/table/engine';
 import { takeHandoff } from '@/lib/tools/handoff';
+import { recordFile } from '@/lib/usage';
 import { fitArgs } from '@/lib/table/fit';
 import { parseCsv } from '@/lib/tools/micro';
 import { SITE_TOOLS, type SiteTool } from '@/data/site-tools';
@@ -244,7 +245,7 @@ function TableView({ t, site, slug, mod }: { t: Micro; site: SiteTool; slug: str
   const add = async (list: File[]) => {
     setAddErr(undefined);
     const had = w.files.length;
-    try { await w.add(list); setTab('files'); setPick({ file: had, sheet: 0 }); setOrder((o) => [...o, ...list.map((_, j) => ({ file: had + j, sheet: 0 }))]); } catch (e) { setAddErr((e as Error).message); }
+    try { await w.add(list); recordFile(location.pathname, list); setTab('files'); setPick({ file: had, sheet: 0 }); setOrder((o) => [...o, ...list.map((_, j) => ({ file: had + j, sheet: 0 }))]); } catch (e) { setAddErr((e as Error).message); }
   };
   // files dropped on the landing page arrive here
   useEffect(() => { void takeHandoff(TABLE_ACCEPT, true).then((got) => { if (got.length) void add(got); }); }, []); // eslint-disable-line react-hooks/exhaustive-deps

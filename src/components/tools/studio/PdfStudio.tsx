@@ -5,7 +5,7 @@
  * (edit, merge, split, compress, sign…). Pages are drawn by pdf.js in this tab.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { ToolHeader } from '@/components/tools/ToolHeader';
 import { Workbench, StateChip } from '@/components/tools/Workbench';
@@ -22,6 +22,7 @@ export default function PdfStudio() {
   const [doc, setDoc] = useState<PDFDocumentProxy | null>(null);
   const [err, setErr] = useState('');
   const [zoom, setZoom] = useState(1);
+  const view = useRef<HTMLDivElement>(null);
   const file = files[0] ?? null;
 
   useEffect(() => {
@@ -32,7 +33,14 @@ export default function PdfStudio() {
     return () => { dead = true; d?.loadingTask.destroy(); };
   }, [file]);
 
-  const zoomTo = (z: number) => setZoom(Math.min(3, Math.max(0.4, Math.round(z * 10) / 10)));
+  const zoomTo = (z: number) => setZoom(Math.min(3, Math.max(0.2, Math.round(z * 100) / 100)));
+  /** Zoom so the first page fills the viewer's width, as a reader expects on opening. */
+  const fit = async () => {
+    const el = view.current; if (!doc || !el) return;
+    const w = (await doc.getPage(1)).getViewport({ scale: 1 }).width * PT;
+    zoomTo(Math.min(1.5, (el.clientWidth - 48) / w));
+  };
+  useEffect(() => { fit(); }, [doc]); // eslint-disable-line react-hooks/exhaustive-deps
   const pages = doc ? Array.from({ length: doc.numPages }, (_, i) => i) : [];
 
   return (
@@ -48,6 +56,7 @@ export default function PdfStudio() {
             <button type="button" className="wb-btn ghost" aria-label="Zoom out" onClick={() => zoomTo(zoom - 0.1)}>−</button>
             <span className="wb-label">{Math.round(zoom * 100)}%</span>
             <button type="button" className="wb-btn ghost" aria-label="Zoom in" onClick={() => zoomTo(zoom + 0.1)}>+</button>
+            <button type="button" className="wb-btn ghost" onClick={fit}>Fit width</button>
             <button type="button" className="wb-btn ghost" onClick={() => setFiles([])}>Close</button>
           </>}
         </>}
@@ -67,7 +76,7 @@ export default function PdfStudio() {
                 </li>
               ))}
             </ol>
-            <div className="pdfe-canvas" data-mode="select">
+            <div className="pdfe-canvas" data-mode="select" ref={view}>
               {pages.map((i) => <div key={i} id={`ps-${i}`}><PageCanvas doc={doc} i={i} scale={zoom * PT} /></div>)}
             </div>
           </div>

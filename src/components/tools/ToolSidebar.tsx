@@ -15,7 +15,7 @@ import { BrandMark, SearchIcon, SunIcon, MoonIcon, CoffeeMug } from "@/component
 import { COFFEE_URL } from "@/data/site-tools";
 import { Braces, Globe, Palette, Type, FileText, Image as ImageIcon, AudioLines, Wrench, PanelLeftClose, PanelLeftOpen, type LucideIcon } from "lucide-react";
 import { sidebarModel, toolsByHref, readPref, writePref, PHONE, WIDE, type SideSection } from "@/lib/tools/shell";
-import { pinned, recent } from "@/lib/usage";
+import { pinned, recentUse, usedMost } from "@/lib/usage";
 
 const ICON: Record<string, LucideIcon> = { code: Braces, web: Globe, design: Palette, text: Type, pdf: FileText, files: ImageIcon, av: AudioLines, utility: Wrench };
 function SecIcon({ id, size = 16 }: { id: string; size?: number }) {
@@ -84,7 +84,8 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
   const [side, setSide] = useState<"open" | "rail" | null>(null);
   const [drawer, setDrawer] = useState(false);
   const [fly, setFly] = useState<string | null>(null);
-  const [mine, setMine] = useState<{ pins: { name: string; href: string }[]; recent: { name: string; href: string }[] }>({ pins: [], recent: [] });
+  type Mine = { name: string; href: string; file?: string; n?: number };
+  const [mine, setMine] = useState<{ pins: Mine[]; recent: Mine[]; most: Mine[] }>({ pins: [], recent: [], most: [] });
   const flyBtn = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
@@ -92,7 +93,11 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
     if (saved !== null) setSide(saved ? "open" : "rail");
   }, []);
   useEffect(() => {
-    setMine({ pins: toolsByHref(pinned(), 5), recent: toolsByHref(recent(7).filter((h) => h !== pathname), 5) });
+    const pins = toolsByHref(pinned(), 5);
+    const name = (h: string) => toolsByHref([h], 1)[0]?.name;
+    const recent = recentUse(8).filter((r) => r.href !== pathname && name(r.href)).slice(0, 5).map((r) => ({ ...r, name: name(r.href)! }));
+    const most = usedMost(10).filter((m) => name(m.href) && !pins.some((p) => p.href === m.href)).slice(0, 5).map((m) => ({ ...m, name: name(m.href)! }));
+    setMine({ pins, recent, most });
     setDrawer(false); setFly(null);
   }, [pathname]);
 
@@ -140,7 +145,18 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
         <div className="ts-scroll">
           <button type="button" className="ts-find" onClick={openSearch}><SearchIcon size={14} /><span>Find a tool</span><kbd>⌘K</kbd></button>
           {mine.pins.length > 0 && <><h2 className="ts-h">Pinned</h2><ul className="ts-mine">{mine.pins.map((t) => <li key={t.href}><Link href={t.href} aria-current={t.href === pathname ? "page" : undefined}>{t.name}</Link></li>)}</ul></>}
-          {mine.recent.length > 0 && <><h2 className="ts-h">Recent</h2><ul className="ts-mine">{mine.recent.map((t) => <li key={t.href}><Link href={t.href}>{t.name}</Link></li>)}</ul></>}
+          {mine.most.length > 0 && (
+            <section className="ts-sec-mine" aria-labelledby="ts-most">
+              <h2 className="ts-h" id="ts-most">Most used</h2>
+              <ul className="ts-mine">{mine.most.map((t) => <li key={t.href}><Link href={t.href} aria-current={t.href === pathname ? "page" : undefined}><span>{t.name}</span><small className="ts-n" aria-label={`opened ${t.n} times`}>{t.n}×</small></Link></li>)}</ul>
+            </section>
+          )}
+          {mine.recent.length > 0 && (
+            <section className="ts-sec-mine" aria-labelledby="ts-recent">
+              <h2 className="ts-h" id="ts-recent">Recent</h2>
+              <ul className="ts-mine ts-recent">{mine.recent.map((t) => <li key={t.href}><Link href={t.href}><span>{t.name}</span>{t.file && <small className="ts-file" title={t.file}>{t.file}</small>}</Link></li>)}</ul>
+            </section>
+          )}
           <h2 className="ts-h"><Link href="/tools">All tools</Link></h2>
           <Sections model={model} pathname={pathname} onPick={() => setDrawer(false)} />
         </div>

@@ -3,7 +3,7 @@
  * The landing page and the search box list these first, then fill up with the site-wide favourites.
  */
 const KEY = 'dst.usage.v1';
-type Usage = Record<string, { n: number; t: number }>;
+type Usage = Record<string, { n: number; t: number; f?: string }>;
 
 function read(): Usage {
   try {
@@ -15,11 +15,31 @@ function read(): Usage {
 export function recordUse(href: string) {
   try {
     const u = read(), e = u[href];
-    u[href] = { n: (e?.n ?? 0) + 1, t: Date.now() };
+    u[href] = { n: (e?.n ?? 0) + 1, t: Date.now(), f: e?.f };
     // keep the 60 most recent so the record stays small
     const keep = Object.entries(u).sort((a, b) => b[1].t - a[1].t).slice(0, 60);
     localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(keep)));
   } catch { /* storage full or blocked: usage is a nicety */ }
+}
+
+/** Remembers the file last opened in a tool (only its name, on this device), so Recent can say "CSV Studio, team.csv". */
+export function recordFile(href: string, files: { name: string }[]) {
+  if (!files.length) return;
+  try {
+    const u = read();
+    u[href] = { n: u[href]?.n ?? 1, t: Date.now(), f: files.length > 1 ? `${files[0].name} +${files.length - 1}` : files[0].name };
+    localStorage.setItem(KEY, JSON.stringify(u));
+  } catch { /* storage full or blocked */ }
+}
+
+/** Tools this visitor opened, newest first, with the file last opened in each. */
+export function recentUse(limit: number): { href: string; file?: string }[] {
+  return Object.entries(read()).sort((a, b) => b[1].t - a[1].t).slice(0, limit).map(([href, e]) => ({ href, file: typeof e.f === 'string' ? e.f : undefined }));
+}
+
+/** The visitor's own most opened tools (opened at least twice), with how often. */
+export function usedMost(limit: number): { href: string; n: number }[] {
+  return Object.entries(read()).filter(([, e]) => Number.isFinite(e?.n) && e.n >= 2).sort((a, b) => b[1].n - a[1].n || b[1].t - a[1].t).slice(0, limit).map(([href, e]) => ({ href, n: e.n }));
 }
 
 /** Tools this visitor opened, newest first. */

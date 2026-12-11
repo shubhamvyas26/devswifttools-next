@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Arg, FileOut } from "@/lib/tools/types";
 import { takeHandoff, accepts } from "@/lib/tools/handoff";
+import { recordFile } from "@/lib/usage";
 import { CopyButton } from "../formatters/EditorLayout";
 import { ColumnPicker } from "./table/ColumnPicker";
 
@@ -171,6 +172,8 @@ export function FileDrop({ files, setFiles, accept, multiple, hint, directory, c
   };
   const addRef = useRef(add);
   addRef.current = add;
+  // the sidebar's Recent names the file last opened here
+  useEffect(() => { recordFile(location.pathname, files); }, [files]);
   useEffect(() => {
     if (!global) return;
     // a file dropped outside the zone would otherwise make the browser open it and lose the work

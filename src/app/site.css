@@ -671,7 +671,7 @@ dialog.pal[open]{animation:dst-pop .22s var(--ease)}
   .pl-svg[data-stale]{opacity:.45}
   /* PDF viewer, presenter and editor */
   .pdfv-drop{padding:18px}
-  .pdfv-scroll,.pdfe-canvas{height:min(78vh,900px);overflow:auto;padding:24px;display:flex;flex-direction:column;align-items:center;gap:18px;background:var(--well)}
+  .pdfv-scroll,.pdfe-canvas{height:min(78vh,900px);overflow:auto;padding:24px;display:flex;flex-direction:column;align-items:safe center;gap:18px;background:var(--well)}
   .pdfv-page{position:relative;flex:none;background:#fff;box-shadow:0 1px 3px rgb(0 0 0 / .25),0 0 0 1px rgb(0 0 0 / .06)}
   .pdfv-page.hit{outline:3px solid var(--acc);outline-offset:3px}
   .pdfv-art,.pdfv-art canvas{display:block;width:100%;height:100%}
@@ -2251,6 +2251,10 @@ body:has(.tool-shell) header.top{display:none}
 .tool-shell{--page-x:24px}
 .tool-shell .tool-page > .wrap > *:not(.tool-head){margin-inline:var(--page-x)}
 .tool-shell .tool-page > .wrap > :not(.tool-head):not(.wb.fill):not(:has(.wb.fill)){max-width:1280px}
+/* some tools wrap their header and panel in one element: the header still spans the page, the rest takes the inset */
+.tool-shell .tool-page > .wrap > :has(> .tool-head){margin-inline:0;max-width:none}
+.tool-shell .tool-page > .wrap > :has(> .tool-head) > :not(.tool-head){margin-inline:var(--page-x)}
+.tool-shell .tool-page > .wrap > :has(> .tool-head) > :not(.tool-head):not(.wb.fill){max-width:1280px}
 .tool-shell .tool-guide{max-width:1280px}
 .tool-shell .tool-guide > :is(p,ul,ol,h2,h3),.tool-shell .tool-guide .faq details p{max-width:72ch}
 
@@ -2435,9 +2439,9 @@ body:has(.tool-shell) header.top{display:none}
 .dst .cat-spot h3 a{background:linear-gradient(currentColor,currentColor) 0 100%/0 1.5px no-repeat;transition:background-size .35s var(--ease)}
 .dst .cat-spot:hover h3 a{background-size:100% 1.5px}
 .dst .cat-spot p{color:var(--mute);font-size:14.5px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;text-wrap:pretty}
-.dst .cat-spot ol{list-style:none;counter-reset:st;margin:2px 0 4px;padding:0;display:grid;gap:8px}
-.dst .cat-spot li{counter-increment:st;display:grid;grid-template-columns:22px 1fr;gap:8px;font-size:14px;line-height:1.5;color:var(--ink)}
-.dst .cat-spot li::before{content:counter(st);display:grid;place-items:center;width:20px;height:20px;margin-top:1px;border:1px solid var(--line-2);border-radius:50%;font:600 11px var(--mono);color:var(--dim)}
+.dst .cat-spot > ol:not(.lx-route){list-style:none;counter-reset:st;margin:2px 0 4px;padding:0;display:grid;gap:8px}
+.dst .cat-spot > ol:not(.lx-route) > li{counter-increment:st;display:grid;grid-template-columns:22px 1fr;gap:8px;font-size:14px;line-height:1.5;color:var(--ink)}
+.dst .cat-spot > ol:not(.lx-route) > li::before{content:counter(st);display:grid;place-items:center;width:20px;height:20px;margin-top:1px;border:1px solid var(--line-2);border-radius:50%;font:600 11px var(--mono);color:var(--dim)}
 .dst .cat-spot .btn{margin-top:auto;gap:4px;padding-right:12px}
 .dst .cat-spot .btn svg{transition:transform .25s var(--ease)}
 .dst .cat-spot .btn:hover svg{transform:translateX(3px)}
@@ -2475,10 +2479,16 @@ body:has(.tool-shell) header.top{display:none}
 .dst .cat-others .cat-list b small{order:2}
 .dst .cat-others .cat-list span{display:none}
 .dst .cat-others .cat-list a:hover b{color:var(--ink)}
-/* the landing hero's world behind the head: its warm glow, and fragments flowing into the featured panel */
+/* behind the head: the landing hero's warm glow, breathing slowly, over a dot grid that drifts and fades out at the edges */
 .dst .cat-hero{position:relative;isolation:isolate;padding-bottom:4px}
 .dst .cat-hero::before{content:"";position:absolute;inset:-120px -40px auto;height:620px;z-index:-2;pointer-events:none;background:radial-gradient(55% 60% at 55% 58%,var(--glow) 0%,var(--glow-2) 40%,transparent 74%);opacity:.8}
-.dst .cat-hero > .hero-flow{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 30%);mask-image:linear-gradient(180deg,transparent 0,#000 30%)}
+.dst .cat-hero::after{content:"";position:absolute;inset:-100px -40px 40px;z-index:-1;pointer-events:none;background:radial-gradient(circle,var(--line-hover) 1px,transparent 1.6px) 0 0/24px 24px;-webkit-mask-image:radial-gradient(ellipse 60% 70% at 60% 40%,#000 10%,transparent 75%);mask-image:radial-gradient(ellipse 60% 70% at 60% 40%,#000 10%,transparent 75%);opacity:.55}
+@media (prefers-reduced-motion:no-preference){
+  .dst .cat-hero::before{animation:cat-breathe 9s ease-in-out infinite alternate}
+  .dst .cat-hero::after{animation:cat-drift 40s linear infinite}
+}
+@keyframes cat-breathe{from{transform:translate(-3%,0) scale(1)}to{transform:translate(4%,3%) scale(1.08)}}
+@keyframes cat-drift{to{background-position:24px 48px}}
 /* the featured panel's edge catches the same pointer light */
 .dst .cat-feat::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;background:radial-gradient(260px circle at var(--mx) var(--my),var(--acc),transparent 70%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);opacity:0;transition:opacity .4s var(--ease)}
 .dst .cat-feat:hover::after{opacity:.7}
@@ -2572,6 +2582,7 @@ body:has(.tool-shell) header.top{display:none}
 .dst .studio-body{flex:1;min-width:0;height:clamp(420px,calc(100svh - 236px),1100px);overflow:hidden}
 .dst .studio-body > .pdfv-drop{height:100%;display:grid}
 .dst .studio-body > .pdfe{height:100%}
+.dst .studio-body .pdfe-canvas,.dst .studio-body .pdfe-pages{height:100%;max-height:none}
 
 /* the sidebar's coffee link glows, gently, so it is found without shouting */
 .ts-coffee{color:var(--acc);border-color:var(--acc-edge);background:var(--acc-wash)}
@@ -2579,3 +2590,46 @@ body:has(.tool-shell) header.top{display:none}
 @media (prefers-reduced-motion:no-preference){.ts-coffee{animation:ts-glow 2.6s ease-in-out infinite}}
 @media (prefers-reduced-motion:reduce){.ts-coffee{box-shadow:0 0 12px -2px var(--acc)}}
 @keyframes ts-glow{0%,100%{box-shadow:0 0 0 0 transparent,0 0 6px -2px var(--acc)}50%{box-shadow:0 0 0 3px var(--acc-wash),0 0 16px 0 var(--acc)}}
+/* sidebar: Most used shows how often, Recent names the file last opened */
+.ts-mine a > span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ts-n{flex:none;font:500 11px var(--mono);color:var(--dim);font-variant-numeric:tabular-nums}
+.ts-recent a{display:grid;grid-template-columns:minmax(0,1fr);gap:1px}
+.ts-file{display:block;font:400 11.5px var(--mono);color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ts-mine a:hover .ts-file,.ts-mine a:hover .ts-n{color:var(--mute)}
+.ts-mine a[aria-current="page"] .ts-n{color:inherit}
+
+/* ---------- Learn: interview path and quiz showcase (src/components/learn/LearnShowcase.tsx) ---------- */
+.dst .lx{margin:28px 0 56px}
+.dst .lx .cat-spot h2{font-size:24px;line-height:1.15;letter-spacing:-.025em;font-weight:800}
+.dst .lx .cat-spot h2 a{background:linear-gradient(currentColor,currentColor) 0 100%/0 1.5px no-repeat;transition:background-size .35s var(--ease)}
+.dst .lx .cat-spot:hover h2 a{background-size:100% 1.5px}
+.dst .lx-route{list-style:none;margin:6px 0 8px;padding:0;width:100%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,auto);grid-auto-flow:column;gap:0 28px}
+.dst .lx-route li{position:relative;padding:7px 0 7px 24px;font-size:14px;color:var(--mute)}
+/* the route: a rail down each column, a stop on it per subject */
+.dst .lx-route li::before{content:"";position:absolute;left:4px;top:0;bottom:0;width:1px;background:var(--line-2)}
+.dst .lx-route li::after{content:"";position:absolute;left:0;top:50%;width:9px;height:9px;margin-top:-5px;border-radius:50%;border:1.5px solid var(--line-hover);background:var(--raise)}
+.dst .lx-q{display:grid;gap:10px;padding:16px;border:1px solid var(--line-2);border-radius:12px;background:var(--well);width:100%}
+.dst .lx-q-meta{font:500 11.5px var(--mono);color:var(--dim)}
+.dst .lx-q code{font:400 13px var(--mono);color:var(--ink);background:var(--raise);border:1px solid var(--line);border-radius:7px;padding:8px 10px}
+.dst .lx-q b{font-size:14.5px;color:var(--ink)}
+.dst .lx-q ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.dst .lx-q li{padding:7px 10px;border:1px solid var(--line-2);border-radius:8px;font-size:13.5px;color:var(--mute)}
+.dst .lx-q li[data-ok]{border-color:var(--acc-edge);background:var(--acc-wash);color:var(--ink)}
+.dst .lx-q small{font-size:12.5px;color:var(--mute)}
+.dst .lx-cats{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.dst .lx-cats li{padding:3px 10px;border:1px solid var(--line-2);border-radius:99px;font-size:12.5px;color:var(--dim)}
+@media (prefers-reduced-motion:no-preference){
+  /* a light travels the route, stop by stop, over and over */
+  .dst .lx-route li::after{animation:lx-stop 6s var(--ease) infinite;animation-delay:calc(var(--i) * .45s)}
+  .dst .lx-route li{animation:lx-name 6s var(--ease) infinite;animation-delay:calc(var(--i) * .45s)}
+  /* the sample question answers itself: the options are weighed in turn, then 6 locks in and the why appears */
+  .dst .lx-q li{animation:lx-scan 8s ease infinite;animation-delay:calc(var(--i) * .35s)}
+  .dst .lx-q li[data-ok]{animation:lx-ok 8s var(--ease) infinite}
+  .dst .lx-q small{animation:lx-why 8s var(--ease) infinite}
+}
+@keyframes lx-stop{0%,100%{border-color:var(--line-hover);background:var(--raise);box-shadow:none}8%{border-color:var(--acc);background:var(--acc);box-shadow:0 0 0 4px var(--acc-wash),0 0 14px var(--acc)}30%{border-color:var(--ink);background:var(--raise-2);box-shadow:none}}
+@keyframes lx-name{0%,100%{color:var(--mute)}8%,20%{color:var(--ink)}}
+@keyframes lx-scan{0%,100%{background:transparent}6%{background:var(--raise-2)}14%{background:transparent}}
+@keyframes lx-ok{0%,38%{border-color:var(--line-2);background:transparent;color:var(--mute)}44%,92%{border-color:var(--acc-edge);background:var(--acc-wash);color:var(--ink)}100%{border-color:var(--line-2);background:transparent;color:var(--mute)}}
+@keyframes lx-why{0%,44%{opacity:0;transform:translateY(4px)}52%,92%{opacity:1;transform:none}100%{opacity:0}}
+@media (max-width:860px){.dst .lx-q ul{grid-template-columns:1fr}}
