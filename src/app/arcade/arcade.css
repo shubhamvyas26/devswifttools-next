@@ -137,3 +137,27 @@ html.light .dst .ar{--ar-sky:#2f6f9f}
 @media (max-width:900px){
   .dst .ar-hero2-in{grid-template-columns:minmax(0,1fr);gap:32px;padding-block:40px}
 }
+
+/* split hero, left: a game-select screen in step with the cabinet's channels */
+.dst .ar-hero2 h1{max-width:11em}
+.dst .ar-select{margin-top:28px;width:100%;max-width:440px;animation:dst-in .7s var(--ease) .34s backwards}
+.dst .ar-select-h{font:600 11.5px var(--mono);letter-spacing:.12em;color:var(--dim);margin:0 0 8px 14px;text-transform:uppercase}
+.dst .ar-select ol{list-style:none;margin:0;padding:6px;border:1px solid var(--line-2);border-radius:14px;background:var(--raise)}
+.dst .ar-select a{position:relative;display:grid;grid-template-columns:14px 26px minmax(0,1fr) auto;align-items:center;gap:8px;padding:9px 12px;border-radius:9px;color:var(--mute)}
+.dst .ar-select b{font-size:15.5px;font-weight:650;color:var(--ink)}
+.dst .ar-sel-no{font:500 12px var(--mono);color:var(--dim)}
+.dst .ar-select small{font:500 11.5px var(--mono);color:var(--dim)}
+/* the cursor: a pixel triangle in the game's colour */
+.dst .ar-cur{width:0;height:0;border-block:5px solid transparent;border-left:7px solid var(--c);opacity:0}
+.dst .ar-select a:is(:hover,:focus-visible){background:color-mix(in oklab,var(--c) 14%,transparent);box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--c) 40%,transparent);outline:none}
+.dst .ar-select a:focus-visible{box-shadow:0 0 0 2px var(--acc)}
+.dst .ar-select a:is(:hover,:focus-visible) .ar-cur{opacity:1}
+/* nothing hovered: the lit row follows the cabinet, one channel every 3s */
+.dst .ar-select li:first-child .ar-cur{opacity:1}
+@media (prefers-reduced-motion:no-preference){
+  .dst .ar-select:not(:has(a:is(:hover,:focus-visible))) li > a{animation:ar-sel calc(var(--n) * 3s) linear infinite backwards;animation-delay:calc(var(--k) * 3s)}
+  .dst .ar-select:not(:has(a:is(:hover,:focus-visible))) .ar-cur{opacity:0;animation:ar-cur calc(var(--n) * 3s) steps(1) infinite backwards;animation-delay:calc(var(--k) * 3s)}
+}
+@keyframes ar-sel{0%{background:transparent;box-shadow:none}1%,19%{background:color-mix(in oklab,var(--c) 14%,transparent);box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--c) 40%,transparent)}20%,100%{background:transparent;box-shadow:none}}
+@keyframes ar-cur{0%{opacity:0}1%{opacity:1}7%{opacity:.2}10%{opacity:1}13%{opacity:.2}16%,19%{opacity:1}20%,100%{opacity:0}}
+.dst .ar-hero2-meta{margin-top:16px;font:500 12.5px var(--mono);color:var(--dim)}

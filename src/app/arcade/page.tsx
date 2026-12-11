@@ -11,6 +11,9 @@ export const metadata: Metadata = {
   alternates: { canonical: 'https://www.devswifttools.com/arcade' },
 };
 
+// How each game is played, in a few words, for the select screen.
+const KEYS: Record<string, string> = { snake: 'arrows · swipe', glide: 'space · tap', bricks: 'mouse · arrows', mines: 'click · flag', 'spin-the-wheel': 'type · spin' };
+
 // Each cabinet's colour, from the site's own tokens.
 const INK: Record<string, string> = { snake: 'var(--ok)', glide: 'var(--ar-sky)', bricks: 'var(--acc)', mines: 'var(--warn)', 'spin-the-wheel': 'var(--err)' };
 
@@ -82,13 +85,25 @@ export default function GamesPage() {
           </svg>
           <div className="ar-hero2-in">
             <div className="ar-hero2-copy">
-              <p className="ar-eyebrow"><i aria-hidden /> Free play · {String(GAMES.length).padStart(2, '0')} cabinets</p>
-              <h1 id="ar-h">The arcade: <em>quick games</em> for a break between builds</h1>
-              <p className="hero-sub">Snake, Glide, Bricks, Mines and a wheel for random picks. No sign-up, nothing to install, and your top 10 stays on this device.</p>
-              <div className="cta">
-                <Link className="btn btn-primary" href="/arcade/bricks">Play Bricks</Link>
-                <a className="btn btn-quiet" href="#ar-games">See all games</a>
-              </div>
+              <h1 id="ar-h">Five quick games. <em>No coin needed.</em></h1>
+              <p className="hero-sub">For the minutes between builds. Everything runs on this device, starts at once, and keeps your top 10 here.</p>
+              {/* a game-select screen: the row lit up is the game playing on the cabinet beside it */}
+              <nav className="ar-select" aria-label="Pick a game" style={{ '--n': GAMES.length } as CSSProperties}>
+                <p className="ar-select-h" aria-hidden>Select game</p>
+                <ol>
+                  {GAMES.map((g, i) => (
+                    <li key={g.slug} style={{ '--c': INK[g.slug] ?? 'var(--acc)', '--k': i } as CSSProperties}>
+                      <Link href={`/arcade/${g.slug}`}>
+                        <span className="ar-cur" aria-hidden />
+                        <span className="ar-sel-no" aria-hidden>{String(i + 1).padStart(2, '0')}</span>
+                        <b>{g.name}</b>
+                        <small>{KEYS[g.slug]}</small>
+                      </Link>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+              <p className="ar-hero2-meta">Keyboard, mouse or touch · no sign-up · nothing sent anywhere</p>
             </div>
             {/* attract mode: a cabinet screen flipping through every game's demo, CSS only */}
             <div className="ar-tv" aria-hidden style={{ '--n': GAMES.length } as CSSProperties}>
