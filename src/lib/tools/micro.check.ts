@@ -943,12 +943,17 @@ console.log('everyday.ts: exact checks passed');
     }
     assert.equal(opensWith([{ name: 'r.docx', type: '' }], 'doc', FILE_ACCEPT)[0], 'document-to-text');
     assert.equal(opensWith([{ name: 'a.tar.gz', type: '' }], 'archive', FILE_ACCEPT)[0], 'zip-browser');
-    for (const [name, kind, fmt] of [['s.ini', 'ini', 'text'], ['.env', 'ini', 'text'], ['s.toml', 'toml', 'text'], ['s.css', 'css', 'text'], ['s.jsonl', 'jsonl', 'text'], ['s.tsv', 'tsv', 'text'],
-      ['s.json5', 'json', 'json5'], ['bad.yaml', 'yaml', 'yaml'], ['q.csv', 'csv', 'csv'], ['x.py', 'code', 'text'], ['Dockerfile', 'code', 'text'], ['main.tf', 'code', 'text'], ['s.ts', 'code', 'text'], ['s.mjs', 'js', 'text']] as const)
+    for (const [name, kind, fmt] of [['s.ini', 'ini', 'text'], ['.env', 'ini', 'text'], ['s.toml', 'toml', 'text'], ['s.jsonl', 'jsonl', 'text'], ['s.tsv', 'tsv', 'csv'],
+      ['s.json5', 'json', 'json5'], ['bad.yaml', 'yaml', 'yaml'], ['q.csv', 'csv', 'csv']] as const)
       assert.deepEqual(textHint(name), { kind, fmt }, name);
+    // source files open in the code view, labelled with their language
+    for (const [name, kind, lang] of [['s.css', 'css', 'CSS'], ['x.py', 'code', 'Python'], ['Dockerfile', 'code', 'Dockerfile'], ['main.tf', 'code', 'Terraform'], ['s.ts', 'code', 'TypeScript'], ['s.mjs', 'js', 'JavaScript'], ['a.cpp', 'code', 'C++']] as const)
+      assert.deepEqual(textHint(name), { kind, fmt: 'code', lang }, name);
+    const { kindOfFormat } = await import('../../data/paste-routes.ts');
+    assert.equal(kindOfFormat('math'), 'math'); assert.equal(kindOfFormat('dates'), 'date'); assert.equal(kindOfFormat('code', 'JavaScript'), 'js'); assert.equal(kindOfFormat('code', 'Go'), 'code');
     assert.equal(textHint('notes.txt'), null, '.txt is left to the detector');
     assert.ok(isTextFile({ name: 's.ts', type: 'video/mp2t' }) && isTextFile({ name: 'sample.go', type: '' }) && !isTextFile({ name: 'n.rtf', type: 'text/rtf' }));
-    for (const k of ['tsv', 'toml', 'ini', 'jsonl', 'css', 'js', 'code', 'heic', 'doc'] as const) assert.ok(ROUTES[k].length, k);
+    for (const k of ['tsv', 'toml', 'ini', 'jsonl', 'css', 'js', 'code', 'math', 'heic', 'doc'] as const) assert.ok(ROUTES[k].length, k);
     // the new converters
     const { iniToObj, objToIni, jsonlToArray, arrayToJsonl } = await import('./dev.ts');
     assert.deepEqual(iniToObj('; c\nname = A ; note\nexport PORT=3000\n[db]\npass = "p;w#d"\non = TRUE\nzip = 007'), { name: 'A', PORT: 3000, db: { pass: 'p;w#d', on: true, zip: '007' } });

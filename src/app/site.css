@@ -223,6 +223,38 @@ a.local:hover span{text-decoration:underline;text-underline-offset:3px}
 .filed-prev iframe{width:100%;height:100%;min-height:360px;border:0;background:#fff}
 .filed-prev img,.filed-prev video{width:100%;height:100%;max-height:none;margin:0;border-radius:0;object-fit:contain;background:repeating-conic-gradient(var(--check-a) 0 25%,var(--check-b) 0 50%) 0 0/16px 16px}
 .filed-prev audio{width:100%}
+/* paste box previews: tables (CSV, dates), sandboxed HTML, rendered PDF pages, document text and slides */
+.c{color:var(--dim);font-style:italic}
+.out .md.wide{max-width:none;padding:0}
+.tbl{overflow:auto}
+.tbl table{border-collapse:collapse;min-width:100%;font:400 13px/1.5 var(--mono);font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{padding:7px 14px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;max-width:28em;overflow:hidden;text-overflow:ellipsis}
+.tbl th{position:sticky;top:0;z-index:1;background:var(--raise-2);font-weight:600;color:var(--ink)}
+.tbl tbody tr:hover{background:var(--acc-wash)}
+.tbl-more{padding:10px 14px;font-size:12.5px;color:var(--dim)}
+.out iframe.frame{display:block;width:100%;height:100%;min-height:360px;border:0;background:#fff}
+.pdfp{display:grid;justify-items:center;align-content:start;gap:14px;min-height:100%;padding:16px;background:var(--well)}
+.pdfp canvas{max-width:100%;height:auto;background:#fff;border-radius:2px;box-shadow:0 2px 14px rgb(0 0 0 / .28)}
+.pdfp-note{font-size:12.5px;color:var(--dim)}
+.docp{padding:18px 20px}
+.docp-h{font:600 12.5px var(--mono);color:var(--dim);margin-bottom:12px}
+.docp pre{font:400 14px/1.7 var(--sans);white-space:pre-wrap;padding:0}
+.slides{display:grid;gap:12px}
+.slide{border:1px solid var(--line-2);border-radius:10px;padding:14px 16px;background:var(--raise-2)}
+.slide span{display:block;font:600 12px var(--mono);color:var(--acc);margin-bottom:6px}
+.slide p{white-space:pre-wrap;font-size:14px;line-height:1.6}
+.nope{display:grid;justify-items:center;align-content:center;text-align:center;gap:10px;min-height:100%;padding:28px 32px}
+.nope h3{font-size:18px;font-weight:700;letter-spacing:-.01em}
+.nope p{font-size:14px;color:var(--mute);max-width:36em}
+.nope p b{color:var(--ink);overflow-wrap:anywhere}
+.nope-cta{margin-top:6px}
+.sad{width:72px;height:auto;overflow:visible}
+.sad-body{transform-origin:40px 92px;animation:sad-sway 3.2s ease-in-out infinite}
+.sad-eyes{transform-box:fill-box;transform-origin:center;animation:sad-blink 4s infinite}
+.sad-tear{animation:sad-tear 2.4s ease-in infinite}
+@keyframes sad-sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes sad-blink{0%,90%,100%{transform:scaleY(1)}94%{transform:scaleY(.1)}}
+@keyframes sad-tear{0%,25%{transform:translateY(0);opacity:0}40%{opacity:1}90%{transform:translateY(20px);opacity:0}100%{opacity:0}}
 .v-file{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 6px;font:500 13px var(--mono);color:var(--mute)}
 /* full screen: the result pane takes the window */
 .paste.full .result{position:fixed;inset:0;z-index:100;background:var(--raise);grid-template-rows:auto 1fr}

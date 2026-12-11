@@ -35,7 +35,24 @@ D.transform('date', '2024-05-01T10:30:00Z').then(r => {
   assert.ok(v.utc.startsWith('Wed, 01 May 2024 10:30:00'));
   return D.transform('date', '1714559400');
 }).then(r => assert.strictEqual(r.views.find(x => x.id === 'iso').text, '2024-05-01T10:30:00.000Z'));
+// lists of dates, sums and pasted source code each get their own view
+assert.strictEqual(D.detect('2024-05-01\nMay 1, 2024\n1714559400'), 'dates');
+assert.strictEqual(D.detect('Due dates\n2024-05-01\nMay 1, 2024\n1714559400'), 'dates', 'a header line is fine');
+assert.notStrictEqual(D.detect('Shipped on 2024-05-01\nfixed the bug\nwrote docs'), 'dates');
+for (const m of ['2 * 4 * 9 - 10 / 14', '(3 + 4) ^ 2', 'sqrt(16) + 2', '10 % 3\n2 × 3']) assert.strictEqual(D.detect(m), 'math', m);
+for (const m of ['1.2.3', '+44 20 7946 0958', '2024-05-01', '123456']) assert.notStrictEqual(D.detect(m), 'math', m);
+assert.ok(Math.abs(D.calc('2 * 4 * 9 - 10 / 14') - 71.28571428571429) < 1e-9); assert.strictEqual(D.calc('2^3^2'), 512); assert.strictEqual(D.calc('-2^2'), -4);
+assert.throws(() => D.calc('2 + alert(1)'));
+for (const [src, lang] of [['#include <iostream>\nint main() { std::cout << "hi"; }', 'C++'], ['package main\n\nfunc main() {}', 'Go'], ['def f(x):\n    return x', 'Python'], ['public class A { public static void main(String[] a) {} }', 'Java'], ['fn main() { let mut x = 1; }', 'Rust'], ['FROM node:22\nRUN npm ci', 'Dockerfile']])
+  { assert.strictEqual(D.detect(src), 'code', src); assert.strictEqual(D.codeLang(src), lang, src); }
+assert.strictEqual(D.detect('# Title\n\n```js\nconst a = 1;\n```'), 'md', 'a fenced code block is Markdown');
+D.transform('dates', '2024-05-01\nnope\n1714559400').then(r => { assert.match(r.views[0].html, /not a date/); assert.strictEqual(r.views.find(v => v.id === 'iso').text, '2024-05-01T00:00:00.000Z\n2024-05-01T10:30:00.000Z'); });
+D.transform('csv', 'a,b\n1,2').then(r => { assert.strictEqual(r.views[0].id, 'table'); assert.match(r.views[0].html, /<th>a<\/th>/); });
+D.transform('csv', 'a\tb\n1\t2').then(r => assert.deepStrictEqual(JSON.parse(r.views[1].text), [{ a: 1, b: 2 }]));
+D.transform('html', '<p>x</p>').then(r => assert.strictEqual(r.views[0].frame, '<p>x</p>'));
+D.transform('text', 'abc', { file: true }).then(r => assert.deepStrictEqual(r.views.map(v => v.id), ['plain', 'stats', 'clean']));
 D.transform('text', 'abc').then(r => {
-  assert.strictEqual(r.views[0].text, 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+  assert.strictEqual(r.views.find(v => v.id === 'sha').text, 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+  assert.strictEqual(r.views[0].id, 'stats', 'pasted text leads with stats, not a hash');
   console.log('detect.js self-check: all passed');
 });

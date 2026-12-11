@@ -6,13 +6,13 @@ import { accepts } from '../lib/tools/handoff.ts';
 export type Kind =
   | 'popular' | 'json' | 'yaml' | 'xml' | 'html' | 'sql' | 'csv' | 'md' | 'b64' | 'b64img' | 'text'
   | 'jwt' | 'url' | 'timestamp' | 'date' | 'uuid' | 'color'
-  | 'tsv' | 'toml' | 'ini' | 'jsonl' | 'css' | 'js' | 'code'
+  | 'tsv' | 'toml' | 'ini' | 'jsonl' | 'css' | 'js' | 'code' | 'math'
   | 'excel' | 'pdf' | 'image' | 'heic' | 'svg' | 'audio' | 'video' | 'archive' | 'doc' | 'font' | 'file';
 
 export const KIND_LABEL: Record<Kind, string> = {
   popular: 'Most used', json: 'JSON', yaml: 'YAML', xml: 'XML', html: 'HTML', sql: 'SQL', csv: 'CSV', md: 'Markdown', b64: 'Base64',
   b64img: 'Base64 images', text: 'text', jwt: 'JWTs', url: 'URLs', timestamp: 'timestamps', date: 'dates', uuid: 'UUIDs', color: 'colors',
-  tsv: 'TSV', toml: 'TOML', ini: 'INI and .env', jsonl: 'JSON Lines', css: 'CSS', js: 'JavaScript', code: 'source code',
+  tsv: 'TSV', toml: 'TOML', ini: 'INI and .env', jsonl: 'JSON Lines', css: 'CSS', js: 'JavaScript', code: 'source code', math: 'math',
   excel: 'Excel', pdf: 'PDF', image: 'images', heic: 'HEIC photos', svg: 'SVG', audio: 'audio', video: 'video', archive: 'archives', doc: 'documents', font: 'fonts', file: 'any file',
 };
 
@@ -34,12 +34,13 @@ export const ROUTES: Record<Kind, string[]> = {
   date: ['timestamp-converter', 'iso-8601-formatter', 'relative-time', 'date-difference', 'add-days', 'week-number', 'working-days', 'timezone-converter', 'unix-timestamp', 'world-clock'],
   uuid: ['uuid-generator'],
   color: ['color-converter', 'palette-generator'],
-  tsv: ['tsv-to-csv', 'markdown-table-generator', 'remove-duplicate-lines', 'sort-lines', 'text-diff'],
+  tsv: ['tsv-to-csv', 'csv-to-json', 'markdown-table-generator', 'remove-duplicate-lines', 'sort-lines', 'text-diff'],
   toml: ['toml-converter', 'text-diff'],
   ini: ['ini-converter', 'toml-converter', 'text-diff'],
   jsonl: ['jsonl-converter', 'text-diff', 'remove-duplicate-lines'],
   css: ['css-formatter', 'css-minifier', 'css-playground', 'code-to-image', 'text-diff'],
   js: ['javascript-playground', 'code-to-image', 'text-diff', 'hash-generator'],
+  math: ['math-evaluator', 'scientific-calculator', 'scientific-calculator-pro', 'percentage-calculator', 'fraction-calculator', 'exponent-calculator'],
   code: ['code-to-image', 'text-diff', 'word-counter', 'hash-generator', 'base64-generator'],
   excel: ['excel-viewer', 'excel-to-csv', 'excel-to-json', 'excel-to-sql', 'csv-studio', 'csv-analyzer', 'csv-cleaner', 'csv-sort-filter', 'csv-chart'],
   pdf: ['pdf-merge', 'pdf-compress', 'pdf-split', 'pdf-to-images', 'pdf-viewer', 'pdf-editor', 'pdf-sign', 'pdf-protect', 'pdf-rotate', 'pdf-to-text', 'pdf-page-numbers', 'pdf-watermark'],
@@ -78,14 +79,27 @@ const CODE = 'ts|tsx|jsx|mts|cts|py|go|rs|java|kt|kts|swift|c|h|cc|cpp|hpp|cs|rb
 const HINTS: [RegExp, Kind, string][] = [
   [/\.(json|geojson|webmanifest)$/i, 'json', 'json'], [/\.json5$/i, 'json', 'json5'], [/\.ya?ml$/i, 'yaml', 'yaml'], [/\.(xml|xsd|xsl|plist|rss|atom)$/i, 'xml', 'xml'],
   [/\.html?$/i, 'html', 'html'], [/\.sql$/i, 'sql', 'sql'], [/\.csv$/i, 'csv', 'csv'], [/\.(md|markdown|mdx)$/i, 'md', 'md'],
-  [/\.(tsv|tab)$/i, 'tsv', 'text'], [/\.toml$/i, 'toml', 'text'], [/(^|\.)(ini|cfg|conf|properties|env)$|^\.env(\..+)?$/i, 'ini', 'text'],
-  [/\.(jsonl|ndjson)$/i, 'jsonl', 'text'], [/\.(css|scss|sass|less)$/i, 'css', 'text'], [/\.(m?js|cjs)$/i, 'js', 'text'],
-  [new RegExp(`\\.(${CODE})$|^(dockerfile|makefile|containerfile|jenkinsfile|gemfile|procfile|vagrantfile)$`, 'i'), 'code', 'text'],
+  [/\.(tsv|tab)$/i, 'tsv', 'csv'], [/\.toml$/i, 'toml', 'text'], [/(^|\.)(ini|cfg|conf|properties|env)$|^\.env(\..+)?$/i, 'ini', 'text'],
+  [/\.(jsonl|ndjson)$/i, 'jsonl', 'text'], [/\.(css|scss|sass|less)$/i, 'css', 'code'], [/\.(m?js|cjs)$/i, 'js', 'code'],
+  [new RegExp(`\\.(${CODE})$|^(dockerfile|makefile|containerfile|jenkinsfile|gemfile|procfile|vagrantfile)$`, 'i'), 'code', 'code'],
 ];
+const LANG: Record<string, string> = { py: 'Python', go: 'Go', rs: 'Rust', java: 'Java', kt: 'Kotlin', kts: 'Kotlin', swift: 'Swift', c: 'C', h: 'C', cc: 'C++', cpp: 'C++', hpp: 'C++', cs: 'C#', rb: 'Ruby',
+  php: 'PHP', pl: 'Perl', lua: 'Lua', dart: 'Dart', scala: 'Scala', r: 'R', sh: 'Shell', bash: 'Shell', zsh: 'Shell', ps1: 'PowerShell', bat: 'Batch', graphql: 'GraphQL', gql: 'GraphQL',
+  proto: 'Protocol Buffers', tf: 'Terraform', hcl: 'HCL', vue: 'Vue', svelte: 'Svelte', gradle: 'Gradle', mk: 'Makefile', ts: 'TypeScript', tsx: 'TypeScript', mts: 'TypeScript', cts: 'TypeScript',
+  jsx: 'JavaScript', js: 'JavaScript', mjs: 'JavaScript', cjs: 'JavaScript', css: 'CSS', scss: 'SCSS', sass: 'Sass', less: 'Less', dockerfile: 'Dockerfile', makefile: 'Makefile' };
 /** The kind and paste-box format a text file's name implies, or null to let the text detector decide (.txt, .log). */
-export function textHint(name: string): { kind: Kind; fmt: string } | null {
+export function textHint(name: string): { kind: Kind; fmt: string; lang?: string } | null {
   const h = HINTS.find(([re]) => re.test(name));
-  return h ? { kind: h[1], fmt: h[2] } : null;
+  if (!h) return null;
+  const ext = name.toLowerCase().match(/\.([a-z0-9]+)$/)?.[1] ?? name.toLowerCase();
+  return h[2] === 'code' ? { kind: h[1], fmt: 'code', lang: LANG[ext] ?? 'Code' } : { kind: h[1], fmt: h[2] };
+}
+/** The kind of tools for a detected paste format (code by its language). */
+export function kindOfFormat(fmt: string, lang?: string | null): Kind {
+  if (fmt === 'json5') return 'json';
+  if (fmt === 'dates') return 'date';
+  if (fmt === 'code') return lang === 'JavaScript' ? 'js' : lang === 'CSS' ? 'css' : 'code';
+  return fmt in ROUTES ? fmt as Kind : 'text';
 }
 
 /** Text files are read into the paste box instead, where the text detector takes over. RTF is a document, not text. */
