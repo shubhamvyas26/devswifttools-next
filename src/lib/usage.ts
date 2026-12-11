@@ -33,8 +33,8 @@ export function recordFile(href: string, files: { name: string }[]) {
 }
 
 /** Tools this visitor opened, newest first, with the file last opened in each. */
-export function recentUse(limit: number): { href: string; file?: string }[] {
-  return Object.entries(read()).sort((a, b) => b[1].t - a[1].t).slice(0, limit).map(([href, e]) => ({ href, file: typeof e.f === 'string' ? e.f : undefined }));
+export function recentUse(limit: number): { href: string; t: number; file?: string }[] {
+  return Object.entries(read()).sort((a, b) => b[1].t - a[1].t).slice(0, limit).map(([href, e]) => ({ href, t: e.t, file: typeof e.f === 'string' ? e.f : undefined }));
 }
 
 /** The visitor's own most opened tools (opened at least twice), with how often. */

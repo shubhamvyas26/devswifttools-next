@@ -54,7 +54,7 @@ export default function CsvStudio() {
       <ToolHeader title="CSV Studio" description="" />
       <Workbench
         layout="free"
-        optionsKind="file"
+        optionsKind="studio"
         options={<Shortcuts file={file} hrefs={TOOLS} />}
         bar={<>
           <StateChip state={err ? 'error' : rows ? 'ready' : 'empty'} label={err || (rows ? `${total.toLocaleString()} rows × ${head.length} columns` : 'Waiting for a CSV')} />

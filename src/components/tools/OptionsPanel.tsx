@@ -11,7 +11,7 @@ import { readPref, writePref, defaultOpen } from "@/lib/tools/shell";
 const Gear = () => <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M5.6 18.4l1.6-1.6M16.8 7.2l1.6-1.6" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" /></svg>;
 const Arrow = ({ dir }: { dir: "in" | "out" }) => <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d={dir === "out" ? "M10 3 5 8l5 5" : "M6 3l5 5-5 5"} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
-export function OptionsPanel({ kind, children }: { kind: "text" | "file"; children: React.ReactNode }) {
+export function OptionsPanel({ kind, children }: { kind: "text" | "file" | "studio"; children: React.ReactNode }) {
   const pane = kind === "file" ? "options-file" : "options-text";
   const [docked, setDocked] = useState(false);
   const [card, setCard] = useState(false);
@@ -29,6 +29,13 @@ export function OptionsPanel({ kind, children }: { kind: "text" | "file"; childr
 
   const dock = (on: boolean) => { setDocked(on); setCard(false); writePref(pane, on); };
 
+  // a studio's panel is its list of tools for the open file: always shown, never folded
+  if (kind === "studio") return (
+    <aside className="opt opt-docked opt-fixed" aria-label="Tools for this file">
+      <div className="opt-head"><b>Shortcuts</b></div>
+      <div className="opt-body">{children}</div>
+    </aside>
+  );
   if (docked) return (
     <aside className="opt opt-docked" aria-label="Options">
       <div className="opt-head"><b>Options</b><button type="button" className="opt-btn" onClick={() => dock(false)} aria-label="Fold the options" title="Fold"><Arrow dir="in" /></button></div>

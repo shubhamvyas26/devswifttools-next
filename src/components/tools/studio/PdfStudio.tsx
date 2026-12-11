@@ -48,7 +48,7 @@ export default function PdfStudio() {
       <ToolHeader title="PDF Studio" description="" />
       <Workbench
         layout="free"
-        optionsKind="file"
+        optionsKind="studio"
         options={<Shortcuts file={file} hrefs={TOOLS} />}
         bar={<>
           <StateChip state={err ? 'error' : doc ? 'ready' : 'empty'} label={err || (doc && file ? `${doc.numPages} page${doc.numPages === 1 ? '' : 's'} · ${size(file.size)}` : 'Waiting for a PDF')} />

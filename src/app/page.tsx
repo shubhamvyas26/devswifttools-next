@@ -5,6 +5,7 @@ import { PasteBox } from '@/components/home/PasteBox';
 import { CatalogueFilter } from '@/components/home/CatalogueFilter';
 import { HeroFlow } from '@/components/home/HeroFlow';
 import { Showcase } from '@/components/home/Showcase';
+import { YourTools } from '@/components/home/YourTools';
 import { FILE_ACCEPT } from '@/lib/tools/registry';
 import { TOOL_GROUPS, SECTIONS, SECTION_KINDS, ISSUES_URL, COFFEE_URL, SITE_TOOLS, listed, categoryHref } from '@/data/site-tools';
 
@@ -106,6 +107,8 @@ export default function Home() {
           <PasteBox fileIndex={FILE_INDEX} />
         </div>
       </section>
+
+      <YourTools />
 
       <section className="band" id="showcase" aria-labelledby="showcase-title">
         <div className="wrap">

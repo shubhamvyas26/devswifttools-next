@@ -2590,13 +2590,6 @@ body:has(.tool-shell) header.top{display:none}
 @media (prefers-reduced-motion:no-preference){.ts-coffee{animation:ts-glow 2.6s ease-in-out infinite}}
 @media (prefers-reduced-motion:reduce){.ts-coffee{box-shadow:0 0 12px -2px var(--acc)}}
 @keyframes ts-glow{0%,100%{box-shadow:0 0 0 0 transparent,0 0 6px -2px var(--acc)}50%{box-shadow:0 0 0 3px var(--acc-wash),0 0 16px 0 var(--acc)}}
-/* sidebar: Most used shows how often, Recent names the file last opened */
-.ts-mine a > span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ts-n{flex:none;font:500 11px var(--mono);color:var(--dim);font-variant-numeric:tabular-nums}
-.ts-recent a{display:grid;grid-template-columns:minmax(0,1fr);gap:1px}
-.ts-file{display:block;font:400 11.5px var(--mono);color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ts-mine a:hover .ts-file,.ts-mine a:hover .ts-n{color:var(--mute)}
-.ts-mine a[aria-current="page"] .ts-n{color:inherit}
 
 /* ---------- Learn: interview path and quiz showcase (src/components/learn/LearnShowcase.tsx) ---------- */
 .dst .lx{margin:28px 0 56px}
@@ -2633,3 +2626,43 @@ body:has(.tool-shell) header.top{display:none}
 @keyframes lx-ok{0%,38%{border-color:var(--line-2);background:transparent;color:var(--mute)}44%,92%{border-color:var(--acc-edge);background:var(--acc-wash);color:var(--ink)}100%{border-color:var(--line-2);background:transparent;color:var(--mute)}}
 @keyframes lx-why{0%,44%{opacity:0;transform:translateY(4px)}52%,92%{opacity:1;transform:none}100%{opacity:0}}
 @media (max-width:860px){.dst .lx-q ul{grid-template-columns:1fr}}
+
+/* tool pages: the rules between doc rows run edge to edge, from the sidebar to the window, like the header's */
+.tool-shell .tool-page{overflow-x:clip}
+.tool-shell .doc-row{position:relative;border-top:0}
+.tool-shell .doc-row::before{content:"";position:absolute;top:0;left:-100vw;right:-100vw;height:1px;background:var(--line);pointer-events:none}
+/* the gap under the panel, wherever the docs start: some tools wrap the panel, so it can't hang off a sibling selector */
+.tool-shell .wb{margin-bottom:72px}
+.tool-shell .wb + .doc-row,.tool-shell .wb + .tool-guide .doc-row:first-child,.tool-shell .wb + .doc-sibs{margin-top:0}
+
+/* ---------- landing: Pick up where you left off (src/components/home/YourTools.tsx) ---------- */
+.dst .yt-panel{display:grid;grid-template-columns:1.15fr 1fr;border:1px solid var(--line-2);border-radius:16px;background:var(--raise);overflow:hidden}
+.dst .yt-panel[data-one]{grid-template-columns:1fr}
+.dst .yt-col{padding:22px 24px 18px;min-width:0}
+.dst .yt-col + .yt-col{border-left:1px solid var(--line)}
+.dst .yt-col h3{margin:0 0 10px;font-size:13.5px;font-weight:600;color:var(--mute)}
+.dst .yt-recent,.dst .yt-most{list-style:none;margin:0;padding:0}
+.dst .yt-recent li + li,.dst .yt-most li + li{border-top:1px solid var(--line)}
+.dst .yt-recent a{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr) auto;align-items:baseline;gap:12px;padding:11px 8px;margin:0 -8px;border-radius:8px;color:var(--ink)}
+.dst .yt-recent b,.dst .yt-most b{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dst .yt-recent code{font:400 12.5px var(--mono);color:var(--acc);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dst .yt-recent time{grid-column:3;font-size:12.5px;color:var(--dim);white-space:nowrap}
+.dst .yt-most a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:baseline;padding:10px 8px;margin:0 -8px;border-radius:8px;color:var(--ink)}
+.dst .yt-most small{font:500 12px var(--mono);color:var(--dim);font-variant-numeric:tabular-nums}
+.dst .yt-bar{grid-column:1 / -1;height:3px;border-radius:2px;background:var(--line);position:relative;overflow:hidden}
+.dst .yt-bar::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);border-radius:inherit;background:linear-gradient(90deg,var(--acc-edge),var(--acc))}
+.dst .yt-recent a:hover,.dst .yt-most a:hover{background:var(--hover)}
+.dst .yt-recent a:focus-visible,.dst .yt-most a:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+@media (prefers-reduced-motion:no-preference){
+  .dst .yt-recent li,.dst .yt-most li{animation:yt-in .5s var(--ease) both;animation-delay:calc(var(--i) * 60ms)}
+  .dst .yt-bar::after{animation:yt-grow .9s var(--ease) both;animation-delay:calc(200ms + var(--i) * 80ms)}
+}
+@keyframes yt-in{from{opacity:0;transform:translateY(6px)}}
+@keyframes yt-grow{from{width:0}}
+@media (max-width:860px){
+  .dst .yt-panel{grid-template-columns:1fr}
+  .dst .yt-col + .yt-col{border-left:0;border-top:1px solid var(--line)}
+  .dst .yt-recent a{grid-template-columns:minmax(0,1fr) auto}
+  .dst .yt-recent code{grid-row:2;grid-column:1}
+  .dst .yt-recent time{grid-column:2;grid-row:1}
+}

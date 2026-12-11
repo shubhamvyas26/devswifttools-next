@@ -26,7 +26,7 @@ interface WorkbenchProps {
   fill?: boolean;
   /** shown in a folding panel beside the panes */
   options?: React.ReactNode;
-  optionsKind?: "text" | "file";
+  optionsKind?: "text" | "file" | "studio";
 }
 
 type View = "input" | "split" | "output";
