@@ -28,7 +28,8 @@
   const SLASH_DATE = /^(\d{1,2}\/\d{1,2}\/\d{4}|\d{4}\/\d{1,2}\/\d{1,2})([ T]\d{1,2}:\d{2}(:\d{2})?)?$/;
   const NAMED_DATE = new RegExp('^((mon|tue|wed|thu|fri|sat|sun)[a-z]*,?\\s+)?(\\d{1,2}\\s+' + MONTH + '|' + MONTH + '\\s+\\d{1,2}(st|nd|rd|th)?,?)\\s+\\d{4}\\b', 'i');
   function parseDate(raw) {
-    const s = raw.trim();
+    // "2026-12-11", '2026-12-11' and `2026-12-11` are dates too: one matching pair of quotes is dropped
+    const s = raw.trim().replace(/^(["'`])(.*)\1$/s, '$2').trim();
     if (!s || s.length > 80 || /\n/.test(s)) return null;
     if (/^\d{10}$/.test(s)) return new Date(+s * 1000);
     if (/^\d{13}$/.test(s)) return new Date(+s);

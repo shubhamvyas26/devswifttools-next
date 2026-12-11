@@ -37,6 +37,10 @@ D.transform('date', '2024-05-01T10:30:00Z').then(r => {
 }).then(r => assert.strictEqual(r.views.find(x => x.id === 'iso').text, '2024-05-01T10:30:00.000Z'));
 // lists of dates, sums and pasted source code each get their own view
 assert.strictEqual(D.detect('2024-05-01\nMay 1, 2024\n1714559400'), 'dates');
+for (const q of ['"2026-12-11"', "'2026-12-11'", '`2026-12-11`', ' "May 1, 2024" ']) assert.strictEqual(D.detect(q), 'date', q);
+assert.strictEqual(D.detect('"2026-12-11"\n\'2026-12-12\'\n`2026-12-13`'), 'dates');
+assert.notStrictEqual(D.detect('"2026-12-11\''), 'date', 'unmatched quotes are not stripped');
+D.transform('date', '"2026-12-11T10:00:00Z"').then(r => assert.strictEqual(r.views.find(v => v.id === 'iso').text, '2026-12-11T10:00:00.000Z'));
 assert.strictEqual(D.detect('Due dates\n2024-05-01\nMay 1, 2024\n1714559400'), 'dates', 'a header line is fine');
 assert.notStrictEqual(D.detect('Shipped on 2024-05-01\nfixed the bug\nwrote docs'), 'dates');
 for (const m of ['2 * 4 * 9 - 10 / 14', '(3 + 4) ^ 2', 'sqrt(16) + 2', '10 % 3\n2 × 3']) assert.strictEqual(D.detect(m), 'math', m);
