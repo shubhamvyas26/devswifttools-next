@@ -1,0 +1,10 @@
+%% @eyebrow: Maths for programmers · Probability
+%% @title: Fan-out makes the tail common
+%% @focal: F
+%% @node: O | name: One backend call | sub: 1% are slower than 1 s
+%% @node: T | name: Request calls 10 backends
+%% @node: F | name: 1 − 0.99^10 ≈ 9.6% | sub: of requests wait on a slow call
+%% @node: H | name: Request calls 100 backends | sub: 63% wait on a slow call
+flowchart TB
+  O --> T --> F
+  T -.->|scale up| H

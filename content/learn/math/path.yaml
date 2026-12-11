@@ -1,0 +1,12 @@
+- id: discrete
+  title: Discrete maths
+  lessons:
+    - logic-and-proofs
+    - discrete-structures
+    - counting-and-combinatorics
+    - probability-for-engineers
+- id: theory
+  title: Theory and formal methods
+  lessons:
+    - computability-and-complexity
+    - formal-methods

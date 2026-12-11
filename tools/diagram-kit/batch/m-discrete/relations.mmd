@@ -1,0 +1,11 @@
+%% @eyebrow: Maths for programmers · Discrete structures
+%% @title: Relations you already use
+%% @focal: P
+%% @node: R | name: A relation between items
+%% @node: E | name: Equivalence | sub: reflexive, symmetric, transitive: same timezone
+%% @node: P | name: Partial order | sub: some pairs unordered: task dependencies, versions
+%% @node: T | name: Total order | sub: every pair comparable: what sort() needs
+flowchart TB
+  R --> E
+  R --> P
+  P -->|every pair comparable| T

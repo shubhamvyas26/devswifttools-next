@@ -82,7 +82,7 @@
 - id: math
   title: Mathematics, theory and formal methods
   blurb: Discrete maths, proofs, probability and formal verification.
-  status: reading-list
+  status: lessons
   group: Computer science foundations
 - id: web
   title: Web development, APIs and application engineering

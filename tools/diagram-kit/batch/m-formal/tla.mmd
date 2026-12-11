@@ -1,0 +1,11 @@
+%% @eyebrow: Maths for programmers · Formal methods
+%% @title: A model checker explores every interleaving
+%% @focal: B
+%% @node: S | name: Initial state | sub: balance = 100
+%% @node: A | name: A reads 100 | sub: B reads 100
+%% @node: B | name: A writes 50, B writes 50 | sub: invariant broken: two withdrawals, one recorded
+%% @node: C | name: A finishes, then B | sub: balance = 0: fine
+%% @note: TLC checks every order of steps and prints the shortest trace that breaks your invariant.
+flowchart TB
+  S --> A --> B
+  S --> C

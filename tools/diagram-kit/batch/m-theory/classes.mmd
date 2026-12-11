@@ -1,0 +1,11 @@
+%% @eyebrow: Maths for programmers · Computability and complexity
+%% @title: How hard is the problem?
+%% @focal: NPC
+%% @node: P | name: P | sub: solvable in polynomial time: sorting, shortest path
+%% @node: NP | name: NP | sub: a proposed answer can be checked quickly
+%% @node: NPC | name: NP-complete | sub: the hardest problems in NP: SAT, travelling salesman
+%% @node: U | name: Undecidable | sub: no algorithm at all: the halting problem
+flowchart TB
+  P -->|every P problem is also in| NP
+  NP -->|its hardest problems are| NPC
+  NPC -.->|beyond all of these| U

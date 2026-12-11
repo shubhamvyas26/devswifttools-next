@@ -1,0 +1,12 @@
+%% @eyebrow: Maths for programmers · Logic and proofs
+%% @title: Proving a loop with an invariant
+%% @focal: I
+%% @node: S | name: Before the loop | sub: lo = 0, hi = n: the target, if present, is in [lo, hi)
+%% @node: I | name: Invariant | sub: target, if present, is always in [lo, hi)
+%% @node: K | name: Each step | sub: keeps the invariant and shrinks hi − lo
+%% @node: E | name: Loop ends | sub: lo == hi: the range is empty, so the target is absent
+flowchart TB
+  S -->|establishes| I
+  I --> K
+  K -->|preserves| I
+  K -->|eventually| E

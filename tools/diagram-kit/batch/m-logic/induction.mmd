@@ -1,0 +1,9 @@
+%% @eyebrow: Maths for programmers · Logic and proofs
+%% @title: Induction is a chain of dominoes
+%% @focal: T
+%% @node: B | name: Base case | sub: true for n = 0
+%% @node: T | name: Inductive step | sub: if true for n, then true for n + 1
+%% @node: A | name: Therefore true for every n | sub: 0 → 1 → 2 → 3 → …
+%% @note: Recursion is induction in code: the base case stops it, and each call trusts the smaller one.
+flowchart LR
+  B --> T --> A

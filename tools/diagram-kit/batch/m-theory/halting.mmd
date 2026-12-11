@@ -1,0 +1,9 @@
+%% @eyebrow: Maths for programmers · Computability and complexity
+%% @title: Why no tool can decide if code halts
+%% @focal: X
+%% @node: H | name: Suppose halts(p, x) exists | sub: always answers correctly
+%% @node: X | name: Build trouble(p) | sub: if halts(p, p): loop forever, else stop
+%% @node: Q | name: Run trouble(trouble)
+%% @node: C | name: Contradiction either way | sub: so halts cannot exist
+flowchart TB
+  H --> X --> Q --> C
