@@ -1,0 +1,15 @@
+- id: hardware
+  title: The hardware
+  lessons:
+    - logic-gates-to-cpus
+    - microcontrollers-and-memory-maps
+- id: peripherals
+  title: Talking to hardware
+  lessons:
+    - gpio-interrupts-and-timers
+    - serial-buses-uart-spi-i2c
+- id: firmware
+  title: Firmware
+  lessons:
+    - firmware-in-c-and-rust
+    - rtos-and-real-time

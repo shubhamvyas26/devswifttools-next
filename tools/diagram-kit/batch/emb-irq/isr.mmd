@@ -1,0 +1,12 @@
+%% @eyebrow: Embedded · Interrupts
+%% @title: Keep the handler short
+%% @hot: 3
+sequenceDiagram
+  participant M as main loop
+  participant N as NVIC
+  participant I as UART ISR
+  M->>M: working
+  N->>I: byte received
+  I->>I: push byte to ring buffer
+  I-->>M: return
+  M->>M: parse bytes from the buffer

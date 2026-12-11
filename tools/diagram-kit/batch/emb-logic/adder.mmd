@@ -1,0 +1,13 @@
+%% @eyebrow: Embedded · Digital logic
+%% @title: Gates add numbers
+%% @focal: X
+%% @node: A | name: Inputs A and B | sub: one bit each
+%% @node: X | name: XOR gate | sub: sum bit: 1 when exactly one input is 1
+%% @node: N | name: AND gate | sub: carry bit: 1 when both are 1
+%% @node: O | name: Half adder | sub: 1 + 1 = sum 0, carry 1
+%% @note: Chain 64 full adders and you have the adder inside every CPU core.
+flowchart TB
+  A --> X
+  A --> N
+  X --> O
+  N --> O

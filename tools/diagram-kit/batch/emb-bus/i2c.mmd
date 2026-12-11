@@ -1,0 +1,11 @@
+%% @eyebrow: Embedded · Serial buses
+%% @title: An I2C register read
+%% @hot: 3
+sequenceDiagram
+  participant C as Controller
+  participant T as Sensor (0x76)
+  C->>T: START, address 0x76 + write
+  C->>T: register 0xFA
+  C->>T: repeated START, 0x76 + read
+  T-->>C: 3 data bytes
+  C->>T: NACK, STOP

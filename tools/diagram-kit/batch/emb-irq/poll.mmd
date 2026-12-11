@@ -1,0 +1,11 @@
+%% @eyebrow: Embedded · Interrupts
+%% @title: Polling versus interrupts
+%% @focal: I
+%% @node: B | name: Button pressed
+%% @node: P | name: Polling | sub: loop checks the pin: busy, may miss short pulses
+%% @node: I | name: Interrupt | sub: hardware jumps to the handler within cycles
+%% @node: H | name: Handler (ISR) | sub: set a flag, return fast
+flowchart TB
+  B --> P
+  B --> I
+  I --> H

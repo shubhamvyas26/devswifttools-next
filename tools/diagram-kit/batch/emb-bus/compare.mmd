@@ -1,0 +1,11 @@
+%% @eyebrow: Embedded · Serial buses
+%% @title: Three buses, three trade-offs
+%% @focal: I
+%% @node: M | name: Microcontroller
+%% @node: U | name: UART | sub: 2 wires, no clock: GPS, console
+%% @node: I | name: I2C | sub: 2 shared wires, addressed: sensors
+%% @node: S | name: SPI | sub: 4+ wires, fast: displays, flash
+flowchart TB
+  M --> U
+  M --> I
+  M --> S

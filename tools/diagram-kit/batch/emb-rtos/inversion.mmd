@@ -1,0 +1,13 @@
+%% @eyebrow: Embedded · RTOS
+%% @title: Priority inversion
+%% @hot: 3, 4
+%% @note: Priority inheritance fixes it: Low temporarily runs at High's priority while it holds the lock.
+sequenceDiagram
+  participant L as Low task
+  participant K as Mutex
+  participant M as Medium task
+  participant H as High task
+  L->>K: takes the lock
+  H->>K: wants the lock: blocks
+  M->>L: preempts Low for a long time
+  K-->>H: High waits on Medium

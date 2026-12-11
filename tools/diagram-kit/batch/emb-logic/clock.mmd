@@ -1,0 +1,11 @@
+%% @eyebrow: Embedded · Digital logic
+%% @title: The clock keeps everything in step
+%% @focal: L
+%% @node: R | name: Register | sub: flip-flops hold the current value
+%% @node: L | name: Combinational logic | sub: gates compute the next value
+%% @node: C | name: Clock edge | sub: e.g. 160 MHz: every 6.25 ns
+%% @note: The slowest path through the logic must finish before the next edge. That sets the maximum clock speed.
+flowchart LR
+  R --> L
+  L -->|next value| R
+  C -.->|latches| R

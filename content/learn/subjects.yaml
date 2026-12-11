@@ -102,7 +102,7 @@
 - id: embedded
   title: Embedded systems and hardware
   blurb: From logic gates to RTOS and real boards.
-  status: reading-list
+  status: lessons
   group: Computer science foundations
 - id: ai
   title: AI, machine learning and data science foundations

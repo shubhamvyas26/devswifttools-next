@@ -1,0 +1,9 @@
+%% @eyebrow: Embedded · Firmware
+%% @title: Why registers need volatile
+%% @focal: V
+%% @node: L | name: while (!(UART->SR & RXNE)) {}
+%% @node: O | name: Without volatile | sub: compiler reads once, loops forever
+%% @node: V | name: With volatile | sub: every iteration reads the hardware register
+flowchart TB
+  L --> O
+  L --> V

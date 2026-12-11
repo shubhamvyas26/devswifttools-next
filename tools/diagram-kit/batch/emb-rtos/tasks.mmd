@@ -1,0 +1,11 @@
+%% @eyebrow: Embedded · RTOS
+%% @title: Priorities decide who runs
+%% @focal: H
+%% @node: H | name: Motor control | sub: priority 3, every 1 ms
+%% @node: M | name: Sensor read | sub: priority 2, every 10 ms
+%% @node: L | name: Logging | sub: priority 1, when idle
+%% @node: S | name: RTOS scheduler | sub: highest ready task runs, preempts lower
+flowchart TB
+  S --> H
+  S --> M
+  S --> L

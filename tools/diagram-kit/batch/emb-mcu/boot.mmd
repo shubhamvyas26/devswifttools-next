@@ -1,0 +1,9 @@
+%% @eyebrow: Embedded · Microcontrollers
+%% @title: From reset to main()
+%% @focal: I
+%% @node: R | name: Reset | sub: power on or reset pin
+%% @node: V | name: Vector table | sub: read the stack pointer and reset handler
+%% @node: I | name: Startup code | sub: copy .data to RAM, zero .bss, set clocks
+%% @node: M | name: main() | sub: init peripherals, loop forever
+flowchart TB
+  R --> V --> I --> M

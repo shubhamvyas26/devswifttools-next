@@ -1,0 +1,9 @@
+%% @eyebrow: Embedded · Firmware
+%% @title: Layers of a firmware project
+%% @focal: H
+%% @node: A | name: Application | sub: your logic: read sensor, send packet
+%% @node: H | name: HAL or embedded-hal | sub: portable drivers: i2c.write(...)
+%% @node: P | name: PAC / CMSIS | sub: register definitions generated from SVD files
+%% @node: R | name: Hardware registers
+flowchart TB
+  A --> H --> P --> R

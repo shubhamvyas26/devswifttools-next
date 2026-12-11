@@ -1,0 +1,11 @@
+%% @eyebrow: Embedded · Microcontrollers
+%% @title: Everything is an address
+%% @focal: P
+%% @node: CPU | name: Cortex-M CPU | sub: loads and stores 32-bit addresses
+%% @node: F | name: Flash | sub: 0x0800_0000: code and constants
+%% @node: S | name: SRAM | sub: 0x2000_0000: stack, heap, globals
+%% @node: P | name: Peripherals | sub: 0x4000_0000: GPIO, UART, timers
+flowchart TB
+  CPU --> F
+  CPU --> S
+  CPU --> P
