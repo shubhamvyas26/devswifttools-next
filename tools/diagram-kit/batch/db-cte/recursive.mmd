@@ -1,0 +1,11 @@
+%% @eyebrow: Databases · Subqueries and CTEs
+%% @title: A recursive CTE walks a tree
+%% @focal: R
+%% @node: S | name: Anchor | sub: the CEO: manager_id IS NULL
+%% @node: R | name: Recursive step | sub: employees whose manager is in the last level
+%% @node: E | name: Stops | sub: when a step adds no rows
+%% @node: O | name: Whole org chart | sub: with depth for each person
+flowchart TB
+  S --> R
+  R -->|repeat| R
+  R --> E --> O

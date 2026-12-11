@@ -1,0 +1,9 @@
+%% @eyebrow: Databases · Aggregation
+%% @title: GROUP BY collapses rows
+%% @focal: G
+%% @node: R | name: 10,000 order rows
+%% @node: G | name: GROUP BY country | sub: one bucket per country
+%% @node: A | name: COUNT(*), SUM(total) | sub: one output row per bucket
+%% @node: H | name: HAVING SUM(total) > 1000 | sub: filter the buckets
+flowchart TB
+  R --> G --> A --> H

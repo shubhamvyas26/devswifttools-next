@@ -25,7 +25,7 @@
 - id: databases
   title: Databases and storage engines
   blurb: Storage, indexing, transactions and how to pick a database.
-  status: reading-list
+  status: lessons
   group: Data and AI
 - id: distributed-systems
   title: Distributed systems and consensus

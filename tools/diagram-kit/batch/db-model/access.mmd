@@ -1,0 +1,9 @@
+%% @eyebrow: Databases · Data modelling
+%% @title: Design from the queries
+%% @focal: K
+%% @node: Q | name: List the access patterns | sub: "orders for a customer, newest first"
+%% @node: K | name: Choose keys and indexes | sub: (customer_id, created_at DESC)
+%% @node: T | name: Choose tables or documents | sub: what is read together lives together
+%% @node: V | name: Check with real volumes | sub: EXPLAIN on a copy of production size
+flowchart TB
+  Q --> K --> T --> V

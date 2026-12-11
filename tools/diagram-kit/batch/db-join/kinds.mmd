@@ -1,0 +1,13 @@
+%% @eyebrow: Databases · Joins
+%% @title: Which rows survive the join?
+%% @focal: L
+%% @node: J | name: customers JOIN orders
+%% @node: I | name: INNER | sub: customers with orders
+%% @node: L | name: LEFT | sub: all customers, NULL gaps
+%% @node: A | name: Anti-join | sub: NOT EXISTS: no orders
+%% @node: F | name: FULL OUTER | sub: all rows, both sides
+flowchart TB
+  J --> I
+  J --> L
+  J --> A
+  J --> F

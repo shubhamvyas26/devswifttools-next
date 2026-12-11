@@ -1,0 +1,11 @@
+%% @eyebrow: Databases · Indexes
+%% @title: Composite indexes work left to right
+%% @focal: A
+%% @node: X | name: INDEX (tenant_id, created_at)
+%% @node: A | name: WHERE tenant_id = 7 AND created_at > … | sub: uses the index fully
+%% @node: B | name: WHERE tenant_id = 7 | sub: uses the leading column
+%% @node: C | name: WHERE created_at > … | sub: cannot seek: no leading column
+flowchart TB
+  X --> A
+  X --> B
+  X --> C

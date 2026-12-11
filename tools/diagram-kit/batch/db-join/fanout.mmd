@@ -1,0 +1,9 @@
+%% @eyebrow: Databases · Joins
+%% @title: Joins can multiply your totals
+%% @focal: S
+%% @node: O | name: Order 7 | sub: total = 100
+%% @node: I | name: JOIN items | sub: order 7 has 3 items: 3 rows
+%% @node: S | name: SUM(o.total) = 300 | sub: the order is counted three times
+%% @node: X | name: Fix | sub: aggregate items first, then join one row per order
+flowchart TB
+  O --> I --> S --> X

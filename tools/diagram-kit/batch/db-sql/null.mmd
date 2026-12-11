@@ -1,0 +1,11 @@
+%% @eyebrow: Databases · SQL
+%% @title: NULL is unknown, not empty
+%% @focal: U
+%% @node: Q | name: WHERE discount <> 10
+%% @node: T | name: discount = 5 | sub: TRUE: row returned
+%% @node: U | name: discount IS NULL | sub: NULL <> 10 is UNKNOWN: row dropped
+%% @node: F | name: Fix | sub: discount <> 10 OR discount IS NULL, or IS DISTINCT FROM 10
+flowchart TB
+  Q --> T
+  Q --> U
+  U --> F

@@ -1,0 +1,10 @@
+%% @eyebrow: Databases · Storage engines
+%% @title: A B-tree finds a key in a few page reads
+%% @focal: L
+%% @node: Root | name: Root page | sub: keys 1–1,000,000 split into ranges
+%% @node: I | name: Internal page | sub: narrows to 1,000 keys
+%% @node: L | name: Leaf page | sub: key 4821 → row location
+%% @node: H | name: Heap or table page | sub: the row itself
+%% @note: With ~500 keys per 8 KB page, three or four levels cover hundreds of millions of rows.
+flowchart TB
+  Root --> I --> L --> H

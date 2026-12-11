@@ -1,0 +1,8 @@
+%% @eyebrow: Databases · Subqueries and CTEs
+%% @title: CTEs name each step
+%% @focal: B
+%% @node: A | name: WITH paid AS (…) | sub: orders that were paid
+%% @node: B | name: , totals AS (…) | sub: sum per customer from paid
+%% @node: C | name: SELECT … FROM totals | sub: top 10 customers
+flowchart TB
+  A --> B --> C

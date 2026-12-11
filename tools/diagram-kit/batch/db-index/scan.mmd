@@ -1,0 +1,9 @@
+%% @eyebrow: Databases · Indexes
+%% @title: Index scan or full scan?
+%% @focal: I
+%% @node: Q | name: WHERE email = 'a@b.com'
+%% @node: S | name: No index: Seq Scan | sub: read all 5 M rows: 900 ms
+%% @node: I | name: Index on email: Index Scan | sub: 4 page reads: 0.1 ms
+flowchart TB
+  Q --> S
+  Q --> I

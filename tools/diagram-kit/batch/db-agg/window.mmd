@@ -1,0 +1,9 @@
+%% @eyebrow: Databases · Aggregation
+%% @title: Window functions keep every row
+%% @focal: W
+%% @node: R | name: Orders, every row kept
+%% @node: P | name: PARTITION BY customer_id | sub: a window per customer
+%% @node: W | name: ROW_NUMBER() OVER (… ORDER BY created_at DESC) | sub: 1 = latest order
+%% @node: F | name: WHERE rn = 1 | sub: latest order per customer
+flowchart TB
+  R --> P --> W --> F

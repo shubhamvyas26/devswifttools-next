@@ -1,0 +1,13 @@
+%% @eyebrow: Databases · Scaling
+%% @title: Sharding by tenant
+%% @focal: R
+%% @node: Q | name: Query for tenant 812
+%% @node: R | name: Router | sub: hash(tenant_id) picks the shard
+%% @node: S1 | name: Shard 1 | sub: tenants A–F
+%% @node: S2 | name: Shard 2 | sub: tenant 812 lives here
+%% @node: S3 | name: Shard 3
+flowchart TB
+  Q --> R
+  R -.-> S1
+  R --> S2
+  R -.-> S3

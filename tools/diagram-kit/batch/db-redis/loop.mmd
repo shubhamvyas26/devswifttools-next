@@ -1,0 +1,11 @@
+%% @eyebrow: Databases · Redis
+%% @title: One thread runs every command
+%% @focal: L
+%% @node: C | name: 10,000 clients
+%% @node: L | name: Event loop | sub: one command at a time, each atomic
+%% @node: K | name: KEYS * on 20 M keys | sub: blocks everyone for seconds
+%% @node: G | name: GET, SET, INCR | sub: microseconds each
+flowchart TB
+  C --> L
+  L --> G
+  L --> K

@@ -1,0 +1,11 @@
+%% @eyebrow: Databases · Transactions
+%% @title: Two transactions, one lost update
+%% @hot: 3, 4
+sequenceDiagram
+  participant A as Tx A
+  participant D as stock row
+  participant B as Tx B
+  A->>D: SELECT qty: 5
+  B->>D: SELECT qty: 5
+  A->>D: UPDATE qty = 4
+  B->>D: UPDATE qty = 4

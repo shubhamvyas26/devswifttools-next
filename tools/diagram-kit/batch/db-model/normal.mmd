@@ -1,0 +1,11 @@
+%% @eyebrow: Databases · Data modelling
+%% @title: Store each fact once
+%% @focal: C
+%% @node: B | name: orders | sub: customer_name, customer_email repeated per order
+%% @node: C | name: customers | sub: id, name, email: once
+%% @node: O | name: orders | sub: id, customer_id → customers.id
+%% @note: Change an email in one place. Denormalise later, on purpose, for a measured read.
+flowchart TB
+  B -->|normalise| C
+  B -->|normalise| O
+  O -->|foreign key| C

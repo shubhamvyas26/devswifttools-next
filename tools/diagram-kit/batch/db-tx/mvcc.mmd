@@ -1,0 +1,11 @@
+%% @eyebrow: Databases · Transactions
+%% @title: MVCC: readers see a snapshot
+%% @focal: S
+%% @node: V1 | name: Row version 1 | sub: qty = 5, written by tx 100
+%% @node: V2 | name: Row version 2 | sub: qty = 4, written by tx 105
+%% @node: S | name: Reader started at tx 103 | sub: sees version 1: no lock, no wait
+%% @node: N | name: Reader started at tx 110 | sub: sees version 2
+flowchart TB
+  V1 --> V2
+  V1 -.-> S
+  V2 -.-> N

@@ -1,0 +1,10 @@
+%% @eyebrow: Databases · SQL
+%% @title: The order SQL really runs in
+%% @focal: W
+%% @node: F | name: FROM and JOIN | sub: build the rows
+%% @node: W | name: WHERE | sub: filter rows: aliases from SELECT do not exist yet
+%% @node: G | name: GROUP BY, then HAVING | sub: form groups, filter groups
+%% @node: S | name: SELECT | sub: compute columns and aliases
+%% @node: O | name: ORDER BY, then LIMIT | sub: sort, then cut
+flowchart TB
+  F --> W --> G --> S --> O

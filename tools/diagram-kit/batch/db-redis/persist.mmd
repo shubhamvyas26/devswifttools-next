@@ -1,0 +1,11 @@
+%% @eyebrow: Databases · Redis
+%% @title: How Redis keeps data
+%% @focal: A
+%% @node: M | name: Memory | sub: the whole dataset
+%% @node: R | name: RDB snapshot | sub: lose minutes on a crash
+%% @node: A | name: AOF | sub: write log: lose about 1 s
+%% @node: P | name: Replica | sub: async: may lose writes
+flowchart TB
+  M --> R
+  M --> A
+  M --> P

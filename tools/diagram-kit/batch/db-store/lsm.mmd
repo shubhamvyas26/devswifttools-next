@@ -1,0 +1,12 @@
+%% @eyebrow: Databases · Storage engines
+%% @title: An LSM tree turns writes into appends
+%% @focal: M
+%% @node: W | name: Write | sub: append to the WAL, then insert in memory
+%% @node: M | name: Memtable | sub: sorted, in RAM
+%% @node: S | name: SSTable files | sub: flushed when full, immutable
+%% @node: C | name: Compaction | sub: merges files, drops old versions
+flowchart TB
+  W --> M
+  M -->|flush| S
+  S --> C
+  C -->|fewer, larger files| S

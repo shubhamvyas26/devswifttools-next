@@ -1,0 +1,10 @@
+%% @eyebrow: Databases · Choosing a database
+%% @title: Row stores and column stores
+%% @focal: C
+%% @node: Q1 | name: Fetch order 42 | sub: one whole row
+%% @node: R | name: Row store (OLTP) | sub: Postgres, MySQL: row together on disk
+%% @node: Q2 | name: Revenue by month, 2 B rows | sub: two columns of every row
+%% @node: C | name: Column store (OLAP) | sub: ClickHouse, DuckDB: columns compressed together
+flowchart TB
+  Q1 --> R
+  Q2 --> C

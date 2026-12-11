@@ -1,0 +1,11 @@
+%% @eyebrow: Databases · Scaling
+%% @title: Read replicas and replication lag
+%% @focal: R
+%% @node: A | name: App writes | sub: INSERT order
+%% @node: P | name: Primary | sub: all writes
+%% @node: R | name: Replica | sub: applies the WAL a few ms to seconds later
+%% @node: B | name: App reads its own write | sub: may not see it yet on the replica
+flowchart TB
+  A --> P
+  P -->|streams WAL| R
+  B -.->|read| R

@@ -1,0 +1,13 @@
+%% @eyebrow: Databases · Choosing a database
+%% @title: Start with Postgres, leave for a reason
+%% @focal: P
+%% @node: S | name: New application data
+%% @node: P | name: PostgreSQL | sub: relational, JSONB, full-text, pgvector
+%% @node: K | name: Redis or Valkey | sub: cache, rate limits, queues
+%% @node: C | name: ClickHouse or DuckDB | sub: analytics over billions of rows
+%% @node: D | name: DynamoDB or Cassandra | sub: huge scale, key-based access
+flowchart TB
+  S --> P
+  P -->|hot reads| K
+  P -->|heavy analytics| C
+  P -->|outgrown one primary| D
