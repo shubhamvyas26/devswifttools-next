@@ -80,15 +80,15 @@ export async function renderSequence(d) {
         const ids = it.ids.map((id) => idx[id]); const lo = Math.min(...ids); const hi = Math.max(...ids)
         let x0; let x1
         if (it.pos === 'over') { x0 = cx[lo] - (lo === hi ? 0 : 56); x1 = cx[hi] + (lo === hi ? 0 : 56) } else if (it.pos === 'right of') { x0 = cx[lo] + 16; x1 = x0 } else { x1 = cx[lo] - 16; x0 = x1 }
-        const span = Math.max(x1 - x0, Math.min(NOTE_MAX, measure(it.text, 'serifItalic', 15) + 32))
-        const lines = wrap(it.text, 'serifItalic', 15, span - 30) // 2px slack: a note sized to its own width must not wrap
-        const w = Math.max(...lines.map((l) => measure(l, 'serifItalic', 15))) + 32
+        const span = Math.max(x1 - x0, Math.min(NOTE_MAX, measure(it.text, 'sans400', 13.5) + 32))
+        const lines = wrap(it.text, 'sans400', 13.5, span - 30) // 2px slack: a note sized to its own width must not wrap
+        const w = Math.max(...lines.map((l) => measure(l, 'sans400', 13.5))) + 32
         const W = Math.max(w, x1 - x0)
         const left = it.pos === 'right of' ? x0 : it.pos === 'left of' ? x1 - W : (x0 + x1) / 2 - W / 2
         y += 8
         const h = lines.length * 19 + 16
         cv.add('nodes', `<rect x="${left}" y="${y}" width="${W}" height="${h}" rx="4" fill="${C.paper}"/><rect x="${left}" y="${y}" width="${W}" height="${h}" rx="4" fill="rgba(79,93,117,0.07)" stroke="rgba(45,49,66,0.16)" stroke-width="0.8"/><rect x="${left}" y="${y}" width="3" height="${h}" fill="${C.muted}" opacity="0.5"/>`)
-        lines.forEach((l, i) => cv.text('nodes', left + W / 2, y + 22 + i * 19, l, { face: 'serifItalic', size: 15, fill: C.muted, anchor: 'middle' }))
+        lines.forEach((l, i) => cv.text('nodes', left + W / 2, y + 22 + i * 19, l, { face: 'sans400', size: 13.5, fill: C.muted, anchor: 'middle' }))
         cv.grow(left, y, W, h)
         y += h + 14
       } else {
@@ -113,13 +113,13 @@ export async function renderSequence(d) {
   // frames behind everything
   for (const f of frames) {
     cv.add('zones', `<rect x="${f.x}" y="${f.top}" width="${f.w}" height="${f.bottom - f.top}" rx="4" fill="rgba(45,49,66,0.025)" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>`)
-    const op = f.op.toUpperCase(); const tw = measure(op, 'mono500', 8, 1) + 16
-    cv.add('zones', `<rect x="${f.x}" y="${f.top}" width="${tw}" height="16" rx="2" fill="${C.paper}" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>`)
-    cv.text('zones', f.x + tw / 2, f.top + 11.5, op, { face: 'mono500', size: 8, fill: C.muted, anchor: 'middle', spacing: 1 })
-    if (f.guard) cv.text('zones', f.x + tw + 10, f.top + 12, `[${f.guard}]`, { face: 'mono400', size: 8.5, fill: C.muted })
+    const op = f.op.toUpperCase(); const tw = measure(op, 'mono500', T.zone, 1) + 16
+    cv.add('zones', `<rect x="${f.x}" y="${f.top}" width="${tw}" height="18" rx="2" fill="${C.paper}" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>`)
+    cv.text('zones', f.x + tw / 2, f.top + 12.8, op, { face: 'mono500', size: T.zone, fill: C.muted, anchor: 'middle', spacing: 1 })
+    if (f.guard) cv.text('zones', f.x + tw + 10, f.top + 12, `[${f.guard}]`, { face: 'sans400', size: T.label, fill: C.muted })
     for (const dv of f.divs) {
       cv.add('zones', `<line x1="${f.x + 8}" y1="${dv.y}" x2="${f.x + f.w - 8}" y2="${dv.y}" stroke="rgba(45,49,66,0.22)" stroke-width="1" stroke-dasharray="4,3"/>`)
-      cv.text('zones', f.x + 12, dv.y + 14, `[${dv.guard || 'else'}]`, { face: 'mono400', size: 8.5, fill: C.muted })
+      cv.text('zones', f.x + 12, dv.y + 14, `[${dv.guard || 'else'}]`, { face: 'sans400', size: T.label, fill: C.muted })
     }
     cv.grow(f.x, f.top, f.w, f.bottom - f.top)
   }
@@ -149,7 +149,7 @@ export async function renderSequence(d) {
 function badge(cv, x, y, n, hot, on) {
   if (!on) return
   const col = hot ? C.accent : C.muted
-  cv.add('labels', `<circle cx="${x}" cy="${y}" r="7.5" fill="${C.paper}" stroke="${col}" stroke-width="1"/>`)
-  cv.text('labels', x, y + 3, String(n), { face: 'mono500', size: 8, fill: col, anchor: 'middle' })
+  cv.add('labels', `<circle cx="${x}" cy="${y}" r="8.5" fill="${C.paper}" stroke="${col}" stroke-width="1"/>`)
+  cv.text('labels', x, y + 3, String(n), { face: 'mono500', size: T.tag, fill: col, anchor: 'middle' })
 }
 export { T }

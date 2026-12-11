@@ -10,6 +10,8 @@ const require = createRequire(import.meta.url)
 const file = (pkg, name) => path.join(path.dirname(require.resolve(`${pkg}/package.json`)), 'files', name)
 
 const FACES = {
+  sans400: { family: 'Geist', weight: 400, style: 'normal', src: file('@fontsource/geist-sans', 'geist-sans-latin-400-normal.woff2') },
+  sans500: { family: 'Geist', weight: 500, style: 'normal', src: file('@fontsource/geist-sans', 'geist-sans-latin-500-normal.woff2') },
   sans600: { family: 'Geist', weight: 600, style: 'normal', src: file('@fontsource/geist-sans', 'geist-sans-latin-600-normal.woff2') },
   mono400: { family: 'Geist Mono', weight: 400, style: 'normal', src: file('@fontsource/geist-mono', 'geist-mono-latin-400-normal.woff2') },
   mono500: { family: 'Geist Mono', weight: 500, style: 'normal', src: file('@fontsource/geist-mono', 'geist-mono-latin-500-normal.woff2') },

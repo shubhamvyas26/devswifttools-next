@@ -7,8 +7,8 @@ export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
 export const g4 = (n) => Math.ceil(n / 4) * 4
 
 // type ramp (px)
-export const T = { name: 12, sub: 9, tag: 7, label: 8.5, zone: 7.5, legend: 9, title: 26, eyebrow: 9.5, callout: 16, glyph: 17 }
-const LH = { name: 15, sub: 12, label: 11, callout: 19 }
+export const T = { name: 14, sub: 11.5, tag: 9, label: 11, zone: 9.5, legend: 11, title: 28, eyebrow: 10.5, callout: 14, glyph: 17, small: 10 }
+const LH = { name: 18, sub: 15, label: 14, callout: 21 }
 
 export class Canvas {
   constructor() { this.layers = { zones: [], edges: [], hot: [], nodes: [], labels: [], top: [] }; this.fonts = new FontUse(); this.box = [Infinity, Infinity, -Infinity, -Infinity]; this.markers = new Set(['arrow']) }
@@ -18,7 +18,7 @@ export class Canvas {
     const italic = face === 'serifItalic'
     this.fonts.use(face, str)
     const fam = face.startsWith('mono') ? F.mono : face.startsWith('serif') ? F.serif : F.sans
-    const weight = face === 'sans600' ? 600 : face === 'mono500' ? 500 : 400
+    const weight = face === 'sans600' ? 600 : face.endsWith('500') ? 500 : 400
     const w = measure(str, face, size, spacing)
     const x0 = anchor === 'middle' ? x - w / 2 : anchor === 'end' ? x - w : x
     this.grow(x0, y - size, w, size * 1.3)
@@ -28,22 +28,22 @@ export class Canvas {
 const r = (n) => Math.round(n * 10) / 10
 
 // ---------------------------------------------------------------- node box
-const NAME_MAX = 196; const SUB_MAX = 210
+const NAME_MAX = 220; const SUB_MAX = 240
 
 /** Measure a node's content so layout knows its size. */
 export function sizeNode(n) {
   if (n.shape === 'start' || n.shape === 'end') return Object.assign(n, { w: 20, h: 20 })
   const k = n.kind
   if (k === 'decision') {
-    n.lines = wrap(n.name + (n.sub ? ` ${n.sub}` : ''), 'serifItalic', 16, 220)
-    const w = Math.max(...n.lines.map((l) => measure(l, 'serifItalic', 16)))
+    n.lines = wrap(n.name + (n.sub ? ` ${n.sub}` : ''), 'sans500', 14, 220)
+    const w = Math.max(...n.lines.map((l) => measure(l, 'sans500', 14)))
     return Object.assign(n, { w: g4(Math.max(140, w + 44)), h: g4(n.lines.length * LH.callout + 26) })
   }
   n.nameLines = wrap(n.name, 'sans600', T.name, NAME_MAX)
-  n.subLines = n.sub ? wrap(n.sub, 'mono400', T.sub, SUB_MAX) : []
+  n.subLines = n.sub ? wrap(n.sub, 'sans400', T.sub, SUB_MAX) : []
   const tagW = n.tag ? measure(n.tag, 'mono400', T.tag, 0.7) + 10 : 0
   const nameW = Math.max(...n.nameLines.map((l) => measure(l, 'sans600', T.name)))
-  const subW = Math.max(0, ...n.subLines.map((l) => measure(l, 'mono400', T.sub)))
+  const subW = Math.max(0, ...n.subLines.map((l) => measure(l, 'sans400', T.sub)))
   let w = Math.max(nameW + (tagW ? tagW + 14 : 0), subW, tagW) + 24
   if (n.shape === 'circle') {
     const d = g4(Math.max(64, Math.max(nameW, subW) + 28))
@@ -69,7 +69,7 @@ export function drawNode(cv, n) {
     const total = n.nameLines.length * LH.name + n.subLines.length * LH.sub
     let ty = cy - total / 2 + 11
     for (const l of n.nameLines) { cv.text('nodes', cx, ty, l, { fill: n.focal ? C.accent : C.ink, anchor: 'middle' }); ty += LH.name }
-    for (const l of n.subLines) { cv.text('nodes', cx, ty - 2, l, { face: 'mono400', size: T.sub, fill: C.soft, anchor: 'middle' }); ty += LH.sub }
+    for (const l of n.subLines) { cv.text('nodes', cx, ty - 2, l, { face: 'sans400', size: T.sub, fill: C.soft, anchor: 'middle' }); ty += LH.sub }
     return
   }
   const rx = n.shape === 'stadium' ? Math.min(h / 2, 22) : n.kind === 'decision' ? 10 : 6
@@ -79,18 +79,18 @@ export function drawNode(cv, n) {
     cv.add('nodes', `<circle cx="${x + 14}" cy="${y}" r="8" fill="${C.paper}" stroke="${n.focal ? C.accent : C.ink}" stroke-width="1"/>`)
     cv.text('nodes', x + 14, y + 3.5, '?', { face: 'mono500', size: 9.5, fill: n.focal ? C.accent : C.ink, anchor: 'middle' })
     let ty = y + 14 + 15
-    for (const l of n.lines) { cv.text('nodes', x + w / 2, ty, l, { face: 'serifItalic', size: 16, fill: n.focal ? C.accent : C.ink, anchor: 'middle' }); ty += LH.callout }
+    for (const l of n.lines) { cv.text('nodes', x + w / 2, ty, l, { face: 'sans500', size: 14, fill: n.focal ? C.accent : C.ink, anchor: 'middle' }); ty += LH.callout }
     return
   }
   if (n.tag) {
     const tc = n.focal ? C.accent : C.soft
-    cv.add('nodes', `<rect x="${r(x + w - n.tagW - 8)}" y="${y + 8}" width="${r(n.tagW)}" height="12" rx="2" fill="none" stroke="${tc}" stroke-width="0.6"/>`)
-    cv.text('nodes', x + w - 8 - n.tagW / 2, y + 17, n.tag, { face: 'mono400', size: T.tag, fill: tc, anchor: 'middle', spacing: 0.7 })
+    cv.add('nodes', `<rect x="${r(x + w - n.tagW - 8)}" y="${y + 8}" width="${r(n.tagW)}" height="14" rx="2" fill="none" stroke="${tc}" stroke-width="0.6"/>`)
+    cv.text('nodes', x + w - 8 - n.tagW / 2, y + 18.2, n.tag, { face: 'mono400', size: T.tag, fill: tc, anchor: 'middle', spacing: 0.7 })
   }
   let ty = y + 26
   for (const l of n.nameLines) { cv.text('nodes', x + 12, ty, l, { fill: n.kind === 'outcome' ? C.ink : C.ink }); ty += LH.name }
   ty += 2
-  for (const l of n.subLines) { cv.text('nodes', x + 12, ty, l, { face: 'mono400', size: T.sub, fill: C.soft }); ty += LH.sub }
+  for (const l of n.subLines) { cv.text('nodes', x + 12, ty, l, { face: 'sans400', size: T.sub, fill: C.soft }); ty += LH.sub }
 }
 
 // ---------------------------------------------------------------- edge labels
@@ -99,14 +99,14 @@ export function sizeLabel(text, max = 168, upper = false) {
   const t = upper ? text.trim().toUpperCase() : text.trim()
   const caps = t === t.toUpperCase() && /[A-Z]/.test(t)
   const sp = caps ? 0.6 : 0
-  const lines = wrap(t, 'mono400', T.label, max, sp)
-  const w = Math.max(...lines.map((l) => measure(l, 'mono400', T.label, sp)))
+  const lines = wrap(t, 'sans400', T.label, max, sp)
+  const w = Math.max(...lines.map((l) => measure(l, 'sans400', T.label, sp)))
   return { lines, sp, w: Math.ceil(w + 8), h: lines.length * LH.label + 3 }
 }
 /** Label block on an opaque paper mask; (x, y) is the top-left of the mask. */
 export function drawLabel(cv, x, y, L, color = C.soft) {
   cv.add('labels', `<rect x="${r(x)}" y="${r(y)}" width="${L.w}" height="${L.h}" rx="2" fill="${C.paper}"/>`)
-  L.lines.forEach((l, i) => cv.text('labels', x + L.w / 2, y + 9 + i * LH.label, l, { face: 'mono400', size: T.label, fill: color, anchor: 'middle', spacing: L.sp }))
+  L.lines.forEach((l, i) => cv.text('labels', x + L.w / 2, y + 11 + i * LH.label, l, { face: 'sans400', size: T.label, fill: color, anchor: 'middle', spacing: L.sp }))
 }
 
 // ---------------------------------------------------------------- connectors
@@ -148,8 +148,8 @@ export function drawZone(cv, x, y, w, h, title) {
   const t = title.toUpperCase()
   const lw = measure(t, 'mono500', T.zone, 1.1) + 14
   cv.grow(x, y, w, h)
-  cv.add('zones', `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="rgba(45,49,66,0.025)" stroke="rgba(45,49,66,0.14)" stroke-width="0.8"/><rect x="${x + 12}" y="${y + 6}" width="${r(lw)}" height="13" rx="2" fill="${C.paper}"/>`)
-  cv.text('zones', x + 12 + lw / 2, y + 15.5, t, { face: 'mono500', size: T.zone, fill: C.soft, anchor: 'middle', spacing: 1.1 })
+  cv.add('zones', `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="rgba(45,49,66,0.025)" stroke="rgba(45,49,66,0.14)" stroke-width="0.8"/><rect x="${x + 12}" y="${y + 6}" width="${r(lw)}" height="16" rx="2" fill="${C.paper}"/>`)
+  cv.text('zones', x + 12 + lw / 2, y + 17.5, t, { face: 'mono500', size: T.zone, fill: C.soft, anchor: 'middle', spacing: 1.1 })
 }
 
 // ---------------------------------------------------------------- legend, title, document
@@ -164,10 +164,10 @@ export function legendBlock(cv, items, x0, y0, maxW) {
   let x = x0; let y = y0 + 22
   const out = [`<line x1="${x0}" y1="${y0}" x2="${x0 + maxW}" y2="${y0}" stroke="${C.rule}" stroke-width="0.8"/>`]
   for (const [sw, text] of items) {
-    const w = 30 + measure(text, 'mono400', T.legend, 0.5) + 28
+    const w = 30 + measure(text, 'sans400', T.legend, 0) + 28
     if (x + w > x0 + maxW + 20 && x > x0) { x = x0; y += 24 }
     out.push(sw(x, y))
-    cv.text('top', x + 30, y + 3.2, text, { face: 'mono400', size: T.legend, fill: C.soft, spacing: 0.5 })
+    cv.text('top', x + 30, y + 3.2, text, { face: 'sans400', size: T.legend, fill: C.soft })
     x += w
   }
   cv.add('top', out.join(''))
@@ -182,8 +182,8 @@ export function titleBlock(cv, x, y, eyebrow, title) {
 }
 
 export function callout(cv, x, y, text, maxW) {
-  const lines = wrap(text, 'serifItalic', T.callout, maxW)
-  lines.forEach((l, i) => cv.text('top', x, y + 14 + i * LH.callout, l, { face: 'serifItalic', size: T.callout, fill: C.muted }))
+  const lines = wrap(text, 'sans400', T.callout, maxW)
+  lines.forEach((l, i) => cv.text('top', x, y + 14 + i * LH.callout, l, { face: 'sans400', size: T.callout, fill: C.muted }))
   return y + lines.length * LH.callout + 6
 }
 
@@ -198,6 +198,8 @@ const MARKERS = {
 
 /** Serialize: viewBox from the tracked bbox plus padding, fonts embedded. */
 export async function toSvg(cv, { slug, title, desc, pad = 24 }) {
+  // site watermark under the drawing, bottom-right; the bbox grows so it never overlaps
+  cv.text('top', cv.box[2], cv.box[3] + 22, 'devswifttools.com', { face: 'sans500', size: T.small, fill: 'rgba(45,49,66,0.5)', anchor: 'end' })
   const [x0, y0, x1, y1] = cv.box
   const vx = Math.floor(x0 - pad); const vy = Math.floor(y0 - pad)
   const w = Math.ceil(x1 - x0 + pad * 2); const h = Math.ceil(y1 - y0 + pad * 2)

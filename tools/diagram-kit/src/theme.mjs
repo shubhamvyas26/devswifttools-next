@@ -1,6 +1,6 @@
 // Design tokens and node-kind inference. Mirrors the approved samples (diagram-design editorial skin).
 export const C = {
-  paper: '#f5f5f5', ink: '#2d3142', muted: '#4f5d75', soft: '#5a6580', accent: '#bf4520',
+  paper: '#f5f5f5', ink: '#2d3142', muted: '#4f5d75', soft: '#46506a', accent: '#bf4520',
   link: '#2e5aa8', tint: 'rgba(191,69,32,0.08)', rule: 'rgba(45,49,66,0.12)', white: '#ffffff',
 }
 export const F = {
