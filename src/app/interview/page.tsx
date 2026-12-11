@@ -6,7 +6,7 @@ import { interviewStops, loadSubjects } from '@/lib/learn/load';
 
 export const metadata: Metadata = {
   title: 'Interview path',
-  description: 'Everything interviews test, in the order to learn it: your language, DSA, LLD, system design, databases, networking, OS and concurrency.',
+  description: 'Everything interviews test, in the order to learn it: your language, DSA, LLD, system design, databases, networking, OS and concurrency, APIs, security and testing.',
   alternates: { canonical: 'https://www.devswifttools.com/interview' },
 };
 

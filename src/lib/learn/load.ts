@@ -45,7 +45,8 @@ const cache = new Map<string, Subject[]>();
 /** Subjects in subjects.yaml order; drops any with no published lesson and no resource. */
 export function loadSubjects(root = ROOT): Subject[] {
   const hit = cache.get(root);
-  if (hit) return hit;
+  // dev re-reads content so new or edited lessons show without a server restart
+  if (hit && process.env.NODE_ENV === "production") return hit;
   const out: Subject[] = [];
   for (const s of yamlFile<Omit<Subject, 'modules' | 'resources' | 'href'>[]>(path.join(root, 'subjects.yaml'), [])) {
     const dir = path.join(root, s.id);

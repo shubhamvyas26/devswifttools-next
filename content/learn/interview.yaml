@@ -4,6 +4,7 @@
     - go
     - javascript
     - nodejs
+    - languages
 - id: dsa
   title: DSA
   subjects:
@@ -16,6 +17,7 @@
   title: System design
   subjects:
     - system-design
+    - distributed-systems
 - id: databases
   title: Databases
   subjects:
@@ -27,4 +29,18 @@
 - id: concurrency
   title: OS and concurrency basics
   subjects:
+    - os
     - concurrency
+- id: web
+  title: APIs and the web
+  subjects:
+    - web
+- id: security
+  title: Security basics
+  subjects:
+    - security
+- id: engineering
+  title: Testing and engineering practice
+  subjects:
+    - testing
+    - performance
