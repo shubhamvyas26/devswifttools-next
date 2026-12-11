@@ -1,0 +1,13 @@
+%% @eyebrow: Programming languages · Python
+%% @title: Picking a concurrency tool in Python
+%% @focal: A
+%% @node: Q | name: What is the code waiting on?
+%% @node: A | name: asyncio | sub: thousands of network calls, one thread
+%% @node: T | name: Threads | sub: blocking libraries; parallel on free-threaded 3.14
+%% @node: P | name: Processes | sub: CPU-heavy work on the standard build
+%% @node: N | name: NumPy, Polars, C extensions | sub: do the heavy loop outside Python
+flowchart LR
+  Q{What is the code waiting on?} -->|network| A
+  Q -->|blocking I/O| T
+  Q -->|CPU| P
+  P -.->|better still| N

@@ -1,0 +1,13 @@
+%% @eyebrow: Programming languages · TypeScript
+%% @title: Narrowing a union step by step
+%% @focal: O
+%% @node: R | name: result: Ok | Err
+%% @node: C | name: if (result.ok) | sub: checks the discriminant
+%% @node: O | name: result is Ok | sub: result.value is available
+%% @node: E | name: result is Err | sub: result.error is available
+%% @node: N | name: default: assertNever(result) | sub: compile error if a case is added later
+flowchart TB
+  R --> C
+  C -->|true| O
+  C -->|false| E
+  E -.-> N

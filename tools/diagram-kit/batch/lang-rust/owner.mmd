@@ -1,0 +1,13 @@
+%% @eyebrow: Programming languages · Rust
+%% @title: One owner, many readers, or one writer
+%% @focal: O
+%% @node: O | name: let s = String::from("hi") | sub: s owns the heap buffer
+%% @node: M | name: let t = s | sub: ownership moves; s can no longer be used
+%% @node: R | name: &s, &s, &s | sub: any number of shared borrows
+%% @node: W | name: &mut s | sub: exactly one, and no readers at the same time
+%% @node: D | name: owner goes out of scope | sub: drop frees the memory, no GC
+flowchart LR
+  O --> M
+  O --> R
+  O --> W
+  M --> D

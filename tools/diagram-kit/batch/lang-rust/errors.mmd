@@ -1,0 +1,11 @@
+%% @eyebrow: Programming languages · Rust
+%% @title: Errors are values you must handle
+%% @focal: Q
+%% @node: F | name: fn load() -> Result<Config, Error>
+%% @node: Q | name: let cfg = load()? | sub: ? returns the error to the caller early
+%% @node: M | name: match load() | sub: handle Ok and Err explicitly
+%% @node: U | name: load().unwrap() | sub: panics on error: tests and prototypes only
+flowchart TB
+  F --> Q
+  F --> M
+  F -.-> U

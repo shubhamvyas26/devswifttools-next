@@ -1,0 +1,12 @@
+%% @eyebrow: Programming languages · TypeScript
+%% @title: Types stop at the edge of your program
+%% @focal: V
+%% @hot: J>V, V>T
+%% @node: J | name: JSON, env vars, form input | sub: type: unknown
+%% @node: V | name: Schema check | sub: Zod, Valibot or ArkType parse it
+%% @node: T | name: Typed value | sub: User, trusted from here on
+%% @node: X | name: Rejected with a clear error
+flowchart TB
+  J --> V
+  V -->|valid| T
+  V -->|invalid| X

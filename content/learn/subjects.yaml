@@ -40,7 +40,7 @@
 - id: languages
   title: Programming languages
   blurb: Free books and references for Python, Rust, C++, Java, TypeScript and more.
-  status: reading-list
+  status: lessons
   group: Computer science foundations
 - id: go
   title: Go

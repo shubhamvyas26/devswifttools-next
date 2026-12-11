@@ -1,0 +1,12 @@
+%% @eyebrow: Programming languages · Java
+%% @title: Virtual threads park instead of blocking
+%% @focal: C
+%% @node: V | name: 10,000 virtual threads | sub: one per request, plain blocking code
+%% @node: C | name: A few carrier threads | sub: one per core, managed by the JVM
+%% @node: B | name: Blocking call | sub: JDBC query, HTTP request, sleep
+%% @node: P | name: Parked on the heap | sub: carrier is free for another thread
+flowchart TB
+  V -->|mounted on| C
+  C --> B
+  B -->|unmounts| P
+  P -.->|data ready, remount| C

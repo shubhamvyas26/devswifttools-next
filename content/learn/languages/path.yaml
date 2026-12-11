@@ -1,0 +1,15 @@
+- id: choosing
+  title: Choosing a language
+  lessons:
+    - choosing-a-language
+- id: managed
+  title: Managed languages
+  lessons:
+    - python-for-working-developers
+    - typescript-in-practice
+    - modern-java
+- id: systems
+  title: Systems languages
+  lessons:
+    - rust-ownership-and-borrowing
+    - modern-cpp

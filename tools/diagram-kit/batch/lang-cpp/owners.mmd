@@ -1,0 +1,13 @@
+%% @eyebrow: Programming languages · Modern C++
+%% @title: Say who owns it in the type
+%% @focal: U
+%% @node: Q | name: Who owns this object?
+%% @node: V | name: A value or a container | sub: std::vector<T>, T: the default
+%% @node: U | name: std::unique_ptr<T> | sub: one owner, moved not copied
+%% @node: S | name: std::shared_ptr<T> | sub: shared, reference counted: use sparingly
+%% @node: R | name: T& or T* | sub: borrowing only, never deletes
+flowchart LR
+  Q{Who owns this object?} -->|the scope| V
+  Q -->|one owner on the heap| U
+  Q -->|several owners| S
+  Q -->|nobody here, just looking| R

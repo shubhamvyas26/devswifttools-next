@@ -1,0 +1,10 @@
+%% @eyebrow: Programming languages · Modern C++
+%% @title: RAII: the destructor does the cleanup
+%% @focal: D
+%% @node: C | name: auto f = std::ifstream(path) | sub: constructor opens the file
+%% @node: U | name: use it | sub: may return early or throw
+%% @node: D | name: end of scope | sub: destructor closes it, on every path
+%% @node: S | name: Same idea everywhere | sub: unique_ptr, lock_guard, vector
+flowchart TB
+  C --> U --> D
+  D -.-> S

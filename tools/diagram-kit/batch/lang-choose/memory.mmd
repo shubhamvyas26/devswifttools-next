@@ -1,0 +1,10 @@
+%% @eyebrow: Programming languages · Choosing
+%% @title: Who frees the memory?
+%% @focal: O
+%% @node: M | name: You do | sub: C, C++: fastest, and use-after-free is your problem
+%% @node: O | name: The compiler proves it | sub: Rust: ownership checked at compile time
+%% @node: R | name: Reference counting | sub: Swift, Python (plus a cycle collector)
+%% @node: G | name: A tracing garbage collector | sub: Go, Java, C#, JavaScript
+%% @legend: off
+flowchart TB
+  M --> O --> R --> G
