@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "@/components/common/Link";
 import { OptionsPanel } from "./OptionsPanel";
 import { PHONE } from "@/lib/tools/shell";
 
@@ -44,10 +45,10 @@ function ViewSwitch({ view, set }: { view: View; set: (v: View) => void }) {
 export function LocalBadge() {
   return (
     // a link, not a claim: the home page shows how to check it in DevTools → Network
-    <a className="local" href="/#privacy" title="Processed by JavaScript in this tab. Check it: open DevTools → Network, then use the tool.">
+    <Link className="local" href="/#privacy" title="Processed by JavaScript in this tab. Check it: open DevTools → Network, then use the tool.">
       <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor" /><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
       <span>Runs in this tab</span>
-    </a>
+    </Link>
   );
 }
 
