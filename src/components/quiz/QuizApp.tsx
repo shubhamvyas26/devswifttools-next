@@ -14,6 +14,15 @@ type Round = { cat: Category; questions: Question[]; answers: Answer[]; i: numbe
 const SECTIONS = [["tech", "Tech"], ["everyday", "Everyday"]] as const;
 const hashId = () => decodeURIComponent(location.hash.slice(1));
 
+/** Ten pips, one per question in a round, filled up to your best score (a hinted answer counts half). */
+function Pips({ best }: { best?: number }) {
+  return (
+    <i className="qz-pips" aria-hidden="true">
+      {Array.from({ length: 10 }, (_, k) => <i key={k} data-on={best === undefined ? undefined : best >= k + 1 ? "1" : best > k ? "half" : undefined} />)}
+    </i>
+  );
+}
+
 /** Pick a category → play ten questions → results. The category sits in the URL hash, so /quiz#go can be shared. */
 export default function QuizApp() {
   const [cats, setCats] = useState<Category[] | null>(null);
@@ -69,7 +78,7 @@ export default function QuizApp() {
     return (
       <div className="qz-play">
         <p className="qz-crumb"><button type="button" onClick={leave}>← All categories</button><b>{round.cat.name}</b></p>
-        <QuestionCard key={`${q.id}-${round.i}`} q={q} n={round.i + 1} total={round.questions.length}
+        <QuestionCard key={`${q.id}-${round.i}`} q={q} n={round.i + 1} total={round.questions.length} answers={round.answers}
           onAnswer={(a) => setRound((r) => r && { ...r, answers: [...r.answers, a] })}
           onNext={() => {
             if (round.i + 1 === round.questions.length) setBoard(recordRound(round.cat.id, scoreOf(round.answers)));
@@ -90,7 +99,7 @@ export default function QuizApp() {
       <div className="qz-sections">
         {SECTIONS.filter(([id]) => cats.some((c) => c.section === id)).map(([id, label]) => (
           <section key={id} aria-labelledby={`qz-sec-${id}`}>
-            <h2 id={`qz-sec-${id}`} className="qz-sec">{label}</h2>
+            <h2 id={`qz-sec-${id}`} className="qz-sec">{label} <small>{cats.filter((c) => c.section === id).length} categories</small></h2>
             <ul className="qz-cats">
               {cats.filter((c) => c.section === id).map((c) => {
                 const best = board?.cats[c.id]?.best;
@@ -99,7 +108,8 @@ export default function QuizApp() {
                     <button type="button" onClick={() => start(c)} disabled={!!loading} aria-busy={loading === c.id}>
                       <b>{c.name}</b>
                       <span>{c.blurb}</span>
-                      <small>{c.counts.total} questions{best !== undefined && <> · best {best}/10</>}</small>
+                      <Pips best={best} />
+                      <small>{best === undefined ? `${c.counts.total} questions` : `Best ${best}/10`}</small>
                     </button>
                   </li>
                 );

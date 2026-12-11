@@ -42,7 +42,13 @@ export default function Shelves({ subjects, directories }: { subjects: Subject[]
       <li key={s.id} style={{ '--i': i } as React.CSSProperties}>
         <Link href={s.href}>{s.title}</Link>
         <p>{s.blurb}</p>
-        {s.status === 'lessons' && <span className="toc-count">{done ? `${done} of ${lessons.length} read` : `${lessons.length} lessons`}</span>}
+        {s.status === 'lessons' && <>
+          {/* one segment per module, as wide as its share of the lessons, filled by how much of it you've read */}
+          <span className="toc-rail" aria-hidden="true">
+            {s.modules.map((m) => <i key={m.id} style={{ flexGrow: m.lessons.length, '--f': m.lessons.filter((l) => read[l.href]).length / (m.lessons.length || 1) } as React.CSSProperties} />)}
+          </span>
+          <span className="toc-count">{done ? `${done} of ${lessons.length} read` : `${lessons.length} lessons · ${s.modules.length} modules`}</span>
+        </>}
       </li>
     );
   };

@@ -55,4 +55,7 @@ export const sfx = {
   level: () => tune([523, 659, 784, 1047], 0.11, 0.2),
   over: () => tune([392, 311, 196], 0.18, 0.32, "sawtooth", 0.1),
   best: () => tune([523, 659, 784, 1047, 784, 1047], 0.1, 0.18),
+  /** quiz: a right answer climbs with the streak; a wrong one is a soft low buzz */
+  right: (streak: number) => tune([660, 990].map((f) => f * Math.pow(2, Math.min(streak - 1, 7) / 12)), 0.07, 0.1, "triangle", 0.1),
+  wrong: () => tone(196, 0.22, "sawtooth", 0.06, 140),
 };

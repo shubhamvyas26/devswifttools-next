@@ -25,7 +25,8 @@ html{scroll-padding-top:64px}
 @keyframes byte-blink{to{visibility:hidden}}
 @keyframes oops-flicker{0%,100%{opacity:1}8%{opacity:.15}12%{opacity:1}48%{opacity:.3}52%{opacity:1}}
 @keyframes oops-dangle{50%{transform:rotate(-6deg)}}
-@keyframes learn-rise{from{opacity:0;translate:0 18px;filter:blur(6px)}}
+@keyframes learn-rise{from{opacity:0;translate:0 10px}}
+@keyframes learn-fill{from{transform:scaleX(0)}}
 
 .dst{
 &{
@@ -243,7 +244,7 @@ h2.title{font-weight:800;font-size:clamp(30px,3.2vw,42px);line-height:1.08;lette
 .filter:focus-within{border-color:var(--acc-edge);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 12%,transparent)}
 .filter input{flex:1;min-width:0;border:0;background:none;outline:none;font-size:15px;caret-color:var(--acc)}
 .filter input::placeholder{color:var(--dim)}
-.cat{display:grid;gap:96px}
+.cat{display:grid;gap:80px}
 .cat-block{scroll-margin-top:136px}
 .cat-block[hidden]{display:none}
 /* Developer / Everyday split: a quiet mono label with a rule, so the dev identity leads and everyday tools read as a second shelf */
@@ -252,24 +253,26 @@ h2.title{font-weight:800;font-size:clamp(30px,3.2vw,42px);line-height:1.08;lette
 .cat-kind[hidden]{display:none}
 .cat-kind-tag{flex:none;align-self:center;padding:0 4px 0 10px;font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
 .cat-kind-tag:first-child{padding-left:0}
-.cat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:40px;row-gap:56px}
+.cat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:36px;row-gap:44px}
 .cat-grid .group{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0}
 .cat:not(.filtering) li[data-more],.cat.filtering .more{display:none}
 .group :is(h3,h4) a:hover{color:var(--acc)}
-.group .more-row{padding-top:14px}
+.group .more-row{padding-top:12px}
 .group .more{display:inline-block;font-size:13.5px;font-weight:700;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
 .group .more:hover{color:var(--acc)}
 .cat-page ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));column-gap:32px}
-.group :is(h3,h4){display:flex;align-items:baseline;gap:8px;font-size:13px;font-weight:700;letter-spacing:.01em;color:var(--mute);padding-bottom:6px}
+.group :is(h3,h4){display:flex;align-items:baseline;gap:8px;padding:12px 0 8px;border-top:2px solid var(--ink);font-size:14px;font-weight:800;letter-spacing:-.005em;color:var(--ink)}
 .group :is(h3,h4) small{font:500 12px var(--mono);color:var(--dim)}
 .group ul{list-style:none;padding:0}
-.group li a{display:block;box-sizing:border-box;min-height:92px;margin:0 -12px;padding:12px;border-radius:10px;transition:transform .2s var(--ease),background .2s,box-shadow .2s var(--ease)}
-.group li a:hover,.group li a:focus-visible{background:var(--raise);transform:translateY(-2px);box-shadow:var(--hover-lift)}
-.group li a b{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:700;letter-spacing:-.01em}
-.group li a b::after{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-top:1.5px solid currentColor;transform:rotate(45deg);opacity:0;transition:opacity .2s,transform .2s var(--ease)}
-.group li a span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:13.5px;line-height:1.5;color:var(--dim);margin-top:2px}
+.group li{border-bottom:1px solid var(--line)}
+.group li a{position:relative;display:grid;gap:1px;margin:0 -10px;padding:9px 34px 9px 10px;border-radius:8px;transition:background .18s}
+.group li a:hover,.group li a:focus-visible{background:var(--raise)}
+.group li a b{font-size:14.5px;font-weight:700;letter-spacing:-.01em;transition:color .18s}
+/* an arrow that slides in at the row end on hover: says "opens" without a label on every row */
+.group li a::after{content:"";position:absolute;right:14px;top:50%;width:7px;height:7px;margin-top:-4px;border-right:1.5px solid var(--acc);border-top:1.5px solid var(--acc);transform:translateX(-6px) rotate(45deg);opacity:0;transition:opacity .18s,transform .25s var(--ease)}
+.group li a span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px;line-height:1.45;color:var(--dim)}
 .group li a:hover b{color:var(--acc)}
-.group li a:hover b::after{opacity:1;transform:translateX(2px) rotate(45deg)}
+.group li a:is(:hover,:focus-visible)::after{opacity:1;transform:translateX(0) rotate(45deg)}
 .group li a:hover span{color:var(--mute)}
 .group li[hidden],.group[hidden]{display:none}
 .cat-nav{position:sticky;top:64px;z-index:5;display:flex;gap:4px;margin:0 0 56px;padding:12px 0;overflow-x:auto;scrollbar-width:none;background:var(--bg);border-bottom:1px solid var(--line)}
@@ -850,7 +853,7 @@ dialog.pal[open]{animation:dst-pop .22s var(--ease)}
   .tool-notes{margin-top:72px}
   .tool-notes h2{font-size:22px;font-weight:800;letter-spacing:-.025em;margin-bottom:20px}
   .group li a[aria-current="page"] b{color:var(--acc)}
-  .group li a[aria-current="page"] b::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:2px}
+  .group li a[aria-current="page"] b::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:6px;display:inline-block;vertical-align:middle}
 
   /* side list (schema placeholders) */
   .wb-split{display:grid;grid-template-columns:minmax(0,1fr) 300px}
@@ -1232,10 +1235,14 @@ dialog.pal[open]{animation:dst-pop .22s var(--ease)}
   .toc-subjects{gap:28px 40px}
   .toc-subjects a{font-size:17px}
   .learn-toc .toc-row{position:relative;border-bottom-color:transparent}
-  .learn-toc .toc-row::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--line);transform-origin:0 50%;animation:dst-strike .9s cubic-bezier(.65,0,.35,1) backwards;animation-delay:calc(var(--r) * 180ms + 100ms)}
-  .learn-toc .toc-head{animation:learn-rise .7s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(var(--r) * 180ms)}
-  .learn-toc .toc-subjects li{animation:learn-rise .7s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(var(--r) * 180ms + min(var(--i), 12) * 60ms + 150ms)}
+  .learn-toc .toc-row::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--line);transform-origin:0 50%;animation:dst-strike .9s cubic-bezier(.65,0,.35,1) backwards;animation-delay:calc(var(--r) * 90ms + 100ms)}
+  .learn-toc .toc-head{animation:learn-rise .6s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(var(--r) * 90ms)}
+  .learn-toc .toc-subjects li{animation:learn-rise .7s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(var(--r) * 90ms + min(var(--i), 8) * 40ms + 100ms)}
   .learn [aria-label="Results"] .toc-row{animation:dst-in .3s cubic-bezier(.16,1,.3,1) backwards}
+  .toc-rail{display:flex;gap:3px;max-width:340px;margin-top:12px}
+  .toc-rail i{position:relative;flex-basis:0;min-width:4px;height:5px;border-radius:3px;background:var(--line-2);overflow:hidden}
+  .toc-rail i::after{content:"";position:absolute;inset:0;background:var(--acc);transform-origin:0 50%;transform:scaleX(var(--f));animation:learn-fill .9s cubic-bezier(.65,0,.35,1) .5s backwards}
+  .toc-subjects li:hover .toc-rail i{background:var(--line-hover)}
   .toc-count{display:block;margin-top:6px;font:500 12px var(--mono);color:var(--dim);font-variant-numeric:tabular-nums}
   .toc{border-top:1px solid var(--line)}
   .toc-row{display:grid;grid-template-columns:minmax(180px,240px) minmax(0,1fr);gap:12px 48px;padding:28px 0;border-bottom:1px solid var(--line)}
@@ -1899,18 +1906,25 @@ html.light .dst .prep-diagram .pd-dark{display:none}
 .qz-problem{border:1px solid var(--err-edge);border-radius:12px;background:var(--err-wash)}
 .qz-pick{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px;align-items:start;margin-top:32px}
 .qz-play,.qz-results,.qz-problem,.qz-loading{margin-top:32px}
-.qz-sections{display:grid;gap:32px}
-.qz-sec{font-size:15px;font-weight:700;color:var(--ink);margin-bottom:4px}
-.qz-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));column-gap:32px;list-style:none;margin:0;padding:0}
-.qz-cats li{border-bottom:1px solid var(--line)}
-.qz-cats button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:baseline;align-content:start;width:100%;height:100%;padding:14px 4px;text-align:left;border:0;border-radius:0;background:none;cursor:pointer;transition:background .15s}
-.qz-cats button:hover:not(:disabled){background:var(--raise)}
+.qz-sections{display:grid;gap:40px}
+.qz-sec{display:flex;align-items:baseline;gap:10px;font-size:20px;font-weight:800;letter-spacing:-.02em;color:var(--ink);margin-bottom:14px}
+.qz-sec small{font:500 12px var(--mono);color:var(--dim);letter-spacing:0}
+/* category tiles: a whole tile is the start button; the pips are your best round, one per question */
+.qz-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;list-style:none;margin:0;padding:0}
+.qz-cats li{display:grid}
+.dst .qz-cats button{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr auto;gap:6px 12px;align-items:center;width:100%;min-height:150px;padding:16px 16px 14px;text-align:left;border:1px solid var(--line-2);border-radius:14px;background:var(--raise);cursor:pointer;transition:border-color .2s,box-shadow .25s var(--ease),transform .25s var(--ease)}
+.qz-cats button:hover:not(:disabled){border-color:var(--acc-edge);box-shadow:var(--hover-lift);transform:translateY(-2px)}
 .qz-cats button:disabled:not([aria-busy=true]){cursor:progress}
 .qz-cats button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .qz-cats button[aria-busy=true] small::after{content:" · loading…"}
-.qz-cats b{font-size:16px;color:var(--ink)}
-.qz-cats span{grid-column:1/-1;font-size:13.5px;line-height:1.45;color:var(--mute)}
-.qz-cats small{grid-row:1;grid-column:2;font:400 12px var(--mono);font-variant-numeric:tabular-nums;color:var(--dim);white-space:nowrap}
+.qz-cats b{grid-column:1/-1;font-size:17px;font-weight:800;letter-spacing:-.015em;color:var(--ink)}
+.qz-cats span{grid-column:1/-1;align-self:start;font-size:13.5px;line-height:1.45;color:var(--mute)}
+.qz-cats small{font:500 12px var(--mono);font-variant-numeric:tabular-nums;color:var(--dim);white-space:nowrap}
+.qz-pips{display:flex;gap:3px}
+.qz-pips i{width:10px;height:6px;border-radius:2px;background:var(--line-2);transition:background .3s}
+.qz-pips i[data-on="1"]{background:var(--acc)}
+.qz-pips i[data-on=half]{background:linear-gradient(90deg,var(--acc) 50%,var(--line-2) 50%)}
+.qz-cats button:hover:not(:disabled) .qz-pips i:not([data-on]){background:var(--line-hover)}
 .qz-board{position:sticky;top:96px;display:grid;gap:10px;padding:18px;border:1px solid var(--line-2);border-radius:12px;background:var(--raise)}
 .qz-board h2{font-size:16px;font-weight:700}
 .qz-board h3{margin-top:6px;font-size:13.5px;font-weight:700;color:var(--mute)}
@@ -1927,10 +1941,22 @@ html.light .dst .prep-diagram .pd-dark{display:none}
 .qz-crumb button{min-height:44px;background:none;border:0;padding:0;color:var(--mute);cursor:pointer}
 .qz-crumb button:hover{color:var(--ink)}
 .qz-card{display:grid;gap:16px;padding:24px;border:1px solid var(--line-2);border-radius:14px;background:var(--raise)}
-.qz-meta{display:flex;justify-content:space-between;font:400 12.5px var(--mono);color:var(--mute)}
-.qz-level{text-transform:capitalize}
-.qz-progress{height:3px;border-radius:2px;background:var(--line);overflow:hidden}
-.qz-progress i{display:block;height:100%;background:var(--ink);transform-origin:left;transition:transform .4s var(--ease)}
+.qz-meta{display:flex;align-items:center;gap:10px;min-height:28px;font:400 12.5px var(--mono);color:var(--mute)}
+.qz-level{text-transform:capitalize;margin-right:auto}
+/* the round as ten pips: the same pips as the category tiles, coloured as you answer */
+/* the question count, streak and pips stay in view while a long question scrolls */
+.qz-hud{position:sticky;top:64px;z-index:2;display:grid;gap:10px;margin:-24px -24px 0;padding:16px 24px 12px;border-radius:14px 14px 0 0;background:var(--raise)}
+.qz-steps{display:flex;gap:4px;list-style:none;margin:0;padding:0}
+.qz-steps li{flex:1;height:6px;border-radius:3px;background:var(--line-2)}
+.qz-steps li[data-s]{animation:qz-step .45s var(--ease)}
+.qz-steps li[data-s=right]{background:var(--ok)}
+.qz-steps li[data-s=half]{background:linear-gradient(90deg,var(--ok) 50%,var(--line-2) 50%)}
+.qz-steps li[data-s=wrong]{background:var(--err)}
+.qz-steps li[data-s=now]{background:var(--line-hover);animation:qz-now 1.4s ease-in-out infinite}
+.qz-streak-chip{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:99px;border:1px solid var(--acc-edge);background:var(--acc-wash);color:var(--acc);font-weight:700;animation:qz-chip .5s cubic-bezier(.34,1.56,.64,1)}
+.qz-streak-chip[data-hot]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 45%,transparent);animation:qz-chip .5s cubic-bezier(.34,1.56,.64,1),qz-glow 1.6s ease-out .5s infinite}
+.dst .qz-sound{height:28px;padding:0 10px;border:1px solid var(--line-2);border-radius:99px;background:none;font:500 12px var(--mono);color:var(--dim);cursor:pointer;transition:color .15s,border-color .15s}
+.dst .qz-sound:hover,.dst .qz-sound[aria-pressed=true]{color:var(--ink);border-color:var(--line-hover)}
 .qz-question{font-size:20px;line-height:1.4;font-weight:700;text-wrap:balance}
 .qz-question code,.qz-options code,.qz-mq code,.qz-ma code,.qz-verdict code{font:400 .9em var(--mono);padding:1px 5px;border-radius:5px;background:var(--well)}
 .qz-code{margin:0;border:1px solid var(--line-2);border-radius:10px;background:var(--well);overflow-x:auto;font:400 13.5px/1.6 var(--mono)}
@@ -1938,7 +1964,7 @@ pre.qz-code{padding:14px 16px}
 .qz-code pre{margin:0!important;padding:14px 16px!important;background:none!important}
 .qz-code,.qz-code *{font-family:var(--mono)!important}
 .qz-options{display:grid;gap:10px;list-style:none;margin:0;padding:0}
-.qz-options button{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;text-align:left;font-size:15px;color:var(--ink);border:1px solid var(--line-2);border-radius:10px;background:var(--well);cursor:pointer;transition:border-color .15s,background .15s}
+.qz-options button{position:relative;display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;text-align:left;font-size:15px;color:var(--ink);border:1px solid var(--line-2);border-radius:10px;background:var(--well);cursor:pointer;transition:border-color .15s,background .15s}
 .qz-options button:hover:not(:disabled){border-color:var(--line-hover)}
 .qz-options button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .qz-options button:disabled{cursor:default}
@@ -1948,6 +1974,11 @@ pre.qz-code{padding:14px 16px}
 .qz-options [data-state=right] kbd{border-color:var(--ok);color:var(--ok)}
 .qz-options [data-state=wrong]{border-color:var(--err);background:color-mix(in srgb,var(--err) 12%,var(--well));animation:qz-nudge .35s var(--ease)}
 .qz-options [data-state=wrong] kbd{border-color:var(--err);color:var(--err)}
+/* a right answer: "+1" floats off the row and sparks fly out of its letter */
+.qz-plus{position:absolute;right:16px;top:50%;font:800 15px var(--mono);color:var(--ok);pointer-events:none;animation:qz-float 1s var(--ease) forwards}
+.qz-burst{position:absolute;left:26px;top:50%;width:0;height:0;pointer-events:none}
+.qz-burst i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:var(--ok);opacity:0;animation:qz-spark .65s cubic-bezier(.2,.7,.3,1) forwards}
+.qz-burst i:nth-child(3n){background:var(--acc)}
 .qz-hint{padding:12px 14px;border-radius:10px;border:1px dashed var(--line-hover);font-size:14.5px;color:var(--ink)}
 .qz-hint-btn{justify-self:start;height:38px;font-size:14px}
 .qz-after{display:grid;gap:12px;padding-top:4px;animation:qz-rise .35s var(--ease)}
@@ -1964,6 +1995,9 @@ pre.qz-code{padding:14px 16px}
 .qz-results.qz-won .qz-score{border-color:var(--ok-edge)}
 .qz-results.qz-close .qz-score{border-color:var(--warn-edge)}
 .qz-cat{font:400 12.5px var(--mono);color:var(--mute)}
+.qz-score .qz-steps{width:min(320px,100%);margin:4px 0}
+.qz-score .qz-steps li{height:8px;animation-delay:calc(var(--k,0) * 60ms)}
+.qz-best-run{font:500 12.5px var(--mono);color:var(--dim)}
 .qz-num{display:flex;align-items:baseline;gap:8px}
 .qz-num b{font:700 64px/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.04em}
 .qz-num span{font:400 20px var(--mono);color:var(--mute)}
@@ -1987,11 +2021,17 @@ pre.qz-code{padding:14px 16px}
 .qz-about a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 @keyframes qz-fall{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--dx),105vh) rotate(var(--r))}}
 @keyframes qz-rise{from{opacity:0;transform:translateY(8px)}}
+@keyframes qz-step{from{transform:scaleY(.2)}60%{transform:scaleY(1.8)}}
+@keyframes qz-now{50%{opacity:.45}}
+@keyframes qz-chip{from{opacity:0;transform:scale(.6)}}
+@keyframes qz-glow{to{box-shadow:0 0 0 8px transparent}}
+@keyframes qz-float{0%{opacity:0;transform:translateY(-50%)}20%{opacity:1}100%{opacity:0;transform:translateY(-160%)}}
+@keyframes qz-spark{0%{opacity:1;transform:rotate(var(--a)) translateX(0) scale(1)}100%{opacity:0;transform:rotate(var(--a)) translateX(var(--d)) scale(.3)}}
 @keyframes qz-pop{50%{transform:scale(1.02)}}
 @keyframes qz-nudge{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-@media (prefers-reduced-motion:reduce){.qz-card *,.qz-results *,.qz-score{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){.qz-card *,.qz-results *,.qz-score{animation:none!important;transition:none!important}.qz-burst,.qz-plus{display:none}}
 @media (max-width:900px){.qz-pick{grid-template-columns:minmax(0,1fr)}.qz-board{position:static}}
-@media (max-width:560px){.qz-card{padding:18px}.qz-question{font-size:18px}}
+@media (max-width:560px){.qz-card{padding:18px}.qz-hud{margin:-18px -18px 0;padding:12px 18px 10px}.qz-question{font-size:18px}}
 /* keyboard shortcut chips mean nothing on touch screens; the answer letters stay */
 @media (hover:none){.qz-hint-btn kbd,.qz-after .btn kbd{display:none}}
 /* during a round the page head shrinks so the question sits above the fold */

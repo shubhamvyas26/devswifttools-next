@@ -7,9 +7,12 @@ import { scoreOf, tierOf } from "@/lib/quiz/pick";
 import { QUIZ_REPO } from "@/lib/quiz/data";
 import { Inline, RichText } from "./RichText";
 import { Code } from "./Code";
+import { Steps } from "./QuestionCard";
+import { sfx } from "@/components/games/sfx";
 
 const LETTERS = ["A", "B", "C", "D"];
 const WIN = 8;
+const longest = (a: { correct: boolean }[]) => a.reduce(([best, run], x) => { const r = x.correct ? run + 1 : 0; return [Math.max(best, r), r]; }, [0, 0])[0];
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** The end of a round: the score, an animation for won / close / lost, and the questions you missed. */
@@ -20,6 +23,7 @@ export function Results({ cat, questions, answers, onAgain, onPick }: {
   const tier = tierOf(score);
   const hints = answers.filter((a) => a.hinted).length;
   const missed = questions.filter((_, i) => !answers[i]?.correct);
+  const best = longest(answers);
   const [shown, setShown] = useState(0);
   const [still, setStill] = useState(true);
   const again = useRef<HTMLButtonElement>(null);
@@ -27,6 +31,7 @@ export function Results({ cat, questions, answers, onAgain, onPick }: {
   useEffect(() => {
     scrollTo({ top: 0 }); // the last question left the page scrolled; the score is the moment
     again.current?.focus({ preventScroll: true });
+    if (tier === "won") sfx.best(); else if (tier === "lost") sfx.over(); else sfx.level();
     if (reduced()) { setShown(score); return; }
     setStill(false);
     const t0 = performance.now();
@@ -34,14 +39,15 @@ export function Results({ cat, questions, answers, onAgain, onPick }: {
     const tick = (t: number) => { const p = Math.min(1, (t - t0) / 800); setShown(Math.round(score * p * 2) / 2); if (p < 1) raf = requestAnimationFrame(tick); };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [score]);
+  }, [score, tier]);
 
   const confetti = useMemo(() => Array.from({ length: 80 }, (_, i) => ({
     "--x": `${Math.random() * 100}%`, "--dx": `${(Math.random() - 0.5) * 40}vw`, "--r": `${Math.random() * 720 - 360}deg`,
     "--d": `${Math.random() * 0.6}s`, "--t": `${1.8 + Math.random() * 1.4}s`, "--c": `var(--q${i % 4})`,
   }) as CSSProperties), []);
 
-  const head = tier === "won" ? "Brilliant."
+  const head = score === questions.length ? "Flawless. Not one wrong."
+    : tier === "won" ? "Brilliant."
     : tier === "close" ? "Good job, you were close."
     : "Tough round.";
   const sub = tier === "won" ? `You know your ${cat.name}.`
@@ -54,6 +60,8 @@ export function Results({ cat, questions, answers, onAgain, onPick }: {
       <section className="qz-score" aria-live="polite">
         <p className="qz-cat">{cat.name}</p>
         <p className="qz-num"><b>{shown}</b><span>/ {questions.length}</span></p>
+        <Steps answers={answers} total={questions.length} />
+        {best >= 3 && <p className="qz-best-run">Longest streak: {best} in a row</p>}
         <h2>{head}</h2>
         <p>{sub}{hints > 0 && ` You used ${hints} hint${hints > 1 ? "s" : ""}.`}</p>
         <div className="qz-actions">
