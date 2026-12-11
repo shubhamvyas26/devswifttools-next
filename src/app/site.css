@@ -466,13 +466,22 @@ dialog.pal[open]{animation:dst-pop .22s var(--ease)}
   .crumb a:hover{color:var(--ink)}
   .crumb b{color:var(--mute);font-weight:600}
   /* Compact band: the panel, not the title, is the page. */
-  .tool-page:has(.tool-head){padding-top:20px}
-  .tool-head{display:flex;align-items:flex-end;justify-content:space-between;gap:32px}
-  .tool-head .crumb{margin-bottom:8px}
-  .tool-head h1{font-size:34px;line-height:1.1;letter-spacing:-.03em;max-width:none}
-  .tool-head .claim{margin-top:6px;max-width:52em;font-size:15px;color:var(--mute);text-wrap:pretty}
-  .tool-head .claim b{color:var(--ink);font-weight:600}
-  .tool-head .cta .btn{height:36px;padding:0 14px;font-size:14px}
+  .tool-page:has(.tool-head){padding-top:0}
+  .tool-page:has(.tool-head)::before{display:none}
+  .tool-head{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;height:60px;padding:0 var(--gut);background:var(--raise);border-bottom:1px solid var(--line)}
+  .tool-head .th-title{min-width:0;margin-right:6px}
+  .tool-head small{display:block;font-size:12px;font-weight:600;color:var(--dim);line-height:1.2}
+  .tool-head small a:hover{color:var(--ink)}
+  .tool-head h1{font-size:17px;font-weight:800;line-height:1.25;letter-spacing:-.01em;max-width:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tool-head .btn{height:34px;padding:0 12px;font-size:13.5px;gap:6px}
+  .tool-head .cta{margin-left:auto;display:flex;align-items:center;gap:8px}
+  .tool-head .th-menu{display:none;padding:0 9px}
+  .tool-head .rel{position:relative}
+  .tool-head .rel-pop{position:absolute;top:calc(100% + 6px);left:0;width:260px;padding:8px;background:var(--raise);border:1px solid var(--line-2);border-radius:12px;box-shadow:var(--pop);z-index:40}
+  .tool-head .rel-pop a{display:block;padding:6px 8px;border-radius:7px;color:var(--mute);font-weight:600;font-size:13.5px}
+  .tool-head .rel-pop a:hover{background:var(--hover);color:var(--ink)}
+  .tool-head .rel-pop a[aria-current="page"]{color:var(--ink)}
+  .tool-head .rel-all{margin-top:4px;border-top:1px solid var(--line);border-radius:0!important}
 
   /* the panel */
   .wb{margin-top:20px;background:var(--raise);border:1px solid var(--line-2);border-radius:16px;overflow:hidden;
@@ -926,7 +935,7 @@ dialog.pal[open]{animation:dst-pop .22s var(--ease)}
   @media (prefers-reduced-motion:reduce){.mock-bar i{transition:none}}
 
   @media (max-width:1060px){
-    .tool-head{flex-direction:column;align-items:flex-start;gap:14px}
+    .tool-head{gap:4px;padding:0 12px}.tool-head .th-menu{display:inline-flex}.tool-head :is(.pin,.rel > .btn,.th-docs) span{display:none}.tool-head .th-docs{display:none}.tool-head .cta .local{display:none}
     .notes{grid-template-columns:repeat(2,minmax(0,1fr))}
     .wb-split{grid-template-columns:1fr}
     .wb-split > aside{border-left:0;border-top:1px solid var(--line);height:360px}
@@ -936,8 +945,7 @@ dialog.pal[open]{animation:dst-pop .22s var(--ease)}
   }
   @media (max-width:760px){
     .tool-page{padding-top:28px}
-    .tool-head h1{font-size:34px}
-    .tool-head .claim{font-size:15.5px}
+    .tool-head h1{font-size:15px}
     .tool-head .cta{width:100%}.tool-head .cta .btn{flex:1;justify-content:center}
     .wb{margin-top:24px;border-radius:12px}
     .wb-panes{grid-template-columns:1fr;grid-template-rows:minmax(240px,42vh) minmax(300px,auto);height:auto}
