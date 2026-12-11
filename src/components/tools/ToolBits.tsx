@@ -3,7 +3,7 @@
 
 /** Building blocks for registry tools: typed option fields, the output pane (code / preview / download), file drop and results. */
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Arg, FileOut } from "@/lib/tools/types";
 import { takeHandoff } from "@/lib/tools/handoff";
 import { CopyButton } from "../formatters/EditorLayout";
@@ -151,24 +151,74 @@ async function walk(items: DataTransferItemList): Promise<File[]> {
   return out;
 }
 
-/** Drop zone + file list. directory: also take folders (picker and drop). */
-export function FileDrop({ files, setFiles, accept, multiple, hint, directory }: { files: File[]; setFiles: (f: File[]) => void; accept: string; multiple?: boolean; hint?: string; directory?: boolean }) {
+const inTextField = (el: Element | null) => !!el?.closest?.("input, textarea, select, [contenteditable=true], .cm-editor");
+
+/**
+ * Drop zone + file list. directory: also take folders (picker and drop).
+ * compact: once files are in, only their names and an Add/Replace button that opens a drop dialog; the results get the room.
+ * global: the whole page takes dropped files, and pasted images when no text field has focus.
+ */
+export function FileDrop({ files, setFiles, accept, multiple, hint, directory, compact, global }: { files: File[]; setFiles: (f: File[]) => void; accept: string; multiple?: boolean; hint?: string; directory?: boolean; compact?: boolean; global?: boolean }) {
   const [over, setOver] = useState(false);
+  const dlg = useRef<HTMLDialogElement>(null);
   // files dropped on the landing page arrive here; empty (and a no-op) on a normal visit
   useEffect(() => { let live = true; void takeHandoff(accept, multiple).then((got) => { if (live && got.length) setFiles(got); }); return () => { live = false; }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const add = (list: FileList | File[] | null) => {
     if (!list?.length) return;
     const picked = Array.from(list);
     setFiles(multiple ? [...files, ...picked] : picked.slice(0, 1));
+    dlg.current?.close();
   };
+  const addRef = useRef(add);
+  addRef.current = add;
+  useEffect(() => {
+    if (!global) return;
+    // a file dropped outside the zone would otherwise make the browser open it and lose the work
+    const over = (e: DragEvent) => { if (e.dataTransfer?.types.includes("Files")) e.preventDefault(); };
+    const drop = (e: DragEvent) => { if (!e.dataTransfer?.files.length || e.defaultPrevented) return; e.preventDefault(); addRef.current(e.dataTransfer.files); };
+    const paste = (e: ClipboardEvent) => { if (e.clipboardData?.files.length && !inTextField(document.activeElement)) { e.preventDefault(); addRef.current(e.clipboardData.files); } };
+    document.addEventListener("dragover", over); document.addEventListener("drop", drop); document.addEventListener("paste", paste);
+    return () => { document.removeEventListener("dragover", over); document.removeEventListener("drop", drop); document.removeEventListener("paste", paste); };
+  }, [global]);
   const input = <input type="file" accept={accept} multiple={multiple} onChange={(e) => { add(e.target.files); e.target.value = ""; }} />;
   const folder = directory && <label className="wb-btn">Choose a folder<input type="file" {...{ webkitdirectory: "" }} onChange={(e) => { add(e.target.files); e.target.value = ""; }} /></label>;
+  const onDrop = (e: React.DragEvent) => { e.preventDefault(); setOver(false); if (directory) walk(e.dataTransfer.items).then(add); else add(e.dataTransfer.files); };
+  const zone = (
+    <label className="drop-empty">
+      <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0-4 4m4-4 4 4M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      <b>Drop {multiple ? "files" : "a file"} here</b>
+      <span className="wb-btn primary">Choose {multiple ? "files" : "a file"}</span>
+      <span>{global ? "or paste with ⌘V. " : ""}{hint ?? accept.replace(/,/g, ", ")}. Opened in this tab, never uploaded.</span>
+      {input}
+    </label>
+  );
+  if (compact && files.length) return (
+    <div className="drop-bar" onDragOver={(e) => e.preventDefault()} onDrop={onDrop}>
+      <ul className="file-chips" aria-label={multiple ? "Files" : "File"}>
+        {files.map((f, i) => (
+          <li key={`${f.name}-${i}`}>
+            <b title={f.name}>{f.name}</b><span>{fmtBytes(f.size)}</span>
+            {multiple && <button type="button" aria-label={`Remove ${f.name}`} onClick={() => setFiles(files.filter((_, j) => j !== i))}>✕</button>}
+          </li>
+        ))}
+      </ul>
+      <button type="button" className="wb-btn" onClick={() => dlg.current?.showModal()}>{multiple ? "Add files" : "Replace file"}</button>
+      <button type="button" className="wb-btn ghost" onClick={() => setFiles([])}>Clear</button>
+      <dialog ref={dlg} className="drop-dlg" aria-label={multiple ? "Add files" : "Replace the file"} onClick={(e) => { if (e.target === e.currentTarget) dlg.current?.close(); }}>
+        <div className={`drop${over ? " over" : ""}`} onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={onDrop}>
+          {zone}
+          {folder && <div className="drop-actions">{folder}</div>}
+        </div>
+        <form method="dialog"><button className="wb-btn ghost drop-dlg-x" aria-label="Close">✕</button></form>
+      </dialog>
+    </div>
+  );
   return (
     <div
       className={`drop${over ? " over" : ""}${files.length ? " has" : ""}`}
       onDragOver={(e) => { e.preventDefault(); setOver(true); }}
       onDragLeave={() => setOver(false)}
-      onDrop={(e) => { e.preventDefault(); setOver(false); if (directory) walk(e.dataTransfer.items).then(add); else add(e.dataTransfer.files); }}
+      onDrop={onDrop}
     >
       {files.length ? (
         <>
@@ -187,20 +237,15 @@ export function FileDrop({ files, setFiles, accept, multiple, hint, directory }:
             <button type="button" className="wb-btn ghost" onClick={() => setFiles([])}>Clear</button>
           </div>
         </>
-      ) : (
-        <label className="drop-empty">
-          <b>Drop {multiple ? "files" : "a file"} here, or click to choose</b>
-          <span>{hint ?? accept.replace(/,/g, ", ")} · opened in this tab, never uploaded</span>
-          {input}
-        </label>
-      )}
+      ) : zone}
       {!files.length && folder && <div className="drop-actions">{folder}</div>}
     </div>
   );
 }
 
 /** Results of a file tool: previews by type, per-file download, and a ZIP of everything. */
-export function FileResults({ files, text, busy, err }: { files: FileOut[]; text?: string; busy: boolean; err?: string }) {
+export function FileResults({ files, text, busy, err, sources, head }: { files: FileOut[]; text?: string; busy: boolean; err?: string; sources?: File[]; head?: React.ReactNode }) {
+  const compare = files.length === 1 && !text && sources?.length === 1 && sources[0].type.startsWith("image/") && files[0].blob.type.startsWith("image/");
   const urls = useMemo(() => files.map((f) => URL.createObjectURL(f.blob)), [files]);
   useEffect(() => () => urls.forEach((u) => URL.revokeObjectURL(u)), [urls]);
   const zip = async () => {
@@ -217,7 +262,7 @@ export function FileResults({ files, text, busy, err }: { files: FileOut[]; text
   return (
     <div className="pane">
       <div className="pane-head">
-        <b>Result</b>
+        {head ?? <b>Result</b>}
         <span className="meta">
           {text && <CopyButton text={text} />}
           {files.length > 1 && <button type="button" className="wb-btn primary" onClick={zip}>Download all (.zip)</button>}
@@ -227,6 +272,7 @@ export function FileResults({ files, text, busy, err }: { files: FileOut[]; text
         {err ? <div className="pane-empty problem"><p>{err}</p></div>
           : busy && !files.length && !text ? <div className="pane-empty">Working…</div>
           : !files.length && !text ? <div className="pane-empty">Results appear here. Everything runs in this tab.</div>
+          : compare ? <Compare before={sources![0]} after={files[0]} />
           : (
             <div className="results">
               {text && <pre className="result-text">{text}</pre>}
@@ -250,5 +296,51 @@ export function FileResults({ files, text, busy, err }: { files: FileOut[]; text
           )}
       </div>
     </div>
+  );
+}
+
+const kindOf = (b: Blob) => (b.type.split("/")[1] ?? "file").replace(/^(svg\+xml|x-icon)$/, (m) => (m === "x-icon" ? "ico" : "svg")).toUpperCase();
+
+/** Before and after on one stage: drag the divider (or use ←/→) to compare; nothing re-runs while you look. */
+export function Compare({ before, after }: { before: Blob; after: FileOut }) {
+  const a = useMemo(() => URL.createObjectURL(before), [before]);
+  const b = useMemo(() => URL.createObjectURL(after.blob), [after.blob]);
+  useEffect(() => () => URL.revokeObjectURL(a), [a]);
+  useEffect(() => () => URL.revokeObjectURL(b), [b]);
+  const stage = useRef<HTMLDivElement>(null);
+  const [x, setX] = useState(50);
+  const at = (clientX: number) => { const r = stage.current!.getBoundingClientRect(); setX(Math.min(100, Math.max(0, ((clientX - r.left) / r.width) * 100))); };
+  return (
+    <div className="compare">
+      <div className="compare-stage" ref={stage} style={{ "--x": `${x}%` } as React.CSSProperties}
+        onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); at(e.clientX); }}
+        onPointerMove={(e) => { if (e.buttons) at(e.clientX); }}>
+        <img src={a} alt="Original" draggable={false} />
+        <img src={b} alt={after.name} draggable={false} className="after" />
+        <div className="compare-handle" role="slider" tabIndex={0} aria-label="Compare original and result" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(x)}
+          onKeyDown={(e) => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); setX((v) => Math.min(100, Math.max(0, v + (e.key === "ArrowLeft" ? -2 : 2)))); } }} />
+        <span className="compare-tag l">Original · {kindOf(before)} {fmtBytes(before.size)}</span>
+        <span className="compare-tag r">{kindOf(after.blob)} · {fmtBytes(after.blob.size)}</span>
+        <button type="button" className="wb-btn compare-full" aria-label="Full screen" title="Full screen" onPointerDown={(e) => e.stopPropagation()}
+          onClick={() => (document.fullscreenElement ? document.exitFullscreen() : stage.current?.requestFullscreen())}>⤢</button>
+      </div>
+      <div className="compare-foot">
+        <span><b title={after.name}>{after.name}</b>{after.note && <small>{after.note}</small>}</span>
+        <button type="button" className="wb-btn primary" onClick={() => saveBlob(after.blob, after.name)}>Download</button>
+      </div>
+    </div>
+  );
+}
+
+/** Original, output and the difference, large enough to read at a glance. */
+export function Stat3({ before, after }: { before: number; after: number }) {
+  const pct = before ? Math.round((1 - after / before) * 100) : 0;
+  const grew = pct < 0;
+  return (
+    <dl className="stat3">
+      <div><dt>Original</dt><dd>{fmtBytes(before)}</dd></div>
+      <div><dt>Output</dt><dd>{fmtBytes(after)}</dd></div>
+      <div data-grew={grew || undefined}><dt>{grew ? "Grew" : "Saved"}</dt><dd>{Math.abs(pct)}%</dd></div>
+    </dl>
   );
 }

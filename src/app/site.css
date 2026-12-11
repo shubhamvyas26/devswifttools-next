@@ -2342,3 +2342,42 @@ html:not(.light) [data-sec="pdf"]{--tint-ink:#f09a9a}html:not(.light) [data-sec=
   .opt-docked{position:absolute;inset:0 0 0 auto;width:min(300px,90%);z-index:25;box-shadow:var(--pop)}
   .opt-card{right:52px;width:min(300px,calc(100vw - 80px))}
 }
+
+/* ---------- file tools: one drop zone, then the result takes the pane ---------- */
+.drop-empty svg{justify-self:center;color:var(--dim);margin-bottom:4px}
+.drop-empty .wb-btn{justify-self:center;margin:6px 0 2px;pointer-events:none}
+.drop-bar{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.file-chips{display:flex;gap:6px;min-width:0;overflow-x:auto;list-style:none;margin:0 auto 0 0;padding:0;scrollbar-width:none}
+.file-chips li{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 8px 0 10px;border:1px solid var(--line-2);border-radius:99px;background:var(--raise-2);font-size:13px;white-space:nowrap;flex:none}
+.file-chips b{max-width:220px;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.file-chips span{font:400 11.5px var(--mono);color:var(--dim)}
+.file-chips button{color:var(--dim);font-size:11px;padding:0 2px}
+.file-chips button:hover{color:var(--ink)}
+.drop-dlg{width:min(560px,calc(100vw - 32px));padding:0;border:1px solid var(--line-2);border-radius:16px;background:var(--raise);color:var(--ink);box-shadow:var(--pop)}
+.drop-dlg::backdrop{background:var(--backdrop,rgba(0,0,0,.45))}
+.drop-dlg .drop{position:relative;min-height:300px}
+.drop-dlg form{position:absolute;top:10px;right:10px;margin:0}
+.drop-dlg-x{width:32px;padding:0;justify-content:center}
+.compare{display:flex;flex-direction:column;height:100%}
+.compare-stage{position:relative;flex:1;min-height:260px;overflow:hidden;cursor:ew-resize;touch-action:none;user-select:none;
+  background:repeating-conic-gradient(var(--line) 0 25%,transparent 0 50%) 0 0/18px 18px}
+.compare-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.compare-stage img.after{clip-path:inset(0 0 0 var(--x))}
+.compare-handle{position:absolute;top:0;bottom:0;left:var(--x);width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.35)}
+.compare-handle::after{content:"";position:absolute;top:50%;left:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#fff;box-shadow:0 1px 6px rgba(0,0,0,.35)}
+.compare-handle:focus-visible{outline:none}
+.compare-handle:focus-visible::after{outline:2px solid var(--acc);outline-offset:2px}
+.compare-tag{position:absolute;top:10px;padding:4px 8px;border-radius:7px;background:rgba(0,0,0,.6);color:#fff;font:600 12px var(--sans);pointer-events:none}
+.compare-tag.l{left:10px}.compare-tag.r{right:52px}
+.compare-full{position:absolute;top:8px;right:8px;width:34px;padding:0;justify-content:center}
+.compare-stage:fullscreen{background-color:#111}
+.compare-foot{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--line);flex:none}
+.compare-foot span{flex:1;min-width:0;display:flex;align-items:baseline;gap:10px}
+.compare-foot b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.compare-foot small{color:var(--dim);font-size:12.5px}
+.stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin:0 0 16px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--line)}
+.stat3 div{background:var(--raise);padding:10px 12px}
+.stat3 dt{font-size:12px;font-weight:600;color:var(--dim)}
+.stat3 dd{white-space:nowrap;margin:2px 0 0;font:700 15px/1.2 var(--sans);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.stat3 div:last-child dd{color:var(--ok,var(--acc))}
+.stat3 [data-grew] dd{color:var(--err)}

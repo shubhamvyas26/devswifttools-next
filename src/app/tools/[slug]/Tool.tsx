@@ -7,7 +7,7 @@ import { ToolHeader } from '@/components/tools/ToolHeader';
 import { ToolInput } from '@/components/tools/ToolInput';
 import { Workbench, StateChip, bytes } from '@/components/tools/Workbench';
 import { Tabs } from '@/components/tools/Tabs';
-import { ArgField, FormPane, OutputPane, FileDrop, FileResults, saveBlob } from '@/components/tools/ToolBits';
+import { ArgField, FormPane, OutputPane, FileDrop, FileResults, Stat3, saveBlob } from '@/components/tools/ToolBits';
 import { TableInput, TABLE_ACCEPT, type Pick } from '@/components/tools/table/TableInput';
 import { TableOutput, Truncated } from '@/components/tools/table/TableOutput';
 import { useTableWorker } from '@/lib/table/client';
@@ -95,6 +95,7 @@ function TextView({ t, site }: { t: Micro; site: SiteTool }) {
   const state = res.err ? 'error' : res.out ? 'ready' : 'empty';
   const label = res.err ? res.err : res.busy ? 'Working…' : res.out ? `${res.out.split('\n').length} lines · ${bytes(res.out)}` : t.noInput ? 'Working…' : 'Waiting for input';
   const opts = { mode, args: values, input2, input };
+  const wide = !form && !t.noInput; // fills the window; its options fold into the side panel
 
   return (
     <>
@@ -106,8 +107,9 @@ function TextView({ t, site }: { t: Micro; site: SiteTool }) {
       />
       <Workbench
         layout={t.noInput && !form ? 'one' : 'split'}
-        fill={!form && !t.noInput}
-        bar={<Bar site={site} modes={t.modes} mode={mode} setMode={setMode} args={t.args} values={values} set={set} inBar={!form} chip={<StateChip state={state} label={label} />} />}
+        fill={wide}
+        options={wide && t.args?.length ? <div className="fields">{t.args.map((a, i) => <ArgField key={a[0]} arg={a} id={`arg-${i}`} value={values[i]} onChange={(v) => set(i, v)} />)}</div> : undefined}
+        bar={<Bar site={site} modes={t.modes} mode={mode} setMode={setMode} args={t.args} values={values} set={set} inBar={!form && !wide} chip={<StateChip state={state} label={label} />} />}
       >
         {form ? (
           <FormPane args={t.args!} values={values} set={set}>
@@ -172,23 +174,45 @@ function FileView({ t, site }: { t: FileTool; site: SiteTool }) {
   const n = res.files?.length ?? 0;
   const chip = <StateChip state={err ? 'error' : n || res.text ? 'ready' : 'empty'} label={err ? 'Check the file' : busy ? 'Working…' : n ? `${n} file${n > 1 ? 's' : ''} ready` : res.text ? 'Done' : ready ? (t.manual ? 'Press Run' : 'Ready') : t.min && t.min > 1 ? `Add at least ${t.min} files` : 'Waiting for a file'} />;
 
+  // one job per screen: a single drop zone, then the result gets the whole pane and the files shrink to a row of names
+  const roomy = !!t.accept && !t.paste && !form;
+  const pick = (f: File[]) => { setFiles(f); setRuns(0); };
+  const fields = t.args?.length ? <div className="fields">{t.args.map((a, i) => <ArgField key={a[0]} arg={a} id={`arg-${i}`} value={values[i]} onChange={(v) => set(i, v)} />)}</div> : null;
+  const one = roomy && files.length === 1 && n === 1 && files[0].type.startsWith('image/') && res.files![0].blob.type.startsWith('image/');
+  const runBtn = t.manual ? <button type="button" className="wb-btn primary" disabled={!ready || busy} onClick={() => setRuns((r) => r + 1)}>{busy ? 'Working…' : 'Run'}</button> : undefined;
+
   return (
     <>
       <ToolHeader title={site.name} description={site.desc} onSample={t.paste?.sample ? () => setText(t.paste!.sample!) : undefined} />
-      <Workbench
-        bar={<Bar site={site} modes={t.modes} mode={mode} setMode={setMode} args={t.args} values={values} set={set} inBar={!form} chip={chip}
-          extra={t.manual ? <button type="button" className="wb-btn primary" disabled={!ready || busy} onClick={() => setRuns((r) => r + 1)}>{busy ? 'Working…' : 'Run'}</button> : undefined} />}
-      >
-        <div className="pane">
-          <div className="pane-head"><b>{t.paste ? t.paste.label : !t.accept ? 'Options' : t.multiple ? 'Files' : 'File'}</b></div>
-          <div className="pane-body">
-            {t.paste && <label className="field form-pad"><textarea className="ctl area" rows={10} aria-label={t.paste.label} value={text} spellCheck={false} placeholder={t.paste.placeholder} onChange={(e) => setText(e.target.value)} /></label>}
-            {t.accept && <FileDrop files={files} setFiles={(f) => { setFiles(f); setRuns(0); }} accept={t.accept} multiple={t.multiple} hint={t.hint} directory={t.directory} />}
-            {form && <div className="fields form-pad">{t.args!.map((a, i) => <ArgField key={a[0]} arg={a} id={`arg-${i}`} value={values[i]} onChange={(v) => set(i, v)} />)}</div>}
+      {roomy ? (
+        <Workbench
+          layout="one"
+          optionsKind="file"
+          options={fields || one ? <>{one && <Stat3 before={files[0].size} after={res.files![0].blob.size} />}{fields}</> : undefined}
+          bar={<Bar site={site} modes={t.modes} mode={mode} setMode={setMode} values={values} set={set} inBar={false} chip={chip} extra={runBtn} />}
+        >
+          {files.length ? (
+            <FileResults files={res.files ?? []} text={res.text} busy={busy} err={err} sources={files}
+              head={<FileDrop files={files} setFiles={pick} accept={t.accept!} multiple={t.multiple} hint={t.hint} directory={t.directory} compact global />} />
+          ) : (
+            <div className="pane"><div className="pane-body"><FileDrop files={files} setFiles={pick} accept={t.accept!} multiple={t.multiple} hint={t.hint} directory={t.directory} global /></div></div>
+          )}
+        </Workbench>
+      ) : (
+        <Workbench
+          bar={<Bar site={site} modes={t.modes} mode={mode} setMode={setMode} args={t.args} values={values} set={set} inBar={!form} chip={chip} extra={runBtn} />}
+        >
+          <div className="pane">
+            <div className="pane-head"><b>{t.paste ? t.paste.label : !t.accept ? 'Options' : t.multiple ? 'Files' : 'File'}</b></div>
+            <div className="pane-body">
+              {t.paste && <label className="field form-pad"><textarea className="ctl area" rows={10} aria-label={t.paste.label} value={text} spellCheck={false} placeholder={t.paste.placeholder} onChange={(e) => setText(e.target.value)} /></label>}
+              {t.accept && <FileDrop files={files} setFiles={pick} accept={t.accept} multiple={t.multiple} hint={t.hint} directory={t.directory} />}
+              {form && <div className="fields form-pad">{t.args!.map((a, i) => <ArgField key={a[0]} arg={a} id={`arg-${i}`} value={values[i]} onChange={(v) => set(i, v)} />)}</div>}
+            </div>
           </div>
-        </div>
-        <FileResults files={res.files ?? []} text={res.text} busy={busy} err={err} />
-      </Workbench>
+          <FileResults files={res.files ?? []} text={res.text} busy={busy} err={err} />
+        </Workbench>
+      )}
     </>
   );
 }
