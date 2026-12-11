@@ -1,0 +1,11 @@
+%% @eyebrow: Data engineering · Event streaming
+%% @title: A topic is a set of append-only logs
+%% @focal: P1
+%% @node: Pr | name: Producer | sub: key = order_id
+%% @node: P0 | name: Partition 0 | sub: offsets 0…8,412
+%% @node: P1 | name: Partition 1 | sub: same key, same partition: ordered
+%% @node: P2 | name: Partition 2 | sub: offsets 0…8,630
+flowchart TB
+  Pr -.-> P0
+  Pr -->|hash(key)| P1
+  Pr -.-> P2

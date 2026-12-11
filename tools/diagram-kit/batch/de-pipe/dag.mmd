@@ -1,0 +1,12 @@
+%% @eyebrow: Data engineering · Pipelines
+%% @title: A pipeline is a DAG of idempotent tasks
+%% @focal: M
+%% @node: A | name: load_orders | sub: for 2026-12-10
+%% @node: B | name: load_customers | sub: for 2026-12-10
+%% @node: M | name: build daily_revenue | sub: overwrites the 2026-12-10 partition
+%% @node: Q | name: quality checks | sub: row counts, nulls, freshness
+%% @node: P | name: publish | sub: only if checks pass
+flowchart TB
+  A --> M
+  B --> M
+  M --> Q --> P

@@ -1,0 +1,12 @@
+- id: batch
+  title: Batch and the lakehouse
+  lessons:
+    - data-pipelines-and-elt
+    - columnar-formats-and-lakehouses
+- id: streaming
+  title: Streaming
+  lessons:
+    - event-streaming-with-kafka
+    - delivery-guarantees
+    - change-data-capture-and-outbox
+    - stream-processing

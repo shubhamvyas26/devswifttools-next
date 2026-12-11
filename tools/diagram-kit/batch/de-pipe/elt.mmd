@@ -1,0 +1,10 @@
+%% @eyebrow: Data engineering · Pipelines
+%% @title: ELT: load raw, transform in the warehouse
+%% @focal: T
+%% @node: S | name: Sources | sub: Postgres, Stripe, event logs
+%% @node: L | name: Extract and load | sub: Fivetran, Airbyte, dlt: copy as-is
+%% @node: R | name: Raw tables | sub: untouched, replayable
+%% @node: T | name: Transform with SQL | sub: dbt models: staging → marts
+%% @node: B | name: Dashboards and ML | sub: read the marts
+flowchart TB
+  S --> L --> R --> T --> B

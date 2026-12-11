@@ -92,7 +92,7 @@
 - id: data-engineering
   title: Data engineering and stream processing
   blurb: Pipelines, event streaming and batch processing.
-  status: reading-list
+  status: lessons
   group: Data and AI
 - id: tooling
   title: Build systems, tooling and developer productivity

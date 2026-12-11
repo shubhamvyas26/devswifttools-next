@@ -1,0 +1,10 @@
+%% @eyebrow: Data engineering · Event streaming
+%% @title: Consumer groups split the partitions
+%% @focal: G
+%% @node: T | name: orders topic | sub: 6 partitions
+%% @node: G | name: billing group | sub: 3 consumers, 2 partitions each
+%% @node: A | name: analytics group | sub: its own offsets, reads everything too
+%% @note: Within a group each partition has one consumer, so more consumers than partitions sit idle.
+flowchart TB
+  T --> G
+  T --> A

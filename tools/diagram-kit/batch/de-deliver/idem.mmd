@@ -1,0 +1,11 @@
+%% @eyebrow: Data engineering · Delivery guarantees
+%% @title: Idempotent consumers make duplicates harmless
+%% @focal: K
+%% @node: E | name: Event 812 arrives
+%% @node: K | name: INSERT event_id into processed | sub: in the same transaction as the effect
+%% @node: N | name: New id | sub: apply the effect, commit
+%% @node: D | name: Duplicate id | sub: unique violation: skip, ack
+flowchart TB
+  E --> K
+  K --> N
+  K --> D

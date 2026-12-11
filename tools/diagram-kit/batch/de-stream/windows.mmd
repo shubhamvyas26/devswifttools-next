@@ -1,0 +1,11 @@
+%% @eyebrow: Data engineering · Stream processing
+%% @title: Three kinds of window
+%% @focal: H
+%% @node: S | name: Click events
+%% @node: T | name: Tumbling | sub: fixed, no overlap: clicks per minute
+%% @node: H | name: Hopping or sliding | sub: overlapping: 5 min every 1 min
+%% @node: Se | name: Session | sub: closes after 30 min of inactivity
+flowchart TB
+  S --> T
+  S --> H
+  S --> Se

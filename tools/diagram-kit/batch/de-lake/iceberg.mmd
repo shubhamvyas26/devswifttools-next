@@ -1,0 +1,9 @@
+%% @eyebrow: Data engineering · Formats
+%% @title: A table format on top of files
+%% @focal: M
+%% @node: E | name: Engines | sub: Spark, Trino, DuckDB, Snowflake
+%% @node: C | name: Catalog | sub: points to the current metadata
+%% @node: M | name: Iceberg metadata | sub: snapshots, schema, partition stats
+%% @node: D | name: Parquet data files | sub: in S3 or GCS
+flowchart TB
+  E --> C --> M --> D

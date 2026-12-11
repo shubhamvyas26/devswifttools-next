@@ -1,0 +1,9 @@
+%% @eyebrow: Data engineering · Formats
+%% @title: Parquet reads only what the query needs
+%% @focal: C
+%% @node: Q | name: SELECT sum(total) WHERE day = '2026-12-10'
+%% @node: F | name: Parquet file | sub: row groups of ~128 MB
+%% @node: S | name: Row group stats | sub: min/max day: skip groups that cannot match
+%% @node: C | name: Column chunks | sub: read total and day only, compressed
+flowchart TB
+  Q --> F --> S --> C

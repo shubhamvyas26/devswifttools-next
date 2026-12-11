@@ -1,0 +1,9 @@
+%% @eyebrow: Data engineering · Change data capture
+%% @title: CDC streams the database's own log
+%% @focal: D
+%% @node: P | name: Postgres | sub: every commit goes to the WAL
+%% @node: D | name: Debezium | sub: reads a logical replication slot
+%% @node: K | name: Kafka topic | sub: one change event per row change
+%% @node: S | name: Search, cache, warehouse | sub: stay in sync
+flowchart TB
+  P --> D --> K --> S

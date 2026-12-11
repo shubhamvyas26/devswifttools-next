@@ -1,0 +1,9 @@
+%% @eyebrow: Data engineering · Stream processing
+%% @title: Watermarks decide when a window is done
+%% @focal: W
+%% @node: E | name: Event at 12:00:58 | sub: arrives at 12:01:20, late
+%% @node: W | name: Watermark = max event time − 30 s | sub: "nothing older is expected"
+%% @node: C | name: Window 12:00–12:01 closes | sub: when the watermark passes 12:01
+%% @node: L | name: Later stragglers | sub: dropped, side output, or update the result
+flowchart TB
+  E --> W --> C --> L

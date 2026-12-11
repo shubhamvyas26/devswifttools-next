@@ -1,0 +1,11 @@
+%% @eyebrow: Data engineering · Delivery guarantees
+%% @title: At-least-once means duplicates
+%% @hot: 3, 4
+sequenceDiagram
+  participant B as Broker
+  participant C as Consumer
+  participant D as Database
+  B->>C: event 812: charge 20
+  C->>D: charge card, save
+  C--xB: crashes before committing the offset
+  B->>C: event 812 again after restart

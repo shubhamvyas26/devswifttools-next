@@ -1,0 +1,10 @@
+%% @eyebrow: Data engineering · Change data capture
+%% @title: The outbox pattern
+%% @focal: O
+%% @node: A | name: Order service
+%% @node: T | name: One transaction | sub: INSERT order + INSERT outbox row
+%% @node: O | name: outbox table
+%% @node: R | name: Relay or CDC | sub: publishes, then marks sent
+%% @node: K | name: Broker | sub: OrderPlaced
+flowchart TB
+  A --> T --> O --> R --> K
