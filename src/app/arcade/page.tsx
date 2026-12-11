@@ -58,6 +58,7 @@ export default function GamesPage() {
   return (
     <div className="dst">
       <div className="ar">
+        {/* Previous centred hero, kept while the split one settles:
         <section className="hero ar-hero" aria-labelledby="ar-h">
           <svg className="ar-trail" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice" aria-hidden>
             <path d="M-40 420 H260 V120 H520 V300 H760 V80 H1000 V360 H1260" pathLength="1000" />
@@ -70,6 +71,37 @@ export default function GamesPage() {
             <div className="cta">
               <Link className="btn btn-primary" href="/arcade/bricks">Play Bricks</Link>
               <a className="btn btn-quiet" href="#ar-games">See all games</a>
+            </div>
+          </div>
+        </section>
+        */}
+        <section className="ar-hero2" aria-labelledby="ar-h">
+          <svg className="ar-trail" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice" aria-hidden>
+            <path d="M-40 420 H260 V120 H520 V300 H760 V80 H1000 V360 H1260" pathLength="1000" />
+            <rect x="992" y="352" width="16" height="16" />
+          </svg>
+          <div className="ar-hero2-in">
+            <div className="ar-hero2-copy">
+              <p className="ar-eyebrow"><i aria-hidden /> Free play · {String(GAMES.length).padStart(2, '0')} cabinets</p>
+              <h1 id="ar-h">The arcade: <em>quick games</em> for a break between builds</h1>
+              <p className="hero-sub">Snake, Glide, Bricks, Mines and a wheel for random picks. No sign-up, nothing to install, and your top 10 stays on this device.</p>
+              <div className="cta">
+                <Link className="btn btn-primary" href="/arcade/bricks">Play Bricks</Link>
+                <a className="btn btn-quiet" href="#ar-games">See all games</a>
+              </div>
+            </div>
+            {/* attract mode: a cabinet screen flipping through every game's demo, CSS only */}
+            <div className="ar-tv" aria-hidden style={{ '--n': GAMES.length } as CSSProperties}>
+              <div className="ar-tv-screen">
+                {GAMES.map((g, i) => (
+                  <div key={g.slug} className="ar-screen ar-ch" style={{ '--c': INK[g.slug] ?? 'var(--acc)', '--k': i } as CSSProperties}>
+                    <Attract slug={g.slug} />
+                    <span className="ar-ch-tag">CH {String(i + 1).padStart(2, '0')} · {g.name.toUpperCase()}</span>
+                  </div>
+                ))}
+                <span className="ar-static" />
+              </div>
+              <div className="ar-tv-hud"><span>1UP 004210</span><span>HI 012450</span><span className="ar-insert">INSERT COIN</span></div>
             </div>
           </div>
         </section>
