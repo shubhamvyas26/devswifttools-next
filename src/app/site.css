@@ -2381,3 +2381,7 @@ html:not(.light) [data-sec="pdf"]{--tint-ink:#f09a9a}html:not(.light) [data-sec=
 .stat3 dd{white-space:nowrap;margin:2px 0 0;font:700 15px/1.2 var(--sans);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .stat3 div:last-child dd{color:var(--ok,var(--acc))}
 .stat3 [data-grew] dd{color:var(--err)}
+.fmt-opts{grid-template-columns:1fr;gap:14px}
+.fmt-opts .stepper{justify-self:start}
+.opt-body .fields{grid-template-columns:1fr}
+.fmt-opts > label,.fmt-opts > .chip{justify-self:start}
