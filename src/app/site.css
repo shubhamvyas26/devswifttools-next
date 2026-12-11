@@ -2224,3 +2224,77 @@ html.gm-locked .tool-page{isolation:auto}
 
 
 @keyframes pl-pop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
+
+/* ---------- tool shell: tools sidebar + workspace (src/components/tools/ToolSidebar.tsx) ---------- */
+body:has(.tool-shell) header.top{display:none}
+.tool-shell{--ts-w:248px;display:grid;grid-template-columns:var(--ts-w) minmax(0,1fr);min-height:100dvh;align-items:start}
+.tool-main{min-width:0}
+/* the page's own content keeps the reading column; the header and a filling workbench span the workspace */
+.tool-shell .tool-page > .wrap{max-width:none;padding:0}
+.tool-shell .tool-page > .wrap > *:not(.tool-head):not(.wb.fill){width:min(100% - 2 * var(--gut),var(--wrap) - 2 * var(--gut));margin-inline:auto}
+
+.tside{position:sticky;top:0;height:100dvh;display:flex;flex-direction:column;background:var(--raise);border-right:1px solid var(--line);z-index:30;font-size:14px}
+.ts-top{display:flex;align-items:center;gap:10px;height:60px;padding:0 12px 0 14px;border-bottom:1px solid var(--line);flex:none}
+.ts-brand{display:flex;align-items:center;gap:9px;min-width:0}
+.ts-brand .wordmark{font-size:16px;white-space:nowrap}
+.ts-fold{margin-left:auto}
+.ts-ico{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:8px;border:1px solid transparent;color:var(--dim);flex:none;transition:background .15s,color .15s}
+.ts-ico:hover{background:var(--hover);color:var(--ink)}
+.ts-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 10px 16px}
+.ts-find{display:flex;align-items:center;gap:8px;width:100%;height:36px;padding:0 10px;border:1px solid var(--line-2);border-radius:9px;color:var(--dim);background:var(--bg);margin-bottom:6px}
+.ts-find:hover{border-color:var(--line-hover);color:var(--ink)}
+.ts-find span{flex:1;text-align:left}
+.ts-find kbd{font:600 11px var(--mono,ui-monospace);border:1px solid var(--line-2);border-radius:5px;padding:1px 5px}
+.ts-h{font-size:12px;font-weight:700;color:var(--dim);margin:16px 8px 4px;letter-spacing:0}
+.ts-mine a,.ts-tools a,.ts-group{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:7px;color:var(--mute);font-weight:600;line-height:1.3}
+.ts-mine a:hover,.ts-tools a:hover,.ts-group:hover,.ts-sec:hover{background:var(--hover);color:var(--ink)}
+.ts-mine a[aria-current="page"],.ts-tools a[aria-current="page"],.ts-group[aria-current="page"]{background:var(--ink);color:var(--bg)}
+.ts-group span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ts-group small,.ts-sec small{font:600 11px var(--mono,ui-monospace);color:var(--dim)}
+.ts-sec{display:flex;align-items:center;gap:10px;width:100%;padding:6px 8px;border-radius:7px;color:var(--ink);font-weight:700;text-align:left}
+.ts-sec span{flex:1}
+.ts-sec[aria-expanded="true"] small{color:var(--ink)}
+.ts-secs i,.ts-rail-sec i,.ts-fly-h i{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:7px;font:700 12px/1 var(--mono,ui-monospace);font-style:normal;background:var(--tint);color:var(--tint-ink);flex:none}
+.ts-groups{margin:2px 0 6px 20px;padding-left:10px;border-left:1px solid var(--line)}
+.ts-tools{margin:2px 0 4px 8px;padding-left:8px;border-left:1px solid var(--line)}
+.ts-tools a{font-weight:500;font-size:13.5px}
+[data-sec="code"]{--tint:#f3e3da;--tint-ink:#a8532f}[data-sec="web"]{--tint:#dfe9f5;--tint-ink:#2f5f9e}[data-sec="design"]{--tint:#efe3f3;--tint-ink:#7a3f8e}[data-sec="text"]{--tint:#fbf0d6;--tint-ink:#8a6200}
+[data-sec="pdf"]{--tint:#f7dfdf;--tint-ink:#a33333}[data-sec="files"]{--tint:#dff1e7;--tint-ink:#1d7a4c}[data-sec="av"]{--tint:#e3e7f7;--tint-ink:#3d4fa0}[data-sec="utility"]{--tint:#ececec;--tint-ink:#555}
+html:not(.light) [data-sec]{--tint:var(--raise-2)}
+html:not(.light) [data-sec="code"]{--tint-ink:#e39a78}html:not(.light) [data-sec="web"]{--tint-ink:#8fb5e8}html:not(.light) [data-sec="design"]{--tint-ink:#c9a0dc}html:not(.light) [data-sec="text"]{--tint-ink:#e8c268}
+html:not(.light) [data-sec="pdf"]{--tint-ink:#f09a9a}html:not(.light) [data-sec="files"]{--tint-ink:#7fd3a6}html:not(.light) [data-sec="av"]{--tint-ink:#a7b3ee}html:not(.light) [data-sec="utility"]{--tint-ink:#b8bcc3}
+.ts-foot{display:flex;align-items:center;gap:14px;padding:10px 12px 10px 16px;border-top:1px solid var(--line);font-weight:600;color:var(--mute);flex:none;font-size:13.5px}
+.ts-foot > a:hover{color:var(--ink)}
+.ts-foot-end{margin-left:auto;display:flex;gap:2px}
+
+/* rail */
+.ts-rail{display:none;flex:1;flex-direction:column;align-items:center;gap:6px;padding:10px 0}
+.ts-rail-sec{display:grid;place-items:center;width:40px;height:40px;border-radius:10px}
+.ts-rail-sec:hover,.ts-rail-sec[aria-expanded="true"]{background:var(--hover)}
+.ts-rail-sec[data-here] i{box-shadow:0 0 0 2px var(--tint-ink)}
+.ts-unfold{margin-top:auto}
+.ts-fly{position:fixed;left:64px;top:64px;width:260px;max-height:calc(100dvh - 80px);overflow-y:auto;background:var(--raise);border:1px solid var(--line-2);border-radius:12px;box-shadow:var(--pop);padding:10px;z-index:40}
+.ts-fly-h{display:flex;align-items:center;gap:10px;font-weight:800;padding:4px 6px 8px}
+.ts-fly .ts-groups{margin:0;padding:0;border:0}
+.ts-backdrop{display:none}
+.tool-shell[data-side="rail"]{--ts-w:56px}
+.tool-shell[data-side="rail"] :is(.ts-scroll,.ts-brand .wordmark,.ts-fold,.ts-foot){display:none}
+.tool-shell[data-side="rail"] .ts-rail{display:flex}
+.tool-shell[data-side="rail"] .ts-top{justify-content:center;padding:0}
+@media (max-width:1279px) and (min-width:768px){
+  .tool-shell:not([data-side]):not(:has(.wb:not(.fill))){--ts-w:56px}
+  .tool-shell:not([data-side]):not(:has(.wb:not(.fill))) :is(.ts-scroll,.ts-brand .wordmark,.ts-fold,.ts-foot){display:none}
+  .tool-shell:not([data-side]):not(:has(.wb:not(.fill))) .ts-rail{display:flex}
+  .tool-shell:not([data-side]):not(:has(.wb:not(.fill))) .ts-top{justify-content:center;padding:0}
+}
+/* phones: the sidebar is a drawer the tool header's menu button opens */
+@media (max-width:767px){
+  .tool-shell{display:block}
+  .tside{position:fixed;left:0;top:0;width:min(300px,86vw);transform:translateX(-100%);transition:transform .22s ease;box-shadow:var(--pop);z-index:60}
+  .tool-shell[data-drawer] .tside{transform:none}
+  .tool-shell .tside :is(.ts-scroll,.ts-brand .wordmark,.ts-fold,.ts-foot){display:flex}
+  .tool-shell .tside .ts-scroll{display:block}
+  .tool-shell .tside .ts-rail{display:none}
+  .tool-shell[data-drawer] .ts-backdrop{display:block;position:fixed;inset:0;background:var(--backdrop);z-index:55;border:0}
+}
+@media (prefers-reduced-motion:reduce){.tside{transition:none}}

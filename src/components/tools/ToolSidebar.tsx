@@ -1,0 +1,167 @@
+"use client";
+
+/**
+ * The tool page shell: a tools sidebar (248px, folds to a 56px rail, a drawer on phones) beside the page.
+ * Tool pages hide the site nav bar (CSS: body:has(.tool-shell) header.top), so the sidebar carries
+ * home, search (the Navbar's ⌘K palette, still mounted), pinned and recent tools, the whole catalogue and the site links.
+ * Nothing here fetches: the catalogue is the static SITE_TOOLS list, and links never prefetch.
+ */
+
+import Link from "@/components/common/Link";
+import { usePathname } from "next/navigation";
+import { useTheme } from "next-themes";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { BrandMark, SearchIcon, SunIcon, MoonIcon, CoffeeMug } from "@/components/common/SiteIcons";
+import { COFFEE_URL } from "@/data/site-tools";
+import { sidebarModel, toolsByHref, readPref, writePref, PHONE, WIDE, type SideSection } from "@/lib/tools/shell";
+import { pinned, recent } from "@/lib/usage";
+
+const GLYPH: Record<string, string> = { code: "{}", web: "⌁", design: "◐", text: "T", pdf: "▤", files: "▣", av: "♪", utility: "±" };
+
+/** Opens the Navbar's search palette: it listens for ⌘K on document. */
+const openSearch = () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true, ctrlKey: true, bubbles: true }));
+
+function Fold({ dir }: { dir: "in" | "out" }) {
+  return <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d={dir === "in" ? "M10 3 5 8l5 5" : "M6 3l5 5-5 5"} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+}
+
+function Sections({ model, pathname, onPick }: { model: SideSection[]; pathname: string; onPick?: () => void }) {
+  // the current page's section starts open; the visitor can open others
+  const [open, setOpen] = useState<Set<string>>(() => new Set(model.filter((s) => s.open).map((s) => s.id)));
+  useEffect(() => setOpen(new Set(model.filter((s) => s.open).map((s) => s.id))), [model]);
+  return (
+    <ul className="ts-secs">
+      {model.map((s) => {
+        const on = open.has(s.id);
+        return (
+          <li key={s.id} data-sec={s.id}>
+            <button type="button" className="ts-sec" aria-expanded={on} onClick={() => setOpen((o) => { const n = new Set(o); if (on) n.delete(s.id); else n.add(s.id); return n; })}>
+              <i aria-hidden="true">{GLYPH[s.id]}</i><span>{s.label}</span><small>{s.count}</small>
+            </button>
+            {on && (
+              <ul className="ts-groups">
+                {s.groups.map((g) => (
+                  <li key={g.id}>
+                    <Link href={g.href} className="ts-group" aria-current={pathname === g.href ? "page" : undefined} onClick={onPick}><span>{g.label}</span><small>{g.count}</small></Link>
+                    {g.open && (
+                      <ul className="ts-tools">
+                        {g.tools.map((t) => <li key={t.href}><Link href={t.href} aria-current={t.current ? "page" : undefined} onClick={onPick}>{t.name}</Link></li>)}
+                      </ul>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function ThemeButton() {
+  const { resolvedTheme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  const dark = mounted && resolvedTheme === "dark";
+  return (
+    <button type="button" className="ts-ico" onClick={() => setTheme(dark ? "light" : "dark")} aria-label={dark ? "Switch to light theme" : "Switch to dark theme"} title={dark ? "Light theme" : "Dark theme"}>
+      {dark ? <SunIcon size={15} /> : <MoonIcon size={15} />}
+    </button>
+  );
+}
+
+export function ToolShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const model = useMemo(() => sidebarModel(pathname), [pathname]);
+  // null until mount: the server can't know the width or the saved choice, so CSS media queries pick the first paint
+  const [side, setSide] = useState<"open" | "rail" | null>(null);
+  const [drawer, setDrawer] = useState(false);
+  const [fly, setFly] = useState<string | null>(null);
+  const [mine, setMine] = useState<{ pins: { name: string; href: string }[]; recent: { name: string; href: string }[] }>({ pins: [], recent: [] });
+  const flyBtn = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    const saved = readPref("sidebar");
+    if (saved !== null) setSide(saved ? "open" : "rail");
+  }, []);
+  useEffect(() => {
+    setMine({ pins: toolsByHref(pinned(), 5), recent: toolsByHref(recent(7).filter((h) => h !== pathname), 5) });
+    setDrawer(false); setFly(null);
+  }, [pathname]);
+
+  // the tool header's ☰ button: a drawer on phones, open/rail above that
+  useEffect(() => {
+    const toggle = () => {
+      if (innerWidth < PHONE) { setDrawer((d) => !d); return; }
+      setSide((s) => {
+        const next = (s ?? (innerWidth >= WIDE ? "open" : "rail")) === "open" ? "rail" : "open";
+        writePref("sidebar", next === "open");
+        return next;
+      });
+    };
+    addEventListener("dst:sidebar", toggle);
+    return () => removeEventListener("dst:sidebar", toggle);
+  }, []);
+
+  useEffect(() => {
+    if (!drawer && !fly) return;
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { setDrawer(false); setFly(null); flyBtn.current?.focus(); } };
+    const off = (e: PointerEvent) => { if (fly && !(e.target as Element).closest?.(".ts-fly, .ts-rail-sec")) setFly(null); };
+    document.addEventListener("keydown", esc); document.addEventListener("pointerdown", off);
+    return () => { document.removeEventListener("keydown", esc); document.removeEventListener("pointerdown", off); };
+  }, [drawer, fly]);
+
+  const fold = (open: boolean) => { setSide(open ? "open" : "rail"); writePref("sidebar", open); setFly(null); };
+  const flySec = model.find((s) => s.id === fly);
+
+  return (
+    <div className="dst tool-shell" data-side={side ?? undefined} data-drawer={drawer || undefined}>
+      <aside className="tside" aria-label="Tools">
+        <div className="ts-top">
+          <Link className="ts-brand" href="/" aria-label="DevSwiftTools home"><BrandMark size={28} /><span className="wordmark">devswift<span>tools</span></span></Link>
+          <button type="button" className="ts-ico ts-fold" onClick={() => (drawer ? setDrawer(false) : fold(false))} aria-label="Collapse the tools sidebar" title="Collapse"><Fold dir="in" /></button>
+        </div>
+
+        {/* full sidebar */}
+        <div className="ts-scroll">
+          <button type="button" className="ts-find" onClick={openSearch}><SearchIcon size={14} /><span>Find a tool</span><kbd>⌘K</kbd></button>
+          {mine.pins.length > 0 && <><h2 className="ts-h">Pinned</h2><ul className="ts-mine">{mine.pins.map((t) => <li key={t.href}><Link href={t.href} aria-current={t.href === pathname ? "page" : undefined}>{t.name}</Link></li>)}</ul></>}
+          {mine.recent.length > 0 && <><h2 className="ts-h">Recent</h2><ul className="ts-mine">{mine.recent.map((t) => <li key={t.href}><Link href={t.href}>{t.name}</Link></li>)}</ul></>}
+          <h2 className="ts-h">All tools</h2>
+          <Sections model={model} pathname={pathname} onPick={() => setDrawer(false)} />
+        </div>
+
+        {/* rail: section icons with flyouts */}
+        <div className="ts-rail">
+          <button type="button" className="ts-ico" onClick={openSearch} aria-label="Find a tool (⌘K)" title="Find a tool (⌘K)"><SearchIcon size={15} /></button>
+          {model.map((s) => (
+            <button key={s.id} type="button" className="ts-rail-sec" data-sec={s.id} data-here={s.open || undefined} aria-label={s.label} title={s.label}
+              aria-expanded={fly === s.id} aria-controls="ts-fly" onClick={(e) => { flyBtn.current = e.currentTarget; setFly(fly === s.id ? null : s.id); }}>
+              <i aria-hidden="true">{GLYPH[s.id]}</i>
+            </button>
+          ))}
+          <button type="button" className="ts-ico ts-unfold" onClick={() => fold(true)} aria-label="Expand the tools sidebar" title="Expand"><Fold dir="out" /></button>
+        </div>
+        {flySec && (
+          <div className="ts-fly" id="ts-fly" role="dialog" aria-label={flySec.label} data-sec={flySec.id}>
+            <p className="ts-fly-h"><i aria-hidden="true">{GLYPH[flySec.id]}</i>{flySec.label}</p>
+            <ul className="ts-groups">
+              {flySec.groups.map((g) => <li key={g.id}><Link href={g.href} className="ts-group" onClick={() => setFly(null)}><span>{g.label}</span><small>{g.count}</small></Link></li>)}
+            </ul>
+          </div>
+        )}
+
+        <div className="ts-foot">
+          <Link href="/learn">Learn</Link><Link href="/interview">Interview</Link><Link href="/blog">Blog</Link>
+          <span className="ts-foot-end">
+            <ThemeButton />
+            <a className="ts-ico" href={COFFEE_URL} target="_blank" rel="noopener noreferrer" aria-label="Buy me a coffee" title="Buy me a coffee"><CoffeeMug size={16} /></a>
+          </span>
+        </div>
+      </aside>
+      <button type="button" className="ts-backdrop" aria-label="Close the tools menu" tabIndex={-1} onClick={() => setDrawer(false)} />
+      <div className="tool-main">{children}</div>
+    </div>
+  );
+}
