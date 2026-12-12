@@ -13,7 +13,7 @@ import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { ToolHeader } from '@/components/tools/ToolHeader';
 import { Workbench, StateChip } from '@/components/tools/Workbench';
 import { FileDrop, saveBlob } from '@/components/tools/ToolBits';
-import { PageCanvas, openJs } from './PdfViewer';
+import { PageCanvas, openJs, toPage } from './PdfViewer';
 import { lib, open, assemble, frame, safe } from '@/lib/tools/pdf';
 
 type Kind = 'text' | 'ink' | 'line' | 'arrow' | 'rect' | 'ellipse' | 'highlight' | 'whiteout' | 'image';
@@ -307,7 +307,7 @@ export default function PdfEditor({ start = 'select' }: { start?: Mode }) {
             <ol className="pdfe-pages" aria-label="Pages">
               {pages.map((pg, i) => (
                 <li key={pg.id}>
-                  <button type="button" className="pdfe-thumb" onClick={() => document.getElementById(`pg-${pg.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })} aria-label={`Go to page ${i + 1}`}>
+                  <button type="button" className="pdfe-thumb" onClick={() => toPage(`pg-${pg.id}`)} aria-label={`Go to page ${i + 1}`}>
                     <PageCanvas doc={doc} i={pg.src} rot={pg.rot} scale={0.16} />
                   </button>
                   <span className="pdfe-ctl">

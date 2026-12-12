@@ -2244,7 +2244,7 @@ html.gm-locked .tool-page{isolation:auto}
 /* ---------- tool shell: tools sidebar + workspace (src/components/tools/ToolSidebar.tsx) ---------- */
 body:has(.tool-shell) header.top{display:none}
 .tool-shell{--ts-w:272px;display:grid;grid-template-columns:var(--ts-w) minmax(0,1fr);min-height:100dvh;align-items:start}
-.tool-main{min-width:0}
+.tool-main{min-width:0;overflow-x:clip} /* nothing in the page may scroll the document sideways and drag the sidebar off screen */
 /* the page's own content keeps the reading column; the header and a filling workbench span the workspace */
 .tool-shell .tool-page > .wrap{max-width:none;padding:0}
 /* one inset for every tool page: header, panel and everything below start at the same left edge */
@@ -2265,7 +2265,10 @@ body:has(.tool-shell) header.top{display:none}
 .ts-fold{margin-left:auto}
 .ts-ico{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:8px;border:1px solid transparent;color:var(--dim);flex:none;transition:background .15s,color .15s}
 .ts-ico:hover{background:var(--hover);color:var(--ink)}
-.ts-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 10px 16px}
+.ts-scroll{flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding:12px 10px 16px}
+/* the find box, pins and site links stay put; only the tool catalogue below them scrolls */
+.ts-scroll > *{flex:none}
+.ts-scroll > .ts-secs{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-inline:-4px;padding:0 4px 8px}
 .ts-find{display:flex;align-items:center;gap:8px;width:100%;height:36px;padding:0 10px;border:1px solid var(--line-2);border-radius:9px;color:var(--dim);background:var(--bg);margin-bottom:6px}
 .ts-find:hover{border-color:var(--line-hover);color:var(--ink)}
 .ts-find span{flex:1;text-align:left}
@@ -2287,11 +2290,20 @@ body:has(.tool-shell) header.top{display:none}
 .ts-foot-end{margin-left:auto;display:flex;gap:2px}
 
 /* rail */
-.ts-rail{display:none;flex:1;flex-direction:column;align-items:center;gap:6px;padding:10px 0}
+.ts-rail{display:none;flex:1;min-height:0;overflow:hidden;flex-direction:column;align-items:center;gap:6px;padding:10px 0}
 .ts-rail-sec{display:grid;place-items:center;width:40px;height:40px;border-radius:10px}
 .ts-rail-sec:hover,.ts-rail-sec[aria-expanded="true"]{background:var(--hover)}
 .ts-rail-sec[data-here]{color:var(--ink);background:var(--raise-2)}
-.ts-unfold{margin-top:auto}
+/* collapsed: the expand button hangs outside the rail from its top right corner, a tab on the border; the sticky aside keeps it in view.
+   The header beside it moves over by the tab's width so nothing hides under it. */
+.ts-unfold{position:absolute;top:0;left:100%;width:28px;height:28px;border-radius:0 0 8px 0;border-width:0 1px 1px 0;border-color:var(--line-2);background:var(--raise);z-index:2}
+.ts-rail > *{flex:none}
+/* collapsed, like expanded: only the tool sections scroll; search and site links stay at the top, coffee and settings at the bottom */
+.ts-rail-secs{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;padding:2px 0}
+.ts-rail-secs > *{flex:none}
+.ts-rail-end{padding-top:6px;border-top:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:6px}
+.ts-rail-end .ts-buy-ico{color:var(--acc);border-color:var(--acc-edge);background:var(--acc-wash)}
+.ts-unfold:hover{background:var(--raise)}
 .ts-fly{position:fixed;left:64px;top:64px;width:260px;max-height:calc(100dvh - 80px);overflow-y:auto;background:var(--raise);border:1px solid var(--line-2);border-radius:12px;box-shadow:var(--pop);padding:10px;z-index:40}
 .ts-fly-h{display:flex;align-items:center;gap:10px;font-weight:800;padding:4px 6px 8px}
 .ts-fly .ts-groups{margin:0;padding:0;border:0}
@@ -2299,11 +2311,13 @@ body:has(.tool-shell) header.top{display:none}
 .tool-shell[data-side="rail"]{--ts-w:56px}
 .tool-shell[data-side="rail"] :is(.ts-scroll,.ts-brand .wordmark,.ts-fold,.ts-foot){display:none}
 .tool-shell[data-side="rail"] .ts-rail{display:flex}
+.tool-shell[data-side="rail"] .tool-head{padding-left:calc(var(--page-x,var(--gut)) + 28px)}
 .tool-shell[data-side="rail"] .ts-top{justify-content:center;padding:0}
 @media (max-width:1279px) and (min-width:768px){
   .tool-shell:not([data-side]):not(:has(.wb.compact)){--ts-w:56px}
   .tool-shell:not([data-side]):not(:has(.wb.compact)) :is(.ts-scroll,.ts-brand .wordmark,.ts-fold,.ts-foot){display:none}
   .tool-shell:not([data-side]):not(:has(.wb.compact)) .ts-rail{display:flex}
+  .tool-shell:not([data-side]):not(:has(.wb.compact)) .tool-head{padding-left:calc(var(--page-x,var(--gut)) + 28px)}
   .tool-shell:not([data-side]):not(:has(.wb.compact)) .ts-top{justify-content:center;padding:0}
 }
 /* phones: the sidebar is a drawer the tool header's menu button opens */
@@ -2313,7 +2327,7 @@ body:has(.tool-shell) header.top{display:none}
   .tside{position:fixed;left:0;top:0;width:min(300px,86vw);transform:translateX(-100%);visibility:hidden;transition:transform .22s ease,visibility 0s .22s;box-shadow:var(--pop);z-index:60}
   .tool-shell[data-drawer] .tside{transform:none;visibility:visible;transition:transform .22s ease}
   .tool-shell .tside :is(.ts-brand .wordmark,.ts-fold,.ts-foot){display:flex}
-  .tool-shell .tside .ts-scroll{display:block}
+  .tool-shell .tside .ts-scroll{display:flex}
   .tool-shell .tside .ts-rail{display:none}
   .tool-shell[data-drawer] .ts-backdrop{display:block;position:fixed;inset:0;background:var(--backdrop);z-index:55;border:0}
 }
@@ -2340,6 +2354,8 @@ body:has(.tool-shell) header.top{display:none}
 .opt-btn{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:8px;color:var(--dim)}
 .opt-btn:hover,.opt-btn[aria-expanded="true"]{background:var(--hover);color:var(--ink)}
 .opt-docked{width:300px;display:flex;flex-direction:column;min-height:0}
+/* a docked panel fills the row and scrolls inside it; its own length must not stretch the panes beside it (PDF Studio's Shortcuts) */
+.wb-main > .opt-docked{contain:size}
 .opt-head{display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 8px 0 14px;border-bottom:1px solid var(--line);flex:none}
 .opt-head b{font-size:13px;font-weight:700;color:var(--mute)}
 .opt-body{flex:1;min-height:0;overflow:auto;padding:14px}
@@ -2588,12 +2604,11 @@ body:has(.tool-shell) header.top{display:none}
 .dst .studio-body > .pdfe{height:100%}
 .dst .studio-body .pdfe-canvas,.dst .studio-body .pdfe-pages{height:100%;max-height:none}
 
-/* the sidebar's coffee link glows, gently, so it is found without shouting */
-.ts-coffee{color:var(--acc);border-color:var(--acc-edge);background:var(--acc-wash)}
-.ts-coffee:hover{color:var(--acc);background:var(--acc-wash);border-color:var(--acc)}
-@media (prefers-reduced-motion:no-preference){.ts-coffee{animation:ts-glow 2.6s ease-in-out infinite}}
-@media (prefers-reduced-motion:reduce){.ts-coffee{box-shadow:0 0 12px -2px var(--acc)}}
-@keyframes ts-glow{0%,100%{box-shadow:0 0 0 0 transparent,0 0 6px -2px var(--acc)}50%{box-shadow:0 0 0 3px var(--acc-wash),0 0 16px 0 var(--acc)}}
+/* the sidebar's coffee button: its own row above Docs and Feedback, tinted so it is found without shouting */
+.ts-foot{flex-wrap:wrap;row-gap:10px}
+.ts-buy{flex:1 0 100%;display:flex;align-items:center;justify-content:center;gap:8px;height:36px;border-radius:8px;border:1px solid var(--acc-edge);background:var(--acc-wash);color:var(--acc);font-weight:600;transition:border-color .15s}
+.ts-buy:hover{border-color:var(--acc)}
+.ts-foot .ts-ico[aria-current="page"]{color:var(--ink);background:var(--hover)}
 
 /* ---------- Learn: interview path and quiz showcase (src/components/learn/LearnShowcase.tsx) ---------- */
 .dst .lx{margin:0}
@@ -2698,3 +2713,8 @@ body:has(.tool-shell) header.top{display:none}
 
 /* the site bar is only the phone's way to the menu: wider screens always show the sidebar or its rail */
 @media (min-width:768px){.tool-main > .site-bar{display:none}}
+
+/* the page's to-the-bottom button, bottom right; it hides near the footer, whose Back to top takes over */
+.scroll-jump{position:fixed;right:20px;bottom:20px;z-index:40;display:grid;place-items:center;width:40px;height:40px;border-radius:999px;border:1px solid var(--line);background:var(--raise);color:var(--dim);box-shadow:0 4px 14px -6px rgb(0 0 0 / .35);transition:color .15s,border-color .15s}
+.scroll-jump:hover{color:var(--ink);border-color:var(--ink)}
+@media print{.scroll-jump{display:none}}

@@ -997,10 +997,27 @@ console.log('everyday.ts: exact checks passed');
   const f = (name: string, type: string) => ({ name, type }) as File;
   await handoff([f('a.pdf', 'application/pdf'), f('b.png', 'image/png'), f('c.pdf', 'application/pdf')]);
   assert.deepEqual((await takeHandoff('application/pdf', true)).map((x) => x.name), ['a.pdf', 'c.pdf']);
+  const tick = () => new Promise((r) => setTimeout(r)); // taking empties the parcel a tick later (React dev runs effects twice)
+  await tick();
   assert.deepEqual(await takeHandoff('', true), [], 'a hand-off is used up once taken');
   await takeHandoff(''); // a page with nothing waiting reads null…
   await handoff([f('d.pdf', 'application/pdf')]);
   assert.deepEqual((await takeHandoff('.pdf')).map((x) => x.name), ['d.pdf'], '…and a later hand-off is still read fresh');
+  // pasted text reaches a file-only tool as a file in a format it takes, once; a tool taking no text format gets nothing
+  const { handoffText } = await import('./handoff.ts');
+  await handoffText('a,b\n1,2');
+  assert.deepEqual(await takeHandoff('.pdf,application/pdf'), [], 'no text format: nothing');
+  const [csv] = await takeHandoff('.csv,.tsv,text/csv');
+  assert.equal(csv.name, 'pasted.csv'); assert.equal(await csv.text(), 'a,b\n1,2');
+  await tick();
+  assert.deepEqual(await takeHandoff('.csv'), [], 'pasted text is used up once taken');
+  // a pasted data: URL arrives as the image itself; SVG markup becomes .svg, other text never does
+  await handoffText('data:image/png;base64,iVBORw0KGgo=');
+  const [png] = await takeHandoff('image/*,.svg'); assert.equal(png.name, 'pasted.png'); assert.equal(png.type, 'image/png'); assert.equal(png.size, 8);
+  await tick(); await handoffText('just words');
+  assert.deepEqual(await takeHandoff('image/*,.svg'), [], 'plain text is not an SVG');
+  await tick(); await handoffText('<svg xmlns="http://www.w3.org/2000/svg"/>');
+  assert.equal((await takeHandoff('image/*,.svg'))[0].name, 'pasted.svg');
   console.log('paste routes: all suggestions resolve, file routing ok');
 }
 

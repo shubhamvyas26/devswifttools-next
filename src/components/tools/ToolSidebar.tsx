@@ -9,15 +9,14 @@
 
 import Link from "@/components/common/Link";
 import { usePathname } from "next/navigation";
-import { useTheme } from "next-themes";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { BrandMark, SearchIcon, SunIcon, MoonIcon, CoffeeMug } from "@/components/common/SiteIcons";
+import { BrandMark, SearchIcon, CoffeeMug } from "@/components/common/SiteIcons";
 import { COFFEE_URL } from "@/data/site-tools";
-import { Braces, Globe, Palette, Type, FileText, Image as ImageIcon, AudioLines, Wrench, PanelLeftClose, PanelLeftOpen, House, GraduationCap, Route, CircleHelp, Gamepad2, GitCompareArrows, type LucideIcon } from "lucide-react";
+import { Braces, Globe, Palette, Type, FileText, Image as ImageIcon, AudioLines, Wrench, PanelLeftClose, PanelLeftOpen, Table2, Settings, House, GraduationCap, Gamepad2, GitCompareArrows, type LucideIcon } from "lucide-react";
 import { sidebarModel, toolsByHref, readPref, writePref, PHONE, WIDE, type SideSection } from "@/lib/tools/shell";
 import { pinned } from "@/lib/usage";
 
-const ICON: Record<string, LucideIcon> = { code: Braces, web: Globe, design: Palette, text: Type, pdf: FileText, files: ImageIcon, av: AudioLines, utility: Wrench };
+const ICON: Record<string, LucideIcon> = { code: Braces, data: Table2, web: Globe, design: Palette, text: Type, pdf: FileText, files: ImageIcon, av: AudioLines, utility: Wrench };
 function SecIcon({ id, size = 16 }: { id: string; size?: number }) {
   const I = ICON[id] ?? Wrench;
   return <I size={size} strokeWidth={1.75} aria-hidden="true" className="ts-icon" />;
@@ -27,8 +26,6 @@ function SecIcon({ id, size = 16 }: { id: string; size?: number }) {
 const SITE: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/", label: "Home", icon: House },
   { href: "/learn", label: "Learn", icon: GraduationCap },
-  { href: "/interview", label: "Interview path", icon: Route },
-  { href: "/quiz", label: "Quiz", icon: CircleHelp },
   { href: "/arcade", label: "Arcade", icon: Gamepad2 },
   { href: "/tools/diffchecker", label: "Diffchecker", icon: GitCompareArrows },
 ];
@@ -100,18 +97,6 @@ function Sections({ model, pathname, onPick }: { model: SideSection[]; pathname:
   );
 }
 
-function ThemeButton() {
-  const { resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
-  const dark = mounted && resolvedTheme === "dark";
-  return (
-    <button type="button" className="ts-ico" onClick={() => setTheme(dark ? "light" : "dark")} aria-label={dark ? "Switch to light theme" : "Switch to dark theme"} title={dark ? "Light theme" : "Dark theme"}>
-      {dark ? <SunIcon size={15} /> : <MoonIcon size={15} />}
-    </button>
-  );
-}
-
 export function ToolShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const model = useMemo(() => sidebarModel(pathname), [pathname]);
@@ -119,6 +104,8 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
   const [side, setSide] = useState<"open" | "rail" | null>(null);
   const [drawer, setDrawer] = useState(false);
   const [fly, setFly] = useState<string | null>(null);
+  // the flyout opens beside its icon: level with it in the top half of the window, rising from it in the bottom half
+  const [flyAt, setFlyAt] = useState<React.CSSProperties>({});
   const [mine, setMine] = useState<{ pins: { name: string; href: string }[] }>({ pins: [] });
   const flyBtn = useRef<HTMLButtonElement | null>(null);
 
@@ -182,19 +169,25 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
 
         {/* rail: section icons with flyouts */}
         <div className="ts-rail">
+          <button type="button" className="ts-ico ts-unfold" onClick={() => fold(true)} aria-label="Expand the tools sidebar" title="Expand"><Fold dir="out" /></button>
           <button type="button" className="ts-ico" onClick={openSearch} aria-label="Find a tool (⌘K)" title="Find a tool (⌘K)"><SearchIcon size={15} /></button>
           {SITE.map(({ href, label, icon: I }) => <Link key={href} className="ts-ico ts-rail-site" href={href} aria-label={label} title={label} aria-current={here(href, pathname) ? "page" : undefined}><I size={16} strokeWidth={1.75} aria-hidden="true" /></Link>)}
           <span className="ts-rail-sep" aria-hidden="true" />
-          {model.map((s) => (
-            <button key={s.id} type="button" className="ts-rail-sec" data-sec={s.id} data-here={s.open || undefined} aria-label={s.label} title={s.label}
-              aria-expanded={fly === s.id} aria-controls="ts-fly" onClick={(e) => { flyBtn.current = e.currentTarget; setFly(fly === s.id ? null : s.id); }}>
-              <SecIcon id={s.id} />
-            </button>
-          ))}
-          <button type="button" className="ts-ico ts-unfold" onClick={() => fold(true)} aria-label="Expand the tools sidebar" title="Expand"><Fold dir="out" /></button>
+          <div className="ts-rail-secs" onScroll={() => fly && setFly(null)}>
+            {model.map((s) => (
+              <button key={s.id} type="button" className="ts-rail-sec" data-sec={s.id} data-here={s.open || undefined} aria-label={s.label} title={s.label}
+                aria-expanded={fly === s.id} aria-controls="ts-fly" onClick={(e) => { flyBtn.current = e.currentTarget; const r = e.currentTarget.getBoundingClientRect(); setFlyAt(r.top > innerHeight / 2 ? { top: "auto", bottom: innerHeight - r.bottom } : { top: r.top }); setFly(fly === s.id ? null : s.id); }}>
+                <SecIcon id={s.id} />
+              </button>
+            ))}
+          </div>
+          <span className="ts-rail-end">
+            <a className="ts-ico ts-buy-ico" href={COFFEE_URL} target="_blank" rel="noopener noreferrer" aria-label="Buy me a coffee" title="Buy me a coffee"><CoffeeMug size={16} /></a>
+            <Link className="ts-ico ts-rail-site" href="/settings" aria-label="Settings, theme included" title="Settings" aria-current={pathname === "/settings" ? "page" : undefined}><Settings size={16} strokeWidth={1.75} aria-hidden="true" /></Link>
+          </span>
         </div>
         {flySec && (
-          <div className="ts-fly" id="ts-fly" role="dialog" aria-label={flySec.label} data-sec={flySec.id}>
+          <div className="ts-fly" id="ts-fly" style={flyAt} role="dialog" aria-label={flySec.label} data-sec={flySec.id}>
             <p className="ts-fly-h"><SecIcon id={flySec.id} />{flySec.label}</p>
             <ul className="ts-groups">
               {flySec.groups.map((g) => <li key={g.id}><Link href={g.href} className="ts-group" onClick={() => setFly(null)}><span>{g.label}</span><small>{g.count}</small></Link></li>)}
@@ -203,10 +196,10 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
         )}
 
         <div className="ts-foot">
+          <a className="ts-buy" href={COFFEE_URL} target="_blank" rel="noopener noreferrer"><CoffeeMug size={16} />Buy me a coffee</a>
           <Link href="/docs">Docs</Link><Link href="/feedback">Feedback</Link>
           <span className="ts-foot-end">
-            <ThemeButton />
-            <a className="ts-ico ts-coffee" href={COFFEE_URL} target="_blank" rel="noopener noreferrer" aria-label="Buy me a coffee" title="Buy me a coffee"><CoffeeMug size={16} /></a>
+            <Link className="ts-ico" href="/settings" aria-label="Settings, theme included" title="Settings" aria-current={pathname === "/settings" ? "page" : undefined}><Settings size={16} strokeWidth={1.75} aria-hidden="true" /></Link>
           </span>
         </div>
       </aside>

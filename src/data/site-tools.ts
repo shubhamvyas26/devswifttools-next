@@ -11,7 +11,8 @@ export interface ToolGroup { id: string; label: string; blurb: string; section: 
 /** Sections sit above categories so the home page stays scannable at a few hundred tools. Order here is display order. */
 // Developer sections come first; everyday ones (documents, images, social text, calculators) follow under their own heading.
 export const SECTIONS = [
-  { id: 'code', kind: 'dev', label: 'Code & data', blurb: 'Format, convert, validate and generate.' },
+  { id: 'code', kind: 'dev', label: 'Code', blurb: 'Format, encode, extract and generate.' },
+  { id: 'data', kind: 'dev', label: 'Data', blurb: 'JSON, CSV and Excel: reshape, convert and chart.' },
   { id: 'web', kind: 'dev', label: 'Web & security', blurb: 'URLs, HTTP, networking, hashes, keys and QR codes.' },
   { id: 'design', kind: 'dev', label: 'Design & CSS', blurb: 'CSS generators, color, type, SVG and sizes.' },
   { id: 'text', kind: 'everyday', label: 'Text & writing', blurb: 'Count, clean, compare and restyle text.' },
@@ -41,7 +42,7 @@ export const TOOL_GROUPS: ToolGroup[] = [
     ['HTML Minifier', 'Remove comments and whitespace between tags.', '/tools/html-minifier', 'html minify compress'],
     ['Markdown Table Generator', 'Make a Markdown table from CSV or pasted rows.', '/tools/markdown-table-generator', 'markdown table generator csv github readme'],
   ] },
-  { id: 'json', label: 'JSON', blurb: 'Reshape, escape and type JSON.', section: 'code', tools: [
+  { id: 'json', label: 'JSON', blurb: 'Reshape, escape and type JSON.', section: 'data', tools: [
     ['JSON → TypeScript', 'Generate TypeScript interfaces from JSON.', '/tools/json-to-typescript', 'json typescript ts interface types'],
     ['JSON Sort Keys', 'Alphabetise keys at every depth.', '/tools/json-sort-keys', 'json sort keys alphabetical order'],
     ['JSON Flatten', 'Turn nested objects into dot-path keys.', '/tools/json-flatten', 'json flatten dot path'],
@@ -54,7 +55,7 @@ export const TOOL_GROUPS: ToolGroup[] = [
     ['JSON Schema Generator', 'Infer a JSON Schema from sample data.', '/tools/json-schema', 'json schema infer generate draft 2020'],
     ['JSON Diff', 'Changes between two JSON documents, or a JSON Patch.', '/tools/json-diff', 'json diff compare patch rfc 6902'],
   ] },
-  { id: 'converters', label: 'Converters', blurb: 'One format in, another out.', section: 'code', tools: [
+  { id: 'converters', label: 'Converters', blurb: 'One format in, another out.', section: 'data', tools: [
     ['JSON → SQL', 'Generate SQL from JSON data.', '/tools/json-to-sql', 'json sql convert insert'],
     ['JSON → CSV', 'Flatten JSON arrays into CSV.', '/tools/json-to-csv', 'json csv convert spreadsheet'],
     ['JSON → YAML', 'Convert JSON to YAML.', '/tools/json-to-yaml', 'json yaml convert'],
@@ -220,7 +221,7 @@ export const TOOL_GROUPS: ToolGroup[] = [
     ['IPv6 Calculator', 'Compress, expand, classify and get the reverse DNS name.', '/tools/ipv6-calculator', 'ipv6 compress expand prefix subnet arpa'],
     ['chmod Calculator', 'Octal, symbolic and plain-English Unix permissions.', '/tools/chmod-calculator', 'chmod permissions unix octal rwx 755 644'],
   ] },
-  { id: 'data', label: 'CSV & data', blurb: 'Check, clean, sort and chart tables. Every CSV tool also opens Excel files.', section: 'code', tools: [
+  { id: 'data', label: 'CSV & data', blurb: 'Check, clean, sort and chart tables. Every CSV tool also opens Excel files.', section: 'data', tools: [
     ['CSV Validator', 'Ragged rows, duplicate headers and quoting errors.', '/tools/csv-validator', 'csv validate check lint excel xlsx spreadsheet'],
     ['CSV Formatter', 'Trim cells and normalise quoting.', '/tools/csv-formatter', 'csv format clean quote excel xlsx spreadsheet'],
     ['CSV Delimiter Converter', 'Switch between comma, tab, semicolon and pipe.', '/tools/csv-delimiter-converter', 'csv delimiter separator tsv semicolon pipe excel xlsx spreadsheet'],
@@ -253,7 +254,7 @@ export const TOOL_GROUPS: ToolGroup[] = [
     ['TSV to CSV', 'Tab-separated to comma-separated.', '/tools/tsv-to-csv', 'tsv csv tab convert excel xlsx spreadsheet', 1],
     ['CSV to TSV', 'Comma-separated to tab-separated.', '/tools/csv-to-tsv', 'csv tsv tab convert excel xlsx spreadsheet', 1],
   ] },
-  { id: 'excel', label: 'Excel', blurb: 'Open .xlsx, .xls and .ods workbooks in the browser: view, convert and export.', section: 'code', tools: [
+  { id: 'excel', label: 'Excel', blurb: 'Open .xlsx, .xls and .ods workbooks in the browser: view, convert and export.', section: 'data', tools: [
     ['Excel Viewer', 'Open an Excel workbook as a table, sheet by sheet, without Excel.', '/tools/excel-viewer', 'excel viewer xlsx xls ods open workbook sheet spreadsheet online'],
     ['Excel to CSV', 'Save any sheet of an Excel file as CSV, with the delimiter you need.', '/tools/excel-to-csv', 'excel to csv xlsx xls convert sheet spreadsheet'],
     ['Excel to JSON', 'Turn a sheet into a JSON array of objects keyed by its header row.', '/tools/excel-to-json', 'excel to json xlsx convert sheet spreadsheet api'],

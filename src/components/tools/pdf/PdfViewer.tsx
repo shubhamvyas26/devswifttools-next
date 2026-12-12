@@ -15,6 +15,12 @@ import { pdfjs } from '@/lib/tools/pdf';
 const PT = 96 / 72; // CSS px per PDF point at 100%
 
 /** Open a PDF with pdf.js, with a readable error for password-protected files. */
+/** A thumbnail's jump: scrolls only the page pane. scrollIntoView would also scroll the document and push the toolbar under the header. */
+export function toPage(id: string) {
+  const el = document.getElementById(id), box = el?.closest<HTMLElement>(".pdfe-canvas");
+  if (el && box) box.scrollTo({ top: box.scrollTop + el.getBoundingClientRect().top - box.getBoundingClientRect().top, behavior: "smooth" });
+}
+
 export async function openJs(f: File): Promise<PDFDocumentProxy> {
   const J = await pdfjs();
   try { return await J.getDocument({ data: new Uint8Array(await f.arrayBuffer()), enableXfa: false }).promise; }

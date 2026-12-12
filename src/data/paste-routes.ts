@@ -51,7 +51,7 @@ export const ROUTES: Record<Kind, string[]> = {
   heic: ['heic-to-jpg', 'heic-to-png', 'exif-remover', 'image-metadata'],
   archive: ['zip-browser', 'zip-tool', 'file-hash'],
   doc: ['document-to-text', 'file-inspector', 'file-hash'],
-  font: ['font-inspector'],
+  font: ['file-inspector', 'file-hash', 'hex-viewer'], // no tool opens font files yet; Font Inspector previews a family by name
   file: ['file-hash', 'file-inspector', 'hex-viewer', 'encrypt-file', 'zip-create'],
 };
 

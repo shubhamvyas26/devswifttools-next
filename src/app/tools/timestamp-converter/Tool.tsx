@@ -22,7 +22,7 @@ export default function TimestampConverterTool() {
 
   return (
     <>
-      <ToolHeader title="Timestamp Converter" description="Convert Unix timestamps and dates" onSample={() => setInput('1700000000\n1700000000000\n2024-02-29T12:00:00Z')} />
+      <ToolHeader title="Timestamp Converter" description="Convert Unix timestamps and dates" onSample={() => setInput('1700000000\n1796973078134\n2026-12-11 07:11:18.134 UTC\n2026-12-11T12:41:18.134+05:30[Asia/Kolkata]\n2026-12-10 23:11:18.134 -08:00\n20261211T124118+0530\nFri, 11 Dec 2026 07:11:18 GMT')} />
       <Workbench fill={false}
         bar={
           <>

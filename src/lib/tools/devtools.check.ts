@@ -86,3 +86,7 @@ assert.match(convertZone('2026-07-01T12:00:00Z', 'Asia/Tokyo', 'Asia/Kolkata'), 
 assert.match(convertZone('25:00', 'UTC', 'UTC'), /Not a valid/);
 assert.equal(formatInZone('UTC', 0), '1970-01-01 00:00:00 Thu  UTC+00:00');
 console.log('time zone self-check ok');
+// offsets, a "UTC" word, a zone note and ISO's basic form all land on the same instant
+for (const t of ['2026-12-11 07:11:18.134 UTC', '2026-12-11T12:41:18.134+0530', '2026-12-10 23:11:18.134 -08:00', '2026-12-11T12:41:18.134+05:30[Asia/Kolkata]'])
+  assert.match(convertTimestamp(t), /UTC +2026-12-11T07:11:18\.134Z/, t);
+assert.match(convertTimestamp('20261211T124118+0530'), /UTC +2026-12-11T07:11:18\.000Z/);

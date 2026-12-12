@@ -1,3 +1,4 @@
+import DST from "../paste-detect.js";
 /**
  * Pure logic for the developer utilities: JWT, timestamps, URL encoding, regex, cron, colors,
  * JSON to TypeScript and case conversion. No DOM and no network; every tool page calls these.
@@ -36,6 +37,7 @@ export function decodeJwt(token: string, now = Date.now()): JwtResult {
   return { header, payload, signature: parts[2], claims };
 }
 
+
 // ---------- Time ----------
 export function relative(ms: number, now = Date.now()): string {
   const diff = ms - now, abs = Math.abs(diff);
@@ -59,7 +61,8 @@ export function convertTimestamp(line: string, now = Date.now()): string {
     // shortcut: 11+ integer digits is read as milliseconds; right for dates between 1973 and 5138.
     ms = t.replace(/^-/, '').split('.')[0].length >= 11 ? n : n * 1000;
   } else {
-    ms = Date.parse(t);
+    // the paste box's parser first: it reads "… UTC", "+0530", "[Asia/Kolkata]" and 20261211T124118Z, which Date.parse does not
+    ms = DST.parseDate(t)?.getTime() ?? Date.parse(t);
     if (Number.isNaN(ms)) return `${t}\n  Not a timestamp or a date this browser can read.`;
   }
   const d = new Date(ms);

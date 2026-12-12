@@ -25,6 +25,11 @@ assert.ok(D.formatSQL("select a, b from t left join u on t.id = u.id where x = '
 // a pasted date or epoch time is a date, not plain text to hash
 for (const d of ['2024-05-01', '2024-05-01T10:30:00Z', '2024-05-01 10:30:00+05:30', 'Mon, 01 Jan 2024 10:00:00 GMT', 'May 1, 2024', '1 May 2024 14:05', '12/31/2024', '2024/12/31', '1714559400', '1714559400000', 'Tue May 14 2024 09:12:44 GMT+0530 (India Standard Time)'])
   assert.strictEqual(D.detect(d), 'date', `detect(${JSON.stringify(d)})`);
+// every offset style lands on the same instant (JS keeps milliseconds, so .134567 reads as .134)
+for (const d of ["2026-12-11 07:11:18.134 UTC", "2026-12-11 07:11:18.134567 UTC", "2026-12-11T07:11:18.134Z", "2026-12-11T12:41:18.134+05:30", "2026-12-11T12:41:18.134+0530", "2026-12-11 12:41:18.134 +05:30", "2026-12-11T02:11:18.134-05:00", "2026-12-10 23:11:18.134 -08:00", "2026-12-11 10:41:18.134 +03:30", "2026-12-11 12:56:18.134 +05:45", "2026-12-11T12:41:18.134+05:30[Asia/Kolkata]", "1796973078134"]) {
+  assert.strictEqual(D.detect(d), "date", d); assert.strictEqual(D.parseDate(d).toISOString(), "2026-12-11T07:11:18.134Z", d);
+}
+for (const d of ["2026-12-11T07:11:18Z", "Fri, 11 Dec 2026 07:11:18 GMT", "20261211T124118+0530"]) { assert.strictEqual(D.detect(d), "date", d); assert.strictEqual(D.parseDate(d).toISOString(), "2026-12-11T07:11:18.000Z", d); }
 for (const t of ['2024', 'release 2024-05-01 went out', 'May the force be with you', '1.2.3', '123456', 'id,date\n1,2024-05-01'])
   assert.notStrictEqual(D.detect(t), 'date', `not a date: ${JSON.stringify(t)}`);
 D.transform('date', '2024-05-01T10:30:00Z').then(r => {

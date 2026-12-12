@@ -29,8 +29,11 @@
   const NAMED_DATE = new RegExp('^((mon|tue|wed|thu|fri|sat|sun)[a-z]*,?\\s+)?(\\d{1,2}\\s+' + MONTH + '|' + MONTH + '\\s+\\d{1,2}(st|nd|rd|th)?,?)\\s+\\d{4}\\b', 'i');
   function parseDate(raw) {
     // "2026-12-11", '2026-12-11' and `2026-12-11` are dates too: one matching pair of quotes is dropped
-    const s = raw.trim().replace(/^(["'`])(.*)\1$/s, '$2').trim();
+    let s = raw.trim().replace(/^(["'`])(.*)\1$/s, '$2').trim();
     if (!s || s.length > 80 || /\n/.test(s)) return null;
+    // ISO's basic form (20261211T124118+0530), a "UTC"/"GMT" word for Z, and an RFC 9557 zone note after an offset ([Asia/Kolkata])
+    s = s.replace(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2}(?:\.\d+)?)(?=Z|[+-]\d|$)/i, '$1-$2-$3T$4:$5:$6');
+    if (/^\d{4}-\d{2}-\d{2}/.test(s)) s = s.replace(/(\d)\s*(?:UTC|GMT)$/i, '$1Z').replace(/(Z|[+-]\d{2}:?\d{2})\[[\w/+-]+\]$/i, '$1');
     if (/^\d{10}$/.test(s)) return new Date(+s * 1000);
     if (/^\d{13}$/.test(s)) return new Date(+s);
     let t;
@@ -408,6 +411,7 @@
     return { error: 'Unknown format' };
   }
 
-  const api = { detect, transform, codeLang, calc, zoned, DATE_FORMATS, FORMATS, esc, parseYAML, toYAML, toCSV, parseCSV, json5ToJSON, formatSQL, formatMarkup };
+  const api = { detect, parseDate, transform, codeLang, calc, zoned, DATE_FORMATS, FORMATS, esc, parseYAML, toYAML, toCSV, parseCSV, json5ToJSON, formatSQL, formatMarkup };
   if (typeof module !== 'undefined') module.exports = api; else root.DST = api;
-})(typeof window !== 'undefined' ? window : globalThis);
+// globalThis, not window: the build turns "typeof window" into a constant, and this file also runs in the table worker, which has no window
+})(globalThis);

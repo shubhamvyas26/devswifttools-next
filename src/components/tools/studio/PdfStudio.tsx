@@ -10,7 +10,7 @@ import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { ToolHeader } from '@/components/tools/ToolHeader';
 import { Workbench, StateChip } from '@/components/tools/Workbench';
 import { FileDrop } from '@/components/tools/ToolBits';
-import { PageCanvas, openJs } from '@/components/tools/pdf/PdfViewer';
+import { PageCanvas, openJs, toPage } from '@/components/tools/pdf/PdfViewer';
 import { Shortcuts } from './Shortcuts';
 
 const PT = 96 / 72;
@@ -69,7 +69,7 @@ export default function PdfStudio() {
             <ol className="pdfe-pages" aria-label="Pages">
               {pages.map((i) => (
                 <li key={i}>
-                  <button type="button" className="pdfe-thumb" onClick={() => document.getElementById(`ps-${i}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })} aria-label={`Go to page ${i + 1}`}>
+                  <button type="button" className="pdfe-thumb" onClick={() => toPage(`ps-${i}`)} aria-label={`Go to page ${i + 1}`}>
                     <PageCanvas doc={doc} i={i} scale={0.16} />
                   </button>
                   <span className="pdfe-ctl"><b>{i + 1}</b></span>
