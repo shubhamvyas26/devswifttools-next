@@ -3,7 +3,7 @@
 /**
  * The tool page shell: a tools sidebar (248px, folds to a 56px rail, a drawer on phones) beside the page.
  * Tool pages hide the site nav bar (CSS: body:has(.tool-shell) header.top), so the sidebar carries
- * home, search (the Navbar's ⌘K palette, still mounted), pinned tools, the whole catalogue and the site links.
+ * home, search (the Navbar's ⌘K palette, still mounted), the whole catalogue and the site links.
  * Nothing here fetches: the catalogue is the static SITE_TOOLS list, and links never prefetch.
  */
 
@@ -13,8 +13,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { BrandMark, SearchIcon, CoffeeMug } from "@/components/common/SiteIcons";
 import { COFFEE_URL } from "@/data/site-tools";
 import { Braces, Globe, Palette, Type, FileText, Image as ImageIcon, AudioLines, Wrench, PanelLeftClose, PanelLeftOpen, Table2, Settings, House, GraduationCap, Gamepad2, GitCompareArrows, type LucideIcon } from "lucide-react";
-import { sidebarModel, toolsByHref, readPref, writePref, PHONE, WIDE, type SideSection } from "@/lib/tools/shell";
-import { pinned } from "@/lib/usage";
+import { sidebarModel, readPref, writePref, PHONE, WIDE, type SideSection } from "@/lib/tools/shell";
 
 const ICON: Record<string, LucideIcon> = { code: Braces, data: Table2, web: Globe, design: Palette, text: Type, pdf: FileText, files: ImageIcon, av: AudioLines, utility: Wrench };
 function SecIcon({ id, size = 16 }: { id: string; size?: number }) {
@@ -106,7 +105,6 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
   const [fly, setFly] = useState<string | null>(null);
   // the flyout opens beside its icon: level with it in the top half of the window, rising from it in the bottom half
   const [flyAt, setFlyAt] = useState<React.CSSProperties>({});
-  const [mine, setMine] = useState<{ pins: { name: string; href: string }[] }>({ pins: [] });
   const flyBtn = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
@@ -114,7 +112,6 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
     if (saved !== null) setSide(saved ? "open" : "rail");
   }, []);
   useEffect(() => {
-    setMine({ pins: toolsByHref(pinned(), 5) });
     setDrawer(false); setFly(null);
   }, [pathname]);
 
@@ -161,7 +158,6 @@ export function ToolShell({ children }: { children: React.ReactNode }) {
         {/* full sidebar */}
         <div className="ts-scroll">
           <button type="button" className="ts-find" onClick={openSearch}><SearchIcon size={14} /><span>Find a tool</span><kbd>⌘K</kbd></button>
-          {mine.pins.length > 0 && <><h2 className="ts-h">Pinned</h2><ul className="ts-mine">{mine.pins.map((t) => <li key={t.href}><Link href={t.href} aria-current={t.href === pathname ? "page" : undefined}>{t.name}</Link></li>)}</ul></>}
           <ul className="ts-site">{SITE.map(({ href, label, icon: I }) => <li key={href}><Link href={href} aria-current={here(href, pathname) ? "page" : undefined}><I size={16} strokeWidth={1.75} aria-hidden="true" className="ts-icon" />{label}</Link></li>)}</ul>
           <h2 className="ts-h"><Link href="/tools">All tools</Link></h2>
           <Sections model={model} pathname={pathname} onPick={() => setDrawer(false)} />

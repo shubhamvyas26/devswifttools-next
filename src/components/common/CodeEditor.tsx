@@ -13,8 +13,9 @@ import { advancedSetup } from "@/lib/utils/editorSetup";
 import { sql } from "@codemirror/lang-sql";
 import { markdown } from "@codemirror/lang-markdown";
 import { html } from "@codemirror/lang-html";
+import { css } from "@codemirror/lang-css";
 
-type Language = "json" | "xml" | "yaml" | "sql" | "json5" | "markdown" | "html";
+export type Language = "json" | "xml" | "yaml" | "sql" | "json5" | "markdown" | "html" | "css";
 
 interface CodeEditorProps {
   value: string;
@@ -36,6 +37,7 @@ const languageMap = {
   json5: json(),
   markdown: markdown(),
   html: html(),
+  css: css(),
 };
 
 const jsonLinter = linter(jsonParseLinter());

@@ -7,7 +7,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { CopyButton } from "../../formatters/EditorLayout";
-import { saveBlob } from "../ToolBits";
+import { saveBlob, CodeOut } from "../ToolBits";
 import type { ExportFormat } from "@/lib/table/io";
 
 const ROW = 28, PAGE = 200, OVERSCAN = 12;
@@ -136,7 +136,7 @@ export function TableOutput({ label, text, truncated, table, version, fetch, onE
         </span>
       </div>
       <div className="pane-body">
-        {view === "grid" ? <Grid head={table.head} rows={table.rows} fetch={fetch} version={version} /> : <textarea className="fresh" value={text} readOnly aria-label={label} spellCheck={false} />}
+        {view === "grid" ? <Grid head={table.head} rows={table.rows} fetch={fetch} version={version} /> : <CodeOut value={text} label={label} />}
       </div>
       {truncated && <Truncated onFull={onFull} />}
     </div>

@@ -9,6 +9,36 @@ import { takeHandoff, accepts } from "@/lib/tools/handoff";
 import { recordFile } from "@/lib/usage";
 import { CopyButton } from "../formatters/EditorLayout";
 import { ColumnPicker } from "./table/ColumnPicker";
+import dynamic from "next/dynamic";
+import type { Language } from "@/components/common/CodeEditor";
+
+// the formatters' editor, loaded only on tools whose output is code
+const CodeEditor = dynamic(() => import("@/components/common/CodeEditor"), { ssr: false });
+const noop = () => {};
+
+/** The editor language for an output, from its file name or label, else a sniff of the text; undefined keeps plain text. */
+export function outLang(label: string, file = "", value = ""): Language | undefined {
+  const k = `${file} ${label}`.toLowerCase();
+  if (/json/.test(k)) return "json";
+  if (/\bya?ml\b|\.ya?ml\b|compose/.test(k)) return "yaml";
+  if (/html/.test(k)) return "html";
+  if (/xml|svg/.test(k)) return "xml";
+  if (/\bsql\b/.test(k)) return "sql";
+  if (/markdown|\.md\b/.test(k)) return "markdown";
+  if (/\bcss\b|styles/.test(k)) return "css";
+  const v = value.trimStart();
+  if (/^[[{]/.test(v) && v.length < 2e6) try { JSON.parse(v); return "json"; } catch { /* not JSON */ }
+  if (v.startsWith("<svg") || v.startsWith("<?xml")) return "xml";
+  return undefined;
+}
+
+/** A read-only result: the formatters' highlighted editor when it is code, a plain text box otherwise. */
+export function CodeOut({ value, label, file }: { value: string; label: string; file?: string }) {
+  const lang = useMemo(() => outLang(label, file, value), [label, file, value]);
+  return lang
+    ? <div className="fresh pane-code" role="region" aria-label={label}><CodeEditor value={value} language={lang} readOnly onChange={noop} /></div>
+    : <textarea key="out" className="fresh" value={value} readOnly aria-label={label} spellCheck={false} />;
+}
 
 export function saveBlob(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob);
@@ -124,7 +154,7 @@ export function OutputPane({ value, label, placeholder, preview, scripts, downlo
         {showPreview && value ? (
           <iframe className="preview-frame" title={`${label} preview`} sandbox={scripts ? "allow-scripts allow-modals" : ""} srcDoc={preview} />
         ) : value ? (
-          <textarea key="out" className="fresh" value={value} readOnly aria-label={label} spellCheck={false} />
+          <CodeOut value={value} label={label} file={download?.[0]} />
         ) : (
           <div className="pane-empty">{placeholder}</div>
         )}

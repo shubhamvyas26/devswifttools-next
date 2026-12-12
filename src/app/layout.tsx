@@ -7,6 +7,7 @@ import { Navbar } from "@/components/common/Navbar";
 import { siteIndex } from "@/lib/learn/load";
 import { ToastContainer } from "@/components/common/ToastContainer";
 import { ToolShell } from "@/components/tools/ToolSidebar";
+import { SettingsDialog } from "@/components/settings/SettingsDialog";
 import { ScrollJump } from "@/components/common/ScrollJump";
 // Load fonts with Next.js optimization (better performance than link tags)
 const audiowide = Audiowide({
@@ -130,6 +131,7 @@ export default function RootLayout({
         <Providers>
           <Navbar articles={siteIndex()} />
           <ToolShell><main>{children}</main></ToolShell>
+          <SettingsDialog />
           <ToastContainer />
           <ScrollJump />
         </Providers>

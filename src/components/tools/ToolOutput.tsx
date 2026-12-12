@@ -1,10 +1,11 @@
 "use client";
 
 /**
- * ToolOutput: a read-only output pane with Copy.
+ * ToolOutput: a read-only output pane with Copy; code is highlighted like the formatters.
  */
 
 import { CopyButton, EditorPanel } from "../formatters/EditorLayout";
+import { CodeOut } from "./ToolBits";
 
 interface ToolOutputProps {
   value: string;
@@ -23,7 +24,7 @@ export function ToolOutput({ value, label, placeholder = "Output appears here.",
       buttonsDiv={<>{extra}<CopyButton text={value} /></>}
       codeSnippet={
         value
-          ? <textarea key="out" className="fresh" value={value} readOnly aria-label={label || "Output"} spellCheck={false} />
+          ? <CodeOut value={value} label={label || "Output"} />
           : <div className="pane-empty">{placeholder}</div>
       }
     />

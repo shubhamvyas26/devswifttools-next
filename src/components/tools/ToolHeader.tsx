@@ -13,13 +13,13 @@ import { SITE_TOOLS, categoryHref, docsHref } from "@/data/site-tools";
 import { pinned, togglePin } from "@/lib/usage";
 import { LocalBadge } from "./Workbench";
 
-/** Pinned tools lead the sidebar, the landing page's "Your tools" row and the search box, on this device only. */
+/** Pinned tools lead the landing page's "Your tools" row and the search box, on this device only. */
 function PinButton({ href }: { href: string }) {
   const [on, setOn] = useState(false);
   useEffect(() => setOn(pinned().includes(href)), [href]);
   return (
     <button type="button" className="btn btn-quiet pin" aria-pressed={on} aria-label={on ? "Unpin this tool" : "Pin this tool"} onClick={() => setOn(togglePin(href))}
-      title={on ? "Unpin: stop listing it first" : "Pin: list it first in the sidebar and search (saved on this device)"}>
+      title={on ? "Unpin: stop listing it first" : "Pin: keep it on the home page and first in search (saved on this device)"}>
       <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l1.9 4 4.4.5-3.3 3 .9 4.4L8 11.2l-3.9 2.2.9-4.4-3.3-3 4.4-.5z" fill={on ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /></svg>
       <span>{on ? "Pinned" : "Pin"}</span>
     </button>

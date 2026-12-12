@@ -48,7 +48,7 @@ export function RouteLoader() {
       guard.current = setTimeout(finish, 15000); // never stuck if a navigation is abandoned
     };
     const click = (e: MouseEvent) => {
-      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
       if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
       const u = new URL(a.href, location.href);

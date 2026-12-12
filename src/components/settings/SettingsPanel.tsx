@@ -21,9 +21,11 @@ import { PageHead, PageFrame } from '@/components/common/PageHead';
 import DST from '@/lib/paste-detect';
 
 const { zoned, DATE_FORMATS } = DST;
+export const SETTINGS_CLAIM = 'Stored in this browser only. Nothing here is sent to a server.';
 const SAMPLE_DATE = new Date(Date.UTC(2026, 11, 31, 14, 30));
 
-export function SettingsPanel() {
+/** Every settings section, without page chrome: the /settings page and the settings dialog both render it. */
+export function SettingsSections() {
   const { settings, updateSettings, clearAllData } = useAppStore();
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
@@ -55,10 +57,7 @@ export function SettingsPanel() {
   );
 
   return (
-    <div className="dst">
-      <PageFrame>
-        <PageHead title="Settings" claim="Stored in this browser only. Nothing here is sent to a server." />
-
+    <>
         <section aria-labelledby="set-privacy">
           <div className="section-h"><h2 id="set-privacy">Privacy</h2></div>
           <ul className="set">
@@ -153,6 +152,16 @@ export function SettingsPanel() {
             </Row>
           </ul>
         </section>
+    </>
+  );
+}
+
+export function SettingsPanel() {
+  return (
+    <div className="dst">
+      <PageFrame>
+        <PageHead title="Settings" claim={SETTINGS_CLAIM} />
+        <SettingsSections />
       </PageFrame>
       <Footer />
     </div>

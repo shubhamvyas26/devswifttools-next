@@ -13,6 +13,7 @@ import { deliverText } from "@/lib/tools/handoff";
 import { useTheme } from "next-themes";
 import { RouteLoader, startRouteLoader } from "./RouteLoader";
 import { BrandMark, SearchIcon, SunIcon, MoonIcon, DocsIcon, CoffeeMug } from "./SiteIcons";
+import { openSettings } from "@/components/settings/SettingsDialog";
 
 const icon = (d: string) => <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d={d} fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 const SlidersIcon = () => icon("M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4");
@@ -173,7 +174,7 @@ export function Navbar({ articles = [] }: { articles?: Article[] }) {
   const cur = Math.min(sel, Math.max(0, flat.length - 1));
 
   const openPal = () => { const d = pal.current; if (d && !d.open) { setQ(""); setSel(0); d.showModal(); } };
-  const go = (href: string) => { pal.current?.close(); if (/^https?:/.test(href)) window.open(href, "_blank", "noopener"); else { startRouteLoader(href); location.assign(href); } };
+  const go = (href: string) => { pal.current?.close(); if (href === "/settings" && location.pathname !== href) openSettings(); else if (/^https?:/.test(href)) window.open(href, "_blank", "noopener"); else { startRouteLoader(href); location.assign(href); } };
 
   useEffect(() => {
     // shortcut hints follow the platform
@@ -213,7 +214,7 @@ export function Navbar({ articles = [] }: { articles?: Article[] }) {
             <a className="coffee" href={COFFEE_URL} target="_blank" rel="noopener noreferrer" aria-label="Buy me a coffee" title="Buy me a coffee"><CoffeeMug size={20} /><span className="coffee-t">Buy me a coffee</span></a>
             <SiteMenu />
             {session?.user && (
-              <ProfileDropdown onSettingsClick={() => location.assign("/settings")} onAboutClick={() => location.assign("/about")} />
+              <ProfileDropdown onSettingsClick={() => openSettings()} onAboutClick={() => location.assign("/about")} />
             )}
             <details className="menu">
               <summary>Menu</summary>

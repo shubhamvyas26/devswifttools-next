@@ -1,13 +1,13 @@
 "use client";
 
 /**
- * Landing page band for a returning visitor: the tools they reach for most, and what they opened last
- * (with the file, for file tools). Read from this browser's own usage record; renders nothing on a first visit.
+ * Landing page band for a returning visitor: the tools they pinned, the ones they reach for most, and what
+ * they opened last (with the file, for file tools). Read from this browser's own usage record; renders nothing on a first visit.
  */
 
 import { useEffect, useState } from "react";
 import Link from "@/components/common/Link";
-import { recentUse, usedMost } from "@/lib/usage";
+import { pinned, recentUse, usedMost } from "@/lib/usage";
 import { toolsByHref } from "@/lib/tools/shell";
 
 type Row = { href: string; name: string; file?: string; t?: number; n?: number };
@@ -23,12 +23,13 @@ const ago = (t: number) => {
 };
 
 export function YourTools() {
-  const [data, setData] = useState<{ recent: Row[]; most: Row[] } | null>(null);
+  const [data, setData] = useState<{ pins: Row[]; recent: Row[]; most: Row[] } | null>(null);
   useEffect(() => {
     const name = (h: string) => toolsByHref([h], 1)[0]?.name;
     const recent = recentUse(12).filter((r) => name(r.href)).slice(0, 6).map((r) => ({ ...r, name: name(r.href)! }));
     const most = usedMost(12).filter((m) => name(m.href)).slice(0, 6).map((m) => ({ ...m, name: name(m.href)! }));
-    if (recent.length) setData({ recent, most });
+    const pins = toolsByHref(pinned(), 12);
+    if (recent.length || pins.length) setData({ pins, recent, most });
   }, []);
   if (!data) return null;
   const top = data.most[0]?.n ?? 1;
@@ -43,7 +44,13 @@ export function YourTools() {
           </div>
         </div>
         <div className="yt-panel" data-one={data.most.length ? undefined : ""}>
-          <div className="yt-col">
+          {data.pins.length > 0 && (
+            <div className="yt-pins">
+              <h3>Pinned</h3>
+              <ul>{data.pins.map((p) => <li key={p.href}><Link href={p.href}>{p.name}</Link></li>)}</ul>
+            </div>
+          )}
+          {data.recent.length > 0 && <div className="yt-col">
             <h3>Recently used</h3>
             <ol className="yt-recent">
               {data.recent.map((r, i) => (
@@ -56,7 +63,7 @@ export function YourTools() {
                 </li>
               ))}
             </ol>
-          </div>
+          </div>}
           {data.most.length > 0 && (
             <div className="yt-col">
               <h3>Most used</h3>
